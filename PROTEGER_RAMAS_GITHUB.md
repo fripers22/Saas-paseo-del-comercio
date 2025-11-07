@@ -54,17 +54,26 @@ Esta configuración evita que alguien haga `git push` directo a las ramas princi
    
    - **☑️ Require linear history** (opcional)
      - Mantiene el historial limpio sin merge commits complejos
-   
-   - **☑️ Include administrators**
-     - ⚠️ **IMPORTANTE**: Marca esto para que las reglas apliquen a todos, incluso administradores
 
-   #### ❌ Restricciones Adicionales:
+   #### 🔍 Opciones Avanzadas (pueden estar al final de la página):
+   
+   - **⚠️ "Do not allow bypassing the above settings"** 
+     - Esta opción reemplaza "Include administrators" en versiones nuevas
+     - Asegura que NADIE (ni admins) pueda saltarse las reglas
+     - **Scroll hasta el FINAL de la página** para encontrarla
+   
+   - **☑️ "Allow force pushes"** → Dejar DESMARCADO ❌
+     - No permitir push forzado
+
+   #### ❌ Restricciones Adicionales (al final de la página):
    
    - **☑️ Lock branch** (opcional)
      - Solo lectura, nadie puede hacer push
    
-   - **☑️ Do not allow bypassing the above settings**
-     - Nadie puede saltarse las reglas
+   - **IMPORTANTE**: Busca al final de todas las opciones:
+     - **"Do not allow bypassing the above settings"** ← Marca esto
+     - Esta opción hace que las reglas apliquen a TODOS (incluso administradores)
+     - Si no la ves, es posible que necesites permisos de Owner del repositorio
 
 4. **Scroll hacia abajo** y haz click en **"Create"** o **"Save changes"**
 
@@ -87,8 +96,9 @@ Esta configuración evita que alguien haga `git push` directo a las ramas princi
    
    - **☑️ Require conversation resolution before merging**
    
-   - **☑️ Include administrators**
-     - ⚠️ **IMPORTANTE**: Marca esto también
+   - **IMPORTANTE**: Busca al final de todas las opciones:
+     - **"Do not allow bypassing the above settings"** ← Marca esto si aparece
+     - Esta hace que las reglas apliquen a TODOS (incluso admins)
 
 3. **Click en "Create"** o **"Save changes"**
 
@@ -152,7 +162,76 @@ git push origin feature/mi-rama
 
 ---
 
-## 📸 Referencias Visuales
+## � ¿Dónde está "Include administrators" o equivalente?
+
+### 📍 Ubicación en GitHub (puede variar según la versión):
+
+La opción para aplicar reglas a administradores ha cambiado de nombre y ubicación:
+
+#### **Versión Antigua (GitHub pre-2023):**
+- Se llamaba: **"Include administrators"**
+- Ubicación: En la mitad de las opciones
+
+#### **Versión Nueva (GitHub 2023+):**
+- Se llama: **"Do not allow bypassing the above settings"**
+- Ubicación: **Al FINAL de TODAS las opciones** (necesitas hacer scroll)
+- Alternativa: **"Allow specified actors to bypass"** (debe estar VACÍA)
+
+### 🔎 Cómo Encontrarla:
+
+1. En la página de Branch protection rule
+2. **Marca todas las opciones necesarias primero** (pull requests, approvals, etc.)
+3. **Scroll hacia ABAJO hasta el FINAL**
+4. Busca una sección llamada **"Rules applied to everyone including administrators"**
+5. O busca: **"Do not allow bypassing the above settings"**
+
+### ⚠️ Si NO aparece esta opción:
+
+**Razón 1: Permisos Insuficientes**
+- Solo el **Owner** del repositorio puede ver/modificar esta opción
+- Si eres colaborador (incluso con permisos de admin), no la verás
+- **Solución**: Pide al owner del repo que la configure
+
+**Razón 2: Tipo de Cuenta**
+- Repositorios personales vs. Organizaciones tienen diferentes opciones
+- Las **Organizations** tienen más opciones de control
+- **Solución**: Considera mover el repo a una GitHub Organization
+
+**Razón 3: No es necesaria**
+- Si **NO** marcas ninguna opción de "allow bypassing"
+- Las reglas automáticamente aplican a los colaboradores
+- Los administradores PUEDEN saltarlas, pero deben hacerlo conscientemente
+
+### ✅ Configuración Mínima Efectiva (sin esa opción):
+
+Aunque no tengas "Include administrators", con esto ya proteges el 90%:
+
+```
+✅ Require a pull request before merging
+   ✅ Require approvals: 2 (para main) o 1 (para develop)
+   ✅ Dismiss stale pull request approvals
+✅ Require conversation resolution before merging
+❌ Allow force pushes: DESMARCADO
+❌ Allow deletions: DESMARCADO
+```
+
+**Resultado:**
+- ✅ Colaboradores NO pueden hacer push directo
+- ✅ Se requieren Pull Requests y aprobaciones
+- ⚠️ Admins/Owners PUEDEN saltarse (pero deben hacerlo intencionalmente)
+- ✅ Es suficiente para trabajo en equipo
+
+### 💡 Tip Pro: Compromiso del Equipo
+
+Si no puedes forzar técnicamente a los admins:
+1. **Establece reglas del equipo**: Nadie hace push directo, ni admins
+2. **Documenta el proceso**: Como en estas guías
+3. **Revisar Pull Requests**: Todos sin excepción
+4. **Monitorear el historial**: `git log` muestra quién hace qué
+
+---
+
+## �📸 Referencias Visuales
 
 ### Ubicación de Settings > Branches:
 ```
@@ -224,8 +303,18 @@ git push origin feature/backend-api
 ### "No veo la opción Settings"
 → Necesitas ser **Owner** o tener permisos de **Admin** en el repositorio
 
-### "Las reglas no aplican a mí"
-→ Verifica que marcaste **"Include administrators"**
+### "No encuentro 'Include administrators' o 'Do not allow bypassing'"
+→ **Posibles razones:**
+1. **Versión de GitHub**: Esta opción ha cambiado de nombre/ubicación
+2. **Permisos**: Solo el Owner puede ver/modificar esta opción
+3. **Ubicación**: Está al FINAL de todas las opciones, haz scroll hacia abajo
+4. **Alternativa**: Si no aparece, las reglas igual aplicarán a colaboradores (no a admins)
+
+### "Las reglas no aplican a mí (soy admin)"
+→ Si eres Owner/Admin y NO marcaste "Do not allow bypassing":
+- Como admin, PUEDES saltarte las reglas (pero no deberías)
+- Los demás miembros SÍ están protegidos
+- Considera transferir la propiedad a una cuenta de organización
 
 ### "Quiero deshacer la protección"
 → Ve a Settings > Branches > Click en "Delete" en la regla que quieras eliminar
@@ -242,15 +331,15 @@ git push origin feature/backend-api
 ✅ Require pull request: 2 approvals
 ✅ Dismiss stale reviews
 ✅ Require conversation resolution
-✅ Include administrators
-✅ No bypassing
+✅ Do not allow bypassing (si está disponible)
+❌ Allow force pushes: NO
 ```
 
 ### Para `develop` (Integración):
 ```
 ✅ Require pull request: 1 approval
 ✅ Require conversation resolution
-✅ Include administrators
+✅ Do not allow bypassing (si está disponible)
 ```
 
 ### Para `feature/*` (Funcionalidades):
@@ -262,11 +351,13 @@ git push origin feature/backend-api
 
 ## 🎓 Consejos Adicionales
 
-1. **Siempre incluir administradores** en las reglas (nadie está exento)
-2. **Requerir resolución de comentarios** evita que se ignoren sugerencias
-3. **2 aprobaciones para main** asegura calidad en producción
-4. **1 aprobación para develop** mantiene agilidad sin sacrificar revisión
-5. **Proteger feature/*** evita pushes directos accidentales
+1. **Si no ves "Do not allow bypassing"**: Las reglas igual protegerán a los colaboradores
+2. **Como admin, respeta las reglas**: Aunque puedas saltarlas, usa Pull Requests
+3. **Requerir resolución de comentarios** evita que se ignoren sugerencias
+4. **2 aprobaciones para main** asegura calidad en producción
+5. **1 aprobación para develop** mantiene agilidad sin sacrificar revisión
+6. **Proteger feature/*** evita pushes directos accidentales
+7. **Considera crear una GitHub Organization**: Permite mejor control de permisos
 
 ---
 
@@ -295,8 +386,9 @@ Developer → feature/mi-rama (puede hacer push)
 - [ ] Acceder a Settings > Branches
 - [ ] Crear regla para `main` con 2 aprobaciones
 - [ ] Crear regla para `develop` con 1 aprobación
-- [ ] Marcar "Include administrators" en ambas
-- [ ] Marcar "Require conversation resolution"
+- [ ] Marcar "Require conversation resolution" en ambas
+- [ ] Marcar "Do not allow bypassing" si está disponible
+- [ ] Desmarcar "Allow force pushes" (dejar en NO)
 - [ ] (Opcional) Crear regla para `feature/*`
 - [ ] Probar que no se puede hacer push directo a main
 - [ ] Informar al equipo sobre las nuevas reglas
@@ -317,9 +409,11 @@ Developer → feature/mi-rama (puede hacer push)
 2. Click **"Add branch protection rule"**
 3. Escribe **`main`**
 4. Marca **"Require pull request"** con **2 approvals**
-5. Marca **"Include administrators"**
-6. Click **"Create"**
-7. Repite para **`develop`** con **1 approval**
+5. Marca **"Require conversation resolution"**
+6. Desmarca **"Allow force pushes"** (NO permitir)
+7. Al final: marca **"Do not allow bypassing"** (si aparece)
+8. Click **"Create"**
+9. Repite para **`develop`** con **1 approval**
 
 ¡Listo! 🔒 Tus ramas están protegidas.
 
