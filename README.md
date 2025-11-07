@@ -1,8 +1,17 @@
-# 🛒 Pasaje del Comercio
+# 🛒 Pasaje del Comercio / Comercio en Santander
 
 **Centro Comercial Digital de Santander, Colombia**
 
+[![GitHub](https://img.shields.io/badge/GitHub-Comercio_En_Santander-181717?logo=github)](https://github.com/AlexisJaimes25/Comercio_En_Santander)
+[![Issues](https://img.shields.io/github/issues/AlexisJaimes25/Comercio_En_Santander)](https://github.com/AlexisJaimes25/Comercio_En_Santander/issues)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/AlexisJaimes25/Comercio_En_Santander/pulls)
+
 Plataforma web que conecta tiendas, productos y sistemas informáticos en el departamento de Santander, diseñada para ser escalable, económica y de alta calidad.
+
+## 📚 Documentación para Desarrolladores
+
+- **[Guía de Trabajo con Git](GUIA_GIT.md)** - Flujo de trabajo y estructura de ramas
+- **[Comandos por Desarrollador](COMANDOS_POR_DESARROLLADOR.md)** - Comandos específicos para cada rol
 
 ## 🚀 Características
 
@@ -37,8 +46,8 @@ Plataforma web que conecta tiendas, productos y sistemas informáticos en el dep
 
 1. **Clonar el repositorio**
 ```bash
-git clone [URL_DEL_REPO]
-cd PasajeDelComercio
+git clone https://github.com/AlexisJaimes25/Comercio_En_Santander.git
+cd Comercio_En_Santander
 ```
 
 2. **Levantar el proyecto con Docker**
