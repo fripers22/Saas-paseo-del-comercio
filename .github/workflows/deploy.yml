@@ -1,9 +1,10 @@
 name: CD - Deploy a Producción
 
 on:
-  # Ejecutar solo cuando se hace merge a main
+  # Ejecutar solo cuando se hace merge a main (NO en develop)
   push:
-    branches: [ main ]
+    branches: 
+      - main
   # O cuando se crea un tag de versión
   release:
     types: [published]
