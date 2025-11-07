@@ -84,7 +84,7 @@ jobs:
     - name: 🧪 Ejecutar tests
       run: |
         cd frontend
-        npm test -- --passWithNoTests || echo "ℹ️ No hay tests definidos aún"
+        npm test || echo "ℹ️ No hay tests definidos aún"
     
     - name: ✅ Frontend verificado
       run: echo "✅ Frontend pasó todas las verificaciones"
