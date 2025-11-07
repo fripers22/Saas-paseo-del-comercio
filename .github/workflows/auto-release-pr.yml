@@ -1,0 +1,190 @@
+name: Auto Release PR a Main
+
+on:
+  # Ejecutar manualmente desde GitHub Actions
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión del release (ej: v1.2.0)'
+        required: true
+        type: string
+  
+  # O automáticamente cada viernes a las 5pm
+  schedule:
+    - cron: '0 17 * * 5'  # Viernes 5pm UTC
+
+jobs:
+  create-release-pr:
+    name: 🚀 Crear Release PR a Main
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 📥 Checkout código
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      
+      - name: 🔍 Verificar cambios entre develop y main
+        id: check-changes
+        run: |
+          # Obtener diferencias
+          CHANGES=$(git log origin/main..origin/develop --oneline)
+          
+          if [ -z "$CHANGES" ]; then
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+            echo "⚠️ No hay cambios entre develop y main"
+          else
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+            echo "✅ Se encontraron cambios para release"
+          fi
+          
+          # Guardar lista de cambios
+          echo "$CHANGES" > changes.txt
+      
+      - name: 📝 Generar Release Notes
+        if: steps.check-changes.outputs.has_changes == 'true'
+        id: release-notes
+        run: |
+          # Obtener versión
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            # Auto-generar versión basada en fecha
+            VERSION="v$(date +%Y.%m.%d)"
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          
+          # Obtener commits desde último release
+          LAST_TAG=$(git describe --tags --abbrev=0 origin/main 2>/dev/null || echo "")
+          
+          if [ -z "$LAST_TAG" ]; then
+            COMMITS=$(git log origin/main..origin/develop --oneline)
+          else
+            COMMITS=$(git log $LAST_TAG..origin/develop --oneline)
+          fi
+          
+          # Categorizar commits
+          FEATURES=$(echo "$COMMITS" | grep "feat:" | sed 's/^[^ ]* /- /' || echo "")
+          FIXES=$(echo "$COMMITS" | grep "fix:" | sed 's/^[^ ]* /- /' || echo "")
+          DOCS=$(echo "$COMMITS" | grep "docs:" | sed 's/^[^ ]* /- /' || echo "")
+          OTHERS=$(echo "$COMMITS" | grep -v "feat:\|fix:\|docs:" | sed 's/^[^ ]* /- /' || echo "")
+          
+          # Crear release notes
+          cat > release_notes.md <<EOF
+          ## 🎉 Release $VERSION
+          
+          **Fecha:** $(date +%Y-%m-%d)
+          
+          ### ✨ Nuevas Funcionalidades
+          $FEATURES
+          
+          ### 🐛 Correcciones de Bugs
+          $FIXES
+          
+          ### 📚 Documentación
+          $DOCS
+          
+          ### 🔧 Otros Cambios
+          $OTHERS
+          
+          ---
+          
+          ### 📊 Estadísticas
+          - **Commits:** $(echo "$COMMITS" | wc -l)
+          - **Contribuidores:** $(git log origin/main..origin/develop --format='%an' | sort -u | wc -l)
+          
+          ### ✅ Checklist Pre-Release
+          - [ ] Todas las funcionalidades probadas
+          - [ ] Tests pasando en develop
+          - [ ] Documentación actualizada
+          - [ ] No hay issues críticos abiertos
+          - [ ] Aprobación de al menos 2 team members
+          
+          ### 🚀 Instrucciones de Deploy
+          1. Revisar todos los cambios
+          2. Aprobar este PR (requiere 2 aprobaciones)
+          3. Merge a main
+          4. El deploy a producción será automático
+          
+          ### ⚠️ IMPORTANTE
+          Este PR hace release a **PRODUCCIÓN**. Revisar cuidadosamente antes de aprobar.
+          EOF
+          
+          cat release_notes.md
+      
+      - name: 🔍 Verificar si ya existe PR de release
+        if: steps.check-changes.outputs.has_changes == 'true'
+        id: check-release-pr
+        run: |
+          PR_EXISTS=$(gh pr list --base main --head develop --state open --json number --jq length)
+          echo "pr_exists=$PR_EXISTS" >> $GITHUB_OUTPUT
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: 📢 Crear Release PR
+        if: |
+          steps.check-changes.outputs.has_changes == 'true' &&
+          steps.check-release-pr.outputs.pr_exists == '0'
+        run: |
+          VERSION=${{ steps.release-notes.outputs.version }}
+          
+          gh pr create \
+            --base main \
+            --head develop \
+            --title "🚀 Release $VERSION" \
+            --body-file release_notes.md \
+            --label "release" \
+            --label "production"
+          
+          echo "✅ Release PR creado exitosamente"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: 📨 Notificar al equipo
+        if: steps.check-changes.outputs.has_changes == 'true'
+        run: |
+          VERSION=${{ steps.release-notes.outputs.version }}
+          
+          echo "📢 Release PR creado"
+          echo "Versión: $VERSION"
+          echo "URL: https://github.com/${{ github.repository }}/pulls"
+          
+          # Comentar en el PR
+          if [ "${{ steps.check-release-pr.outputs.pr_exists }}" == "0" ]; then
+            PR_NUMBER=$(gh pr list --base main --head develop --json number --jq '.[0].number')
+            
+            gh pr comment $PR_NUMBER --body "👋 **@team**
+            
+            Se ha creado un Release PR para **$VERSION**
+            
+            ⚠️ Este PR requiere **2 aprobaciones** antes de merge.
+            
+            Por favor, revisen cuidadosamente todos los cambios antes de aprobar.
+            
+            🔗 [Ver Release Notes completos](#issuecomment-top)"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: ⚠️ No hay cambios
+        if: steps.check-changes.outputs.has_changes == 'false'
+        run: |
+          echo "ℹ️ No hay cambios entre develop y main"
+          echo "No se creará Release PR"
+
+  # Job separado para ejecutar solo si hay cambios críticos
+  urgent-release:
+    name: 🚨 Release de Emergencia
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && contains(github.event.inputs.version, 'hotfix')
+    
+    steps:
+      - name: ⚠️ Advertencia de Hotfix
+        run: |
+          echo "🚨 RELEASE DE EMERGENCIA DETECTADO"
+          echo "Versión: ${{ inputs.version }}"
+          echo ""
+          echo "⚠️ Los releases de emergencia (hotfix) requieren:"
+          echo "  - Aprobación inmediata de 2 seniors"
+          echo "  - Testing exhaustivo"
+          echo "  - Documentación del incidente"
