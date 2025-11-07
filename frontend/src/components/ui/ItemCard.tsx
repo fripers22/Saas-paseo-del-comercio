@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PropsTarjetaElemento } from '../../types';
-import { formatearPrecio, truncarTexto, combinarClases } from '../../utils/formatters';
+import { truncarTexto, combinarClases } from '../../utils/formatters';
 import CalificacionEstrellas from './StarRating';
 
 const TarjetaElemento = ({ elemento, alHacerClick, esDestacado = false }: PropsTarjetaElemento) => {
@@ -36,35 +36,32 @@ const TarjetaElemento = ({ elemento, alHacerClick, esDestacado = false }: PropsT
     }
   };
   
-  // Obtener clase de precio según tipo
-  const obtenerClasePrecio = () => {
-    if (elemento.tipo === 'tienda') return 'text-gray-500 text-sm';
-    if (elemento.tipo === 'sistema') return 'text-green-600 font-bold text-lg';
-    return 'text-negro-texto font-bold text-lg';
-  };
+  // Funciones comentadas temporalmente - código legacy no utilizado actualmente
+  // const obtenerClasePrecio = () => {
+  //   if (elemento.tipo === 'tienda') return 'text-gray-500 text-sm';
+  //   if (elemento.tipo === 'sistema') return 'text-green-600 font-bold text-lg';
+  //   return 'text-negro-texto font-bold text-lg';
+  // };
   
-  // Renderizar precio según tipo
-  const renderizarPrecio = () => {
-    if (elemento.tipo === 'tienda') {
-      const tienda = elemento as any;
-      return typeof tienda.productos === 'number' && !isNaN(tienda.productos)
-        ? `${tienda.productos} productos`
-        : 'Sin productos';
-    }
-
-    if (elemento.tipo === 'sistema') {
-      const sistema = elemento as any;
-      const textoTipo = sistema.tipoPlan === 'mensual' ? '/mes' : 
-                       sistema.tipoPlan === 'anual' ? '/año' : '';
-      return typeof elemento.precio === 'number' && !isNaN(elemento.precio)
-        ? `${formatearPrecio(elemento.precio)}${textoTipo}`
-        : `Sin precio${textoTipo}`;
-    }
-
-    return typeof elemento.precio === 'number' && !isNaN(elemento.precio)
-      ? formatearPrecio(elemento.precio)
-      : 'Sin precio';
-  };
+  // const renderizarPrecio = () => {
+  //   if (elemento.tipo === 'tienda') {
+  //     const tienda = elemento as any;
+  //     return typeof tienda.productos === 'number' && !isNaN(tienda.productos)
+  //       ? `${tienda.productos} productos`
+  //       : 'Sin productos';
+  //   }
+  //   if (elemento.tipo === 'sistema') {
+  //     const sistema = elemento as any;
+  //     const textoTipo = sistema.tipoPlan === 'mensual' ? '/mes' : 
+  //                      sistema.tipoPlan === 'anual' ? '/año' : '';
+  //     return typeof elemento.precio === 'number' && !isNaN(elemento.precio)
+  //       ? `${formatearPrecio(elemento.precio)}${textoTipo}`
+  //       : `Sin precio${textoTipo}`;
+  //   }
+  //   return typeof elemento.precio === 'number' && !isNaN(elemento.precio)
+  //     ? formatearPrecio(elemento.precio)
+  //     : 'Sin precio';
+  // };
   
   return (
     <div

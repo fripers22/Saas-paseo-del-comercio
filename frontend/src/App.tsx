@@ -7,7 +7,7 @@ import ElementosDestacados from './components/sections/FeaturedItems';
 import CategoriaSeccion from './components/sections/CategorySection';
 import { AuthModal } from './components/auth/AuthModal';
 import ModalCrearTienda from './components/CreateStoreModal';
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 function App() {
   const [modalTiendaAbierto, setModalTiendaAbierto] = useState(false);

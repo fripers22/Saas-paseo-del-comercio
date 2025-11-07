@@ -6,7 +6,7 @@ import {
   CategoriaProducto,
   CategoriaTienda,
   CategoriaSistema 
-} from '../tipos';
+} from '../types';
 
 // Ciudades del departamento de Santander, Colombia
 export const ciudadesSantander = [

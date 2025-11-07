@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { usarContextoFiltros } from '../../contexts/FiltersContext';
-import { productosDestacados, tiendasDestacadas, sistemasDestacados } from '../../data/mockData';
+import { productosDestacados, sistemasDestacados } from '../../data/mockData';
 import TarjetaElemento from '../ui/ItemCard';
 
 const ElementosDestacados = () => {
@@ -128,7 +128,7 @@ const ElementosDestacados = () => {
             {elementosDestacados
               .slice(indiceActual * elementosPorPagina, (indiceActual + 1) * elementosPorPagina)
               .map((elemento) => (
-                <div key={elemento.id ?? elemento.tienda_id} className="mt-2">
+                <div key={elemento.id ?? (elemento as any).tienda_id} className="mt-2">
                   <TarjetaElemento 
                     elemento={elemento}
                     alHacerClick={(elem) => console.log('Click en destacado:', elem.titulo)}

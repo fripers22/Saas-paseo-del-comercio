@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import FormularioCrearTienda from "./CreateStoreForm";
 
 const ModalCrearTienda: React.FC<{ abierto: boolean; cerrar: () => void }> = ({ abierto, cerrar }) => {

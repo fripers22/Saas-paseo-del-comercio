@@ -1,4 +1,4 @@
-import { CredencialesLogin, DatosRegistro } from '../tipos';
+import { CredencialesLogin, DatosRegistro } from '../types';
 
 const API_BASE = 'http://localhost:5000/auth';
 

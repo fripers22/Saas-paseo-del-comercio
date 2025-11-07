@@ -76,7 +76,9 @@ export default function FormularioCrearTienda() {
       const result = await response.json();
       if (response.ok) {
         alert("Tienda creada exitosamente");
+        // @ts-ignore - Funciones globales para cerrar modal y actualizar
         if (typeof window.cerrarModalCrearTienda === 'function') window.cerrarModalCrearTienda();
+        // @ts-ignore - Funciones globales para cerrar modal y actualizar
         if (typeof window.actualizarTiendas === 'function') window.actualizarTiendas();
       } else {
         alert(result.error || "Error al crear la tienda");
