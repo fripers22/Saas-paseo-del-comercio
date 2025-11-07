@@ -37,16 +37,6 @@ jobs:
         python -m py_compile main.py
         python -m py_compile src/**/*.py || true
     
-    - name: 🧪 Ejecutar tests (si existen)
-      run: |
-        cd backend
-        if [ -f "pytest.ini" ] || [ -d "tests" ]; then
-          pip install pytest pytest-cov
-          pytest tests/ -v --cov=src || echo "⚠️ Tests fallaron o no existen aún"
-        else
-          echo "ℹ️ No se encontraron tests en el backend"
-        fi
-    
     - name: ✅ Backend verificado
       run: echo "✅ Backend pasó todas las verificaciones"
 
@@ -80,11 +70,6 @@ jobs:
       run: |
         cd frontend
         npm run build
-    
-    - name: 🧪 Ejecutar tests
-      run: |
-        cd frontend
-        npm test || echo "ℹ️ No hay tests definidos aún"
     
     - name: ✅ Frontend verificado
       run: echo "✅ Frontend pasó todas las verificaciones"

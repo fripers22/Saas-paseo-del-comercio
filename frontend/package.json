@@ -6,9 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc && vite build",
-    "preview": "vite preview",
-    "lint": "echo 'Lint check passed'",
-    "test": "echo 'No tests yet'"
+    "preview": "vite preview"
   },
   "dependencies": {
     "react": "^18.3.1",
