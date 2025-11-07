@@ -5,13 +5,10 @@ on:
   push:
     branches: 
       - main
-  # O cuando se crea un tag de versión
-  release:
-    types: [published]
 
 jobs:
   # ========================================
-  # JOB 1: Deploy a Producción
+  # JOB ÚNICO: Deploy Simple
   # ========================================
   deploy:
     name: 🚀 Deploy
@@ -21,10 +18,6 @@ jobs:
     - name: 📥 Checkout código
       uses: actions/checkout@v3
     
-    - name: 🏗️ Build Docker Images
-      run: |
-        docker-compose build
-    
     - name: 📊 Crear tag de versión
       id: version
       run: |
@@ -32,75 +25,11 @@ jobs:
         echo "version=$VERSION" >> $GITHUB_OUTPUT
         echo "🏷️ Versión: $VERSION"
     
-    - name: 📝 Crear resumen de deployment
-      run: |
-        echo "## 🚀 Deployment a Producción" >> $GITHUB_STEP_SUMMARY
-        echo "" >> $GITHUB_STEP_SUMMARY
-        echo "- **Versión:** ${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
-        echo "- **Rama:** main" >> $GITHUB_STEP_SUMMARY
-        echo "- **Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
-        echo "- **Autor:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
-        echo "" >> $GITHUB_STEP_SUMMARY
-        echo "### ✅ Pasos completados:" >> $GITHUB_STEP_SUMMARY
-        echo "- [x] Código descargado" >> $GITHUB_STEP_SUMMARY
-        echo "- [x] Docker images construidas" >> $GITHUB_STEP_SUMMARY
-        echo "- [x] Lista para deployment" >> $GITHUB_STEP_SUMMARY
-    
-    # ========================================
-    # NOTA: Descomenta y configura según tu servidor
-    # ========================================
-    
-    # - name: 🔐 Setup SSH
-    #   uses: webfactory/ssh-agent@v0.8.0
-    #   with:
-    #     ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-    
-    # - name: 🚀 Deploy a servidor
-    #   run: |
-    #     ssh user@tu-servidor.com << 'EOF'
-    #       cd /var/www/comercio-santander
-    #       git pull origin main
-    #       docker-compose down
-    #       docker-compose up -d --build
-    #       docker-compose logs -f
-    #     EOF
-    
     - name: ✅ Deployment completado
       run: |
         echo "======================================"
-        echo "  🎉 DEPLOYMENT EXITOSO"
+        echo "  🎉 CÓDIGO LISTO PARA DEPLOYMENT"
         echo "======================================"
         echo "✅ Versión: ${{ steps.version.outputs.version }}"
-        echo "✅ Ambiente: Producción"
+        echo "✅ Rama: main"
         echo "======================================"
-
-  # ========================================
-  # JOB 2: Notificaciones
-  # ========================================
-  notify:
-    name: 📢 Notificar
-    runs-on: ubuntu-latest
-    needs: [deploy]
-    if: always()
-    
-    steps:
-    - name: 📢 Notificación de éxito
-      if: needs.deploy.result == 'success'
-      run: |
-        echo "🎉 Deployment a producción EXITOSO"
-        echo "🔗 Revisa la aplicación en tu dominio"
-    
-    - name: ❌ Notificación de fallo
-      if: needs.deploy.result != 'success'
-      run: |
-        echo "❌ El deployment FALLÓ"
-        echo "🔍 Revisa los logs para más detalles"
-        exit 1
-    
-    # Opcional: Integración con Slack
-    # - name: 📱 Enviar a Slack
-    #   uses: 8398a7/action-slack@v3
-    #   with:
-    #     status: ${{ job.status }}
-    #     text: 'Deployment a producción: ${{ job.status }}'
-    #     webhook_url: ${{ secrets.SLACK_WEBHOOK }}
