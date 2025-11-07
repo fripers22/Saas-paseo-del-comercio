@@ -1,11 +1,11 @@
 from flask import Blueprint, request, jsonify
-from src.Controllers.auth_controller import (
+from src.controllers.auth_controller import (
     validar_usuario,
     validar_correo,
     crear_usuario,
 )
 from flask_login import login_user, logout_user, login_required
-from ..Models.user_model import Usuario
+from ..models.user_model import Usuario
 from src import db
 
 auth_bp = Blueprint("auth", __name__)

@@ -51,17 +51,17 @@ def create_app():
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"
 
-    from .Models.rol_model import Rol
-    from .Models.user_model import Usuario
-    from .Models.tienda_model import Tienda
-    from .Models.calificacion_tienda_model import CalificacionTienda
+    from .models.role_model import Rol
+    from .models.user_model import Usuario
+    from .models.store_model import Tienda
+    from .models.store_rating_model import CalificacionTienda
 
     @login_manager.user_loader
     def load_user(user_id):
         return Usuario.query.get(int(user_id))
 
-    from .Routes.auth_route import auth_bp
-    from .Routes.tienda_route import tienda_bp
+    from .routes.auth_route import auth_bp
+    from .routes.store_route import tienda_bp
 
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(tienda_bp, url_prefix="/tienda")
@@ -74,8 +74,8 @@ def create_app():
                 create_database(app.config["SQLALCHEMY_DATABASE_URI"])
                 print("Base de datos MySQL creada")
 
-            from .Models.rol_model import Rol  # ← PRIMERO la tabla referenciada
-            from .Models.user_model import Usuario
+            from .models.role_model import Rol  # ← PRIMERO la tabla referenciada
+            from .models.user_model import Usuario
 
             db.create_all()
             create_initial_roles()
@@ -90,7 +90,7 @@ def create_app():
 def create_initial_roles():
     """Crear roles con autoflush deshabilitado"""
     try:
-        from .Models.rol_model import Rol
+        from .models.role_model import Rol
 
         roles = ["Administrador", "Empleado", "Cliente"]
 
@@ -109,7 +109,7 @@ def create_initial_roles():
 def create_admin():
     """Crear admin del sistema"""
     try:
-        from .Models.user_model import Usuario
+        from .models.user_model import Usuario
 
         if Usuario.query.filter_by(email=ADMIN_EMAIL).first():
             print("✓ Admin ya existe")

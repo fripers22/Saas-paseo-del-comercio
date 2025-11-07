@@ -1,12 +1,12 @@
-import { ProveedorAuth } from './contextos/ContextoAuth';
-import { ProveedorAuthModal } from './contextos/ContextoAuthModal'; // ← Nuevo
-import { ProveedorContextoFiltros } from './contextos/ContextoFiltros';
-import Encabezado from './componentes/diseno/Encabezado';
-import BarraFiltros from './componentes/diseno/BarraFiltros';
-import ElementosDestacados from './componentes/secciones/ElementosDestacados';
-import CategoriaSeccion from './componentes/secciones/CategoriaSeccion';
-import { AuthModal } from './componentes/auth/AuthModal';
-import ModalCrearTienda from './componentes/ModalCrearTienda';
+import { ProveedorAuth } from './contexts/AuthContext';
+import { ProveedorAuthModal } from './contexts/AuthModalContext'; // ← Nuevo
+import { ProveedorContextoFiltros } from './contexts/FiltersContext';
+import Encabezado from './components/design/Header';
+import BarraFiltros from './components/design/FilterBar';
+import ElementosDestacados from './components/sections/FeaturedItems';
+import CategoriaSeccion from './components/sections/CategorySection';
+import { AuthModal } from './components/auth/AuthModal';
+import ModalCrearTienda from './components/CreateStoreModal';
 import React, { useState } from 'react';
 
 function App() {

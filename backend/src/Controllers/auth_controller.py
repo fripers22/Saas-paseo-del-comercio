@@ -1,5 +1,5 @@
 from src import db
-from ..Models.user_model import Usuario
+from ..models.user_model import Usuario
 from sqlalchemy import desc
 
 

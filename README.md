@@ -10,8 +10,8 @@ Plataforma web que conecta tiendas, productos y sistemas informáticos en el dep
 
 ## 📚 Documentación para Desarrolladores
 
-- **[Guía de Trabajo con Git](GUIA_GIT.md)** - Flujo de trabajo y estructura de ramas
-- **[Comandos por Desarrollador](COMANDOS_POR_DESARROLLADOR.md)** - Comandos específicos para cada rol
+- **[Guía de Trabajo en Equipo](GUIA_TRABAJO_EQUIPO.md)** - Guía completa de Git, flujo de trabajo, comandos y mejores prácticas
+- **[Setup del Proyecto](SETUP.md)** - Configuración inicial del entorno de desarrollo
 
 ## 🚀 Características
 
