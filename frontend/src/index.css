@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fuente personalizada Lemiesz */
+@font-face {
+  font-family: 'Lemiesz';
+  src: url('./activos/fuentes/Lemiesz.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  
+  body {
+    margin: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #FCD34D;
+    color: #1F2937;
+    line-height: 1.6;
+  }
+}
+
+@layer components {
+  .titulo-empresa {
+    font-family: 'Lemiesz', serif, sans-serif;
+    font-weight: 900;
+    -webkit-text-stroke: 0.5px currentColor;
+    text-shadow: 0 0 1px currentColor;
+    letter-spacing: -0.5px;
+  }
+  
+  .titulo-seccion {
+    font-weight: 900;
+    letter-spacing: -0.3px;
+    text-shadow: 0 0 1px currentColor;
+  }
+  
+  .transicion-suave {
+    @apply transition-all duration-300 ease-in-out;
+  }
+}

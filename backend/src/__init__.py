@@ -1,0 +1,128 @@
+from flask import Flask, render_template
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager
+from flask_cors import CORS
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+db = SQLAlchemy()
+login_manager = LoginManager()
+
+DB_HOST = os.environ.get("DB_HOST", "database")
+DB_PORT = os.environ.get("DB_PORT", "3306")
+DB_NAME = os.environ.get("DB_NAME", "pasaje_comercio")
+DB_USER = os.environ.get("DB_USER", "app_user")
+DB_PASSWORD = os.environ.get("DB_PASSWORD", "")
+
+ADMIN_NAME = "Admin"
+ADMIN_EMAIL = "admin@gestion.com"
+ADMIN_PASS = "TSzxvDl1nQ"
+
+if not DB_PASSWORD:
+    raise ValueError("DB_PASSWORD no está definida en las variables de entorno")
+
+
+def create_app():
+    app = Flask(__name__, static_folder="static", static_url_path="/static")
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "3423423fd3")
+    app.config["SQLALCHEMY_DATABASE_URI"] = (
+        f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+    )
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config["DEBUG"] = True
+    app.config["PROPAGATE_EXCEPTIONS"] = True  
+    app.config["PRESERVE_CONTEXT_ON_EXCEPTION"] = False
+
+    CORS(
+        app,
+        origins=["http://localhost:3000"],
+        supports_credentials=True,
+        methods=["GET", "POST", "PUT", "DELETE"],
+        allow_headers=["Content-Type", "Authorization"],
+    )
+    db.init_app(app)
+
+    @app.errorhandler(404)
+    def error_404(error):
+        return {"error": "Recurso no encontrado", "status": 404}, 404
+
+    login_manager.init_app(app)
+    login_manager.login_view = "auth.login"
+
+    from .Models.rol_model import Rol
+    from .Models.user_model import Usuario
+    from .Models.tienda_model import Tienda
+    from .Models.calificacion_tienda_model import CalificacionTienda
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        return Usuario.query.get(int(user_id))
+
+    from .Routes.auth_route import auth_bp
+    from .Routes.tienda_route import tienda_bp
+
+    app.register_blueprint(auth_bp, url_prefix="/auth")
+    app.register_blueprint(tienda_bp, url_prefix="/tienda")
+
+    with app.app_context():
+        try:
+            from sqlalchemy_utils import database_exists, create_database
+
+            if not database_exists(app.config["SQLALCHEMY_DATABASE_URI"]):
+                create_database(app.config["SQLALCHEMY_DATABASE_URI"])
+                print("Base de datos MySQL creada")
+
+            from .Models.rol_model import Rol  # ← PRIMERO la tabla referenciada
+            from .Models.user_model import Usuario
+
+            db.create_all()
+            create_initial_roles()
+            create_admin()
+
+        except Exception as e:
+            print(f"Error inicializando base de datos: {e}")
+
+    return app
+
+
+def create_initial_roles():
+    """Crear roles con autoflush deshabilitado"""
+    try:
+        from .Models.rol_model import Rol
+
+        roles = ["Administrador", "Empleado", "Cliente"]
+
+        with db.session.no_autoflush:
+            for rol_nombre in roles:
+                if not Rol.query.filter_by(nombre_rol=rol_nombre).first():
+                    rol = Rol(nombre_rol=rol_nombre)
+                    db.session.add(rol)
+
+        print("✓ Roles iniciales creados")
+    except Exception as e:
+        db.session.rollback()
+        print(f"✗ Error creando roles: {e}")
+
+
+def create_admin():
+    """Crear admin del sistema"""
+    try:
+        from .Models.user_model import Usuario
+
+        if Usuario.query.filter_by(email=ADMIN_EMAIL).first():
+            print("✓ Admin ya existe")
+            return
+
+        admin = Usuario(
+            username=ADMIN_NAME, email=ADMIN_EMAIL, password=ADMIN_PASS, rol_id=1
+        )
+
+        db.session.add(admin)
+        db.session.commit()
+        print("✓ Admin creado exitosamente")
+
+    except Exception as e:
+        db.session.rollback()
+        print(f"✗ Error creando admin: {e}")
