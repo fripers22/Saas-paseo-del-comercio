@@ -39,3 +39,7 @@ logs/
 # Ignorar archivos de base de datos local
 *.sqlite
 *.db
+
+# Python cache
+*.pyc
+__pycache__/
