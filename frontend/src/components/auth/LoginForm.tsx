@@ -14,9 +14,12 @@ export const FormularioLogin: React.FC = () => {
     setError('');
     setCargando(true);
 
+    console.log('📋 [LoginForm] Submit iniciado');
     try {
       await login({ email, password });
+      console.log('✅ [LoginForm] Login completado exitosamente');
     } catch (err) {
+      console.error('❌ [LoginForm] Error en login:', err);
       setError('Error al iniciar sesión. Verifica tus credenciales.');
     } finally {
       setCargando(false);

@@ -55,6 +55,9 @@ def create_app():
     from .models.user_model import Usuario
     from .models.store_model import Tienda
     from .models.store_rating_model import CalificacionTienda
+    from .models.product_model import Producto
+    from .models.product_image_model import ProductoImagen
+    from .models.onboarding_model import OnboardingStatus
 
     @login_manager.user_loader
     def load_user(user_id):
@@ -62,9 +65,13 @@ def create_app():
 
     from .routes.auth_route import auth_bp
     from .routes.store_route import tienda_bp
+    from .routes.product_route import producto_bp
+    from .routes.onboarding_route import onboarding_bp
 
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(tienda_bp, url_prefix="/tienda")
+    app.register_blueprint(producto_bp, url_prefix="/producto")
+    app.register_blueprint(onboarding_bp, url_prefix="/onboarding")
 
     with app.app_context():
         try:

@@ -33,8 +33,11 @@ def crear_usuario(username, email, password, telefono):
     try:
         db.session.add(nuevo_usuario)
         db.session.commit()
-
+        print(f"✅ Usuario creado exitosamente: {email}")
         return nuevo_usuario
     except Exception as e:
         db.session.rollback()
-        return print(f"Error crear usuario: {e}")
+        print(f"❌ Error crear usuario: {e}")
+        import traceback
+        traceback.print_exc()
+        return None

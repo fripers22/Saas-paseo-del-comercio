@@ -1,4 +1,4 @@
-import { createContext, useContext, useReducer, useCallback } from 'react';
+import { createContext, useContext, useReducer, useCallback, useMemo } from 'react';
 import { EstadoFiltros, ContextoFiltrosInterface, TipoSeccion } from '../types';
 
 // Estado inicial
@@ -127,18 +127,21 @@ export const ProveedorContextoFiltros: React.FC<PropsProveedorContextoFiltros> =
     dispatch({ tipo: 'LIMPIAR_FILTROS' });
   }, []);
 
-  // Valor del contexto
-  const valorContexto: ContextoFiltrosInterface = {
+  // Memoizar las acciones
+  const acciones = useMemo(() => ({
+    cambiarSeccion,
+    toggleCategoria,
+    seleccionarCiudad,
+    actualizarBusqueda,
+    toggleFiltros,
+    limpiarFiltros
+  }), [cambiarSeccion, toggleCategoria, seleccionarCiudad, actualizarBusqueda, toggleFiltros, limpiarFiltros]);
+
+  // Memoizar el valor del contexto
+  const valorContexto = useMemo(() => ({
     estado,
-    acciones: {
-      cambiarSeccion,
-      toggleCategoria,
-      seleccionarCiudad,
-      actualizarBusqueda,
-      toggleFiltros,
-      limpiarFiltros
-    }
-  };
+    acciones
+  }), [estado, acciones]);
 
   return (
     <ContextoFiltros.Provider value={valorContexto}>

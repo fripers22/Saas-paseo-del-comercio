@@ -25,13 +25,17 @@ export const FormularioRegistro: React.FC = () => {
     e.preventDefault();
     setError('');
 
+    console.log('📋 [RegisterForm] Submit iniciado');
+
     // Validaciones
     if (datos.password !== datos.confirmarPassword) {
+      console.warn('⚠️ [RegisterForm] Las contraseñas no coinciden');
       setError('Las contraseñas no coinciden');
       return;
     }
 
     if (datos.password.length < 6) {
+      console.warn('⚠️ [RegisterForm] Contraseña muy corta');
       setError('La contraseña debe tener al menos 6 caracteres');
       return;
     }
@@ -39,10 +43,13 @@ export const FormularioRegistro: React.FC = () => {
     setCargando(true);
 
     try {
+      console.log('📤 [RegisterForm] Enviando datos de registro...');
       // Enviar solo los datos necesarios al backend
       const { confirmarPassword, ...datosEnvio } = datos;
       await registro(datosEnvio);
+      console.log('✅ [RegisterForm] Registro completado exitosamente');
     } catch (err) {
+      console.error('❌ [RegisterForm] Error en registro:', err);
       setError(err instanceof Error ? err.message : 'Error al registrar usuario');
     } finally {
       setCargando(false);

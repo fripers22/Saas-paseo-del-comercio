@@ -11,7 +11,7 @@ const ModalCrearTienda: React.FC<{ abierto: boolean; cerrar: () => void }> = ({ 
           <button onClick={cerrar} className="text-gray-500 hover:text-gray-700 text-2xl">×</button>
         </div>
         <div className="p-6">
-          <FormularioCrearTienda />
+          <FormularioCrearTienda onSuccess={cerrar} />
         </div>
       </div>
     </div>

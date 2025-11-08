@@ -1,19 +1,67 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { usarAuthModal } from '../../contexts/AuthModalContext';
 import { FormularioLogin } from './LoginForm';
 import { FormularioRegistro } from './RegisterForm';
+import { onboardingService } from '../../data/onboardingService';
 
 export const AuthModal: React.FC = () => {
   const { usuario } = useAuth();
   const { modalAbierto, cerrarModal, mostrarRegistro, cambiarVista } = usarAuthModal();
+  const navigate = useNavigate();
+  const [verificandoOnboarding, setVerificandoOnboarding] = useState(false);
 
-  // Si el usuario está logueado o el modal no está abierto, no renderizar nada
-  if (usuario || !modalAbierto) {
+  // Redirigir después de login/registro exitoso SOLO si el modal está abierto
+  useEffect(() => {
+    console.log('🔍 [AuthModal useEffect] usuario:', usuario ? '✅ Existe' : '❌ null', 'modalAbierto:', modalAbierto);
+    
+    if (usuario && modalAbierto && !verificandoOnboarding) {
+      console.log('✅ [AuthModal] Usuario detectado con modal abierto, verificando onboarding...');
+      setVerificandoOnboarding(true);
+      
+      // Verificar estado de onboarding para decidir a dónde redirigir
+      onboardingService.obtenerEstado()
+        .then((estado) => {
+          console.log('📊 [AuthModal] Estado onboarding recibido:', estado);
+          cerrarModal();
+          
+          setTimeout(() => {
+            if (estado.onboarding_completado) {
+              console.log('✅ [AuthModal] Onboarding completado, redirigiendo al inicio');
+              navigate('/');
+            } else {
+              console.log('🚀 [AuthModal] Onboarding incompleto, redirigiendo a /onboarding');
+              navigate('/onboarding');
+            }
+            setVerificandoOnboarding(false);
+          }, 100);
+        })
+        .catch((error) => {
+          console.error('❌ [AuthModal] Error verificando onboarding:', error);
+          // En caso de error, redirigir a onboarding por seguridad
+          cerrarModal();
+          setTimeout(() => {
+            navigate('/onboarding');
+            setVerificandoOnboarding(false);
+          }, 100);
+        });
+    }
+  }, [usuario, modalAbierto, verificandoOnboarding, cerrarModal, navigate]);
+
+  // Si el modal no está abierto, no renderizar nada
+  if (!modalAbierto) {
+    console.log('⏸️ [AuthModal] Modal cerrado, no renderizando');
     return null;
   }
 
-  console.log('🎯 Renderizando modal...');
+  // Si el usuario ya está logueado, no renderizar el modal
+  if (usuario) {
+    console.log('👤 [AuthModal] Usuario ya logueado, no renderizando modal');
+    return null;
+  }
+
+  console.log('🎯 [AuthModal] Renderizando modal de autenticación');
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">

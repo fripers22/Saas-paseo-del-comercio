@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { TipoSeccion } from '../../types';
 import { usarContextoFiltros } from '../../contexts/FiltersContext';
 import { combinarClases } from '../../utils/formatters';
@@ -7,7 +8,8 @@ import { usarAuthModal } from '../../contexts/AuthModalContext';
 const Encabezado = () => {
   const { estado, acciones } = usarContextoFiltros();
   const { usuario, logout } = useAuth();
-  const { abrirModal } = usarAuthModal() // ← Añadir
+  const { abrirModal } = usarAuthModal();
+  const navigate = useNavigate();
 
   const secciones: { id: TipoSeccion; nombre: string; icono: string; descripcion: string }[] = [
     {
@@ -31,12 +33,12 @@ const Encabezado = () => {
   ];
 
   const manejarClickNegocio = () => {
-    console.log('✅ Botón clickeado - usuario:', usuario); // ← Añade esto
-
+    console.log('🚀 [Header] Click en botón negocio. Usuario:', usuario ? '✅ Logueado' : '❌ No logueado');
     if (usuario) {
-      console.log('Usuario logueado, redirigiendo a dashboard...');
+      console.log('➡️ [Header] Navegando a /dashboard');
+      navigate('/dashboard');
     } else {
-      console.log('Abriendo modal de auth...'); // ← Y esto
+      console.log('🔓 [Header] Abriendo modal de autenticación');
       abrirModal();
     }
   };

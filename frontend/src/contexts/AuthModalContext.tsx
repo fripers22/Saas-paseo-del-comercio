@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useCallback, useMemo } from 'react';
 
 interface AuthModalContextType {
   modalAbierto: boolean;
@@ -14,30 +14,30 @@ export const ProveedorAuthModal: React.FC<{ children: ReactNode }> = ({ children
   const [modalAbierto, setModalAbierto] = useState(false);
   const [mostrarRegistro, setMostrarRegistro] = useState(false);
 
-  const abrirModal = (mostrarRegistroInicial: boolean = false) => {
+  const abrirModal = useCallback((mostrarRegistroInicial: boolean = false) => {
     setMostrarRegistro(mostrarRegistroInicial);
     setModalAbierto(true);
-    console.log('🔓 Modal abierto - vista:', mostrarRegistroInicial ? 'registro' : 'login');
-  };
+  }, []);
 
-  const cerrarModal = () => {
+  const cerrarModal = useCallback(() => {
     setModalAbierto(false);
     setMostrarRegistro(false);
-    console.log('🔒 Modal cerrado');
-  };
+  }, []);
 
-  const cambiarVista = (mostrarRegistro: boolean) => {
+  const cambiarVista = useCallback((mostrarRegistro: boolean) => {
     setMostrarRegistro(mostrarRegistro);
-  };
+  }, []);
+
+  const contextValue = useMemo(() => ({
+    modalAbierto,
+    mostrarRegistro,
+    abrirModal,
+    cerrarModal,
+    cambiarVista
+  }), [modalAbierto, mostrarRegistro, abrirModal, cerrarModal, cambiarVista]);
 
   return (
-    <AuthModalContext.Provider value={{
-      modalAbierto,
-      mostrarRegistro,
-      abrirModal,
-      cerrarModal,
-      cambiarVista
-    }}>
+    <AuthModalContext.Provider value={contextValue}>
       {children}
     </AuthModalContext.Provider>
   );

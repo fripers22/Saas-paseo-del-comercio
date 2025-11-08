@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { Usuario, CredencialesLogin, DatosRegistro } from '../types';
 import { apiService } from '../data/apiService';
 
@@ -30,42 +30,58 @@ export const ProveedorAuth: React.FC<{ children: React.ReactNode }> = ({ childre
     setCargando(false);
   }, []);
 
-  const login = async (credenciales: CredencialesLogin) => {
+  const login = useCallback(async (credenciales: CredencialesLogin) => {
     try {
+      console.log('🔐 [AuthContext] Iniciando login con:', credenciales.email);
       const resultado = await apiService.login(credenciales);
+      console.log('✅ [AuthContext] Login exitoso, usuario recibido:', resultado.usuario);
       
       // Guardar en estado y localStorage
       setUsuario(resultado.usuario);
       localStorage.setItem('token', resultado.token);
       localStorage.setItem('usuario', JSON.stringify(resultado.usuario));
+      console.log('💾 [AuthContext] Usuario guardado en estado y localStorage');
       
     } catch (error) {
+      console.error('❌ [AuthContext] Error en login:', error);
       throw error;
     }
-  };
+  }, []);
 
-  const registro = async (datos: DatosRegistro) => {
+  const registro = useCallback(async (datos: DatosRegistro) => {
     try {
+      console.log('📝 [AuthContext] Iniciando registro con:', datos.email);
       const resultado = await apiService.registrar(datos);
+      console.log('✅ [AuthContext] Registro exitoso, usuario recibido:', resultado.usuario);
       
       // Auto-login después del registro
       setUsuario(resultado.usuario);
       localStorage.setItem('token', resultado.token);
       localStorage.setItem('usuario', JSON.stringify(resultado.usuario));
+      console.log('💾 [AuthContext] Usuario guardado en estado y localStorage después de registro');
       
     } catch (error) {
+      console.error('❌ [AuthContext] Error en registro:', error);
       throw error;
     }
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setUsuario(null);
     localStorage.removeItem('token');
     localStorage.removeItem('usuario');
-  };
+  }, []);
+
+  const contextValue = useMemo(() => ({
+    usuario,
+    cargando,
+    login,
+    registro,
+    logout
+  }), [usuario, cargando, login, registro, logout]);
 
   return (
-    <AuthContext.Provider value={{ usuario, cargando, login, registro, logout }}>
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );

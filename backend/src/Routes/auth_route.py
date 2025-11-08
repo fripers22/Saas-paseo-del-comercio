@@ -37,11 +37,15 @@ def login():
 @auth_bp.route("/registro", methods=["POST"])
 def registro():
     data = request.get_json()
+    
+    print(f"📥 [Registro] Datos recibidos: {data}")
 
     existe = validar_correo(correo=data.get("email"))
     if existe:
+        print(f"⚠️ [Registro] Usuario ya existe: {data.get('email')}")
         return jsonify({"error": "El usuario ya existe"}), 400
 
+    print(f"🔄 [Registro] Creando usuario...")
     nuevo_usuario = crear_usuario(
         username=data.get("username"),
         email=data.get("email"),
