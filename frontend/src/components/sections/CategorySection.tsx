@@ -27,11 +27,11 @@ const CategoriaSeccion = () => {
     // Crear variaciones de los elementos base para cada categoría
     return baseElements.map((elemento, index) => ({
       ...elemento,
-      id: `${categoriaId}-${elemento.id}-${index}`,
+      id: `${categoriaId}-${(elemento as any).id}-${index}`,
       categoria: categoriaId as any,
       // Variar precios ligeramente para cada categoría
-      precio: elemento.precio + (categoriaId.length * 1000) + (index * 500)
-    }));
+      precio: (elemento as any).precio + (categoriaId.length * 1000) + (index * 500)
+    })) as (Producto | Tienda | Sistema)[];
   };
 
   const categorias = obtenerCategorias();
@@ -156,7 +156,7 @@ const CategoriaSeccion = () => {
                     {elementosCategoria
                       .slice(indiceActual * elementosPorPagina, (indiceActual + 1) * elementosPorPagina)
                       .map((elemento) => (
-                        <div key={elemento.id} className="mt-2">
+                        <div key={(elemento as any).id} className="mt-2">
                           <TarjetaElemento 
                             elemento={elemento}
                           />

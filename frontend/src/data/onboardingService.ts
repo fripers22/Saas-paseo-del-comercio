@@ -120,13 +120,6 @@ export const onboardingService = {
     imagenes_producto_base64?: string[];
   }): Promise<{ tienda: any; producto: any }> {
     
-      tieneTienda: !!data.tienda,
-      tieneProducto: !!data.producto,
-      tieneFotoPerfil: !!data.foto_perfil_base64,
-      tieneFotoPortada: !!data.foto_portada_base64,
-      cantidadImagenesProducto: data.imagenes_producto_base64?.length || 0
-    });
-    
     const payload = {
       tienda_data: data.tienda,
       producto_data: data.producto,
@@ -134,13 +127,6 @@ export const onboardingService = {
       foto_portada_base64: data.foto_portada_base64,
       imagenes_producto_base64: data.imagenes_producto_base64 || [],
     };
-    
-      tienda_data_keys: Object.keys(payload.tienda_data || {}),
-      producto_data_keys: Object.keys(payload.producto_data || {}),
-      foto_perfil_size: payload.foto_perfil_base64?.length || 0,
-      foto_portada_size: payload.foto_portada_base64?.length || 0,
-      imagenes_count: payload.imagenes_producto_base64.length
-    });
     
     
     try {
@@ -153,12 +139,6 @@ export const onboardingService = {
         body: JSON.stringify(payload),
       });
       
-        status: response.status,
-        statusText: response.statusText,
-        ok: response.ok,
-        headers: Object.fromEntries(response.headers.entries())
-      });
-      
       if (!response.ok) {
         let errorMessage = 'Error al completar onboarding';
         
@@ -166,7 +146,7 @@ export const onboardingService = {
           const error = await response.json();
           errorMessage = error.error || errorMessage;
         } catch (parseError) {
-          const textError = await response.text();
+          // Error parseando JSON, usar mensaje por defecto
         }
         
         throw new Error(errorMessage);

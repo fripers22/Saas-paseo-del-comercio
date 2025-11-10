@@ -128,7 +128,7 @@ const ElementosDestacados = () => {
             {elementosDestacados
               .slice(indiceActual * elementosPorPagina, (indiceActual + 1) * elementosPorPagina)
               .map((elemento) => (
-                <div key={elemento.id ?? (elemento as any).tienda_id} className="mt-2">
+                <div key={(elemento as any).id ?? (elemento as any).tienda_id} className="mt-2">
                   <TarjetaElemento 
                     elemento={elemento}
                     esDestacado={true}
