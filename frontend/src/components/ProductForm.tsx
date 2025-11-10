@@ -8,7 +8,7 @@ import { ImageUploader } from './ui/ImageUploader';
 import { useImageUpload } from '../hooks/useImageUpload';
 import { formatearPrecioInput, limpiarPrecioFormateado } from '../utils/formatters';
 import { onboardingCache } from '../utils/onboardingCache';
-import { filesToBase64Array } from '../utils/fileToBase64';
+import { filesToBase64Array, base64ToFile } from '../utils/fileToBase64';
 import type { ProductoFormData, CategoriaProducto } from '../types';
 
 const productSchema = z.object({
@@ -69,14 +69,69 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
         setPrecioDisplay(cachedProducto.data.precio);
       }
       
-      // TODO: Restaurar imágenes si existen
-      // Las imágenes son más complejas porque useImageUpload tiene su propio estado
+      // Restaurar imágenes si existen
+      if (cachedProducto.imagenes && cachedProducto.imagenes.length > 0) {
+        // Convertir base64 a Files y agregarlas al ImageUploader
+        const restaurarImagenes = async () => {
+          try {
+            const files: File[] = [];
+            for (let i = 0; i < cachedProducto.imagenes!.length; i++) {
+              const base64 = cachedProducto.imagenes![i];
+              const file = base64ToFile(base64, `producto_img${i + 1}.jpg`);
+              files.push(file);
+            }
+            // Agregar las imágenes al hook de upload
+            imageUpload.agregarImagenes(files);
+          } catch (error) {
+            console.error('Error restaurando imágenes:', error);
+          }
+        };
+        restaurarImagenes();
+      }
       
       toast.success('Datos del producto restaurados');
     } else {
       console.log('ℹ️ [ProductForm] No hay datos de producto en caché');
     }
   }, [reset]);
+
+  // Auto-guardar datos del formulario mientras el usuario llena los campos
+  const formData = watch();
+  useEffect(() => {
+    // Debounce: guardar después de 1 segundo de inactividad
+    const timer = setTimeout(() => {
+      if (formData.nombre || formData.descripcion || formData.precio) {
+        const cachedProducto = onboardingCache.getProducto();
+        const imagenesBase64 = cachedProducto?.imagenes || [];
+        
+        onboardingCache.saveProducto(formData as Partial<ProductoFormData>, imagenesBase64);
+        console.log('💾 [ProductForm] Datos auto-guardados en caché');
+      }
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [formData]);
+
+  // Guardar imágenes automáticamente cuando cambien
+  useEffect(() => {
+    const guardarImagenes = async () => {
+      const archivos = imageUpload.obtenerArchivos();
+      if (archivos.length > 0) {
+        try {
+          const imagenesBase64 = await filesToBase64Array(archivos);
+          const cachedProducto = onboardingCache.getProducto();
+          const productData = cachedProducto?.data || formData;
+          
+          onboardingCache.saveProducto(productData as Partial<ProductoFormData>, imagenesBase64);
+          console.log('✅ [ProductForm] Imágenes guardadas automáticamente en caché');
+        } catch (error) {
+          console.error('❌ [ProductForm] Error guardando imágenes:', error);
+        }
+      }
+    };
+    
+    guardarImagenes();
+  }, [imageUpload.imagenes, formData]);
 
   const handlePrecioChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const valor = e.target.value;

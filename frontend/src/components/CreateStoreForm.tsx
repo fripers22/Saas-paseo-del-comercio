@@ -174,6 +174,46 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
     }
   }, [reset]);
 
+  // Guardar foto de perfil en cache automáticamente cuando cambie
+  useEffect(() => {
+    if (fotoPerfil) {
+      const guardarFotoPerfil = async () => {
+        try {
+          const fotoPerfilBase64 = await fileToBase64(fotoPerfil);
+          const cachedData = onboardingCache.getTienda();
+          const formData = cachedData?.data || {};
+          const fotoPortadaBase64 = cachedData?.fotoPortada;
+          
+          onboardingCache.saveTienda(formData, fotoPerfilBase64, fotoPortadaBase64);
+          console.log('✅ [CreateStoreForm] Foto de perfil guardada automáticamente en caché');
+        } catch (error) {
+          console.error('❌ [CreateStoreForm] Error guardando foto de perfil:', error);
+        }
+      };
+      guardarFotoPerfil();
+    }
+  }, [fotoPerfil]);
+
+  // Guardar foto de portada en cache automáticamente cuando cambie
+  useEffect(() => {
+    if (fotoPortada) {
+      const guardarFotoPortada = async () => {
+        try {
+          const fotoPortadaBase64 = await fileToBase64(fotoPortada);
+          const cachedData = onboardingCache.getTienda();
+          const formData = cachedData?.data || {};
+          const fotoPerfilBase64 = cachedData?.fotoPerfil;
+          
+          onboardingCache.saveTienda(formData, fotoPerfilBase64, fotoPortadaBase64);
+          console.log('✅ [CreateStoreForm] Foto de portada guardada automáticamente en caché');
+        } catch (error) {
+          console.error('❌ [CreateStoreForm] Error guardando foto de portada:', error);
+        }
+      };
+      guardarFotoPortada();
+    }
+  }, [fotoPortada]);
+
   // Actualizar el campo horarios cuando cambien las horas
   useEffect(() => {
     if (horaApertura && horaCierre) {
