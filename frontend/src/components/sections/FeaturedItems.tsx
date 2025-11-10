@@ -2,20 +2,28 @@ import React, { useState } from 'react';
 import { usarContextoFiltros } from '../../contexts/FiltersContext';
 import { productosDestacados, sistemasDestacados } from '../../data/mockData';
 import TarjetaElemento from '../ui/ItemCard';
+import type { Tienda } from '../../types';
 
 const ElementosDestacados = () => {
   const { estado } = usarContextoFiltros();
   const [indiceActual, setIndiceActual] = useState(0);
 
   // Obtener elementos destacados según la sección activa
-  const [tiendas, setTiendas] = useState([]);
+  const [tiendas, setTiendas] = useState<Tienda[]>([]);
 
   React.useEffect(() => {
     if (estado.seccionActiva === 'tiendas') {
       const cargarTiendas = () => {
         fetch('http://localhost:5000/tienda/todas', { credentials: 'include' })
           .then(res => res.json())
-          .then(data => setTiendas(data));
+          .then(data => {
+            const tiendasArray = Array.isArray(data) ? data : (data.tiendas || []);
+            setTiendas(tiendasArray);
+          })
+          .catch(error => {
+            console.error('Error cargando tiendas:', error);
+            setTiendas([]);
+          });
       };
       cargarTiendas();
       window.addEventListener('tiendaCreada', cargarTiendas as EventListener);
@@ -25,7 +33,7 @@ const ElementosDestacados = () => {
     }
   }, [estado.seccionActiva]);
 
-  const elementosDestacados = estado.seccionActiva === 'tiendas' ? tiendas :
+  const elementosDestacados = estado.seccionActiva === 'tiendas' ? (Array.isArray(tiendas) ? tiendas : []) :
     estado.seccionActiva === 'productos' ? productosDestacados :
     estado.seccionActiva === 'sistemas' ? sistemasDestacados : [];
   const tituloSeccion = estado.seccionActiva.toUpperCase() + ' DESTACADOS';

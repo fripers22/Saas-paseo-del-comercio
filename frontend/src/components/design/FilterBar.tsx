@@ -71,11 +71,6 @@ const BarraFiltros = () => {
 
   const manejarAplicar = () => {
     acciones.actualizarBusqueda(terminoBusqueda);
-    console.log('Filtros aplicados:', {
-      categorias: estado.categoriasSeleccionadas,
-      ciudad: estado.ciudadSeleccionada,
-      busqueda: terminoBusqueda
-    });
   };
 
   return (
