@@ -102,11 +102,6 @@ def completar_todo():
         tienda_data = data.get('tienda_data')
         producto_data = data.get('producto_data')
         
-        
-        if tienda_data:
-        
-        if producto_data:
-        
         if not tienda_data or not producto_data:
             return jsonify({"error": "Se requieren datos de tienda y producto"}), 400
         
@@ -114,13 +109,6 @@ def completar_todo():
         fotoPerfil = data.get('foto_perfil_base64')
         fotoPortada = data.get('foto_portada_base64')
         imagenesProducto = data.get('imagenes_producto_base64', [])
-        
-        if fotoPerfil:
-        
-        if fotoPortada:
-        
-        if imagenesProducto:
-            for idx, img in enumerate(imagenesProducto):
         
         # Llamar al controlador que maneja la transacción
         resultado = onboarding_controller.completar_onboarding_completo(

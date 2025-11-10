@@ -254,8 +254,6 @@ def completar_onboarding_completo(usuario_id: int, tienda_data: dict, producto_d
                 img_file = base64_to_file(img_base64, f'producto_img_{idx+1}.jpg')
                 if img_file:
                     imagenes_producto_files.append(img_file)
-                else:
-        else:
         
         # 4. Crear producto usando controlador existente, pasando tienda_id
         producto = crear_producto(producto_data, imagenes_producto_files if imagenes_producto_files else None, tienda.tienda_id)
