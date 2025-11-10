@@ -131,7 +131,6 @@ const ElementosDestacados = () => {
                 <div key={elemento.id ?? (elemento as any).tienda_id} className="mt-2">
                   <TarjetaElemento 
                     elemento={elemento}
-                    alHacerClick={(elem) => console.log('Click en destacado:', elem.titulo)}
                     esDestacado={true}
                   />
                 </div>

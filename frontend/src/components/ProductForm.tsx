@@ -1,4 +1,4 @@
-Ôªøimport { useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useState, useEffect } from 'react';
@@ -12,8 +12,8 @@ import { filesToBase64Array, base64ToFile } from '../utils/fileToBase64';
 import type { ProductoFormData, CategoriaProducto } from '../types';
 
 const productSchema = z.object({
-  nombre: z.string().min(3, 'M√≠nimo 3 caracteres').max(100, 'M√°ximo 100 caracteres'),
-  descripcion: z.string().min(10, 'M√≠nimo 10 caracteres').max(500, 'M√°ximo 500 caracteres'),
+  nombre: z.string().min(3, 'MÌnimo 3 caracteres').max(100, 'M·ximo 100 caracteres'),
+  descripcion: z.string().min(10, 'MÌnimo 10 caracteres').max(500, 'M·ximo 500 caracteres'),
   precio: z.string().min(1, 'El precio es requerido'),
   categoria_producto: z.enum(['tecnologia', 'ropa', 'hogar', 'alimentacion', 'salud', 'deportes', 'electronica', 'muebles', 'juguetes', 'libros']),
   envio_gratis: z.boolean(),
@@ -29,16 +29,16 @@ interface ProductFormProps {
 }
 
 const CATEGORIAS_PRODUCTO: { value: CategoriaProducto; label: string }[] = [
-  { value: 'tecnologia', label: 'Tecnolog√≠a' },
+  { value: 'tecnologia', label: 'TecnologÌa' },
   { value: 'ropa', label: 'Ropa y accesorios' },
-  { value: 'hogar', label: 'Hogar y decoraci√≥n' },
-  { value: 'alimentacion', label: 'Alimentaci√≥n' },
+  { value: 'hogar', label: 'Hogar y decoraciÛn' },
+  { value: 'alimentacion', label: 'AlimentaciÛn' },
   { value: 'salud', label: 'Salud y bienestar' },
   { value: 'deportes', label: 'Deportes' },
-  { value: 'electronica', label: 'Electr√≥nica' },
+  { value: 'electronica', label: 'ElectrÛnica' },
   { value: 'muebles', label: 'Muebles' },
   { value: 'juguetes', label: 'Juguetes' },
-  { value: 'libros', label: 'Libros y papeler√≠a' },
+  { value: 'libros', label: 'Libros y papelerÌa' },
 ];
 
 export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
@@ -53,13 +53,11 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
 
   const stockDisponible = watch('stock_disponible');
 
-  // Cargar datos del cach√© al montar el componente
+  // Cargar datos del cachÈ al montar el componente
   useEffect(() => {
-    console.log('üîÑ [ProductForm] Cargando datos desde cach√©...');
     const cachedProducto = onboardingCache.getProducto();
     
     if (cachedProducto && cachedProducto.data) {
-      console.log('üì• [ProductForm] Datos de producto encontrados en cach√©', cachedProducto.data);
       
       // Restaurar datos del formulario
       reset(cachedProducto.data as ProductFormValues);
@@ -69,7 +67,7 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
         setPrecioDisplay(cachedProducto.data.precio);
       }
       
-      // Restaurar im√°genes si existen
+      // Restaurar im·genes si existen
       if (cachedProducto.imagenes && cachedProducto.imagenes.length > 0) {
         // Convertir base64 a Files y agregarlas al ImageUploader
         const restaurarImagenes = async () => {
@@ -80,10 +78,9 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
               const file = base64ToFile(base64, `producto_img${i + 1}.jpg`);
               files.push(file);
             }
-            // Agregar las im√°genes al hook de upload
+            // Agregar las im·genes al hook de upload
             imageUpload.agregarImagenes(files);
           } catch (error) {
-            console.error('Error restaurando im√°genes:', error);
           }
         };
         restaurarImagenes();
@@ -91,28 +88,26 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
       
       toast.success('Datos del producto restaurados');
     } else {
-      console.log('‚ÑπÔ∏è [ProductForm] No hay datos de producto en cach√©');
     }
   }, [reset]);
 
   // Auto-guardar datos del formulario mientras el usuario llena los campos
   const formData = watch();
   useEffect(() => {
-    // Debounce: guardar despu√©s de 1 segundo de inactividad
+    // Debounce: guardar despuÈs de 1 segundo de inactividad
     const timer = setTimeout(() => {
       if (formData.nombre || formData.descripcion || formData.precio) {
         const cachedProducto = onboardingCache.getProducto();
         const imagenesBase64 = cachedProducto?.imagenes || [];
         
         onboardingCache.saveProducto(formData as Partial<ProductoFormData>, imagenesBase64);
-        console.log('üíæ [ProductForm] Datos auto-guardados en cach√©');
       }
     }, 1000);
 
     return () => clearTimeout(timer);
   }, [formData]);
 
-  // Guardar im√°genes autom√°ticamente cuando cambien
+  // Guardar im·genes autom·ticamente cuando cambien
   useEffect(() => {
     const guardarImagenes = async () => {
       const archivos = imageUpload.obtenerArchivos();
@@ -123,9 +118,7 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
           const productData = cachedProducto?.data || formData;
           
           onboardingCache.saveProducto(productData as Partial<ProductoFormData>, imagenesBase64);
-          console.log('‚úÖ [ProductForm] Im√°genes guardadas autom√°ticamente en cach√©');
         } catch (error) {
-          console.error('‚ùå [ProductForm] Error guardando im√°genes:', error);
         }
       }
     };
@@ -142,11 +135,11 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
 
   const onSubmit = async (data: ProductFormValues) => {
     if (!imageUpload.cumpleMinimo) {
-      toast.error('Debes agregar al menos 2 im√°genes del producto');
+      toast.error('Debes agregar al menos 2 im·genes del producto');
       return;
     }
 
-    // Validar que precio no est√© vac√≠o
+    // Validar que precio no estÈ vacÌo
     const precioNumerico = limpiarPrecioFormateado(data.precio);
     if (precioNumerico === 0) {
       toast.error('El precio debe ser mayor a 0');
@@ -166,21 +159,19 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
         cantidad_disponible: data.cantidad_disponible || 0,
       };
       
-      // Convertir im√°genes a base64 para guardar en cach√©
+      // Convertir im·genes a base64 para guardar en cachÈ
       const archivos = imageUpload.obtenerArchivos();
       const imagenesBase64 = await filesToBase64Array(archivos);
       
-      // Guardar en cach√© (NO en BD todav√≠a)
+      // Guardar en cachÈ (NO en BD todavÌa)
       onboardingCache.saveProducto(productData, imagenesBase64);
       
-      console.log('‚úÖ [ProductForm] Datos de producto guardados en cach√©');
       
       if (onSuccess) {
-        // Ya no pasamos producto_id porque no se cre√≥ en BD todav√≠a
+        // Ya no pasamos producto_id porque no se creÛ en BD todavÌa
         onSuccess(0); // Pasamos 0 como placeholder
       }
     } catch (error) {
-      console.error('‚ùå [ProductForm] Error:', error);
       toast.error(error instanceof Error ? error.message : 'Error al guardar datos');
     } finally {
       setCargando(false);
@@ -190,21 +181,21 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="space-y-4">
-        <h3 className="font-semibold text-lg">Informaci√≥n del Producto</h3>
+        <h3 className="font-semibold text-lg">InformaciÛn del Producto</h3>
         <div>
           <label className="block text-sm font-medium mb-1">Nombre del producto *</label>
           <input {...register('nombre')} className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" placeholder="Ej: Camiseta deportiva" />
           {errors.nombre && <p className="text-red-600 text-sm mt-1">{errors.nombre.message}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Descripci√≥n *</label>
+          <label className="block text-sm font-medium mb-1">DescripciÛn *</label>
           <textarea {...register('descripcion')} className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" rows={3} placeholder="Describe el producto..." />
           {errors.descripcion && <p className="text-red-600 text-sm mt-1">{errors.descripcion.message}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Categor√≠a *</label>
+          <label className="block text-sm font-medium mb-1">CategorÌa *</label>
           <select {...register('categoria_producto')} className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500">
-            <option value="">Selecciona una categor√≠a</option>
+            <option value="">Selecciona una categorÌa</option>
             {CATEGORIAS_PRODUCTO.map(cat => <option key={cat.value} value={cat.value}>{cat.label}</option>)}
           </select>
           {errors.categoria_producto && <p className="text-red-600 text-sm mt-1">{errors.categoria_producto.message}</p>}
@@ -225,7 +216,7 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
         </div>
       </div>
       <div className="space-y-4">
-        <h3 className="font-semibold text-lg">Inventario y Env√≠o</h3>
+        <h3 className="font-semibold text-lg">Inventario y EnvÌo</h3>
         <div className="flex items-center gap-2">
           <input type="checkbox" {...register('stock_disponible')} className="w-4 h-4" />
           <label className="text-sm font-medium">Cantidad de producto disponible en stock</label>
@@ -240,13 +231,13 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
         )}
         <div className="flex items-center gap-2 p-3 bg-blue-50 rounded border border-blue-200">
           <input type="checkbox" {...register('envio_gratis')} className="w-4 h-4" />
-          <label className="text-sm font-medium text-blue-900">Env√≠o gratis</label>
+          <label className="text-sm font-medium text-blue-900">EnvÌo gratis</label>
         </div>
       </div>
       <div className="space-y-4">
-        <h3 className="font-semibold text-lg">Im√°genes del Producto *</h3>
+        <h3 className="font-semibold text-lg">Im·genes del Producto *</h3>
         <ImageUploader imagenes={imageUpload.imagenes} onAgregarImagenes={imageUpload.agregarImagenes} onEliminarImagen={imageUpload.eliminarImagen} onMarcarPrincipal={imageUpload.marcarComoPrincipal} minImages={2} maxImages={5} puedeAgregar={imageUpload.puedeAgregar} />
-        {!imageUpload.cumpleMinimo && <p className="text-red-600 text-sm">Agrega al menos 2 im√°genes</p>}
+        {!imageUpload.cumpleMinimo && <p className="text-red-600 text-sm">Agrega al menos 2 im·genes</p>}
         {imageUpload.error && <p className="text-red-600 text-sm">{imageUpload.error}</p>}
       </div>
       <div className="flex gap-3 pt-4">

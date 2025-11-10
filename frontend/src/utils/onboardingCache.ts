@@ -44,9 +44,7 @@ export const onboardingCache = {
       };
       
       localStorage.setItem(CACHE_KEY, JSON.stringify(newData));
-      console.log('✅ [Cache] Datos de tienda guardados', data);
     } catch (error) {
-      console.error('❌ [Cache] Error guardando tienda:', error);
     }
   },
 
@@ -66,9 +64,7 @@ export const onboardingCache = {
       };
       
       localStorage.setItem(CACHE_KEY, JSON.stringify(newData));
-      console.log('✅ [Cache] Datos de producto guardados', data);
     } catch (error) {
-      console.error('❌ [Cache] Error guardando producto:', error);
     }
   },
 
@@ -85,9 +81,7 @@ export const onboardingCache = {
       };
       
       localStorage.setItem(CACHE_KEY, JSON.stringify(newData));
-      console.log('✅ [Cache] Paso guardado:', paso);
     } catch (error) {
-      console.error('❌ [Cache] Error guardando paso:', error);
     }
   },
 
@@ -106,15 +100,12 @@ export const onboardingCache = {
       
       // Verificar si el cache es muy antiguo
       if (this.isCacheExpired(data.timestamp)) {
-        console.warn('⚠️ [Cache] Cache expirado, limpiando...');
         this.clear();
         return this.getEmptyData();
       }
       
-      console.log('📥 [Cache] Datos recuperados', data);
       return data;
     } catch (error) {
-      console.error('❌ [Cache] Error leyendo cache:', error);
       return this.getEmptyData();
     }
   },
@@ -173,9 +164,7 @@ export const onboardingCache = {
   clear(): void {
     try {
       localStorage.removeItem(CACHE_KEY);
-      console.log('🧹 [Cache] Cache limpiado');
     } catch (error) {
-      console.error('❌ [Cache] Error limpiando cache:', error);
     }
   },
 

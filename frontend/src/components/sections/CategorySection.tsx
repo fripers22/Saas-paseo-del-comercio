@@ -125,10 +125,7 @@ const CategoriaSeccion = () => {
                           src={`/imagenes/categorias/${categoria.id}.jpg`}
                           alt={categoria.nombre}
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                          onLoad={() => console.log(`✅ Imagen cargada: ${categoria.id}.jpg`)}
                           onError={(e) => {
-                            console.log(`❌ Error cargando imagen: ${categoria.id}.jpg`);
-                            console.log(`Ruta intentada: /imagenes/categorias/${categoria.id}.jpg`);
                             // Fallback al gradiente y icono si la imagen no existe
                             const target = e.target as HTMLImageElement;
                             const container = target.parentElement!;
@@ -162,7 +159,6 @@ const CategoriaSeccion = () => {
                         <div key={elemento.id} className="mt-2">
                           <TarjetaElemento 
                             elemento={elemento}
-                            alHacerClick={(elem) => console.log('Click en categoría:', categoria.nombre, elem.titulo)}
                           />
                         </div>
                       ))}

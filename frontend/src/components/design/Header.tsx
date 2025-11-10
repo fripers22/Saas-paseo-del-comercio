@@ -33,12 +33,9 @@ const Encabezado = () => {
   ];
 
   const manejarClickNegocio = () => {
-    console.log('🚀 [Header] Click en botón negocio. Usuario:', usuario ? '✅ Logueado' : '❌ No logueado');
     if (usuario) {
-      console.log('➡️ [Header] Navegando a /dashboard');
       navigate('/dashboard');
     } else {
-      console.log('🔓 [Header] Abriendo modal de autenticación');
       abrirModal();
     }
   };

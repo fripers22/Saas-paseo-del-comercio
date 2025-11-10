@@ -60,7 +60,6 @@ export const generarEnlaceWhatsApp = (numero: string, mensaje?: string): string 
   const numeroLimpio = limpiarNumeroWhatsApp(numero);
   
   if (!validarNumeroWhatsApp(numero)) {
-    console.warn('Número de WhatsApp inválido:', numero);
     return '';
   }
   

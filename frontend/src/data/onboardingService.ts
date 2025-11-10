@@ -32,7 +32,6 @@ export const onboardingService = {
       const estado = await this.obtenerEstado();
       return estado.onboarding_completado;
     } catch (error) {
-      console.error('Error verificando onboarding:', error);
       return false;
     }
   },
@@ -120,11 +119,7 @@ export const onboardingService = {
     foto_portada_base64?: string;
     imagenes_producto_base64?: string[];
   }): Promise<{ tienda: any; producto: any }> {
-    console.log('🌐 [onboardingService.completarTodo] ========================================');
-    console.log('🌐 [onboardingService.completarTodo] INICIANDO PETICIÓN AL BACKEND');
-    console.log('🌐 [onboardingService.completarTodo] ========================================');
     
-    console.log('📋 [onboardingService.completarTodo] Datos recibidos:', {
       tieneTienda: !!data.tienda,
       tieneProducto: !!data.producto,
       tieneFotoPerfil: !!data.foto_perfil_base64,
@@ -140,7 +135,6 @@ export const onboardingService = {
       imagenes_producto_base64: data.imagenes_producto_base64 || [],
     };
     
-    console.log('📤 [onboardingService.completarTodo] Payload preparado:', {
       tienda_data_keys: Object.keys(payload.tienda_data || {}),
       producto_data_keys: Object.keys(payload.producto_data || {}),
       foto_perfil_size: payload.foto_perfil_base64?.length || 0,
@@ -148,7 +142,6 @@ export const onboardingService = {
       imagenes_count: payload.imagenes_producto_base64.length
     });
     
-    console.log('🌐 [onboardingService.completarTodo] Enviando fetch a:', `${API_BASE_URL}/onboarding/completar-todo`);
     
     try {
       const response = await fetch(`${API_BASE_URL}/onboarding/completar-todo`, {
@@ -160,7 +153,6 @@ export const onboardingService = {
         body: JSON.stringify(payload),
       });
       
-      console.log('📡 [onboardingService.completarTodo] Respuesta recibida:', {
         status: response.status,
         statusText: response.statusText,
         ok: response.ok,
@@ -168,41 +160,26 @@ export const onboardingService = {
       });
       
       if (!response.ok) {
-        console.error('❌ [onboardingService.completarTodo] Response not OK, status:', response.status);
         let errorMessage = 'Error al completar onboarding';
         
         try {
           const error = await response.json();
-          console.error('❌ [onboardingService.completarTodo] Error del servidor:', error);
           errorMessage = error.error || errorMessage;
         } catch (parseError) {
-          console.error('❌ [onboardingService.completarTodo] No se pudo parsear error JSON:', parseError);
           const textError = await response.text();
-          console.error('❌ [onboardingService.completarTodo] Respuesta como texto:', textError);
         }
         
         throw new Error(errorMessage);
       }
       
-      console.log('✅ [onboardingService.completarTodo] Response OK, parseando JSON...');
       const result = await response.json();
       
-      console.log('✅ [onboardingService.completarTodo] ========================================');
-      console.log('✅ [onboardingService.completarTodo] RESPUESTA EXITOSA');
-      console.log('✅ [onboardingService.completarTodo] ========================================');
-      console.log('✅ [onboardingService.completarTodo] Resultado:', result);
       
       return {
         tienda: result.tienda,
         producto: result.producto,
       };
     } catch (error) {
-      console.error('❌ [onboardingService.completarTodo] ========================================');
-      console.error('❌ [onboardingService.completarTodo] ERROR EN LA PETICIÓN');
-      console.error('❌ [onboardingService.completarTodo] ========================================');
-      console.error('❌ [onboardingService.completarTodo] Error:', error);
-      console.error('❌ [onboardingService.completarTodo] Tipo:', typeof error);
-      console.error('❌ [onboardingService.completarTodo] Mensaje:', error instanceof Error ? error.message : String(error));
       throw error;
     }
   },
