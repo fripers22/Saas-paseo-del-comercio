@@ -141,8 +141,30 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
     if (cachedTienda && cachedTienda.data) {
       console.log('📥 [CreateStoreForm] Datos de tienda encontrados en caché', cachedTienda.data);
       
+      // Procesar whatsapp para separar código de país del número
+      const datosRestaurados = { ...cachedTienda.data };
+      if (datosRestaurados.whatsapp) {
+        console.log('📞 [CreateStoreForm] WhatsApp original en cache:', datosRestaurados.whatsapp);
+        
+        // Verificar si el whatsapp tiene código de país (empieza con 57, 58, etc)
+        const codigosPosibles = COUNTRY_CODES.map(c => c.code);
+        let numeroSinCodigo = datosRestaurados.whatsapp;
+        
+        for (const codigo of codigosPosibles) {
+          if (datosRestaurados.whatsapp.startsWith(codigo)) {
+            numeroSinCodigo = datosRestaurados.whatsapp.slice(codigo.length);
+            setCountryCode(codigo);
+            console.log(`📞 [CreateStoreForm] Código de país detectado: ${codigo}, número: ${numeroSinCodigo}`);
+            break;
+          }
+        }
+        
+        datosRestaurados.whatsapp = numeroSinCodigo;
+        console.log('📞 [CreateStoreForm] WhatsApp procesado:', numeroSinCodigo);
+      }
+      
       // Restaurar datos del formulario
-      reset(cachedTienda.data as StoreFormValues);
+      reset(datosRestaurados as StoreFormValues);
       
       // Restaurar posición del mapa si existe
       if (cachedTienda.data.latitud && cachedTienda.data.longitud) {
@@ -151,21 +173,33 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
       
       // Restaurar fotos si existen (convertir de base64 a File)
       if (cachedTienda.fotoPerfil) {
+        console.log('🖼️ [CreateStoreForm] Restaurando foto de perfil desde cache...');
+        console.log('🖼️ [CreateStoreForm] Tamaño base64:', cachedTienda.fotoPerfil.length, 'caracteres');
         try {
           const file = base64ToFile(cachedTienda.fotoPerfil, 'perfil.jpg');
+          console.log('🖼️ [CreateStoreForm] File creado:', file.name, file.size, 'bytes');
           setFotoPerfil(file);
+          console.log('✅ [CreateStoreForm] Foto de perfil restaurada exitosamente');
         } catch (error) {
-          console.error('Error restaurando foto de perfil:', error);
+          console.error('❌ [CreateStoreForm] Error restaurando foto de perfil:', error);
         }
+      } else {
+        console.log('ℹ️ [CreateStoreForm] No hay foto de perfil en cache');
       }
       
       if (cachedTienda.fotoPortada) {
+        console.log('🖼️ [CreateStoreForm] Restaurando foto de portada desde cache...');
+        console.log('🖼️ [CreateStoreForm] Tamaño base64:', cachedTienda.fotoPortada.length, 'caracteres');
         try {
           const file = base64ToFile(cachedTienda.fotoPortada, 'portada.jpg');
+          console.log('🖼️ [CreateStoreForm] File creado:', file.name, file.size, 'bytes');
           setFotoPortada(file);
+          console.log('✅ [CreateStoreForm] Foto de portada restaurada exitosamente');
         } catch (error) {
-          console.error('Error restaurando foto de portada:', error);
+          console.error('❌ [CreateStoreForm] Error restaurando foto de portada:', error);
         }
+      } else {
+        console.log('ℹ️ [CreateStoreForm] No hay foto de portada en cache');
       }
       
       toast.success('Datos restaurados desde la última sesión');
@@ -177,13 +211,22 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
   // Guardar foto de perfil en cache automáticamente cuando cambie
   useEffect(() => {
     if (fotoPerfil) {
+      console.log('🔄 [CreateStoreForm] Detectado cambio en fotoPerfil, iniciando auto-guardado...');
+      console.log('🔄 [CreateStoreForm] Archivo:', fotoPerfil.name, fotoPerfil.size, 'bytes', fotoPerfil.type);
+      
       const guardarFotoPerfil = async () => {
         try {
+          console.log('📤 [CreateStoreForm] Convirtiendo foto de perfil a base64...');
           const fotoPerfilBase64 = await fileToBase64(fotoPerfil);
+          console.log('📤 [CreateStoreForm] Base64 generado:', fotoPerfilBase64.length, 'caracteres');
+          
           const cachedData = onboardingCache.getTienda();
+          console.log('📦 [CreateStoreForm] Datos actuales en cache:', cachedData);
+          
           const formData = cachedData?.data || {};
           const fotoPortadaBase64 = cachedData?.fotoPortada;
           
+          console.log('💾 [CreateStoreForm] Guardando en cache - Perfil:', fotoPerfilBase64.length, 'chars, Portada:', fotoPortadaBase64?.length || 0, 'chars');
           onboardingCache.saveTienda(formData, fotoPerfilBase64, fotoPortadaBase64);
           console.log('✅ [CreateStoreForm] Foto de perfil guardada automáticamente en caché');
         } catch (error) {
@@ -197,13 +240,22 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
   // Guardar foto de portada en cache automáticamente cuando cambie
   useEffect(() => {
     if (fotoPortada) {
+      console.log('🔄 [CreateStoreForm] Detectado cambio en fotoPortada, iniciando auto-guardado...');
+      console.log('🔄 [CreateStoreForm] Archivo:', fotoPortada.name, fotoPortada.size, 'bytes', fotoPortada.type);
+      
       const guardarFotoPortada = async () => {
         try {
+          console.log('📤 [CreateStoreForm] Convirtiendo foto de portada a base64...');
           const fotoPortadaBase64 = await fileToBase64(fotoPortada);
+          console.log('📤 [CreateStoreForm] Base64 generado:', fotoPortadaBase64.length, 'caracteres');
+          
           const cachedData = onboardingCache.getTienda();
+          console.log('📦 [CreateStoreForm] Datos actuales en cache:', cachedData);
+          
           const formData = cachedData?.data || {};
           const fotoPerfilBase64 = cachedData?.fotoPerfil;
           
+          console.log('💾 [CreateStoreForm] Guardando en cache - Perfil:', fotoPerfilBase64?.length || 0, 'chars, Portada:', fotoPortadaBase64.length, 'chars');
           onboardingCache.saveTienda(formData, fotoPerfilBase64, fotoPortadaBase64);
           console.log('✅ [CreateStoreForm] Foto de portada guardada automáticamente en caché');
         } catch (error) {
