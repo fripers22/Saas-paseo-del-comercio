@@ -239,52 +239,107 @@ def completar_onboarding_completo(usuario_id: int, tienda_data: dict, producto_d
     from ..controllers.store_controller import crear_tienda
     from ..controllers.product_controller import crear_producto
     
+    print("=" * 80)
+    print("🎉 [onboarding_controller] INICIANDO COMPLETAR ONBOARDING COMPLETO")
+    print("=" * 80)
+    print(f"👤 [onboarding_controller] Usuario ID: {usuario_id}")
+    print(f"📋 [onboarding_controller] Datos de tienda: {list(tienda_data.keys()) if tienda_data else 'None'}")
+    print(f"📦 [onboarding_controller] Datos de producto: {list(producto_data.keys()) if producto_data else 'None'}")
+    print(f"🖼️ [onboarding_controller] Tiene foto perfil: {bool(foto_perfil_base64)}")
+    print(f"🖼️ [onboarding_controller] Tiene foto portada: {bool(foto_portada_base64)}")
+    print(f"🖼️ [onboarding_controller] Cantidad imágenes producto: {len(imagenes_producto_base64) if imagenes_producto_base64 else 0}")
+    
     try:
         # Iniciar transacción
+        print("\n🔄 [onboarding_controller] Paso 1: Iniciando transacción nested...")
         db.session.begin_nested()
+        print("✅ [onboarding_controller] Transacción iniciada")
         
         # 1. Convertir imágenes de tienda de base64 a FileStorage
+        print("\n🔄 [onboarding_controller] Paso 2: Convirtiendo imágenes de tienda...")
         foto_perfil_file = None
         foto_portada_file = None
         
         if foto_perfil_base64:
+            print(f"   📸 [onboarding_controller] Convirtiendo foto de perfil (tamaño: {len(foto_perfil_base64)} caracteres)...")
             foto_perfil_file = base64_to_file(foto_perfil_base64, 'foto_perfil.jpg')
+            print(f"   ✅ [onboarding_controller] Foto de perfil convertida: {bool(foto_perfil_file)}")
         
         if foto_portada_base64:
+            print(f"   📸 [onboarding_controller] Convirtiendo foto de portada (tamaño: {len(foto_portada_base64)} caracteres)...")
             foto_portada_file = base64_to_file(foto_portada_base64, 'foto_portada.jpg')
+            print(f"   ✅ [onboarding_controller] Foto de portada convertida: {bool(foto_portada_file)}")
         
         # 2. Crear tienda usando controlador existente
+        print(f"\n🔄 [onboarding_controller] Paso 3: Creando tienda para usuario {usuario_id}...")
+        print(f"   📋 [onboarding_controller] Datos tienda: {tienda_data}")
         tienda = crear_tienda(tienda_data, foto_perfil_file, foto_portada_file, usuario_id)
         
         if not tienda:
+            print("❌ [onboarding_controller] ERROR: crear_tienda retornó None")
             raise Exception("Error al crear la tienda")
         
+        print(f"✅ [onboarding_controller] Tienda creada exitosamente!")
+        print(f"   🏪 [onboarding_controller] Tienda ID: {tienda.tienda_id}")
+        print(f"   🏪 [onboarding_controller] Nombre: {tienda.nombre}")
+        print(f"   🏪 [onboarding_controller] Slug: {tienda.slug}")
+        
         # 3. Convertir imágenes de producto de base64 a FileStorage
+        print(f"\n🔄 [onboarding_controller] Paso 4: Convirtiendo imágenes de producto...")
         imagenes_producto_files = []
         if imagenes_producto_base64:
+            print(f"   📸 [onboarding_controller] Procesando {len(imagenes_producto_base64)} imágenes...")
             for idx, img_base64 in enumerate(imagenes_producto_base64):
+                print(f"   📸 [onboarding_controller] Convirtiendo imagen {idx+1}/{len(imagenes_producto_base64)} (tamaño: {len(img_base64) if img_base64 else 0} caracteres)...")
                 img_file = base64_to_file(img_base64, f'producto_img_{idx+1}.jpg')
                 if img_file:
                     imagenes_producto_files.append(img_file)
+                    print(f"   ✅ [onboarding_controller] Imagen {idx+1} convertida exitosamente")
+                else:
+                    print(f"   ⚠️ [onboarding_controller] No se pudo convertir imagen {idx+1}")
+            print(f"✅ [onboarding_controller] Total imágenes convertidas: {len(imagenes_producto_files)}")
+        else:
+            print("   ℹ️ [onboarding_controller] No hay imágenes de producto para convertir")
         
         # 4. Crear producto usando controlador existente, pasando tienda_id
+        print(f"\n🔄 [onboarding_controller] Paso 5: Creando producto para tienda {tienda.tienda_id}...")
+        print(f"   📦 [onboarding_controller] Datos producto: {producto_data}")
         producto = crear_producto(producto_data, imagenes_producto_files if imagenes_producto_files else None, tienda.tienda_id)
         
         if not producto:
+            print("❌ [onboarding_controller] ERROR: crear_producto retornó None")
             raise Exception("Error al crear el producto")
         
+        print(f"✅ [onboarding_controller] Producto creado exitosamente!")
+        print(f"   📦 [onboarding_controller] Producto ID: {producto.producto_id}")
+        print(f"   📦 [onboarding_controller] Nombre: {producto.nombre}")
+        print(f"   📦 [onboarding_controller] Precio: {producto.precio}")
+        
         # 5. Marcar onboarding como completado
+        print(f"\n🔄 [onboarding_controller] Paso 6: Actualizando estado de onboarding...")
         estado = obtener_o_crear_estado_onboarding(usuario_id)
         if not estado:
+            print("❌ [onboarding_controller] ERROR: No se pudo obtener estado de onboarding")
             raise Exception("Error al obtener estado de onboarding")
         
+        print(f"   📊 [onboarding_controller] Estado obtenido, actualizando flags...")
         estado.tienda_creada = True
         estado.productos_creados = True
         estado.onboarding_completado = True
         estado.fecha_completado = datetime.utcnow()
+        print(f"✅ [onboarding_controller] Estado actualizado: tienda=True, productos=True, completado=True")
         
         # Commit de toda la transacción
+        print(f"\n🔄 [onboarding_controller] Paso 7: Haciendo commit de la transacción...")
         db.session.commit()
+        print(f"✅ [onboarding_controller] Commit exitoso")
+        
+        print("\n" + "=" * 80)
+        print("🎉 [onboarding_controller] ONBOARDING COMPLETADO EXITOSAMENTE")
+        print("=" * 80)
+        print(f"✅ Tienda ID: {tienda.tienda_id}, Nombre: {tienda.nombre}")
+        print(f"✅ Producto ID: {producto.producto_id}, Nombre: {producto.nombre}")
+        print("=" * 80)
         
         return {
             'tienda': tienda,
@@ -293,8 +348,15 @@ def completar_onboarding_completo(usuario_id: int, tienda_data: dict, producto_d
         
     except Exception as e:
         # Rollback en caso de error
+        print("\n" + "=" * 80)
+        print("❌ [onboarding_controller] ERROR EN COMPLETAR ONBOARDING")
+        print("=" * 80)
+        print(f"❌ [onboarding_controller] Error: {e}")
+        print(f"❌ [onboarding_controller] Tipo: {type(e)}")
         db.session.rollback()
-        print(f"Error completar onboarding completo: {e}")
+        print(f"🔄 [onboarding_controller] Rollback ejecutado")
         import traceback
+        print("\n📋 [onboarding_controller] Stack trace completo:")
         traceback.print_exc()
+        print("=" * 80)
         return None

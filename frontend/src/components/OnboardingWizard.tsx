@@ -112,35 +112,99 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
 
   const handleCompletarOnboarding = async () => {
     try {
-      console.log('🎉 [OnboardingWizard] Completando onboarding...');
+      console.log('🎉 [OnboardingWizard] ========================================');
+      console.log('🎉 [OnboardingWizard] INICIANDO COMPLETAR ONBOARDING');
+      console.log('🎉 [OnboardingWizard] ========================================');
       setCompletandoOnboarding(true);
       
       // Obtener datos del cache
+      console.log('📦 [OnboardingWizard] Paso 1: Obteniendo datos del cache...');
       const cachedData = onboardingCache.getData();
       
-      if (!cachedData || !cachedData.tienda || !cachedData.producto) {
+      if (!cachedData) {
+        console.error('❌ [OnboardingWizard] ERROR: No hay datos en cache');
         throw new Error('No hay datos en cache para completar el onboarding');
       }
       
-      console.log('📦 [OnboardingWizard] Datos del cache:', cachedData);
+      console.log('✅ [OnboardingWizard] Cache obtenido exitosamente');
+      console.log('📊 [OnboardingWizard] Estructura del cache:', {
+        tieneTienda: !!cachedData.tienda,
+        tieneProducto: !!cachedData.producto,
+        pasoActual: cachedData.pasoActual,
+        timestamp: cachedData.timestamp
+      });
       
-      // Enviar todos los datos al backend
-      const resultado = await onboardingService.completarTodo({
+      if (!cachedData.tienda) {
+        console.error('❌ [OnboardingWizard] ERROR: No hay datos de tienda en cache');
+        throw new Error('No hay datos de tienda en el cache');
+      }
+      
+      if (!cachedData.producto) {
+        console.error('❌ [OnboardingWizard] ERROR: No hay datos de producto en cache');
+        throw new Error('No hay datos de producto en el cache');
+      }
+      
+      console.log('� [OnboardingWizard] Datos de tienda:', {
+        nombre: cachedData.tienda.data?.nombre,
+        categoria: cachedData.tienda.data?.categoria,
+        whatsapp: cachedData.tienda.data?.whatsapp,
+        tieneFotoPerfil: !!cachedData.tienda.fotoPerfil,
+        tieneFotoPortada: !!cachedData.tienda.fotoPortada,
+        tamañoFotoPerfil: cachedData.tienda.fotoPerfil?.length || 0,
+        tamañoFotoPortada: cachedData.tienda.fotoPortada?.length || 0
+      });
+      
+      console.log('📦 [OnboardingWizard] Datos de producto:', {
+        nombre: cachedData.producto.data?.nombre,
+        precio: cachedData.producto.data?.precio,
+        categoria: cachedData.producto.data?.categoria_producto,
+        cantidadImagenes: cachedData.producto.imagenes?.length || 0,
+        tamañoImagenes: cachedData.producto.imagenes?.map(img => img?.length || 0)
+      });
+      
+      // Preparar datos para enviar
+      console.log('📤 [OnboardingWizard] Paso 2: Preparando payload para el backend...');
+      const payload = {
         tienda: cachedData.tienda.data,
         producto: cachedData.producto.data,
         foto_perfil_base64: cachedData.tienda.fotoPerfil,
         foto_portada_base64: cachedData.tienda.fotoPortada,
-        imagenes_producto_base64: cachedData.producto.imagenes,
+        imagenes_producto_base64: cachedData.producto.imagenes || [],
+      };
+      
+      console.log('📤 [OnboardingWizard] Payload preparado:', {
+        tienda: Object.keys(payload.tienda || {}),
+        producto: Object.keys(payload.producto || {}),
+        tieneFotoPerfil: !!payload.foto_perfil_base64,
+        tieneFotoPortada: !!payload.foto_portada_base64,
+        cantidadImagenesProducto: payload.imagenes_producto_base64.length
       });
       
-      console.log('✅ [OnboardingWizard] Onboarding completado en el backend:', resultado);
+      // Enviar todos los datos al backend
+      console.log('🌐 [OnboardingWizard] Paso 3: Enviando datos al backend...');
+      console.log('🌐 [OnboardingWizard] URL: http://localhost:5000/onboarding/completar-todo');
+      const resultado = await onboardingService.completarTodo(payload);
+      
+      console.log('✅ [OnboardingWizard] ========================================');
+      console.log('✅ [OnboardingWizard] RESPUESTA EXITOSA DEL BACKEND');
+      console.log('✅ [OnboardingWizard] ========================================');
+      console.log('✅ [OnboardingWizard] Resultado:', resultado);
+      console.log('✅ [OnboardingWizard] Tienda creada:', resultado.tienda);
+      console.log('✅ [OnboardingWizard] Producto creado:', resultado.producto);
       
       // Limpiar cache después de éxito
+      console.log('🗑️ [OnboardingWizard] Paso 4: Limpiando cache...');
       onboardingCache.clear();
-      console.log('🗑️ [OnboardingWizard] Cache limpiado');
+      console.log('✅ [OnboardingWizard] Cache limpiado exitosamente');
       
       // Recargar estado
+      console.log('🔄 [OnboardingWizard] Paso 5: Recargando estado de onboarding...');
       await recargar();
+      console.log('✅ [OnboardingWizard] Estado recargado');
+      
+      console.log('🎉 [OnboardingWizard] ========================================');
+      console.log('🎉 [OnboardingWizard] ONBOARDING COMPLETADO EXITOSAMENTE');
+      console.log('🎉 [OnboardingWizard] ========================================');
       
       toast.success('¡Onboarding completado! Redirigiendo...');
       
@@ -151,8 +215,14 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         }
       }, 1500);
     } catch (error) {
-      console.error('❌ [OnboardingWizard] Error al completar onboarding:', error);
-      toast.error('Error al completar onboarding. Los datos se mantienen guardados, puedes intentar nuevamente.');
+      console.error('❌ [OnboardingWizard] ========================================');
+      console.error('❌ [OnboardingWizard] ERROR AL COMPLETAR ONBOARDING');
+      console.error('❌ [OnboardingWizard] ========================================');
+      console.error('❌ [OnboardingWizard] Error:', error);
+      console.error('❌ [OnboardingWizard] Tipo:', typeof error);
+      console.error('❌ [OnboardingWizard] Mensaje:', error instanceof Error ? error.message : String(error));
+      console.error('❌ [OnboardingWizard] Stack:', error instanceof Error ? error.stack : 'N/A');
+      toast.error(`Error al completar onboarding: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       setCompletandoOnboarding(false);
     }
