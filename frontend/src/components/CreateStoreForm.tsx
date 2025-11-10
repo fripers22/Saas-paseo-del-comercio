@@ -627,13 +627,59 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
         <h3 className="font-semibold text-lg">Imágenes (opcional)</h3>
         <div>
           <label className="block text-sm font-medium mb-1">Foto de perfil</label>
-          <input type="file" accept="image/*" onChange={(e) => setFotoPerfil(e.target.files?.[0] || null)} className="w-full p-2 border rounded" />
+          <input 
+            type="file" 
+            accept="image/*" 
+            onChange={(e) => setFotoPerfil(e.target.files?.[0] || null)} 
+            className="w-full p-2 border rounded" 
+          />
           <p className="text-xs text-gray-500 mt-1">Recomendado: 400x400px</p>
+          {fotoPerfil && (
+            <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded flex items-center gap-2">
+              <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-green-800">Imagen cargada</p>
+                <p className="text-xs text-green-600">{fotoPerfil.name} ({(fotoPerfil.size / 1024).toFixed(1)} KB)</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFotoPerfil(null)}
+                className="text-red-600 hover:text-red-800 text-sm font-medium"
+              >
+                Eliminar
+              </button>
+            </div>
+          )}
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">Foto de portada</label>
-          <input type="file" accept="image/*" onChange={(e) => setFotoPortada(e.target.files?.[0] || null)} className="w-full p-2 border rounded" />
+          <input 
+            type="file" 
+            accept="image/*" 
+            onChange={(e) => setFotoPortada(e.target.files?.[0] || null)} 
+            className="w-full p-2 border rounded" 
+          />
           <p className="text-xs text-gray-500 mt-1">Recomendado: 1200x400px</p>
+          {fotoPortada && (
+            <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded flex items-center gap-2">
+              <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-green-800">Imagen cargada</p>
+                <p className="text-xs text-green-600">{fotoPortada.name} ({(fotoPortada.size / 1024).toFixed(1)} KB)</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFotoPortada(null)}
+                className="text-red-600 hover:text-red-800 text-sm font-medium"
+              >
+                Eliminar
+              </button>
+            </div>
+          )}
         </div>
       </div>
       <div className="flex gap-3 pt-4">
