@@ -357,7 +357,6 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
       onboardingCache.saveTienda(formData, fotoPerfilBase64, fotoPortadaBase64);
       
       console.log('✅ [CreateStoreForm] Datos guardados en caché');
-      toast.success('¡Datos de tienda guardados! Continúa con el producto');
       
       if (onSuccess) {
         onSuccess();

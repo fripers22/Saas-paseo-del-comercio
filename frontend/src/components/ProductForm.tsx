@@ -174,7 +174,6 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
       onboardingCache.saveProducto(productData, imagenesBase64);
       
       console.log('✅ [ProductForm] Datos de producto guardados en caché');
-      toast.success('¡Datos de producto guardados! Finalizando...');
       
       if (onSuccess) {
         // Ya no pasamos producto_id porque no se creó en BD todavía

@@ -4,6 +4,7 @@ import CreateStoreForm from './CreateStoreForm';
 import ProductForm from './ProductForm';
 import { Spinner } from './ui/Spinner';
 import { toast } from './ui/Toast';
+import { SuccessModal } from './ui/SuccessModal';
 import { onboardingCache } from '../utils/onboardingCache';
 import { onboardingService } from '../data/onboardingService';
 
@@ -18,6 +19,9 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   const [pasoActual, setPasoActual] = useState<WizardStep>(1);
   const [completandoOnboarding, setCompletandoOnboarding] = useState(false);
   const [segundosRestantes, setSegundosRestantes] = useState(4);
+  const [mostrarModalExito, setMostrarModalExito] = useState(false);
+  const [nombreTienda, setNombreTienda] = useState('');
+  const [nombreProducto, setNombreProducto] = useState('');
 
   useEffect(() => {
     if (!cargando && estado) {
@@ -71,29 +75,35 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
     // Ya no recargamos estado porque no se guardó en DB todavía
     setPasoActual(3);
     
-    // Actualizar paso en cache
+    // Actualizar paso en cache y guardar nombre de tienda
     const cachedData = onboardingCache.getData();
     if (cachedData) {
       localStorage.setItem('onboarding_cache', JSON.stringify({
         ...cachedData,
         pasoActual: 3
       }));
+      // Guardar nombre de tienda para el modal
+      if (cachedData.tienda?.data?.nombre) {
+        setNombreTienda(cachedData.tienda.data.nombre);
+      }
     }
-    
-    toast.success('¡Tienda guardada! Ahora agrega tu primer producto');
   };
 
   const handleProductoCreado = async () => {
     // Ya no recargamos estado porque no se guardó en DB todavía
     setPasoActual(4);
     
-    // Actualizar paso en cache
+    // Actualizar paso en cache y guardar nombre de producto
     const cachedData = onboardingCache.getData();
     if (cachedData) {
       localStorage.setItem('onboarding_cache', JSON.stringify({
         ...cachedData,
         pasoActual: 4
       }));
+      // Guardar nombre de producto para el modal
+      if (cachedData.producto?.data?.nombre) {
+        setNombreProducto(cachedData.producto.data.nombre);
+      }
     }
   };
 
@@ -193,14 +203,8 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
       console.log('🎉 [OnboardingWizard] ONBOARDING COMPLETADO EXITOSAMENTE');
       console.log('🎉 [OnboardingWizard] ========================================');
       
-      toast.success('¡Onboarding completado! Redirigiendo...');
-      
-      setTimeout(() => {
-        if (onComplete) {
-          console.log('✅ [OnboardingWizard] Ejecutando callback onComplete');
-          onComplete();
-        }
-      }, 1500);
+      // Mostrar modal de éxito en lugar de toast
+      setMostrarModalExito(true);
     } catch (error) {
       console.error('❌ [OnboardingWizard] ========================================');
       console.error('❌ [OnboardingWizard] ERROR AL COMPLETAR ONBOARDING');
@@ -333,6 +337,21 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
           </div>
         </div>
       </div>
+      
+      {/* Modal de éxito */}
+      <SuccessModal
+        isOpen={mostrarModalExito}
+        title="¡Felicitaciones!"
+        message="Tu tienda y primer producto han sido creados exitosamente."
+        storeName={nombreTienda}
+        productName={nombreProducto}
+        onClose={() => {
+          setMostrarModalExito(false);
+          if (onComplete) {
+            onComplete();
+          }
+        }}
+      />
     </div>
   );
 }
