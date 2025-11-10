@@ -19,29 +19,21 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   const [completandoOnboarding, setCompletandoOnboarding] = useState(false);
   const [segundosRestantes, setSegundosRestantes] = useState(4);
 
-  console.log('🧙 [OnboardingWizard] Montado. Estado:', { cargando, tiendaCreada, productosCreados, estaCompleto, pasoActual });
-
   useEffect(() => {
-    console.log('🔄 [OnboardingWizard useEffect] Detectando paso inicial...', { cargando, estado, estaCompleto, productosCreados, tiendaCreada });
     if (!cargando && estado) {
       if (estaCompleto) {
-        console.log('✅ [OnboardingWizard] Onboarding completo, paso 4');
         setPasoActual(4);
       } else if (productosCreados) {
-        console.log('📦 [OnboardingWizard] Productos creados, paso 4');
         setPasoActual(4);
       } else if (tiendaCreada) {
-        console.log('🏪 [OnboardingWizard] Tienda creada, paso 3');
         setPasoActual(3);
       } else {
         // Verificar si hay datos en cache para restaurar el paso
         const cachedData = onboardingCache.getData();
         if (cachedData && onboardingCache.isValid()) {
           const pasoCache = cachedData.pasoActual || 1;
-          console.log(`📦 [OnboardingWizard] Datos en cache detectados, restaurando paso ${pasoCache}`);
           setPasoActual(pasoCache as WizardStep);
         } else {
-          console.log('🆕 [OnboardingWizard] Iniciando desde paso 1 (bienvenida)');
           setPasoActual(1);
         }
       }
@@ -51,7 +43,6 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   // Auto-completar y redirigir cuando llega al paso 4
   useEffect(() => {
     if (pasoActual === 4 && !estaCompleto && !completandoOnboarding) {
-      console.log('🎉 [OnboardingWizard] Paso 4 alcanzado, enviando datos al backend...');
       handleCompletarOnboarding();
     }
   }, [pasoActual, estaCompleto]);
@@ -59,12 +50,10 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   // Temporizador de 4 segundos para redirigir después de completar
   useEffect(() => {
     if (pasoActual === 4 && estaCompleto) {
-      console.log('⏱️ [OnboardingWizard] Iniciando temporizador de 4 segundos...');
       const intervalo = setInterval(() => {
         setSegundosRestantes((prev) => {
           if (prev <= 1) {
             clearInterval(intervalo);
-            console.log('✅ [OnboardingWizard] Temporizador completado, redirigiendo al inicio...');
             if (onComplete) {
               onComplete();
             }
@@ -79,7 +68,6 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   }, [pasoActual, estaCompleto, onComplete]);
 
   const handleTiendaCreada = async () => {
-    console.log('🏪 [OnboardingWizard] Tienda guardada en cache, avanzando al paso 3...');
     // Ya no recargamos estado porque no se guardó en DB todavía
     setPasoActual(3);
     
@@ -96,7 +84,6 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   };
 
   const handleProductoCreado = async () => {
-    console.log('📦 [OnboardingWizard] Producto guardado en cache, avanzando al paso 4...');
     // Ya no recargamos estado porque no se guardó en DB todavía
     setPasoActual(4);
     
