@@ -15,22 +15,25 @@ import {
 } from '../utils/formatters';
 import { onboardingCache } from '../utils/onboardingCache';
 import { fileToBase64, base64ToFile } from '../utils/fileToBase64';
+import { VALIDATION_MESSAGES, FORM_LABELS } from '../utils/strings';
 import type { TiendaFormData } from '../types';
 
 const storeSchema = z.object({
-  nombre: z.string().min(3, 'M�nimo 3 caracteres').max(100, 'M�ximo 100 caracteres'),
-  descripcion: z.string().min(10, 'M�nimo 10 caracteres').max(500, 'M�ximo 500 caracteres'),
-  categoria: z.enum(['local', 'online', 'servicios', 'restaurante', 'belleza', 'automotriz', 'ropa', 'tecnologia', 'hogar', 'salud']),
-  telefono: z.string().min(7, 'Tel�fono inv�lido'),
-  email: z.string().email('Email inv�lido'),
+  nombre: z.string().min(3, VALIDATION_MESSAGES.MIN_CHARS(3)).max(100, VALIDATION_MESSAGES.MAX_CHARS(100)),
+  descripcion: z.string().min(10, VALIDATION_MESSAGES.MIN_CHARS(10)).max(500, VALIDATION_MESSAGES.MAX_CHARS(500)),
+  categoria: z.enum(['local', 'online', 'servicios', 'restaurante', 'belleza', 'automotriz', 'ropa', 'tecnologia', 'hogar', 'salud'], {
+    message: `Selecciona una categor${String.fromCharCode(237)}a`
+  }),
+  telefono: z.string().min(7, VALIDATION_MESSAGES.INVALID_PHONE),
+  email: z.string().email(VALIDATION_MESSAGES.INVALID_EMAIL),
   whatsapp: z.string()
-    .min(7, 'M�nimo 7 d�gitos')
+    .min(7, VALIDATION_MESSAGES.MIN_DIGITS(7))
     .refine(
       (val) => {
         const limpio = val.replace(/\D/g, '');
         return limpio.length >= 7 && limpio.length <= 12;
       },
-      { message: 'Ingresa solo el n�mero sin c�digo de pa�s. Ejemplo: 3001234567' }
+      { message: VALIDATION_MESSAGES.WHATSAPP_NO_COUNTRY_CODE }
     ),
   direccion_fisica: z.string().optional(),
   horarios: z.string().optional(),
@@ -38,7 +41,7 @@ const storeSchema = z.object({
   hora_cierre: z.string().optional(),
   latitud: z.number().optional(),
   longitud: z.number().optional(),
-  dias_activos: z.array(z.string()).min(1, 'Selecciona al menos un d�a'),
+  dias_activos: z.array(z.string()).min(1, `Selecciona al menos un d${String.fromCharCode(237)}a`),
   instagram: z.string().optional(),
   facebook: z.string().optional(),
 });
@@ -55,25 +58,25 @@ const CATEGORIAS = [
   { value: 'online', label: 'Tienda online' },
   { value: 'servicios', label: 'Servicios' },
   { value: 'restaurante', label: 'Restaurante/Comida' },
-  { value: 'belleza', label: 'Belleza y est�tica' },
+  { value: 'belleza', label: `Belleza y est${String.fromCharCode(233)}tica` },
   { value: 'automotriz', label: 'Automotriz' },
   { value: 'ropa', label: 'Ropa y accesorios' },
-  { value: 'tecnologia', label: 'Tecnolog�a' },
-  { value: 'hogar', label: 'Hogar y decoraci�n' },
+  { value: 'tecnologia', label: `Tecnolog${String.fromCharCode(237)}a` },
+  { value: 'hogar', label: `Hogar y decoraci${String.fromCharCode(243)}n` },
   { value: 'salud', label: 'Salud y bienestar' },
 ];
 
 const DIAS_SEMANA = [
   { value: 'lunes', label: 'Lunes' },
   { value: 'martes', label: 'Martes' },
-  { value: 'miercoles', label: 'Mi�rcoles' },
+  { value: 'miercoles', label: `Mi${String.fromCharCode(233)}rcoles` },
   { value: 'jueves', label: 'Jueves' },
   { value: 'viernes', label: 'Viernes' },
-  { value: 'sabado', label: 'S�bado' },
+  { value: 'sabado', label: `S${String.fromCharCode(225)}bado` },
   { value: 'domingo', label: 'Domingo' },
 ];
 
-// Generar opciones de horas (cada 30 minutos)
+// Generar opciones de horas (cadía 30 minutos)
 const generarOpcionesHoras = () => {
   const opciones = [];
   for (let h = 0; h < 24; h++) {
@@ -88,21 +91,21 @@ const generarOpcionesHoras = () => {
 
 const OPCIONES_HORAS = generarOpcionesHoras();
 
-// C�digos de pa�s con banderas
+// Codigos de pais con banderas
 const COUNTRY_CODES = [
-  { code: '57', country: 'Colombia', flag: '????' },
-  { code: '1', country: 'Estados Unidos/Canad�', flag: '????' },
-  { code: '52', country: 'M�xico', flag: '????' },
-  { code: '54', country: 'Argentina', flag: '????' },
-  { code: '55', country: 'Brasil', flag: '????' },
-  { code: '56', country: 'Chile', flag: '????' },
-  { code: '51', country: 'Per�', flag: '????' },
-  { code: '58', country: 'Venezuela', flag: '????' },
-  { code: '593', country: 'Ecuador', flag: '????' },
-  { code: '595', country: 'Paraguay', flag: '????' },
-  { code: '598', country: 'Uruguay', flag: '????' },
-  { code: '591', country: 'Bolivia', flag: '????' },
-  { code: '34', country: 'Espa�a', flag: '????' },
+  { code: '57', country: 'Colombia', flag: '🇨🇴' },
+  { code: '1', country: `Estados Unidos/Canad${String.fromCharCode(225)}`, flag: '🇺🇸' },
+  { code: '52', country: `M${String.fromCharCode(233)}xico`, flag: '🇲🇽' },
+  { code: '54', country: 'Argentina', flag: '🇦🇷' },
+  { code: '55', country: 'Brasil', flag: '🇧🇷' },
+  { code: '56', country: 'Chile', flag: '🇨🇱' },
+  { code: '51', country: `Per${String.fromCharCode(250)}`, flag: '🇵🇪' },
+  { code: '58', country: 'Venezuela', flag: '🇻🇪' },
+  { code: '593', country: 'Ecuador', flag: '🇪🇨' },
+  { code: '595', country: 'Paraguay', flag: '🇵🇾' },
+  { code: '598', country: 'Uruguay', flag: '🇺🇾' },
+  { code: '591', country: 'Bolivia', flag: '🇧🇴' },
+  { code: '34', country: `Espa${String.fromCharCode(241)}a`, flag: '🇪🇸' },
 ];
 
 export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateStoreFormProps) {
@@ -115,7 +118,7 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
   const [instagramUrl, setInstagramUrl] = useState('');
   const [facebookUrl, setFacebookUrl] = useState('');
   
-  // Coordenadas por defecto (Bucaramanga, Santander)
+  // Coordenadías por defecto (Bucaramanga, Santander)
   const DEFAULT_COORDS: [number, number] = [7.1193, -73.1227];
 
   const { register, handleSubmit, formState: { errors }, watch, setValue, reset } = useForm<StoreFormValues>({
@@ -133,17 +136,17 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
   // Estado para el enlace de WhatsApp
   const [whatsappLink, setWhatsappLink] = useState<string>('');
 
-  // Cargar datos del cach� al montar el componente
+  // Cargar datos del cache al montar el componente
   useEffect(() => {
     const cachedTienda = onboardingCache.getTienda();
     
     if (cachedTienda && cachedTienda.data) {
       
-      // Procesar whatsapp para separar c�digo de pa�s del n�mero
+      // Procesar whatsapp para separar codigo de pais del numero
       const datosRestaurados = { ...cachedTienda.data };
       if (datosRestaurados.whatsapp) {
         
-        // Verificar si el whatsapp tiene c�digo de pa�s (empieza con 57, 58, etc)
+        // Verificar si el whatsapp tiene codigo de pais (empieza con 57, 58, etc)
         const codigosPosibles = COUNTRY_CODES.map(c => c.code);
         let numeroSinCodigo = datosRestaurados.whatsapp;
         
@@ -161,7 +164,7 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
       // Restaurar datos del formulario
       reset(datosRestaurados as StoreFormValues);
       
-      // Restaurar posici�n del mapa si existe
+      // Restaurar posiciï¿½n del mapa si existe
       if (cachedTienda.data.latitud && cachedTienda.data.longitud) {
         setMapPosition([cachedTienda.data.latitud, cachedTienda.data.longitud]);
       }
@@ -185,50 +188,50 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
       } else {
       }
       
-      toast.success('Datos restaurados desde la �ltima sesi�n');
+      toast.success('datos restaurados desde la ï¿½ltima sesiï¿½n');
     } else {
     }
   }, [reset]);
 
-  // Guardar foto de perfil en cache autom�ticamente cuando cambie
+  // Guardar foto de perfil en cache automï¿½ticamente cuando cambie
   useEffect(() => {
     if (fotoPerfil) {
       
-      const guardarFotoPerfil = async () => {
+      const GuardarFotoPerfil = async () => {
         try {
           const fotoPerfilBase64 = await fileToBase64(fotoPerfil);
           
-          const cachedData = onboardingCache.getTienda();
+          const cacheddata = onboardingCache.getTienda();
           
-          const formData = cachedData?.data || {};
-          const fotoPortadaBase64 = cachedData?.fotoPortada;
+          const formdata = cacheddata?.data || {};
+          const fotoPortadaBase64 = cacheddata?.fotoPortada;
           
-          onboardingCache.saveTienda(formData, fotoPerfilBase64, fotoPortadaBase64);
+          onboardingCache.saveTienda(formdata, fotoPerfilBase64, fotoPortadaBase64);
         } catch (error) {
         }
       };
-      guardarFotoPerfil();
+      GuardarFotoPerfil();
     }
   }, [fotoPerfil]);
 
-  // Guardar foto de portada en cache autom�ticamente cuando cambie
+  // Guardar foto de portada en cache automï¿½ticamente cuando cambie
   useEffect(() => {
     if (fotoPortada) {
       
-      const guardarFotoPortada = async () => {
+      const GuardarfotoPortada = async () => {
         try {
           const fotoPortadaBase64 = await fileToBase64(fotoPortada);
           
-          const cachedData = onboardingCache.getTienda();
+          const cacheddata = onboardingCache.getTienda();
           
-          const formData = cachedData?.data || {};
-          const fotoPerfilBase64 = cachedData?.fotoPerfil;
+          const formdata = cacheddata?.data || {};
+          const fotoPerfilBase64 = cacheddata?.fotoPerfil;
           
-          onboardingCache.saveTienda(formData, fotoPerfilBase64, fotoPortadaBase64);
+          onboardingCache.saveTienda(formdata, fotoPerfilBase64, fotoPortadaBase64);
         } catch (error) {
         }
       };
-      guardarFotoPortada();
+      GuardarfotoPortada();
     }
   }, [fotoPortada]);
 
@@ -239,7 +242,7 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
     }
   }, [horaApertura, horaCierre, setValue]);
 
-  // Actualizar latitud y longitud cuando cambie la posici�n del mapa
+  // Actualizar latitud y longitud cuando cambie la posiciï¿½n del mapa
   useEffect(() => {
     if (mapPosition) {
       setValue('latitud', mapPosition[0]);
@@ -247,10 +250,10 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
     }
   }, [mapPosition, setValue]);
 
-  // Generar enlace de WhatsApp cuando cambie el n�mero o c�digo de pa�s
+  // Generar enlace de WhatsApp cuando cambie el nï¿½mero o cï¿½digo de paï¿½s
   useEffect(() => {
     if (whatsappValue) {
-      // Combinar c�digo de pa�s con el n�mero ingresado
+      // Combinar cï¿½digo de paï¿½s con el nï¿½mero ingresado
       const numeroCompleto = countryCode + whatsappValue;
       if (validarNumeroWhatsApp(numeroCompleto)) {
         const link = generarEnlaceWhatsApp(numeroCompleto);
@@ -300,14 +303,14 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
     try {
       setCargando(true);
       
-      // Combinar c�digo de pa�s con n�mero de WhatsApp
+      // Combinar código de país con número de WhatsApp
       const whatsappCompleto = countryCode + data.whatsapp;
       const formData: Partial<TiendaFormData> = { 
         ...data, 
-        whatsapp: whatsappCompleto, // Guardar n�mero completo con c�digo de pa�s
+        whatsapp: whatsappCompleto, // Guardar número completo con código de país
       };
       
-      // Convertir fotos a base64 para guardar en cach�
+      // Convertir fotos a base64 para guardar en caché
       let fotoPerfilBase64: string | undefined;
       let fotoPortadaBase64: string | undefined;
       
@@ -319,7 +322,7 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
         fotoPortadaBase64 = await fileToBase64(fotoPortada);
       }
       
-      // Guardar en cach� (NO en BD todav�a)
+      // Guardar en caché (NO en BD todavía)
       onboardingCache.saveTienda(formData, fotoPerfilBase64, fotoPortadaBase64);
       
       
@@ -336,21 +339,21 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="space-y-4">
-        <h3 className="font-semibold text-lg">Informaci�n B�sica</h3>
+        <h3 className="font-semibold text-lg">{FORM_LABELS.BASIC_INFO}</h3>
         <div>
-          <label className="block text-sm font-medium mb-1">Nombre de la tienda *</label>
+          <label className="block text-sm font-medium mb-1">Nombre de la Tienda *</label>
           <input {...register('nombre')} className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" placeholder="Ej: Mi Tienda del Centro" />
           {errors.nombre && <p className="text-red-600 text-sm mt-1">{errors.nombre.message}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Descripci�n *</label>
-          <textarea {...register('descripcion')} className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" rows={3} placeholder="Describe tu tienda..." />
+          <label className="block text-sm font-medium mb-1">{FORM_LABELS.DESCRIPTION} *</label>
+          <textarea {...register('descripcion')} className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" rows={3} placeholder="Describe tu Tienda..." />
           {errors.descripcion && <p className="text-red-600 text-sm mt-1">{errors.descripcion.message}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Categor�a *</label>
+          <label className="block text-sm font-medium mb-1">{FORM_LABELS.CATEGORY} *</label>
           <select {...register('categoria')} className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500">
-            <option value="">Selecciona una categor�a</option>
+            <option value="">Selecciona una {FORM_LABELS.CATEGORY.toLowerCase()}</option>
             {CATEGORIAS.map(cat => <option key={cat.value} value={cat.value}>{cat.label}</option>)}
           </select>
           {errors.categoria && <p className="text-red-600 text-sm mt-1">{errors.categoria.message}</p>}
@@ -359,13 +362,13 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
       <div className="space-y-4">
         <h3 className="font-semibold text-lg">Contacto</h3>
         <div>
-          <label className="block text-sm font-medium mb-1">Tel�fono *</label>
+          <label className="block text-sm font-medium mb-1">{FORM_LABELS.PHONE} *</label>
           <input {...register('telefono')} type="tel" className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" placeholder="+57 300 123 4567" />
           {errors.telefono && <p className="text-red-600 text-sm mt-1">{errors.telefono.message}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">Email *</label>
-          <input {...register('email')} type="email" className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" placeholder="tienda@ejemplo.com" />
+          <input {...register('email')} type="email" className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" placeholder="Tienda@ejemplo.com" />
           {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>}
         </div>
         
@@ -376,7 +379,7 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
             <span className="text-xs text-gray-500 ml-1">(Principal canal de contacto)</span>
           </label>
           <div className="flex gap-2">
-            {/* Selector de c�digo de pa�s */}
+            {/* Selector de cï¿½digo de paï¿½s */}
             <div className="relative w-32">
               <select
                 value={countryCode}
@@ -396,7 +399,7 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
               </div>
             </div>
             
-            {/* Input de n�mero */}
+            {/* Input de nï¿½mero */}
             <div className="relative flex-1">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <svg className="h-5 w-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
@@ -416,18 +419,18 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
               <svg className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <span>Los clientes te contactar�n por WhatsApp para realizar sus compras</span>
+              <span>Los clientes te contactarï¿½n por WhatsApp para realizar sus compras</span>
             </p>
             <p className="text-xs text-green-600 flex items-start gap-1">
               <svg className="w-4 h-4 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
               </svg>
-              <span>Selecciona el c�digo de pa�s {COUNTRY_CODES.find(c => c.code === countryCode)?.flag} e ingresa solo tu n�mero local</span>
+              <span>Selecciona el cï¿½digo de paï¿½s {COUNTRY_CODES.find(c => c.code === countryCode)?.flag} e ingresa solo tu nï¿½mero local</span>
             </p>
           </div>
           {errors.whatsapp && <p className="text-red-600 text-sm mt-1">{errors.whatsapp.message}</p>}
           
-          {/* Previsualizaci�n del enlace de WhatsApp */}
+          {/* Previsualizaciï¿½n del enlace de WhatsApp */}
           {whatsappLink && (
             <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg">
               <p className="text-xs font-medium text-green-800 mb-1">? Enlace generado correctamente:</p>
@@ -453,7 +456,7 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
           <input 
             {...register('instagram')} 
             className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" 
-            placeholder="mitienda" 
+            placeholder="miTienda" 
           />
           {instagramUrl && (
             <div className="mt-2 p-2 bg-purple-50 border border-purple-200 rounded">
@@ -473,11 +476,11 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
         
         <div>
           <label className="block text-sm font-medium mb-1">Facebook (opcional)</label>
-          <p className="text-xs text-gray-500 mb-2">Ingresa tu nombre de usuario o p�gina</p>
+          <p className="text-xs text-gray-500 mb-2">Ingresa tu nombre de usuario o pï¿½gina</p>
           <input 
             {...register('facebook')} 
             className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" 
-            placeholder="mitienda" 
+            placeholder="miTienda" 
           />
           {facebookUrl && (
             <div className="mt-2 p-2 bg-blue-50 border border-blue-200 rounded">
@@ -496,11 +499,11 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
         </div>
       </div>
       <div className="space-y-4">
-        <h3 className="font-semibold text-lg">Ubicaci�n y Horarios</h3>
+        <h3 className="font-semibold text-lg">{FORM_LABELS.LOCATION_HOURS}</h3>
         
-        {/* Direcci�n f�sica */}
+        {/* Dirección física */}
         <div>
-          <label className="block text-sm font-medium mb-1">Direcci�n f�sica (opcional)</label>
+          <label className="block text-sm font-medium mb-1">{FORM_LABELS.PHYSICAL_ADDRESS} (opcional)</label>
           <input 
             {...register('direccion_fisica')} 
             className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" 
@@ -508,9 +511,9 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
           />
         </div>
 
-        {/* Selector de ubicaci�n en el mapa */}
+        {/* Selector de ubicación en el mapa */}
         <div>
-          <label className="block text-sm font-medium mb-2">Ubicaci�n en el mapa (opcional)</label>
+          <label className="block text-sm font-medium mb-2">{FORM_LABELS.LOCATION_HOURS.split(' y ')[0]} en el mapa (opcional)</label>
           <button
             type="button"
             onClick={() => setShowMap(!showMap)}
@@ -520,7 +523,7 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            {showMap ? 'Ocultar mapa' : 'Seleccionar ubicaci�n en el mapa'}
+            {showMap ? 'Ocultar mapa' : `Seleccionar ${FORM_LABELS.LOCATION_HOURS.split(' y ')[0].toLowerCase()} en el mapa`}
           </button>
           
           {showMap && (
@@ -534,7 +537,7 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
 
         {/* Selector de horarios */}
         <div>
-          <label className="block text-sm font-medium mb-2">Horarios de atenci�n (opcional)</label>
+          <label className="block text-sm font-medium mb-2">Horarios de atenciï¿½n (opcional)</label>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs text-gray-600 mb-1">Hora de apertura</label>
@@ -568,9 +571,9 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
           )}
         </div>
 
-        {/* D�as activos */}
+        {/* Dï¿½as activos */}
         <div>
-          <label className="block text-sm font-medium mb-1">D�as activos *</label>
+          <label className="block text-sm font-medium mb-1">Dï¿½as activos *</label>
           <div className="grid grid-cols-2 gap-2">
             {DIAS_SEMANA.map(dia => (
               <button 
@@ -587,7 +590,7 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
         </div>
       </div>
       <div className="space-y-4">
-        <h3 className="font-semibold text-lg">Im�genes (opcional)</h3>
+        <h3 className="font-semibold text-lg">{FORM_LABELS.IMAGES} (opcional)</h3>
         <div>
           <label className="block text-sm font-medium mb-1">Foto de perfil</label>
           <input 
@@ -596,14 +599,14 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
             onChange={(e) => setFotoPerfil(e.target.files?.[0] || null)} 
             className="w-full p-2 border rounded" 
           />
-          <p className="text-xs text-gray-500 mt-1">Recomendado: 400x400px</p>
+          <p className="text-xs text-gray-500 mt-1">Recomendíado: 400x400px</p>
           {fotoPerfil && (
             <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded flex items-center gap-2">
               <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
               <div className="flex-1">
-                <p className="text-sm font-medium text-green-800">Imagen cargada</p>
+                <p className="text-sm font-medium text-green-800">Imagen cargadía</p>
                 <p className="text-xs text-green-600">{fotoPerfil.name} ({(fotoPerfil.size / 1024).toFixed(1)} KB)</p>
               </div>
               <button
@@ -631,7 +634,7 @@ export default function FormularioCrearTienda({ onSuccess, onCancel }: CreateSto
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
               <div className="flex-1">
-                <p className="text-sm font-medium text-green-800">Imagen cargada</p>
+                <p className="text-sm font-medium text-green-800">Imagen cargadía</p>
                 <p className="text-xs text-green-600">{fotoPortada.name} ({(fotoPortada.size / 1024).toFixed(1)} KB)</p>
               </div>
               <button
