@@ -3,12 +3,10 @@ import { TipoSeccion } from '../../types';
 import { usarContextoFiltros } from '../../contexts/FiltersContext';
 import { combinarClases } from '../../utils/formatters';
 import { useAuth } from '../../contexts/AuthContext';
-import { usarAuthModal } from '../../contexts/AuthModalContext';
 
 const Encabezado = () => {
   const { estado, acciones } = usarContextoFiltros();
   const { usuario, logout } = useAuth();
-  const { abrirModal } = usarAuthModal();
   const navigate = useNavigate();
 
   const secciones: { id: TipoSeccion; nombre: string; icono: string; descripcion: string }[] = [
@@ -36,7 +34,8 @@ const Encabezado = () => {
     if (usuario) {
       navigate('/dashboard');
     } else {
-      abrirModal();
+      // Navegar a la nueva página de autenticación
+      navigate('/auth');
     }
   };
 
@@ -51,13 +50,22 @@ const Encabezado = () => {
       <div className="max-w-full px-4">
         <div className="flex items-center justify-between h-20">
           {/* Logo y nombre de la empresa - Izquierda */}
-          <div className="flex items-center space-x-3 group cursor-pointer transition-all duration-300 hover:scale-105 flex-shrink-0">
-            <div className="w-10 h-10 bg-negro-boton rounded-lg flex items-center justify-center transform transition-all duration-300 group-hover:rotate-12 group-hover:scale-110 group-hover:shadow-lg">
-              <span className="text-amarillo-primario text-xl font-bold transition-all duration-300 group-hover:text-white">PC</span>
+          <div className="flex items-center space-x-3 group cursor-pointer flex-shrink-0">
+            <div className="transition-all duration-300 group-hover:scale-110" style={{ mixBlendMode: 'multiply' }}>
+              <img 
+                src="/imagenes/logo/logo.jpg" 
+                alt="Pasaje del Comercio Logo" 
+                className="h-12 w-auto object-contain rounded"
+              />
             </div>
-            <h1 className="text-2xl font-bold text-negro-texto transition-all duration-300 group-hover:text-negro-boton group-hover:scale-105 titulo-empresa">
-              Pasaje del Comercio
-            </h1>
+            <div className="flex flex-col justify-center -space-y-1 transition-all duration-300 group-hover:scale-105">
+              <h1 className="text-2xl font-bold text-negro-texto transition-all duration-300 group-hover:text-negro-boton titulo-empresa">
+                Pasaje del Comercio
+              </h1>
+              <span className="text-base font-semibold text-negro-boton pl-24 transition-all duration-300 group-hover:pl-28 group-hover:text-negro-texto" style={{ fontFamily: 'Inter, system-ui, sans-serif', letterSpacing: '0.05em' }}>
+                Centro Comercial
+              </span>
+            </div>
           </div>
 
           {/* Pestañas de navegación - Centro */}
