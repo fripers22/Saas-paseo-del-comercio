@@ -15,7 +15,7 @@ import Dashboard from './pages/Dashboard';
 import StorePublicView from './pages/StorePublicView';
 import ProductPublicView from './pages/ProductPublicView';
 import { useNavigate } from 'react-router-dom';
-
+import './styles/onboarding.css';
 function LandingPage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#feffda' }}>

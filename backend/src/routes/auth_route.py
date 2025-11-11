@@ -11,8 +11,18 @@ from src import db
 auth_bp = Blueprint("auth", __name__)
 
 
-@auth_bp.route("/login", methods=["POST"])
+@auth_bp.route("/login", methods=["GET", "POST"])
 def login():
+    # Si es GET (redirección automática de Flask-Login), devolver mensaje apropiado
+    if request.method == "GET":
+        next_url = request.args.get('next', '/')
+        return jsonify({
+            "error": "No autenticado",
+            "mensaje": "Debes iniciar sesión para acceder a este recurso",
+            "next": next_url
+        }), 401
+    
+    # Si es POST, procesar login normal
     data = request.get_json()
 
     usuario = validar_usuario(email=data.get("email"), password=data.get("password"))

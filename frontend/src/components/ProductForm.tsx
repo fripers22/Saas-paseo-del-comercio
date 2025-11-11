@@ -12,8 +12,8 @@ import { filesToBase64Array, base64ToFile } from '../utils/fileToBase64';
 import type { ProductoFormData, CategoriaProducto } from '../types';
 
 const productSchema = z.object({
-  nombre: z.string().min(3, 'Mínimo 3 caracteres').max(100, 'Máximo 100 caracteres'),
-  descripcion: z.string().min(10, 'Mínimo 10 caracteres').max(500, 'Máximo 500 caracteres'),
+  nombre: z.string().min(3, 'MÃ­nimo 3 caracteres').max(100, 'MÃ¡ximo 100 caracteres'),
+  descripcion: z.string().min(10, 'MÃ­nimo 10 caracteres').max(500, 'MÃ¡ximo 500 caracteres'),
   precio: z.string().min(1, 'El precio es requerido'),
   categoria_producto: z.enum(['tecnologia', 'ropa', 'hogar', 'alimentacion', 'salud', 'deportes', 'electronica', 'muebles', 'juguetes', 'libros']),
   envio_gratis: z.boolean(),
@@ -29,16 +29,16 @@ interface ProductFormProps {
 }
 
 const CATEGORIAS_PRODUCTO: { value: CategoriaProducto; label: string }[] = [
-  { value: 'tecnologia', label: 'Tecnología' },
+  { value: 'tecnologia', label: 'TecnologÃ­a' },
   { value: 'ropa', label: 'Ropa y accesorios' },
-  { value: 'hogar', label: 'Hogar y decoración' },
-  { value: 'alimentacion', label: 'Alimentación' },
+  { value: 'hogar', label: 'Hogar y decoraciÃ³n' },
+  { value: 'alimentacion', label: 'AlimentaciÃ³n' },
   { value: 'salud', label: 'Salud y bienestar' },
   { value: 'deportes', label: 'Deportes' },
-  { value: 'electronica', label: 'Electrónica' },
+  { value: 'electronica', label: 'ElectrÃ³nica' },
   { value: 'muebles', label: 'Muebles' },
   { value: 'juguetes', label: 'Juguetes' },
-  { value: 'libros', label: 'Libros y papelería' },
+  { value: 'libros', label: 'Libros y papelerÃ­a' },
 ];
 
 export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
@@ -53,7 +53,7 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
 
   const stockDisponible = watch('stock_disponible');
 
-  // Cargar datos del caché al montar el componente
+  // Cargar datos del cachï¿½ al montar el componente
   useEffect(() => {
     const cachedProducto = onboardingCache.getProducto();
     
@@ -67,7 +67,7 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
         setPrecioDisplay(cachedProducto.data.precio);
       }
       
-      // Restaurar imágenes si existen
+      // Restaurar imï¿½genes si existen
       if (cachedProducto.imagenes && cachedProducto.imagenes.length > 0) {
         // Convertir base64 a Files y agregarlas al ImageUploader
         const restaurarImagenes = async () => {
@@ -78,7 +78,7 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
               const file = base64ToFile(base64, `producto_img${i + 1}.jpg`);
               files.push(file);
             }
-            // Agregar las imágenes al hook de upload
+            // Agregar las imï¿½genes al hook de upload
             imageUpload.agregarImagenes(files);
           } catch (error) {
           }
@@ -94,7 +94,7 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
   // Auto-guardar datos del formulario mientras el usuario llena los campos
   const formData = watch();
   useEffect(() => {
-    // Debounce: guardar después de 1 segundo de inactividad
+    // Debounce: guardar despuï¿½s de 1 segundo de inactividad
     const timer = setTimeout(() => {
       if (formData.nombre || formData.descripcion || formData.precio) {
         const cachedProducto = onboardingCache.getProducto();
@@ -107,7 +107,7 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
     return () => clearTimeout(timer);
   }, [formData]);
 
-  // Guardar imágenes automáticamente cuando cambien
+  // Guardar imï¿½genes automï¿½ticamente cuando cambien
   useEffect(() => {
     const guardarImagenes = async () => {
       const archivos = imageUpload.obtenerArchivos();
@@ -135,11 +135,11 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
 
   const onSubmit = async (data: ProductFormValues) => {
     if (!imageUpload.cumpleMinimo) {
-      toast.error('Debes agregar al menos 2 imágenes del producto');
+      toast.error('Debes agregar al menos 2 imagenes del producto');
       return;
     }
 
-    // Validar que precio no esté vacío
+    // Validar que precio no estÃ¡ vacÃ­o
     const precioNumerico = limpiarPrecioFormateado(data.precio);
     if (precioNumerico === 0) {
       toast.error('El precio debe ser mayor a 0');
@@ -159,16 +159,16 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
         cantidad_disponible: data.cantidad_disponible || 0,
       };
       
-      // Convertir imágenes a base64 para guardar en caché
+      // Convertir imï¿½genes a base64 para guardar en cachï¿½
       const archivos = imageUpload.obtenerArchivos();
       const imagenesBase64 = await filesToBase64Array(archivos);
       
-      // Guardar en caché (NO en BD todavía)
+      // Guardar en cachï¿½ (NO en BD todavï¿½a)
       onboardingCache.saveProducto(productData, imagenesBase64);
       
       
       if (onSuccess) {
-        // Ya no pasamos producto_id porque no se creó en BD todavía
+        // Ya no pasamos producto_id porque no se creï¿½ en BD todavï¿½a
         onSuccess(0); // Pasamos 0 como placeholder
       }
     } catch (error) {
@@ -179,70 +179,79 @@ export default function ProductForm({ onSuccess, onCancel }: ProductFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <div className="space-y-4">
-        <h3 className="font-semibold text-lg">Información del Producto</h3>
-        <div>
-          <label className="block text-sm font-medium mb-1">Nombre del producto *</label>
-          <input {...register('nombre')} className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" placeholder="Ej: Camiseta deportiva" />
-          {errors.nombre && <p className="text-red-600 text-sm mt-1">{errors.nombre.message}</p>}
+    <form onSubmit={handleSubmit(onSubmit)} className="onboarding-form">
+      <div className="form-section">
+        <h3 className="form-section-title">Informaciï¿½n del Producto</h3>
+        <div className="form-group">
+          <label className="form-label">Nombre del producto *</label>
+          <input {...register('nombre')} className="form-input" placeholder="Ej: Camiseta deportiva" />
+          {errors.nombre && <p className="form-error">{errors.nombre.message}</p>}
         </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">Descripción *</label>
-          <textarea {...register('descripcion')} className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" rows={3} placeholder="Describe el producto..." />
-          {errors.descripcion && <p className="text-red-600 text-sm mt-1">{errors.descripcion.message}</p>}
+        <div className="form-group">
+          <label className="form-label">Descripciï¿½n *</label>
+          <textarea {...register('descripcion')} className="form-textarea" rows={3} placeholder="Describe el producto..." />
+          {errors.descripcion && <p className="form-error">{errors.descripcion.message}</p>}
         </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">Categoría *</label>
-          <select {...register('categoria_producto')} className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500">
-            <option value="">Selecciona una categoría</option>
+        <div className="form-group">
+          <label className="form-label">Categorï¿½a *</label>
+          <select {...register('categoria_producto')} className="form-select">
+            <option value="">Selecciona una categorï¿½a</option>
             {CATEGORIAS_PRODUCTO.map(cat => <option key={cat.value} value={cat.value}>{cat.label}</option>)}
           </select>
-          {errors.categoria_producto && <p className="text-red-600 text-sm mt-1">{errors.categoria_producto.message}</p>}
+          {errors.categoria_producto && <p className="form-error">{errors.categoria_producto.message}</p>}
         </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">Precio *</label>
-          <div className="relative">
-            <span className="absolute left-3 top-2 text-gray-500">$</span>
+        <div className="form-group">
+          <label className="form-label">Precio *</label>
+          <div className="price-input-wrapper">
+            <span className="price-symbol">$</span>
             <input 
               type="text" 
               value={precioDisplay} 
               onChange={handlePrecioChange}
-              className="w-full p-2 pl-8 border rounded focus:ring-2 focus:ring-blue-500" 
+              className="form-input input-with-price-symbol" 
               placeholder="0" 
             />
           </div>
-          {errors.precio && <p className="text-red-600 text-sm mt-1">{errors.precio.message}</p>}
+          {errors.precio && <p className="form-error">{errors.precio.message}</p>}
         </div>
       </div>
-      <div className="space-y-4">
-        <h3 className="font-semibold text-lg">Inventario y Envío</h3>
-        <div className="flex items-center gap-2">
-          <input type="checkbox" {...register('stock_disponible')} className="w-4 h-4" />
-          <label className="text-sm font-medium">Cantidad de producto disponible en stock</label>
+      <div className="form-section">
+        <h3 className="form-section-title">Inventario y Envï¿½o</h3>
+        <div className="checkbox-group">
+          <input type="checkbox" {...register('stock_disponible')} className="form-checkbox" />
+          <label className="checkbox-label">Cantidad de producto disponible en stock</label>
         </div>
         {stockDisponible && (
-          <div>
-            <label className="block text-sm font-medium mb-1">Cantidad disponible</label>
-            <input {...register('cantidad_disponible', { valueAsNumber: true })} type="number" className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500" placeholder="0" />
-            {errors.cantidad_disponible && <p className="text-red-600 text-sm mt-1">{errors.cantidad_disponible.message}</p>}
-            <p className="text-xs text-gray-500 mt-1">Deja en 0 para inventario ilimitado</p>
+          <div className="form-group">
+            <label className="form-label">Cantidad disponible</label>
+            <input {...register('cantidad_disponible', { valueAsNumber: true })} type="number" className="form-input" placeholder="0" />
+            {errors.cantidad_disponible && <p className="form-error">{errors.cantidad_disponible.message}</p>}
+            <p className="form-hint">Deja en 0 para inventario ilimitado</p>
           </div>
         )}
-        <div className="flex items-center gap-2 p-3 bg-blue-50 rounded border border-blue-200">
-          <input type="checkbox" {...register('envio_gratis')} className="w-4 h-4" />
-          <label className="text-sm font-medium text-blue-900">Envío gratis</label>
+        <div className="checkbox-group checkbox-group-highlight">
+          <input type="checkbox" {...register('envio_gratis')} className="form-checkbox" />
+          <label className="checkbox-label">Envï¿½o gratis</label>
         </div>
       </div>
-      <div className="space-y-4">
-        <h3 className="font-semibold text-lg">Imágenes del Producto *</h3>
+      <div className="form-section">
+        <h3 className="form-section-title">Imï¿½genes del Producto *</h3>
         <ImageUploader imagenes={imageUpload.imagenes} onAgregarImagenes={imageUpload.agregarImagenes} onEliminarImagen={imageUpload.eliminarImagen} onMarcarPrincipal={imageUpload.marcarComoPrincipal} minImages={2} maxImages={5} puedeAgregar={imageUpload.puedeAgregar} />
-        {!imageUpload.cumpleMinimo && <p className="text-red-600 text-sm">Agrega al menos 2 imágenes</p>}
-        {imageUpload.error && <p className="text-red-600 text-sm">{imageUpload.error}</p>}
+        {!imageUpload.cumpleMinimo && <p className="form-error">Agrega al menos 2 imï¿½genes</p>}
+        {imageUpload.error && <p className="form-error">{imageUpload.error}</p>}
       </div>
-      <div className="flex gap-3 pt-4">
-        {onCancel && <button type="button" onClick={onCancel} disabled={cargando} className="flex-1 px-4 py-2 border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50">Cancelar</button>}
-        <button type="submit" disabled={cargando || !imageUpload.cumpleMinimo} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2">{cargando ? <><Spinner size="small" />Creando...</> : 'Crear Producto'}</button>
+      <div className="form-actions">
+        {onCancel && <button type="button" onClick={onCancel} disabled={cargando} className="btn btn-secondary">Cancelar</button>}
+        <button type="submit" disabled={cargando || !imageUpload.cumpleMinimo} className="btn btn-primary">
+          {cargando ? (
+            <>
+              <Spinner size="small" />
+              <span>Creando...</span>
+            </>
+          ) : (
+            'Crear Producto'
+          )}
+        </button>
       </div>
     </form>
   );

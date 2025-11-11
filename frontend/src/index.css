@@ -2,7 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Fuente personalizada Lemiesz */
+/* Fuente personalizada Lemiesz - Temporalmente deshabilitada por archivo corrupto */
+/*
 @font-face {
   font-family: 'Lemiesz';
   src: url('./activos/fuentes/Lemiesz.ttf') format('truetype');
@@ -10,6 +11,7 @@
   font-style: normal;
   font-display: swap;
 }
+*/
 
 @layer base {
   * {
@@ -27,7 +29,7 @@
 
 @layer components {
   .titulo-empresa {
-    font-family: 'Lemiesz', serif, sans-serif;
+    font-family: 'Georgia', 'Times New Roman', serif;
     font-weight: 900;
     -webkit-text-stroke: 0.5px currentColor;
     text-shadow: 0 0 1px currentColor;

@@ -1,0 +1,1032 @@
+/* ============================================
+   VARIABLES - Minimalista y Corporativo
+   ============================================ */
+:root {
+  --primary: #FCD34D;
+  --yellow: #FCD34D;
+  --yellow-light: #FEF3C7;
+  --black: #000000;
+  --white: #FFFFFF;
+  --gray-50: #F9FAFB;
+  --gray-100: #F3F4F6;
+  --gray-200: #E5E7EB;
+  --gray-300: #D1D5DB;
+  --gray-400: #9CA3AF;
+  --gray-500: #6B7280;
+  --gray-600: #4B5563;
+  --gray-700: #374151;
+  --gray-800: #1F2937;
+  --gray-900: #111827;
+  --success: #10B981;
+  --error: #EF4444;
+  --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================
+   ANIMACIONES - Solo lo esencial
+   ============================================ */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ============================================
+   CONTENEDORES - Compactos
+   ============================================ */
+.onboarding-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--gray-50) 0%, var(--gray-100) 100%);
+  padding: 2rem 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.onboarding-card {
+  width: 100%;
+  max-width: 900px;
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.onboarding-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gray-50);
+}
+
+/* ============================================
+   HEADER - Minimalista con acento amarillo
+   ============================================ */
+.onboarding-header {
+  background: linear-gradient(135deg, var(--black) 0%, var(--gray-900) 100%);
+  padding: 2rem;
+  border-bottom: 4px solid var(--primary);
+  text-align: center;
+}
+
+.onboarding-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--white);
+  margin: 0 0 0.5rem 0;
+}
+
+.onboarding-subtitle {
+  font-size: 0.95rem;
+  color: var(--gray-300);
+  margin: 0;
+}
+
+/* ============================================
+   PROGRESS BAR - Diseño previo (circular)
+   ============================================ */
+.progress-bar-container {
+  padding: 1.5rem 2rem;
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.progress-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  max-width: 600px;
+  margin: 0 auto 1rem auto;
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+  z-index: 2;
+  flex: 1;
+}
+
+.progress-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--gray-300);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--gray-500);
+  transition: var(--transition);
+  cursor: pointer;
+  padding: 0;
+}
+
+.progress-circle:hover:not(:disabled) {
+  border-color: var(--primary);
+  transform: scale(1.05);
+}
+
+.progress-circle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.progress-circle.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--black);
+  box-shadow: 0 0 0 4px rgba(252, 211, 77, 0.2);
+}
+
+.progress-circle.completed {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+.progress-line {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--gray-200);
+  z-index: 0;
+}
+
+.progress-line.completed {
+  background: linear-gradient(90deg, var(--black) 0%, var(--primary) 100%);
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.progress-label {
+  font-size: 0.75rem;
+  color: var(--gray-600);
+  font-weight: 500;
+  text-align: center;
+  flex: 1;
+}
+
+/* ============================================
+   CONTENIDO - Espaciado compacto
+   ============================================ */
+.onboarding-content {
+  padding: 2rem;
+  animation: slideUp 0.3s ease-out;
+}
+
+.step-content {
+  margin-bottom: 1.5rem;
+}
+
+.step-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--black);
+  margin: 0 0 0.5rem 0;
+}
+
+.step-description {
+  font-size: 0.9rem;
+  color: var(--gray-600);
+  margin: 0 0 1.5rem 0;
+}
+
+/* Welcome Step Styles */
+.welcome-step {
+  text-align: center;
+}
+
+.welcome-hero {
+  margin-bottom: 2rem;
+}
+
+.welcome-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.welcome-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--black);
+  margin: 0 0 0.5rem 0;
+}
+
+.welcome-description {
+  font-size: 1rem;
+  color: var(--gray-600);
+  margin: 0;
+}
+
+.welcome-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.welcome-card {
+  background: var(--gray-50);
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid var(--gray-200);
+  transition: var(--transition);
+}
+
+.welcome-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary);
+}
+
+.welcome-card-number {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.welcome-card-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--black);
+  margin: 0 0 0.5rem 0;
+}
+
+.welcome-card-text {
+  font-size: 0.875rem;
+  color: var(--gray-600);
+  margin: 0;
+}
+
+/* ============================================
+   FORMULARIOS - Grid de 2 columnas
+   ============================================ */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 0.35rem;
+}
+
+.form-label .required {
+  color: var(--error);
+  margin-left: 0.25rem;
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: var(--gray-900);
+  background: var(--white);
+  transition: var(--transition);
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(252, 211, 77, 0.1);
+}
+
+.form-textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.form-error {
+  font-size: 0.75rem;
+  color: var(--error);
+  margin-top: 0.25rem;
+}
+
+/* ============================================
+   FILE UPLOAD - Proporciones correctas
+   ============================================ */
+.file-upload-area {
+  border: 2px dashed var(--gray-300);
+  border-radius: 8px;
+  padding: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  background: var(--gray-50);
+}
+
+.file-upload-area:hover {
+  border-color: var(--primary);
+  background: rgba(252, 211, 77, 0.05);
+}
+
+.file-upload-area.drag-over {
+  border-color: var(--primary);
+  background: rgba(252, 211, 77, 0.1);
+}
+
+.upload-icon {
+  font-size: 2rem;
+  color: var(--gray-400);
+  margin-bottom: 0.5rem;
+}
+
+.upload-text {
+  font-size: 0.9rem;
+  color: var(--gray-600);
+  margin: 0;
+}
+
+.upload-hint {
+  font-size: 0.8rem;
+  color: var(--gray-500);
+  margin-top: 0.25rem;
+}
+
+.file-preview {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 1rem;
+}
+
+.preview-item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--gray-200);
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.remove-preview {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  color: var(--white);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  transition: var(--transition);
+}
+
+.remove-preview:hover {
+  background: var(--error);
+}
+
+/* ============================================
+   BOTONES - Gradientes profesionales
+   ============================================ */
+.button-group {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--gray-200);
+}
+
+.btn {
+  padding: 0.7rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--black) 0%, var(--gray-800) 100%);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--gray-800) 0%, var(--black) 100%);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  background: var(--gray-300);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  background: var(--white);
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+}
+
+.btn-secondary:hover {
+  background: var(--gray-50);
+  border-color: var(--gray-400);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, var(--primary) 0%, #F59E0B 100%);
+  color: var(--black);
+}
+
+.btn-accent:hover {
+  background: linear-gradient(135deg, #F59E0B 0%, var(--primary) 100%);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ============================================
+   ESTADOS - Loading, success, error
+   ============================================ */
+.loading-container {
+  text-align: center;
+  padding: 2rem;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--gray-200);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.completion-redirect {
+  text-align: center;
+  padding: 2rem;
+}
+
+.success-badge {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+  color: var(--white);
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+
+.redirect-message {
+  font-size: 0.95rem;
+  color: var(--gray-600);
+}
+
+.countdown {
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--black);
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+}
+
+/* ============================================
+   MODAL DE ÉXITO
+   ============================================ */
+.success-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.success-modal {
+  background: var(--white);
+  border-radius: 12px;
+  max-width: 500px;
+  width: 90%;
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s ease-out;
+  text-align: center;
+}
+
+.success-icon {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+  color: var(--white);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  margin: 0 auto 1rem auto;
+}
+
+.success-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--black);
+  margin: 0 0 0.5rem 0;
+}
+
+.success-message {
+  font-size: 0.95rem;
+  color: var(--gray-600);
+  margin: 0 0 1.5rem 0;
+}
+
+.success-details {
+  background: var(--gray-50);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.success-detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.success-detail:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  font-weight: 600;
+  color: var(--gray-700);
+  font-size: 0.875rem;
+}
+
+.detail-value {
+  color: var(--gray-900);
+  font-size: 0.875rem;
+}
+
+/* ============================================
+   MAP SELECTOR
+   ============================================ */
+.map-selector {
+  margin-top: 1rem;
+}
+
+.map-container {
+  height: 300px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--gray-200);
+}
+
+.map-instructions {
+  font-size: 0.8rem;
+  color: var(--gray-600);
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  background: var(--gray-50);
+  border-radius: 6px;
+  border-left: 3px solid var(--primary);
+}
+
+/* ============================================
+   ICONOS SVG - Tamaños correctos
+   ============================================ */
+.hint-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.success-icon svg,
+.upload-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ============================================
+   FILE INPUT STYLES - CreateStoreForm
+   ============================================ */
+.form-file-input {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.form-file-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(252, 211, 77, 0.1);
+}
+
+.form-hint {
+  font-size: 0.75rem;
+  color: var(--gray-500);
+  margin-top: 0.25rem;
+  display: block;
+}
+
+/* ============================================
+   FACEBOOK-STYLE PHOTO PREVIEWS
+   ============================================ */
+
+/* Preview de foto de perfil - Circular como Facebook */
+.file-preview-perfil {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+}
+
+.preview-perfil-image-container {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+}
+
+.preview-perfil-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--white);
+  box-shadow: var(--shadow-lg);
+}
+
+.preview-perfil-info {
+  flex: 1;
+}
+
+.preview-perfil-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--gray-900);
+  margin: 0 0 0.5rem 0;
+}
+
+.preview-perfil-size {
+  font-size: 0.75rem;
+  color: var(--gray-600);
+  margin: 0 0 0.75rem 0;
+}
+
+.preview-perfil-delete {
+  padding: 0.5rem 1rem;
+  background: var(--white);
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  color: var(--gray-700);
+  cursor: pointer;
+  transition: var(--transition);
+  font-weight: 500;
+}
+
+.preview-perfil-delete:hover {
+  background: var(--error);
+  color: var(--white);
+  border-color: var(--error);
+}
+
+/* Preview de foto de portada - Rectangular como Facebook */
+.file-preview-portada {
+  margin-top: 1rem;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.preview-portada-image-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  background: var(--gray-100);
+}
+
+.preview-portada-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-portada-info {
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.preview-portada-details {
+  flex: 1;
+}
+
+.preview-portada-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--gray-900);
+  margin: 0 0 0.25rem 0;
+}
+
+.preview-portada-size {
+  font-size: 0.75rem;
+  color: var(--gray-600);
+  margin: 0;
+}
+
+.preview-portada-delete {
+  padding: 0.5rem 1rem;
+  background: var(--white);
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  color: var(--gray-700);
+  cursor: pointer;
+  transition: var(--transition);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.preview-portada-delete:hover {
+  background: var(--error);
+  color: var(--white);
+  border-color: var(--error);
+}
+
+.form-section {
+  margin-bottom: 1.5rem;
+}
+
+.form-section-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--black);
+  margin: 0 0 1rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--gray-200);
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--gray-200);
+}
+
+/* ============================================
+   DÍAS ACTIVOS - Toggle buttons
+   ============================================ */
+.days-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.day-toggle {
+  padding: 0.65rem 1rem;
+  border: 2px solid var(--gray-300);
+  background: var(--white);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--gray-700);
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.day-toggle:hover {
+  border-color: var(--primary);
+  background: var(--gray-50);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.day-toggle.active {
+  background: linear-gradient(135deg, var(--black) 0%, var(--gray-800) 100%);
+  border-color: var(--black);
+  color: var(--white);
+  box-shadow: var(--shadow-lg);
+}
+
+.day-toggle.active:hover {
+  background: linear-gradient(135deg, var(--gray-800) 0%, var(--black) 100%);
+  transform: translateY(-2px);
+}
+
+/* Efecto de check para días activos */
+.day-toggle.active::after {
+  content: '✓';
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 0.75rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* ============================================
+   RESPONSIVE - Mobile First
+   ============================================ */
+@media (max-width: 768px) {
+  .onboarding-container {
+    padding: 1rem 0.5rem;
+  }
+
+  .onboarding-card {
+    border-radius: 8px;
+  }
+
+  .onboarding-header {
+    padding: 1.5rem 1rem;
+  }
+
+  .onboarding-title {
+    font-size: 1.4rem;
+  }
+
+  .onboarding-subtitle {
+    font-size: 0.85rem;
+  }
+
+  .progress-bar-container {
+    padding: 1rem;
+  }
+
+  .progress-circle {
+    width: 36px;
+    height: 36px;
+    font-size: 0.85rem;
+  }
+
+  .progress-label {
+    font-size: 0.7rem;
+  }
+
+  .onboarding-content {
+    padding: 1.5rem 1rem;
+  }
+
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .button-group {
+    flex-direction: column-reverse;
+  }
+
+  .btn {
+    width: 100%;
+  }
+
+  .file-preview {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+
+  .days-toggle-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.4rem;
+  }
+
+  .day-toggle {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .welcome-steps-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .welcome-icon {
+    font-size: 2.5rem;
+  }
+
+  .welcome-title {
+    font-size: 1.5rem;
+  }
+
+  /* Facebook-style previews responsive */
+  .file-preview-perfil {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .preview-perfil-image-container {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto;
+  }
+
+  .preview-perfil-delete {
+    width: 100%;
+  }
+
+  .preview-portada-info {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .preview-portada-delete {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .onboarding-title {
+    font-size: 1.2rem;
+  }
+
+  .step-title {
+    font-size: 1.1rem;
+  }
+
+  .step-description {
+    font-size: 0.85rem;
+  }
+
+  .progress-circle {
+    width: 32px;
+    height: 32px;
+    font-size: 0.8rem;
+  }
+
+  .progress-label {
+    font-size: 0.65rem;
+  }
+}
