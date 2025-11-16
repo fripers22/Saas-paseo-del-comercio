@@ -2,10 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Variables CSS personalizadas para colores de marca */
+:root {
+  --amarillo-primario: #FCD34D;
+  --amarillo-secundario: #F59E0B;
+  --amarillo-fondo: #FFFBEB;
+  --amarillo-suave: #FEF3C7;
+  --negro-texto: #1F2937;
+  --negro-boton: #111827;
+  --gris-claro: #F9FAFB;
+  --gris-borde: #E5E7EB;
+  --shadow-tarjeta: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-tarjeta-hover: 0 10px 25px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
 /* Fuente personalizada Lemiesz */
 @font-face {
   font-family: 'Lemiesz';
-  src: url('./activos/fuentes/Lemiesz.ttf') format('truetype');
+  src: url('./assets/fonts/Lemiesz.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -16,8 +30,13 @@
     box-sizing: border-box;
   }
   
-  body {
+  html, body, #root {
     margin: 0;
+    padding: 0;
+    min-height: 100%;
+  }
+  
+  body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: #FCD34D;
     color: #1F2937;
@@ -60,3 +79,48 @@
 .animate-fadeIn {
   animation: fadeIn 0.3s ease-out;
 }
+
+/* Animación para el banner de autenticación */
+@keyframes bounce-slow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-bounce-slow {
+  animation: bounce-slow 3s ease-in-out infinite;
+}
+
+/* Estilos para las tarjetas de bienvenida */
+.welcome-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transition: left 0.5s ease;
+}
+
+.welcome-card:hover::before {
+  left: 100%;
+}
+
+.welcome-card:hover {
+  box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3) !important;
+}
+
+.welcome-card:hover > div:first-of-type {
+  transform: scale(1.2) rotate(10deg);
+}
+
+/* Force reload - Updated: 2025-11-12 */

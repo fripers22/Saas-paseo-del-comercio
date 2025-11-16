@@ -1,0 +1,300 @@
+/* ===================================
+   PROGRESS BAR MODERN STYLES
+   Barra de progreso novedosa con animaciones
+   =================================== */
+
+.progress-bar-container {
+  position: relative;
+  padding: 24px 20px;
+  background: transparent;
+  border-radius: 16px;
+  box-shadow: none;
+  margin-bottom: 20px;
+  border: none;
+  overflow: visible;
+}
+
+.progress-bar-container::before {
+  display: none;
+}
+
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* Barra de progreso */
+.progress-track {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  right: 20px;
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 10px;
+  transform: translateY(-50%);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--amarillo-secundario) 0%, #d97706 50%, var(--amarillo-secundario) 100%);
+  background-size: 200% 100%;
+  border-radius: 10px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  animation: gradientMove 2s ease infinite;
+}
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.progress-shimmer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: shimmerProgress 1.5s infinite;
+}
+
+@keyframes shimmerProgress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Steps */
+.progress-steps {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+.progress-step-wrapper {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: default;
+  transition: all 0.3s ease;
+}
+
+.progress-step.clickable {
+  cursor: pointer;
+}
+
+.progress-step.clickable:hover .step-circle {
+  transform: scale(1.15);
+}
+
+.step-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Step pending */
+.progress-step.pending .step-circle {
+  background: white;
+  border: 3px solid #e5e7eb;
+}
+
+.progress-step.pending .step-number {
+  color: #9ca3af;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Step active */
+.progress-step.active .step-circle {
+  background: linear-gradient(135deg, var(--amarillo-secundario) 0%, #d97706 100%);
+  border: 3px solid var(--amarillo-secundario);
+  animation: pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.1);
+  }
+}
+
+.step-pulse {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.step-pulse::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  animation: ripple 1.5s ease-out infinite;
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+.progress-step.active .step-number {
+  color: white;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* Step completed */
+.progress-step.completed .step-circle {
+  background: var(--negro-boton);
+  border: 3px solid var(--negro-boton);
+  animation: successPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes successPop {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.step-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--amarillo-primario);
+  animation: checkmark 0.5s ease;
+}
+
+@keyframes checkmark {
+  0% {
+    stroke-dasharray: 0, 100;
+  }
+  100% {
+    stroke-dasharray: 100, 100;
+  }
+}
+
+/* Step labels */
+.step-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  max-width: 80px;
+  line-height: 1.3;
+  transition: all 0.3s ease;
+}
+
+.progress-step.pending .step-label {
+  color: #9ca3af;
+}
+
+.progress-step.active .step-label {
+  color: var(--negro-boton);
+  font-weight: 700;
+  transform: scale(1.05);
+}
+
+.progress-step.completed .step-label {
+  color: var(--negro-texto);
+  font-weight: 600;
+}
+
+/* Indicador de porcentaje */
+.progress-percentage {
+  display: none;
+}
+
+.percentage-badge {
+  background: linear-gradient(135deg, var(--amarillo-secundario) 0%, #d97706 100%);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  box-shadow: 0 4px 8px rgba(245, 158, 11, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.percentage-value {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.percentage-text {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.9;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .progress-bar-container {
+    padding: 20px 12px;
+  }
+
+  .step-circle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .step-label {
+    font-size: 10px;
+    max-width: 60px;
+  }
+
+  .percentage-badge {
+    padding: 4px 8px;
+  }
+
+  .percentage-value {
+    font-size: 12px;
+  }
+
+  .percentage-text {
+    font-size: 9px;
+  }
+}

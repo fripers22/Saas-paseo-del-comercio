@@ -46,12 +46,30 @@ class Tienda(db.Model):
     def to_dict(self):
         """Convertir a diccionario para JSON"""
         import json
+        
+        # Convertir rutas de static/ a /static/ para que Flask las sirva correctamente
+        foto_perfil = None
+        if self.foto_perfil_url:
+            # Si la ruta empieza con "static/", la convertimos a "/static/"
+            if self.foto_perfil_url.startswith('static/'):
+                foto_perfil = '/' + self.foto_perfil_url
+            else:
+                foto_perfil = self.foto_perfil_url
+        
+        foto_portada = None
+        if self.foto_portada_url:
+            # Si la ruta empieza con "static/", la convertimos a "/static/"
+            if self.foto_portada_url.startswith('static/'):
+                foto_portada = '/' + self.foto_portada_url
+            else:
+                foto_portada = self.foto_portada_url
+        
         return {
             'tienda_id': self.tienda_id,
             'slug': self.slug,
             'nombre': self.nombre,
-            'foto_perfil_url': self.foto_perfil_url,
-            'foto_portada_url': self.foto_portada_url,
+            'foto_perfil_url': foto_perfil,
+            'foto_portada_url': foto_portada,
             'descripcion': self.descripcion,
             'categoria': self.categoria,
             'direccion': self.direccion,

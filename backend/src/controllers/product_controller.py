@@ -47,11 +47,25 @@ def crear_producto(data, imagenes_files=None, tienda_id=None):
         nuevo_producto.tienda_id = tienda.tienda_id
         nuevo_producto.nombre = data.get('nombre')
         nuevo_producto.descripcion = data.get('descripcion')
+        nuevo_producto.descripcion_altura = int(data.get('descripcion_altura', 500))  # Altura del editor
         nuevo_producto.precio = float(data.get('precio'))
         nuevo_producto.categoria_producto = data.get('categoria_producto')
         
-        # Campos opcionales
-        tiene_envio = data.get('tiene_envio', 'false')
+        # Campos de descuento
+        tiene_descuento = data.get('tiene_descuento', 'false')
+        nuevo_producto.tiene_descuento = tiene_descuento in ['true', 'True', True, '1', 1]
+        
+        precio_original = data.get('precio_original')
+        if precio_original is not None and precio_original != '' and nuevo_producto.tiene_descuento:
+            try:
+                nuevo_producto.precio_original = float(precio_original)
+            except (ValueError, TypeError):
+                nuevo_producto.precio_original = None
+        else:
+            nuevo_producto.precio_original = None
+        
+        # Campos opcionales - mapear envio_gratis a tiene_envio
+        tiene_envio = data.get('tiene_envio') or data.get('envio_gratis', 'false')
         nuevo_producto.tiene_envio = tiene_envio in ['true', 'True', True, '1', 1]
         
         # Precio de envío (solo si tiene_envio es True)
@@ -71,6 +85,31 @@ def crear_producto(data, imagenes_files=None, tienda_id=None):
         nuevo_producto.cantidad_disponible = int(cantidad) if cantidad else None
         
         nuevo_producto.estado = data.get('estado', 'activo')
+        
+        # Campos específicos por categoría (opcionales)
+        nuevo_producto.talla = data.get('talla')
+        nuevo_producto.color = data.get('color')
+        nuevo_producto.material = data.get('material')
+        nuevo_producto.marca = data.get('marca')
+        nuevo_producto.modelo = data.get('modelo')
+        nuevo_producto.peso = data.get('peso')
+        nuevo_producto.dimensiones = data.get('dimensiones')
+        nuevo_producto.garantia = data.get('garantia')
+        
+        # Fecha de vencimiento
+        fecha_venc = data.get('fecha_vencimiento')
+        if fecha_venc:
+            from datetime import datetime
+            try:
+                nuevo_producto.fecha_vencimiento = datetime.strptime(fecha_venc, '%Y-%m-%d').date()
+            except ValueError:
+                nuevo_producto.fecha_vencimiento = None
+        
+        nuevo_producto.ingredientes = data.get('ingredientes')
+        nuevo_producto.edad_recomendada = data.get('edad_recomendada')
+        nuevo_producto.autor = data.get('autor')
+        nuevo_producto.editorial = data.get('editorial')
+        nuevo_producto.isbn = data.get('isbn')
         
         # Guardar para obtener ID
         db.session.add(nuevo_producto)
@@ -118,6 +157,34 @@ def listar_productos_tienda(tienda_id: int):
     return Producto.query.filter_by(tienda_id=tienda_id).all()
 
 
+def listar_productos_por_categoria(categoria: str, excluir_id: int = None, limite: int = 4):
+    """
+    Lista productos de una categoría específica
+    
+    Args:
+        categoria: Categoría del producto
+        excluir_id: ID del producto a excluir (opcional)
+        limite: Número máximo de productos a retornar
+    
+    Returns:
+        Lista de productos aleatorios de la categoría
+    """
+    import random
+    
+    query = Producto.query.filter_by(categoria_producto=categoria)
+    
+    if excluir_id:
+        query = query.filter(Producto.producto_id != excluir_id)
+    
+    productos = query.all()
+    
+    # Retornar productos aleatorios hasta el límite
+    if len(productos) > limite:
+        return random.sample(productos, limite)
+    
+    return productos
+
+
 def actualizar_producto(producto_id: int, data):
     """
     Actualiza los datos de un producto
@@ -139,10 +206,27 @@ def actualizar_producto(producto_id: int, data):
             producto.nombre = data['nombre']
         if 'descripcion' in data:
             producto.descripcion = data['descripcion']
+        if 'descripcion_altura' in data:
+            producto.descripcion_altura = int(data['descripcion_altura'])
         if 'precio' in data:
             producto.precio = float(data['precio'])
         if 'categoria_producto' in data:
             producto.categoria_producto = data['categoria_producto']
+        
+        # Campos de descuento
+        if 'tiene_descuento' in data:
+            tiene_desc = data['tiene_descuento']
+            producto.tiene_descuento = tiene_desc in ['true', 'True', True, '1', 1]
+        if 'precio_original' in data:
+            precio_orig = data['precio_original']
+            if precio_orig is not None and precio_orig != '':
+                try:
+                    producto.precio_original = float(precio_orig)
+                except (ValueError, TypeError):
+                    producto.precio_original = None
+            else:
+                producto.precio_original = None
+        
         if 'tiene_envio' in data:
             tiene_envio = data['tiene_envio']
             producto.tiene_envio = tiene_envio in ['true', 'True', True, '1', 1]
@@ -154,6 +238,42 @@ def actualizar_producto(producto_id: int, data):
             producto.cantidad_disponible = int(cantidad) if cantidad else None
         if 'estado' in data:
             producto.estado = data['estado']
+        
+        # Campos específicos por categoría
+        if 'talla' in data:
+            producto.talla = data['talla']
+        if 'color' in data:
+            producto.color = data['color']
+        if 'material' in data:
+            producto.material = data['material']
+        if 'marca' in data:
+            producto.marca = data['marca']
+        if 'modelo' in data:
+            producto.modelo = data['modelo']
+        if 'peso' in data:
+            producto.peso = data['peso']
+        if 'dimensiones' in data:
+            producto.dimensiones = data['dimensiones']
+        if 'garantia' in data:
+            producto.garantia = data['garantia']
+        if 'fecha_vencimiento' in data:
+            from datetime import datetime
+            fecha_venc = data['fecha_vencimiento']
+            if fecha_venc:
+                try:
+                    producto.fecha_vencimiento = datetime.strptime(fecha_venc, '%Y-%m-%d').date()
+                except ValueError:
+                    producto.fecha_vencimiento = None
+        if 'ingredientes' in data:
+            producto.ingredientes = data['ingredientes']
+        if 'edad_recomendada' in data:
+            producto.edad_recomendada = data['edad_recomendada']
+        if 'autor' in data:
+            producto.autor = data['autor']
+        if 'editorial' in data:
+            producto.editorial = data['editorial']
+        if 'isbn' in data:
+            producto.isbn = data['isbn']
         
         db.session.commit()
         return producto

@@ -11,6 +11,7 @@ interface ImageUploaderProps {
   onAgregarImagenes: (files: FileList | File[]) => boolean;
   onEliminarImagen: (orden: number) => void;
   onMarcarPrincipal: (orden: number) => void;
+  onReajustarImagen?: (orden: number) => void;
   maxImages?: number;
   minImages?: number;
   puedeAgregar: boolean;
@@ -21,6 +22,7 @@ export const ImageUploader = ({
   onAgregarImagenes,
   onEliminarImagen,
   onMarcarPrincipal,
+  onReajustarImagen,
   maxImages = 5,
   minImages = 2,
   puedeAgregar,
@@ -103,35 +105,52 @@ export const ImageUploader = ({
               )}
 
               {/* Overlay con acciones */}
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
-                {imagen.orden !== 0 && (
+              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all opacity-0 group-hover:opacity-100">
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex gap-2 -mt-4">
+                  {imagen.orden !== 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onMarcarPrincipal(imagen.orden)}
+                      className="bg-blue-600 text-white p-2 rounded-full hover:bg-blue-700 transition-colors"
+                      title="Marcar como principal"
+                    >
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => onMarcarPrincipal(imagen.orden)}
-                    className="bg-blue-600 text-white p-2 rounded-full hover:bg-blue-700 transition-colors"
-                    title="Marcar como principal"
+                    onClick={() => onEliminarImagen(imagen.orden)}
+                    className="bg-red-600 text-white p-2 rounded-full hover:bg-red-700 transition-colors"
+                    title="Eliminar imagen"
                   >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => onEliminarImagen(imagen.orden)}
-                  className="bg-red-600 text-white p-2 rounded-full hover:bg-red-700 transition-colors"
-                  title="Eliminar imagen"
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+                </div>
               </div>
 
               {/* Número de orden */}
               <div className="absolute bottom-2 right-2 bg-gray-900 bg-opacity-75 text-white text-xs px-2 py-1 rounded">
                 {imagen.orden + 1}
               </div>
+
+              {/* Botón de editar recorte en la parte inferior */}
+              {onReajustarImagen && (
+                <button
+                  type="button"
+                  onClick={() => onReajustarImagen(imagen.orden)}
+                  className="absolute bottom-0 left-0 right-0 bg-green-600 text-white text-xs py-2 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-green-700 flex items-center justify-center gap-1"
+                  title="Reajustar recorte"
+                >
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  <span>Editar recorte</span>
+                </button>
+              )}
             </div>
           ))}
         </div>

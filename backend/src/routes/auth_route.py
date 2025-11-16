@@ -14,24 +14,31 @@ auth_bp = Blueprint("auth", __name__)
 @auth_bp.route("/login", methods=["POST"])
 def login():
     data = request.get_json()
+    
+    try:
+        usuario = validar_usuario(email=data.get("email"), password=data.get("password"))
 
-    usuario = validar_usuario(email=data.get("email"), password=data.get("password"))
+        if usuario:
+            # remember=True mantiene la sesión activa durante REMEMBER_COOKIE_DURATION (30 días)
+            login_user(usuario, remember=True)
+            return jsonify(
+                {
+                    "mensaje": "Login exitoso",
+                    "usuario": {
+                        "id_usuario": usuario.id_usuario,
+                        "username": usuario.username,
+                        "email": usuario.email,
+                        "rol_id": usuario.rol_id,
+                    },
+                }
+            ), 200
 
-    if usuario:
-        login_user(usuario)
-        return jsonify(
-            {
-                "mensaje": "Login exitoso",
-                "usuario": {
-                    "id_usuario": usuario.id_usuario,
-                    "username": usuario.username,
-                    "email": usuario.email,
-                    "rol_id": usuario.rol_id,
-                },
-            }
-        ), 200
-
-    return jsonify({"error": "Credenciales inválidas"}), 401
+        return jsonify({"error": "Contraseña incorrecta"}), 401
+    except Exception as e:
+        error_msg = str(e)
+        if "no existe" in error_msg.lower():
+            return jsonify({"error": "El usuario no existe"}), 404
+        return jsonify({"error": "Credenciales inválidas"}), 401
 
 
 @auth_bp.route("/registro", methods=["POST"])
@@ -43,7 +50,7 @@ def registro():
     existe = validar_correo(correo=data.get("email"))
     if existe:
         print(f"⚠️ [Registro] Usuario ya existe: {data.get('email')}")
-        return jsonify({"error": "El usuario ya existe"}), 400
+        return jsonify({"error": "El correo electrónico ya está registrado"}), 400
 
     print(f"🔄 [Registro] Creando usuario...")
     nuevo_usuario = crear_usuario(
@@ -54,11 +61,9 @@ def registro():
     )
 
     if nuevo_usuario:
-
-
-        login_user(nuevo_usuario)
-    
-
+        # remember=True mantiene la sesión activa durante REMEMBER_COOKIE_DURATION (30 días)
+        login_user(nuevo_usuario, remember=True)
+        
         return jsonify(
             {
                 "mensaje": "Usuario registrado exitosamente",

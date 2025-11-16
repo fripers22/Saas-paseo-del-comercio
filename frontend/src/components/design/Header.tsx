@@ -54,13 +54,13 @@ const Encabezado = () => {
             <div className="transition-all duration-300 group-hover:scale-110" style={{ mixBlendMode: 'multiply' }}>
               <img 
                 src="/imagenes/logo/logo.jpg" 
-                alt="Pasaje del Comercio Logo" 
+                alt="Paseo del Comercio Logo" 
                 className="h-12 w-auto object-contain rounded"
               />
             </div>
             <div className="flex flex-col justify-center -space-y-1 transition-all duration-300 group-hover:scale-105">
               <h1 className="text-2xl font-bold text-negro-texto transition-all duration-300 group-hover:text-negro-boton titulo-empresa">
-                Pasaje del Comercio
+                Paseo del Comercio
               </h1>
               <span className="text-base font-semibold text-negro-boton pl-24 transition-all duration-300 group-hover:pl-28 group-hover:text-negro-texto" style={{ fontFamily: 'Inter, system-ui, sans-serif', letterSpacing: '0.05em' }}>
                 Centro Comercial
@@ -123,7 +123,7 @@ const Encabezado = () => {
                   🚀
                 </span>
                 <span className="transition-all duration-300 group-hover:tracking-wide">
-                  {usuario ? 'Mi Panel' : '¡Haz conocer tu negocio!'} {/* ← Texto dinámico */}
+                  {usuario ? 'Mi Tienda' : '¡Haz conocer tu negocio!'} {/* ← Texto dinámico */}
                 </span>
               </span>
               {/* Efecto de brillo al hover */}

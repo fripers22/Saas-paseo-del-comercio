@@ -1,12 +1,16 @@
-﻿import { useState, useEffect } from 'react';
+﻿import { useState, useEffect, useRef } from 'react';
 import { useOnboarding } from '../hooks/useOnboarding';
-import CreateStoreForm from './CreateStoreForm';
-import ProductForm from './ProductForm';
+import CreateStoreForm, { StorePreview } from './CreateStoreForm';
+import ProductForm, { ProductPreview } from './ProductForm';
+import ProgressBar from './ProgressBar';
 import { Spinner } from './ui/Spinner';
 import { toast } from './ui/Toast';
 import { SuccessModal } from './ui/SuccessModal';
 import { onboardingCache } from '../utils/onboardingCache';
 import { onboardingService } from '../data/onboardingService';
+import '../styles/SplitLayout.css';
+import '../styles/PreviewWindow.css';
+import '../styles/ModernFormInputs.css';
 
 type WizardStep = 1 | 2 | 3 | 4;
 
@@ -22,6 +26,47 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   const [mostrarModalExito, setMostrarModalExito] = useState(false);
   const [nombreTienda, setNombreTienda] = useState('');
   const [nombreProducto, setNombreProducto] = useState('');
+  
+  // Estados para capturar datos de los formularios para el preview
+  const [storeFormData, setStoreFormData] = useState<any>({});
+  const [productFormData, setProductFormData] = useState<any>({});
+  const [storeFotoPerfil, setStoreFotoPerfil] = useState<File | null>(null);
+  const [storeFotoPortada, setStoreFotoPortada] = useState<File | null>(null);
+  const [storeCountryCode, setStoreCountryCode] = useState('57');
+  const [productImages, setProductImages] = useState<File[]>([]);
+  const [productPrecioDisplay, setProductPrecioDisplay] = useState('');
+  const [productPrecioOriginalDisplay, setProductPrecioOriginalDisplay] = useState('');
+  const [productTieneDescuento, setProductTieneDescuento] = useState(false);
+  const [editorHeight, setEditorHeight] = useState(500);
+
+  // Handlers para actualizaciones en tiempo real
+  const handleStoreFormChange = (data: { formData: any; fotoPerfil: File | null; fotoPortada: File | null; countryCode: string }) => {
+    setStoreFormData(data.formData);
+    setStoreFotoPerfil(data.fotoPerfil);
+    setStoreFotoPortada(data.fotoPortada);
+    setStoreCountryCode(data.countryCode);
+  };
+
+  const handleProductFormChange = (data: { formData: any; imagenes: File[]; precioDisplay: string; precioOriginalDisplay: string; tieneDescuento: boolean }) => {
+    console.log('🔄 [OnboardingWizard] handleProductFormChange:', {
+      cantidadImagenes: data.imagenes.length,
+      nombresImagenes: data.imagenes.map(img => img.name),
+      formDataNombre: data.formData.nombre
+    });
+    setProductFormData(data.formData);
+    setProductImages(data.imagenes);
+    setProductPrecioDisplay(data.precioDisplay);
+    setProductPrecioOriginalDisplay(data.precioOriginalDisplay);
+    setProductTieneDescuento(data.tieneDescuento);
+  };
+
+  // Log para detectar cambios en productImages
+  useEffect(() => {
+    console.log('📦 [OnboardingWizard] productImages cambió:', {
+      cantidad: productImages.length,
+      nombres: productImages.map(img => img.name)
+    });
+  }, [productImages]);
 
   useEffect(() => {
     if (!cargando && estado) {
@@ -58,9 +103,6 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         setSegundosRestantes((prev) => {
           if (prev <= 1) {
             clearInterval(intervalo);
-            if (onComplete) {
-              onComplete();
-            }
             return 0;
           }
           return prev - 1;
@@ -69,7 +111,17 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
 
       return () => clearInterval(intervalo);
     }
-  }, [pasoActual, estaCompleto, onComplete]);
+  }, [pasoActual, estaCompleto]);
+
+  // Manejar navegación cuando los segundos lleguen a 0
+  useEffect(() => {
+    if (pasoActual === 4 && estaCompleto && segundosRestantes === 0 && onComplete) {
+      onComplete();
+    }
+  }, [segundosRestantes, pasoActual, estaCompleto, onComplete]);
+
+  // ELIMINADO: El interval causaba re-renders cada 500ms
+  // Ahora los formularios notifican cambios directamente con onFormChange
 
   const handleTiendaCreada = async () => {
     // Ya no recargamos estado porque no se guardó en DB todavía
@@ -213,7 +265,18 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
       console.error('❌ [OnboardingWizard] Tipo:', typeof error);
       console.error('❌ [OnboardingWizard] Mensaje:', error instanceof Error ? error.message : String(error));
       console.error('❌ [OnboardingWizard] Stack:', error instanceof Error ? error.stack : 'N/A');
-      toast.error(`Error al completar onboarding: ${error instanceof Error ? error.message : String(error)}`);
+      
+      // Verificar si es un error de sesión expirada
+      if (error instanceof Error && (error as any).isSessionExpired) {
+        toast.error(error.message, { duration: 5000 });
+        
+        // Redirigir al login después de 2 segundos
+        setTimeout(() => {
+          window.location.href = '/auth';
+        }, 2000);
+      } else {
+        toast.error(`Error al completar onboarding: ${error instanceof Error ? error.message : String(error)}`);
+      }
     } finally {
       setCompletandoOnboarding(false);
     }
@@ -234,83 +297,82 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Bienvenido a Pasaje del Comercio</h1>
-            <p className="text-gray-600">Completa estos pasos para configurar tu tienda</p>
-          </div>
-          <div className="mb-8">
-            <div className="flex items-center justify-between">
-              {[1, 2, 3, 4].map((paso) => (
-                <div key={paso} className="flex items-center flex-1">
-                  <button onClick={() => irAPaso(paso as WizardStep)} disabled={paso === 3 && !tiendaCreada || paso === 4 && !productosCreados} className={'w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-colors ' + (pasoActual === paso ? 'bg-blue-600 text-white' : pasoActual > paso ? 'bg-green-600 text-white' : 'bg-gray-300 text-gray-600')} >
-                    {pasoActual > paso ? '' : paso}
-                  </button>
-                  {paso < 4 && <div className={'flex-1 h-1 mx-2 ' + (pasoActual > paso ? 'bg-green-600' : 'bg-gray-300')} />}
-                </div>
-              ))}
+    <div className="h-screen overflow-hidden" style={{ backgroundColor: 'var(--amarillo-fondo)' }}>
+      <div className={pasoActual === 2 || pasoActual === 3 ? 'w-full h-full' : 'max-w-5xl mx-auto py-8 px-4'}>
+        {(pasoActual === 1 || pasoActual === 4) && (
+          <>
+            <div className="bg-white rounded-lg p-8 border-2" style={{ boxShadow: 'var(--shadow-tarjeta)', borderColor: 'var(--amarillo-secundario)' }}>
+              <div className="mb-6">
+                <h1 className="text-3xl font-bold text-negro-texto mb-2">Bienvenido a Paseo del Comercio</h1>
+                <p className="text-negro-texto opacity-70">Completa estos pasos para configurar tu tienda</p>
+              </div>
+              
+              {/* Usar el componente ProgressBar */}
+              <div className="mb-8">
+                <ProgressBar 
+                  currentStep={pasoActual}
+                  totalSteps={4}
+                  completedSteps={[1, ...(tiendaCreada ? [2] : []), ...(productosCreados ? [3] : [])]}
+                  onStepClick={(step) => irAPaso(step as WizardStep)}
+                />
+              </div>
             </div>
-            <div className="flex justify-between mt-2">
-              <span className="text-xs text-gray-600">Bienvenida</span>
-              <span className="text-xs text-gray-600">Crear Tienda</span>
-              <span className="text-xs text-gray-600">Agregar Producto</span>
-              <span className="text-xs text-gray-600">Completado</span>
-            </div>
-          </div>
           <div className="mt-8">
             {pasoActual === 1 && (
               <div className="space-y-6">
                 <div className="text-center">
-                  <div className="text-6xl mb-4"></div>
-                  <h2 className="text-2xl font-bold mb-4">¡Comencemos tu negocio digital!</h2>
-                  <p className="text-gray-600 mb-6">En solo 3 pasos tendrás tu tienda lista para vender</p>
+                  <div className="text-6xl mb-4 animate-bounce">🏪</div>
+                  <h2 className="text-2xl font-bold text-negro-texto mb-4">¡Comencemos tu negocio digital!</h2>
+                  <p className="text-negro-texto opacity-70 mb-6">En solo 3 pasos tendrás tu tienda lista para vender</p>
                 </div>
-                <div className="grid md:grid-cols-3 gap-4">
-                  <div className="p-4 border rounded-lg">
-                    <div className="text-3xl mb-2">1</div>
-                    <h3 className="font-semibold mb-1">Crea tu tienda</h3>
-                    <p className="text-sm text-gray-600">Configura la información básica de tu negocio</p>
+                <div className="grid md:grid-cols-3 gap-6">
+                  <div 
+                    className="welcome-card p-6 border-2 rounded-xl cursor-pointer transform transition-all duration-300 hover:scale-105" 
+                    style={{ borderColor: 'var(--amarillo-secundario)', backgroundColor: 'var(--amarillo-suave)' }}
+                    onClick={() => setPasoActual(2)}
+                  >
+                    <div className="text-5xl mb-3 transform transition-transform duration-300">🏪</div>
+                    <div className="text-3xl mb-2 font-bold" style={{ color: 'var(--amarillo-secundario)' }}>1</div>
+                    <h3 className="font-bold text-lg mb-2" style={{ color: 'var(--negro-texto)' }}>Crea tu tienda</h3>
+                    <p className="text-sm opacity-70" style={{ color: 'var(--negro-texto)' }}>Configura la información básica de tu negocio</p>
                   </div>
-                  <div className="p-4 border rounded-lg">
-                    <div className="text-3xl mb-2">2</div>
-                    <h3 className="font-semibold mb-1">Agrega un producto</h3>
-                    <p className="text-sm text-gray-600">Publica tu primer producto con fotos</p>
+                  <div 
+                    className="welcome-card p-6 border-2 rounded-xl cursor-pointer transform transition-all duration-300 hover:scale-105" 
+                    style={{ borderColor: 'var(--amarillo-secundario)', backgroundColor: 'var(--amarillo-suave)' }}
+                  >
+                    <div className="text-5xl mb-3 transform transition-transform duration-300">📦</div>
+                    <div className="text-3xl mb-2 font-bold" style={{ color: 'var(--amarillo-secundario)' }}>2</div>
+                    <h3 className="font-bold text-lg mb-2" style={{ color: 'var(--negro-texto)' }}>Agrega un producto</h3>
+                    <p className="text-sm opacity-70" style={{ color: 'var(--negro-texto)' }}>Publica tu primer producto con fotos</p>
                   </div>
-                  <div className="p-4 border rounded-lg">
-                    <div className="text-3xl mb-2">3</div>
-                    <h3 className="font-semibold mb-1">¡Listo para vender!</h3>
-                    <p className="text-sm text-gray-600">Tu tienda estará visible para todos</p>
+                  <div 
+                    className="welcome-card p-6 border-2 rounded-xl cursor-pointer transform transition-all duration-300 hover:scale-105" 
+                    style={{ borderColor: 'var(--amarillo-secundario)', backgroundColor: 'var(--amarillo-suave)' }}
+                  >
+                    <div className="text-5xl mb-3 transform transition-transform duration-300">🎉</div>
+                    <div className="text-3xl mb-2 font-bold" style={{ color: 'var(--amarillo-secundario)' }}>3</div>
+                    <h3 className="font-bold text-lg mb-2" style={{ color: 'var(--negro-texto)' }}>¡Listo para vender!</h3>
+                    <p className="text-sm opacity-70" style={{ color: 'var(--negro-texto)' }}>Tu tienda estará visible para todos</p>
                   </div>
                 </div>
                 <div className="flex justify-center mt-8">
-                  <button onClick={() => setPasoActual(2)} className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold">Comenzar</button>
+                  <button 
+                    onClick={() => setPasoActual(2)} 
+                    className="px-10 py-4 bg-negro-boton text-amarillo-primario rounded-xl hover:bg-opacity-90 font-bold text-lg transition-all hover:shadow-tarjeta-hover transform hover:scale-105"
+                  >
+                    Comenzar
+                  </button>
                 </div>
-              </div>
-            )}
-            {pasoActual === 2 && (
-              <div>
-                <h2 className="text-2xl font-bold mb-4">Paso 1: Crea tu tienda</h2>
-                <p className="text-gray-600 mb-6">Completa la información de tu negocio. Podrás editarla después.</p>
-                <CreateStoreForm onSuccess={handleTiendaCreada} />
-              </div>
-            )}
-            {pasoActual === 3 && (
-              <div>
-                <h2 className="text-2xl font-bold mb-4">Paso 2: Agrega tu primer producto</h2>
-                <p className="text-gray-600 mb-6">Publica un producto para que los clientes vean lo que ofreces.</p>
-                <ProductForm onSuccess={handleProductoCreado} />
               </div>
             )}
             {pasoActual === 4 && (
               <div className="space-y-6 text-center">
                 <div className="text-6xl mb-4">🎉</div>
-                <h2 className="text-2xl font-bold mb-4">¡Felicitaciones!</h2>
-                <p className="text-gray-600 mb-6">Tu tienda está lista. Ahora puedes comenzar a vender tus productos.</p>
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
-                  <h3 className="font-semibold mb-2">¿Qué sigue?</h3>
-                  <ul className="text-left space-y-2 text-sm text-gray-700">
+                <h2 className="text-2xl font-bold text-negro-texto mb-4">¡Felicitaciones!</h2>
+                <p className="text-negro-texto opacity-70 mb-6">Tu tienda está lista. Ahora puedes comenzar a vender tus productos.</p>
+                <div className="border-2 rounded-lg p-6 mb-6" style={{ backgroundColor: 'var(--amarillo-suave)', borderColor: 'var(--amarillo-secundario)' }}>
+                  <h3 className="font-semibold text-negro-texto mb-2">¿Qué sigue?</h3>
+                  <ul className="text-left space-y-2 text-sm text-negro-texto">
                     <li>✅ Agrega más productos a tu catálogo</li>
                     <li>✅ Personaliza la información de tu tienda</li>
                     <li>✅ Comparte tu tienda en redes sociales</li>
@@ -318,27 +380,138 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   </ul>
                 </div>
                 {completandoOnboarding ? (
-                  <div className="flex items-center justify-center gap-2 text-blue-600">
+                  <div className="flex items-center justify-center gap-2 text-amarillo-secundario">
                     <Spinner size="small" />
-                    <span>Completando onboarding...</span>
+                    <span className="text-negro-texto font-medium">Completando onboarding...</span>
                   </div>
                 ) : estaCompleto ? (
                   <div className="text-center">
-                    <div className="inline-block bg-green-100 text-green-800 px-6 py-3 rounded-lg font-semibold mb-4">
+                    <div className="inline-block bg-amarillo-secundario text-negro-boton px-6 py-3 rounded-lg font-semibold mb-4 shadow-tarjeta">
                       ✅ Onboarding completado
                     </div>
-                    <p className="text-gray-600">
-                      Redirigiendo al inicio en <span className="font-bold text-blue-600">{segundosRestantes}</span> segundos...
+                    <p className="text-negro-texto">
+                      Redirigiendo al inicio en <span className="font-bold text-amarillo-secundario">{segundosRestantes}</span> segundos...
                     </p>
                   </div>
                 ) : null}
               </div>
             )}
           </div>
-        </div>
+          </>
+        )}
+        
+        {/* Pasos 2 y 3: Formularios con preview (sin contenedor blanco) */}
+        {pasoActual === 2 && (
+          <div className="split-layout-container">
+            {/* Panel izquierdo: Formulario */}
+            <div className="split-layout-form">
+              <div className="split-layout-form-header">
+                <h2 className="split-layout-form-title">✨ Paso 1: Crea tu tienda</h2>
+                <p className="split-layout-form-subtitle">
+                  Completa la información y ve cómo se verá tu tienda en tiempo real
+                </p>
+              </div>
+              <CreateStoreForm 
+                onSuccess={handleTiendaCreada} 
+                onFormChange={handleStoreFormChange}
+              />
+            </div>
+
+            {/* Panel derecho: Preview */}
+            <div className="split-layout-preview">
+              <ProgressBar 
+                currentStep={pasoActual}
+                totalSteps={4}
+                completedSteps={[1, ...(tiendaCreada ? [2] : []), ...(productosCreados ? [3] : [])]}
+                onStepClick={(step) => irAPaso(step as WizardStep)}
+              />
+              <div style={{ overflowY: 'auto', overflowX: 'hidden', flex: 1 }}>
+                <StorePreview
+                  nombre={storeFormData.nombre}
+                  descripcion={storeFormData.descripcion}
+                  categoria={storeFormData.categoria}
+                  horarios={storeFormData.horarios}
+                  telefono={storeFormData.telefono}
+                  whatsapp={storeCountryCode + (storeFormData.whatsapp || '')}
+                  instagram={storeFormData.instagram}
+                  facebook={storeFormData.facebook}
+                  direccion_fisica={storeFormData.direccion_fisica}
+                  fotoPerfil={storeFotoPerfil}
+                  fotoPortada={storeFotoPortada}
+                  latitud={storeFormData.latitud}
+                  longitud={storeFormData.longitud}
+                  diasActivos={storeFormData.dias_activos}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+        
+        {pasoActual === 3 && (
+          <div className="split-layout-container">
+            {/* Panel izquierdo: Formulario */}
+            <div className="split-layout-form">
+              <div className="split-layout-form-header">
+                <h2 className="split-layout-form-title">📦 Paso 2: Agrega tu primer producto</h2>
+                <p className="split-layout-form-subtitle">
+                  Completa los detalles y observa cómo lucirá tu producto
+                </p>
+              </div>
+              <ProductForm 
+                onSuccess={handleProductoCreado} 
+                onFormChange={handleProductFormChange}
+                onEditorHeightChange={setEditorHeight}
+              />
+            </div>
+
+            {/* Panel derecho: Preview */}
+            <div className="split-layout-preview">
+              <ProgressBar 
+                currentStep={pasoActual}
+                totalSteps={4}
+                completedSteps={[1, ...(tiendaCreada ? [2] : []), ...(productosCreados ? [3] : [])]}
+                onStepClick={(step) => irAPaso(step as WizardStep)}
+              />
+              <div 
+                style={{ overflowY: 'auto', overflowX: 'hidden', flex: 1 }}
+                onScroll={(e) => {
+                  const target = e.currentTarget;
+                  console.log('📜 [OnboardingWizard] Scroll detectado:', {
+                    scrollTop: target.scrollTop,
+                    scrollHeight: target.scrollHeight,
+                    clientHeight: target.clientHeight,
+                    canScroll: target.scrollHeight > target.clientHeight
+                  });
+                }}
+              >
+                <ProductPreview
+                  nombre={productFormData.nombre}
+                  descripcion={productFormData.descripcion}
+                  precio={productPrecioDisplay}
+                  categoria={productFormData.categoria_producto}
+                  envioGratis={productFormData.envio_gratis}
+                  stockDisponible={productFormData.stock_disponible}
+                  cantidadDisponible={productFormData.cantidad_disponible}
+                  imagenes={productImages}
+                  tieneDescuento={productTieneDescuento}
+                  precioOriginal={productPrecioOriginalDisplay}
+                  talla={productFormData.talla}
+                  color={productFormData.color}
+                  material={productFormData.material}
+                  marca={productFormData.marca}
+                  modelo={productFormData.modelo}
+                  peso={productFormData.peso}
+                  dimensiones={productFormData.dimensiones}
+                  garantia={productFormData.garantia}
+                  editorHeight={editorHeight}
+                />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
       
-      {/* Modal de éxito */}
+      {/* Modal de éxito (fuera del contenedor del wizard) */}
       <SuccessModal
         isOpen={mostrarModalExito}
         title="¡Felicitaciones!"

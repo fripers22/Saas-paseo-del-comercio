@@ -25,7 +25,10 @@ if not DB_PASSWORD:
 
 
 def create_app():
-    app = Flask(__name__, static_folder="static", static_url_path="/static")
+    # El static_folder debe apuntar a /app/static (un nivel arriba del directorio src)
+    import os
+    static_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static")
+    app = Flask(__name__, static_folder=static_path, static_url_path="/static")
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "3423423fd3")
     app.config["SQLALCHEMY_DATABASE_URI"] = (
         f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
@@ -34,6 +37,14 @@ def create_app():
     app.config["DEBUG"] = True
     app.config["PROPAGATE_EXCEPTIONS"] = True  
     app.config["PRESERVE_CONTEXT_ON_EXCEPTION"] = False
+    
+    # Configuración de sesiones permanentes
+    from datetime import timedelta
+    app.config["REMEMBER_COOKIE_DURATION"] = timedelta(days=30)  # 30 días
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)  # 30 días
+    app.config["SESSION_COOKIE_SECURE"] = False  # True en producción con HTTPS
+    app.config["SESSION_COOKIE_HTTPONLY"] = True  # Protección contra XSS
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"  # Protección CSRF
 
     CORS(
         app,
@@ -67,11 +78,13 @@ def create_app():
     from .routes.store_route import tienda_bp
     from .routes.product_route import producto_bp
     from .routes.onboarding_route import onboarding_bp
+    from .routes.rating_route import rating_bp
 
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(tienda_bp, url_prefix="/tienda")
     app.register_blueprint(producto_bp, url_prefix="/producto")
     app.register_blueprint(onboarding_bp, url_prefix="/onboarding")
+    app.register_blueprint(rating_bp, url_prefix="/rating")
 
     with app.app_context():
         try:

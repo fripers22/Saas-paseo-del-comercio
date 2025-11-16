@@ -1,0 +1,198 @@
+/* SuccessModal.css - Estilos para el modal de éxito */
+
+/* Overlay del modal */
+.success-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 1rem;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Contenedor del modal */
+.success-modal-container {
+  background-color: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  max-width: 28rem;
+  width: 100%;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-out;
+}
+
+/* Header del modal con gradiente amarillo */
+.success-modal-header {
+  background: linear-gradient(to right, var(--amarillo-secundario), var(--amarillo-primario));
+  padding: 2rem;
+  text-align: center;
+}
+
+.success-modal-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.success-modal-icon-circle {
+  width: 4rem;
+  height: 4rem;
+  background-color: white;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.success-modal-checkmark {
+  width: 2rem;
+  height: 2rem;
+  color: var(--amarillo-secundario);
+}
+
+.success-modal-title {
+  font-size: 1.875rem;
+  font-weight: bold;
+  color: var(--negro-boton);
+  margin-bottom: 0.5rem;
+}
+
+.success-modal-subtitle {
+  color: var(--negro-boton);
+  opacity: 0.9;
+}
+
+/* Cuerpo del modal */
+.success-modal-body {
+  padding: 2rem;
+}
+
+.success-modal-info {
+  background-color: var(--amarillo-suave);
+  border: 2px solid var(--amarillo-secundario);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.success-modal-info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+}
+
+.success-modal-info-item:not(:last-child) {
+  border-bottom: 1px solid var(--gris-borde);
+}
+
+.success-modal-info-label {
+  font-size: 0.875rem;
+  color: var(--negro-texto);
+  opacity: 0.7;
+}
+
+.success-modal-info-value {
+  font-size: 0.875rem;
+  color: var(--negro-texto);
+  font-weight: 600;
+}
+
+.success-modal-message {
+  text-align: center;
+  color: var(--negro-texto);
+  opacity: 0.7;
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Botones del modal */
+.success-modal-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.success-modal-button {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  transition: all 0.3s;
+  cursor: pointer;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.success-modal-button-primary {
+  background-color: var(--negro-boton);
+  color: var(--amarillo-primario);
+}
+
+.success-modal-button-primary:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.success-modal-button-secondary {
+  background-color: white;
+  color: var(--negro-texto);
+  border: 2px solid var(--gris-borde);
+}
+
+.success-modal-button-secondary:hover {
+  background-color: var(--gris-claro);
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .success-modal-container {
+    max-width: 100%;
+    margin: 0 1rem;
+  }
+  
+  .success-modal-header {
+    padding: 1.5rem;
+  }
+  
+  .success-modal-body {
+    padding: 1.5rem;
+  }
+  
+  .success-modal-actions {
+    flex-direction: column;
+  }
+  
+  .success-modal-title {
+    font-size: 1.5rem;
+  }
+}

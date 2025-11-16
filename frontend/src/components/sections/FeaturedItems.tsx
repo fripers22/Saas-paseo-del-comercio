@@ -96,7 +96,7 @@ const ElementosDestacados = () => {
         </button>
 
         {/* Grid con contenedor lateral y productos */}
-        <div className="overflow-hidden px-20">
+        <div className="overflow-x-hidden px-20">
           <div className="grid grid-cols-6 gap-4 pt-4">
             {/* Contenedor lateral izquierdo con imagen y título de sección */}
             <div className="mt-2 flex flex-col items-center justify-center">
