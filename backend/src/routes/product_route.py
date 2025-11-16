@@ -90,6 +90,24 @@ def listar_por_tienda(tienda_id):
         return jsonify({"error": str(e)}), 500
 
 
+@producto_bp.route("/categoria/<string:categoria>", methods=["GET"])
+def listar_por_categoria(categoria):
+    """Lista productos por categoría, excluyendo opcionalmente un producto específico"""
+    try:
+        excluir_id = request.args.get('excluir', type=int)
+        limite = request.args.get('limite', type=int, default=4)
+        
+        productos = product_controller.listar_productos_por_categoria(categoria, excluir_id, limite)
+        
+        return jsonify({
+            "total": len(productos),
+            "productos": [p.to_dict() for p in productos]
+        }), 200
+        
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
 @producto_bp.route("/<int:producto_id>", methods=["PUT"])
 @login_required
 def actualizar(producto_id):

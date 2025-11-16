@@ -21,10 +21,19 @@ class ProductoImagen(db.Model):
     
     def to_dict(self):
         """Convertir a diccionario para JSON"""
+        # Convertir rutas de static/ a /static/ para que Flask las sirva correctamente
+        url_imagen = None
+        if self.url_imagen:
+            # Si la ruta empieza con "static/", la convertimos a "/static/"
+            if self.url_imagen.startswith('static/'):
+                url_imagen = '/' + self.url_imagen
+            else:
+                url_imagen = self.url_imagen
+        
         return {
             'imagen_id': self.imagen_id,
             'producto_id': self.producto_id,
-            'url_imagen': self.url_imagen,
+            'url_imagen': url_imagen,
             'es_principal': self.es_principal,
             'orden': self.orden,
             'fecha_subida': self.fecha_subida.isoformat() if self.fecha_subida else None

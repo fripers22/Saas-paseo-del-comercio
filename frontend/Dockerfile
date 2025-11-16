@@ -1,13 +1,14 @@
 FROM node:18-alpine
 
-WORKDIR /app
+# Configurar UTF-8
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
 
+WORKDIR /app
 
 COPY package.json ./
 
-RUN rm -rf node_modules package-lock.json && \
-    npm install --force && \
-    npm cache clean --force
+RUN npm install
 
 COPY . .
 

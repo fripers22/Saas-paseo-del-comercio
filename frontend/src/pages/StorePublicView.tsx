@@ -74,8 +74,9 @@ export default function StorePublicView() {
               <h1 className="text-4xl font-bold mb-2">{tienda.nombre}</h1>
               <p className="text-blue-100 mb-4">{tienda.descripcion}</p>
               <div className="flex gap-4 text-sm">
-                {tienda.telefono && <span> {tienda.telefono}</span>}
-                {tienda.direccion_fisica && <span> {tienda.direccion_fisica}</span>}
+                {tienda.contacto && <span> {tienda.contacto}</span>}
+                {!tienda.contacto && tienda.whatsapp && <span> {tienda.whatsapp}</span>}
+                {tienda.direccion && <span> {tienda.direccion}</span>}
               </div>
             </div>
           </div>

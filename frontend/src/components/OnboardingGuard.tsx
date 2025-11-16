@@ -24,7 +24,7 @@ export default function OnboardingGuard({ children, requireComplete = true }: On
   }
 
   if (!requireComplete && estaCompleto) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return <>{children}</>;

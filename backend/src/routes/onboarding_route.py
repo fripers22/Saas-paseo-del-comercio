@@ -91,24 +91,47 @@ def completar_todo():
     """
     from flask import request
     
+    print("\n" + "="*80)
+    print("🎯 [COMPLETAR-TODO] Endpoint invocado")
+    print("="*80)
     
     try:
         data = request.get_json()
         
+        print("📦 [COMPLETAR-TODO] Datos recibidos:")
+        print(f"   - Datos completos: {bool(data)}")
+        
         if not data:
+            print("❌ [COMPLETAR-TODO] ERROR: No se recibieron datos")
             return jsonify({"error": "No se recibieron datos"}), 400
         
+        print(f"   - Claves en data: {list(data.keys())}")
         
         tienda_data = data.get('tienda_data')
         producto_data = data.get('producto_data')
         
+        print(f"   - tienda_data presente: {bool(tienda_data)}")
+        print(f"   - producto_data presente: {bool(producto_data)}")
+        
+        if tienda_data:
+            print(f"   - Campos en tienda_data: {list(tienda_data.keys())}")
+        if producto_data:
+            print(f"   - Campos en producto_data: {list(producto_data.keys())}")
+        
         if not tienda_data or not producto_data:
+            print("❌ [COMPLETAR-TODO] ERROR: Faltan datos requeridos")
             return jsonify({"error": "Se requieren datos de tienda y producto"}), 400
         
         # Procesar archivos si vienen como base64
         fotoPerfil = data.get('foto_perfil_base64')
         fotoPortada = data.get('foto_portada_base64')
         imagenesProducto = data.get('imagenes_producto_base64', [])
+        
+        print(f"   - foto_perfil_base64: {'Sí' if fotoPerfil else 'No'} ({len(fotoPerfil) if fotoPerfil else 0} bytes)")
+        print(f"   - foto_portada_base64: {'Sí' if fotoPortada else 'No'} ({len(fotoPortada) if fotoPortada else 0} bytes)")
+        print(f"   - imagenes_producto: {len(imagenesProducto)} imágenes")
+        
+        print("\n🚀 [COMPLETAR-TODO] Llamando a controlador...")  
         
         # Llamar al controlador que maneja la transacción
         resultado = onboarding_controller.completar_onboarding_completo(
@@ -120,7 +143,12 @@ def completar_todo():
             imagenes_producto_base64=imagenesProducto
         )
         
+        print("✅ [COMPLETAR-TODO] Controlador ejecutado exitosamente")
+        print(f"   - Resultado: {bool(resultado)}")
+        
         if resultado:
+            print(f"   - Tienda creada: {resultado.get('tienda').nombre if resultado.get('tienda') else 'None'}")
+            print(f"   - Producto creado: {resultado.get('producto').nombre if resultado.get('producto') else 'None'}")
             
             response_data = {
                 "mensaje": "Onboarding completado exitosamente",
@@ -128,13 +156,19 @@ def completar_todo():
                 "producto": resultado['producto'].to_dict() if resultado.get('producto') else None
             }
             
+            print("✅ [COMPLETAR-TODO] Respuesta preparada exitosamente")
+            print("="*80 + "\n")
             return jsonify(response_data), 200
         else:
+            print("❌ [COMPLETAR-TODO] ERROR: Controlador retornó None")
+            print("="*80 + "\n")
             return jsonify({"error": "Error al completar onboarding"}), 500
             
     except Exception as e:
+        print(f"❌ [COMPLETAR-TODO] EXCEPCIÓN: {str(e)}")
         import traceback
         traceback.print_exc()
+        print("="*80 + "\n")
         return jsonify({"error": str(e)}), 500
 
 

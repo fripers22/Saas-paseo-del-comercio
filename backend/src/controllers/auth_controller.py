@@ -20,7 +20,7 @@ def validar_usuario(email, password):
         else:
             return False
     else:
-        raise Exception("El usaurio no existe")
+        raise Exception("El usuario no existe")
 
 
 def crear_usuario(username, email, password, telefono):

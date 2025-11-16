@@ -29,7 +29,11 @@ export interface Producto {
   tienda_id: number;
   nombre: string;
   descripcion: string;
+  descripcion_altura?: number; // Altura del editor de descripción en píxeles
   precio: number;
+  precio_envio?: number;
+  precio_descuento?: number;
+  descuento_porcentaje?: number;
   categoria_producto: CategoriaProducto;
   tiene_envio: boolean;
   stock_disponible: boolean;
@@ -55,11 +59,11 @@ export interface Tienda {
   correo_electronico?: string;
   instagram?: string;
   facebook?: string;
-  whatsapp: string; // Campo obligatorio para contacto de ventas
+  whatsapp?: string;
   horario_apertura?: string;
   horario_cierre?: string;
   dias_activos?: string[];
-  calificacion_estrellas: number;
+  calificacion_estrellas?: number;
   fecha_creacion: string;
   usuario_id: number;
 }
@@ -229,12 +233,31 @@ export interface TiendaFormData {
 export interface ProductoFormData {
   nombre: string;
   descripcion: string;
+  descripcion_altura?: number; // Altura del editor de descripción en píxeles
   precio: string; // String con formato (ej: "15.000")
   categoria_producto: CategoriaProducto;
   envio_gratis: boolean; // true = envío gratis, false = con costo de envío
   stock_disponible: boolean;
   cantidad_disponible: number;
   imagenes: File[];
+  // Campos de descuento
+  tiene_descuento?: boolean;
+  precio_original?: string; // Precio antes del descuento
+  // Campos específicos de categoría (opcionales)
+  talla?: string;
+  color?: string;
+  material?: string;
+  marca?: string;
+  modelo?: string;
+  peso?: string;
+  dimensiones?: string;
+  garantia?: string;
+  fecha_vencimiento?: string;
+  ingredientes?: string;
+  edad_recomendada?: string;
+  autor?: string;
+  editorial?: string;
+  isbn?: string;
 }
 
 // ============================================

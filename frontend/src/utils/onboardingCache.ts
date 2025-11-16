@@ -14,6 +14,8 @@ export interface OnboardingCacheData {
     data: Partial<TiendaFormData>;
     fotoPerfil?: string; // base64
     fotoPortada?: string; // base64
+    fotoPerfilOriginal?: string; // base64 - imagen original sin recortar
+    fotoPortadaOriginal?: string; // base64 - imagen original sin recortar
   } | null;
   producto: {
     data: Partial<ProductoFormData>;
@@ -30,7 +32,13 @@ export const onboardingCache = {
   /**
    * Guardar datos de tienda en cache
    */
-  saveTienda(data: Partial<TiendaFormData>, fotoPerfil?: string, fotoPortada?: string): void {
+  saveTienda(
+    data: Partial<TiendaFormData>, 
+    fotoPerfil?: string, 
+    fotoPortada?: string,
+    fotoPerfilOriginal?: string,
+    fotoPortadaOriginal?: string
+  ): void {
     try {
       const currentData = this.getData();
       const newData: OnboardingCacheData = {
@@ -39,6 +47,8 @@ export const onboardingCache = {
           data,
           fotoPerfil,
           fotoPortada,
+          fotoPerfilOriginal,
+          fotoPortadaOriginal,
         },
         timestamp: Date.now(),
       };

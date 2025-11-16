@@ -58,10 +58,19 @@ export const ProveedorAuth: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, []);
 
-  const logout = useCallback(() => {
-    setUsuario(null);
-    localStorage.removeItem('token');
-    localStorage.removeItem('usuario');
+  const logout = useCallback(async () => {
+    try {
+      // Llamar al backend para limpiar la sesión del servidor
+      await apiService.logout();
+    } catch (error) {
+      console.error('Error al cerrar sesión en el servidor:', error);
+      // Continuar con la limpieza local aunque falle el backend
+    } finally {
+      // Limpiar estado local y localStorage
+      setUsuario(null);
+      localStorage.removeItem('token');
+      localStorage.removeItem('usuario');
+    }
   }, []);
 
   const contextValue = useMemo(() => ({

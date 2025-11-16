@@ -13,12 +13,12 @@ from src.models.product_image_model import ProductoImagen
 from src.models.onboarding_model import OnboardingStatus
 
 def limpiar_base_datos():
-    """Limpia todas las tablas de la base de datos"""
+    """Limpia todas las tablas de la base de datos excepto roles"""
     app = create_app()
     
     with app.app_context():
         try:
-            print("🗑️ Iniciando limpieza de base de datos...")
+            print("🗑️ Iniciando limpieza de base de datos (excepto roles)...")
             
             # Deshabilitar foreign key checks temporalmente
             db.session.execute(db.text("SET FOREIGN_KEY_CHECKS = 0;"))
@@ -42,8 +42,8 @@ def limpiar_base_datos():
             print("  - Limpiando usuario...")
             Usuario.query.delete()
             
-            print("  - Limpiando rol...")
-            Rol.query.delete()
+            # NO limpiar la tabla rol
+            print("  - Tabla rol preservada ✓")
             
             # Commit de todos los cambios
             db.session.commit()
@@ -52,25 +52,7 @@ def limpiar_base_datos():
             db.session.execute(db.text("SET FOREIGN_KEY_CHECKS = 1;"))
             db.session.commit()
             
-            print("✅ Base de datos limpiada exitosamente!")
-            
-            # Resetear el autoincrement de la tabla rol
-            print("\n🔄 Reseteando autoincrement de roles...")
-            db.session.execute(db.text("ALTER TABLE rol AUTO_INCREMENT = 1;"))
-            db.session.commit()
-            
-            # Recrear roles iniciales con IDs específicos (necesarios para crear usuarios)
-            print("🔄 Recreando roles iniciales...")
-            roles_data = [
-                (1, "Administrador"),
-                (2, "Empleado"),
-                (3, "Cliente")
-            ]
-            for id_rol, nombre in roles_data:
-                rol = Rol(id_rol=id_rol, nombre_rol=nombre)
-                db.session.add(rol)
-            db.session.commit()
-            print("✅ Roles recreados con IDs correctos (1: Admin, 2: Empleado, 3: Cliente)")
+            print("✅ Base de datos limpiada exitosamente (roles preservados)!")
             
             # Verificar conteos
             print("\n📊 Verificando conteos:")

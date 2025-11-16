@@ -120,6 +120,15 @@ export const onboardingService = {
     imagenes_producto_base64?: string[];
   }): Promise<{ tienda: any; producto: any }> {
     
+    console.log('🚀 [onboardingService] Iniciando completarTodo...');
+    console.log('📦 [onboardingService] Datos recibidos:', {
+      tienda: !!data.tienda,
+      producto: !!data.producto,
+      foto_perfil: !!data.foto_perfil_base64,
+      foto_portada: !!data.foto_portada_base64,
+      imagenes: data.imagenes_producto_base64?.length || 0
+    });
+    
     const payload = {
       tienda_data: data.tienda,
       producto_data: data.producto,
@@ -128,6 +137,7 @@ export const onboardingService = {
       imagenes_producto_base64: data.imagenes_producto_base64 || [],
     };
     
+    console.log('📤 [onboardingService] Enviando request a:', `${API_BASE_URL}/onboarding/completar-todo`);
     
     try {
       const response = await fetch(`${API_BASE_URL}/onboarding/completar-todo`, {
@@ -139,14 +149,43 @@ export const onboardingService = {
         body: JSON.stringify(payload),
       });
       
+      console.log('📨 [onboardingService] Response recibida:', {
+        status: response.status,
+        statusText: response.statusText,
+        redirected: response.redirected,
+        url: response.url,
+        ok: response.ok
+      });
+      
+      // Si hay una redirección a login, la sesión expiró
+      if (response.redirected && response.url.includes('/login')) {
+        console.error('❌ [onboardingService] Sesión expirada - redirigido a login');
+        
+        // Limpiar localStorage
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+        
+        // Crear error especial para que el componente pueda manejarlo
+        const error = new Error('Tu sesión ha expirado. Redirigiendo al inicio de sesión...');
+        (error as any).isSessionExpired = true;
+        throw error;
+      }
+      
       if (!response.ok) {
         let errorMessage = 'Error al completar onboarding';
         
-        try {
-          const error = await response.json();
-          errorMessage = error.error || errorMessage;
-        } catch (parseError) {
-          // Error parseando JSON, usar mensaje por defecto
+        // Verificar si la respuesta es HTML (redirección) o JSON
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          try {
+            const error = await response.json();
+            errorMessage = error.error || errorMessage;
+          } catch (parseError) {
+            // Error parseando JSON, usar mensaje por defecto
+          }
+        } else {
+          // Si es HTML, probablemente es una redirección a login
+          errorMessage = 'Sesión expirada o no autenticado. Por favor, inicia sesión nuevamente.';
         }
         
         throw new Error(errorMessage);

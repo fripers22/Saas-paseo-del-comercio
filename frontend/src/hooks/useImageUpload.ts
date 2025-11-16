@@ -8,13 +8,14 @@ export interface ImagePreview {
   file: File;
   url: string;
   orden: number;
+  originalFile?: File; // Archivo original sin recortar
 }
 
 export const useImageUpload = (maxImages: number = 5, minImages: number = 2) => {
   const [imagenes, setImagenes] = useState<ImagePreview[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const agregarImagenes = useCallback((files: FileList | File[]) => {
+  const agregarImagenes = useCallback((files: FileList | File[], originalFiles?: File[]) => {
     const filesArray = Array.from(files);
     
     // Validar número de imágenes
@@ -37,6 +38,7 @@ export const useImageUpload = (maxImages: number = 5, minImages: number = 2) => 
       file,
       url: URL.createObjectURL(file),
       orden: imagenes.length + index,
+      originalFile: originalFiles?.[index] || file, // Guardar original si se proporciona
     }));
 
     setImagenes(prev => [...prev, ...nuevasPreviews]);
@@ -96,6 +98,24 @@ export const useImageUpload = (maxImages: number = 5, minImages: number = 2) => 
     return true;
   }, [imagenes.length, minImages, maxImages]);
 
+  const reemplazarImagen = useCallback((orden: number, nuevoFile: File, originalFile?: File) => {
+    setImagenes(prev => {
+      return prev.map(img => {
+        if (img.orden === orden) {
+          // Liberar URL anterior
+          URL.revokeObjectURL(img.url);
+          return {
+            ...img,
+            file: nuevoFile,
+            url: URL.createObjectURL(nuevoFile),
+            originalFile: originalFile || img.originalFile
+          };
+        }
+        return img;
+      });
+    });
+  }, []);
+
   return {
     imagenes,
     error,
@@ -106,6 +126,7 @@ export const useImageUpload = (maxImages: number = 5, minImages: number = 2) => 
     limpiar,
     obtenerArchivos,
     esValido,
+    reemplazarImagen,
     cantidad: imagenes.length,
     puedeAgregar: imagenes.length < maxImages,
     cumpleMinimo: imagenes.length >= minImages,
