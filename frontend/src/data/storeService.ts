@@ -49,12 +49,24 @@ export const storeService = {
       credentials: 'include',
     });
     
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Error al crear tienda');
-    }
+if (!response.ok) {
+  const text = await response.text();
+  if (text.startsWith('<!')) throw new Error('Error del servidor: verifica la ruta /tienda/crear');
+  try {
+    const errorData = JSON.parse(text);
+    throw new Error(errorData.error || 'Error al crear tienda');
+  } catch (e) {
+    throw new Error(text || 'Error al crear tienda');
+  }
+}
     
-    const result: TiendaResponse = await response.json();
+const text = await response.text();
+if (!response.ok) {
+  if (text.startsWith('<!')) throw new Error('Error del servidor');
+  const errorData = JSON.parse(text);
+  throw new Error(errorData.error || 'Error al actualizar tienda');
+}
+const result: TiendaResponse = JSON.parse(text);
     return result.tienda;
   },
 
@@ -66,10 +78,16 @@ export const storeService = {
       credentials: 'include',
     });
     
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Error al obtener tienda');
-    }
+if (!response.ok) {
+  const text = await response.text();
+  if (text.startsWith('<!')) throw new Error('Error del servidor: verifica la ruta /tienda/mi-tienda');
+  try {
+    const errorData = JSON.parse(text);
+    throw new Error(errorData.error || 'Error al obtener tienda');
+  } catch (e) {
+    throw new Error(text || 'Error al obtener tienda');
+  }
+}
     
     return await response.json();
   },
@@ -87,6 +105,31 @@ export const storeService = {
     
     return await response.json();
   },
+
+  /**
+ * Actualizar tienda del usuario
+ */
+async actualizarMiTienda(data: FormData): Promise<Tienda> {
+  const response = await fetch(`${API_BASE_URL}/tienda/actualizar`, {
+    method: 'PUT',
+    body: data,
+    credentials: 'include',
+  });
+  
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || 'Error al actualizar tienda');
+  }
+  
+const text = await response.text();
+if (!response.ok) {
+  if (text.startsWith('<!')) throw new Error('Error del servidor');
+  const errorData = JSON.parse(text);
+  throw new Error(errorData.error || 'Error al actualizar tienda');
+}
+const result: TiendaResponse = JSON.parse(text);
+  return result.tienda;
+},
 
   /**
    * Listar todas las tiendas (público)

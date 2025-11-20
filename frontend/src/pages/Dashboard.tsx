@@ -6,11 +6,13 @@ import '../styles/Dashboard.css';
 import { storeService } from '../data/storeService';
 import { productService } from '../data/productService';
 import { ratingService } from '../data/ratingService';
+import { useNavigate } from 'react-router-dom';
 import { toast } from '../components/ui/Toast';
 import { Spinner } from '../components/ui/Spinner';
 import ProductForm from '../components/ProductForm';
 import ProductModal from '../components/ProductModal';
 import type { Tienda, Producto } from '../types';
+
 
 interface Calificacion {
   id: number;
@@ -21,13 +23,36 @@ interface Calificacion {
 }
 
 export default function Dashboard() {
+    const [modoOscuro, setModoOscuro] = useState(() => {
+    const guardado = localStorage.getItem('dashboardModoOscuro');
+    return guardado ? JSON.parse(guardado) : true;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('dashboardModoOscuro', JSON.stringify(modoOscuro));
+  }, [modoOscuro]);
   const [tienda, setTienda] = useState<Tienda | null>(null);
   const [productos, setProductos] = useState<Producto[]>([]);
   const [cargando, setCargando] = useState(true);
   const [modalProductoAbierto, setModalProductoAbierto] = useState(false);
   const [productoSeleccionado, setProductoSeleccionado] = useState<Producto | null>(null);
   const [modalDetalleAbierto, setModalDetalleAbierto] = useState(false);
-  
+  const [editando, setEditando] = useState(false);
+  const [modalEditarTienda, setModalEditarTienda] = useState(false);
+const [formData, setFormData] = useState({
+  nombre: '',
+  descripcion: '',
+  foto_perfil: null as File | null,
+  foto_perfil_preview: '' // Para mostrar preview
+});
+
+  const navigate = useNavigate();
+ // Cargar visitas desde localStorage al iniciar
+const [visitasProductos, setVisitasProductos] = useState<Record<number, number>>(() => {
+  const guardado = localStorage.getItem('visitasProductos');
+  return guardado ? JSON.parse(guardado) : {};
+});
+
   // Estados para las pestañas y filtros
   const [activeTab, setActiveTab] = useState<'informacion' | 'productos'>('informacion');
   const [shippingFilter, setShippingFilter] = useState<string>('todos');
@@ -42,9 +67,73 @@ export default function Dashboard() {
   const [nombreCliente, setNombreCliente] = useState('');
   const [enviandoResena, setEnviandoResena] = useState(false);
 
+  const actualizarVisitas = (productoId: number) => {
+  setVisitasProductos(prev => {
+    const nuevasVisitas = {
+      ...prev,
+      [productoId]: (prev[productoId] || 0) + 1
+    };
+    // Guardar en localStorage
+    localStorage.setItem('visitasProductos', JSON.stringify(nuevasVisitas));
+    return nuevasVisitas;
+  });
+};
+
   useEffect(() => {
     cargarDatos();
+ 
   }, []);
+
+    // Inicializar formData cuando se cargue la tienda
+useEffect(() => {
+  if (tienda) {
+    setFormData({
+      nombre: tienda.nombre,
+      descripcion: tienda.descripcion,
+      foto_perfil: null,
+      foto_perfil_preview: fotoPerfilUrl || ''
+    });
+  }
+}, [tienda]);
+
+// Función para manejar la actualización de la tienda// Función para manejar la actualización de la tienda
+const handleActualizarTienda = async () => {
+  if (!tienda?.tienda_id) return;
+
+  try {
+    setCargando(true);
+    
+    const formDataToSend = new FormData();
+    formDataToSend.append('nombre', formData.nombre);
+    formDataToSend.append('descripcion', formData.descripcion);
+    
+    if (formData.foto_perfil) {
+      formDataToSend.append('foto_perfil', formData.foto_perfil);
+    }
+
+    await storeService.actualizarMiTienda(formDataToSend);
+    
+    await cargarDatos();
+    setModalEditarTienda(false);
+    toast.success('Tienda actualizada exitosamente');
+  } catch (error: any) {
+    console.error('Error al actualizar tienda:', error);
+    toast.error(error.message || 'Error al actualizar la tienda');
+  } finally {
+    setCargando(false);
+  }
+};
+// Función para manejar cambio de imagen
+const handleFotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  if (e.target.files && e.target.files[0]) {
+    const file = e.target.files[0];
+    setFormData(prev => ({
+      ...prev,
+      foto_perfil: file,
+      foto_perfil_preview: URL.createObjectURL(file)
+    }));
+  }
+};
 
   const cargarDatos = async () => {
     try {
@@ -231,11 +320,14 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="dashboard-fullscreen-wrapper">
+        <div className={`dashboard-fullscreen-wrapper ${modoOscuro ? 'modo-oscuro' : 'modo-claro'}`}>
       <div className="min-h-screen w-full modern-store-preview" style={{ padding: 0 }}>
         
         {/* Menú de iconos superior derecho */}
         <div className="dashboard-top-menu">
+
+    
+          
           <button 
             className="dashboard-menu-icon"
             onClick={() => window.location.href = '/'}
@@ -244,15 +336,38 @@ export default function Dashboard() {
             <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
+
           </button>
+
+
+
+<button 
+  className="dashboard-menu-icon"
+  onClick={() => navigate('/estadisticas', { 
+    state: { 
+      visitasProductos,
+      productos 
+    }
+  })}
+  title="Estadísticas"
+>
+  <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+  </svg>
+</button>
           <button 
             className="dashboard-menu-icon"
-            title="Estadísticas"
+            onClick={() => setModoOscuro(!modoOscuro)}
+            title={modoOscuro ? "Modo claro" : "Modo oscuro"}
+            style={{
+              background: modoOscuro 
+                ? 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)' 
+                : 'linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%)'
+            }}
           >
-            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
+            {modoOscuro ? '☀️' : '🌙'}
           </button>
+           
         </div>
 
         {/* Hero Section con Portada */}
@@ -308,12 +423,48 @@ export default function Dashboard() {
         </div>
 
         {/* Botón para agregar producto */}
+<button 
+  onClick={() => setModalProductoAbierto(true)} 
+  className="dashboard-add-product-btn"
+  style={{
+    padding: '16px 32px',
+    background: 'linear-gradient(135deg, #1e40af 0%, #3730a3 100%)',
+    color: 'white',
+    borderRadius: '16px',
+    border: 'none',
+    fontWeight: '700',
+    cursor: 'pointer',
+    fontSize: '18px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    transition: 'all 0.3s ease',
+    boxShadow: '0 4px 12px rgba(30, 64, 175, 0.4)'
+  }}
+  onMouseEnter={(e) => {
+    e.currentTarget.style.background = 'linear-gradient(135deg, #1e3a8a 0%, #312e81 100%)';
+
+
+
+    e.currentTarget.style.transform = 'translateY(-2px)';
+    e.currentTarget.style.boxShadow = '0 6px 16px rgba(30, 64, 175, 0.5)';
+  }}
+  onMouseLeave={(e) => {
+    e.currentTarget.style.background = 'linear-gradient(135deg, #1e40af 0%, #3730a3 100%)';
+    e.currentTarget.style.transform = 'translateY(0)';
+    e.currentTarget.style.boxShadow = '0 4px 12px rgba(30, 64, 175, 0.4)';
+  }}
+>
+  <span style={{ fontSize: '24px' }}>➕</span>
+  Agregar Producto
+</button>
+        {/* Botón para editar tienda */}
         <button 
-          onClick={() => setModalProductoAbierto(true)} 
-          className="dashboard-add-product-btn"
+       onClick={() => setModalEditarTienda(true)}
+          className="dashboard-edit-btn"
           style={{
             padding: '16px 32px',
-            backgroundColor: '#3b82f6',
+            background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
             color: 'white',
             borderRadius: '16px',
             border: 'none',
@@ -324,21 +475,12 @@ export default function Dashboard() {
             alignItems: 'center',
             gap: '12px',
             transition: 'all 0.3s ease',
-            boxShadow: '0 4px 12px rgba(59, 130, 246, 0.4)'
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = '#2563eb';
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '0 6px 16px rgba(59, 130, 246, 0.5)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = '#3b82f6';
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 4px 12px rgba(59, 130, 246, 0.4)';
+            boxShadow: '0 4px 12px rgba(245, 158, 11, 0.4)',
+            marginLeft: '16px'
           }}
         >
-          <span style={{ fontSize: '24px' }}>➕</span>
-          Agregar Producto
+          <span style={{ fontSize: '24px' }}>✏️</span>
+          Editar Tienda
         </button>
       </div>
 
@@ -764,15 +906,24 @@ export default function Dashboard() {
                 }
 
                 return (
-                <div 
-                  key={producto.producto_id} 
-                  className="product-catalog-card"
-                  onClick={() => {
-                    setProductoSeleccionado(producto);
-                    setModalDetalleAbierto(true);
-                  }}
-                  style={{ cursor: 'pointer' }}
-                >
+
+              <div 
+                key={producto.producto_id} 
+                className="product-catalog-card"
+
+onClick={() => {
+  // CONTAR LA VISITA (con localStorage)
+  actualizarVisitas(producto.producto_id);
+  
+  setProductoSeleccionado(producto);
+  setModalDetalleAbierto(true);
+}}
+
+                style={{ cursor: 'pointer' }}
+>
+
+
+
                   {/* Badges rotativos */}
                   {badges.length > 0 && (
                     <div className="product-badges-rotating">
@@ -900,17 +1051,233 @@ export default function Dashboard() {
                   ✕
                 </button>
               </div>
-              <div className="product-modal-content">
-                <ProductForm 
-                  mode="dashboard" 
-                  onSuccess={handleProductoCreado} 
-                  onCancel={() => setModalProductoAbierto(false)} 
-                />
+                         <div className="product-modal-content">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                  
+                  {/* Foto de perfil */}
+                  <div>
+                    <label className="review-input-label">Foto de Perfil:</label>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '8px' }}>
+                      {fotoPerfilUrl && (
+                        <img 
+                          src={fotoPerfilUrl} 
+                          alt="Preview" 
+                          style={{ 
+                            width: '80px', 
+                            height: '80px', 
+                            borderRadius: '12px',
+                            objectFit: 'cover'
+                          }} 
+                        />
+                      )}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          if (e.target.files && e.target.files[0]) {
+                            setFormData(prev => ({
+                              ...prev,
+                              foto_perfil: e.target.files![0]
+                            }));
+                          }
+                        }}
+                        className="review-input"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Nombre de la tienda */}
+                  <div>
+                    <label className="review-input-label">Nombre de la Tienda:</label>
+                    <input
+                      type="text"
+                      value={formData.nombre}
+                      onChange={(e) => setFormData(prev => ({ ...prev, nombre: e.target.value }))}
+                      className="review-input"
+                      placeholder="Nombre de tu tienda"
+                    />
+                  </div>
+
+                  {/* Descripción */}
+                  <div>
+                    <label className="review-input-label">Descripción:</label>
+                    <textarea
+                      value={formData.descripcion}
+                      onChange={(e) => setFormData(prev => ({ ...prev, descripcion: e.target.value }))}
+                      className="review-textarea"
+                      placeholder="Describe tu tienda..."
+                      rows={4}
+                    />
+                  </div>
+
+                  {/* Botones de acción */}
+                  <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+                    <button
+                      onClick={() => setEditando(false)}
+                      style={{
+                        padding: '12px 24px',
+                        background: '#6b7280',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontWeight: '600'
+                      }}
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      onClick={async () => {
+                        try {
+                          // Aquí iría la llamada a tu API para actualizar la tienda
+                          // await storeService.actualizarTienda(tienda.tienda_id, formData);
+                          
+                          // Recargar datos
+                          await cargarDatos();
+                          setEditando(false);
+                          toast.success('Tienda actualizada exitosamente');
+                        } catch (error) {
+                          toast.error('Error al actualizar la tienda');
+                        }
+                      }}
+                      style={{
+                        padding: '12px 24px',
+                        background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontWeight: '600'
+                      }}
+                    >
+                      Guardar Cambios
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        )}
+                )}
+        
+{/* Modal para editar tienda */}
+{modalEditarTienda && (
+  <div className="product-modal-overlay">
+    <div className="product-modal-container">
+      <div className="product-modal-header">
+        <h2 className="product-modal-title">Editar Tienda</h2>
+        <button 
+          onClick={() => setModalEditarTienda(false)} 
+          className="product-modal-close"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="product-modal-content">
+        {/* REEMPLAZA TODO ESTE CONTENIDO */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          
+          {/* Foto de perfil */}
+          <div>
+            <label className="review-input-label">Foto de Perfil:</label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '8px' }}>
+              {formData.foto_perfil_preview ? (
+                <img 
+                  src={formData.foto_perfil_preview} 
+                  alt="Preview" 
+                  style={{ 
+                    width: '80px', 
+                    height: '80px', 
+                    borderRadius: '12px',
+                    objectFit: 'cover'
+                  }} 
+                />
+              ) : (
+                <div style={{
+                  width: '80px',
+                  height: '80px',
+                  borderRadius: '12px',
+                  background: '#f3f4f6',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '24px'
+                }}>
+                  🏪
+                </div>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFotoChange}
+                className="review-input"
+              />
+            </div>
+          </div>
+
+          {/* Nombre de la tienda */}
+          <div>
+            <label className="review-input-label">Nombre de la Tienda:</label>
+            <input
+              type="text"
+              value={formData.nombre}
+              onChange={(e) => setFormData(prev => ({ ...prev, nombre: e.target.value }))}
+              className="review-input"
+              placeholder="Nombre de tu tienda"
+            />
+          </div>
+
+          {/* Descripción */}
+          <div>
+            <label className="review-input-label">Descripción:</label>
+            <textarea
+              value={formData.descripcion}
+              onChange={(e) => setFormData(prev => ({ ...prev, descripcion: e.target.value }))}
+              className="review-textarea"
+              placeholder="Describe tu tienda..."
+              rows={4}
+            />
+          </div>
+
+          {/* Botones de acción */}
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+            <button
+              onClick={() => setModalEditarTienda(false)}
+              style={{
+                padding: '12px 24px',
+                background: '#6b7280',
+                color: 'white',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontWeight: '600'
+              }}
+            >
+              Cancelar
+            </button>
+            <button
+              onClick={handleActualizarTienda}
+              disabled={cargando}
+              style={{
+                padding: '12px 24px',
+                background: cargando ? '#9ca3af' : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: cargando ? 'not-allowed' : 'pointer',
+                fontWeight: '600'
+              }}
+            >
+              {cargando ? 'Guardando...' : 'Guardar Cambios'}
+            </button>
+          </div>
+        </div>
+        {/* FIN DEL CONTENIDO REEMPLAZADO */}
       </div>
     </div>
+  </div>
+)}
+      </div>
+    </div>
+        
   );
 }
