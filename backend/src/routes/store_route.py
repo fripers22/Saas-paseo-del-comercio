@@ -44,10 +44,59 @@ def crear():
 
 @tienda_bp.route("/todas", methods=["GET"])
 def listar_tiendas():
-    """Lista todas las tiendas"""
+    """Lista todas las tiendas con filtros opcionales"""
     try:
+        # Obtener parámetros de query
+        premium = request.args.get('premium', type=lambda v: v.lower() == 'true')
+        categoria = request.args.get('categoria')
+        search = request.args.get('search')
+        discount_min = request.args.get('discount_min', type=int)
+        limit = request.args.get('limit', default=20, type=int)
+        offset = request.args.get('offset', default=0, type=int)
+        
+        # Obtener todas las tiendas primero
         tiendas = store_controller.listar_todas_tiendas()
+        
+        # Aplicar filtros
+        if premium is not None:
+            tiendas = [t for t in tiendas if t.calificacion_promedio >= 4.5]
+        
+        if search:
+            search_lower = search.lower()
+            tiendas = [t for t in tiendas if search_lower in t.nombre.lower() or 
+                      (t.descripcion and search_lower in t.descripcion.lower())]
+        
+        # Paginación
+        total = len(tiendas)
+        tiendas = tiendas[offset:offset + limit]
+        
         resultado = [tienda.to_dict() for tienda in tiendas]
+        return jsonify({
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+            "tiendas": resultado
+        }), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@tienda_bp.route("/destacadas", methods=["GET"])
+def listar_destacadas():
+    """Lista tiendas destacadas (premium con mejor calificación)"""
+    try:
+        limit = request.args.get('limit', default=10, type=int)
+        
+        tiendas = store_controller.listar_todas_tiendas()
+        
+        # Filtrar por calificación >= 4.5 y ordenar por calificación
+        destacadas = sorted(
+            [t for t in tiendas if t.calificacion_promedio >= 4.5],
+            key=lambda x: x.calificacion_promedio,
+            reverse=True
+        )[:limit]
+        
+        resultado = [tienda.to_dict() for tienda in destacadas]
         return jsonify({
             "total": len(resultado),
             "tiendas": resultado

@@ -12,10 +12,14 @@ import { AuthPage } from './pages/AuthPage';
 import OnboardingWizard from './components/OnboardingWizard';
 import Dashboard from './pages/Dashboard';
 import StorePublicView from './pages/StorePublicView';
+import StorePage from './pages/StorePage';
+import CategoryPage from './pages/CategoryPage';
+import AllCategoriesPage from './pages/AllCategoriesPage';
 import ProductPublicView from './pages/ProductPublicView';
 import { useNavigate } from 'react-router-dom';
 import { useSessionKeepAlive } from './hooks/useSessionKeepAlive';
 import Estadisticas from './pages/Estadisticas';
+import FrontPage from './components/marketplace/FrontPage';
 
 function LandingPage() {
   return (
@@ -44,13 +48,16 @@ function AppContent() {
     <ProveedorContextoFiltros>
       <ToastContainer />
 <Routes>
-  <Route path="/" element={<LandingPage />} />
+  <Route path="/" element={<FrontPage />} />
+  <Route path="/home" element={<LandingPage />} />
   <Route path="/auth" element={<AuthPage />} />
   <Route path="/onboarding" element={<ProtectedRoute><OnboardingGuard requireComplete={false}><OnboardingPage /></OnboardingGuard></ProtectedRoute>} />
   <Route path="/dashboard" element={<ProtectedRoute><OnboardingGuard><Dashboard /></OnboardingGuard></ProtectedRoute>} />
 
   <Route path="/estadisticas" element={<Estadisticas />} />
-  <Route path="/tienda/:slug" element={<StorePublicView />} />
+  <Route path="/tienda/:slug" element={<StorePage />} />
+  <Route path="/categoria/:slug" element={<CategoryPage />} />
+  <Route path="/categorias" element={<AllCategoriesPage />} />
   <Route path="/producto/:id" element={<ProductPublicView />} />
   <Route path="*" element={<Navigate to="/" replace />} />
 </Routes>
