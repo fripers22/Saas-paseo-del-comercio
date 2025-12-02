@@ -1,9 +1,9 @@
-import Home from './pages/Home'
+import HomeView from './features/home/view/HomeView'
 
 function App() {
   return (
     <div style={{ margin: 0, padding: 0 }}>
-      <Home />
+      <HomeView />
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 
-// Círculo oscuro que se expande desde el origen del zoom.
-// Define sus estilos y animación localmente.
+// Círculo oscuro que se expande desde el origen del zoom (versión Home).
+// Mantiene la misma API que el original para onComplete.
 export default function DarkRipple({ onComplete }) {
   const style = {
     position: 'absolute',

@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import AttentionButton from './AttentionButton';
-import MiniInfoCard from './MiniInfoCard';
-import TwemojiPizza from './icons/TwemojiPizza';
+import MiniInfoCard from '../ModalsHome/MiniInfoCard';
 
 export default function AttentionButtonWithPopover({
   label = '',
@@ -22,7 +21,7 @@ export default function AttentionButtonWithPopover({
         label={label}
         position={position}
         absolute={false}
-        icon={<TwemojiPizza size={68} />}
+        icon={<img src="/assets/IconsButtonsHome/pizza.svg" width={68} height={68} alt="Pizza" style={{display:'block'}} />}
         onClick={onClick}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}

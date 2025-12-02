@@ -2,12 +2,12 @@ import './FacadeFullScreen.css';
 import { useEffect, useRef, useState } from 'react';
 import RefPoint from './RefPoint';
 import DarkRipple from './DarkRipple';
-import useResponsiveZoomOrigin from '../hooks/useResponsiveZoomOrigin';
+// Ajuste de ruta tras mover hooks a viewmodel/hooks
+import useResponsiveZoomOrigin from '../../../viewmodel/hooks/useResponsiveZoomOrigin';
 
-// Fachada a pantalla completa con puntos de referencia y efecto de zoom
 const FacadeFullScreen = ({
-  mobileImage = '/assets/fachadamobile.avif',
-  desktopImage = '/assets/fachada.avif',
+  mobileImage = '/assets/ImagesBackgroundHome/fachadamobile.avif',
+  desktopImage = '/assets/ImagesBackgroundHome/fachada.avif',
   alt = 'Fachada del Centro Comercial Paseo del Comercio',
   overlayText,
   debugVariant = false,
@@ -32,13 +32,12 @@ const FacadeFullScreen = ({
 
   const getAdaptiveDelay = () => {
     const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return 0; // evitar animación en usuarios con reduce motion
+    if (prefersReduced) return 0;
     const w = window.innerWidth;
     const cores = typeof navigator !== 'undefined' && navigator.hardwareConcurrency ? navigator.hardwareConcurrency : 8;
     const mem = typeof navigator !== 'undefined' && navigator.deviceMemory ? navigator.deviceMemory : 8;
     const isMobile = w < 768;
     const isLowEnd = cores <= 4 || mem <= 4;
-    // En móviles o low-end, demoramos más el inicio del zoom para permitir LCP estable
     return (isMobile || isLowEnd) ? 3500 : 2000;
   };
 
@@ -59,10 +58,8 @@ const FacadeFullScreen = ({
     };
   }, []);
 
-  // Si cambian las imágenes de entrada, recalcular el src actual
   useEffect(() => {
     setCurrentSrc(desktopImage);
-    // Reaplicar la lógica de selección por ancho
     const w = window.innerWidth;
     setCurrentSrc(w < 768 ? mobileImage : desktopImage);
   }, [mobileImage, desktopImage]);
@@ -82,10 +79,8 @@ const FacadeFullScreen = ({
         decoding="async"
         onError={(e) => {
           const failedSrc = e?.currentTarget?.currentSrc || currentSrc;
-          // eslint-disable-next-line no-console
           console.error('[Imagen] Error al cargar/decodificar', { src: failedSrc });
           if (!triedFallback) {
-            // Intentar fallback automático: .avif -> .webp -> .jpg
             let next = null;
             if (failedSrc.endsWith('.avif')) next = failedSrc.replace(/\.avif($|\?)/, '.webp$1');
             else if (failedSrc.endsWith('.webp')) next = failedSrc.replace(/\.webp($|\?)/, '.jpg$1');

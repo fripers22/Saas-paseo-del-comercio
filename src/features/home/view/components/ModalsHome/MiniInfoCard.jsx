@@ -1,6 +1,5 @@
 import React from 'react';
 import './MiniInfoCard.css';
-import StoreIcon from './icons/StoreIcon';
 
 export default function MiniInfoCard({
   title,
@@ -19,7 +18,7 @@ export default function MiniInfoCard({
     <div className={`mini-info-card ${placeClass} ${visible ? 'visible' : ''} ${className}`} role="dialog" aria-hidden={!visible}>
       <h4 className="mini-info-card__title">{title}</h4>
       <div className="mini-info-card__row">
-        <StoreIcon variant="color" />
+        <img src="/assets/IconsButtonsHome/tienda.avif" width={18} height={18} alt="Tienda" style={{display:'block'}} />
         <span>Tiendas:</span>
         <strong>{storeCount}</strong>
       </div>

@@ -1,14 +1,8 @@
 import React from "react";
 import "./SearchBar.css";
-import useSearchDropdown from "../hooks/useSearchDropdown";
+// Ajuste de ruta: el hook está en viewmodel/hooks tras la reestructuración MVVM
+import useSearchDropdown from "../../../viewmodel/hooks/useSearchDropdown";
 
-/**
- * Componente SearchBar escalable con dropdown y icono de lupa visible
- * Props:
- * - placeholder: string
- * - onSearch: (value: string) => void
- * - suggestions: string[]
- */
 export default function SearchBar({
   placeholder = "Plaza, producto, precio.",
   onSearch,
