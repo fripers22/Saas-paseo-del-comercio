@@ -1,0 +1,50 @@
+.products-grid-section {
+  padding: 2.5rem 2rem;
+  background: linear-gradient(180deg, #2a2a2a 0%, #252525 100%);
+  flex: 1;
+}
+
+.products-grid-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #c9a227;
+  margin: 0 0 2rem 0;
+  text-transform: uppercase;
+  letter-spacing: 5px;
+  text-align: center;
+  font-family: 'Playfair Display', 'Georgia', serif;
+  background: #1a1a1a;
+  padding: 0.75rem 2rem;
+  border-radius: 0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  display: block;
+  width: 100%;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+@media (min-width: 640px) {
+  .products-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .products-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.75rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .products-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2rem;
+  }
+}

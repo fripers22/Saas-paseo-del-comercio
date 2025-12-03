@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80">
+  <text x="100" y="50" font-family="serif" font-size="36" font-weight="bold" fill="#7B5427" text-anchor="middle">Nestlé</text>
+  <g transform="translate(150, 15)">
+    <ellipse cx="15" cy="10" rx="18" ry="8" fill="none" stroke="#7B5427" stroke-width="1.5"/>
+    <circle cx="8" cy="8" r="3" fill="#7B5427"/>
+    <circle cx="15" cy="6" r="3" fill="#7B5427"/>
+    <circle cx="22" cy="8" r="3" fill="#7B5427"/>
+  </g>
+</svg>
