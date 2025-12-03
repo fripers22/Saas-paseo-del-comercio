@@ -1,11 +1,60 @@
 import FacadeFullScreen from '../components/FacadeFullScreenHome/FacadeFullScreen';
-import AttentionButtonWithPopover from '../components/ButtonsHome/ButtonHomeSquareTechnology';
-import AttentionButtonSolo from '../components/ButtonsHome/ButtonHomeSquareMeals';
+// Se reemplazan los botones antiguos por PlazaMarker reutilizable
 import SearchBar from '../components/SearchHome/SearchBar';
 import { useHomeViewModel } from '../../viewmodel/useHomeViewModel';
-
+import PlazaMarker from '../components/ButtonsHome/PlazaMarker';
+import React, { useState, useCallback, useEffect } from 'react';
+import SearchResultsModal from '../components/SearchHome/SearchResultsModal';
+import FloatingPlanosButton from '../components/ButtonsHome/FloatingPlanosButton';
+import PlanosModal from '../components/ButtonsHome/PlanosModal';
+import WelcomeSplashModal from '../components/ModalsHome/WelcomeSplashModal';
 const HomePage = () => {
   const { showNext, onIntroComplete, onFoodClick, onComputerClick, onSearch } = useHomeViewModel();
+
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState({ products: [], stores: [], plazas: [] });
+  const [planosOpen, setPlanosOpen] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+
+  // Al entrar a la segunda vista, mostrar el modal de bienvenida por 3 segundos
+  useEffect(() => {
+    if (showNext) {
+      setWelcomeOpen(true);
+    } else {
+      setWelcomeOpen(false);
+    }
+  }, [showNext]);
+
+  const buildMockResults = useCallback((q) => {
+    const qCap = q.trim() || "todo";
+    return {
+      products: [
+        { name: `Laptop ${qCap} Pro 15"`, price: "$4.200.000", store: "TechWorld" },
+        { name: `Auriculares ${qCap} Noise Cancel`, price: "$320.000", store: "AudioMax" },
+        { name: `Mouse ${qCap} Inalámbrico`, price: "$95.000", store: "Click&Go" },
+      ],
+      stores: [
+        { name: `Tienda ${qCap} Center`, floor: 2, category: "Tecnología" },
+        { name: `Moda ${qCap} Outlet`, floor: 1, category: "Ropa" },
+        { name: `Delicias ${qCap}`, floor: 3, category: "Comidas" },
+      ],
+      plazas: [
+        { name: `Plaza de Tecnología`, storeCount: 12, floor: 3 },
+        { name: `Plaza de Comidas`, storeCount: 18, floor: 2 },
+        { name: `Plaza de Hogar`, storeCount: 10, floor: 2 },
+      ],
+    };
+  }, []);
+
+  const handleSearch = useCallback((q) => {
+    setSearchQuery(q);
+    setSearchResults(buildMockResults(q));
+    setSearchOpen(true);
+    if (typeof onSearch === 'function') {
+      onSearch(q);
+    }
+  }, [buildMockResults, onSearch]);
 
   if (showNext) {
     return (
@@ -20,22 +69,133 @@ const HomePage = () => {
           imgLoading="lazy"
           imgFetchPriority="low"
         >
-          <AttentionButtonWithPopover
+
+          {/* Usa PlazaMarker en lugar de los botones/mini-modales antiguos para evitar duplicados */}
+          <PlazaMarker
+            id="plaza-tecnologia"
             label=""
-            position="bottom-center"
-            placement="right"
-            onClick={onFoodClick}
-          />
-          <AttentionButtonSolo
-            label=""
-            position="bottom-left"
+            iconSrc="/assets/IconsButtonsHome/computadora.avif"
             onClick={onComputerClick}
+            wrapperStyle={{ position: 'absolute', left: '3%', top: '5%', zIndex: 24 }}
+            title="Plaza de tecnología"
+            storeCount={12}
+            floorNumber={3}
+            placement="right"
+            popoverOffset={{ x: 0, y:46 }}
+          />
+          <PlazaMarker
+            id="plaza-comidas"
+            label=""
+            iconSrc="/assets/IconsButtonsHome/pizza.svg"
+            onClick={onFoodClick}
+            wrapperStyle={{ position: 'absolute', left: '28%', top: '48%', zIndex: 24 }}
+            title="Plaza de comidas"
+            storeCount={18}
+            floorNumber={2}
+            placement="left"
+            popoverOffset={{ x: 0, y: 46 }}
+          />
+          <PlazaMarker
+            id="plaza-ropa"
+            label=""
+            iconSrc="/assets/IconsButtonsHome/ropa.avif"
+            onClick={onFoodClick}
+            wrapperStyle={{ position: 'absolute', left: '5%', top: '54%', zIndex: 24 }}
+            title="Plaza de ropa"
+            storeCount={18}
+            floorNumber={2}
+            placement="right"
+            popoverOffset={{ x: 0, y: 46 }}
+          />
+          <PlazaMarker
+            id="plaza-Vehiculos"
+            label=""
+            iconSrc="/assets/IconsButtonsHome/concesionario.avif"
+            onClick={onFoodClick}
+            wrapperStyle={{ position: 'absolute', left: '89%', top: '54%', zIndex: 24 }}
+            title="Vehiculos"
+            storeCount={18}
+            floorNumber={2}
+            placement="left"
+            popoverOffset={{ x: 0, y: 46 }}
+          />
+          <PlazaMarker
+            id="plaza-hogar"
+            label=""
+            iconSrc="/assets/IconsButtonsHome/muebles.avif"
+            onClick={onFoodClick}
+            wrapperStyle={{ position: 'absolute', left: '66%', top: '48%', zIndex: 24 }}
+            title="Plaza de hogar"
+            storeCount={18}
+            floorNumber={2}
+            placement="right"
+            popoverOffset={{ x: 0, y: 46 }}
+          />
+          <PlazaMarker
+            id="plaza-servicios"
+            label=""
+            iconSrc="/assets/IconsButtonsHome/llave.avif"
+            onClick={onFoodClick}
+            wrapperStyle={{ position: 'absolute', left: '71%', top: '21%', zIndex: 24 }}
+            title="Plaza de servicios"
+            storeCount={18}
+            floorNumber={3}
+            placement="left"
+            popoverOffset={{ x: 0, y: 46 }}
+          />
+          <PlazaMarker
+            id="plaza-belleza"
+            label=""
+            iconSrc="/assets/IconsButtonsHome/esmalte.avif"
+            onClick={onFoodClick}
+            wrapperStyle={{ position: 'absolute', left: '47%', top: '29%', zIndex: 24 }}
+            title="Plaza de belleza"
+            storeCount={18}
+            floorNumber={3}
+            placement="right"
+            popoverOffset={{ x: 0, y: 46 }}
+          />
+          <PlazaMarker
+            id="plaza-medicina"
+            label=""
+            iconSrc="/assets/IconsButtonsHome/medicina.avif"
+            onClick={onFoodClick}
+            wrapperStyle={{ position: 'absolute', left: '23%', top: '21%', zIndex: 24 }}
+            title="Plaza de medicina"
+            storeCount={18}
+            floorNumber={3}
+            placement="right"
+            popoverOffset={{ x: 0, y: 46 }}
+          />
+          <PlazaMarker
+            id="plaza-juguetes"
+            label=""
+            iconSrc="/assets/IconsButtonsHome/juguetes.avif"
+            onClick={onFoodClick}
+            wrapperStyle={{ position: 'absolute', left: '91%', top: '6%', zIndex: 24 }}
+            title="Plaza de juguetes"
+            storeCount={18}
+            floorNumber={3}
+            placement="left"
+            popoverOffset={{ x: 0, y: 46 }}
           />
         </FacadeFullScreen>
-        <SearchBar
-          suggestions={["Pizza margarita", "Empanadas", "Plaza Mayor", "$20.000"]}
-          onSearch={onSearch}
+        <SearchBar onSearch={handleSearch} />
+        <SearchResultsModal
+          open={searchOpen}
+          query={searchQuery}
+          results={searchResults}
+          onClose={() => setSearchOpen(false)}
+          onSearchSubmit={(nextQ) => handleSearch(nextQ)}
         />
+
+        {/* Modal de bienvenida al entrar a la vista interior */}
+        <WelcomeSplashModal open={welcomeOpen} onClose={() => setWelcomeOpen(false)} />
+
+        {/* Botón flotante independiente (esquina inferior derecha) */}
+        <FloatingPlanosButton onClick={() => setPlanosOpen(true)} />
+        <PlanosModal open={planosOpen} onClose={() => setPlanosOpen(false)} />
+   
       </div>
     );
   }

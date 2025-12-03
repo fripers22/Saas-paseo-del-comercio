@@ -2,7 +2,7 @@ import React from 'react';
 import './AttentionButton.css';
 
 export default function AttentionButton({
-  label = 'Ver comida',
+  label = '',
   icon = null,
   onClick,
   onMouseEnter,

@@ -1,0 +1,41 @@
+.welcome-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+}
+
+.welcome-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(6px);
+}
+
+.welcome-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.welcome-title {
+  margin: 0 0 12px 0;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #ffffff;
+  text-shadow: 0 8px 28px rgba(0,0,0,0.35);
+}
+
+.welcome-subtitle {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: clamp(16px, 2.6vw, 22px);
+  font-weight: 500;
+  color: #e5e7eb;
+}
