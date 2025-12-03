@@ -21,12 +21,63 @@ const CategoryNavigation = ({ currentCategory }) => {
       name: 'Tecnología',
       icon: '💻',
       description: 'Electrónica y gadgets',
+      backgroundImage: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&h=600&fit=crop&q=80',
     },
     {
       id: 'food',
       name: 'Comida',
       icon: '🍔',
       description: 'Restaurantes y bebidas',
+      backgroundImage: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&h=600&fit=crop&q=80',
+    },
+    {
+      id: 'fashion',
+      name: 'Moda',
+      icon: '👔',
+      description: 'Ropa y accesorios',
+      backgroundImage: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&h=600&fit=crop&q=80',
+    },
+    {
+      id: 'home',
+      name: 'Hogar',
+      icon: '🏠',
+      description: 'Muebles y decoración',
+      backgroundImage: 'https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=800&h=600&fit=crop&q=80',
+    },
+    {
+      id: 'health',
+      name: 'Salud',
+      icon: '💊',
+      description: 'Farmacia y bienestar',
+      backgroundImage: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&h=600&fit=crop&q=80',
+    },
+    {
+      id: 'services',
+      name: 'Servicios',
+      icon: '🔧',
+      description: 'Bancos y más',
+      backgroundImage: 'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=800&h=600&fit=crop&q=80',
+    },
+    {
+      id: 'automotive',
+      name: 'Automóviles',
+      icon: '🚗',
+      description: 'Concesionarios y repuestos',
+      backgroundImage: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=800&h=600&fit=crop&q=80',
+    },
+    {
+      id: 'toys',
+      name: 'Juguetes',
+      icon: '🧸',
+      description: 'Juguetería y entretenimiento',
+      backgroundImage: 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=800&h=600&fit=crop&q=80',
+    },
+    {
+      id: 'professional',
+      name: 'Profesionales',
+      icon: '💼',
+      description: 'Servicios especializados',
+      backgroundImage: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&h=600&fit=crop&q=80',
     },
   ];
 
@@ -60,13 +111,22 @@ const CategoryNavigation = ({ currentCategory }) => {
               }
             }}
           >
-            <div className="category-nav-icon-wrapper">
-              <div className="category-nav-icon">{category.icon}</div>
-              {category.id === currentCategory && (
-                <div className="category-nav-active-badge">Actual</div>
-              )}
+            <div 
+              className="category-nav-background"
+              style={{
+                backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url(${category.backgroundImage})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
+            >
+              <div className="category-nav-icon-wrapper">
+                <div className="category-nav-icon">{category.icon}</div>
+              </div>
+              <h3 className="category-nav-name">{category.name}</h3>
             </div>
-            <h3 className="category-nav-name">{category.name}</h3>
+            {category.id === currentCategory && (
+              <div className="category-nav-active-badge">Actual</div>
+            )}
             <p className="category-nav-description">{category.description}</p>
           </div>
         ))}
