@@ -1,0 +1,332 @@
+.store-stand {
+  /* Variables de color personalizables por tienda */
+  --stand-primary-color: #7ECFC0;
+  --stand-secondary-color: #FFFFFF;
+  
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+  background: #2a2a2a;
+  min-height: 500px;
+}
+
+/* ========== LETRERO SUPERIOR ========== */
+.stand-sign {
+  position: relative;
+  z-index: 10;
+  margin-bottom: -10px;
+}
+
+.sign-frame {
+  background: #fff;
+  border: 3px solid #1a1a1a;
+  border-radius: 4px;
+  padding: 1.5rem 3rem;
+  min-width: 280px;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.sign-logo {
+  max-width: 200px;
+  max-height: 60px;
+  object-fit: contain;
+}
+
+.sign-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.sign-hooks {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2rem;
+  margin-top: -2px;
+}
+
+.hook {
+  width: 8px;
+  height: 15px;
+  background: #1a1a1a;
+  border-radius: 0 0 4px 4px;
+}
+
+/* ========== TOLDO PRINCIPAL ========== */
+.stand-awning {
+  position: relative;
+  width: 350px;
+  z-index: 5;
+}
+
+.awning-stripes {
+  display: flex;
+  height: 40px;
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.stripe {
+  flex: 1;
+  background: var(--stand-primary-color);
+}
+
+.stripe:nth-child(odd) {
+  background: var(--stand-secondary-color);
+}
+
+.awning-edge {
+  height: 12px;
+  background: linear-gradient(180deg, #e0e0e0 0%, #f5f5f5 50%, #e8e8e8 100%);
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* ========== ESTRUCTURA PRINCIPAL ========== */
+.stand-structure {
+  position: relative;
+  width: 320px;
+  background: transparent;
+}
+
+/* Postes laterales de madera */
+.stand-post {
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 280px;
+  background: linear-gradient(90deg, #D4A574 0%, #C49A6C 50%, #B8896A 100%);
+  border: 1px solid #8B6914;
+  z-index: 3;
+}
+
+.stand-post--left {
+  left: 0;
+}
+
+.stand-post--right {
+  right: 0;
+}
+
+/* Techo interior */
+.stand-inner-roof {
+  margin: 0 12px;
+  padding-top: 10px;
+}
+
+.inner-roof-stripes {
+  display: flex;
+  height: 25px;
+  background: #fff;
+  border: 1px solid #ddd;
+}
+
+.inner-stripe {
+  flex: 1;
+  background: var(--stand-primary-color);
+}
+
+.inner-stripe:nth-child(odd) {
+  background: var(--stand-secondary-color);
+}
+
+/* ========== VITRINA DE PRODUCTOS ========== */
+.stand-display {
+  margin: 15px 12px;
+  padding: 0 5px;
+}
+
+.display-frame {
+  background: linear-gradient(180deg, #E8DCC8 0%, #D4C4A8 100%);
+  border: 2px solid #B8956A;
+  border-radius: 4px;
+  padding: 10px;
+}
+
+.display-products {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.display-product {
+  width: 80px;
+  height: 70px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.display-product-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.display-product--empty {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.display-product--icon {
+  background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(245,245,245,0.95) 100%);
+  border: 1px solid #ddd;
+}
+
+.display-icon {
+  font-size: 2.2rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.1));
+  transition: transform 0.2s ease;
+}
+
+.display-product--icon:hover .display-icon {
+  transform: scale(1.15);
+}
+
+.product-placeholder {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ddd 0%, #eee 100%);
+  border: 2px dashed #bbb;
+}
+
+/* ========== MOSTRADOR DE MADERA ========== */
+.stand-counter {
+  margin: 0 12px;
+}
+
+.counter-top {
+  height: 8px;
+  background: linear-gradient(180deg, #C49A6C 0%, #B8896A 100%);
+  border: 1px solid #8B6914;
+  border-bottom: none;
+}
+
+.counter-body {
+  background: linear-gradient(180deg, #E8DCC8 0%, #D4C4A8 100%);
+  border: 1px solid #B8956A;
+  padding: 8px 15px;
+}
+
+.counter-slat {
+  height: 12px;
+  background: linear-gradient(180deg, #D4C4A8 0%, #C9B896 50%, #D4C4A8 100%);
+  border: 1px solid #B8A07A;
+  margin-bottom: 4px;
+  border-radius: 1px;
+}
+
+.counter-slat:last-child {
+  margin-bottom: 0;
+}
+
+.counter-base {
+  background: linear-gradient(180deg, #C49A6C 0%, #B8896A 100%);
+  border: 1px solid #8B6914;
+  border-top: none;
+  padding: 10px 20px;
+}
+
+.base-slat {
+  height: 14px;
+  background: linear-gradient(180deg, #D4A574 0%, #C49A6C 50%, #B8896A 100%);
+  border: 1px solid #9A7B54;
+  margin-bottom: 5px;
+  border-radius: 1px;
+}
+
+.base-slat:last-child {
+  margin-bottom: 0;
+}
+
+/* ========== INFORMACIÓN DE LA TIENDA ========== */
+.stand-info {
+  margin-top: 2rem;
+  text-align: center;
+  max-width: 400px;
+}
+
+.stand-store-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 0.5rem 0;
+}
+
+.stand-store-description {
+  font-size: 1rem;
+  color: #666;
+  margin: 0 0 1rem 0;
+}
+
+.stand-store-rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.rating-stars {
+  color: #c9a227;
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+}
+
+.rating-value {
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.rating-count {
+  color: #888;
+  font-size: 0.9rem;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 480px) {
+  .store-stand {
+    padding: 1rem;
+  }
+
+  .sign-frame {
+    min-width: 220px;
+    padding: 1rem 2rem;
+  }
+
+  .sign-logo {
+    max-width: 150px;
+  }
+
+  .stand-awning {
+    width: 300px;
+  }
+
+  .stand-structure {
+    width: 280px;
+  }
+
+  .display-product {
+    width: 65px;
+    height: 55px;
+  }
+
+  .stand-store-name {
+    font-size: 1.5rem;
+  }
+}
