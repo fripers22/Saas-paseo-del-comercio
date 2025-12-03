@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import Header from '../../../../shared/components/Header';
 import FacadeFullScreen from '../components/FacadeFullScreenHome/FacadeFullScreen';
 import SearchBar from '../components/SearchHome/SearchBar';
 import { useHomeViewModel } from '../../viewmodel/useHomeViewModel';
@@ -16,6 +17,13 @@ const HomePage = () => {
   // Navegar a categorías
   const handleFoodClick = () => navigate('/category/food');
   const handleTechnologyClick = () => navigate('/category/technology');
+  const handleFashionClick = () => navigate('/category/fashion');
+  const handleHomeClick = () => navigate('/category/home');
+  const handleHealthClick = () => navigate('/category/health');
+  const handleServicesClick = () => navigate('/category/services');
+  const handleAutomotiveClick = () => navigate('/category/automotive');
+  const handleToysClick = () => navigate('/category/toys');
+  const handleProfessionalClick = () => navigate('/category/professional');
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -65,6 +73,9 @@ const HomePage = () => {
   if (showNext) {
     return (
       <div>
+        {/* Header global */}
+        <Header />
+        
         <FacadeFullScreen
           key="interior"
           mobileImage="/assets/ImagesBackgroundHome/interior.avif"
@@ -109,7 +120,7 @@ const HomePage = () => {
             id="plaza-ropa"
             label=""
             iconSrc="/assets/IconsButtonsHome/ropa.avif"
-            onClick={handleFoodClick}
+            onClick={handleFashionClick}
             wrapperStyle={{ position: 'absolute', left: '5%', top: '54%', zIndex: 24 }}
             title="Plaza de ropa"
             storeCount={18}
@@ -123,7 +134,7 @@ const HomePage = () => {
             id="plaza-Vehiculos"
             label=""
             iconSrc="/assets/IconsButtonsHome/concesionario.avif"
-            onClick={handleFoodClick}
+            onClick={handleAutomotiveClick}
             wrapperStyle={{ position: 'absolute', left: '89%', top: '54%', zIndex: 24 }}
             title="Vehículos"
             storeCount={18}
@@ -137,7 +148,7 @@ const HomePage = () => {
             id="plaza-hogar"
             label=""
             iconSrc="/assets/IconsButtonsHome/muebles.avif"
-            onClick={handleFoodClick}
+            onClick={handleHomeClick}
             wrapperStyle={{ position: 'absolute', left: '66%', top: '48%', zIndex: 24 }}
             title="Plaza de hogar"
             storeCount={18}
@@ -151,7 +162,7 @@ const HomePage = () => {
             id="plaza-servicios"
             label=""
             iconSrc="/assets/IconsButtonsHome/llave.avif"
-            onClick={handleFoodClick}
+            onClick={handleServicesClick}
             wrapperStyle={{ position: 'absolute', left: '71%', top: '21%', zIndex: 24 }}
             title="Plaza de servicios"
             storeCount={18}
@@ -165,7 +176,7 @@ const HomePage = () => {
             id="plaza-belleza"
             label=""
             iconSrc="/assets/IconsButtonsHome/esmalte.avif"
-            onClick={handleFoodClick}
+            onClick={handleProfessionalClick}
             wrapperStyle={{ position: 'absolute', left: '47%', top: '29%', zIndex: 24 }}
             title="Plaza de belleza"
             storeCount={18}
@@ -179,7 +190,7 @@ const HomePage = () => {
             id="plaza-medicina"
             label=""
             iconSrc="/assets/IconsButtonsHome/medicina.avif"
-            onClick={handleFoodClick}
+            onClick={handleHealthClick}
             wrapperStyle={{ position: 'absolute', left: '23%', top: '21%', zIndex: 24 }}
             title="Plaza de medicina"
             storeCount={18}
@@ -193,7 +204,7 @@ const HomePage = () => {
             id="plaza-juguetes"
             label=""
             iconSrc="/assets/IconsButtonsHome/juguetes.avif"
-            onClick={handleFoodClick}
+            onClick={handleToysClick}
             wrapperStyle={{ position: 'absolute', left: '91%', top: '6%', zIndex: 24 }}
             title="Plaza de juguetes"
             storeCount={18}

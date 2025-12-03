@@ -19,23 +19,70 @@
 import { useState, useMemo } from 'react';
 
 // Importar datos de tiendas y productos desde módulos separados
-import { techStores } from '../data/techStores';       // 10 tiendas de tecnología
-import { techProducts } from '../data/techProducts';   // 27 productos tecnológicos
-import { foodStores } from '../data/foodStores';       // 10 tiendas de comida
-import { foodProducts } from '../data/foodProducts';   // 25 productos de comida
+import { techStores } from '../data/techStores';       // Tiendas de tecnología
+import { techProducts } from '../data/techProducts';   // Productos tecnológicos
+import { foodStores } from '../data/foodStores';       // Tiendas de comida
+import { foodProducts } from '../data/foodProducts';   // Productos de comida
+import { fashionStores } from '../data/fashionStores'; // Tiendas de moda
+import { fashionProducts } from '../data/fashionProducts'; // Productos de moda
+import { homeStores } from '../data/homeStores';       // Tiendas de hogar
+import { homeProducts } from '../data/homeProducts';   // Productos de hogar
+import { healthStores } from '../data/healthStores';   // Tiendas de salud
+import { healthProducts } from '../data/healthProducts'; // Productos de salud
+import { servicesStores } from '../data/servicesStores'; // Tiendas de servicios
+import { servicesProducts } from '../data/servicesProducts'; // Productos de servicios
+import { automotiveStores } from '../data/automotiveStores'; // Tiendas de automóviles
+import { automotiveProducts } from '../data/automotiveProducts'; // Productos de automóviles
+import { toysStores } from '../data/toysStores';       // Tiendas de juguetes
+import { toysProducts } from '../data/toysProducts';   // Productos de juguetes
+import { professionalStores } from '../data/professionalStores'; // Tiendas de profesionales
+import { professionalProducts } from '../data/professionalProducts'; // Productos de profesionales
 
 /**
- * Función helper que determina si una categoría es de comida basándose en palabras clave
- * Permite flexibilidad en los nombres de categoría (soporta español e inglés)
+ * Función helper que determina el tipo de categoría basándose en palabras clave
  * 
  * @param {string} categoryName - Nombre de la categoría a evaluar
- * @returns {boolean} true si la categoría es de comida, false si no
+ * @returns {string} tipo de categoría ('food', 'technology', 'fashion', 'home', 'health', 'services')
  */
-const isFoodCategory = (categoryName) => {
-  const foodKeywords = ['comida', 'food', 'restaurant', 'plazoleta', 'comidas'];
-  return foodKeywords.some(keyword => 
-    categoryName?.toLowerCase().includes(keyword)
-  );
+const getCategoryType = (categoryName) => {
+  const name = categoryName?.toLowerCase() || '';
+  
+  // Primero verificar si es un ID directo de categoría
+  const directIds = ['food', 'technology', 'fashion', 'home', 'health', 'services', 'automotive', 'toys', 'professional'];
+  if (directIds.includes(name)) {
+    return name;
+  }
+  
+  if (name.includes('comida') || name.includes('restaurant')) {
+    return 'food';
+  }
+  if (name.includes('tecnolog') || name.includes('tech')) {
+    return 'technology';
+  }
+  if (name.includes('moda') || name.includes('ropa')) {
+    return 'fashion';
+  }
+  if (name.includes('hogar') || name.includes('mueble')) {
+    return 'home';
+  }
+  if (name.includes('salud') || name.includes('farmacia')) {
+    return 'health';
+  }
+  if (name.includes('servicio')) {
+    return 'services';
+  }
+  if (name.includes('auto') || name.includes('carro')) {
+    return 'automotive';
+  }
+  if (name.includes('juguete')) {
+    return 'toys';
+  }
+  if (name.includes('profesional')) {
+    return 'professional';
+  }
+  
+  // Por defecto, retornar technology
+  return 'technology';
 };
 
 export function useCategoryViewModel(categoryName, categoryIcon) {
@@ -45,21 +92,63 @@ export function useCategoryViewModel(categoryName, categoryIcon) {
   // Estado de carga (para futuras llamadas asíncronas si se necesitan)
   const [isLoading, setIsLoading] = useState(false);
 
-  // Determinar si es categoría de comida o tecnología usando la función helper
-  // useMemo evita recalcular en cada render si categoryName no cambia
-  const isFood = useMemo(() => isFoodCategory(categoryName), [categoryName]);
+  // Determinar el tipo de categoría basándose en el nombre
+  const categoryType = useMemo(() => getCategoryType(categoryName), [categoryName]);
+  
+  // Variable booleana para saber si es categoría de comida
+  const isFood = categoryType === 'food';
 
-  // Obtener las tiendas apropiadas según el tipo de categoría
-  // useMemo cachea el resultado para evitar recálculos innecesarios
   const stores = useMemo(() => {
-    return isFood ? foodStores : techStores;
-  }, [isFood]);
+    switch (categoryType) {
+      case 'food':
+        return foodStores;
+      case 'technology':
+        return techStores;
+      case 'fashion':
+        return fashionStores;
+      case 'home':
+        return homeStores;
+      case 'health':
+        return healthStores;
+      case 'services':
+        return servicesStores;
+      case 'automotive':
+        return automotiveStores;
+      case 'toys':
+        return toysStores;
+      case 'professional':
+        return professionalStores;
+      default:
+        return techStores;
+    }
+  }, [categoryType]);
 
   // Obtener todos los productos de la categoría actual
   // Estos se usan como fuente base para filtrar y mostrar
   const allProducts = useMemo(() => {
-    return isFood ? foodProducts : techProducts;
-  }, [isFood]);
+    switch (categoryType) {
+      case 'food':
+        return foodProducts;
+      case 'technology':
+        return techProducts;
+      case 'fashion':
+        return fashionProducts;
+      case 'home':
+        return homeProducts;
+      case 'health':
+        return healthProducts;
+      case 'services':
+        return servicesProducts;
+      case 'automotive':
+        return automotiveProducts;
+      case 'toys':
+        return toysProducts;
+      case 'professional':
+        return professionalProducts;
+      default:
+        return techProducts;
+    }
+  }, [categoryType]);
 
   // Obtener productos para mostrar, filtrados por tienda si hay una seleccionada
   // Si selectedStore es null, muestra todos los productos de la categoría

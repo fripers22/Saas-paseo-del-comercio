@@ -2,19 +2,26 @@
  * Category Header Component
  * 
  * Displays the category title with icon and optional back navigation button.
- * Renders emoji icon as text to avoid image rendering issues.
+ * Features a full-width hero image background with centered title and icon.
  * 
  * @param {Object} props - Component props
  * @param {string} props.categoryName - Name of the category to display
  * @param {string} props.categoryIcon - Emoji icon for the category
+ * @param {string} props.backgroundImage - URL of background image for hero section
  * @param {Function} props.onBack - Optional callback for back button click
  */
 
 import './CategoryHeader.css';
 
-export function CategoryHeader({ categoryName, categoryIcon, onBack }) {
+export function CategoryHeader({ categoryName, categoryIcon, backgroundImage, onBack }) {
+  const headerStyle = backgroundImage ? {
+    backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), url(${backgroundImage})`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+  } : {};
+
   return (
-    <header className="category-header">
+    <header className="category-header" style={headerStyle}>
       {onBack && (
         <button className="category-back-btn" onClick={onBack} aria-label="Volver">
           ←

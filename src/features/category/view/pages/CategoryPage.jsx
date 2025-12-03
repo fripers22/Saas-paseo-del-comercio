@@ -14,6 +14,7 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useCategoryViewModel } from '../../viewmodel/useCategoryViewModel';
+import Header from '../../../../shared/components/Header';
 import CategoryHeader from '../components/CategoryHeader';
 import StoresCatalog from '../components/StoresCatalog';
 import ProductsGrid from '../components/ProductsGrid';
@@ -22,14 +23,53 @@ import ProductModal from '../../../store/view/components/ProductModal';
 import Footer from '../../../../shared/components/Footer';
 import './CategoryPage.css';
 
-// Mapeo de IDs de categoría a nombres e iconos
+// Mapeo de IDs de categoría a nombres, iconos e imágenes de fondo
 const CATEGORY_CONFIG = {
-  technology: { name: 'Tecnología', icon: '💻' },
-  food: { name: 'Comida', icon: '🍔' },
-  fashion: { name: 'Moda', icon: '👗' },
-  home: { name: 'Hogar', icon: '🏠' },
-  beauty: { name: 'Belleza', icon: '💄' },
-  sports: { name: 'Deportes', icon: '⚽' },
+  technology: { 
+    name: 'Tecnología', 
+    icon: '💻',
+    backgroundImage: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1600&h=600&fit=crop&q=80'
+  },
+  food: { 
+    name: 'Comida', 
+    icon: '🍔',
+    backgroundImage: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&h=600&fit=crop&q=80'
+  },
+  fashion: { 
+    name: 'Moda', 
+    icon: '👔',
+    backgroundImage: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600&h=600&fit=crop&q=80'
+  },
+  home: { 
+    name: 'Hogar', 
+    icon: '🏠',
+    backgroundImage: 'https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=1600&h=600&fit=crop&q=80'
+  },
+  health: { 
+    name: 'Salud', 
+    icon: '💊',
+    backgroundImage: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1600&h=600&fit=crop&q=80'
+  },
+  services: { 
+    name: 'Servicios', 
+    icon: '🔧',
+    backgroundImage: 'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=1600&h=600&fit=crop&q=80'
+  },
+  automotive: { 
+    name: 'Automóviles', 
+    icon: '🚗',
+    backgroundImage: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1600&h=600&fit=crop&q=80'
+  },
+  toys: { 
+    name: 'Juguetes', 
+    icon: '🧸',
+    backgroundImage: 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=1600&h=600&fit=crop&q=80'
+  },
+  professional: { 
+    name: 'Profesionales', 
+    icon: '💼',
+    backgroundImage: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1600&h=600&fit=crop&q=80'
+  },
 };
 
 const PRODUCTS_PER_PAGE = 12;
@@ -45,6 +85,7 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
   const categoryConfig = CATEGORY_CONFIG[categoryId] || { name: propCategoryName, icon: propCategoryIcon };
   const categoryName = categoryConfig.name || propCategoryName || 'Categoría';
   const categoryIcon = categoryConfig.icon || propCategoryIcon || '🛒';
+  const categoryBackgroundImage = categoryConfig.backgroundImage || '';
   
   const {
     stores,
@@ -55,7 +96,7 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     handleStoreSelect,
     handleProductClick,
     formatPrice,
-  } = useCategoryViewModel(categoryName, categoryIcon);
+  } = useCategoryViewModel(categoryId || categoryName, categoryIcon);
 
   // Volver al home
   const onBackClick = () => {
@@ -97,10 +138,14 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
 
   return (
     <div className="category-page">
+      {/* Header global con búsqueda y autenticación */}
+      <Header />
+      
       {/* Header con nombre de categoría e icono */}
       <CategoryHeader 
         categoryName={categoryName}
         categoryIcon={categoryIcon}
+        backgroundImage={categoryBackgroundImage}
         onBack={onBackClick}
       />
 
