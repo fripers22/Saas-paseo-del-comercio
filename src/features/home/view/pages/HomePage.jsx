@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import FacadeFullScreen from '../components/FacadeFullScreenHome/FacadeFullScreen';
 import AttentionButtonWithPopover from '../components/ButtonsHome/ButtonHomeSquareTechnology';
 import AttentionButtonSolo from '../components/ButtonsHome/ButtonHomeSquareMeals';
@@ -5,7 +6,22 @@ import SearchBar from '../components/SearchHome/SearchBar';
 import { useHomeViewModel } from '../../viewmodel/useHomeViewModel';
 
 const HomePage = () => {
-  const { showNext, onIntroComplete, onFoodClick, onComputerClick, onSearch } = useHomeViewModel();
+  const navigate = useNavigate();
+  const { 
+    showNext, 
+    onIntroComplete, 
+    onSearch,
+  } = useHomeViewModel();
+
+  // Navegar a categoría de comida
+  const handleFoodClick = () => {
+    navigate('/category/food');
+  };
+
+  // Navegar a categoría de tecnología  
+  const handleTechnologyClick = () => {
+    navigate('/category/technology');
+  };
 
   if (showNext) {
     return (
@@ -24,12 +40,12 @@ const HomePage = () => {
             label=""
             position="bottom-center"
             placement="right"
-            onClick={onFoodClick}
+            onClick={handleFoodClick}
           />
           <AttentionButtonSolo
             label=""
             position="bottom-left"
-            onClick={onComputerClick}
+            onClick={handleTechnologyClick}
           />
         </FacadeFullScreen>
         <SearchBar

@@ -1,0 +1,158 @@
+.products-slider {
+  background: linear-gradient(180deg, #0a0a0a 0%, #111 100%);
+  padding: 2rem 0;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.2);
+}
+
+.products-slider-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #c9a227;
+  margin: 0 0 1.5rem 0;
+  text-transform: uppercase;
+  letter-spacing: 5px;
+  text-align: center;
+  font-family: 'Playfair Display', 'Georgia', serif;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.products-slider-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.products-slider-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 0.75rem 1rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  justify-content: flex-start;
+}
+
+.products-slider-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.products-slider-item {
+  flex-shrink: 0;
+  width: 200px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1a1a1a 0%, #111 100%);
+}
+
+.products-slider-item:hover {
+  transform: scale(1.05) translateY(-4px);
+  box-shadow: 0 12px 28px rgba(201, 162, 39, 0.3);
+  border-color: #c9a227;
+}
+
+.products-slider-item:focus {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+}
+
+.slider-product-image {
+  width: 100%;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slider-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slider-product-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+}
+
+.slider-product-info {
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: linear-gradient(180deg, #151515 0%, #0d0d0d 100%);
+}
+
+.slider-product-name {
+  font-size: 0.9rem;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  font-family: 'Playfair Display', 'Georgia', serif;
+}
+
+.slider-product-price {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #c9a227;
+  letter-spacing: 0.5px;
+  font-family: 'Playfair Display', 'Georgia', serif;
+}
+
+.products-scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(26, 26, 26, 0.95);
+  border: 2px solid #c9a227;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  font-size: 1.5rem;
+  color: #c9a227;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.products-scroll-btn:hover {
+  background: #c9a227;
+  color: #000;
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 6px 20px rgba(201, 162, 39, 0.4);
+}
+
+.products-scroll-btn--left {
+  left: 0;
+}
+
+.products-scroll-btn--right {
+  right: 0;
+}
+
+@media (max-width: 640px) {
+  .products-scroll-btn {
+    display: none;
+  }
+  
+  .products-slider-scroll {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
