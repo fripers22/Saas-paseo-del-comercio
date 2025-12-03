@@ -26,10 +26,18 @@ export default function SearchBar({
   };
 
   return (
-    <div className="searchbar-center-wrapper" ref={containerRef}>
+    <>
+      {open && <div className="searchbar-overlay" onClick={toggleDropdown} aria-hidden="true" />}
+      <div className="searchbar-center-wrapper" ref={containerRef}>
       <div className={`searchbar-container ${open ? "" : "collapsed"}`}>
         <form className="searchbar-header" onSubmit={handleSubmit}>
-          <div className="searchbar-icon" aria-hidden="true" />
+          <img
+            className="searchbar-icon"
+            src="/assets/IconsButtonsHome/lupa.avif"
+            alt="Buscar"
+            width={44}
+            height={44}
+          />
           {open && (
             <input
               className="searchbar-input"
@@ -72,6 +80,7 @@ export default function SearchBar({
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </>
   );
 }
