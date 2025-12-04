@@ -103,7 +103,7 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     if (onBack) {
       onBack();
     } else {
-      navigate('/');
+      navigate('/', { state: { skipIntro: true } });
     }
   };
 

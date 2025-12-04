@@ -39,7 +39,14 @@ export default function PlazaMarker({
         position="bottom-center"
         absolute={false}
         icon={iconSrc ? (
-          <img src={iconSrc} width={68} height={68} alt={label || 'Plaza'} style={{ display: 'block' }} />
+          <img 
+            src={iconSrc} 
+            width={100} 
+            height={100} 
+            alt={label || 'Plaza'} 
+            style={{ display: 'block' }}
+            className="plaza-marker-icon"
+          />
         ) : null}
         onClick={onClick}
       />

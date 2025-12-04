@@ -70,6 +70,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  pointer-events: none;
 }
 
 .planos-image {
@@ -128,5 +129,14 @@
     justify-content: center;
     margin-top: -50px;
     padding: 0;
+    position: relative;
+    z-index: 20;
+    pointer-events: auto;
+  }
+  
+  /* Asegurar que los botones circulares sean clickeables en móviles */
+  .planos-circle {
+    pointer-events: auto;
+    touch-action: manipulation;
   }
 }

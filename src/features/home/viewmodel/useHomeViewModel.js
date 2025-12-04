@@ -1,10 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-export function useHomeViewModel() {
-  const [showNext, setShowNext] = useState(false);
+export function useHomeViewModel(skipIntro = false) {
+  // Verificar si el usuario ya vio la introducción en esta sesión
+  const hasSeenIntro = sessionStorage.getItem('hasSeenIntro') === 'true';
+  const [showNext, setShowNext] = useState(skipIntro || hasSeenIntro);
   const [selectedCategory, setSelectedCategory] = useState(null);
 
-  const onIntroComplete = () => setShowNext(true);
+  const onIntroComplete = () => {
+    setShowNext(true);
+    // Guardar en sessionStorage que ya vio la introducción
+    sessionStorage.setItem('hasSeenIntro', 'true');
+  };
   
   const onFoodClick = () => {
     setSelectedCategory({
