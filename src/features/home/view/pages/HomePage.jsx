@@ -4,10 +4,13 @@ import SearchBar from '../components/SearchHome/SearchBar';
 import { useHomeViewModel } from '../../viewmodel/useHomeViewModel';
 import PlazaMarker from '../components/ButtonsHome/PlazaMarker';
 import React, { useState, useCallback, useEffect } from 'react';
+import MobileCycleButton from '../components/ButtonsHome/MobileCycleButton';
+import MobileBottomDock from '../components/MobileBottomDock';
 import SearchResultsModal from '../components/SearchHome/SearchResultsModal';
 import FloatingPlanosButton from '../components/ButtonsHome/FloatingPlanosButton';
 import PlanosModal from '../components/ButtonsHome/PlanosModal';
 import WelcomeSplashModal from '../components/ModalsHome/WelcomeSplashModal';
+import './HomePage.css';
 
 const HomePage = () => {
   const navigate = useNavigate();
@@ -22,6 +25,8 @@ const HomePage = () => {
   const [searchResults, setSearchResults] = useState({ products: [], stores: [], plazas: [] });
   const [planosOpen, setPlanosOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [groupIndex, setGroupIndex] = useState(0);
 
   // Mostrar modal de bienvenida
   useEffect(() => {
@@ -62,12 +67,39 @@ const HomePage = () => {
     }
   }, [buildMockResults, onSearch]);
 
+  // Detectar móvil por breakpoint
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  // Definir los botones/plazas como en escritorio, pero para móviles los presentamos en grupos de 4
+  const allMobileMarkers = [
+    { id: 'plaza-tecnologia', label: 'Tecnología', iconSrc: '/assets/IconsButtonsHome/computadora.avif', onClick: handleTechnologyClick },
+    { id: 'plaza-comidas', label: 'Comidas', iconSrc: '/assets/IconsButtonsHome/pizza.svg', onClick: handleFoodClick },
+    { id: 'plaza-ropa', label: 'Ropa', iconSrc: '/assets/IconsButtonsHome/ropa.avif', onClick: handleFoodClick },
+    { id: 'plaza-Vehiculos', label: 'Vehículos', iconSrc: '/assets/IconsButtonsHome/concesionario.avif', onClick: handleFoodClick },
+    { id: 'plaza-hogar', label: 'Hogar', iconSrc: '/assets/IconsButtonsHome/muebles.avif', onClick: handleFoodClick },
+    { id: 'plaza-servicios', label: 'Servicios', iconSrc: '/assets/IconsButtonsHome/llave.avif', onClick: handleFoodClick },
+    { id: 'plaza-belleza', label: 'Belleza', iconSrc: '/assets/IconsButtonsHome/esmalte.avif', onClick: handleFoodClick },
+    { id: 'plaza-medicina', label: 'Medicina', iconSrc: '/assets/IconsButtonsHome/medicina.avif', onClick: handleFoodClick },
+    { id: 'plaza-juguetes', label: 'Juguetes', iconSrc: '/assets/IconsButtonsHome/juguetes.avif', onClick: handleFoodClick },
+  ];
+
+  const GROUP_SIZE = 4;
+  const groupsCount = Math.ceil(allMobileMarkers.length / GROUP_SIZE);
+  const mobileVisibleMarkers = allMobileMarkers.slice(groupIndex * GROUP_SIZE, groupIndex * GROUP_SIZE + GROUP_SIZE);
+  const cycleMobileGroup = () => setGroupIndex(i => (i + 1) % groupsCount);
+
   if (showNext) {
     return (
       <div>
         <FacadeFullScreen
           key="interior"
-          mobileImage="/assets/ImagesBackgroundHome/interior.avif"
+          mobileImage="/assets/ImagesBackgroundHome/interior-mobile.avif"
           desktopImage="/assets/ImagesBackgroundHome/interior.avif"
           zoomOnLoad={false}
           showReferencePoints={false}
@@ -75,7 +107,8 @@ const HomePage = () => {
           imgLoading="lazy"
           imgFetchPriority="low"
         >
-
+          {!isMobile && (
+            <>
           {/* Plaza de tecnología */}
           <PlazaMarker
             id="plaza-tecnologia"
@@ -201,10 +234,62 @@ const HomePage = () => {
             placement="left"
             popoverOffset={{ x: 0, y: 46 }}
           />
+            </>
+          )}
 
         </FacadeFullScreen>
+        {/* En móviles: mostrar 4 PlazaMarker en posiciones fijas y botón lateral para ciclar */}
+        {isMobile && (
+          <>
+            {/* Posiciones fijas para grid 2x2 en la parte baja */}
+            {mobileVisibleMarkers.map((m, idx) => {
+              const buttonPositions = [
+                { left: '11%', top: '31%' },
+                { left: '62%', top: '31%' },
+                { left: '11%', top: '62%' },
+                { left: '60%', top: '62%' },
+              ];
+              const buttonPos = buttonPositions[idx] || buttonPositions[0];
+              return (
+                <div 
+                  key={m.id}
+                  className="mobile-plaza-button-group"
+                  style={{ position: 'absolute', ...buttonPos, zIndex: 24 }}
+                >
+                  <PlazaMarker
+                    id={m.id}
+                    label=""
+                    iconSrc={m.iconSrc}
+                    onClick={m.onClick}
+                    wrapperStyle={{}}
+                    wrapperClassName="mobile-plaza-marker"
+                    title={m.label}
+                    storeCount={undefined}
+                    floorNumber={undefined}
+                    placement="right"
+                    popoverOffset={{ x: 0, y: 46 }}
+                  />
+                  <div className="plaza-label-tag">{m.label}</div>
+                </div>
+              );
+            })}
 
+            {/* Botón lateral para cambiar de grupo */}
+            <MobileCycleButton onClick={cycleMobileGroup} />
+          </>
+        )}
+
+        {/* Dock inferior semicircular solo en móviles */}
+        {isMobile && (
+          <MobileBottomDock
+            onSearchClick={() => setSearchOpen(true)}
+            onPlanosClick={() => setPlanosOpen(true)}
+          />
+        )}
+
+        {/* SearchBar y FloatingPlanosButton para escritorio */}
         <SearchBar onSearch={handleSearch} />
+        <FloatingPlanosButton onClick={() => setPlanosOpen(true)} />
 
         <SearchResultsModal
           open={searchOpen}
@@ -215,9 +300,14 @@ const HomePage = () => {
         />
 
         <WelcomeSplashModal open={welcomeOpen} onClose={() => setWelcomeOpen(false)} />
-
-        <FloatingPlanosButton onClick={() => setPlanosOpen(true)} />
-        <PlanosModal open={planosOpen} onClose={() => setPlanosOpen(false)} />
+        <PlanosModal 
+          open={planosOpen} 
+          onClose={() => setPlanosOpen(false)}
+          plazaHandlers={{
+            handleFoodClick,
+            handleTechnologyClick
+          }}
+        />
 
       </div>
     );
