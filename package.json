@@ -14,7 +14,8 @@
   "dependencies": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^7.10.0"
+    "react-router-dom": "^7.10.0",
+    "recharts": "^3.5.1"
   },
   "devDependencies": {
     "@types/react": "^18.2.43",
@@ -22,6 +23,7 @@
     "@vitejs/plugin-react": "^4.2.1",
     "chrome-launcher": "^1.2.1",
     "lighthouse": "^12.8.2",
+    "nodemon": "^3.1.11",
     "sharp": "^0.33.5",
     "vite": "^5.0.8"
   }

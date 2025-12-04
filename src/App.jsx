@@ -2,6 +2,12 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './features/home/view/pages/HomePage';
 import CategoryPage from './features/category/view/pages/CategoryPage';
 import StorePage from './features/store/view/pages/StorePage';
+import SellerDashboard from './store/view/pages/SellerDashboard'; 
+import DashboardHomePage from './store/view/pages/DashboardHomePage';
+import DashboardStatsPage from './store/view/pages/DashboardStatsPage';
+import DashboardCategoriesPage from './store/view/pages/DashboardCategoriesPage';
+import DashboardProductsPage from './store/view/pages/DashboardProductsPage';
+import DashboardLinksPage from './store/view/pages/DashboardLinksPage';
 
 function App() {
   return (
@@ -11,6 +17,13 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/category/:categoryId" element={<CategoryPage />} />
           <Route path="/store/:storeId" element={<StorePage />} />
+          <Route path="/dashboard" element={<SellerDashboard />}>
+            <Route index element={<DashboardHomePage />} />
+            <Route path="estadisticas" element={<DashboardStatsPage />} />
+            <Route path="categorias" element={<DashboardCategoriesPage />} />
+            <Route path="productos" element={<DashboardProductsPage />} />
+            <Route path="enlaces" element={<DashboardLinksPage />} />
+          </Route>
         </Routes>
       </div>
     </Router>
