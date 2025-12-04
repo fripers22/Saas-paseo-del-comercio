@@ -9,6 +9,7 @@ function App() {
       <div style={{ margin: 0, padding: 0 }}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/home" element={<HomePage />} />
           <Route path="/category/:categoryId" element={<CategoryPage />} />
           <Route path="/store/:storeId" element={<StorePage />} />
         </Routes>
