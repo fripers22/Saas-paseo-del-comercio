@@ -1,0 +1,35 @@
+.add-product-btn {
+  background: linear-gradient(135deg, #ff9800 0%, #c9a227 100%);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 1rem 2.2rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+  margin-bottom: 1.5rem;
+}
+
+.add-product-btn:hover {
+  background: linear-gradient(135deg, #ffa726 0%, #c9a227 100%);
+  transform: translateY(-2px) scale(1.03);
+}
+
+.add-product-btn--fixed {
+  position: fixed;
+  bottom: 2.5rem;
+  right: 2.5rem;
+  z-index: 1200;
+  box-shadow: 0 6px 24px rgba(201,162,39,0.18);
+}
+
+@media (max-width: 700px) {
+  .add-product-btn--fixed {
+    bottom: 1.2rem;
+    right: 1.2rem;
+    padding: 0.9rem 1.5rem;
+    font-size: 1rem;
+  }
+}
