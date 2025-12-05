@@ -16,8 +16,14 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/home" element={<HomePage />} />
+          
+          {/* Rutas temporales de autenticación - redirigen al dashboard */}
+          <Route path="/login" element={<SellerDashboard />} />
+          <Route path="/registro" element={<SellerDashboard />} />
+          
           <Route path="/category/:categoryId" element={<CategoryPage />} />
           <Route path="/store/:storeId" element={<StorePage />} />
+          <Route path="/tienda/:storeId" element={<StorePage />} />
           <Route path="/dashboard" element={<SellerDashboard />}>
             <Route index element={<DashboardHomePage />} />
             <Route path="estadisticas" element={<DashboardStatsPage />} />
