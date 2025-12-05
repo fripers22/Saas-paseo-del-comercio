@@ -11,11 +11,42 @@ import PlanosModal from '../components/ButtonsHome/PlanosModal';
 import WelcomeSplashModal from '../components/ModalsHome/WelcomeSplashModal';
 import './HomePage.css';
 
+// 🖼️ Hook para precargar imágenes críticas de HomePage
+const useImagePreloader = () => {
+  useEffect(() => {
+    const preloadImages = () => {
+      const isMobile = window.innerWidth <= 768;
+      const imageUrl = isMobile 
+        ? '/assets/ImagesBackgroundHome/fachadamobile.avif'
+        : '/assets/ImagesBackgroundHome/fachada.avif';
+      
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.href = imageUrl;
+      link.type = 'image/avif';
+      link.fetchPriority = 'high';
+      document.head.appendChild(link);
+    };
+
+    preloadImages();
+    window.addEventListener('resize', preloadImages);
+    return () => window.removeEventListener('resize', preloadImages);
+  }, []);
+};
+
 const HomePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Viene de development
   const skipIntro = location.state?.skipIntro || false;
+
+  // Se unificaron ambas ramas: se pasa skipIntro correctamente
   const { showNext, onIntroComplete, onSearch } = useHomeViewModel(skipIntro);
+
+  // Precargar imágenes (feature_dashboard)
+  useImagePreloader();
 
   // Navegar a categorías
   const handleFoodClick = () => navigate('/category/food');
@@ -43,7 +74,7 @@ const HomePage = () => {
     }
   }, [showNext, skipIntro]);
 
-  // Detectar móvil por breakpoint
+  // Detectar móvil
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');
     const update = () => setIsMobile(mq.matches);
@@ -52,7 +83,7 @@ const HomePage = () => {
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  // Definir los botones/plazas como en escritorio, pero para móviles los presentamos en grupos de 4
+  // Marcadores móviles
   const allMobileMarkers = [
     { id: 'plaza-tecnologia', label: 'Tecnología', iconSrc: '/assets/IconsButtonsHome/computadora.avif', onClick: handleTechnologyClick },
     { id: 'plaza-comidas', label: 'Comidas', iconSrc: '/assets/IconsButtonsHome/pizza.svg', onClick: handleFoodClick },
@@ -88,203 +119,59 @@ const HomePage = () => {
         >
           {!isMobile && (
             <>
-          {/* Plaza de tecnología */}
-          <PlazaMarker
-            id="plaza-tecnologia"
-            label=""
-            iconSrc="/assets/IconsButtonsHome/computadora.avif"
-            onClick={handleTechnologyClick}
-            wrapperStyle={{ position: 'absolute', left: '3%', top: '5%', zIndex: 24 }}
-            title="Plaza de tecnología"
-            storeCount={12}
-            floorNumber={3}
-            placement="right"
-            popoverOffset={{ x: 0, y: 46 }}
-          />
-
-          {/* Plaza de comidas */}
-          <PlazaMarker
-            id="plaza-comidas"
-            label=""
-            iconSrc="/assets/IconsButtonsHome/pizza.svg"
-            onClick={handleFoodClick}
-            wrapperStyle={{ position: 'absolute', left: '28%', top: '48%', zIndex: 24 }}
-            title="Plaza de comidas"
-            storeCount={18}
-            floorNumber={2}
-            placement="left"
-            popoverOffset={{ x: 0, y: 46 }}
-          />
-
-          {/* Plaza de ropa */}
-          <PlazaMarker
-            id="plaza-ropa"
-            label=""
-            iconSrc="/assets/IconsButtonsHome/ropa.avif"
-            onClick={handleFashionClick}
-            wrapperStyle={{ position: 'absolute', left: '5%', top: '54%', zIndex: 24 }}
-            title="Plaza de ropa"
-            storeCount={18}
-            floorNumber={2}
-            placement="right"
-            popoverOffset={{ x: 0, y: 46 }}
-          />
-
-          {/* Plaza de vehículos */}
-          <PlazaMarker
-            id="plaza-Vehiculos"
-            label=""
-            iconSrc="/assets/IconsButtonsHome/concesionario.avif"
-            onClick={handleAutomotiveClick}
-            wrapperStyle={{ position: 'absolute', left: '89%', top: '54%', zIndex: 24 }}
-            title="Vehículos"
-            storeCount={18}
-            floorNumber={2}
-            placement="left"
-            popoverOffset={{ x: 0, y: 46 }}
-          />
-
-          {/* Plaza de hogar */}
-          <PlazaMarker
-            id="plaza-hogar"
-            label=""
-            iconSrc="/assets/IconsButtonsHome/muebles.avif"
-            onClick={handleHomeClick}
-            wrapperStyle={{ position: 'absolute', left: '66%', top: '48%', zIndex: 24 }}
-            title="Plaza de hogar"
-            storeCount={18}
-            floorNumber={2}
-            placement="right"
-            popoverOffset={{ x: 0, y: 46 }}
-          />
-
-          {/* Plaza de servicios */}
-          <PlazaMarker
-            id="plaza-servicios"
-            label=""
-            iconSrc="/assets/IconsButtonsHome/llave.avif"
-            onClick={handleServicesClick}
-            wrapperStyle={{ position: 'absolute', left: '71%', top: '21%', zIndex: 24 }}
-            title="Plaza de servicios"
-            storeCount={18}
-            floorNumber={3}
-            placement="left"
-            popoverOffset={{ x: 0, y: 46 }}
-          />
-
-          {/* Plaza de belleza */}
-          <PlazaMarker
-            id="plaza-belleza"
-            label=""
-            iconSrc="/assets/IconsButtonsHome/esmalte.avif"
-            onClick={handleProfessionalClick}
-            wrapperStyle={{ position: 'absolute', left: '47%', top: '29%', zIndex: 24 }}
-            title="Plaza de belleza"
-            storeCount={18}
-            floorNumber={3}
-            placement="right"
-            popoverOffset={{ x: 0, y: 46 }}
-          />
-
-          {/* Plaza de medicina */}
-          <PlazaMarker
-            id="plaza-medicina"
-            label=""
-            iconSrc="/assets/IconsButtonsHome/medicina.avif"
-            onClick={handleHealthClick}
-            wrapperStyle={{ position: 'absolute', left: '23%', top: '21%', zIndex: 24 }}
-            title="Plaza de medicina"
-            storeCount={18}
-            floorNumber={3}
-            placement="right"
-            popoverOffset={{ x: 0, y: 46 }}
-          />
-
-          {/* Plaza de juguetes */}
-          <PlazaMarker
-            id="plaza-juguetes"
-            label=""
-            iconSrc="/assets/IconsButtonsHome/juguetes.avif"
-            onClick={handleToysClick}
-            wrapperStyle={{ position: 'absolute', left: '91%', top: '6%', zIndex: 24 }}
-            title="Plaza de juguetes"
-            storeCount={18}
-            floorNumber={3}
-            placement="left"
-            popoverOffset={{ x: 0, y: 46 }}
-          />
+              <PlazaMarker id="plaza-tecnologia" iconSrc="/assets/IconsButtonsHome/computadora.avif" onClick={handleTechnologyClick} wrapperStyle={{ position: 'absolute', left: '3%', top: '5%', zIndex: 24 }} placement="right" popoverOffset={{ x: 0, y: 46 }} />
+              <PlazaMarker id="plaza-comidas" iconSrc="/assets/IconsButtonsHome/pizza.svg" onClick={handleFoodClick} wrapperStyle={{ position: 'absolute', left: '28%', top: '48%', zIndex: 24 }} placement="left" popoverOffset={{ x: 0, y: 46 }} />
+              <PlazaMarker id="plaza-ropa" iconSrc="/assets/IconsButtonsHome/ropa.avif" onClick={handleFashionClick} wrapperStyle={{ position: 'absolute', left: '5%', top: '54%', zIndex: 24 }} placement="right" popoverOffset={{ x: 0, y: 46 }} />
+              <PlazaMarker id="plaza-Vehiculos" iconSrc="/assets/IconsButtonsHome/concesionario.avif" onClick={handleAutomotiveClick} wrapperStyle={{ position: 'absolute', left: '89%', top: '54%', zIndex: 24 }} placement="left" popoverOffset={{ x: 0, y: 46 }} />
+              <PlazaMarker id="plaza-hogar" iconSrc="/assets/IconsButtonsHome/muebles.avif" onClick={handleHomeClick} wrapperStyle={{ position: 'absolute', left: '66%', top: '48%', zIndex: 24 }} placement="right" popoverOffset={{ x: 0, y: 46 }} />
+              <PlazaMarker id="plaza-servicios" iconSrc="/assets/IconsButtonsHome/llave.avif" onClick={handleServicesClick} wrapperStyle={{ position: 'absolute', left: '71%', top: '21%', zIndex: 24 }} placement="left" popoverOffset={{ x: 0, y: 46 }} />
+              <PlazaMarker id="plaza-belleza" iconSrc="/assets/IconsButtonsHome/esmalte.avif" onClick={handleProfessionalClick} wrapperStyle={{ position: 'absolute', left: '47%', top: '29%', zIndex: 24 }} placement="right" popoverOffset={{ x: 0, y: 46 }} />
+              <PlazaMarker id="plaza-medicina" iconSrc="/assets/IconsButtonsHome/medicina.avif" onClick={handleHealthClick} wrapperStyle={{ position: 'absolute', left: '23%', top: '21%', zIndex: 24 }} placement="right" popoverOffset={{ x: 0, y: 46 }} />
+              <PlazaMarker id="plaza-juguetes" iconSrc="/assets/IconsButtonsHome/juguetes.avif" onClick={handleToysClick} wrapperStyle={{ position: 'absolute', left: '91%', top: '6%', zIndex: 24 }} placement="left" popoverOffset={{ x: 0, y: 46 }} />
             </>
           )}
-
         </FacadeFullScreen>
-        {/* En móviles: mostrar 4 PlazaMarker en posiciones fijas y botón lateral para ciclar */}
+
+        {/* Móviles */}
         {isMobile && (
           <>
-            {/* Posiciones fijas para grid 2x2 en la parte baja */}
             {mobileVisibleMarkers.map((m, idx) => {
-              const buttonPositions = [
+              const pos = [
                 { left: '11%', top: '31%' },
                 { left: '62%', top: '31%' },
                 { left: '11%', top: '62%' },
                 { left: '60%', top: '62%' },
-              ];
-              const buttonPos = buttonPositions[idx] || buttonPositions[0];
+              ][idx];
+
               return (
-                <div 
-                  key={m.id}
-                  className="mobile-plaza-button-group"
-                  style={{ position: 'absolute', ...buttonPos, zIndex: 24 }}
-                >
-                  <PlazaMarker
-                    id={m.id}
-                    label=""
-                    iconSrc={m.iconSrc}
-                    onClick={m.onClick}
-                    wrapperStyle={{}}
-                    wrapperClassName="mobile-plaza-marker"
-                    title={m.label}
-                    storeCount={undefined}
-                    floorNumber={undefined}
-                    placement="right"
-                    popoverOffset={{ x: 0, y: 46 }}
-                  />
+                <div key={m.id} style={{ position: 'absolute', ...pos, zIndex: 24 }}>
+                  <PlazaMarker id={m.id} iconSrc={m.iconSrc} onClick={m.onClick} wrapperStyle={{}} placement="right" popoverOffset={{ x: 0, y: 46 }} />
                   <div className="plaza-label-tag">{m.label}</div>
                 </div>
               );
             })}
 
-            {/* Botón lateral para cambiar de grupo */}
             <MobileCycleButton onClick={cycleMobileGroup} />
           </>
         )}
 
-        {/* Dock inferior semicircular solo en móviles */}
-        {isMobile && (
-          <MobileBottomDock
-            onPlanosClick={() => setPlanosOpen(true)}
-          />
-        )}
-
-        {/* FloatingPlanosButton para escritorio */}
-        <FloatingPlanosButton onClick={() => setPlanosOpen(true)} />
+        {/* Dock y botones */}
+        {isMobile && <MobileBottomDock onPlanosClick={() => setPlanosOpen(true)} />}
+        {!isMobile && <FloatingPlanosButton onClick={() => setPlanosOpen(true)} />}
 
         <WelcomeSplashModal 
           open={welcomeOpen} 
           onClose={() => {
             setWelcomeOpen(false);
-            // Guardar en sessionStorage que ya vio el mensaje de bienvenida
             sessionStorage.setItem('hasSeenWelcome', 'true');
           }} 
         />
+
         <PlanosModal 
           open={planosOpen} 
           onClose={() => setPlanosOpen(false)}
-          plazaHandlers={{
-            handleFoodClick,
-            handleTechnologyClick
-          }}
+          plazaHandlers={{ handleFoodClick, handleTechnologyClick }}
         />
-
       </div>
     );
   }
@@ -295,7 +182,6 @@ const HomePage = () => {
         key="intro"
         mobileImage="/assets/ImagesBackgroundHome/fachadamobile.avif"
         desktopImage="/assets/ImagesBackgroundHome/fachada.avif"
-        debugVariant={false}
         onIntroComplete={onIntroComplete}
       />
     </div>
@@ -303,4 +189,3 @@ const HomePage = () => {
 };
 
 export default HomePage;
-
