@@ -125,6 +125,20 @@
   }
 }
 
+/* Desactivar efectos de palpitación y ondas en móviles */
+.attention-button.no-ripple::before,
+.attention-button.no-ripple.attention-twinkle::before {
+  display: none;
+}
+
+.attention-button.no-ripple .attention-aura {
+  display: none;
+}
+
+.attention-button.no-ripple.attention-twinkle::after {
+  display: none;
+}
+
 /* Posicionamiento absoluto opcional para distintos anclajes */
 .attention-pos-bottom-center {
   position: absolute;

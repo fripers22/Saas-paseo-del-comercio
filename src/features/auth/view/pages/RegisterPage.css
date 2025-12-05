@@ -1,0 +1,75 @@
+/* src/features/auth/view/pages/RegisterPage.css */
+/* Reutilizamos los mismos estilos del login con pequeñas adaptaciones */
+
+/* Contenedor específico para registro */
+.registro-container {
+  max-width: 400px;
+  z-index: 100;
+  margin: 0 auto;
+  padding-top: 60px; /* Un poco menos de padding que login */
+}
+
+/* Ajustes específicos para formulario de registro */
+.registro-root .field {
+  margin-bottom: 20px; /* Menos espacio entre campos */
+}
+
+.registro-root .form-hint {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.85rem;
+  color: var(--gold-light);
+}
+
+/* Estilos para la sección de beneficios */
+.benefits-section {
+  animation: fadeIn 0.5s ease-in;
+}
+
+.benefits-list li {
+  transition: transform 0.2s ease;
+}
+
+.benefits-list li:hover {
+  transform: translateX(5px);
+}
+
+/* Estilos para mensajes de error */
+.error-message {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive para registro */
+@media (max-width: 768px) {
+  .registro-container {
+    padding-top: 40px;
+  }
+  
+  .benefits-section {
+    padding: 12px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .registro-container {
+    padding-top: 20px;
+  }
+}
