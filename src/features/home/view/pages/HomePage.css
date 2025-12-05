@@ -69,12 +69,17 @@
     opacity: 1;
   }
 
-  /* Fondo del botón más transparente para destacar el icono */
+  /* Fondo del botón NEGRO para destacar el icono */
   .attention-button {
-    background: rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    background: rgba(0, 0, 0, 0.7) !important;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     animation: desktopPlazaPulse 2s ease-in-out infinite;
+  }
+  
+  /* Hover con fondo negro más oscuro */
+  .attention-button:hover {
+    background: rgba(0, 0, 0, 0.9) !important;
   }
 
   /* Animación de pulso sutil para indicar interactividad */
@@ -108,25 +113,25 @@
     bottom: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 280px;
-    height: 140px;
+    width: 180px;
+    height: 90px;
     background: linear-gradient(180deg, rgba(20, 20, 20, 0.98) 0%, rgba(10, 10, 10, 0.98) 100%);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border-radius: 140px 140px 0 0;
+    border-radius: 90px 90px 0 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 40px;
-    padding-bottom: 20px;
+    gap: 20px;
+    padding-bottom: 10px;
     z-index: 1002;
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5), 0 -2px 10px rgba(255, 255, 255, 0.05);
   }
 
   /* Botones dentro del dock */
   .dock-btn {
-    width: 96px;
-    height: 96px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     border: none;
     background: transparent;
@@ -135,7 +140,7 @@
     justify-content: center;
     cursor: pointer;
     transition: all 0.2s ease;
-    padding: 16px;
+    padding: 10px;
     position: relative;
   }
 
@@ -147,30 +152,29 @@
   .dock-btn-search::after {
     content: '';
     position: absolute;
-    right: -20px;
+    right: -10px;
     top: 50%;
     transform: translateY(-50%);
     width: 1px;
-    height: 60px;
+    height: 40px;
     background: rgba(255, 255, 255, 0.3);
   }
 
   /* Iconos dentro de los botones */
   .dock-icon {
-    width: 64px;
-    height: 64px;
+    width: 54px;
+    height: 54px;
     object-fit: contain;
     filter: brightness(1.2);
   }
 
-  /* Ocultar SearchBar y FloatingPlanosButton originales en móviles */
-  .searchbar-center-wrapper,
+  /* Ocultar FloatingPlanosButton original en móviles */
   .floating-planos-button {
     display: none;
   }
 }
 
-/* Mostrar SearchBar y FloatingPlanosButton normales en escritorio */
+/* Mostrar FloatingPlanosButton normal en escritorio */
 @media (min-width: 769px) {
   .mobile-bottom-dock {
     display: none;
