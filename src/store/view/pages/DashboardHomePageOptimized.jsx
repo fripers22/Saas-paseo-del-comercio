@@ -11,7 +11,7 @@ import ProfileImageUploader from "../components/ProfileImageUploader";
 import CategoryFilter from "../components/dashboard/CategoryFilter";
 import { sheinProducts, sheinCategories } from "../../data";
 import "../components/DashboardStats.css";
-import "../components/SheinDashboardOptimized.css";
+import "../components/DashboardOptimized.css";
 import React, { useState, useCallback, useMemo } from "react";
 
 // 🎴 COMPONENTE PRODUCT GRID RESPONSIVO OPTIMIZADO
