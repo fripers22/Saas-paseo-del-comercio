@@ -1,4 +1,21 @@
 /* ============================================
+   ESTILOS GLOBALES PARA HOME PAGE
+   ============================================ */
+
+/* Eliminar scroll en Home - Escritorio y Móvil */
+body:has(.hero-fullscreen) {
+  overflow: hidden !important;
+  height: 100vh !important;
+  width: 100vw !important;
+}
+
+body:has(.hero-fullscreen) #root {
+  overflow: hidden !important;
+  height: 100vh !important;
+  width: 100vw !important;
+}
+
+/* ============================================
    ESTILOS MÓVILES PARA HOME - Breakpoint 768px
    ============================================ */
 
