@@ -1,25 +1,112 @@
 
+/**
+ * 🎯 SIDEBAR DASHBOARD MODERNO
+ * Diseño inspirado en marketplaces como Amazon, MercadoLibre, etc.
+ * Paleta elegante: Negro, Dorado y Blanco
+ */
+
 .sidebar-dashboard {
-  width: 260px;
-  background: var(--sidebar-bg, #1a1a1a);
-  color: var(--sidebar-text, #fff);
+  width: 280px;
+  background: linear-gradient(135deg, var(--shein-dark) 0%, var(--shein-light) 100%);
+  color: var(--shein-white);
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding: 2rem 1rem 1rem 1rem;
-  box-shadow: 2px 0 8px rgba(0,0,0,0.07);
-  min-width: 220px;
+  padding: 0;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+  border-right: 1px solid var(--shein-primary);
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
 }
 
+/* 👤 SECCIÓN DE PERFIL */
+.sidebar-profile {
+  background: linear-gradient(135deg, var(--shein-primary) 0%, var(--shein-secondary) 100%);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.profile-image-container {
+  margin-bottom: 1rem;
+}
+
+.store-info {
+  color: var(--shein-black);
+}
+
+.store-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  color: var(--shein-black);
+  cursor: pointer;
+  border: 2px solid transparent;
+  padding: 0.25rem;
+  border-radius: 6px;
+  transition: var(--shein-transition-normal);
+}
+
+.store-name:hover,
+.store-name:focus {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+  outline: none;
+}
+
+.store-tagline {
+  font-size: 0.85rem;
+  margin: 0 0 0.75rem 0;
+  color: rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  transition: var(--shein-transition-normal);
+}
+
+.store-tagline:hover,
+.store-tagline:focus {
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+
+.store-rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.rating-stars {
+  font-size: 1rem;
+}
+
+.rating-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--shein-black);
+}
+
+/* 📊 SECCIONES DE NAVEGACIÓN */
 .sidebar-section {
-  margin-bottom: 2rem;
+  padding: 1.5rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-section--social {
+  margin-top: auto;
+  border-bottom: none;
 }
 
 .sidebar-title {
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
-  color: var(--sidebar-title, #ff9800);
+  margin-bottom: 1rem;
+  color: var(--shein-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .sidebar-list {
@@ -29,25 +116,118 @@
 }
 
 .sidebar-item {
-  padding: 0.7rem 1rem;
-  border-radius: 8px;
-  margin-bottom: 0.3rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--shein-radius-sm);
+  margin-bottom: 0.5rem;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: var(--shein-transition-normal);
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.sidebar-item.active,
 .sidebar-item:hover {
-  background: var(--sidebar-active, #ff9800);
-  color: #fff;
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--shein-primary);
+  transform: translateX(4px);
 }
 
+.sidebar-item--active {
+  background: linear-gradient(135deg, var(--shein-primary) 0%, var(--shein-secondary) 100%);
+  color: var(--shein-black);
+  font-weight: 700;
+  box-shadow: var(--shein-shadow-md);
+}
+
+/* 🌐 REDES SOCIALES */
+.social-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.social-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--shein-radius-sm);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: var(--shein-transition-normal);
+  color: var(--shein-white);
+}
+
+.social-icon {
+  font-size: 1.1rem;
+}
+
+.social-link.whatsapp {
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+}
+
+.social-link.instagram {
+  background: linear-gradient(135deg, #e4405f 0%, #833ab4 100%);
+}
+
+.social-link.facebook {
+  background: linear-gradient(135deg, #1877f2 0%, #42a5f5 100%);
+}
+
+.social-link:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shein-shadow-md);
+}
+
+/* 🚪 LOGOUT */
 .sidebar-logout {
-  margin-top: auto;
-  background: #d32f2f;
-  color: #fff;
+  margin: 1rem;
+  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+  color: var(--shein-white);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--shein-radius-sm);
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--shein-transition-normal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.sidebar-logout:hover {
+  background: linear-gradient(135deg, #c82333 0%, #a71e2a 100%);
+  transform: translateY(-2px);
+  box-shadow: var(--shein-shadow-md);
+}
+
+.logout-icon {
+  font-size: 1.1rem;
+}
+
+/* 📱 RESPONSIVE DESIGN */
+@media (max-width: 968px) {
+  .sidebar-dashboard {
+    width: 260px;
+    transform: translateX(-100%);
+    transition: transform var(--shein-transition-normal);
+  }
+  
+  .sidebar-dashboard.open {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar-dashboard {
+    width: 100%;
+  }
+}
   padding: 0.8rem 1rem;
   font-weight: 700;
   cursor: pointer;

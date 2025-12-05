@@ -13,9 +13,36 @@ import PlanosModal from '../components/ButtonsHome/PlanosModal';
 import WelcomeSplashModal from '../components/ModalsHome/WelcomeSplashModal';
 import './HomePage.css';
 
+// 🖼️ Hook para precargar imágenes críticas de HomePage
+const useImagePreloader = () => {
+  useEffect(() => {
+    const preloadImages = () => {
+      const isMobile = window.innerWidth <= 768;
+      const imageUrl = isMobile 
+        ? '/assets/ImagesBackgroundHome/fachadamobile.avif'
+        : '/assets/ImagesBackgroundHome/fachada.avif';
+      
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.href = imageUrl;
+      link.type = 'image/avif';
+      link.fetchPriority = 'high';
+      document.head.appendChild(link);
+    };
+
+    preloadImages();
+    window.addEventListener('resize', preloadImages);
+    return () => window.removeEventListener('resize', preloadImages);
+  }, []);
+};
+
 const HomePage = () => {
   const navigate = useNavigate();
   const { showNext, onIntroComplete, onSearch } = useHomeViewModel();
+  
+  // 🖼️ Precargar imágenes críticas
+  useImagePreloader();
 
   // Navegar a categorías
   const handleFoodClick = () => navigate('/category/food');

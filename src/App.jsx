@@ -3,7 +3,7 @@ import HomePage from './features/home/view/pages/HomePage';
 import CategoryPage from './features/category/view/pages/CategoryPage';
 import StorePage from './features/store/view/pages/StorePage';
 import SellerDashboard from './store/view/pages/SellerDashboard'; 
-import DashboardHomePage from './store/view/pages/DashboardHomePage';
+import DashboardHomePage from './store/view/pages/DashboardHomePageOptimized';
 import DashboardStatsPage from './store/view/pages/DashboardStatsPage';
 import DashboardCategoriesPage from './store/view/pages/DashboardCategoriesPage';
 import DashboardProductsPage from './store/view/pages/DashboardProductsPage';

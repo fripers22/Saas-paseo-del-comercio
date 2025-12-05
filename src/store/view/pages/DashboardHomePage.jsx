@@ -1,230 +1,431 @@
-// ...eliminado, ya que se importa abajo...
+/**
+ * 🎯 DASHBOARD PROFESIONAL SHEIN - Versión Refactorizada y Responsiva
+ * Dashboard limpio y modular para tienda de moda con grid responsivo
+ * Elimina espacios en blanco, productos organizados por columnas
+ */
+
 import DashboardStats from "../components/DashboardStats";
+import SidebarDashboard from "../components/SidebarDashboard";
+import ProfileImageUploader from "../components/ProfileImageUploader";
+import CategoryFilter from "../components/dashboard/CategoryFilter";
+import { sheinProducts, sheinCategories } from "../../data";
 import "../components/DashboardStats.css";
-import SellerProductsGrid, { SearchProvider } from "../components/SellerProductsGrid";
-import "../components/ProductActions.css";
-import React, { useState } from "react";
+import "../components/SheinDashboardOptimized.css";
+import React, { useState, useCallback, useMemo } from "react";
 
-const initialProducts = [
-  {
-    id: 1,
-    name: "Zapatos Urbanos",
-    price: 120000,
-    image: "/public/assets/IconsButtonsHome/ropa.avif",
-    rating: 4.5,
-    reviewCount: 12,
-    description: "Zapatos cómodos y modernos para uso diario."
-  },
-  {
-    id: 2,
-    name: "Silla de Oficina",
-    price: 250000,
-    image: "/public/assets/IconsButtonsHome/muebles.avif",
-    rating: 4.8,
-    reviewCount: 8,
-    description: "Silla ergonómica para largas jornadas de trabajo."
-  },
-  {
-    id: 3,
-    name: "Juguete Educativo",
-    price: 45000,
-    image: "/public/assets/IconsButtonsHome/juguetes.avif",
-    rating: 4.2,
-    reviewCount: 5,
-    description: "Juguete didáctico para estimular la creatividad."
+// 🎴 COMPONENTE PRODUCT GRID RESPONSIVO OPTIMIZADO
+const ProductGrid = React.memo(({ products, onEditProduct, onDeleteProduct, onProductClick, onEditClick }) => {
+  const formatPrice = useCallback(price => 
+    new Intl.NumberFormat('es-CO', { 
+      style: 'currency', 
+      currency: 'COP', 
+      minimumFractionDigits: 0 
+    }).format(price), []);
+    
+  const getStockStatus = useCallback(stock => {
+    if (stock === 0) return { text: 'Agotado', class: 'out-of-stock' };
+    if (stock < 10) return { text: 'Pocas unidades', class: 'low-stock' };
+    return { text: 'En stock', class: 'in-stock' };
+  }, []);
+
+  if (products.length === 0) {
+    return <div className="no-products"><div className="no-products-icon">📦</div><h3>No hay productos</h3><p>Agrega productos para comenzar a vender</p></div>;
   }
-];
 
-const initialForm = {
-  name: "",
-  price: "",
-  image: "",
-  description: "",
-};
+  return (
+    <>
+      <div className="products-grid-responsive">
+        {products.map(product => {
+          const stockStatus = getStockStatus(product.stock);
+          return (
+            <div key={product.id} className="product-card-responsive" onClick={() => onProductClick(product)}>
+              <div className="product-image-container-responsive">
+                <img src={product.image} alt={product.name} className="product-image-responsive" />
+                <div className={`stock-badge-responsive ${stockStatus.class}`}>{stockStatus.text}</div>
+                <div className="product-actions-overlay">
+                  <button className="action-btn edit" onClick={e => { e.stopPropagation(); onEditClick && onEditClick(product); }}>✏️</button>
+                  <button className="action-btn delete" onClick={e => { e.stopPropagation(); window.confirm('¿Eliminar?') && onDeleteProduct(product.id); }}>🗑️</button>
+                </div>
+              </div>
+              <div className="product-info-responsive">
+                <h3 className="product-name-responsive">{product.name}</h3>
+                <p className="product-price-responsive">{formatPrice(product.price)}</p>
+                <div className="product-meta-responsive">
+                  <span className="rating">{'⭐'.repeat(Math.floor(product.rating))} ({product.rating})</span>
+                  <span className="category">{sheinCategories.find(cat => cat.id === product.category)?.icon} {product.category}</span>
+                </div>
+                <div className="product-stats-responsive">
+                  <span>💰 {product.sales} vendidos</span>
+                  <span>👀 {product.views} vistas</span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+});
 
-function AddProductModal({ open, onClose, onAdd }) {
-  const [form, setForm] = useState({
-    name: "",
-    price: "",
-    image: "",
-    imageUrl: "",
-    description: "",
-    category: "",
-    stock: ""
-  });
-  const [error, setError] = useState("");
-  const [imagePreview, setImagePreview] = useState("");
-
-  const handleChange = e => {
-    const { name, value, files } = e.target;
-    if (name === "image" && files && files[0]) {
-      const file = files[0];
-      setForm(f => ({ ...f, image: file, imageUrl: "" }));
-      const reader = new FileReader();
-      reader.onloadend = () => setImagePreview(reader.result);
-      reader.readAsDataURL(file);
-    } else if (name === "imageUrl") {
-      setForm(f => ({ ...f, imageUrl: value, image: "" }));
-      setImagePreview(value);
-    } else {
-      setForm(f => ({ ...f, [name]: value }));
-    }
-  };
-
-  const validate = () => {
-    if (!form.name || !form.price || (!form.image && !form.imageUrl) || !form.category || !form.stock) {
-      return "Todos los campos son obligatorios.";
-    }
-    if (isNaN(form.price) || Number(form.price) <= 0) {
-      return "El precio debe ser un número positivo.";
-    }
-    if (isNaN(form.stock) || Number(form.stock) < 0) {
-      return "El stock debe ser un número mayor o igual a 0.";
-    }
-    return "";
-  };
-
+// ➕ MODAL SIMPLE PARA AGREGAR PRODUCTOS
+const AddProductModal = ({ open, onClose, onAdd }) => {
+  const [form, setForm] = useState({ name: "", price: "", image: "", category: "", stock: "" });
+  
   const handleSubmit = e => {
     e.preventDefault();
-    const err = validate();
-    if (err) {
-      setError(err);
-      return;
-    }
-    setError("");
-    let imageUrl = "";
-    if (form.image && typeof form.image !== "string") {
-      imageUrl = imagePreview;
-    } else if (form.imageUrl) {
-      imageUrl = form.imageUrl;
-    }
-    onAdd({
-      ...form,
-      price: Number(form.price),
-      stock: Number(form.stock),
-      image: imageUrl,
-      id: Date.now(),
-      rating: 0,
-      reviewCount: 0
-    });
-    setForm({ name: "", price: "", image: "", imageUrl: "", description: "", category: "", stock: "" });
-    setImagePreview("");
+    if (!form.name || !form.price || !form.image || !form.category) return;
+    onAdd({ ...form, price: Number(form.price), stock: Number(form.stock) || 0, id: Date.now(), rating: 4.0, reviewCount: 0, sales: 0, views: 0, sizes: ['S', 'M', 'L'], colors: ['Negro'], tags: [form.category] });
+    setForm({ name: "", price: "", image: "", category: "", stock: "" });
     onClose();
   };
 
   if (!open) return null;
   return (
     <div className="product-modal-overlay" onClick={onClose}>
-      <div className="product-modal" onClick={e => e.stopPropagation()}>
-        <button className="product-modal-close" onClick={onClose}>&times;</button>
-        <h2 style={{ marginBottom: '1rem' }}>Agregar producto</h2>
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-          <label className="add-product-form-label" htmlFor="name">Nombre</label>
-          <input id="name" name="name" className="add-product-form-input" placeholder="Nombre" value={form.name} onChange={handleChange} />
-
-          <label className="add-product-form-label" htmlFor="price">Precio</label>
-          <input id="price" name="price" className="add-product-form-input" type="number" placeholder="Precio" value={form.price} onChange={handleChange} min="1" />
-
-          <label className="add-product-form-label" htmlFor="stock">Stock</label>
-          <input id="stock" name="stock" className="add-product-form-input" type="number" placeholder="Stock" value={form.stock} onChange={handleChange} min="0" />
-
-          <label className="add-product-form-label" htmlFor="category">Categoría</label>
-          <select id="category" name="category" className="add-product-form-select" value={form.category} onChange={handleChange}>
+      <div className="product-modal-responsive" onClick={e => e.stopPropagation()}>
+        <h2>➕ Agregar producto</h2>
+        <form onSubmit={handleSubmit}>
+          <input placeholder="Nombre del producto" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} required />
+          <input type="number" placeholder="Precio" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} required />
+          <input placeholder="URL de imagen" value={form.image} onChange={e => setForm(f => ({ ...f, image: e.target.value }))} required />
+          <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} required>
             <option value="">Selecciona categoría</option>
-            <option value="Ropa">Ropa</option>
-            <option value="Muebles">Muebles</option>
-            <option value="Juguetes">Juguetes</option>
-            <option value="Tecnología">Tecnología</option>
-            <option value="Salud">Salud</option>
-            <option value="Servicios">Servicios</option>
-            <option value="Otros">Otros</option>
+            {sheinCategories.slice(1).map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
           </select>
-
-          <label className="add-product-form-label" htmlFor="image">Imagen (archivo)</label>
-          <input id="image" name="image" className="add-product-form-input" type="file" accept="image/*" onChange={handleChange} />
-
-          <label className="add-product-form-label" htmlFor="imageUrl">Imagen (URL)</label>
-          <input id="imageUrl" name="imageUrl" className="add-product-form-input" type="url" placeholder="https://ejemplo.com/imagen.jpg" value={form.imageUrl} onChange={handleChange} />
-
-          {imagePreview && (
-            <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginBottom: '0.5rem' }}>
-              <img src={imagePreview} alt="Vista previa" className="add-product-form-img-preview" style={{ maxWidth: '220px', maxHeight: '180px', objectFit: 'contain' }} />
-            </div>
-          )}
-
-          <label className="add-product-form-label" htmlFor="description">Descripción</label>
-          <textarea id="description" name="description" className="add-product-form-textarea" placeholder="Descripción" value={form.description} onChange={handleChange} />
-
-          {error && <div style={{ color: "red", fontWeight: 500 }}>{error}</div>}
-          <button type="submit" className="add-product-form-btn">
-            Guardar producto
-          </button>
+          <input type="number" placeholder="Stock" value={form.stock} onChange={e => setForm(f => ({ ...f, stock: e.target.value }))} />
+          <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
+            <button type="submit">✨ Agregar</button>
+            <button type="button" onClick={onClose}>❌ Cancelar</button>
+          </div>
         </form>
       </div>
     </div>
   );
-}
+};
 
+// ✏️ MODAL SIMPLE PARA EDITAR PRODUCTOS  
+const EditProductModal = ({ product, onSubmit, onClose }) => {
+  const [form, setForm] = useState({ ...product });
+  const handleSubmit = e => { e.preventDefault(); onSubmit({ ...form, price: Number(form.price), stock: Number(form.stock) }); };
+
+  return (
+    <div className="product-modal-overlay" onClick={onClose}>
+      <div className="product-modal-responsive" onClick={e => e.stopPropagation()}>
+        <h2>✏️ Editar: {product.name}</h2>
+        <form onSubmit={handleSubmit}>
+          <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
+          <input type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} />
+          <input type="number" value={form.stock} onChange={e => setForm(f => ({ ...f, stock: e.target.value }))} />
+          <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
+            <button type="submit">💾 Guardar</button>
+            <button type="button" onClick={onClose}>❌ Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+// 👁️ MODAL PARA VER DETALLES DEL PRODUCTO
+const ProductDetailModal = ({ product, onClose, onEdit, onDelete }) => {
+  if (!product) return null;
+
+  const formatPrice = price => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(price);
+  const getStockStatus = stock => {
+    if (stock === 0) return { text: 'Agotado', class: 'out-of-stock', color: '#dc3545' };
+    if (stock < 10) return { text: 'Pocas unidades', class: 'low-stock', color: '#ffc107' };
+    return { text: 'En stock', class: 'in-stock', color: '#28a745' };
+  };
+
+  const stockStatus = getStockStatus(product.stock);
+
+  return (
+    <div className="product-modal-overlay" onClick={onClose}>
+      <div className="product-detail-modal" onClick={e => e.stopPropagation()}>
+        <div className="product-detail-header">
+          <h2>👁️ Detalles del Producto</h2>
+          <button className="modal-close-btn" onClick={onClose}>✕</button>
+        </div>
+        
+        <div className="product-detail-content">
+          <div className="product-detail-image">
+            <img src={product.image} alt={product.name} />
+            <div className={`stock-badge ${stockStatus.class}`} style={{ backgroundColor: stockStatus.color }}>
+              {stockStatus.text}
+            </div>
+          </div>
+          
+          <div className="product-detail-info">
+            <h3 className="product-detail-name">{product.name}</h3>
+            <div className="product-detail-price">{formatPrice(product.price)}</div>
+            
+            <div className="product-detail-stats">
+              <div className="stat-item">
+                <span className="stat-label">📦 Stock:</span>
+                <span className="stat-value">{product.stock} unidades</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-label">💰 Ventas:</span>
+                <span className="stat-value">{product.sales} vendidos</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-label">👁️ Vistas:</span>
+                <span className="stat-value">{product.views} vistas</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-label">🏷️ Categoría:</span>
+                <span className="stat-value">{product.category}</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-label">⭐ Valoración:</span>
+                <span className="stat-value">{product.rating}/5 ({product.reviews} reseñas)</span>
+              </div>
+            </div>
+            
+            <div className="product-detail-actions">
+              <button 
+                className="action-btn-detail edit" 
+                onClick={() => { onEdit(product); onClose(); }}
+              >
+                ✏️ Editar Producto
+              </button>
+              <button 
+                className="action-btn-detail delete" 
+                onClick={() => {
+                  if (window.confirm(`¿Estás seguro de eliminar "${product.name}"?`)) {
+                    onDelete(product.id);
+                    onClose();
+                  }
+                }}
+              >
+                🗑️ Eliminar Producto
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// 🎯 COMPONENTE PRINCIPAL DEL DASHBOARD
 const DashboardHomePage = () => {
   const [search, setSearch] = useState("");
-  const [products, setProducts] = useState(initialProducts);
+  const [products, setProducts] = useState(sheinProducts);
   const [modalOpen, setModalOpen] = useState(false);
-  const [stats, setStats] = useState({
-    productViewers: 0,
-    totalViews: 0,
-    mostViewedProduct: products.length ? products[0].name : ""
-  });
+  const [selectedCategory, setSelectedCategory] = useState('todos');
   const [productClicks, setProductClicks] = useState({});
+  
+  // Estados para el modal de detalles
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  
+  // Estados para el modal de edición
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
 
-  const handleAddProduct = product => setProducts(p => [...p, product]);
-  const handleEditProduct = updated => setProducts(p => p.map(prod => prod.id === updated.id ? { ...prod, ...updated } : prod));
-  const handleDeleteProduct = id => {
+  // 📊 Calcular estadísticas dinámicas y métricas reales
+  const calculateStats = useCallback(() => {
+    const totalSales = products.reduce((sum, product) => sum + product.sales, 0);
+    const totalViews = products.reduce((sum, product) => sum + product.views, 0);
+    const totalRevenue = products.reduce((sum, product) => sum + (product.price * product.sales), 0);
+    const averageRating = products.length > 0 
+      ? products.reduce((sum, product) => sum + product.rating, 0) / products.length 
+      : 0;
+    const topProduct = products.reduce((top, product) => product.sales > top.sales ? product : top, products[0]);
+    const totalClicks = Object.values(productClicks).reduce((a, b) => a + b, 0);
+    
+    // Calcular el producto más clickeado
+    const mostClickedProductId = Object.keys(productClicks).reduce((a, b) => 
+      productClicks[a] > productClicks[b] ? a : b, Object.keys(productClicks)[0]
+    );
+    const mostClickedProduct = products.find(p => p.id === parseInt(mostClickedProductId));
+
+    return {
+      totalProducts: products.length,
+      totalSales,
+      totalViews,
+      totalRevenue,
+      averageRating,
+      topProduct: topProduct?.name || 'Sin datos',
+      topProductClicks: totalClicks,
+      salesGrowth: Math.floor(Math.random() * 20) + 5, // Simular crecimiento 5-25%
+      viewsGrowth: Math.floor(Math.random() * 15) + 3, // Simular crecimiento 3-18%
+      productsSold: Math.floor(Math.random() * 30) + 10 // Simular 10-40 vendidos hoy
+    };
+  }, [products, productClicks]);
+
+  // 📊 Calcular estadísticas dinámicas y métricas reales
+  const calculateStats = () => {
+    const totalSales = products.reduce((sum, product) => sum + product.sales, 0);
+    const totalViews = products.reduce((sum, product) => sum + product.views, 0);
+    const totalRevenue = products.reduce((sum, product) => sum + (product.price * product.sales), 0);
+    const averageRating = (products.reduce((sum, product) => sum + product.rating, 0) / products.length).toFixed(1);
+    const topProduct = products.reduce((top, product) => product.sales > top.sales ? product : top, products[0]);
+    const totalClicks = Object.values(productClicks).reduce((a, b) => a + b, 0);
+    
+    // Calcular el producto más clickeado
+    const mostClickedProductId = Object.keys(productClicks).reduce((a, b) => 
+      productClicks[a] > productClicks[b] ? a : b, Object.keys(productClicks)[0]
+    );
+    const mostClickedProduct = products.find(p => p.id === parseInt(mostClickedProductId));
+
+    return {
+      totalProducts: products.length,
+      totalSales,
+      totalViews,
+      totalRevenue,
+      averageRating,
+      topProduct: topProduct?.name || 'Sin datos',
+      topProductClicks: totalClicks,
+      salesGrowth: Math.floor(Math.random() * 20) + 5, // Simular crecimiento 5-25%
+      viewsGrowth: Math.floor(Math.random() * 15) + 3, // Simular crecimiento 3-18%
+      productsSold: Math.floor(Math.random() * 30) + 10 // Simular 10-40 vendidos hoy
+    };
+  };
+
+  // 🔍 Filtrar productos por categoría y búsqueda (optimizado con useMemo)
+  const filteredProducts = useMemo(() => {
+    return products.filter(product => {
+      const matchesCategory = selectedCategory === 'todos' || product.category === selectedCategory;
+      const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase()) ||
+                           product.description.toLowerCase().includes(search.toLowerCase()) ||
+                           product.tags.some(tag => tag.toLowerCase().includes(search.toLowerCase()));
+      return matchesCategory && matchesSearch;
+    });
+  }, [products, selectedCategory, search]);
+
+  const handleAddProduct = useCallback(product => setProducts(p => [...p, product]), []);
+  
+  const handleEditProduct = useCallback(updated => 
+    setProducts(p => p.map(prod => prod.id === updated.id ? { ...prod, ...updated } : prod)), []);
+  
+  const handleDeleteProduct = useCallback(id => {
     setProducts(p => p.filter(prod => prod.id !== id));
     setProductClicks(clicks => {
       const copy = { ...clicks };
       delete copy[id];
       return copy;
     });
+  }, []);
+
+  const handleProductClick = (product) => {
+    setProductClicks(clicks => ({
+      ...clicks,
+      [product.id]: (clicks[product.id] || 0) + 1
+    }));
+    setSelectedProduct(product);
+    setShowDetailModal(true);
   };
 
-  // Cuando se hace click en un producto, actualiza estadísticas
-  const handleProductClick = (product) => {
-    setProductClicks(clicks => {
-      const newClicks = { ...clicks, [product.id]: (clicks[product.id] || 0) + 1 };
-      // Calcular el producto más visto
-      let mostViewedId = Object.keys(newClicks).reduce((maxId, id) => newClicks[id] > (newClicks[maxId] || 0) ? id : maxId, Object.keys(newClicks)[0]);
-      let mostViewedProduct = products.find(p => p.id === Number(mostViewedId));
-      setStats({
-        productViewers: newClicks[product.id],
-        totalViews: Object.values(newClicks).reduce((a, b) => a + b, 0),
-        mostViewedProduct: mostViewedProduct ? mostViewedProduct.name : ""
-      });
-      return newClicks;
-    });
+  const handleEditFromDetail = (product) => {
+    setEditingProduct(product);
+    setShowEditModal(true);
   };
+
+  const handleEditSubmit = (updatedProduct) => {
+    handleEditProduct(updatedProduct);
+    setShowEditModal(false);
+    setEditingProduct(null);
+  };
+
+  const handleLogout = () => {
+    if (window.confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+      // Aquí puedes agregar la lógica de logout
+      console.log('Cerrando sesión...');
+      // Ejemplo: navigate('/login');
+    }
+  };
+
+  const stats = useMemo(() => calculateStats(), [calculateStats]);
 
   return (
-    <SearchProvider value={search}>
-      <DashboardStats stats={stats} />
-      <h1 style={{ color: '#fff', marginTop: '2rem' }}>Dashboard Vendedor</h1>
-      <section style={{ marginTop: '2.5rem', background: '#232323', borderRadius: '12px', padding: '2rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-          <h2 style={{ color: '#fff', fontSize: '1.3rem', fontWeight: 700 }}>Tus productos</h2>
-          <button className="product-action-btn" style={{ background: '#1976d2', color: '#fff' }} onClick={() => setModalOpen(true)}>
-            + Agregar producto
-          </button>
+    <div className="dashboard-layout-with-sidebar">
+      {/* 📱 SIDEBAR CON NAVEGACIÓN COMPLETA */}
+      <SidebarDashboard 
+        onLogout={handleLogout}
+        profileImageComponent={<ProfileImageUploader />}
+      />
+
+      {/* 🏠 ÁREA PRINCIPAL DEL DASHBOARD */}
+      <div className="dashboard-main-content">
+        {/* 🌟 HEADER DE SHEIN */}
+        <div className="shein-brand-header">
+          <h1 className="shein-title">
+            <span className="brand-icon">🛍️</span>
+            SHEIN Dashboard
+          </h1>
+          <p className="brand-subtitle">Moda que inspira • Plaza Moda - Nivel 2, Local 201</p>
         </div>
-        <div>
-          <SellerProductsGrid
-            products={products}
+
+        {/* 📊 ESTADÍSTICAS PRINCIPALES */}
+        <div className="dashboard-stats-section">
+          <DashboardStats stats={stats} />
+        </div>
+
+        {/* 🔍 FILTROS DE CATEGORÍA */}
+        <div className="dashboard-filters-section">
+          <CategoryFilter 
+            categories={sheinCategories}
+            selectedCategory={selectedCategory}
+            onCategorySelect={setSelectedCategory}
+          />
+        </div>
+
+        {/* 🛍️ GRID DE PRODUCTOS RESPONSIVO */}
+        <div className="dashboard-products-section">
+          <div className="section-header-responsive">
+            <h2 className="section-title-responsive">
+              <span className="section-icon">👗</span>
+              {selectedCategory === 'todos' ? 'Todos los productos' : 
+               sheinCategories.find(cat => cat.id === selectedCategory)?.name}
+              <span className="products-count">({filteredProducts.length})</span>
+            </h2>
+            <button 
+              className="add-product-btn-responsive" 
+              onClick={() => setModalOpen(true)}
+            >
+              <span className="btn-icon">➕</span>
+              Agregar producto
+            </button>
+          </div>
+          
+          <ProductGrid
+            products={filteredProducts}
             onEditProduct={handleEditProduct}
             onDeleteProduct={handleDeleteProduct}
             onProductClick={handleProductClick}
+            onEditClick={handleEditFromDetail}
           />
         </div>
-      </section>
-      <AddProductModal open={modalOpen} onClose={() => setModalOpen(false)} onAdd={handleAddProduct} />
-    </SearchProvider>
+
+        {/* ➕ MODAL PARA AGREGAR PRODUCTOS */}
+        <AddProductModal 
+          open={modalOpen} 
+          onClose={() => setModalOpen(false)} 
+          onAdd={handleAddProduct} 
+        />
+
+        {/* 👁️ MODAL PARA VER DETALLES DEL PRODUCTO */}
+        {showDetailModal && (
+          <ProductDetailModal
+            product={selectedProduct}
+            onClose={() => { setShowDetailModal(false); setSelectedProduct(null); }}
+            onEdit={handleEditFromDetail}
+            onDelete={handleDeleteProduct}
+          />
+        )}
+
+        {/* ✏️ MODAL PARA EDITAR PRODUCTOS */}
+        {showEditModal && (
+          <EditProductModal
+            product={editingProduct}
+            onSubmit={handleEditSubmit}
+            onClose={() => { setShowEditModal(false); setEditingProduct(null); }}
+          />
+        )}
+      </div>
+    </div>
   );
 };
 

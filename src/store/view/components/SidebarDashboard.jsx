@@ -1,33 +1,82 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./SidebarDashboard.css";
 
-
-
 const SidebarDashboard = ({ onLogout, profileImageComponent }) => {
   const navigate = useNavigate();
+  const [storeName, setStoreName] = useState("SHEIN Dashboard");
+  const [storeTagline, setStoreTagline] = useState("Moda que inspira • Plaza Moda - Nivel 2, Local 201");
+
   return (
     <aside className="sidebar-dashboard">
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '2rem' }}>
-        {profileImageComponent}
+      {/* 👤 PERFIL DE USUARIO Y TIENDA */}
+      <div className="sidebar-profile">
+        <div className="profile-image-container">
+          {profileImageComponent}
+        </div>
+        
+        <div className="store-info">
+          <h2 
+            className="store-name" 
+            contentEditable 
+            suppressContentEditableWarning={true}
+            onBlur={(e) => setStoreName(e.target.textContent)}
+            dangerouslySetInnerHTML={{ __html: storeName }}
+          />
+          <p 
+            className="store-tagline" 
+            contentEditable 
+            suppressContentEditableWarning={true}
+            onBlur={(e) => setStoreTagline(e.target.textContent)}
+            dangerouslySetInnerHTML={{ __html: storeTagline }}
+          />
+          <div className="store-rating">
+            <span className="rating-stars">⭐⭐⭐⭐⭐</span>
+            <span className="rating-text">4.8/5</span>
+          </div>
+        </div>
       </div>
+
+      {/* 📊 NAVEGACIÓN PRINCIPAL */}
       <div className="sidebar-section sidebar-section--cuenta">
         <h3 className="sidebar-title">Cuenta</h3>
         <ul className="sidebar-list">
-          <li className="sidebar-item" onClick={() => navigate('')}>🏘️ Dashboard</li>
-          <li className="sidebar-item">Suscripción</li>
-          <li className="sidebar-item" onClick={() => navigate('estadisticas')}>Estadísticas</li>
+          <li className="sidebar-item sidebar-item--active" onClick={() => navigate('')}>
+            🏘️ Dashboard
+          </li>
+          <li className="sidebar-item" onClick={() => navigate('suscripcion')}>
+            💎 Suscripción
+          </li>
+          <li className="sidebar-item" onClick={() => navigate('estadisticas')}>
+            📊 Estadísticas
+          </li>
         </ul>
       </div>
-      <div className="sidebar-section sidebar-section--menu">
-        <h3 className="sidebar-title">Menú</h3>
-        <ul className="sidebar-list">
-          <li className="sidebar-item" onClick={() => navigate('categorias')}>Categorías</li>
-          <li className="sidebar-item" onClick={() => navigate('productos')}>Productos</li>
-          <li className="sidebar-item" onClick={() => navigate('enlaces')}>Enlaces</li>
-        </ul>
+
+      {/* 🌐 REDES SOCIALES */}
+      <div className="sidebar-section sidebar-section--social">
+        <h3 className="sidebar-title">🌟 Síguenos</h3>
+        <div className="social-links">
+          <a href="https://wa.me/573001234567" target="_blank" rel="noopener noreferrer" className="social-link whatsapp">
+            <span className="social-icon">📱</span>
+            WhatsApp
+          </a>
+          <a href="https://instagram.com/shein_colombia" target="_blank" rel="noopener noreferrer" className="social-link instagram">
+            <span className="social-icon">📸</span>
+            Instagram
+          </a>
+          <a href="https://facebook.com/SheinColombia" target="_blank" rel="noopener noreferrer" className="social-link facebook">
+            <span className="social-icon">📘</span>
+            Facebook
+          </a>
+        </div>
       </div>
-      <button className="sidebar-logout" onClick={onLogout}>Cerrar sesión</button>
+
+      {/* 🚪 LOGOUT */}
+      <button className="sidebar-logout" onClick={onLogout}>
+        <span className="logout-icon">🚪</span>
+        Cerrar sesión
+      </button>
     </aside>
   );
 };
