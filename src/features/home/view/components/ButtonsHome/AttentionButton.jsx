@@ -32,7 +32,7 @@ export default function AttentionButton({
     >
       <span className="attention-aura" aria-hidden="true" />
       {icon}
-      <span className="attention-button__label">{label}</span>
+      {label && <span className="attention-button__label">{label}</span>}
     </button>
   );
 }

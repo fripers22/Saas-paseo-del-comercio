@@ -1,13 +1,11 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import Header from '../../../../shared/components/Header';
 import FacadeFullScreen from '../components/FacadeFullScreenHome/FacadeFullScreen';
-import SearchBar from '../components/SearchHome/SearchBar';
 import { useHomeViewModel } from '../../viewmodel/useHomeViewModel';
 import PlazaMarker from '../components/ButtonsHome/PlazaMarker';
 import React, { useState, useCallback, useEffect } from 'react';
 import MobileCycleButton from '../components/ButtonsHome/MobileCycleButton';
 import MobileBottomDock from '../components/MobileBottomDock';
-import SearchResultsModal from '../components/SearchHome/SearchResultsModal';
 import FloatingPlanosButton from '../components/ButtonsHome/FloatingPlanosButton';
 import PlanosModal from '../components/ButtonsHome/PlanosModal';
 import WelcomeSplashModal from '../components/ModalsHome/WelcomeSplashModal';
@@ -15,7 +13,9 @@ import './HomePage.css';
 
 const HomePage = () => {
   const navigate = useNavigate();
-  const { showNext, onIntroComplete, onSearch } = useHomeViewModel();
+  const location = useLocation();
+  const skipIntro = location.state?.skipIntro || false;
+  const { showNext, onIntroComplete, onSearch } = useHomeViewModel(skipIntro);
 
   // Navegar a categorías
   const handleFoodClick = () => navigate('/category/food');
@@ -28,52 +28,20 @@ const HomePage = () => {
   const handleToysClick = () => navigate('/category/toys');
   const handleProfessionalClick = () => navigate('/category/professional');
 
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState({ products: [], stores: [], plazas: [] });
   const [planosOpen, setPlanosOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [groupIndex, setGroupIndex] = useState(0);
 
-  // Mostrar modal de bienvenida
+  // Mostrar modal de bienvenida solo si es la primera vez
   useEffect(() => {
-    if (showNext) {
+    const hasSeenWelcome = sessionStorage.getItem('hasSeenWelcome') === 'true';
+    if (showNext && !hasSeenWelcome && !skipIntro) {
       setWelcomeOpen(true);
     } else {
       setWelcomeOpen(false);
     }
-  }, [showNext]);
-
-  const buildMockResults = useCallback((q) => {
-    const qCap = q.trim() || "todo";
-    return {
-      products: [
-        { name: `Laptop ${qCap} Pro 15"`, price: "$4.200.000", store: "TechWorld" },
-        { name: `Auriculares ${qCap} Noise Cancel`, price: "$320.000", store: "AudioMax" },
-        { name: `Mouse ${qCap} Inalámbrico`, price: "$95.000", store: "Click&Go" },
-      ],
-      stores: [
-        { name: `Tienda ${qCap} Center`, floor: 2, category: "Tecnología" },
-        { name: `Moda ${qCap} Outlet`, floor: 1, category: "Ropa" },
-        { name: `Delicias ${qCap}`, floor: 3, category: "Comidas" },
-      ],
-      plazas: [
-        { name: `Plaza de Tecnología`, storeCount: 12, floor: 3 },
-        { name: `Plaza de Comidas`, storeCount: 18, floor: 2 },
-        { name: `Plaza de Hogar`, storeCount: 10, floor: 2 },
-      ],
-    };
-  }, []);
-
-  const handleSearch = useCallback((q) => {
-    setSearchQuery(q);
-    setSearchResults(buildMockResults(q));
-    setSearchOpen(true);
-    if (typeof onSearch === 'function') {
-      onSearch(q);
-    }
-  }, [buildMockResults, onSearch]);
+  }, [showNext, skipIntro]);
 
   // Detectar móvil por breakpoint
   useEffect(() => {
@@ -293,24 +261,21 @@ const HomePage = () => {
         {/* Dock inferior semicircular solo en móviles */}
         {isMobile && (
           <MobileBottomDock
-            onSearchClick={() => setSearchOpen(true)}
             onPlanosClick={() => setPlanosOpen(true)}
           />
         )}
 
-        {/* SearchBar y FloatingPlanosButton para escritorio */}
-        <SearchBar onSearch={handleSearch} />
+        {/* FloatingPlanosButton para escritorio */}
         <FloatingPlanosButton onClick={() => setPlanosOpen(true)} />
 
-        <SearchResultsModal
-          open={searchOpen}
-          query={searchQuery}
-          results={searchResults}
-          onClose={() => setSearchOpen(false)}
-          onSearchSubmit={(nextQ) => handleSearch(nextQ)}
+        <WelcomeSplashModal 
+          open={welcomeOpen} 
+          onClose={() => {
+            setWelcomeOpen(false);
+            // Guardar en sessionStorage que ya vio el mensaje de bienvenida
+            sessionStorage.setItem('hasSeenWelcome', 'true');
+          }} 
         />
-
-        <WelcomeSplashModal open={welcomeOpen} onClose={() => setWelcomeOpen(false)} />
         <PlanosModal 
           open={planosOpen} 
           onClose={() => setPlanosOpen(false)}
