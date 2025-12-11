@@ -1,0 +1,177 @@
+/* ============================================
+   SISTEMA DE TEMAS - Variables CSS Globales
+   ============================================
+   
+   Tema Claro (Día): Fondo blanco con acentos negro y dorado
+   Tema Oscuro (Noche): Fondo negro con acentos blanco y dorado
+   
+   Uso: Las variables se aplican automáticamente según
+   el atributo data-theme del elemento :root
+============================================ */
+
+:root {
+  /* Transición suave para todos los cambios de tema */
+  --theme-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================
+   TEMA CLARO (DÍA) - Por defecto
+   ============================================ */
+:root,
+:root[data-theme='light'] {
+  /* Colores base */
+  --color-bg-primary: #ffffff;
+  --color-bg-secondary: #f8f9fa;
+  --color-bg-tertiary: #f0f0f0;
+  
+  /* Texto */
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #4a4a4a;
+  --color-text-muted: #6b6b6b;
+  --color-text-inverse: #ffffff;
+  
+  /* Dorado brillante - Solo para botones con relleno */
+  --color-accent-gold: #f4c542;
+  --color-accent-gold-light: #ffd700;
+  --color-accent-gold-dark: #e6b800;
+  
+  /* Negro brillante - Acento principal para textos y bordes */
+  --color-accent-black: #000000;
+  --color-accent-black-light: #1a1a1a;
+  --color-accent-black-dark: #000000;
+  
+  /* Bordes - Negro brillante en lugar de dorado */
+  --color-border-primary: #e0e0e0;
+  --color-border-secondary: #d0d0d0;
+  --color-border-accent: #000000;
+  
+  /* Sombras */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+  
+  /* Overlay */
+  --overlay-light: rgba(0, 0, 0, 0.05);
+  --overlay-medium: rgba(0, 0, 0, 0.15);
+  --overlay-dark: rgba(0, 0, 0, 0.3);
+  
+  /* Header específico */
+  --header-bg: #ffffff;
+  --header-text: #1a1a1a;
+  --header-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+  /* Botones */
+  --btn-primary-bg: #f4c542;
+  --btn-primary-text: #1a1a1a;
+  --btn-primary-hover: #ffd700;
+  
+  --btn-secondary-bg: #000000;
+  --btn-secondary-text: #ffffff;
+  --btn-secondary-hover: #1a1a1a;
+  
+  /* Inputs */
+  --input-bg: #ffffff;
+  --input-border: #e0e0e0;
+  --input-text: #1a1a1a;
+  --input-placeholder: #6b6b6b;
+  --input-focus-border: #000000;
+  
+  /* Cards */
+  --card-bg: #ffffff;
+  --card-border: #e0e0e0;
+  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --card-hover-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* ============================================
+   TEMA OSCURO (NOCHE)
+   ============================================ */
+:root[data-theme='dark'] {
+  /* Colores base */
+  --color-bg-primary: #0a0a0a;
+  --color-bg-secondary: #1a1a1a;
+  --color-bg-tertiary: #2d2d2d;
+  
+  /* Texto */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #e0e0e0;
+  --color-text-muted: #a0a0a0;
+  --color-text-inverse: #1a1a1a;
+  
+  /* Dorado - Acento principal (más brillante en modo oscuro) */
+  --color-accent-gold: #f4d03f;
+  --color-accent-gold-light: #ffd700;
+  --color-accent-gold-dark: #d4af37;
+  
+  /* Blanco - Acento secundario */
+  --color-accent-black: #ffffff;
+  --color-accent-black-light: #f8f9fa;
+  --color-accent-black-dark: #e0e0e0;
+  
+  /* Bordes */
+  --color-border-primary: #2d2d2d;
+  --color-border-secondary: #3d3d3d;
+  --color-border-accent: #f4d03f;
+  
+  /* Sombras (más sutiles en modo oscuro) */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.6);
+  
+  /* Overlay */
+  --overlay-light: rgba(255, 255, 255, 0.05);
+  --overlay-medium: rgba(255, 255, 255, 0.1);
+  --overlay-dark: rgba(255, 255, 255, 0.2);
+  
+  /* Header específico */
+  --header-bg: #0a0a0a;
+  --header-text: #ffffff;
+  --header-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  
+  /* Botones */
+  --btn-primary-bg: #f4d03f;
+  --btn-primary-text: #0a0a0a;
+  --btn-primary-hover: #ffd700;
+  
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-text: #0a0a0a;
+  --btn-secondary-hover: #f8f9fa;
+  
+  /* Inputs */
+  --input-bg: #1a1a1a;
+  --input-border: #2d2d2d;
+  --input-text: #ffffff;
+  --input-placeholder: #a0a0a0;
+  --input-focus-border: #f4d03f;
+  
+  /* Cards */
+  --card-bg: #1a1a1a;
+  --card-border: #2d2d2d;
+  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --card-hover-shadow: 0 8px 16px rgba(0, 0, 0, 0.6);
+}
+
+/* ============================================
+   APLICACIÓN GLOBAL DE TRANSICIONES
+   ============================================ */
+* {
+  transition: background-color var(--theme-transition),
+              color var(--theme-transition),
+              border-color var(--theme-transition),
+              box-shadow var(--theme-transition);
+}
+
+/* Deshabilitar transiciones en elementos interactivos para mejor UX */
+button,
+a,
+input,
+select,
+textarea {
+  transition: background-color 0.2s ease,
+              color 0.2s ease,
+              border-color 0.2s ease,
+              transform 0.2s ease,
+              box-shadow 0.2s ease;
+}
