@@ -1,5 +1,5 @@
 import React from 'react';
-import './SocialLinks.css';
+// CSS importado en _app.jsx
 
 /**
  * 📱 COMPONENTE DE REDES SOCIALES

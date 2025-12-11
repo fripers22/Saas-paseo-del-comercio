@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '../../../../lib/navigation';
 import { ConfirmModal } from '../../../../shared/components/Modal/Modal';
-import './CreateStorePage.css';
+// CSS importado en _app.jsx
 
 export function CreateStorePage() {
   const navigate = useNavigate();

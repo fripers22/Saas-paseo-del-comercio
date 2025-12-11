@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import "./ProfileImageUploader.css";
+// CSS importado en _app.jsx
 
 const ProfileImageUploader = () => {
   const [image, setImage] = useState(null);

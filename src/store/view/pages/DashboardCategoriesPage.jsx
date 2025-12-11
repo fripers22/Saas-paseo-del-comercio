@@ -1,8 +1,6 @@
 import React from "react";
-import { useOutletContext } from "react-router-dom";
 
-const DashboardCategoriesPage = () => {
-  const { products } = useOutletContext() || {};
+const DashboardCategoriesPage = ({ products }) => {
   // Simular categorías a partir de los productos
   const categories = products ? Array.from(
     products.reduce((map, prod) => {

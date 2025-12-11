@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import PlazaCard from '../PlazaCard';
-import './PlazaGrid.css';
+// CSS importado en _app.jsx
 
 /**
  * PlazaGrid - Carrusel 3D tipo rueda para las cards de plazas
@@ -25,6 +25,8 @@ const PlazaGrid = ({ plazas = [], className = '' }) => {
 
   // Navegación con teclado
   React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
     const handleKeyDown = (e) => {
       if (e.key === 'ArrowLeft') {
         handlePrev();

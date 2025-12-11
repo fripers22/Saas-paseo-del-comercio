@@ -228,15 +228,6 @@
     width: 100%;
   }
 }
-  padding: 0.8rem 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.sidebar-logout:hover {
-  background: #b71c1c;
-}
 
 @media (max-width: 900px) {
   .sidebar-dashboard {

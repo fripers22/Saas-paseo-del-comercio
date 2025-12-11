@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import './ProductsSlider.css';
+// CSS importado en _app.jsx
 
 export function ProductsSlider({ products, formatPrice, onProductClick, title = 'Productos' }) {
   const scrollRef = useRef(null);

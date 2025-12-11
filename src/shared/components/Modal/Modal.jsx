@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
-import './Modal.css';
+// CSS importado en _app.jsx
 
 export function Modal({ isOpen, onClose, title, children, type = 'info', showCloseButton = true }) {
   // Cerrar con ESC
   useEffect(() => {
+    if (typeof document === 'undefined') return;
+    
     const handleEscape = (e) => {
       if (e.key === 'Escape' && isOpen) {
         onClose();
@@ -16,6 +18,8 @@ export function Modal({ isOpen, onClose, title, children, type = 'info', showClo
 
   // Prevenir scroll del body cuando el modal está abierto
   useEffect(() => {
+    if (typeof document === 'undefined') return;
+    
     if (isOpen) {
       document.body.style.overflow = 'hidden';
     } else {

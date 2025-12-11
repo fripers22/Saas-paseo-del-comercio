@@ -13,7 +13,7 @@
  */
 
 import React from 'react';
-import './StoreProducts.css';
+// CSS importado en _app.jsx
 
 const StoreProducts = ({ products = [], onProductClick }) => {
   const formatPrice = (price) => {

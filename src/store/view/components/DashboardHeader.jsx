@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import "./DashboardHeader.css";
+// CSS importado en _app.jsx
 import { SearchProvider } from "./SellerProductsGrid";
 
 const DashboardHeader = () => {

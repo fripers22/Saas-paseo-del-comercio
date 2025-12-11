@@ -1,5 +1,5 @@
-import { useNavigate } from 'react-router-dom';
-import './StoreCard.css';
+import { useNavigate } from '../../../../../lib/navigation';
+// CSS importado en _app.jsx
 
 export function StoreCard({ store, isSelected, onClick, categoryType = 'technology' }) {
   const navigate = useNavigate();

@@ -1,4 +1,4 @@
-import './FacadeFullScreen.css';
+// CSS importado en _app.jsx
 import { useEffect, useRef, useState } from 'react';
 import RefPoint from './RefPoint';
 import DarkRipple from './DarkRipple';
@@ -26,11 +26,13 @@ const FacadeFullScreen = ({
   const containerRef = useRef(null);
 
   const choose = () => {
+    if (typeof window === 'undefined') return;
     const w = window.innerWidth;
     setCurrentSrc(w < 768 ? mobileImage : desktopImage);
   };
 
   const getAdaptiveDelay = () => {
+    if (typeof window === 'undefined') return 2000;
     const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return 0;
     const w = window.innerWidth;
@@ -42,6 +44,7 @@ const FacadeFullScreen = ({
   };
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     choose();
     let timerId;
     const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -59,6 +62,7 @@ const FacadeFullScreen = ({
   }, []);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     setCurrentSrc(desktopImage);
     const w = window.innerWidth;
     setCurrentSrc(w < 768 ? mobileImage : desktopImage);
@@ -74,7 +78,7 @@ const FacadeFullScreen = ({
         src={currentSrc}
         alt={alt}
         className="hero-image"
-        fetchpriority={imgFetchPriority}
+        fetchPriority={imgFetchPriority}
         loading={imgLoading}
         decoding="async"
         onError={(e) => {

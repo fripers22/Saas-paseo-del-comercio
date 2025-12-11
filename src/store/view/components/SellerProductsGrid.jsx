@@ -1,7 +1,7 @@
 
 import React, { useContext, useState } from "react";
 import ProductCard from "../../../features/category/view/components/ProductCard";
-import "../../../features/category/view/components/ProductCard/ProductCard.css";
+// CSS importado en _app.jsx
 import StarRating from "../../../features/category/view/components/StarRating/StarRating";
 
 // Los productos ahora se reciben por props

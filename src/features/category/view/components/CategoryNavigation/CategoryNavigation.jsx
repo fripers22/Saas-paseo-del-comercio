@@ -9,8 +9,8 @@
  * @param {string} props.currentCategory - ID of the currently active category
  */
 
-import { useNavigate } from 'react-router-dom';
-import './CategoryNavigation.css';
+import { useNavigate } from '../../../../../lib/navigation';
+// CSS importado en _app.jsx
 
 const CategoryNavigation = ({ currentCategory }) => {
   const navigate = useNavigate();

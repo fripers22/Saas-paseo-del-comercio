@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '../../../../../lib/navigation';
 import './MobilePlazaSwitcher.css';
 import { plazaGroups } from '../../data/plazaButtons';
 

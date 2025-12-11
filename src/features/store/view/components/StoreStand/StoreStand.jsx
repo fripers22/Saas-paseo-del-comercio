@@ -20,7 +20,7 @@
  */
 
 import React from 'react';
-import './StoreStand.css';
+// CSS importado en _app.jsx
 
 /**
  * Paletas de colores disponibles para personalización del stand.

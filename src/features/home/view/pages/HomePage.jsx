@@ -1,4 +1,6 @@
-import { useNavigate, useLocation } from 'react-router-dom';
+'use client';
+
+import { useNavigate, useLocation } from '../../../../lib/navigation';
 import Header from '../../../../shared/components/Header';
 import FacadeFullScreen from '../components/FacadeFullScreenHome/FacadeFullScreen';
 import { useHomeViewModel } from '../../viewmodel/useHomeViewModel';
@@ -6,11 +8,16 @@ import PlazaGrid from '../components/PlazaGrid';
 import React, { useState, useEffect } from 'react';
 import WelcomeSplashModal from '../components/ModalsHome/WelcomeSplashModal';
 import { plazasData } from '../data/plazaButtons';
-import './HomePage.css';
+// CSS importado en _app.jsx
+
+console.log('🟢 [HomePage] Componente cargado');
 
 // 🖼️ Hook para precargar imágenes críticas de HomePage
 const useImagePreloader = () => {
   useEffect(() => {
+    // Solo ejecutar en el cliente (Next.js SSR protection)
+    if (typeof window === 'undefined') return;
+    
     const preloadImages = () => {
       const isMobile = window.innerWidth <= 768;
       const imageUrl = isMobile 
@@ -52,6 +59,9 @@ const HomePage = () => {
 
   // Mostrar modal de bienvenida solo si es la primera vez
   useEffect(() => {
+    // Solo ejecutar en el cliente (Next.js SSR protection)
+    if (typeof sessionStorage === 'undefined') return;
+    
     const hasSeenWelcome = sessionStorage.getItem('hasSeenWelcome') === 'true';
     if (showNext && !hasSeenWelcome && !skipIntro) {
       setWelcomeOpen(true);

@@ -11,7 +11,7 @@
  * @param {Function} props.onBack - Optional callback for back button click
  */
 
-import './CategoryHeader.css';
+// CSS importado en _app.jsx
 
 export function CategoryHeader({ categoryName, categoryIcon, backgroundImage, onBack }) {
   const headerStyle = backgroundImage ? {

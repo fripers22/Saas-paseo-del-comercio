@@ -1,5 +1,5 @@
 import React from "react";
-import "./AddProductButton.css";
+// CSS importado en _app.jsx
 
 const AddProductButton = ({ fixed }) => (
   <button className={`add-product-btn${fixed ? " add-product-btn--fixed" : ""}`}>
