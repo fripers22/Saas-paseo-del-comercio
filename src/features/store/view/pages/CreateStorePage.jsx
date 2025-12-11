@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ConfirmModal } from '../../../../shared/components/Modal/Modal';
 import './CreateStorePage.css';
 
 export function CreateStorePage() {
   const navigate = useNavigate();
+  
   const [storeData, setStoreData] = useState({
     name: '',
     description: '',
@@ -16,7 +17,13 @@ export function CreateStorePage() {
     socialMedia: {
       instagram: '',
       facebook: '',
-      tiktok: ''
+      tiktok: '',
+      whatsapp: ''
+    },
+    location: {
+      enabled: false,
+      address: '',
+      coordinates: null
     }
   });
 
@@ -26,6 +33,83 @@ export function CreateStorePage() {
   const [showReplaceModal, setShowReplaceModal] = useState(false);
   const [newStoreId, setNewStoreId] = useState('');
   const [loading, setLoading] = useState(false);
+  
+  // Sistema 1: Etiquetas simples (solo contenido)
+  const [simpleTags, setSimpleTags] = useState([]);
+  const [newSimpleTagContent, setNewSimpleTagContent] = useState('');
+  
+  // Sistema 2: Etiquetas avanzadas (con título y contenido editables)
+  const [advancedTags, setAdvancedTags] = useState([
+    { id: 1, title: 'Horario de Atención', content: 'Lunes a Viernes: 9:00 - 18:00' },
+    { id: 2, title: 'Métodos de Pago', content: 'Tarjeta, Efectivo, Transferencia' }
+  ]);
+  const [nextAdvancedTagId, setNextAdvancedTagId] = useState(3);
+  
+  const [addressInput, setAddressInput] = useState('');
+
+  // ========== NUEVA ESTRUCTURA DE DÍAS - MEJORADA ==========
+  const [businessDays, setBusinessDays] = useState([
+    { 
+      id: 'monday', 
+      label: 'Lunes', 
+      selected: false, 
+      openTime: '09:00', 
+      closeTime: '18:00',
+      closed: false
+    },
+    { 
+      id: 'tuesday', 
+      label: 'Martes', 
+      selected: false, 
+      openTime: '09:00', 
+      closeTime: '18:00',
+      closed: false
+    },
+    { 
+      id: 'wednesday', 
+      label: 'Miércoles', 
+      selected: false, 
+      openTime: '09:00', 
+      closeTime: '18:00',
+      closed: false
+    },
+    { 
+      id: 'thursday', 
+      label: 'Jueves', 
+      selected: false, 
+      openTime: '09:00', 
+      closeTime: '18:00',
+      closed: false
+    },
+    { 
+      id: 'friday', 
+      label: 'Viernes', 
+      selected: false, 
+      openTime: '09:00', 
+      closeTime: '18:00',
+      closed: false
+    },
+    { 
+      id: 'saturday', 
+      label: 'Sábado', 
+      selected: false, 
+      openTime: '10:00', 
+      closeTime: '14:00',
+      closed: false
+    },
+    { 
+      id: 'sunday', 
+      label: 'Domingo', 
+      selected: false, 
+      openTime: '10:00', 
+      closeTime: '14:00',
+      closed: false
+    }
+  ]);
+
+  // Horarios por defecto para aplicar
+  const [defaultOpenTime, setDefaultOpenTime] = useState('08:00');
+  const [defaultCloseTime, setDefaultCloseTime] = useState('22:00');
 
   const categories = [
     'Moda y Accesorios',
@@ -40,13 +124,23 @@ export function CreateStorePage() {
     'Otros'
   ];
 
-  const handleChange = (e) => {
+  const backgroundStyle = {
+    minHeight: '100vh',
+    backgroundImage: 'url(/assets/ImagesBackgroundHome/difuminada2.png)',
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    backgroundRepeat: 'no-repeat',
+    backgroundAttachment: 'fixed',
+    position: 'relative' 
+  };
+
+  function handleChange(e) {
     const { name, value } = e.target;
     setStoreData(prev => ({
       ...prev,
       [name]: value
     }));
-  };
+  }
 
   const handleSocialMediaChange = (e) => {
     const { name, value } = e.target;
@@ -59,17 +153,169 @@ export function CreateStorePage() {
     }));
   };
 
-  // Función para manejar subida de logo
+  // ========== FUNCIONES PARA ETIQUETAS SIMPLES (solo contenido) ==========
+  const addSimpleTag = () => {
+    if (newSimpleTagContent.trim() === '') {
+      alert('Por favor ingresa un texto para la etiqueta informativa');
+      return;
+    }
+    
+    const newTag = {
+      id: Date.now(),
+      content: newSimpleTagContent.trim()
+    };
+    
+    setSimpleTags([...simpleTags, newTag]);
+    setNewSimpleTagContent('');
+  };
+
+  const removeSimpleTag = (id) => {
+    setSimpleTags(simpleTags.filter(tag => tag.id !== id));
+  };
+
+  // ========== FUNCIONES PARA ETIQUETAS AVANZADAS (con título y contenido) ==========
+  const addAdvancedTag = () => {
+    const newTag = {
+      id: nextAdvancedTagId,
+      title: `Nueva Etiqueta ${nextAdvancedTagId}`,
+      content: 'Contenido de la etiqueta...'
+    };
+    setAdvancedTags([...advancedTags, newTag]);
+    setNextAdvancedTagId(nextAdvancedTagId + 1);
+  };
+
+  const removeAdvancedTag = (id) => {
+    setAdvancedTags(advancedTags.filter(tag => tag.id !== id));
+  };
+
+  const updateAdvancedTagTitle = (id, newTitle) => {
+    setAdvancedTags(advancedTags.map(tag => 
+      tag.id === id ? { ...tag, title: newTitle } : tag
+    ));
+  };
+
+  const updateAdvancedTagContent = (id, newContent) => {
+    setAdvancedTags(advancedTags.map(tag => 
+      tag.id === id ? { ...tag, content: newContent } : tag
+    ));
+  };
+
+  // ========== FUNCIONES PARA DÍAS DE ATENCIÓN - NUEVA ESTRUCTURA ==========
+  
+  // 1. Seleccionar/des-seleccionar un día
+  const toggleDaySelection = (dayId) => {
+    setBusinessDays(prevDays => 
+      prevDays.map(day => 
+        day.id === dayId ? { 
+          ...day, 
+          selected: !day.selected,
+          // Si se marca como seleccionado y no estaba cerrado, aplicar horario por defecto
+          openTime: !day.selected && !day.closed ? defaultOpenTime : day.openTime,
+          closeTime: !day.selected && !day.closed ? defaultCloseTime : day.closeTime
+        } : day
+      )
+    );
+  };
+
+  // 2. Marcar/desmarcar un día como cerrado
+  const toggleDayClosed = (dayId) => {
+    setBusinessDays(prevDays => 
+      prevDays.map(day => 
+        day.id === dayId ? { 
+          ...day, 
+          closed: !day.closed,
+          // Si se marca como cerrado, deseleccionar
+          selected: !day.closed ? false : day.selected
+        } : day
+      )
+    );
+  };
+
+  // 3. Aplicar horario a todos los días seleccionados
+  const applyHoursToSelectedDays = () => {
+    setBusinessDays(prevDays => 
+      prevDays.map(day => 
+        day.selected && !day.closed 
+          ? { 
+              ...day, 
+              openTime: defaultOpenTime,
+              closeTime: defaultCloseTime
+            } 
+          : day
+      )
+    );
+  };
+
+  // 4. Acciones en lote
+  const selectAllDays = () => {
+    setBusinessDays(prevDays => 
+      prevDays.map(day => ({ 
+        ...day, 
+        selected: true,
+        closed: false,
+        openTime: defaultOpenTime,
+        closeTime: defaultCloseTime
+      }))
+    );
+  };
+
+  const deselectAllDays = () => {
+    setBusinessDays(prevDays => 
+      prevDays.map(day => ({ 
+        ...day, 
+        selected: false 
+      }))
+    );
+  };
+
+  const selectWeekdays = () => {
+    setBusinessDays(prevDays => 
+      prevDays.map(day => {
+        const isWeekday = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].includes(day.id);
+        return {
+          ...day, 
+          selected: isWeekday,
+          closed: isWeekday ? false : day.closed,
+          openTime: isWeekday ? defaultOpenTime : day.openTime,
+          closeTime: isWeekday ? defaultCloseTime : day.closeTime
+        };
+      })
+    );
+  };
+
+  const selectWeekend = () => {
+    setBusinessDays(prevDays => 
+      prevDays.map(day => {
+        const isWeekend = ['saturday', 'sunday'].includes(day.id);
+        return {
+          ...day, 
+          selected: isWeekend,
+          closed: isWeekend ? false : day.closed,
+          openTime: isWeekend ? defaultOpenTime : day.openTime,
+          closeTime: isWeekend ? defaultCloseTime : day.closeTime
+        };
+      })
+    );
+  };
+
+  const markAllClosed = () => {
+    setBusinessDays(prevDays => 
+      prevDays.map(day => ({ 
+        ...day, 
+        closed: true,
+        selected: false
+      }))
+    );
+  };
+
   const handleLogoUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
-      // Validar tamaño máximo (5MB)
       if (file.size > 5 * 1024 * 1024) {
         alert('⚠️ La imagen es demasiado grande. Máximo 5MB.');
         return;
       }
       
-      // Validar tipo de archivo
       if (!file.type.startsWith('image/')) {
         alert('⚠️ Por favor, sube solo imágenes.');
         return;
@@ -87,17 +333,14 @@ export function CreateStorePage() {
     }
   };
 
-  // Función para manejar subida de banner
   const handleBannerUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
-      // Validar tamaño máximo (5MB)
       if (file.size > 5 * 1024 * 1024) {
         alert('⚠️ La imagen es demasiado grande. Máximo 5MB.');
         return;
       }
       
-      // Validar tipo de archivo
       if (!file.type.startsWith('image/')) {
         alert('⚠️ Por favor, sube solo imágenes.');
         return;
@@ -113,6 +356,32 @@ export function CreateStorePage() {
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const toggleLocation = () => {
+    setStoreData(prev => ({
+      ...prev,
+      location: {
+        ...prev.location,
+        enabled: !prev.location.enabled,
+        address: !prev.location.enabled ? prev.location.address : ''
+      }
+    }));
+  };
+
+  const searchLocation = () => {
+    if (!addressInput.trim()) {
+      alert('Por favor ingresa una dirección para buscar');
+      return;
+    }
+    
+    setStoreData(prev => ({
+      ...prev,
+      location: {
+        ...prev.location,
+        address: addressInput
+      }
+    }));
   };
 
   const validateForm = () => {
@@ -150,7 +419,6 @@ export function CreateStorePage() {
     
     setLoading(true);
     
-    // Verificar si ya tiene una tienda
     const existingStores = JSON.parse(localStorage.getItem('userStores')) || [];
     
     if (existingStores.length > 0) {
@@ -164,26 +432,42 @@ export function CreateStorePage() {
 
   const createNewStore = () => {
     try {
-      // Crear un ID único para la tienda
       const storeId = 'store_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
       
-      // Crear objeto de tienda completo
+      // Preparar los días de atención para guardar
+      const businessDaysData = businessDays.map(day => ({
+        id: day.id,
+        label: day.label,
+        selected: day.selected,
+        closed: day.closed,
+        schedule: day.closed ? 'Cerrado' : `${day.openTime} - ${day.closeTime}`,
+        openTime: day.openTime,
+        closeTime: day.closeTime
+      }));
+      
+      // Preparar resumen para mostrar
+      const selectedDays = businessDays.filter(day => day.selected && !day.closed);
+      const closedDays = businessDays.filter(day => day.closed);
+      
       const newStore = {
         id: storeId,
         ...storeData,
+        simpleTags: simpleTags,
+        advancedTags: advancedTags,
+        businessDays: businessDaysData,
+        selectedDaysCount: selectedDays.length,
+        closedDaysCount: closedDays.length,
+        scheduleSummary: getScheduleSummary(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
 
-      // Guardar en localStorage
       localStorage.setItem(`store_${storeId}`, JSON.stringify(newStore));
       
-      // Guardar también en una lista de todas las tiendas del usuario
       const userStores = JSON.parse(localStorage.getItem('userStores')) || [];
       userStores.push(newStore);
       localStorage.setItem('userStores', JSON.stringify(userStores));
       
-      // Crear un array vacío para los productos de esta tienda
       localStorage.setItem(`products_${storeId}`, JSON.stringify([]));
       
       setNewStoreId(storeId);
@@ -203,7 +487,6 @@ export function CreateStorePage() {
       
       if (existingStores.length > 0) {
         const oldStore = existingStores[0];
-        // Eliminar tienda anterior
         localStorage.removeItem(`store_${oldStore.id}`);
         localStorage.removeItem(`products_${oldStore.id}`);
       }
@@ -217,11 +500,10 @@ export function CreateStorePage() {
     }
   };
 
-  // Función para generar una tienda de ejemplo con datos prellenados
   const fillExampleData = () => {
     setStoreData({
       name: 'Boutique de Moda Elegante',
-      description: 'Tienda especializada en moda contemporánea y accesorios exclusivos. Ofrecemos prendas de calidad diseñadas para personas con estilo único que buscan destacar en cualquier ocasión.',
+      description: 'Tienda especializada en moda contemporánea y accesorios exclusivos.',
       category: 'Moda y Accesorios',
       logo: '',
       banner: '',
@@ -230,9 +512,94 @@ export function CreateStorePage() {
       socialMedia: {
         instagram: 'boutique_elegante',
         facebook: 'BoutiqueEleganteOficial',
-        tiktok: 'boutiqueelegante'
+        tiktok: 'boutiqueelegante',
+        whatsapp: '+34912345678'
+      },
+      location: {
+        enabled: true,
+        address: 'Calle Gran Vía, 123, Madrid, España',
+        coordinates: null
       }
     });
+    
+    // Ejemplo para etiquetas simples
+    setSimpleTags([
+      { id: 1, content: '✓ Envío gratuito en compras superiores a 50€' },
+      { id: 2, content: '✓ Cambios y devoluciones en 30 días' },
+      { id: 3, content: '✓ Personal shopper disponible' },
+      { id: 4, content: '✓ Regalos personalizados' }
+    ]);
+    
+    setAdvancedTags([
+      { id: 1, title: '🌿 Ingredientes', content: '✓ Productos 100% naturales\n✓ Sin conservantes artificiales\n✓ Proveedores locales certificados\n✓ Trazabilidad completa de origen' },
+      { id: 2, title: '🚛 Entrega Fresca', content: '• Envío en frío garantizado\n• Entrega en el mismo día\n✓ Horarios flexibles de recepción\n✓ Empaques sostenibles y reciclables' },
+      { id: 3, title: '👨‍🍳 Recetas y Tips', content: '✓ Recetas exclusivas con cada compra\n✓ Videos tutoriales de preparación\n✓ Asesoramiento nutricional gratuito\n✓ Club de catas virtuales' }
+    ]);
+    setNextAdvancedTagId(5);
+    
+    // Ejemplo con horarios específicos
+    setBusinessDays([
+      { 
+        id: 'monday', 
+        label: 'Lunes', 
+        selected: true, 
+        openTime: '08:00', 
+        closeTime: '20:00',
+        closed: false
+      },
+      { 
+        id: 'tuesday', 
+        label: 'Martes', 
+        selected: true, 
+        openTime: '08:00', 
+        closeTime: '20:00',
+        closed: false
+      },
+      { 
+        id: 'wednesday', 
+        label: 'Miércoles', 
+        selected: true, 
+        openTime: '08:00', 
+        closeTime: '20:00',
+        closed: false
+      },
+      { 
+        id: 'thursday', 
+        label: 'Jueves', 
+        selected: true, 
+        openTime: '08:00', 
+        closeTime: '20:00',
+        closed: false
+      },
+      { 
+        id: 'friday', 
+        label: 'Viernes', 
+        selected: true, 
+        openTime: '08:00', 
+        closeTime: '22:00',
+        closed: false
+      },
+      { 
+        id: 'saturday', 
+        label: 'Sábado', 
+        selected: true, 
+        openTime: '10:00', 
+        closeTime: '18:00',
+        closed: false
+      },
+      { 
+        id: 'sunday', 
+        label: 'Domingo', 
+        selected: false, 
+        openTime: '10:00', 
+        closeTime: '14:00',
+        closed: true
+      }
+    ]);
+    
+    setDefaultOpenTime('08:00');
+    setDefaultCloseTime('20:00');
+    setAddressInput('Calle Gran Vía, 123, Madrid, España');
   };
 
   const clearForm = () => {
@@ -247,31 +614,141 @@ export function CreateStorePage() {
       socialMedia: {
         instagram: '',
         facebook: '',
-        tiktok: ''
+        tiktok: '',
+        whatsapp: ''
+      },
+      location: {
+        enabled: false,
+        address: '',
+        coordinates: null
       }
     });
     setLogoPreview('');
     setBannerPreview('');
+    setSimpleTags([]);
+    setNewSimpleTagContent('');
+    setAdvancedTags([]);
+    setNextAdvancedTagId(1);
+    setBusinessDays([
+      { 
+        id: 'monday', 
+        label: 'Lunes', 
+        selected: false, 
+        openTime: '09:00', 
+        closeTime: '18:00',
+        closed: false
+      },
+      { 
+        id: 'tuesday', 
+        label: 'Martes', 
+        selected: false, 
+        openTime: '09:00', 
+        closeTime: '18:00',
+        closed: false
+      },
+      { 
+        id: 'wednesday', 
+        label: 'Miércoles', 
+        selected: false, 
+        openTime: '09:00', 
+        closeTime: '18:00',
+        closed: false
+      },
+      { 
+        id: 'thursday', 
+        label: 'Jueves', 
+        selected: false, 
+        openTime: '09:00', 
+        closeTime: '18:00',
+        closed: false
+      },
+      { 
+        id: 'friday', 
+        label: 'Viernes', 
+        selected: false, 
+        openTime: '09:00', 
+        closeTime: '18:00',
+        closed: false
+      },
+      { 
+        id: 'saturday', 
+        label: 'Sábado', 
+        selected: false, 
+        openTime: '10:00', 
+        closeTime: '14:00',
+        closed: false
+      },
+      { 
+        id: 'sunday', 
+        label: 'Domingo', 
+        selected: false, 
+        openTime: '10:00', 
+        closeTime: '14:00',
+        closed: false
+      }
+    ]);
+    setDefaultOpenTime('08:00');
+    setDefaultCloseTime('22:00');
+    setAddressInput('');
   };
 
   const handleGoToStore = () => {
     setShowSuccessModal(false);
-    // Redirigir al dashboard en lugar de vista de tienda
     navigate('/dashboard');
   };
 
   const handleAddProducts = () => {
     setShowSuccessModal(false);
-    // Redirigir al home por ahora (crear-producto no está migrado)
-    navigate('/');
+    navigate('/product/create');
+  };
+
+  // Funciones auxiliares para horarios
+  const selectedDaysCount = businessDays.filter(day => day.selected && !day.closed).length;
+  const closedDaysCount = businessDays.filter(day => day.closed).length;
+  const openDays = businessDays.filter(day => day.selected && !day.closed);
+
+  // Función para generar el resumen de horarios
+  const getScheduleSummary = () => {
+    const selectedDays = businessDays.filter(day => day.selected && !day.closed);
+    
+    if (selectedDays.length === 0) {
+      return 'No hay días seleccionados';
+    }
+
+    // Agrupar días con mismos horarios
+    const scheduleMap = {};
+    selectedDays.forEach(day => {
+      const key = `${day.openTime}-${day.closeTime}`;
+      if (!scheduleMap[key]) {
+        scheduleMap[key] = [];
+      }
+      scheduleMap[key].push(day.label);
+    });
+
+    return Object.entries(scheduleMap).map(([schedule, days]) => {
+      const [open, close] = schedule.split('-');
+      return `${days.join(', ')}: ${open} - ${close}`;
+    }).join(' | ');
+  };
+
+  // Formatear hora para mostrar
+  const formatTime = (timeString) => {
+    const [hours, minutes] = timeString.split(':');
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'pm' : 'am';
+    const formattedHour = hour % 12 || 12;
+    return `${formattedHour}:${minutes} ${ampm}`;
   };
 
   return (
-    <>
+    <div 
+      className="create-store-page-background"
+      style={backgroundStyle}
+    >
       <div className="create-store-container">
         <div className="create-store-header">
-          <h1>🎪 Crea tu Tienda Virtual</h1>
-          <p>Comparte tus productos con el mundo en nuestro centro comercial virtual</p>
+          <h1> Crea tu Tienda Virtual</h1>
+          <p>Comparte tus productos con el mundo en nuestro centro comercial virtual paseo del comercio</p>
           <div className="header-actions">
             <button 
               type="button" 
@@ -315,20 +792,20 @@ export function CreateStorePage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="description">Descripción *</label>
+              <label htmlFor="description">Descripción Corta *</label>
               <textarea
                 id="description"
                 name="description"
                 value={storeData.description}
                 onChange={handleChange}
-                placeholder="Describe tu tienda, qué productos ofreces, tu misión, valores, historia..."
-                rows="4"
+                placeholder="Describe brevemente tu tienda en 1-2 líneas..."
+                rows="2"
                 required
-                maxLength={500}
+                maxLength={200}
               />
-              <small className="form-help">Esta descripción aparecerá en la página principal de tu tienda</small>
+              <small className="form-help">Descripción breve que aparecerá en listados y tarjetas</small>
               <div className="char-counter">
-                {storeData.description.length}/500
+                {storeData.description.length}/100
               </div>
             </div>
 
@@ -347,6 +824,289 @@ export function CreateStorePage() {
                 ))}
               </select>
               <small className="form-help">Ayuda a los clientes a encontrar tu tienda más fácilmente</small>
+            </div>
+
+            {/* ========== ETIQUETAS SIMPLES (solo contenido) ========== */}
+            <div className="extra-info-section">
+              <h3 style={{ margin: '30px 0 20px 0' }}>💡 Etiquetas Simples </h3>
+              
+              <div className="extra-info-input">
+                <input
+                  type="text"
+                  value={newSimpleTagContent}
+                  onChange={(e) => setNewSimpleTagContent(e.target.value)}
+                  placeholder="Ej: Envío gratuito, Cambios en 30 días, Productos artesanales..."
+                  maxLength={100}
+                />
+                <button 
+                  type="button" 
+                  className="btn-add-info"
+                  onClick={addSimpleTag}
+                >
+                  ➕ Agregar
+                </button>
+              </div>
+              <small className="form-help">
+                Agrega información adicional que quieras destacar sobre tu tienda
+              </small>
+              
+              {simpleTags.length > 0 && (
+                <div className="extra-info-tags">
+                  {simpleTags.map(tag => (
+                    <div key={tag.id} className="info-tag">
+                      <span>{tag.content}</span>
+                      <button 
+                        type="button" 
+                        className="btn-remove-info"
+                        onClick={() => removeSimpleTag(tag.id)}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* ========== SECCIÓN DE HORARIOS - NUEVA ESTRUCTURA ========== */}
+            <div className="business-days-section">
+              <div className="business-days-header">
+                <h3>📅 Horarios de Atención</h3>
+                <p>Selecciona los días de atención y configura los horarios</p>
+              </div>
+
+              {/* ===== PASO 1: 7 CAJAS PARA SELECCIONAR DÍAS ===== */}
+              <div className="days-selection-container">
+                <h4>Selecciona los días de atención:</h4>
+                
+                <div className="days-grid">
+                  {businessDays.map(day => (
+                    <div 
+                      key={day.id} 
+                      className={`day-item ${day.selected ? 'selected' : ''} ${day.closed ? 'closed' : ''}`}
+                      onClick={() => toggleDaySelection(day.id)}
+                    >
+                      <div className="day-content">
+                        <h4 className="day-name">{day.label}</h4>
+                        <div className={`day-checkbox ${day.selected ? 'selected' : ''}`}>
+                          {day.selected && '✓'}
+                        </div>
+                      </div>
+                      
+                      <button
+                        type="button"
+                        className={`day-close-btn ${day.closed ? 'closed' : ''}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleDayClosed(day.id);
+                        }}
+                        title={day.closed ? 'Abrir día' : 'Cerrar día'}
+                      >
+                        {day.closed ? '✕' : '○'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="selected-days-info">
+                  <span className="selected-days-count">
+                    {selectedDaysCount} días seleccionados
+                  </span>
+                  {closedDaysCount > 0 && (
+                    <span style={{ color: '#ff4444' }}>
+                      • {closedDaysCount} días cerrados
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* ===== PASO 2: CONFIGURAR HORARIO PARA DÍAS SELECCIONADOS ===== */}
+              <div className="hours-config-container">
+                <h4>Configurar horario para días seleccionados:</h4>
+                <div className="hours-form">
+                  <div className="hours-input-group">
+                    <div className="time-field">
+                      <label>Hora de apertura:</label>
+                      <div className="time-input-wrapper">
+                        <input
+                          type="time"
+                          className="time-input"
+                          value={defaultOpenTime}
+                          onChange={(e) => setDefaultOpenTime(e.target.value)}
+                        />
+                        <span className="time-format">{formatTime(defaultOpenTime)}</span>
+                      </div>
+                    </div>
+                    
+                    <div className="time-separator">a</div>
+                    
+                    <div className="time-field">
+                      <label>Hora de cierre:</label>
+                      <div className="time-input-wrapper">
+                        <input
+                          type="time"
+                          className="time-input"
+                          value={defaultCloseTime}
+                          onChange={(e) => setDefaultCloseTime(e.target.value)}
+                        />
+                        <span className="time-format">{formatTime(defaultCloseTime)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <button 
+                    type="button" 
+                    className="apply-hours-btn"
+                    onClick={applyHoursToSelectedDays}
+                    disabled={selectedDaysCount === 0}
+                  >
+                    Aplicar a {selectedDaysCount} días seleccionados
+                  </button>
+                  
+                  <p className="hours-help">
+                    El horario configurado se aplicará a todos los días seleccionados
+                  </p>
+                </div>
+              </div>
+
+              {/* ===== PASO 3: RESUMEN VISUAL DE HORARIOS ===== */}
+              <div className="hours-summary-container">
+                <h4>Resumen de horarios:</h4>
+                
+                {openDays.length > 0 ? (
+                  <div className="summary-grid">
+                    {openDays.map(day => (
+                      <div key={day.id} className="summary-day-item">
+                        <div className="summary-day-header">
+                          <span className="summary-day-name">{day.label}</span>
+                          <span className="summary-day-status">Activo</span>
+                        </div>
+                        <div className="summary-day-hours">
+                          {formatTime(day.openTime)} - {formatTime(day.closeTime)}
+                        </div>
+                      </div>
+                    ))}
+                    
+                    {businessDays.filter(day => day.closed).map(day => (
+                      <div key={day.id} className="summary-day-item">
+                        <div className="summary-day-header">
+                          <span className="summary-day-name">{day.label}</span>
+                          <span className="summary-day-status closed">Cerrado</span>
+                        </div>
+                        <div className="summary-day-hours">
+                          No disponible
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="empty-summary">
+                    <div className="empty-icon">📅</div>
+                    <p>No hay días seleccionados para mostrar</p>
+                    <p style={{ fontSize: '0.9rem', color: '#666' }}>
+                      Selecciona días en las casillas superiores y configura sus horarios
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* ===== ACCIONES RÁPIDAS ===== */}
+              <div className="days-actions">
+                <button 
+                  type="button" 
+                  className="days-action-btn select-all"
+                  onClick={selectAllDays}
+                >
+                  Seleccionar Todos
+                </button>
+                <button 
+                  type="button" 
+                  className="days-action-btn"
+                  onClick={selectWeekdays}
+                >
+                  Solo Laborales
+                </button>
+                <button 
+                  type="button" 
+                  className="days-action-btn"
+                  onClick={selectWeekend}
+                >
+                  Solo Fin de Semana
+                </button>
+                <button 
+                  type="button" 
+                  className="days-action-btn"
+                  onClick={deselectAllDays}
+                >
+                  Limpiar Selección
+                </button>
+                <button 
+                  type="button" 
+                  className="days-action-btn clear-all"
+                  onClick={markAllClosed}
+                >
+                  Marcar Todos Cerrados
+                </button>
+              </div>
+            </div>
+
+            {/* Sección de Ubicación */}
+            <div className="location-section">
+              <div className="location-header">
+                <h3 style={{ margin: 0 }}>📍 Ubicación de la Tienda</h3>
+                <div 
+                  className="location-toggle"
+                  onClick={toggleLocation}
+                >
+                  <span>Mostrar ubicación</span>
+                  <div className={`toggle-switch ${storeData.location.enabled ? 'active' : ''}`}>
+                    <div className="toggle-slider"></div>
+                  </div>
+                </div>
+              </div>
+              
+              {storeData.location.enabled && (
+                <>
+                  <div className="map-search-container">
+                    <div className="address-search">
+                      <input
+                        type="text"
+                        value={addressInput}
+                        onChange={(e) => setAddressInput(e.target.value)}
+                        placeholder="Ej: Calle Principal 123, Ciudad, País"
+                        onKeyPress={(e) => e.key === 'Enter' && searchLocation()}
+                      />
+                      <button 
+                        type="button" 
+                        className="btn-search-location"
+                        onClick={searchLocation}
+                      >
+                        🔍 Buscar
+                      </button>
+                    </div>
+                    <small className="form-help">Ingresa tu dirección para mostrar en el mapa</small>
+                  </div>
+                  
+                  {storeData.location.address && (
+                    <div className="map-container">
+                      <iframe
+                        width="100%"
+                        height="300"
+                        style={{ border: 0, borderRadius: '10px' }}
+                        loading="lazy"
+                        allowFullScreen
+                        referrerPolicy="no-referrer-when-downgrade"
+                        src={`https://maps.google.com/maps?q=${encodeURIComponent(storeData.location.address)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                        title="Ubicación de la tienda"
+                      >
+                      </iframe>
+                      <small className="map-credit">
+                        Mapa proporcionado por <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps</a>
+                      </small>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           </div>
 
@@ -382,56 +1142,85 @@ export function CreateStorePage() {
             </div>
           </div>
 
+          {/* ========== SECCIÓN DE REDES SOCIALES MEJORADA ========== */}
           <div className="form-section">
             <h2>📱 Redes Sociales (opcional)</h2>
             <p className="section-subtitle">Conecta tus redes sociales para que los clientes puedan seguirte</p>
             
+            {/* Facebook */}
             <div className="form-group">
-              <label htmlFor="instagram">Instagram</label>
               <div className="social-input">
-                <span className="social-prefix">@</span>
-                <input
-                  type="text"
-                  id="instagram"
-                  name="instagram"
-                  value={storeData.socialMedia.instagram}
-                  onChange={handleSocialMediaChange}
-                  placeholder="tu_usuario"
-                />
-              </div>
-              <small className="form-help">Solo el nombre de usuario, sin @</small>
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="facebook">Facebook</label>
-              <div className="social-input">
-                <span className="social-prefix">fb.com/</span>
+                <div className="social-prefix">
+                  <span className="social-logo facebook"></span>
+                  <span>Facebook</span>
+                </div>
                 <input
                   type="text"
                   id="facebook"
                   name="facebook"
                   value={storeData.socialMedia.facebook}
                   onChange={handleSocialMediaChange}
-                  placeholder="tu-pagina"
+                  placeholder="https://facebook.com/tu-pagina"
                 />
               </div>
-              <small className="form-help">Solo el nombre de la página, sin la URL completa</small>
+              <small className="form-help">URL completa de tu página de Facebook</small>
             </div>
 
+            {/* Instagram */}
             <div className="form-group">
-              <label htmlFor="tiktok">TikTok</label>
               <div className="social-input">
-                <span className="social-prefix">@</span>
+                <div className="social-prefix">
+                  <span className="social-logo instagram"></span>
+                  <span>Instagram</span>
+                </div>
+                <input
+                  type="text"
+                  id="instagram"
+                  name="instagram"
+                  value={storeData.socialMedia.instagram}
+                  onChange={handleSocialMediaChange}
+                  placeholder="https://instagram.com/tu_usuario"
+                />
+              </div>
+              <small className="form-help">URL completa de tu perfil de Instagram</small>
+            </div>
+
+            {/* TikTok */}
+            <div className="form-group">
+              <div className="social-input">
+                <div className="social-prefix">
+                  <span className="social-logo tiktok"></span>
+                  <span>TikTok</span>
+                </div>
                 <input
                   type="text"
                   id="tiktok"
                   name="tiktok"
                   value={storeData.socialMedia.tiktok}
                   onChange={handleSocialMediaChange}
-                  placeholder="tu_usuario"
+                  placeholder="https://tiktok.com/@tu_usuario"
                 />
               </div>
-              <small className="form-help">Solo el nombre de usuario, sin @</small>
+              <small className="form-help">URL completa de tu perfil de TikTok</small>
+            </div>
+
+            {/* WhatsApp */}
+            <div className="form-group">
+              <div className="social-input">
+                <div className="social-prefix">
+                  <span className="social-logo whatsapp"></span>
+                  <span>WhatsApp</span>
+                </div>
+                <input
+                  type="text"
+                  id="whatsapp"
+                  name="whatsapp"
+                  value={storeData.socialMedia.whatsapp}
+                  onChange={handleSocialMediaChange}
+                  placeholder="+34123456789"
+                />
+              </div>
+              <small className="form-help">Número de WhatsApp con código de país</small>
             </div>
           </div>
 
@@ -538,20 +1327,33 @@ export function CreateStorePage() {
                 <span className="summary-value">{storeData.contactEmail || 'No definido'}</span>
               </div>
               <div className="summary-item">
-                <span className="summary-label">Imágenes:</span>
+                <span className="summary-label">WhatsApp:</span>
+                <span className="summary-value">{storeData.socialMedia.whatsapp || 'No agregado'}</span>
+              </div>
+              <div className="summary-item">
+                <span className="summary-label">Etiquetas simples:</span>
+                <span className="summary-value">{simpleTags.length} elementos</span>
+              </div>
+              <div className="summary-item">
+                <span className="summary-label">Días atención:</span>
+                <span className="summary-value">{selectedDaysCount} días seleccionados</span>
+              </div>
+              <div className="summary-item">
+                <span className="summary-label">Días cerrados:</span>
+                <span className="summary-value">{closedDaysCount} días</span>
+              </div>
+              <div className="summary-item">
+                <span className="summary-label">Horario:</span>
                 <span className="summary-value">
-                  {(logoPreview ? 'Logo ' : '') + (bannerPreview ? 'Banner' : '') || 'Ninguna'}
+                  {openDays.length > 0 ? getScheduleSummary() : 'No configurado'}
                 </span>
               </div>
-            </div>
-          </div>
-
-          <div className="form-notice">
-            <div className="notice-icon">💾</div>
-            <div className="notice-content">
-              <h3>Modo Estático - Información Importante</h3>
-              <p>Tu tienda se guardará en tu navegador (localStorage). Para acceder a ella más tarde, usa el mismo navegador y dispositivo.</p>
-              <p>En una versión con backend, esta información se guardaría en un servidor seguro con copias de seguridad.</p>
+              <div className="summary-item">
+                <span className="summary-label">Ubicación:</span>
+                <span className="summary-value">
+                  {storeData.location.enabled ? (storeData.location.address ? 'Con mapa' : 'Sin dirección') : 'No activada'}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -580,87 +1382,98 @@ export function CreateStorePage() {
             </button>
           </div>
         </form>
+
+        {/* Modales */}
+        <ConfirmModal
+          isOpen={showSuccessModal}
+          onClose={handleGoToStore}
+          onConfirm={handleGoToStore}
+          title="✅ ¡Tienda Creada!"
+          type="success"
+          confirmText="Ir a Mi Tienda"
+          cancelText="Agregar Productos"
+          onCancel={handleAddProducts}
+          message={
+            <>
+              <p><strong>¡Felicidades! Tu tienda ha sido creada exitosamente.</strong></p>
+              <p style={{ margin: '15px 0' }}>Nombre: <strong style={{ color: '#D4AF37' }}>{storeData.name}</strong></p>
+              
+              <div style={{ background: 'rgba(212, 175, 55, 0.05)', padding: '15px', borderRadius: '8px', margin: '20px 0' }}>
+                <p style={{ marginBottom: '10px' }}><strong>Resumen de configuración:</strong></p>
+                <div style={{ textAlign: 'left' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                    <span style={{ color: '#D4AF37' }}>🏷️</span>
+                    <span><strong>{simpleTags.length + advancedTags.length}</strong> etiquetas totales</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                    <span style={{ color: '#D4AF37' }}>📅</span>
+                    <span><strong>{selectedDaysCount} días</strong> de atención seleccionados</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                    <span style={{ color: '#D4AF37' }}>🕐</span>
+                    <span>Horario: <strong>{openDays.length > 0 ? getScheduleSummary() : 'No configurado'}</strong></span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                    <span style={{ color: '#D4AF37' }}>🚫</span>
+                    <span><strong>{closedDaysCount} días</strong> cerrados</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                    <span style={{ color: '#D4AF37' }}>📱</span>
+                    <span><strong>{storeData.socialMedia.whatsapp ? 'Sí' : 'No'}</strong> WhatsApp configurado</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ color: '#D4AF37' }}>📍</span>
+                    <span>Ubicación: <strong>{storeData.location.enabled ? (storeData.location.address ? 'Con mapa' : 'Sin dirección') : 'No activada'}</strong></span>
+                  </div>
+                </div>
+              </div>
+              
+              <p style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.9rem', marginTop: '15px' }}>
+                ⚡ Tu tienda está lista para recibir clientes
+              </p>
+            </>
+          }
+        />
+
+        <ConfirmModal
+          isOpen={showReplaceModal}
+          onClose={() => setShowReplaceModal(false)}
+          onConfirm={handleReplaceStore}
+          title="⚠️ Ya Tienes una Tienda"
+          type="warning"
+          confirmText="Sí, Reemplazar"
+          cancelText="Cancelar"
+          message={
+            <>
+              <p><strong>Ya tienes una tienda creada en este navegador.</strong></p>
+              <p style={{ margin: '15px 0' }}>¿Deseas reemplazarla con esta nueva tienda?</p>
+              
+              <div style={{ background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '8px', margin: '20px 0' }}>
+                <p style={{ marginBottom: '10px', color: '#FF9800' }}><strong>Esto eliminará:</strong></p>
+                <div style={{ textAlign: 'left' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                    <span style={{ color: '#FF9800' }}>🏪</span>
+                    <span>Tu tienda actual y su configuración</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                    <span style={{ color: '#FF9800' }}>📦</span>
+                    <span>Todos los productos asociados</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ color: '#FF9800' }}>📊</span>
+                    <span>Estadísticas e información guardada</span>
+                  </div>
+                </div>
+              </div>
+              
+              <p style={{ color: '#FF9800', fontWeight: 'bold', fontSize: '1.1rem' }}>
+                ⚠️ Esta acción NO se puede deshacer.
+              </p>
+            </>
+          }
+        />
       </div>
-
-      {/* Modal de éxito */}
-      <ConfirmModal
-        isOpen={showSuccessModal}
-        onClose={handleGoToStore}
-        onConfirm={handleGoToStore}
-        title="✅ ¡Tienda Creada!"
-        type="success"
-        confirmText="Ir a Mi Tienda"
-        cancelText="Agregar Productos"
-        onCancel={handleAddProducts}
-        message={
-          <>
-            <p><strong>¡Felicidades! Tu tienda ha sido creada exitosamente.</strong></p>
-            <p style={{ margin: '15px 0' }}>Nombre: <strong style={{ color: '#c9a227' }}>{storeData.name}</strong></p>
-            
-            <div style={{ background: 'rgba(201, 162, 39, 0.05)', padding: '15px', borderRadius: '8px', margin: '20px 0' }}>
-              <p style={{ marginBottom: '10px' }}><strong>¿Qué sigue?</strong></p>
-              <div style={{ textAlign: 'left' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                  <span style={{ color: '#c9a227' }}>🏪</span>
-                  <span>Personalizar el diseño de tu tienda</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                  <span style={{ color: '#c9a227' }}>📦</span>
-                  <span>Agregar tus productos</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ color: '#c9a227' }}>📱</span>
-                  <span>Compartir con tus clientes</span>
-                </div>
-              </div>
-            </div>
-            
-            <p style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.9rem', marginTop: '15px' }}>
-              ⚡ Tu tienda se guardó en tu navegador. ¡No cierres esta pestaña!
-            </p>
-          </>
-        }
-      />
-
-      {/* Modal para reemplazar tienda existente */}
-      <ConfirmModal
-        isOpen={showReplaceModal}
-        onClose={() => setShowReplaceModal(false)}
-        onConfirm={handleReplaceStore}
-        title="⚠️ Ya Tienes una Tienda"
-        type="warning"
-        confirmText="Sí, Reemplazar"
-        cancelText="Cancelar"
-        message={
-          <>
-            <p><strong>Ya tienes una tienda creada en este navegador.</strong></p>
-            <p style={{ margin: '15px 0' }}>¿Deseas reemplazarla con esta nueva tienda?</p>
-            
-            <div style={{ background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '8px', margin: '20px 0' }}>
-              <p style={{ marginBottom: '10px', color: '#FF9800' }}><strong>Esto eliminará:</strong></p>
-              <div style={{ textAlign: 'left' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                  <span style={{ color: '#FF9800' }}>🏪</span>
-                  <span>Tu tienda actual y su configuración</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                  <span style={{ color: '#FF9800' }}>📦</span>
-                  <span>Todos los productos asociados</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ color: '#FF9800' }}>📊</span>
-                  <span>Estadísticas e información guardada</span>
-                </div>
-              </div>
-            </div>
-            
-            <p style={{ color: '#FF9800', fontWeight: 'bold', fontSize: '1.1rem' }}>
-              ⚠️ Esta acción NO se puede deshacer.
-            </p>
-          </>
-        }
-      />
-    </>
+    </div>
   );
 }
 

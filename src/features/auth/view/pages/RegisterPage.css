@@ -1,32 +1,178 @@
-/* src/features/auth/view/pages/RegisterPage.css */
-/* Reutilizamos los mismos estilos del login con pequeñas adaptaciones */
+/* src/features/auth/registro.css */
+/* Nueva paleta: blanco principal, negro secundario */
 
-/* Contenedor específico para registro */
+:root {
+  --primary-color: #ffffff;
+  --secondary-color: #000000;
+  --accent-color: #333333;
+  --light-gray: #f8f8f8;
+  --border-color: #e0e0e0;
+  --text-primary: #000000;
+  --text-secondary: #666666;
+}
+
+/* Estilos globales para quitar scroll */
+body.no-scroll {
+  overflow: hidden !important;
+  height: 100vh;
+}
+
+/* Contenedor principal */
+.registro-root {
+  min-height: 100vh;
+  background-color: var(--secondary-color);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Contenedor específico para registro - AGRANDADO */
 .registro-container {
-  max-width: 400px;
+  max-width: 550px;
   z-index: 100;
   margin: 0 auto;
-  padding-top: 60px; /* Un poco menos de padding que login */
+  padding-top: 40px;
 }
 
-/* Ajustes específicos para formulario de registro */
-.registro-root .field {
-  margin-bottom: 20px; /* Menos espacio entre campos */
+/* Contenedor del formulario - AGRANDADO */
+.formbg-outer {
+  width: 100%;
+  max-width: 550px;
+  margin: 30px auto 0;
 }
 
-.registro-root .form-hint {
+.formbg {
+  background-color: var(--primary-color);
+  border-radius: 15px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.formbg-inner {
+  padding: 40px 48px !important;
+}
+
+/* Campos del formulario */
+.field {
+  margin-bottom: 24px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 1rem;
+  color: var(--text-primary);
+  background-color: var(--primary-color);
+  transition: border-color 0.3s ease;
+  box-sizing: border-box;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--secondary-color);
+}
+
+/* Labels */
+label {
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 8px;
   display: block;
-  margin-top: 5px;
-  font-size: 0.85rem;
-  color: var(--gold-light);
 }
 
-/* Estilos para la sección de beneficios */
+/* Botones */
+.form-button {
+  width: 100%;
+  padding: 16px;
+  background-color: var(--secondary-color);
+  color: var(--primary-color);
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.form-button:hover:not(:disabled) {
+  background-color: #333333;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.form-button:disabled {
+  background-color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+/* Botón de demostración */
+.demo-button {
+  width: 100%;
+  padding: 14px;
+  background-color: transparent;
+  border: 2px dashed #cccccc;
+  color: var(--text-secondary);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.demo-button:hover {
+  border-color: var(--secondary-color);
+  color: var(--text-primary);
+}
+
+/* Enlaces */
+a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+a:hover {
+  opacity: 0.8;
+}
+
+/* Mensajes de error */
+.error-message {
+  background-color: rgba(255, 87, 87, 0.1);
+  border: 1px solid #ff5757;
+  color: #ff0000;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  text-align: center;
+  font-size: 0.95rem;
+  animation: shake 0.5s ease-in-out;
+}
+
+/* Sección de beneficios */
 .benefits-section {
+  background-color: var(--light-gray);
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  padding: 20px;
+  margin-top: 25px;
+  text-align: left;
   animation: fadeIn 0.5s ease-in;
 }
 
+.benefits-list {
+  list-style: none;
+  padding-left: 0;
+  font-size: 0.9rem;
+}
+
 .benefits-list li {
+  color: var(--text-primary);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   transition: transform 0.2s ease;
 }
 
@@ -34,11 +180,48 @@
   transform: translateX(5px);
 }
 
-/* Estilos para mensajes de error */
-.error-message {
-  animation: shake 0.5s ease-in-out;
+/* Sección "ya tengo cuenta" */
+.already-account-section {
+  text-align: center;
+  margin-bottom: 24px;
 }
 
+.already-account-section p {
+  color: var(--text-primary);
+  margin-bottom: 15px;
+  font-size: 0.95rem;
+}
+
+.login-redirect-btn {
+  display: inline-block;
+  padding: 12px 28px;
+  background: transparent;
+  border: 2px solid var(--secondary-color);
+  color: var(--text-primary);
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+
+.login-redirect-btn:hover {
+  background: var(--secondary-color);
+  color: var(--primary-color);
+}
+
+/* Footer */
+.footer-link {
+  padding-top: 30px;
+  text-align: center;
+}
+
+.footer-link p {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+/* Animaciones */
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
@@ -56,20 +239,45 @@
   }
 }
 
-/* Responsive para registro */
+/* Responsive */
 @media (max-width: 768px) {
   .registro-container {
-    padding-top: 40px;
+    padding-top: 30px;
+  }
+  
+  .formbg-inner {
+    padding: 30px 24px !important;
+  }
+  
+  .formbg-outer {
+    max-width: 90%;
   }
   
   .benefits-section {
-    padding: 12px;
-    font-size: 0.9rem;
+    padding: 15px;
+    font-size: 0.85rem;
   }
 }
 
 @media (max-width: 480px) {
   .registro-container {
     padding-top: 20px;
+  }
+  
+  .formbg-inner {
+    padding: 25px 20px !important;
+  }
+  
+  .formbg-outer {
+    max-width: 95%;
+  }
+  
+  .already-account-section p {
+    font-size: 0.9rem;
+  }
+  
+  .login-redirect-btn {
+    padding: 10px 20px;
+    font-size: 0.9rem;
   }
 }
