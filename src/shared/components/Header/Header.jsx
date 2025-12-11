@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../../context/ThemeContext';
+import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
 import './Header.css';
 
 export function Header() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const navigate = useNavigate();
+  const { theme, toggleTheme, isDark } = useTheme();
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -19,11 +22,11 @@ export function Header() {
     navigate('/');
   };
 
-  const handleLogin = () => {
+  const handleLoginClick = () => {
     navigate('/login');
   };
 
-  const handleRegister = () => {
+  const handleRegisterClick = () => {
     navigate('/registro');
   };
 
@@ -56,16 +59,54 @@ export function Header() {
           </form>
         </div>
 
+        {/* Desplegable de categorías - reemplaza botón de planos */}
+        <div className="header-categories">
+          <CategoryDropdown />
+        </div>
+
+        {/* Botón de cambio de tema */}
+        <button 
+          className="theme-toggle-btn" 
+          onClick={toggleTheme}
+          aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+          title={isDark ? 'Modo Día' : 'Modo Noche'}
+        >
+          <div className="theme-toggle-icon">
+            {isDark ? (
+              // Icono de Sol (modo día)
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="5"/>
+                <line x1="12" y1="1" x2="12" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="23"/>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                <line x1="1" y1="12" x2="3" y2="12"/>
+                <line x1="21" y1="12" x2="23" y2="12"/>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+              </svg>
+            ) : (
+              // Icono de Luna (modo noche)
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+            )}
+          </div>
+          <span className="theme-toggle-text">
+            {isDark ? 'Día' : 'Noche'}
+          </span>
+        </button>
+
         {/* Botones de autenticación */}
         <div className="header-auth">
-          <button className="auth-btn auth-btn--login" onClick={handleLogin}>
+          <button className="auth-btn auth-btn--login" onClick={handleLoginClick}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
               <circle cx="12" cy="7" r="4"/>
             </svg>
             <span>Iniciar Sesión</span>
           </button>
-          <button className="auth-btn auth-btn--register" onClick={handleRegister}>
+          <button className="auth-btn auth-btn--register" onClick={handleRegisterClick}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
               <circle cx="9" cy="7" r="4"/>

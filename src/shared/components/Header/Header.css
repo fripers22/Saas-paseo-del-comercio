@@ -1,10 +1,15 @@
 .site-header {
-  background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
-  border-bottom: 2px solid #c9a227;
+  background: var(--header-bg);
+  border-bottom: 2px solid var(--color-border-accent);
   position: sticky;
   top: 0;
   z-index: 1000;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--header-shadow);
+}
+
+/* En modo oscuro, el borde inferior es dorado */
+:root[data-theme='dark'] .site-header {
+  border-bottom-color: var(--color-accent-gold);
 }
 
 .header-container {
@@ -26,7 +31,7 @@
   font-family: 'Playfair Display', serif;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #c9a227;
+  color: var(--color-accent-black);
   margin: 0;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -34,13 +39,22 @@
 }
 
 .header-logo:hover .header-logo-text {
-  color: #d4b13f;
+  color: var(--color-accent-black-light);
+}
+
+/* Excepción: En modo oscuro, el logo sigue siendo dorado */
+:root[data-theme='dark'] .header-logo-text {
+  color: var(--color-accent-gold);
+}
+
+:root[data-theme='dark'] .header-logo:hover .header-logo-text {
+  color: var(--color-accent-gold-light);
 }
 
 /* Barra de búsqueda */
 .header-search {
   flex: 1;
-  max-width: 600px;
+  max-width: 500px;
 }
 
 .search-form {
@@ -52,23 +66,23 @@
 .search-input {
   width: 100%;
   padding: 0.65rem 3rem 0.65rem 1rem;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(201, 162, 39, 0.3);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--input-text);
   font-size: 0.9rem;
   transition: all 0.3s ease;
 }
 
 .search-input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--input-placeholder);
 }
 
 .search-input:focus {
   outline: none;
-  background: rgba(255, 255, 255, 0.12);
-  border-color: #c9a227;
-  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.1);
+  background: var(--input-bg);
+  border-color: var(--input-focus-border);
+  box-shadow: 0 0 0 3px var(--overlay-light);
 }
 
 .search-btn {
@@ -76,7 +90,7 @@
   right: 0.5rem;
   background: transparent;
   border: none;
-  color: #c9a227;
+  color: var(--color-accent-black);
   cursor: pointer;
   padding: 0.5rem;
   display: flex;
@@ -87,8 +101,69 @@
 }
 
 .search-btn:hover {
-  background: rgba(201, 162, 39, 0.1);
-  color: #d4b13f;
+  background: var(--overlay-light);
+  color: var(--color-accent-black-light);
+}
+
+/* En modo oscuro, el botón de búsqueda es dorado */
+:root[data-theme='dark'] .search-btn {
+  color: var(--color-accent-gold);
+}
+
+:root[data-theme='dark'] .search-btn:hover {
+  color: var(--color-accent-gold-light);
+}
+
+/* Categorías dropdown */
+.header-categories {
+  flex-shrink: 0;
+}
+
+/* Botón de cambio de tema */
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  background: var(--overlay-light);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--color-accent-black);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.theme-toggle-btn:hover {
+  background: var(--overlay-medium);
+  border-color: transparent;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+/* En modo oscuro, el botón de tema es dorado */
+:root[data-theme='dark'] .theme-toggle-btn {
+  color: var(--color-accent-gold);
+}
+
+:root[data-theme='dark'] .theme-toggle-btn:hover {
+  border-color: transparent;
+}
+
+.theme-toggle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.theme-toggle-icon svg {
+  width: 100%;
+  height: 100%;
 }
 
 /* Botones de autenticación */
@@ -118,27 +193,37 @@
 
 .auth-btn--login {
   background: transparent;
-  border: 1px solid rgba(201, 162, 39, 0.5);
-  color: #c9a227;
+  border: 1px solid var(--color-border-accent);
+  color: var(--color-accent-black);
 }
 
 .auth-btn--login:hover {
-  background: rgba(201, 162, 39, 0.1);
-  border-color: #c9a227;
+  background: var(--overlay-light);
+  border-color: var(--color-accent-black-light);
   transform: translateY(-1px);
 }
 
+/* En modo oscuro, el botón de login es dorado */
+:root[data-theme='dark'] .auth-btn--login {
+  color: var(--color-accent-gold);
+  border-color: var(--color-border-accent);
+}
+
+:root[data-theme='dark'] .auth-btn--login:hover {
+  border-color: var(--color-accent-gold);
+}
+
 .auth-btn--register {
-  background: linear-gradient(135deg, #c9a227 0%, #b89020 100%);
-  border: 1px solid #c9a227;
-  color: #1a1a1a;
+  background: var(--btn-primary-bg);
+  border: 1px solid var(--color-accent-gold);
+  color: var(--btn-primary-text);
   font-weight: 700;
 }
 
 .auth-btn--register:hover {
-  background: linear-gradient(135deg, #d4b13f 0%, #c9a227 100%);
+  background: var(--btn-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(201, 162, 39, 0.4);
+  box-shadow: 0 4px 12px var(--overlay-medium);
 }
 
 /* Responsive */
@@ -159,6 +244,10 @@
   .auth-btn-text {
     display: none;
   }
+
+  .theme-toggle-text {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {
@@ -176,8 +265,23 @@
     margin-left: auto;
   }
 
-  .header-search {
+  .header-categories {
     order: 3;
+  }
+
+  .theme-toggle-btn {
+    order: 4;
+    padding: 0.6rem;
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .theme-toggle-text {
+    display: none;
+  }
+
+  .header-search {
+    order: 5;
     width: 100%;
     max-width: 100%;
   }

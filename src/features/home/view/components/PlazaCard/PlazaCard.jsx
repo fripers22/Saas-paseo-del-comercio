@@ -1,0 +1,55 @@
+import React from 'react';
+import './PlazaCard.css';
+
+/**
+ * PlazaCard - Card cuadrada minimalista para representar una plaza
+ * Muestra imagen de fondo representativa de la categoría
+ */
+const PlazaCard = ({ id, onClick, className = '', image, name, backgroundImage }) => {
+  const isClickable = onClick !== undefined;
+  
+  return (
+    <div
+      className={`plaza-card ${className}`}
+      onClick={isClickable ? onClick : undefined}
+      data-plaza-id={id}
+      role={isClickable ? "button" : undefined}
+      tabIndex={isClickable ? 0 : -1}
+      onKeyDown={isClickable ? (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick?.();
+        }
+      } : undefined}
+      style={{
+        cursor: isClickable ? 'pointer' : 'default',
+        backgroundImage: backgroundImage 
+          ? `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url(${backgroundImage})` 
+          : 'none',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
+    >
+      <div className="plaza-card-content">
+        {image && (
+          <div className="plaza-card-image-wrapper">
+            <img 
+              src={image} 
+              alt="" 
+              className="plaza-card-image"
+              loading="lazy"
+            />
+          </div>
+        )}
+        {name && (
+          <div className="plaza-card-text">
+            <div className="plaza-card-subtitle">Plaza de</div>
+            <div className="plaza-card-title">{name}</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default PlazaCard;

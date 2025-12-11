@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { ThemeProvider } from './shared/context/ThemeContext';
 
 import HomePage from './features/home/view/pages/HomePage';
 import CategoryPage from './features/category/view/pages/CategoryPage';
@@ -21,9 +22,10 @@ import DashboardLinksPage from './store/view/pages/DashboardLinksPage';
 
 function App() {
   return (
-    <Router>
-      <div style={{ margin: 0, padding: 0 }}>
-        <Routes>
+    <ThemeProvider>
+      <Router>
+        <div style={{ margin: 0, padding: 0 }}>
+          <Routes>
 
           {/* Home */}
           <Route path="/" element={<HomePage />} />
@@ -53,6 +55,7 @@ function App() {
         </Routes>
       </div>
     </Router>
+    </ThemeProvider>
   );
 }
 

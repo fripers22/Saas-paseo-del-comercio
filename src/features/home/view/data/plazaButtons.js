@@ -1,6 +1,80 @@
-// Datos normalizados para el switcher móvil
-// Cada botón puede navegar por path o ejecutar onClick.
+// Datos de las plazas para el grid de cards
+// Cada plaza representa una categoría principal del centro comercial
 
+export const plazasData = [
+  {
+    id: 'plaza-tecnologia',
+    name: 'Tecnología',
+    path: '/category/technology',
+    image: '/assets/IconsButtonsHome/computadora.avif',
+    backgroundImage: '/assets/fondocards/ftecnologia.avif',
+  },
+  {
+    id: 'plaza-comidas',
+    name: 'Comida',
+    path: '/category/food',
+    image: '/assets/IconsButtonsHome/pizza.svg',
+    backgroundImage: '/assets/fondocards/fcomidas.avif',
+  },
+  {
+    id: 'plaza-moda',
+    name: 'Ropa',
+    path: '/category/fashion',
+    image: '/assets/IconsButtonsHome/ropa.avif',
+    backgroundImage: '/assets/fondocards/fropa.avif',
+  },
+  {
+    id: 'plaza-automotriz',
+    name: 'Vehículos',
+    path: '/category/automotive',
+    image: '/assets/IconsButtonsHome/concesionario.avif',
+    backgroundImage: '/assets/fondocards/fautos.avif',
+  },
+  {
+    id: 'plaza-hogar',
+    name: 'Hogar',
+    path: '/category/home',
+    image: '/assets/IconsButtonsHome/muebles.avif',
+    backgroundImage: '/assets/fondocards/fhogar.avif',
+  },
+  {
+    id: 'plaza-servicios',
+    name: 'Servicios',
+    path: '/category/services',
+    image: '/assets/IconsButtonsHome/llave.avif',
+    backgroundImage: '/assets/fondocards/fservicios.avif',
+  },
+  {
+    id: 'plaza-belleza',
+    name: 'Belleza',
+    path: '/category/professional',
+    image: '/assets/IconsButtonsHome/esmalte.avif',
+    backgroundImage: '/assets/fondocards/fbelleza.avif',
+  },
+  {
+    id: 'plaza-salud',
+    name: 'Salud',
+    path: '/category/health',
+    image: '/assets/IconsButtonsHome/medicina.avif',
+    backgroundImage: '/assets/fondocards/fsalud.avif',
+  },
+  {
+    id: 'plaza-juguetes',
+    name: 'Juguetes',
+    path: '/category/toys',
+    image: '/assets/IconsButtonsHome/juguetes.avif',
+    backgroundImage: '/assets/fondocards/fjuguetes.avif',
+  },
+  {
+    id: 'plaza-deportes',
+    name: 'Deportes',
+    path: '/category/sports',
+    image: '/assets/IconsButtonsHome/deportes.avif',
+    backgroundImage: '/assets/fondocards/fdeportes.avif',
+  },
+];
+
+// Datos antiguos mantenidos para compatibilidad con otras partes del código
 export const plazaGroups = [
   {
     id: 'technology',
