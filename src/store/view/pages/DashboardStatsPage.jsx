@@ -3,12 +3,9 @@
 import React from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 
-// Recibe las estadísticas por props (usando Outlet context)
-import { useOutletContext } from "react-router-dom";
+// Recibe las estadísticas por props desde SellerDashboard
 
-const DashboardStatsPage = () => {
-  const { stats, products } = useOutletContext() || {};
-
+const DashboardStatsPage = ({ stats, products }) => {
   const COLORS = ['#1976d2', '#c9a227', '#43a047', '#d32f2f', '#7e57c2', '#ff9800'];
 
   const barData = products ? products.map(p => ({ name: p.name, clicks: p.clicks ?? 0 })) : [];

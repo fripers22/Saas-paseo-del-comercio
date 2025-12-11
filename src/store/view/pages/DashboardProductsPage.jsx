@@ -1,8 +1,6 @@
 import React from "react";
-import { useOutletContext } from "react-router-dom";
 
-const DashboardProductsPage = () => {
-  const { products } = useOutletContext() || {};
+const DashboardProductsPage = ({ products }) => {
 
   return (
     <div style={{ color: '#fff', padding: '2rem', maxWidth: 1100, margin: '0 auto' }}>

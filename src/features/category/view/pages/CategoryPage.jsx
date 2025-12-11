@@ -12,7 +12,7 @@
  */
 
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '../../../../lib/navigation';
 import { useCategoryViewModel } from '../../viewmodel/useCategoryViewModel';
 import Header from '../../../../shared/components/Header';
 import CategoryHeader from '../components/CategoryHeader';

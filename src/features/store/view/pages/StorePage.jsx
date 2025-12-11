@@ -10,7 +10,8 @@
  */
 
 import React, { useState } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate } from '../../../../lib/navigation';
+import { useRouter } from 'next/router';
 import Header from '../../../../shared/components/Header';
 import StoreStand from '../components/StoreStand';
 import StoreProducts from '../components/StoreProducts';
@@ -33,14 +34,14 @@ const CATEGORY_BACKGROUNDS = {
 
 const StorePage = () => {
   const { storeId } = useParams();
-  const [searchParams] = useSearchParams();
+  const router = useRouter();
   const navigate = useNavigate();
   
   // Estado para el modal de producto
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
-  const categoryType = searchParams.get('category') || 'technology';
+  const categoryType = router.query.category || 'technology';
   
   const { 
     store, 

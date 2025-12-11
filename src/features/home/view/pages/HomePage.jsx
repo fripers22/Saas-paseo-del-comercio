@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from '../../../../lib/navigation';
 import Header from '../../../../shared/components/Header';
 import FacadeFullScreen from '../components/FacadeFullScreenHome/FacadeFullScreen';
 import { useHomeViewModel } from '../../viewmodel/useHomeViewModel';
@@ -11,6 +11,9 @@ import './HomePage.css';
 // 🖼️ Hook para precargar imágenes críticas de HomePage
 const useImagePreloader = () => {
   useEffect(() => {
+    // Solo ejecutar en el cliente (Next.js SSR protection)
+    if (typeof window === 'undefined') return;
+    
     const preloadImages = () => {
       const isMobile = window.innerWidth <= 768;
       const imageUrl = isMobile 

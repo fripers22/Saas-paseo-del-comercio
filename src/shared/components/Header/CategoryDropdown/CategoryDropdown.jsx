@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '../../../../lib/navigation';
 import { categoryTree } from '../../../../features/home/view/data/plazaCategories';
 import './CategoryDropdown.css';
 

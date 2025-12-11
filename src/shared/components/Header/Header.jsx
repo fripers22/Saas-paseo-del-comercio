@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '../../../lib/navigation';
 import { useTheme } from '../../context/ThemeContext';
 import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
 import './Header.css';

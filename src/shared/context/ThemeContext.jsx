@@ -12,16 +12,26 @@ export const useTheme = () => {
 
 export const ThemeProvider = ({ children }) => {
   // Obtener tema guardado del localStorage o usar 'light' por defecto
-  const [theme, setTheme] = useState(() => {
+  // Evitar error de hidratación en Next.js con useState + useEffect
+  const [theme, setTheme] = useState('light');
+  const [mounted, setMounted] = useState(false);
+
+  // Cargar tema desde localStorage solo en el cliente
+  useEffect(() => {
+    setMounted(true);
     const savedTheme = localStorage.getItem('app-theme');
-    return savedTheme || 'light';
-  });
+    if (savedTheme) {
+      setTheme(savedTheme);
+    }
+  }, []);
 
   // Aplicar el tema al documento y guardar en localStorage
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('app-theme', theme);
-  }, [theme]);
+    if (mounted) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('app-theme', theme);
+    }
+  }, [theme, mounted]);
 
   const toggleTheme = () => {
     setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'));
