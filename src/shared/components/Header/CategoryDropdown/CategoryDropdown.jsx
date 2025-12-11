@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from '../../../../lib/navigation';
 import { categoryTree } from '../../../../features/home/view/data/plazaCategories';
-import './CategoryDropdown.css';
+// CSS importado en _app.jsx
 
 /**
  * CategoryDropdown - Mega menú estilo Tesla con hover

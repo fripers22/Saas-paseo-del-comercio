@@ -1,5 +1,5 @@
 import StarRating from '../StarRating';
-import './ProductCard.css';
+// CSS importado en _app.jsx
 
 export function ProductCard({ product, formatPrice, onClick }) {
   return (

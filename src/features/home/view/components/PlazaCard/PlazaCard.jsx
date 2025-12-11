@@ -1,5 +1,5 @@
 import React from 'react';
-import './PlazaCard.css';
+// CSS importado en _app.jsx
 
 /**
  * PlazaCard - Card cuadrada minimalista para representar una plaza

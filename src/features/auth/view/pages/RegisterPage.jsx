@@ -1,6 +1,8 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from '../../../../lib/navigation';
-import './RegisterPage.css';
+import { useNavigate } from '../../../../lib/navigation';
+// CSS importado en _app.jsx
 
 function RegisterPage() {
   const navigate = useNavigate();
@@ -376,21 +378,37 @@ function RegisterPage() {
                         }}
                       />
                       Acepto los{' '}
-                      <Link to="/terminos" style={{ 
-                        color: '#000000',
-                        textDecoration: 'underline',
-                        fontWeight: '600'
-                      }}>
+                      <a
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigate('/terminos');
+                        }}
+                        style={{ 
+                          color: '#000000',
+                          textDecoration: 'underline',
+                          fontWeight: '600',
+                          cursor: 'pointer'
+                        }}
+                      >
                         Términos y Condiciones
-                      </Link>{' '}
+                      </a>{' '}
                       y la{' '}
-                      <Link to="/privacidad" style={{ 
-                        color: '#000000',
-                        textDecoration: 'underline',
-                        fontWeight: '600'
-                      }}>
+                      <a
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigate('/privacidad');
+                        }}
+                        style={{ 
+                          color: '#000000',
+                          textDecoration: 'underline',
+                          fontWeight: '600',
+                          cursor: 'pointer'
+                        }}
+                      >
                         Política de Privacidad
-                      </Link>{' '}
+                      </a>{' '}
                       *
                     </label>
                   </div>
@@ -418,15 +436,19 @@ function RegisterPage() {
                   </div>
 
                   <div className="already-account-section margin-b-24 text-center">
-                    <p style={{ 
+                    <p style={{
                       color: '#000000',
                       marginBottom: '15px',
                       fontSize: '0.95rem'
                     }}>
                       ¿Ya eres parte de nuestra comunidad?
                     </p>
-                    <Link 
-                      to="/login" 
+                    <a 
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate('/login');
+                      }}
                       className="login-redirect-btn"
                       style={{
                         display: 'inline-block',
@@ -438,7 +460,8 @@ function RegisterPage() {
                         textDecoration: 'none',
                         fontWeight: '600',
                         fontSize: '0.95rem',
-                        transition: 'all 0.3s ease'
+                        transition: 'all 0.3s ease',
+                        cursor: 'pointer'
                       }}
                       onMouseEnter={(e) => {
                         e.target.style.background = '#000000';
@@ -450,7 +473,7 @@ function RegisterPage() {
                       }}
                     >
                       🔓 ¿Ya tienes cuenta? ¡Inicia sesión!
-                    </Link>
+                    </a>
                   </div>
 
                   <div className="field">
@@ -566,20 +589,36 @@ function RegisterPage() {
             </div>
 
             <div className="listing padding-top--24 padding-bottom--24 flex-flex center-center" style={{ gap: '20px' }}>
-              <Link to="/terminos" style={{ 
-                color: '#000000',
-                textDecoration: 'none',
-                fontSize: '0.9rem'
-              }}>
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/terminos');
+                }}
+                style={{ 
+                  color: '#000000',
+                  textDecoration: 'none',
+                  fontSize: '0.9rem',
+                  cursor: 'pointer'
+                }}
+              >
                 Términos
-              </Link>
-              <Link to="/privacidad" style={{ 
-                color: '#000000',
-                textDecoration: 'none',
-                fontSize: '0.9rem'
-              }}>
+              </a>
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/privacidad');
+                }}
+                style={{ 
+                  color: '#000000',
+                  textDecoration: 'none',
+                  fontSize: '0.9rem',
+                  cursor: 'pointer'
+                }}
+              >
                 Privacidad
-              </Link>
+              </a>
             </div>
             <p style={{ 
               color: '#666666',

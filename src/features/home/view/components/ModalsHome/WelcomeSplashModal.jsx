@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import "./WelcomeSplashModal.css";
+// CSS importado en _app.jsx
 
 export default function WelcomeSplashModal({ open, onClose }) {
   useEffect(() => {

@@ -20,7 +20,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import './ProductModal.css';
+// CSS importado en _app.jsx
 
 /**
  * WhatsApp SVG Icon Component

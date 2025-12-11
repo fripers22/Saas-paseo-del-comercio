@@ -1,4 +1,4 @@
-import './Footer.css';
+// CSS importado en _app.jsx
 
 export function Footer() {
   const currentYear = new Date().getFullYear();

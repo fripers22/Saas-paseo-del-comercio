@@ -1,3 +1,5 @@
+'use client';
+
 import { createContext, useContext, useState, useEffect } from 'react';
 
 const ThemeContext = createContext();
@@ -18,6 +20,7 @@ export const ThemeProvider = ({ children }) => {
 
   // Cargar tema desde localStorage solo en el cliente
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     setMounted(true);
     const savedTheme = localStorage.getItem('app-theme');
     if (savedTheme) {
@@ -27,6 +30,7 @@ export const ThemeProvider = ({ children }) => {
 
   // Aplicar el tema al documento y guardar en localStorage
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     if (mounted) {
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem('app-theme', theme);

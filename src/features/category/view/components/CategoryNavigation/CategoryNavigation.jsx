@@ -10,7 +10,7 @@
  */
 
 import { useNavigate } from '../../../../../lib/navigation';
-import './CategoryNavigation.css';
+// CSS importado en _app.jsx
 
 const CategoryNavigation = ({ currentCategory }) => {
   const navigate = useNavigate();

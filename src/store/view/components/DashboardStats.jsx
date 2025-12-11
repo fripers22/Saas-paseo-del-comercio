@@ -1,5 +1,5 @@
 import React from "react";
-import "./DashboardStats.css";
+// CSS importado en _app.jsx
 
 // 📈 MINI GRÁFICO CIRCULAR DE PROGRESO
 const CircularProgress = ({ percentage, size = 60, strokeWidth = 4 }) => {

@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Category Page Component
  * 
@@ -21,7 +23,7 @@ import ProductsGrid from '../components/ProductsGrid';
 import CategoryNavigation from '../components/CategoryNavigation';
 import ProductModal from '../../../store/view/components/ProductModal';
 import Footer from '../../../../shared/components/Footer';
-import './CategoryPage.css';
+// CSS importado en _app.jsx
 
 // Mapeo de IDs de categoría a nombres, iconos e imágenes de fondo
 const CATEGORY_CONFIG = {

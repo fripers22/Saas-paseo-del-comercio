@@ -8,6 +8,8 @@ export default function PlanosModal({ open, onClose, plazaHandlers = {} }) {
 
   // Detectar móvil
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
     const mq = window.matchMedia('(max-width: 768px)');
     const update = () => setIsMobile(mq.matches);
     update();

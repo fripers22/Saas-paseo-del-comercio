@@ -17,7 +17,7 @@ import StoreStand from '../components/StoreStand';
 import StoreProducts from '../components/StoreProducts';
 import ProductModal from '../components/ProductModal';
 import useStoreViewModel from '../../viewmodel/useStoreViewModel';
-import './StorePage.css';
+// CSS importado en _app.jsx
 
 // Imágenes de fondo por categoría (heredadas de la categoría, personalizables por tienda)
 const CATEGORY_BACKGROUNDS = {

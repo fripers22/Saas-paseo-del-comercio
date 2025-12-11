@@ -1,6 +1,8 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from '../../../../lib/navigation';
-import './LoginPage.css';
+import { useNavigate } from '../../../../lib/navigation';
+// CSS importado en _app.jsx
 
 function LoginPage() {
   const [email, setEmail] = useState('');
@@ -207,14 +209,22 @@ function LoginPage() {
                         Contraseña *
                       </label>
                       <div className="reset-pass">
-                        <Link to="/recuperar-contrasena" style={{ 
-                          color: '#666666',
-                          textDecoration: 'underline',
-                          fontSize: '0.85rem',
-                          fontWeight: '500'
-                        }}>
+                        <a
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigate('/recuperar-contrasena');
+                          }}
+                          style={{ 
+                            color: '#666666',
+                            textDecoration: 'underline',
+                            fontSize: '0.85rem',
+                            fontWeight: '500',
+                            cursor: 'pointer'
+                          }}
+                        >
                           <small>¿Olvidaste tu contraseña?</small>
-                        </Link>
+                        </a>
                       </div>
                     </div>
                     <input
@@ -329,43 +339,75 @@ function LoginPage() {
               marginBottom: '20px'
             }}>
               ¿No tienes una cuenta?{' '}
-              <Link to="/registro" style={{ 
-                color: '#ffffff',
-                textDecoration: 'underline',
-                fontWeight: '600'
-              }}>
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/registro');
+                }}
+                style={{ 
+                  color: '#ffffff',
+                  textDecoration: 'underline',
+                  fontWeight: '600',
+                  cursor: 'pointer'
+                }}
+              >
                 Regístrate aquí
-              </Link>
+              </a>
             </p>
 
             <div className="listing padding-top--24 padding-bottom--24 flex-flex center-center" style={{ 
               gap: '20px',
               marginBottom: '15px'
             }}>
-              <Link to="/" style={{ 
-                color: '#ffffff',
-                textDecoration: 'none',
-                fontSize: '0.9rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px'
-              }}>
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/');
+                }}
+                style={{ 
+                  color: '#ffffff',
+                  textDecoration: 'none',
+                  fontSize: '0.9rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  cursor: 'pointer'
+                }}
+              >
                 ← Volver al Inicio
-              </Link>
-              <Link to="/terminos" style={{ 
-                color: '#ffffff',
-                textDecoration: 'none',
-                fontSize: '0.9rem'
-              }}>
+              </a>
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/terminos');
+                }}
+                style={{ 
+                  color: '#ffffff',
+                  textDecoration: 'none',
+                  fontSize: '0.9rem',
+                  cursor: 'pointer'
+                }}
+              >
                 Términos
-              </Link>
-              <Link to="/privacidad" style={{ 
-                color: '#ffffff',
-                textDecoration: 'none',
-                fontSize: '0.9rem'
-              }}>
+              </a>
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/privacidad');
+                }}
+                style={{ 
+                  color: '#ffffff',
+                  textDecoration: 'none',
+                  fontSize: '0.9rem',
+                  cursor: 'pointer'
+                }}
+              >
                 Privacidad
-              </Link>
+              </a>
             </div>
             
             <p style={{ 

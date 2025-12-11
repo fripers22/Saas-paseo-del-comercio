@@ -1,4 +1,4 @@
-import './FacadeFullScreen.css';
+// CSS importado en _app.jsx
 import { useEffect, useRef, useState } from 'react';
 import RefPoint from './RefPoint';
 import DarkRipple from './DarkRipple';
@@ -78,7 +78,7 @@ const FacadeFullScreen = ({
         src={currentSrc}
         alt={alt}
         className="hero-image"
-        fetchpriority={imgFetchPriority}
+        fetchPriority={imgFetchPriority}
         loading={imgLoading}
         decoding="async"
         onError={(e) => {

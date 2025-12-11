@@ -8,6 +8,8 @@ export default function useSearchDropdown({ initialOpen = false, initialValue = 
 	const containerRef = useRef(null);
 
 	useEffect(() => {
+		if (typeof document === 'undefined') return;
+		
 		const handleClickOutside = (e) => {
 			if (!containerRef.current) return;
 			if (!containerRef.current.contains(e.target)) {

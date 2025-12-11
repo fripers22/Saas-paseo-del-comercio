@@ -27,6 +27,8 @@ export default function PlazaMarker({
 
   // Detectar si estamos en móvil
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
     const mq = window.matchMedia('(max-width: 768px)');
     const update = () => setIsMobile(mq.matches);
     update();

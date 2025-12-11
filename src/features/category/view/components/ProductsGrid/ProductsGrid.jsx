@@ -12,7 +12,7 @@
  */
 
 import ProductCard from '../ProductCard';
-import './ProductsGrid.css';
+// CSS importado en _app.jsx
 
 export function ProductsGrid({ products, formatPrice, onProductClick, title = 'Productos destacados' }) {
   return (

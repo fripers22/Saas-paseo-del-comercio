@@ -10,8 +10,7 @@ import SidebarDashboard from "../components/SidebarDashboard";
 import ProfileImageUploader from "../components/ProfileImageUploader";
 import CategoryFilter from "../components/dashboard/CategoryFilter";
 import { sheinProducts, sheinCategories } from "../../data";
-import "../components/DashboardStats.css";
-import "../components/DashboardOptimized.css";
+// CSS importado en _app.jsx
 import React, { useState, useCallback, useMemo } from "react";
 
 // 🎴 COMPONENTE PRODUCT GRID RESPONSIVO OPTIMIZADO

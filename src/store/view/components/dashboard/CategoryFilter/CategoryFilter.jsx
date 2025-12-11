@@ -1,5 +1,5 @@
 import React from 'react';
-import './CategoryFilter.css';
+// CSS importado en _app.jsx
 
 /**
  * 🔍 COMPONENTE FILTRO DE CATEGORÍAS

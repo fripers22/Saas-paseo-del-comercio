@@ -1,23 +1,12 @@
 
-// ...eliminado, ya que se importa abajo...
-// ...eliminado, ya que se importa abajo...
-
+// Componentes del Dashboard
 import SidebarDashboard from "../components/SidebarDashboard";
-import "../components/SidebarDashboard.css";
-
 import ProfileImageUploader from "../components/ProfileImageUploader";
-import "../components/ProfileImageUploader.css";
-
 import DashboardHeader from "../components/DashboardHeader";
-import "../components/DashboardHeader.css";
-
 import DashboardStats from "../components/DashboardStats";
-import "../components/DashboardStats.css";
-
 import AddProductButton from "../components/AddProductButton";
-import "../components/AddProductButton.css";
 import SellerProductsGrid from "../components/SellerProductsGrid";
-import "../components/ProductActions.css";
+// CSS importado en _app.jsx
 
 import React, { useState } from "react";
 // ...existing imports...

@@ -14,7 +14,7 @@
 
 import { useRef } from 'react';
 import StoreCard from '../StoreCard';
-import './StoresCatalog.css';
+// CSS importado en _app.jsx
 
 export function StoresCatalog({ stores, selectedStore, onStoreSelect, categoryType = 'technology' }) {
   const scrollRef = useRef(null);

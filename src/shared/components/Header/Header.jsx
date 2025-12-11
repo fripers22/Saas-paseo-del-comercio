@@ -1,8 +1,10 @@
+'use client';
+
 import { useState } from 'react';
 import { useNavigate } from '../../../lib/navigation';
 import { useTheme } from '../../context/ThemeContext';
 import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
-import './Header.css';
+// CSS importado en _app.jsx
 
 export function Header() {
   const [searchQuery, setSearchQuery] = useState('');

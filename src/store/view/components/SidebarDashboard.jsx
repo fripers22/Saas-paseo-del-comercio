@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import "./SidebarDashboard.css";
+import { useNavigate } from "../../../lib/navigation";
+// CSS importado en _app.jsx
 
 const SidebarDashboard = ({ onLogout, profileImageComponent }) => {
   const navigate = useNavigate();

@@ -1,5 +1,5 @@
 import { useNavigate } from '../../../../../lib/navigation';
-import './StoreCard.css';
+// CSS importado en _app.jsx
 
 export function StoreCard({ store, isSelected, onClick, categoryType = 'technology' }) {
   const navigate = useNavigate();
