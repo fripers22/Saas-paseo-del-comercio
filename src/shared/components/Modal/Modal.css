@@ -134,13 +134,13 @@
 }
 
 .confirm-btn--cancel {
-  background: rgba(255, 255, 255, 0.1);
+  background: #FFA500; /* Naranja estándar */
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .confirm-btn--cancel:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: #FFA500; /* Naranja estándar */
   transform: translateY(-2px);
 }
 
