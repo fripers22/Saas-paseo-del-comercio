@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from '../../../../lib/navigation';
 import { ConfirmModal } from '../../../../shared/components/Modal/Modal';
 // CSS importado en _app.jsx
@@ -6,6 +8,32 @@ import { ConfirmModal } from '../../../../shared/components/Modal/Modal';
 export function CreateStorePage() {
   const navigate = useNavigate();
   
+  // ========== ESTADO PARA EL TEMA ==========
+  const [theme, setTheme] = useState('light');
+  
+  // Cargar tema al inicio
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme');
+    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    
+    if (savedTheme) {
+      setTheme(savedTheme);
+    } else if (systemPrefersDark) {
+      setTheme('dark');
+    }
+  }, []);
+
+  // Aplicar tema al documento
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
+
+  // ========== ESTADOS ORIGINALES ==========
   const [storeData, setStoreData] = useState({
     name: '',
     description: '',
@@ -124,16 +152,21 @@ export function CreateStorePage() {
     'Otros'
   ];
 
+  // ========== BACKGROUND DINÁMICO SEGÚN TEMA ==========
   const backgroundStyle = {
     minHeight: '100vh',
-    backgroundImage: 'url(/assets/ImagesBackgroundHome/difuminada2.png)',
+    backgroundImage: theme === 'dark' 
+      ? 'linear-gradient(135deg, #121212 0%, #1e1e1e 100%)'
+      : 'url(/assets/ImagesBackgroundHome/difuminada2.png)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
     backgroundRepeat: 'no-repeat',
     backgroundAttachment: 'fixed',
-    position: 'relative' 
+    position: 'relative',
+    transition: 'background 0.3s ease'
   };
 
+  // ========== FUNCIONES ORIGINALES ==========
   function handleChange(e) {
     const { name, value } = e.target;
     setStoreData(prev => ({
@@ -153,7 +186,7 @@ export function CreateStorePage() {
     }));
   };
 
-  // ========== FUNCIONES PARA ETIQUETAS SIMPLES (solo contenido) ==========
+  // ========== FUNCIONES PARA ETIQUETAS SIMPLES ==========
   const addSimpleTag = () => {
     if (newSimpleTagContent.trim() === '') {
       alert('Por favor ingresa un texto para la etiqueta informativa');
@@ -173,7 +206,7 @@ export function CreateStorePage() {
     setSimpleTags(simpleTags.filter(tag => tag.id !== id));
   };
 
-  // ========== FUNCIONES PARA ETIQUETAS AVANZADAS (con título y contenido) ==========
+  // ========== FUNCIONES PARA ETIQUETAS AVANZADAS ==========
   const addAdvancedTag = () => {
     const newTag = {
       id: nextAdvancedTagId,
@@ -200,16 +233,13 @@ export function CreateStorePage() {
     ));
   };
 
-  // ========== FUNCIONES PARA DÍAS DE ATENCIÓN - NUEVA ESTRUCTURA ==========
-  
-  // 1. Seleccionar/des-seleccionar un día
+  // ========== FUNCIONES PARA DÍAS DE ATENCIÓN ==========
   const toggleDaySelection = (dayId) => {
     setBusinessDays(prevDays => 
       prevDays.map(day => 
         day.id === dayId ? { 
           ...day, 
           selected: !day.selected,
-          // Si se marca como seleccionado y no estaba cerrado, aplicar horario por defecto
           openTime: !day.selected && !day.closed ? defaultOpenTime : day.openTime,
           closeTime: !day.selected && !day.closed ? defaultCloseTime : day.closeTime
         } : day
@@ -217,21 +247,18 @@ export function CreateStorePage() {
     );
   };
 
-  // 2. Marcar/desmarcar un día como cerrado
   const toggleDayClosed = (dayId) => {
     setBusinessDays(prevDays => 
       prevDays.map(day => 
         day.id === dayId ? { 
           ...day, 
           closed: !day.closed,
-          // Si se marca como cerrado, deseleccionar
           selected: !day.closed ? false : day.selected
         } : day
       )
     );
   };
 
-  // 3. Aplicar horario a todos los días seleccionados
   const applyHoursToSelectedDays = () => {
     setBusinessDays(prevDays => 
       prevDays.map(day => 
@@ -246,7 +273,6 @@ export function CreateStorePage() {
     );
   };
 
-  // 4. Acciones en lote
   const selectAllDays = () => {
     setBusinessDays(prevDays => 
       prevDays.map(day => ({ 
@@ -434,7 +460,6 @@ export function CreateStorePage() {
     try {
       const storeId = 'store_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
       
-      // Preparar los días de atención para guardar
       const businessDaysData = businessDays.map(day => ({
         id: day.id,
         label: day.label,
@@ -445,7 +470,6 @@ export function CreateStorePage() {
         closeTime: day.closeTime
       }));
       
-      // Preparar resumen para mostrar
       const selectedDays = businessDays.filter(day => day.selected && !day.closed);
       const closedDays = businessDays.filter(day => day.closed);
       
@@ -522,7 +546,6 @@ export function CreateStorePage() {
       }
     });
     
-    // Ejemplo para etiquetas simples
     setSimpleTags([
       { id: 1, content: '✓ Envío gratuito en compras superiores a 50€' },
       { id: 2, content: '✓ Cambios y devoluciones en 30 días' },
@@ -537,7 +560,6 @@ export function CreateStorePage() {
     ]);
     setNextAdvancedTagId(5);
     
-    // Ejemplo con horarios específicos
     setBusinessDays([
       { 
         id: 'monday', 
@@ -715,7 +737,6 @@ export function CreateStorePage() {
       return 'No hay días seleccionados';
     }
 
-    // Agrupar días con mismos horarios
     const scheduleMap = {};
     selectedDays.forEach(day => {
       const key = `${day.openTime}-${day.closeTime}`;
@@ -745,6 +766,16 @@ export function CreateStorePage() {
       className="create-store-page-background"
       style={backgroundStyle}
     >
+      {/* Botón de toggle de tema */}
+      <button 
+        onClick={toggleTheme}
+        className="theme-toggle-btn"
+        aria-label={`Cambiar a modo ${theme === 'light' ? 'oscuro' : 'claro'}`}
+        title={`Cambiar a modo ${theme === 'light' ? 'oscuro' : 'claro'}`}
+      >
+        {theme === 'light' ? '🌙' : '☀️'}
+      </button>
+
       <div className="create-store-container">
         <div className="create-store-header">
           <h1> Crea tu Tienda Virtual</h1>
@@ -826,7 +857,7 @@ export function CreateStorePage() {
               <small className="form-help">Ayuda a los clientes a encontrar tu tienda más fácilmente</small>
             </div>
 
-            {/* ========== ETIQUETAS SIMPLES (solo contenido) ========== */}
+            {/* ========== ETIQUETAS SIMPLES ========== */}
             <div className="extra-info-section">
               <h3 style={{ margin: '30px 0 20px 0' }}>💡 Etiquetas Simples </h3>
               
@@ -868,7 +899,7 @@ export function CreateStorePage() {
               )}
             </div>
 
-            {/* ========== SECCIÓN DE HORARIOS - NUEVA ESTRUCTURA ========== */}
+            {/* ========== SECCIÓN DE HORARIOS ========== */}
             <div className="business-days-section">
               <div className="business-days-header">
                 <h3>📅 Horarios de Atención</h3>
@@ -913,14 +944,14 @@ export function CreateStorePage() {
                     {selectedDaysCount} días seleccionados
                   </span>
                   {closedDaysCount > 0 && (
-                    <span style={{ color: '#ff4444' }}>
+                    <span style={{ color: theme === 'dark' ? '#ff6b6b' : '#ff4444' }}>
                       • {closedDaysCount} días cerrados
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* ===== PASO 2: CONFIGURAR HORARIO PARA DÍAS SELECCIONADOS ===== */}
+              {/* ===== PASO 2: CONFIGURAR HORARIO ===== */}
               <div className="hours-config-container">
                 <h4>Configurar horario para días seleccionados:</h4>
                 <div className="hours-form">
@@ -969,7 +1000,7 @@ export function CreateStorePage() {
                 </div>
               </div>
 
-              {/* ===== PASO 3: RESUMEN VISUAL DE HORARIOS ===== */}
+              {/* ===== PASO 3: RESUMEN VISUAL ===== */}
               <div className="hours-summary-container">
                 <h4>Resumen de horarios:</h4>
                 
@@ -1003,7 +1034,7 @@ export function CreateStorePage() {
                   <div className="empty-summary">
                     <div className="empty-icon">📅</div>
                     <p>No hay días seleccionados para mostrar</p>
-                    <p style={{ fontSize: '0.9rem', color: '#666' }}>
+                    <p style={{ fontSize: '0.9rem', color: theme === 'dark' ? '#b0b0b0' : '#666' }}>
                       Selecciona días en las casillas superiores y configura sus horarios
                     </p>
                   </div>
@@ -1142,7 +1173,7 @@ export function CreateStorePage() {
             </div>
           </div>
 
-          {/* ========== SECCIÓN DE REDES SOCIALES MEJORADA ========== */}
+          {/* ========== SECCIÓN DE REDES SOCIALES ========== */}
           <div className="form-section">
             <h2>📱 Redes Sociales (opcional)</h2>
             <p className="section-subtitle">Conecta tus redes sociales para que los clientes puedan seguirte</p>
@@ -1384,94 +1415,94 @@ export function CreateStorePage() {
         </form>
 
         {/* Modales */}
-        <ConfirmModal
-          isOpen={showSuccessModal}
-          onClose={handleGoToStore}
-          onConfirm={handleGoToStore}
-          title="✅ ¡Tienda Creada!"
-          type="success"
-          confirmText="Ir a Mi Tienda"
-          cancelText="Agregar Productos"
-          onCancel={handleAddProducts}
-          message={
-            <>
-              <p><strong>¡Felicidades! Tu tienda ha sido creada exitosamente.</strong></p>
-              <p style={{ margin: '15px 0' }}>Nombre: <strong style={{ color: '#D4AF37' }}>{storeData.name}</strong></p>
-              
-              <div style={{ background: 'rgba(212, 175, 55, 0.05)', padding: '15px', borderRadius: '8px', margin: '20px 0' }}>
-                <p style={{ marginBottom: '10px' }}><strong>Resumen de configuración:</strong></p>
-                <div style={{ textAlign: 'left' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                    <span style={{ color: '#D4AF37' }}>🏷️</span>
-                    <span><strong>{simpleTags.length + advancedTags.length}</strong> etiquetas totales</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                    <span style={{ color: '#D4AF37' }}>📅</span>
-                    <span><strong>{selectedDaysCount} días</strong> de atención seleccionados</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                    <span style={{ color: '#D4AF37' }}>🕐</span>
-                    <span>Horario: <strong>{openDays.length > 0 ? getScheduleSummary() : 'No configurado'}</strong></span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                    <span style={{ color: '#D4AF37' }}>🚫</span>
-                    <span><strong>{closedDaysCount} días</strong> cerrados</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                    <span style={{ color: '#D4AF37' }}>📱</span>
-                    <span><strong>{storeData.socialMedia.whatsapp ? 'Sí' : 'No'}</strong> WhatsApp configurado</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ color: '#D4AF37' }}>📍</span>
-                    <span>Ubicación: <strong>{storeData.location.enabled ? (storeData.location.address ? 'Con mapa' : 'Sin dirección') : 'No activada'}</strong></span>
-                  </div>
-                </div>
-              </div>
-              
-              <p style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.9rem', marginTop: '15px' }}>
-                ⚡ Tu tienda está lista para recibir clientes
-              </p>
-            </>
-          }
-        />
+<ConfirmModal
+  isOpen={showSuccessModal}
+  onClose={handleGoToStore}
+  onConfirm={handleGoToStore}
+  title="✅ ¡Tienda Creada!"
+  type="success"
+  confirmText="Ir a Mi Tienda"
+  cancelText="Agregar Productos"
+  onCancel={handleAddProducts}
+  message={
+    <>
+      <p className="modal-message-text"><strong>¡Felicidades! Tu tienda ha sido creada exitosamente.</strong></p>
+      <p className="modal-message-line">Nombre: <span className="modal-highlight">{storeData.name}</span></p>
+      
+      <div className="modal-success-box">
+        <p className="modal-box-title"><strong>Resumen de configuración:</strong></p>
+        <div className="modal-list">
+          <div className="modal-list-item">
+            <span className="modal-icon">🏷️</span>
+            <span><strong>{simpleTags.length + advancedTags.length}</strong> etiquetas totales</span>
+          </div>
+          <div className="modal-list-item">
+            <span className="modal-icon">📅</span>
+            <span><strong>{selectedDaysCount} días</strong> de atención seleccionados</span>
+          </div>
+          <div className="modal-list-item">
+            <span className="modal-icon">🕐</span>
+            <span>Horario: <strong>{openDays.length > 0 ? getScheduleSummary() : 'No configurado'}</strong></span>
+          </div>
+          <div className="modal-list-item">
+            <span className="modal-icon">🚫</span>
+            <span><strong>{closedDaysCount} días</strong> cerrados</span>
+          </div>
+          <div className="modal-list-item">
+            <span className="modal-icon">📱</span>
+            <span><strong>{storeData.socialMedia.whatsapp ? 'Sí' : 'No'}</strong> WhatsApp configurado</span>
+          </div>
+          <div className="modal-list-item">
+            <span className="modal-icon">📍</span>
+            <span>Ubicación: <strong>{storeData.location.enabled ? (storeData.location.address ? 'Con mapa' : 'Sin dirección') : 'No activada'}</strong></span>
+          </div>
+        </div>
+      </div>
+      
+      <p className="modal-footer-text">
+        ⚡ Tu tienda está lista para recibir clientes
+      </p>
+    </>
+  }
+/>
 
-        <ConfirmModal
-          isOpen={showReplaceModal}
-          onClose={() => setShowReplaceModal(false)}
-          onConfirm={handleReplaceStore}
-          title="⚠️ Ya Tienes una Tienda"
-          type="warning"
-          confirmText="Sí, Reemplazar"
-          cancelText="Cancelar"
-          message={
-            <>
-              <p><strong>Ya tienes una tienda creada en este navegador.</strong></p>
-              <p style={{ margin: '15px 0' }}>¿Deseas reemplazarla con esta nueva tienda?</p>
-              
-              <div style={{ background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '8px', margin: '20px 0' }}>
-                <p style={{ marginBottom: '10px', color: '#FF9800' }}><strong>Esto eliminará:</strong></p>
-                <div style={{ textAlign: 'left' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                    <span style={{ color: '#FF9800' }}>🏪</span>
-                    <span>Tu tienda actual y su configuración</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                    <span style={{ color: '#FF9800' }}>📦</span>
-                    <span>Todos los productos asociados</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ color: '#FF9800' }}>📊</span>
-                    <span>Estadísticas e información guardada</span>
-                  </div>
-                </div>
-              </div>
-              
-              <p style={{ color: '#FF9800', fontWeight: 'bold', fontSize: '1.1rem' }}>
-                ⚠️ Esta acción NO se puede deshacer.
-              </p>
-            </>
-          }
-        />
+<ConfirmModal
+  isOpen={showReplaceModal}
+  onClose={() => setShowReplaceModal(false)}
+  onConfirm={handleReplaceStore}
+  title="⚠️ Ya Tienes una Tienda"
+  type="warning"
+  confirmText="Sí, Reemplazar"
+  cancelText="Cancelar"
+  message={
+    <>
+      <p className="modal-message-text"><strong>Ya tienes una tienda creada en este navegador.</strong></p>
+      <p className="modal-message-line">¿Deseas reemplazarla con esta nueva tienda?</p>
+      
+      <div className="modal-warning-box">
+        <p className="modal-box-title modal-warning-title"><strong>Esto eliminará:</strong></p>
+        <div className="modal-list">
+          <div className="modal-list-item">
+            <span className="modal-icon modal-warning-icon">🏪</span>
+            <span>Tu tienda actual y su configuración</span>
+          </div>
+          <div className="modal-list-item">
+            <span className="modal-icon modal-warning-icon">📦</span>
+            <span>Todos los productos asociados</span>
+          </div>
+          <div className="modal-list-item">
+            <span className="modal-icon modal-warning-icon">📊</span>
+            <span>Estadísticas e información guardada</span>
+          </div>
+        </div>
+      </div>
+      
+      <p className="modal-warning-alert">
+        ⚠️ Esta acción NO se puede deshacer.
+      </p>
+    </>
+  }
+/>
       </div>
     </div>
   );
