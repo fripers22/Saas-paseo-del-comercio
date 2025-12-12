@@ -22,6 +22,7 @@ const FacadeFullScreen = ({
   const [currentSrc, setCurrentSrc] = useState(desktopImage);
   const [imgError, setImgError] = useState(false);
   const [triedFallback, setTriedFallback] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [zoomClass, setZoomClass] = useState('');
   const containerRef = useRef(null);
 
@@ -64,6 +65,8 @@ const FacadeFullScreen = ({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     setCurrentSrc(desktopImage);
+    setTriedFallback(false);
+    setRetryCount(0);
     const w = window.innerWidth;
     setCurrentSrc(w < 768 ? mobileImage : desktopImage);
   }, [mobileImage, desktopImage]);
@@ -75,7 +78,7 @@ const FacadeFullScreen = ({
   return (
     <div ref={containerRef} className={`hero-fullscreen ${zoomClass}`}>
       <img
-        src={currentSrc}
+        src={`${currentSrc}?v=${Date.now()}`}
         alt={alt}
         className="hero-image"
         fetchPriority={imgFetchPriority}
@@ -86,9 +89,12 @@ const FacadeFullScreen = ({
           console.error('[Imagen] Error al cargar/decodificar', { src: failedSrc });
           if (!triedFallback) {
             let next = null;
-            if (failedSrc.endsWith('.avif')) next = failedSrc.replace(/\.avif($|\?)/, '.webp$1');
-            else if (failedSrc.endsWith('.webp')) next = failedSrc.replace(/\.webp($|\?)/, '.jpg$1');
+            if (failedSrc.includes('.avif')) next = failedSrc.replace('.avif', '.webp');
+            else if (failedSrc.includes('.webp')) next = failedSrc.replace('.webp', '.jpg');
+            else if (failedSrc.includes('.jpg')) next = failedSrc.replace('.jpg', '.png');
             if (next) {
+              // Limpiar query params anteriores
+              next = next.split('?')[0] + `?v=${Date.now()}`;
               setTriedFallback(true);
               setCurrentSrc(next);
               return;

@@ -98,6 +98,19 @@
     border-radius: 8px;
   }
   
+  /* Ocultar texto en cards no activas (móviles) */
+  .plaza-card .plaza-card-text {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  
+  /* Mostrar texto solo en cards activas */
+  .plaza-card-active .plaza-card-text {
+    opacity: 1;
+    visibility: visible;
+  }
+  
   .plaza-card-subtitle {
     font-size: 0.95rem;
   }
@@ -108,5 +121,26 @@
   
   .plaza-card-image-wrapper {
     width: 40%;
+  }
+  
+  /* Ajustar imagen cuando no hay texto visible */
+  .plaza-card:not(.plaza-card-active) .plaza-card-image-wrapper {
+    width: 50%;
+  }
+  
+  /* Desactivar todos los efectos hover en móviles */
+  .plaza-card:hover {
+    transform: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  .plaza-card-active:hover {
+    box-shadow: 0 8px 32px rgba(212, 175, 55, 0.4);
+    border: 2px solid rgba(212, 175, 55, 0.6);
+  }
+  
+  .plaza-card:hover .plaza-card-image,
+  .plaza-card-active:hover .plaza-card-image {
+    transform: none;
   }
 }
