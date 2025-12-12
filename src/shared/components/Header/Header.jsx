@@ -46,7 +46,7 @@ export function Header() {
             <input
               type="text"
               className="search-input"
-              placeholder="Buscar tiendas o productos..."
+              placeholder="Buscar..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setShowSearch(true)}
