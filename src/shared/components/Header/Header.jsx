@@ -9,6 +9,7 @@ import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
 export function Header() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { theme, toggleTheme, isDark } = useTheme();
 
@@ -30,6 +31,16 @@ export function Header() {
 
   const handleRegisterClick = () => {
     navigate('/registro');
+    setMenuOpen(false);
+  };
+
+  const toggleMenu = () => {
+    setMenuOpen(!menuOpen);
+  };
+
+  const handleThemeToggle = () => {
+    toggleTheme();
+    setMenuOpen(false);
   };
 
   return (
@@ -40,25 +51,115 @@ export function Header() {
           <h1 className="header-logo-text">Paseo del Comercio</h1>
         </div>
 
-        {/* Barra de búsqueda */}
-        <div className="header-search">
-          <form onSubmit={handleSearch} className="search-form">
-            <input
-              type="text"
-              className="search-input"
-              placeholder="Buscar..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => setShowSearch(true)}
-              onBlur={() => setTimeout(() => setShowSearch(false), 200)}
-            />
-            <button type="submit" className="search-btn" aria-label="Buscar">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="11" cy="11" r="8"/>
-                <path d="m21 21-4.35-4.35"/>
+        {/* Contenedor de búsqueda con botón de menú para móviles */}
+        <div className="header-search-wrapper">
+          {/* Barra de búsqueda */}
+          <div className="header-search">
+            <form onSubmit={handleSearch} className="search-form">
+              <input
+                type="search"
+                inputMode="search"
+                className="search-input"
+                placeholder="Buscar tiendas, productos o servicios..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setShowSearch(true)}
+                onBlur={() => setTimeout(() => setShowSearch(false), 200)}
+                autoComplete="off"
+              />
+              <button type="submit" className="search-btn" aria-label="Buscar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="m21 21-4.35-4.35"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+
+          {/* Botón de menú hamburguesa (solo visible en móviles) */}
+          <button 
+            className="mobile-menu-btn" 
+            onClick={toggleMenu}
+            aria-label="Abrir menú"
+            aria-expanded={menuOpen}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              {menuOpen ? (
+                // Icono X cuando está abierto
+                <>
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </>
+              ) : (
+                // Icono hamburguesa cuando está cerrado
+                <>
+                  <line x1="3" y1="12" x2="21" y2="12"/>
+                  <line x1="3" y1="6" x2="21" y2="6"/>
+                  <line x1="3" y1="18" x2="21" y2="18"/>
+                </>
+              )}
+            </svg>
+          </button>
+        </div>
+
+        {/* Backdrop para menú móvil */}
+        {menuOpen && <div className="mobile-menu-backdrop" onClick={toggleMenu} />}
+
+        {/* Menú desplegable para móviles */}
+        <div className={`mobile-menu ${menuOpen ? 'mobile-menu--open' : ''}`}>
+          {/* Categorías */}
+          <div className="mobile-menu-item">
+            <CategoryDropdown />
+          </div>
+
+          {/* Botones de autenticación */}
+          <div className="mobile-menu-item">
+            <button className="mobile-menu-auth-btn mobile-menu-auth-btn--login" onClick={handleLoginClick}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
               </svg>
+              <span>Iniciar Sesión</span>
             </button>
-          </form>
+          </div>
+
+          <div className="mobile-menu-item">
+            <button className="mobile-menu-auth-btn mobile-menu-auth-btn--register" onClick={handleRegisterClick}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <line x1="19" y1="8" x2="19" y2="14"/>
+                <line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+              <span>Soy Emprendedor</span>
+            </button>
+          </div>
+
+          {/* Botón de tema */}
+          <div className="mobile-menu-item">
+            <button className="mobile-menu-theme-btn" onClick={handleThemeToggle}>
+              <div className="theme-toggle-icon">
+                {isDark ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="5"/>
+                    <line x1="12" y1="1" x2="12" y2="3"/>
+                    <line x1="12" y1="21" x2="12" y2="23"/>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                    <line x1="1" y1="12" x2="3" y2="12"/>
+                    <line x1="21" y1="12" x2="23" y2="12"/>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                  </svg>
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                  </svg>
+                )}
+              </div>
+              <span>{isDark ? 'Día' : 'Noche'}</span>
+            </button>
+          </div>
         </div>
 
         {/* Desplegable de categorías - reemplaza botón de planos */}

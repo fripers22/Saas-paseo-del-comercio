@@ -12,42 +12,12 @@ import { plazasData } from '../data/plazaButtons';
 
 console.log('🟢 [HomePage] Componente cargado');
 
-// 🖼️ Hook para precargar imágenes críticas de HomePage
-const useImagePreloader = () => {
-  useEffect(() => {
-    // Solo ejecutar en el cliente (Next.js SSR protection)
-    if (typeof window === 'undefined') return;
-    
-    const preloadImages = () => {
-      const isMobile = window.innerWidth <= 768;
-      const imageUrl = isMobile 
-        ? '/assets/ImagesBackgroundHome/fachadamobile.avif'
-        : '/assets/ImagesBackgroundHome/fachada.avif';
-      
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.as = 'image';
-      link.href = imageUrl;
-      link.type = 'image/avif';
-      link.fetchPriority = 'high';
-      document.head.appendChild(link);
-    };
-
-    preloadImages();
-    window.addEventListener('resize', preloadImages);
-    return () => window.removeEventListener('resize', preloadImages);
-  }, []);
-};
-
 const HomePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
   const skipIntro = location.state?.skipIntro || false;
   const { showNext, onIntroComplete } = useHomeViewModel(skipIntro);
-
-  // Precargar imágenes
-  useImagePreloader();
 
   const [welcomeOpen, setWelcomeOpen] = useState(false);
 
@@ -83,8 +53,8 @@ const HomePage = () => {
           zoomOnLoad={false}
           showReferencePoints={false}
           showRipple={false}
-          imgLoading="lazy"
-          imgFetchPriority="low"
+          imgLoading="eager"
+          imgFetchPriority="high"
         >
           {/* Grid de plazas - mismo para desktop y mobile */}
           <PlazaGrid plazas={plazasWithHandlers} />
@@ -109,6 +79,8 @@ const HomePage = () => {
         mobileImage="/assets/ImagesBackgroundHome/fachadamobile.avif"
         desktopImage="/assets/ImagesBackgroundHome/fachada.avif"
         onIntroComplete={onIntroComplete}
+        imgLoading="eager"
+        imgFetchPriority="high"
       />
     </div>
   );
