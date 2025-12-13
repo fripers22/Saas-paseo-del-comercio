@@ -31,16 +31,17 @@ import '../src/features/store/view/components/ProductModal/ProductModal.css';
 import '../src/features/store/view/components/StoreStand/StoreStand.css';
 import '../src/features/store/view/components/StoreProducts/StoreProducts.css';
 
-// Estilos de Dashboard (store/view/components)
-import '../src/store/view/components/AddProductButton.css';
+// Estilos de Dashboard (store/view/components) - INTEGRACIÓN COMPLETA
 import '../src/store/view/components/SidebarDashboard.css';
 import '../src/store/view/components/ProfileImageUploader.css';
+import '../src/store/view/components/Dashboard.css';
 import '../src/store/view/components/DashboardStats.css';
-import '../src/store/view/components/DashboardHeader.css';
+import '../src/store/view/components/AddProductButton.css';
 import '../src/store/view/components/ProductActions.css';
-import '../src/store/view/components/DashboardOptimized.css';
+// Nuevos componentes profesionales
+import '../src/store/view/components/dashboard/ThemeToggle/ThemeToggle.css';
+import '../src/store/view/components/dashboard/DashboardHeader/DashboardHeader.css';
 import '../src/store/view/components/dashboard/CategoryFilter/CategoryFilter.css';
-import '../src/store/view/components/dashboard/SocialLinks/SocialLinks.css';
 
 // Estilos compartidos
 import '../src/shared/components/Footer/Footer.css';
