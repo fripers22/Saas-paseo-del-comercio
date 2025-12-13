@@ -5,10 +5,10 @@
  * OPTIMIZADO PARA PRODUCCIÓN CON useCallback
  */
 
-import DashboardStats from "../components/DashboardStats";
+// import DashboardStats from "../components/DashboardStats";
 import SidebarDashboard from "../components/SidebarDashboard";
 import ProfileImageUploader from "../components/ProfileImageUploader";
-import CategoryFilter from "../components/dashboard/CategoryFilter";
+import CategoryFilter from "../components/dashboard/CategoryFilter/CategoryFilter";
 import { sheinProducts, sheinCategories } from "../../data";
 // CSS importado en _app.jsx
 import React, { useState, useCallback, useMemo } from "react";
@@ -465,7 +465,10 @@ const DashboardHomePage = () => {
 
         {/* 📊 ESTADÍSTICAS PRINCIPALES */}
         <div className="dashboard-stats-section">
-          <DashboardStats stats={stats} />
+          {/* <DashboardStats stats={stats} /> */}
+          <div style={{padding: '20px', background: '#f5f5f5', borderRadius: '8px', margin: '20px 0'}}>
+            📊 Estadísticas temporalmente deshabilitadas para debugging
+          </div>
         </div>
 
         {/* 🔍 FILTROS DE CATEGORÍA */}

@@ -14,9 +14,10 @@
     "images:fallbacks": "node scripts/generate-fallbacks.cjs"
   },
   "dependencies": {
-    "next": "^16.0.8",
-    "react": "^19.2.1",
-    "react-dom": "^19.2.1",
+    "lucide-react": "^0.560.0",
+    "next": "^16.0.10",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
     "react-router-dom": "^7.10.0",
     "recharts": "^3.5.1"
   },
