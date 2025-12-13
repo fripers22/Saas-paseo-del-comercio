@@ -3,57 +3,29 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from '../../../../lib/navigation';
 import { ConfirmModal } from '../../../../shared/components/Modal/Modal';
+// Importar los datos desde un archivo externo
+import {
+  categories,
+  initialBusinessDays,
+  initialStoreData,
+  initialAdvancedTags,
+  exampleStoreData,
+  exampleSimpleTags,
+  exampleAdvancedTags,
+  exampleBusinessDays
+} from '../../data/storeData'; 
+// Importar el tema global
+import { useTheme } from '../../../../shared/context/ThemeContext';
 // CSS importado en _app.jsx
 
 export function CreateStorePage() {
   const navigate = useNavigate();
   
-  // ========== ESTADO PARA EL TEMA ==========
-  const [theme, setTheme] = useState('light');
+  // ========== USAR TEMA GLOBAL ==========
+  const { theme, toggleTheme, isDark } = useTheme();
   
-  // Cargar tema al inicio
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    
-    if (savedTheme) {
-      setTheme(savedTheme);
-    } else if (systemPrefersDark) {
-      setTheme('dark');
-    }
-  }, []);
-
-  // Aplicar tema al documento
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme(prev => prev === 'light' ? 'dark' : 'light');
-  };
-
   // ========== ESTADOS ORIGINALES ==========
-  const [storeData, setStoreData] = useState({
-    name: '',
-    description: '',
-    category: '',
-    logo: '',
-    banner: '',
-    contactEmail: '',
-    contactPhone: '',
-    socialMedia: {
-      instagram: '',
-      facebook: '',
-      tiktok: '',
-      whatsapp: ''
-    },
-    location: {
-      enabled: false,
-      address: '',
-      coordinates: null
-    }
-  });
+  const [storeData, setStoreData] = useState(initialStoreData);
 
   const [logoPreview, setLogoPreview] = useState('');
   const [bannerPreview, setBannerPreview] = useState('');
@@ -67,95 +39,22 @@ export function CreateStorePage() {
   const [newSimpleTagContent, setNewSimpleTagContent] = useState('');
   
   // Sistema 2: Etiquetas avanzadas (con título y contenido editables)
-  const [advancedTags, setAdvancedTags] = useState([
-    { id: 1, title: 'Horario de Atención', content: 'Lunes a Viernes: 9:00 - 18:00' },
-    { id: 2, title: 'Métodos de Pago', content: 'Tarjeta, Efectivo, Transferencia' }
-  ]);
+  const [advancedTags, setAdvancedTags] = useState(initialAdvancedTags);
   const [nextAdvancedTagId, setNextAdvancedTagId] = useState(3);
   
   const [addressInput, setAddressInput] = useState('');
 
   // ========== NUEVA ESTRUCTURA DE DÍAS - MEJORADA ==========
-  const [businessDays, setBusinessDays] = useState([
-    { 
-      id: 'monday', 
-      label: 'Lunes', 
-      selected: false, 
-      openTime: '09:00', 
-      closeTime: '18:00',
-      closed: false
-    },
-    { 
-      id: 'tuesday', 
-      label: 'Martes', 
-      selected: false, 
-      openTime: '09:00', 
-      closeTime: '18:00',
-      closed: false
-    },
-    { 
-      id: 'wednesday', 
-      label: 'Miércoles', 
-      selected: false, 
-      openTime: '09:00', 
-      closeTime: '18:00',
-      closed: false
-    },
-    { 
-      id: 'thursday', 
-      label: 'Jueves', 
-      selected: false, 
-      openTime: '09:00', 
-      closeTime: '18:00',
-      closed: false
-    },
-    { 
-      id: 'friday', 
-      label: 'Viernes', 
-      selected: false, 
-      openTime: '09:00', 
-      closeTime: '18:00',
-      closed: false
-    },
-    { 
-      id: 'saturday', 
-      label: 'Sábado', 
-      selected: false, 
-      openTime: '10:00', 
-      closeTime: '14:00',
-      closed: false
-    },
-    { 
-      id: 'sunday', 
-      label: 'Domingo', 
-      selected: false, 
-      openTime: '10:00', 
-      closeTime: '14:00',
-      closed: false
-    }
-  ]);
+  const [businessDays, setBusinessDays] = useState(initialBusinessDays);
 
   // Horarios por defecto para aplicar
   const [defaultOpenTime, setDefaultOpenTime] = useState('08:00');
   const [defaultCloseTime, setDefaultCloseTime] = useState('22:00');
 
-  const categories = [
-    'Moda y Accesorios',
-    'Belleza y Cuidado Personal',
-    'Hogar y Decoración',
-    'Tecnología',
-    'Alimentos y Bebidas',
-    'Arte y Manualidades',
-    'Juguetes y Niños',
-    'Deportes',
-    'Libros y Papelería',
-    'Otros'
-  ];
-
-  // ========== BACKGROUND DINÁMICO SEGÚN TEMA ==========
+  // ========== BACKGROUND DINÁMICO SEGÚN TEMA GLOBAL ==========
   const backgroundStyle = {
     minHeight: '100vh',
-    backgroundImage: theme === 'dark' 
+    backgroundImage: isDark 
       ? 'linear-gradient(135deg, #121212 0%, #1e1e1e 100%)'
       : 'url(/assets/ImagesBackgroundHome/difuminada2.png)',
     backgroundSize: 'cover',
@@ -521,103 +420,19 @@ export function CreateStorePage() {
     } catch (error) {
       console.error('Error replacing store:', error);
       alert('❌ Error al reemplazar la tienda.');
+      setShowReplaceModal(false);
     }
   };
 
   const fillExampleData = () => {
-    setStoreData({
-      name: 'Boutique de Moda Elegante',
-      description: 'Tienda especializada en moda contemporánea y accesorios exclusivos.',
-      category: 'Moda y Accesorios',
-      logo: '',
-      banner: '',
-      contactEmail: 'ventas@boutiqueelegante.com',
-      contactPhone: '+34 912 345 678',
-      socialMedia: {
-        instagram: 'boutique_elegante',
-        facebook: 'BoutiqueEleganteOficial',
-        tiktok: 'boutiqueelegante',
-        whatsapp: '+34912345678'
-      },
-      location: {
-        enabled: true,
-        address: 'Calle Gran Vía, 123, Madrid, España',
-        coordinates: null
-      }
-    });
+    setStoreData(exampleStoreData);
     
-    setSimpleTags([
-      { id: 1, content: '✓ Envío gratuito en compras superiores a 50€' },
-      { id: 2, content: '✓ Cambios y devoluciones en 30 días' },
-      { id: 3, content: '✓ Personal shopper disponible' },
-      { id: 4, content: '✓ Regalos personalizados' }
-    ]);
+    setSimpleTags(exampleSimpleTags);
     
-    setAdvancedTags([
-      { id: 1, title: '🌿 Ingredientes', content: '✓ Productos 100% naturales\n✓ Sin conservantes artificiales\n✓ Proveedores locales certificados\n✓ Trazabilidad completa de origen' },
-      { id: 2, title: '🚛 Entrega Fresca', content: '• Envío en frío garantizado\n• Entrega en el mismo día\n✓ Horarios flexibles de recepción\n✓ Empaques sostenibles y reciclables' },
-      { id: 3, title: '👨‍🍳 Recetas y Tips', content: '✓ Recetas exclusivas con cada compra\n✓ Videos tutoriales de preparación\n✓ Asesoramiento nutricional gratuito\n✓ Club de catas virtuales' }
-    ]);
+    setAdvancedTags(exampleAdvancedTags);
     setNextAdvancedTagId(5);
     
-    setBusinessDays([
-      { 
-        id: 'monday', 
-        label: 'Lunes', 
-        selected: true, 
-        openTime: '08:00', 
-        closeTime: '20:00',
-        closed: false
-      },
-      { 
-        id: 'tuesday', 
-        label: 'Martes', 
-        selected: true, 
-        openTime: '08:00', 
-        closeTime: '20:00',
-        closed: false
-      },
-      { 
-        id: 'wednesday', 
-        label: 'Miércoles', 
-        selected: true, 
-        openTime: '08:00', 
-        closeTime: '20:00',
-        closed: false
-      },
-      { 
-        id: 'thursday', 
-        label: 'Jueves', 
-        selected: true, 
-        openTime: '08:00', 
-        closeTime: '20:00',
-        closed: false
-      },
-      { 
-        id: 'friday', 
-        label: 'Viernes', 
-        selected: true, 
-        openTime: '08:00', 
-        closeTime: '22:00',
-        closed: false
-      },
-      { 
-        id: 'saturday', 
-        label: 'Sábado', 
-        selected: true, 
-        openTime: '10:00', 
-        closeTime: '18:00',
-        closed: false
-      },
-      { 
-        id: 'sunday', 
-        label: 'Domingo', 
-        selected: false, 
-        openTime: '10:00', 
-        closeTime: '14:00',
-        closed: true
-      }
-    ]);
+    setBusinessDays(exampleBusinessDays);
     
     setDefaultOpenTime('08:00');
     setDefaultCloseTime('20:00');
@@ -625,103 +440,38 @@ export function CreateStorePage() {
   };
 
   const clearForm = () => {
-    setStoreData({
-      name: '',
-      description: '',
-      category: '',
-      logo: '',
-      banner: '',
-      contactEmail: '',
-      contactPhone: '',
-      socialMedia: {
-        instagram: '',
-        facebook: '',
-        tiktok: '',
-        whatsapp: ''
-      },
-      location: {
-        enabled: false,
-        address: '',
-        coordinates: null
-      }
-    });
+    setStoreData(initialStoreData);
     setLogoPreview('');
     setBannerPreview('');
     setSimpleTags([]);
     setNewSimpleTagContent('');
-    setAdvancedTags([]);
-    setNextAdvancedTagId(1);
-    setBusinessDays([
-      { 
-        id: 'monday', 
-        label: 'Lunes', 
-        selected: false, 
-        openTime: '09:00', 
-        closeTime: '18:00',
-        closed: false
-      },
-      { 
-        id: 'tuesday', 
-        label: 'Martes', 
-        selected: false, 
-        openTime: '09:00', 
-        closeTime: '18:00',
-        closed: false
-      },
-      { 
-        id: 'wednesday', 
-        label: 'Miércoles', 
-        selected: false, 
-        openTime: '09:00', 
-        closeTime: '18:00',
-        closed: false
-      },
-      { 
-        id: 'thursday', 
-        label: 'Jueves', 
-        selected: false, 
-        openTime: '09:00', 
-        closeTime: '18:00',
-        closed: false
-      },
-      { 
-        id: 'friday', 
-        label: 'Viernes', 
-        selected: false, 
-        openTime: '09:00', 
-        closeTime: '18:00',
-        closed: false
-      },
-      { 
-        id: 'saturday', 
-        label: 'Sábado', 
-        selected: false, 
-        openTime: '10:00', 
-        closeTime: '14:00',
-        closed: false
-      },
-      { 
-        id: 'sunday', 
-        label: 'Domingo', 
-        selected: false, 
-        openTime: '10:00', 
-        closeTime: '14:00',
-        closed: false
-      }
-    ]);
+    setAdvancedTags(initialAdvancedTags);
+    setNextAdvancedTagId(3);
+    setBusinessDays(initialBusinessDays);
     setDefaultOpenTime('08:00');
     setDefaultCloseTime('22:00');
     setAddressInput('');
   };
 
-  const handleGoToStore = () => {
+  // ========== CORRECCIÓN DEFINITIVA: FUNCIONES SEPARADAS ==========
+  const handleGoToDashboard = () => {
     setShowSuccessModal(false);
     navigate('/dashboard');
   };
 
   const handleAddProducts = () => {
     setShowSuccessModal(false);
-    navigate('/product/create');
+    navigate('/crear-producto');
+  };
+
+  // Función para cerrar el modal de éxito (botón X)
+  const handleCloseSuccessModal = () => {
+    setShowSuccessModal(false);
+  };
+
+  // Función para cerrar el modal de reemplazo (botón X)
+  const handleCloseReplaceModal = () => {
+    setShowReplaceModal(false);
   };
 
   // Funciones auxiliares para horarios
@@ -766,16 +516,6 @@ export function CreateStorePage() {
       className="create-store-page-background"
       style={backgroundStyle}
     >
-      {/* Botón de toggle de tema */}
-      <button 
-        onClick={toggleTheme}
-        className="theme-toggle-btn"
-        aria-label={`Cambiar a modo ${theme === 'light' ? 'oscuro' : 'claro'}`}
-        title={`Cambiar a modo ${theme === 'light' ? 'oscuro' : 'claro'}`}
-      >
-        {theme === 'light' ? '🌙' : '☀️'}
-      </button>
-
       <div className="create-store-container">
         <div className="create-store-header">
           <h1> Crea tu Tienda Virtual</h1>
@@ -944,7 +684,7 @@ export function CreateStorePage() {
                     {selectedDaysCount} días seleccionados
                   </span>
                   {closedDaysCount > 0 && (
-                    <span style={{ color: theme === 'dark' ? '#ff6b6b' : '#ff4444' }}>
+                    <span style={{ color: isDark ? '#ff6b6b' : '#ff4444' }}>
                       • {closedDaysCount} días cerrados
                     </span>
                   )}
@@ -969,7 +709,7 @@ export function CreateStorePage() {
                       </div>
                     </div>
                     
-                    <div className="time-separator">a</div>
+                    <div className="time-separator"></div>
                     
                     <div className="time-field">
                       <label>Hora de cierre:</label>
@@ -1034,7 +774,7 @@ export function CreateStorePage() {
                   <div className="empty-summary">
                     <div className="empty-icon">📅</div>
                     <p>No hay días seleccionados para mostrar</p>
-                    <p style={{ fontSize: '0.9rem', color: theme === 'dark' ? '#b0b0b0' : '#666' }}>
+                    <p style={{ fontSize: '0.9rem', color: isDark ? '#b0b0b0' : '#666' }}>
                       Selecciona días en las casillas superiores y configura sus horarios
                     </p>
                   </div>
@@ -1414,95 +1154,99 @@ export function CreateStorePage() {
           </div>
         </form>
 
-        {/* Modales */}
-<ConfirmModal
-  isOpen={showSuccessModal}
-  onClose={handleGoToStore}
-  onConfirm={handleGoToStore}
-  title="✅ ¡Tienda Creada!"
-  type="success"
-  confirmText="Ir a Mi Tienda"
-  cancelText="Agregar Productos"
-  onCancel={handleAddProducts}
-  message={
-    <>
-      <p className="modal-message-text"><strong>¡Felicidades! Tu tienda ha sido creada exitosamente.</strong></p>
-      <p className="modal-message-line">Nombre: <span className="modal-highlight">{storeData.name}</span></p>
-      
-      <div className="modal-success-box">
-        <p className="modal-box-title"><strong>Resumen de configuración:</strong></p>
-        <div className="modal-list">
-          <div className="modal-list-item">
-            <span className="modal-icon">🏷️</span>
-            <span><strong>{simpleTags.length + advancedTags.length}</strong> etiquetas totales</span>
-          </div>
-          <div className="modal-list-item">
-            <span className="modal-icon">📅</span>
-            <span><strong>{selectedDaysCount} días</strong> de atención seleccionados</span>
-          </div>
-          <div className="modal-list-item">
-            <span className="modal-icon">🕐</span>
-            <span>Horario: <strong>{openDays.length > 0 ? getScheduleSummary() : 'No configurado'}</strong></span>
-          </div>
-          <div className="modal-list-item">
-            <span className="modal-icon">🚫</span>
-            <span><strong>{closedDaysCount} días</strong> cerrados</span>
-          </div>
-          <div className="modal-list-item">
-            <span className="modal-icon">📱</span>
-            <span><strong>{storeData.socialMedia.whatsapp ? 'Sí' : 'No'}</strong> WhatsApp configurado</span>
-          </div>
-          <div className="modal-list-item">
-            <span className="modal-icon">📍</span>
-            <span>Ubicación: <strong>{storeData.location.enabled ? (storeData.location.address ? 'Con mapa' : 'Sin dirección') : 'No activada'}</strong></span>
-          </div>
-        </div>
-      </div>
-      
-      <p className="modal-footer-text">
-        ⚡ Tu tienda está lista para recibir clientes
-      </p>
-    </>
-  }
-/>
+        {/* ========== MODAL DE ÉXITO - CORREGIDO DEFINITIVAMENTE ========== */}
+        <ConfirmModal
+          isOpen={showSuccessModal}
+          onClose={handleCloseSuccessModal} // ❌ Botón X: Solo cierra el modal
+          onConfirm={handleAddProducts} // ✅ Botón PRINCIPAL: Agregar Productos → /crear-producto
+          title="✅ ¡Tienda Creada!"
+          type="success"
+          confirmText="Agregar Productos" // Texto del botón principal
+          cancelText="Ir a Mi Tienda" // Texto del botón secundario
+          onCancel={handleGoToDashboard} // ❌ Botón SECUNDARIO: Ir a Mi Tienda → /dashboard
+          theme={isDark ? "dark" : "light"}
+          message={
+            <>
+              <p className="modal-message-text"><strong>¡Felicidades! Tu tienda ha sido creada exitosamente.</strong></p>
+              <p className="modal-message-line">Nombre: <span className="modal-highlight">{storeData.name}</span></p>
+              
+              <div className="modal-success-box">
+                <p className="modal-box-title"><strong>Resumen de configuración:</strong></p>
+                <div className="modal-list">
+                  <div className="modal-list-item">
+                    <span className="modal-icon">🏷️</span>
+                    <span><strong>{simpleTags.length + advancedTags.length}</strong> etiquetas totales</span>
+                  </div>
+                  <div className="modal-list-item">
+                    <span className="modal-icon">📅</span>
+                    <span><strong>{selectedDaysCount} días</strong> de atención seleccionados</span>
+                  </div>
+                  <div className="modal-list-item">
+                    <span className="modal-icon">🕐</span>
+                    <span>Horario: <strong>{openDays.length > 0 ? getScheduleSummary() : 'No configurado'}</strong></span>
+                  </div>
+                  <div className="modal-list-item">
+                    <span className="modal-icon">🚫</span>
+                    <span><strong>{closedDaysCount} días</strong> cerrados</span>
+                  </div>
+                  <div className="modal-list-item">
+                    <span className="modal-icon">📱</span>
+                    <span><strong>{storeData.socialMedia.whatsapp ? 'Sí' : 'No'}</strong> WhatsApp configurado</span>
+                  </div>
+                  <div className="modal-list-item">
+                    <span className="modal-icon">📍</span>
+                    <span>Ubicación: <strong>{storeData.location.enabled ? (storeData.location.address ? 'Con mapa' : 'Sin dirección') : 'No activada'}</strong></span>
+                  </div>
+                </div>
+              </div>
+              
+              <p className="modal-footer-text">
+                ⚡ Tu tienda está lista para recibir clientes
+              </p>
+            </>
+          }
+        />
 
-<ConfirmModal
-  isOpen={showReplaceModal}
-  onClose={() => setShowReplaceModal(false)}
-  onConfirm={handleReplaceStore}
-  title="⚠️ Ya Tienes una Tienda"
-  type="warning"
-  confirmText="Sí, Reemplazar"
-  cancelText="Cancelar"
-  message={
-    <>
-      <p className="modal-message-text"><strong>Ya tienes una tienda creada en este navegador.</strong></p>
-      <p className="modal-message-line">¿Deseas reemplazarla con esta nueva tienda?</p>
-      
-      <div className="modal-warning-box">
-        <p className="modal-box-title modal-warning-title"><strong>Esto eliminará:</strong></p>
-        <div className="modal-list">
-          <div className="modal-list-item">
-            <span className="modal-icon modal-warning-icon">🏪</span>
-            <span>Tu tienda actual y su configuración</span>
-          </div>
-          <div className="modal-list-item">
-            <span className="modal-icon modal-warning-icon">📦</span>
-            <span>Todos los productos asociados</span>
-          </div>
-          <div className="modal-list-item">
-            <span className="modal-icon modal-warning-icon">📊</span>
-            <span>Estadísticas e información guardada</span>
-          </div>
-        </div>
-      </div>
-      
-      <p className="modal-warning-alert">
-        ⚠️ Esta acción NO se puede deshacer.
-      </p>
-    </>
-  }
-/>
+        {/* ========== MODAL DE REEMPLAZO - CORREGIDO DEFINITIVAMENTE ========== */}
+        <ConfirmModal
+          isOpen={showReplaceModal}
+          onClose={handleCloseReplaceModal} // ❌ Botón X: Solo cierra el modal
+          onConfirm={handleReplaceStore} // ✅ Botón PRINCIPAL: Sí, Reemplazar → reemplaza la tienda
+          title="⚠️ Ya Tienes una Tienda"
+          type="warning"
+          confirmText="Sí, Reemplazar" // Texto del botón principal
+          cancelText="Cancelar" // Texto del botón secundario
+          onCancel={handleCloseReplaceModal} // ❌ Botón SECUNDARIO: Solo cierra el modal
+          theme={isDark ? "dark" : "light"}
+          message={
+            <>
+              <p className="modal-message-text"><strong>Ya tienes una tienda creada en este navegador.</strong></p>
+              <p className="modal-message-line">¿Deseas reemplazarla con esta nueva tienda?</p>
+              
+              <div className="modal-warning-box">
+                <p className="modal-box-title modal-warning-title"><strong>Esto eliminará:</strong></p>
+                <div className="modal-list">
+                  <div className="modal-list-item">
+                    <span className="modal-icon modal-warning-icon">🏪</span>
+                    <span>Tu tienda actual y su configuración</span>
+                  </div>
+                  <div className="modal-list-item">
+                    <span className="modal-icon modal-warning-icon">📦</span>
+                    <span>Todos los productos asociados</span>
+                  </div>
+                  <div className="modal-list-item">
+                    <span className="modal-icon modal-warning-icon">📊</span>
+                    <span>Estadísticas e información guardada</span>
+                  </div>
+                </div>
+              </div>
+              
+              <p className="modal-warning-alert">
+                ⚠️ Esta acción NO se puede deshacer.
+              </p>
+            </>
+          }
+        />
       </div>
     </div>
   );

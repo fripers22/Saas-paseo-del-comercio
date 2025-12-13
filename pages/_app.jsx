@@ -43,6 +43,9 @@ import '../src/store/view/components/dashboard/ThemeToggle/ThemeToggle.css';
 import '../src/store/view/components/dashboard/DashboardHeader/DashboardHeader.css';
 import '../src/store/view/components/dashboard/CategoryFilter/CategoryFilter.css';
 
+// 🔥 NUEVO: Estilos de CreateProduct - IMPORTARLOS AQUÍ
+import '../src/features/store/view/pages/CreateProductPage.css';
+
 // Estilos compartidos
 import '../src/shared/components/Footer/Footer.css';
 import '../src/shared/components/Modal/Modal.css';
