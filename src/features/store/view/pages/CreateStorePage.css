@@ -1,4 +1,4 @@
-/* CreateStore.css - CON MODO OSCURO/CLARO DINÁMICO */
+/* CreateStore.css - CON MODO OSCURO/CLARO DINÁMICO - RESPONSIVE OPTIMIZADO */
 
 /* ========== VARIABLES DE TEMA ========== */
 :root {
@@ -84,12 +84,46 @@
   --scrollbar-thumb-to: #D4AF37;
 }
 
+/* ========== CÓDIGO DEL SCROLL PERSONALIZADO (GUARDADO) ========== */
+/* Este scrollbar funciona perfectamente para todos los navegadores */
+.create-store-page-background::-webkit-scrollbar {
+  width: 12px;
+}
+
+.create-store-page-background::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 10px;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
+}
+
+.create-store-page-background::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--scrollbar-thumb-from), var(--scrollbar-thumb-to));
+  border-radius: 10px;
+  border: 2px solid var(--scrollbar-track);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.create-store-page-background::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--gold-accent-light), var(--gold-accent));
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+}
+
+.create-store-page-background::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, var(--gold-accent-dark), var(--gold-accent));
+}
+
+/* Para Firefox */
+.create-store-page-background {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb-from) var(--scrollbar-track);
+}
+
 /* ========== ESTILOS GENERALES CON VARIABLES ========== */
 
 /* Contenedor principal con imagen de fondo */
 .create-store-page-background {
   min-height: 100vh;
-  background-image: var(--bg-image, url('/assets/ImagesBackgroundHome/difuminada2.png'));
+  background-image: var(--bg-image, url('/assets/ImagesBackgroundHome/difuminada22.png'));
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -99,9 +133,11 @@
   transition: background-color var(--transition), background-image var(--transition);
 }
 
-/* Habilitar scroll en móviles */
+/* En móviles: quitar imagen de fondo para más espacio */
 @media (max-width: 768px) {
   .create-store-page-background {
+    background-image: none !important;
+    background-color: var(--bg-primary) !important;
     position: relative;
     overflow-y: auto;
     overflow-x: hidden;
@@ -132,7 +168,7 @@
 
 @media (max-width: 768px) {
   .create-store-page-background::before {
-    position: absolute;
+    display: none !important; /* Quitamos el overlay en móviles */
   }
 }
 
@@ -1145,44 +1181,12 @@ textarea {
   border-radius: 2px;
 }
 
-/* Grid de 7 días en fila */
+/* Grid de 7 días en fila - RESPONSIVE */
 .days-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 14px;
   margin-bottom: 25px;
-}
-
-/* Responsive para grid */
-@media (max-width: 1200px) {
-  .days-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  
-  .day-item:nth-child(5) { grid-column: 2; }
-  .day-item:nth-child(6) { grid-column: 3; }
-  .day-item:nth-child(7) { grid-column: 4; }
-}
-
-@media (max-width: 768px) {
-  .days-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
-  
-  .day-item:nth-child(4) { grid-column: 1; }
-  .day-item:nth-child(5) { grid-column: 2; }
-  .day-item:nth-child(6) { grid-column: 3; }
-  .day-item:nth-child(7) { grid-column: 2; }
-}
-
-@media (max-width: 480px) {
-  .days-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
-  
-  .day-item:nth-child(7) { grid-column: 1; }
 }
 
 /* Cajas de día */
@@ -1967,49 +1971,184 @@ textarea {
   }
 }
 
-/* Animaciones de entrada */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* ========== ESTILOS ESPECÍFICOS PARA MODALES ========== */
+
+/* Modal en tema claro - BLANCO */
+.modal-overlay,
+.modal-container {
+  background-color: var(--white-primary) !important;
+  color: var(--black-primary) !important;
 }
 
-.create-store-form,
-.form-section,
-.form-group {
-  animation: fadeInUp 0.8s ease-out;
+.modal-overlay {
+  background-color: rgba(0, 0, 0, 0.7) !important;
 }
 
-.create-store-form { animation-delay: 0.1s; }
-.form-section:nth-child(1) { animation-delay: 0.2s; }
-.form-section:nth-child(2) { animation-delay: 0.3s; }
-.form-section:nth-child(3) { animation-delay: 0.4s; }
-
-/* Responsive general */
-@media (max-width: 1024px) {
-  .create-store-container {
-    max-width: 90%;
-  }
+[data-theme="dark"] .modal-overlay {
+  background-color: rgba(0, 0, 0, 0.9) !important;
 }
 
+.modal-container {
+  background: var(--white-primary) !important;
+  color: var(--black-primary) !important;
+  border: 1px solid var(--border-color-medium) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+[data-theme="dark"] .modal-container {
+  background: linear-gradient(135deg, 
+    #1e1e1e, 
+    #2d2d2d
+  ) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.modal-title {
+  color: var(--black-primary) !important;
+}
+
+[data-theme="dark"] .modal-title {
+  color: #ffffff !important;
+}
+
+.modal-message-text,
+.modal-message-line {
+  color: var(--gray-dark) !important;
+}
+
+[data-theme="dark"] .modal-message-text,
+[data-theme="dark"] .modal-message-line {
+  color: #e0e0e0 !important;
+}
+
+.modal-highlight {
+  color: var(--gold-accent-dark) !important;
+  font-weight: bold !important;
+}
+
+[data-theme="dark"] .modal-highlight {
+  color: #FFD700 !important;
+}
+
+.modal-success-box {
+  background: linear-gradient(135deg, 
+    rgba(212, 175, 55, 0.05), 
+    rgba(255, 215, 0, 0.02)
+  ) !important;
+  border: 1px solid rgba(212, 175, 55, 0.15) !important;
+  color: var(--gray-dark) !important;
+}
+
+[data-theme="dark"] .modal-success-box {
+  background: linear-gradient(135deg, 
+    rgba(212, 175, 55, 0.15), 
+    rgba(255, 215, 0, 0.1)
+  ) !important;
+  border: 1px solid rgba(212, 175, 55, 0.3) !important;
+  color: #ffffff !important;
+}
+
+.modal-warning-box {
+  background: linear-gradient(135deg, 
+    rgba(255, 107, 107, 0.05), 
+    rgba(255, 68, 68, 0.02)
+  ) !important;
+  border: 1px solid rgba(255, 107, 107, 0.15) !important;
+  color: var(--gray-dark) !important;
+}
+
+[data-theme="dark"] .modal-warning-box {
+  background: linear-gradient(135deg, 
+    rgba(255, 107, 107, 0.15), 
+    rgba(255, 68, 68, 0.1)
+  ) !important;
+  border: 1px solid rgba(255, 107, 107, 0.3) !important;
+}
+
+.modal-list-item {
+  color: var(--gray) !important;
+}
+
+[data-theme="dark"] .modal-list-item {
+  color: #e0e0e0 !important;
+}
+
+.modal-icon {
+  color: var(--gold-accent-dark) !important;
+}
+
+[data-theme="dark"] .modal-icon {
+  color: var(--gold-accent) !important;
+}
+
+.modal-warning-icon {
+  color: #ff4444 !important;
+}
+
+[data-theme="dark"] .modal-warning-icon {
+  color: #ff6b6b !important;
+}
+
+.modal-footer-text {
+  color: var(--gray-light) !important;
+}
+
+[data-theme="dark"] .modal-footer-text {
+  color: #b0b0b0 !important;
+}
+
+.modal-warning-alert {
+  color: #ff4444 !important;
+}
+
+[data-theme="dark"] .modal-warning-alert {
+  color: #ff6b6b !important;
+}
+
+/* Botones del modal en tema claro */
+.modal-confirm-button {
+  background: linear-gradient(135deg, var(--gold-accent), var(--gold-accent-light)) !important;
+  color: var(--black-primary) !important;
+  border: none !important;
+}
+
+.modal-cancel-button {
+  background: transparent !important;
+  color: var(--gold-accent-dark) !important;
+  border: 1px solid var(--gold-accent-dark) !important;
+}
+
+[data-theme="dark"] .modal-confirm-button {
+  background: linear-gradient(135deg, var(--gold-accent), var(--gold-accent-light)) !important;
+  color: #121212 !important;
+  border: none !important;
+}
+
+[data-theme="dark"] .modal-cancel-button {
+  background: transparent !important;
+  color: var(--gold-accent) !important;
+  border: 1px solid var(--gold-accent) !important;
+}
+
+/* ========== RESPONSIVE COMPLETO ========== */
+
+/* 768px - Tablets */
 @media (max-width: 768px) {
   .create-store-container {
     padding: 20px 16px;
-    max-width: 95%;
+    max-width: 100%;
   }
   
   .create-store-header {
     padding: 40px 20px;
     margin-top: 10px;
+    margin-bottom: 40px;
+    border-radius: 16px;
   }
   
   .create-store-header h1 {
-    font-size: 2.4rem;
+    font-size: 2.2rem;
   }
   
   .create-store-header p {
@@ -2018,6 +2157,7 @@ textarea {
   
   .create-store-form {
     padding: 35px 25px;
+    border-radius: 20px;
   }
   
   .header-actions {
@@ -2080,7 +2220,7 @@ textarea {
     padding: 15px;
   }
   
-  /* Responsive para sección de horarios */
+  /* Sección de horarios - Tablet */
   .business-days-section {
     padding: 35px 25px;
   }
@@ -2126,14 +2266,19 @@ textarea {
   .summary-grid {
     grid-template-columns: 1fr;
   }
-}
-
-@media (max-width: 480px) {
-  .create-store-header h1 {
-    font-size: 2rem;
+  
+  /* Grid de días para tablet */
+  .days-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
   }
   
-  .create-store-header p {
+  .day-item {
+    padding: 20px 10px;
+    min-height: 100px;
+  }
+  
+  .day-name {
     font-size: 1rem;
   }
   
@@ -2141,14 +2286,53 @@ textarea {
     font-size: 1.5rem;
   }
   
+  .section-subtitle {
+    font-size: 1rem;
+  }
+}
+
+/* 480px - CORRECCIONES ESPECÍFICAS PARA LOS PROBLEMAS MENCIONADOS */
+@media (max-width: 480px) {
+  .create-store-container {
+    padding: 15px 12px;
+  }
+  
+  .create-store-header {
+    padding: 30px 15px;
+  }
+  
+  .create-store-header h1 {
+    font-size: 1.8rem;
+  }
+  
+  .create-store-header p {
+    font-size: 1rem;
+  }
+  
   .create-store-form {
     padding: 25px 20px;
+    border-radius: 16px;
+  }
+  
+  .form-section h2 {
+    font-size: 1.3rem;
+  }
+  
+  .form-section h2::before {
+    width: 6px;
+    height: 20px;
+  }
+  
+  .section-subtitle {
+    font-size: 0.95rem;
+    padding: 12px 15px;
   }
   
   .form-group input,
   .form-group textarea,
   .form-group select {
     padding: 16px 20px;
+    font-size: 1rem;
   }
   
   .social-prefix {
@@ -2171,9 +2355,14 @@ textarea {
     height: 200px;
   }
   
+  .upload-area svg {
+    width: 40px;
+    height: 40px;
+  }
+  
   .extra-info-section,
   .location-section {
-    padding: 20px 15px;
+    padding: 25px 20px;
   }
   
   .info-tag {
@@ -2181,73 +2370,441 @@ textarea {
     font-size: 0.9rem;
   }
   
-  /* Responsive para sección de horarios */
+  /* ===== CORRECCIÓN 1: Sección de horarios - Mejor disposición ===== */
   .business-days-section {
     padding: 30px 20px;
   }
   
   .business-days-header h3 {
-    font-size: 1.6rem;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    margin-bottom: 15px;
   }
   
   .business-days-header p {
     font-size: 1rem;
+    line-height: 1.5;
+    margin-top: 15px;
   }
   
   .days-actions {
     padding: 15px;
+    margin-bottom: 20px;
   }
   
   .days-action-btn {
-    padding: 12px 20px;
+    padding: 14px 20px;
     font-size: 0.95rem;
+    min-width: 100%;
+    white-space: normal;
+    text-align: center;
   }
   
+  /* ===== CORRECCIÓN 2: Contenedores de días y horas mejorados ===== */
   .days-selection-container,
   .hours-config-container,
   .hours-summary-container {
     padding: 25px 20px;
+    border-radius: 14px;
+  }
+  
+  .days-selection-container h4,
+  .hours-config-container h4,
+  .hours-summary-container h4 {
+    font-size: 1.1rem;
+    margin: 0 0 20px 0;
+    line-height: 1.4;
+  }
+  
+  /* ===== CORRECCIÓN 3: Grid de días para 480px - MEJORADO ===== */
+  .days-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
   }
   
   .day-item {
-    padding: 22px 10px;
-    min-height: 100px;
+    padding: 18px 8px;
+    min-height: 90px;
+    border-radius: 12px;
   }
   
   .day-name {
-    font-size: 1rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center;
   }
   
+  .day-checkbox {
+    width: 20px;
+    height: 20px;
+    margin-top: 8px;
+  }
+  
+  /* ===== CORRECCIÓN 4: Configuración de horas - ARREGLADO ===== */
   .hours-form {
-    padding: 25px 20px;
+    padding: 20px 15px;
+    border-radius: 12px;
   }
   
   .time-input-wrapper {
-    padding: 14px 20px;
+    padding: 12px 15px;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .time-input-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 5px;
   }
   
   .time-input {
-    width: 90px;
-    font-size: 1.05rem;
+    width: 100px !important;
+    font-size: 1.05rem !important;
+    padding: 8px 10px !important;
+    text-align: center;
+    border: 1px solid var(--input-border) !important;
+    border-radius: 8px !important;
+    background: var(--input-bg) !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+  }
+  
+  /* Corrección específica para el separador de horas */
+  .time-separator {
+    font-size: 1.5rem !important;
+    margin: 0 8px !important;
+    color: var(--gold-accent) !important;
+    font-weight: 700 !important;
+    transform: none !important;
+  }
+  
+  .apply-hours-btn {
+    padding: 14px 25px;
+    font-size: 1rem;
+    min-width: 100%;
+    margin-top: 15px;
+  }
+  
+  /* ===== CORRECCIÓN 5: Información de días seleccionados ===== */
+  .selected-days-info {
+    flex-direction: column;
+    padding: 15px;
+    margin-top: 20px;
+    text-align: center;
+    gap: 10px;
+  }
+  
+  .selected-days-count {
+    font-size: 0.95rem;
+    justify-content: center;
+  }
+  
+  .selected-days-count::before {
+    width: 20px;
+    height: 20px;
+    font-size: 0.7rem;
+  }
+  
+  /* ===== CORRECCIÓN 6: Resumen de horas ===== */
+  .summary-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .summary-day-item {
+    padding: 18px;
+  }
+  
+  .summary-day-name {
+    font-size: 1rem;
+  }
+  
+  .summary-day-status {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+  }
+  
+  .form-summary {
+    padding: 25px 20px;
+  }
+  
+  .summary-item {
+    padding: 20px;
   }
 }
 
-/* Scrollbar personalizada */
-::-webkit-scrollbar {
-  width: 10px;
+/* 360px - Móviles pequeños */
+@media (max-width: 360px) {
+  .create-store-container {
+    padding: 12px 10px;
+  }
+  
+  .create-store-header {
+    padding: 25px 12px;
+  }
+  
+  .create-store-header h1 {
+    font-size: 1.6rem;
+  }
+  
+  .create-store-header p {
+    font-size: 0.95rem;
+  }
+  
+  .create-store-form {
+    padding: 20px 15px;
+    border-radius: 14px;
+  }
+  
+  .form-section h2 {
+    font-size: 1.2rem;
+  }
+  
+  .form-group label {
+    font-size: 0.95rem;
+  }
+  
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    padding: 14px 16px;
+    font-size: 0.95rem;
+  }
+  
+  .social-prefix {
+    min-width: 90px;
+    padding: 14px 16px;
+    font-size: 0.85rem;
+  }
+  
+  .btn-primary,
+  .btn-secondary {
+    padding: 14px 25px;
+    font-size: 0.95rem;
+  }
+  
+  /* Sección de horarios - Móviles pequeños */
+  .business-days-section {
+    padding: 25px 15px;
+  }
+  
+  .business-days-header h3 {
+    font-size: 1.3rem;
+  }
+  
+  .business-days-header p {
+    font-size: 0.95rem;
+  }
+  
+  .days-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  
+  .day-item {
+    padding: 16px 6px;
+    min-height: 85px;
+  }
+  
+  .day-name {
+    font-size: 0.9rem;
+  }
+  
+  .day-checkbox {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .days-selection-container h4,
+  .hours-config-container h4,
+  .hours-summary-container h4 {
+    font-size: 1.1rem;
+  }
+  
+  .time-input {
+    width: 85px !important;
+    font-size: 1rem !important;
+  }
+  
+  .time-separator {
+    font-size: 1.3rem !important;
+    margin: 0 6px !important;
+  }
+  
+  .apply-hours-btn {
+    padding: 14px 20px;
+    font-size: 0.95rem;
+  }
+  
+  .summary-day-item {
+    padding: 16px;
+  }
+  
+  .summary-day-name {
+    font-size: 0.95rem;
+  }
+  
+  .summary-day-status {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+  }
 }
 
-::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
+/* 280px - Móviles muy pequeños */
+@media (max-width: 280px) {
+  .create-store-container {
+    padding: 10px 8px;
+  }
+  
+  .create-store-header {
+    padding: 20px 10px;
+  }
+  
+  .create-store-header h1 {
+    font-size: 1.4rem;
+  }
+  
+  .create-store-header p {
+    font-size: 0.9rem;
+  }
+  
+  .create-store-form {
+    padding: 18px 12px;
+    border-radius: 12px;
+  }
+  
+  .form-section h2 {
+    font-size: 1.1rem;
+  }
+  
+  .section-subtitle {
+    font-size: 0.9rem;
+    padding: 10px 12px;
+  }
+  
+  .form-group label {
+    font-size: 0.9rem;
+  }
+  
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    padding: 12px 14px;
+    font-size: 0.9rem;
+  }
+  
+  .social-prefix {
+    min-width: 80px;
+    padding: 12px 14px;
+    font-size: 0.8rem;
+  }
+  
+  /* Sección de horarios - Móviles muy pequeños */
+  .business-days-section {
+    padding: 20px 12px;
+  }
+  
+  .business-days-header h3 {
+    font-size: 1.1rem;
+  }
+  
+  .business-days-header p {
+    font-size: 0.9rem;
+  }
+  
+  /* Grid de 1 columna para móviles muy pequeños */
+  .days-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  
+  .day-item {
+    padding: 14px 8px;
+    min-height: 80px;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  
+  .day-content {
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .day-name {
+    font-size: 0.9rem;
+  }
+  
+  .day-checkbox {
+    margin-top: 0;
+  }
+  
+  .days-action-btn {
+    padding: 12px 15px;
+    font-size: 0.9rem;
+  }
+  
+  .time-input-wrapper {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .time-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .time-input {
+    width: 100% !important;
+  }
+  
+  .time-separator {
+    transform: rotate(90deg) !important;
+    margin: 5px 0 !important;
+    font-size: 1.2rem !important;
+  }
+  
+  .apply-hours-btn {
+    padding: 12px 20px;
+    font-size: 0.9rem;
+  }
+  
+  .btn-primary,
+  .btn-secondary {
+    padding: 12px 20px;
+    font-size: 0.9rem;
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--scrollbar-thumb-from), var(--scrollbar-thumb-to));
-  border-radius: 5px;
+/* ========== CORRECCIONES ESPECÍFICAS ADICIONALES ========== */
+
+/* Asegurar que el texto en mayúsculas se mantenga legible */
+.hours-config-container h4,
+.days-selection-container h4,
+.hours-summary-container h4 {
+  text-transform: none !important;
+  letter-spacing: normal !important;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, var(--gold-accent-light), var(--gold-accent));
+/* Asegurar que los inputs de hora mantengan su formato */
+.time-input {
+  font-family: monospace !important;
+  font-weight: 600 !important;
+  letter-spacing: 1px !important;
+}
+
+/* Asegurar que el separador de horas sea visible y centrado */
+.time-separator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
 }
 
 /* Estados de validación */
@@ -2351,596 +2908,4 @@ textarea {
               box-shadow 0.3s ease;
 }
 
-
-/* ========== ESTILOS OPTIMIZADOS PARA MODALES ========== */
-
-/* Overlay del modal */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--overlay-color) !important;
-  backdrop-filter: blur(8px);
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  animation: fadeIn 0.3s ease-out;
-}
-
-/* Contenedor principal del modal */
-.modal-container {
-  background: var(--card-bg-solid) !important;
-  border: 2px solid var(--border-color-dark) !important;
-  border-radius: 24px !important;
-  padding: 50px 45px !important;
-  max-width: 700px !important;
-  width: 100% !important;
-  box-shadow: var(--shadow-lg) !important;
-  animation: modalAppear 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  position: relative;
-  overflow: hidden;
-}
-
-/* Línea dorada superior */
-.modal-container::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 8px;
-  background: linear-gradient(90deg, 
-    var(--gold-accent),
-    var(--gold-accent-light),
-    var(--gold-accent-dark),
-    var(--gold-accent-light),
-    var(--gold-accent)
-  );
-}
-
-/* Título del modal - TEXT NEGRO/BLANCO */
-.modal-title {
-  color: var(--text-primary) !important; /* NEGRO en claro, BLANCO en oscuro */
-  font-size: 2.2rem !important;
-  margin: 0 0 30px 0 !important;
-  font-weight: 900 !important;
-  text-align: center;
-  position: relative;
-  padding-bottom: 20px;
-  letter-spacing: -0.5px;
-}
-
-.modal-title::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 120px;
-  height: 4px;
-  background: linear-gradient(90deg, 
-    var(--gold-accent), 
-    var(--gold-accent-light), 
-    var(--gold-accent)
-  );
-  border-radius: 2px;
-  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
-}
-
-/* Mensaje del modal - TEXT NEGRO/BLANCO */
-.modal-message {
-  color: var(--text-primary) !important; /* NEGRO en claro, BLANCO en oscuro */
-  font-size: 1.15rem !important;
-  line-height: 1.8 !important;
-  margin-bottom: 40px !important;
-  text-align: center;
-}
-
-/* Párrafos dentro del mensaje */
-.modal-message p {
-  margin-bottom: 15px;
-  color: var(--text-primary) !important;
-}
-
-.modal-message strong {
-  color: var(--gold-accent) !important;
-  font-weight: 800;
-}
-
-/* Caja de éxito (verde/dorado) */
-.modal-success-box {
-  background: linear-gradient(135deg, 
-    rgba(212, 175, 55, 0.1), 
-    rgba(255, 215, 0, 0.05)
-  ) !important;
-  border: 2px solid rgba(212, 175, 55, 0.3) !important;
-  border-radius: 16px !important;
-  padding: 30px !important;
-  margin: 30px 0 !important;
-  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.1);
-}
-
-[data-theme="dark"] .modal-success-box {
-  background: linear-gradient(135deg, 
-    rgba(212, 175, 55, 0.15), 
-    rgba(255, 215, 0, 0.08)
-  ) !important;
-  border: 2px solid rgba(212, 175, 55, 0.4) !important;
-  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.2);
-}
-
-/* Caja de advertencia (naranja) */
-.modal-warning-box {
-  background: linear-gradient(135deg, 
-    rgba(255, 152, 0, 0.1), 
-    rgba(255, 193, 7, 0.05)
-  ) !important;
-  border: 2px solid rgba(255, 152, 0, 0.3) !important;
-  border-radius: 16px !important;
-  padding: 30px !important;
-  margin: 30px 0 !important;
-  box-shadow: 0 4px 20px rgba(255, 152, 0, 0.1);
-}
-
-[data-theme="dark"] .modal-warning-box {
-  background: linear-gradient(135deg, 
-    rgba(255, 152, 0, 0.15), 
-    rgba(255, 193, 7, 0.08)
-  ) !important;
-  border: 2px solid rgba(255, 152, 0, 0.4) !important;
-  box-shadow: 0 4px 20px rgba(255, 152, 0, 0.2);
-}
-
-/* Contenedor de botones */
-.modal-actions {
-  display: flex;
-  gap: 25px;
-  justify-content: center;
-  margin-top: 45px;
-}
-
-/* BOTÓN PRIMARIO (CONFIRMAR / IR A MI TIENDA) */
-.modal-btn-primary {
-  background: linear-gradient(135deg, 
-    var(--gold-accent), 
-    var(--gold-accent-light)
-  ) !important;
-  color: #000000 !important; /* Texto NEGRO siempre */
-  border: 2px solid var(--gold-accent) !important;
-  padding: 18px 45px !important;
-  border-radius: 14px !important;
-  font-size: 1.1rem !important;
-  font-weight: 800 !important;
-  cursor: pointer !important;
-  transition: all 0.3s ease !important;
-  min-width: 220px !important;
-  position: relative !important;
-  overflow: hidden !important;
-  box-shadow: 0 6px 25px rgba(212, 175, 55, 0.25) !important;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-.modal-btn-primary:hover {
-  background: linear-gradient(135deg, 
-    var(--gold-accent-light), 
-    var(--gold-accent)
-  ) !important;
-  transform: translateY(-4px) scale(1.05) !important;
-  box-shadow: 0 12px 35px rgba(212, 175, 55, 0.4) !important;
-  border-color: var(--gold-accent-light) !important;
-}
-
-/* BOTÓN SECUNDARIO (CANCELAR / AGREGAR PRODUCTOS) */
-.modal-btn-secondary {
-  background: transparent !important; /* Fondo transparente */
-  color: var(--text-primary) !important; /* Texto NEGRO en claro, BLANCO en oscuro */
-  border: 2px solid var(--gold-accent) !important; /* Borde DORADO siempre */
-  padding: 18px 45px !important;
-  border-radius: 14px !important;
-  font-size: 1.1rem !important;
-  font-weight: 800 !important;
-  cursor: pointer !important;
-  transition: all 0.3s ease !important;
-  min-width: 220px !important;
-  position: relative !important;
-  overflow: hidden !important;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-.modal-btn-secondary:hover {
-  background: linear-gradient(135deg, 
-    rgba(212, 175, 55, 0.1), 
-    rgba(255, 215, 0, 0.05)
-  ) !important;
-  transform: translateY(-4px) scale(1.05) !important;
-  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.2) !important;
-}
-
-[data-theme="dark"] .modal-btn-secondary:hover {
-  background: linear-gradient(135deg, 
-    rgba(212, 175, 55, 0.15), 
-    rgba(255, 215, 0, 0.08)
-  ) !important;
-  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3) !important;
-}
-
-/* Efecto de brillo al pasar el ratón */
-.modal-btn-primary::after,
-.modal-btn-secondary::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, 
-    transparent, 
-    rgba(255, 255, 255, 0.2), 
-    transparent
-  );
-  transition: left 0.6s;
-}
-
-.modal-btn-primary:hover::after,
-.modal-btn-secondary:hover::after {
-  left: 100%;
-}
-
-/* Texto resaltado dorado */
-.modal-highlight {
-  background: linear-gradient(135deg, 
-    rgba(212, 175, 55, 0.15), 
-    rgba(255, 215, 0, 0.1)
-  );
-  color: var(--gold-accent-dark) !important;
-  font-weight: 800 !important;
-  font-size: 1.2em !important;
-  padding: 4px 12px;
-  border-radius: 8px;
-  display: inline-block;
-  margin: 0 5px;
-}
-
-[data-theme="dark"] .modal-highlight {
-  background: linear-gradient(135deg, 
-    rgba(212, 175, 55, 0.25), 
-    rgba(255, 215, 0, 0.15)
-  );
-  color: var(--gold-accent-light) !important;
-}
-
-/* Botón de cerrar (X) */
-.modal-close-btn {
-  position: absolute !important;
-  top: 25px !important;
-  right: 25px !important;
-  background: var(--bg-tertiary) !important;
-  border: 2px solid var(--border-color) !important;
-  color: var(--text-tertiary) !important;
-  font-size: 1.8rem !important;
-  cursor: pointer !important;
-  width: 45px !important;
-  height: 45px !important;
-  border-radius: 50% !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  transition: all 0.3s ease !important;
-  line-height: 1;
-  padding: 0;
-  font-weight: 300;
-}
-
-.modal-close-btn:hover {
-  background: var(--gold-accent) !important;
-  border-color: var(--gold-accent) !important;
-  color: #000000 !important;
-  transform: rotate(90deg) scale(1.1) !important;
-  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3) !important;
-}
-
-/* Animaciones */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes modalAppear {
-  from {
-    opacity: 0;
-    transform: translateY(50px) scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Responsive para móviles */
-@media (max-width: 768px) {
-  .modal-container {
-    padding: 35px 25px !important;
-    margin: 20px !important;
-    border-radius: 20px !important;
-  }
-  
-  .modal-title {
-    font-size: 1.8rem !important;
-    padding-bottom: 15px;
-  }
-  
-  .modal-title::after {
-    width: 80px;
-    height: 3px;
-  }
-  
-  .modal-message {
-    font-size: 1.05rem !important;
-    line-height: 1.6 !important;
-  }
-  
-  .modal-actions {
-    flex-direction: column;
-    gap: 15px;
-  }
-  
-  .modal-btn-primary,
-  .modal-btn-secondary {
-    width: 100% !important;
-    min-width: auto !important;
-    padding: 16px 30px !important;
-    font-size: 1rem !important;
-  }
-  
-  .modal-success-box,
-  .modal-warning-box {
-    padding: 20px 15px !important;
-  }
-  
-  .modal-close-btn {
-    top: 15px !important;
-    right: 15px !important;
-    width: 40px !important;
-    height: 40px !important;
-    font-size: 1.6rem !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .modal-container {
-    padding: 30px 20px !important;
-  }
-  
-  .modal-title {
-    font-size: 1.6rem !important;
-  }
-  
-  .modal-message {
-    font-size: 1rem !important;
-  }
-}
-
-/* ========== CLASES ESPECÍFICAS PARA CONTENIDO DE MODALES ========== */
-
-/* Texto principal del mensaje */
-.modal-message-text {
-  color: var(--text-primary) !important;
-  margin-bottom: 15px !important;
-  font-size: 1.1rem !important;
-  line-height: 1.6 !important;
-}
-
-/* Líneas individuales del mensaje */
-.modal-message-line {
-  margin: 15px 0 !important;
-  color: var(--text-primary) !important;
-  font-size: 1rem !important;
-}
-
-/* Títulos dentro de las cajas */
-.modal-box-title {
-  margin-bottom: 15px !important;
-  color: var(--text-primary) !important;
-  font-size: 1.1rem !important;
-}
-
-.modal-warning-title {
-  color: var(--warning-color) !important;
-}
-
-/* Listas dentro de modales */
-.modal-list {
-  text-align: left !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-/* Items de lista */
-.modal-list-item {
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  margin-bottom: 12px !important;
-  color: var(--text-primary) !important;
-  font-size: 0.95rem !important;
-  padding: 8px 0 !important;
-}
-
-.modal-list-item:last-child {
-  margin-bottom: 0 !important;
-}
-
-/* Iconos dentro de modales */
-.modal-icon {
-  color: var(--gold-accent) !important;
-  font-size: 1.3rem !important;
-  min-width: 35px !important;
-  text-align: center !important;
-}
-
-.modal-warning-icon {
-  color: var(--warning-color) !important;
-}
-
-/* Texto de pie */
-.modal-footer-text {
-  color: var(--text-tertiary) !important;
-  font-size: 0.9rem !important;
-  margin-top: 20px !important;
-  font-style: italic !important;
-}
-
-/* Alerta de advertencia */
-.modal-warning-alert {
-  color: var(--warning-color) !important;
-  font-weight: bold !important;
-  font-size: 1.1rem !important;
-  margin-top: 20px !important;
-  text-align: center !important;
-}
-
-/* Resaltado dorado */
-.modal-highlight {
-  background: linear-gradient(135deg, 
-    rgba(212, 175, 55, 0.15), 
-    rgba(255, 215, 0, 0.1)
-  ) !important;
-  color: var(--gold-accent-dark) !important;
-  font-weight: 800 !important;
-  padding: 4px 12px !important;
-  border-radius: 8px !important;
-  display: inline-block !important;
-  margin: 0 5px !important;
-}
-
-[data-theme="dark"] .modal-highlight {
-  background: linear-gradient(135deg, 
-    rgba(212, 175, 55, 0.25), 
-    rgba(255, 215, 0, 0.15)
-  ) !important;
-  color: var(--gold-accent-light) !important;
-}
-
-/* Forzar colores en modo oscuro para texto */
-[data-theme="dark"] .modal-message-text,
-[data-theme="dark"] .modal-message-line,
-[data-theme="dark"] .modal-box-title,
-[data-theme="dark"] .modal-list-item,
-[data-theme="dark"] .modal-footer-text {
-  color: var(--text-primary) !important; /* Blanco en modo oscuro */
-}
-
-/* Mejoras responsive para contenido de modales */
-@media (max-width: 768px) {
-  .modal-message-text {
-    font-size: 1rem !important;
-  }
-  
-  .modal-message-line {
-    font-size: 0.95rem !important;
-    margin: 10px 0 !important;
-  }
-  
-  .modal-box-title {
-    font-size: 1rem !important;
-  }
-  
-  .modal-list-item {
-    font-size: 0.9rem !important;
-    gap: 10px !important;
-    margin-bottom: 10px !important;
-  }
-  
-  .modal-icon {
-    font-size: 1.2rem !important;
-    min-width: 30px !important;
-  }
-  
-  .modal-footer-text {
-    font-size: 0.85rem !important;
-  }
-  
-  .modal-warning-alert {
-    font-size: 1rem !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .modal-list-item {
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 5px !important;
-  }
-  
-  .modal-icon {
-    margin-right: 0 !important;
-  }
-}
-
-/* ========== SCROLL TÁCTIL PARA MÓVILES - VERSIÓN MEJORADA ========== */
-@media (max-width: 768px) {
-  /* IMPORTANTE: Contenedor principal debe tener altura fija y scroll */
-  .create-store-page-background {
-    position: relative !important;
-    overflow-y: scroll !important; /* Cambiado de auto a scroll para forzar */
-    overflow-x: hidden !important;
-    height: 100vh !important; /* Altura fija del viewport */
-    max-height: 100vh !important;
-    -webkit-overflow-scrolling: touch !important;
-    overscroll-behavior-y: contain !important;
-    touch-action: pan-y pinch-zoom !important;
-  }
-
-  /* Contenedor interno sin restricciones de altura */
-  .create-store-container {
-    position: relative !important;
-    overflow: visible !important;
-    height: auto !important;
-    min-height: auto !important;
-    max-height: none !important;
-    padding-bottom: 60px !important;
-  }
-
-  /* Formulario sin bloqueos */
-  .create-store-form {
-    position: relative !important;
-    overflow: visible !important;
-    height: auto !important;
-  }
-
-  /* Smooth scrolling */
-  .create-store-page-background {
-    scroll-behavior: smooth !important;
-  }
-
-  /* Ocultar scrollbar pero mantener funcionalidad */
-  .create-store-page-background::-webkit-scrollbar {
-    width: 4px !important;
-  }
-
-  .create-store-page-background::-webkit-scrollbar-track {
-    background: transparent !important;
-  }
-
-  .create-store-page-background::-webkit-scrollbar-thumb {
-    background: rgba(212, 175, 55, 0.5) !important;
-    border-radius: 4px !important;
-  }
-
-  .create-store-page-background::-webkit-scrollbar-thumb:hover {
-    background: rgba(212, 175, 55, 0.8) !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .create-store-container {
-    padding-bottom: 80px !important;
-  }
-}
 
