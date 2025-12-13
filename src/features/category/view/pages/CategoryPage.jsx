@@ -30,47 +30,57 @@ const CATEGORY_CONFIG = {
   technology: { 
     name: 'Tecnología', 
     icon: '💻',
-    backgroundImage: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1600&h=600&fit=crop&q=80'
+    backgroundImage: '/assets/fondocards/ftecnologia.avif'
   },
   food: { 
     name: 'Comida', 
     icon: '🍔',
-    backgroundImage: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&h=600&fit=crop&q=80'
+    backgroundImage: '/assets/fondocards/fcomidas.avif'
   },
   fashion: { 
     name: 'Moda', 
     icon: '👔',
-    backgroundImage: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600&h=600&fit=crop&q=80'
+    backgroundImage: '/assets/fondocards/fropa.avif'
   },
   home: { 
     name: 'Hogar', 
     icon: '🏠',
-    backgroundImage: 'https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=1600&h=600&fit=crop&q=80'
+    backgroundImage: '/assets/fondocards/fhogar.avif'
   },
   health: { 
     name: 'Salud', 
     icon: '💊',
-    backgroundImage: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1600&h=600&fit=crop&q=80'
+    backgroundImage: '/assets/fondocards/fsalud.avif'
   },
   services: { 
     name: 'Servicios', 
     icon: '🔧',
-    backgroundImage: 'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=1600&h=600&fit=crop&q=80'
+    backgroundImage: '/assets/fondocards/fservicios.avif'
   },
   automotive: { 
     name: 'Automóviles', 
     icon: '🚗',
-    backgroundImage: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1600&h=600&fit=crop&q=80'
+    backgroundImage: '/assets/fondocards/fautos.avif'
   },
   toys: { 
     name: 'Juguetes', 
     icon: '🧸',
-    backgroundImage: 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=1600&h=600&fit=crop&q=80'
+    backgroundImage: '/assets/fondocards/fjuguetes.avif'
   },
   professional: { 
     name: 'Profesionales', 
     icon: '💼',
-    backgroundImage: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1600&h=600&fit=crop&q=80'
+    backgroundImage: '/assets/fondocards/fservicios.avif'
+  },
+  sports: { 
+    name: 'Deportes', 
+    icon: '⚽',
+    backgroundImage: '/assets/fondocards/fdeportes.avif'
+  },
+  beauty: { 
+    name: 'Belleza', 
+    icon: '💄',
+    backgroundImage: '/assets/fondocards/fbelleza.avif'
   },
 };
 

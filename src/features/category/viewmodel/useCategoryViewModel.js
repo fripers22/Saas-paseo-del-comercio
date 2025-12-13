@@ -37,6 +37,10 @@ import { toysStores } from '../data/toysStores';       // Tiendas de juguetes
 import { toysProducts } from '../data/toysProducts';   // Productos de juguetes
 import { professionalStores } from '../data/professionalStores'; // Tiendas de profesionales
 import { professionalProducts } from '../data/professionalProducts'; // Productos de profesionales
+import { sportsStores } from '../data/sportsStores'; // Tiendas de deportes
+import { sportsProducts } from '../data/sportsProducts'; // Productos de deportes
+import { beautyStores } from '../data/beautyStores'; // Tiendas de belleza
+import { beautyProducts } from '../data/beautyProducts'; // Productos de belleza
 
 /**
  * Función helper que determina el tipo de categoría basándose en palabras clave
@@ -48,7 +52,7 @@ const getCategoryType = (categoryName) => {
   const name = categoryName?.toLowerCase() || '';
   
   // Primero verificar si es un ID directo de categoría
-  const directIds = ['food', 'technology', 'fashion', 'home', 'health', 'services', 'automotive', 'toys', 'professional'];
+  const directIds = ['food', 'technology', 'fashion', 'home', 'health', 'services', 'automotive', 'toys', 'professional', 'sports', 'beauty'];
   if (directIds.includes(name)) {
     return name;
   }
@@ -79,6 +83,12 @@ const getCategoryType = (categoryName) => {
   }
   if (name.includes('profesional')) {
     return 'professional';
+  }
+  if (name.includes('deporte') || name.includes('sport')) {
+    return 'sports';
+  }
+  if (name.includes('belleza') || name.includes('beauty') || name.includes('cosmético')) {
+    return 'beauty';
   }
   
   // Por defecto, retornar technology
@@ -118,6 +128,10 @@ export function useCategoryViewModel(categoryName, categoryIcon) {
         return toysStores;
       case 'professional':
         return professionalStores;
+      case 'sports':
+        return sportsStores;
+      case 'beauty':
+        return beautyStores;
       default:
         return techStores;
     }
@@ -145,6 +159,10 @@ export function useCategoryViewModel(categoryName, categoryIcon) {
         return toysProducts;
       case 'professional':
         return professionalProducts;
+      case 'sports':
+        return sportsProducts;
+      case 'beauty':
+        return beautyProducts;
       default:
         return techProducts;
     }

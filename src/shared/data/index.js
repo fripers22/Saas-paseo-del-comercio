@@ -1,17 +1,35 @@
 /**
- * DATOS DE EJEMPLO - CENTRO COMERCIAL PASEO DEL COMERCIO
+ * ÍNDICE CENTRALIZADO DE DATOS
  * 
- * Este archivo centraliza todos los datos de ejemplo del sistema.
+ * Punto único de acceso para importar datos en toda la aplicación.
  * Cuando se conecte a Supabase, solo se necesitará modificar
- * las importaciones en este archivo.
+ * las implementaciones en este archivo.
  */
 
-// Exportar datos cuando se creen los archivos individuales
-// export * from './categories';
+// Exportar todo desde categories (Diccionario y Helpers)
+export {
+  CATEGORIES_DICT,
+  CATEGORIES_ARRAY,
+  getCategoryById,
+  getCategoryStores,
+  getCategoryProducts,
+  getAllCategories,
+  getFeaturedCategories,
+  getCategoriesByFloor,
+  searchCategories,
+  getCategoryIds,
+  categoryExists,
+  getCategoryMetadata
+} from './categories';
+
+// Re-exportar el diccionario completo como default
+export { default as CATEGORIES } from './categories';
+
+// TODO: Exportar datos de productos y tiendas cuando estén listos
 // export * from './products';
 // export * from './stores';
 // export * from './users';
 
 export default {
-  // Aquí se pueden exportar datos por defecto si es necesario
+  // Placeholder para datos adicionales
 };

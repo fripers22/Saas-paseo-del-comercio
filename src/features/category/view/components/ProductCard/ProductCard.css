@@ -1,18 +1,19 @@
 .product-card {
-  background: #1a1a1a;
-  border: 1px solid rgba(201, 162, 39, 0.2);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.15);
   border-radius: 8px;
   overflow: hidden;
   cursor: pointer;
   transition: all 0.3s ease;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .product-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(201, 162, 39, 0.15);
-  border-color: #c9a227;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border-color: rgba(0, 0, 0, 0.25);
 }
 
 .product-card:focus {
@@ -55,20 +56,20 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  background: linear-gradient(180deg, #1a1a1a 0%, #111 100%);
-  min-height: 240px;
+  background: #ffffff;
+  min-height: 160px;
   flex: 1;
 }
 
 .product-card-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: #2b2b2b;
   margin: 0;
   line-height: 1.35;
-  letter-spacing: 0.5px;
-  font-family: 'Playfair Display', 'Georgia', serif;
-  height: 2.7rem;
+  letter-spacing: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  height: 3.4rem;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -77,32 +78,19 @@
 }
 
 .product-card-price {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #c9a227;
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: #2b2b2b;
   margin: 0.5rem 0;
-  letter-spacing: 0.5px;
-  font-family: 'Playfair Display', 'Georgia', serif;
-}
-
-.product-card-description {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.6);
-  margin: 0.5rem 0 0;
-  line-height: 1.6;
-  height: 3.84rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  letter-spacing: 0.3px;
+  letter-spacing: -0.5px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 }
 
 /* Variante destacada */
 .product-card--featured {
-  background: linear-gradient(135deg, #1a1a0a 0%, #111100 100%);
+  background: #ffffff;
   border-color: #c9a227;
+  box-shadow: 0 4px 16px rgba(201, 162, 39, 0.15);
 }
 
 .product-card--featured .product-card-title {

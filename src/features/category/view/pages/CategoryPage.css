@@ -8,9 +8,14 @@
 
 /* Contenedor del botón cargar más */
 .load-more-container {
-  display: flex;
+  display: inline-flex;
   justify-content: center;
-  padding: 3rem 1.5rem;
+  padding: 1rem;
+  background: #2b2b2b;
+  border-radius: 60px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  margin: 3rem auto;
+  display: flex;
 }
 
 .load-more-btn {
