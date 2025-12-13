@@ -29,8 +29,6 @@ export function ProductCard({ product, formatPrice, onClick }) {
           showCount={true} 
           count={product.reviewCount} 
         />
-        
-        <p className="product-card-description">{product.description}</p>
       </div>
     </article>
   );

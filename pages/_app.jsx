@@ -17,7 +17,7 @@ import '../src/features/auth/view/pages/RegisterPage.css';
 import '../src/features/category/view/pages/CategoryPage.css';
 import '../src/features/category/view/components/CategoryHeader/CategoryHeader.css';
 import '../src/features/category/view/components/CategoryNavigation/CategoryNavigation.css';
-import '../src/features/category/view/components/StoresCatalog/StoresCatalog.css';
+// StoresCatalog y StoreShowcase ahora usan CSS Modules (no importar aquí)
 import '../src/features/category/view/components/StoreCard/StoreCard.css';
 import '../src/features/category/view/components/ProductsSlider/ProductsSlider.css';
 import '../src/features/category/view/components/ProductsGrid/ProductsGrid.css';

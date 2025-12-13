@@ -1,70 +1,31 @@
 /**
  * Stores Catalog Component
  * 
- * Displays horizontal scrollable catalog of store facades with fade effects on edges.
- * Includes scroll navigation buttons and highlights selected store.
- * Uses full-width layout with 100px fade gradients on left and right sides.
+ * Displays grid of store facades with realistic mall storefront appearance.
+ * Uses PNG facade images with adaptive banners showing store logo and name.
+ * Provides visual catalog for category pages.
  * 
  * @param {Object} props - Component props
  * @param {Array} props.stores - Array of store objects to display
- * @param {Object} props.selectedStore - Currently selected store (null if none)
- * @param {Function} props.onStoreSelect - Callback when a store is clicked
- * @param {string} props.categoryType - Category type ('technology' or 'food')
+ * @param {Object} props.selectedStore - Currently selected store (unused in new design)
+ * @param {Function} props.onStoreSelect - Callback when a store is clicked (unused in new design)
+ * @param {string} props.categoryType - Category type identifier
  */
 
-import { useRef } from 'react';
-import StoreCard from '../StoreCard';
-// CSS importado en _app.jsx
+import StoreShowcase from '../StoreShowcase';
+import styles from './StoresCatalog.module.css';
 
-export function StoresCatalog({ stores, selectedStore, onStoreSelect, categoryType = 'technology' }) {
-  const scrollRef = useRef(null);
-
-  const scrollLeft = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({ left: -200, behavior: 'smooth' });
-    }
-  };
-
-  const scrollRight = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({ left: 200, behavior: 'smooth' });
-    }
-  };
-
+export function StoresCatalog({ stores, categoryType = 'technology' }) {
   return (
-    <section className="stores-catalog">
-      <h2 className="stores-catalog-title">Catálogo de tiendas</h2>
-      <p className="stores-catalog-hint">Clic en una tienda para visitarla</p>
-      
-      <div className="stores-catalog-container">
-        <button 
-          className="stores-scroll-btn stores-scroll-btn--left"
-          onClick={scrollLeft}
-          aria-label="Desplazar a la izquierda"
-        >
-          ‹
-        </button>
-        
-        <div className="stores-catalog-scroll" ref={scrollRef}>
-          {stores.map((store) => (
-            <StoreCard
-              key={store.id}
-              store={store}
-              isSelected={selectedStore?.id === store.id}
-              onClick={onStoreSelect}
-              categoryType={categoryType}
-            />
-          ))}
-        </div>
-        
-        <button 
-          className="stores-scroll-btn stores-scroll-btn--right"
-          onClick={scrollRight}
-          aria-label="Desplazar a la derecha"
-        >
-          ›
-        </button>
+    <section className={styles.storesCatalog}>
+      <div className={styles.catalogHeader}>
+        <h2 className={styles.storesCatalogTitle}>Catálogo de Tiendas</h2>
+        <p className={styles.storesCatalogSubtitle}>
+          Explora nuestras tiendas y descubre productos únicos
+        </p>
       </div>
+
+      <StoreShowcase stores={stores} categoryId={categoryType} />
     </section>
   );
 }

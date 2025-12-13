@@ -17,9 +17,10 @@ import ProductCard from '../ProductCard';
 export function ProductsGrid({ products, formatPrice, onProductClick, title = 'Productos destacados' }) {
   return (
     <section className="products-grid-section">
-      {title && <h2 className="products-grid-title">{title}</h2>}
-      
-      <div className="products-grid">
+      <div className="products-grid-container">
+        {title && <h2 className="products-grid-title">{title}</h2>}
+        
+        <div className="products-grid">
         {products.map((product, index) => (
           <ProductCard
             key={product.id}
@@ -28,6 +29,7 @@ export function ProductsGrid({ products, formatPrice, onProductClick, title = 'P
             onClick={onProductClick}
           />
         ))}
+        </div>
       </div>
     </section>
   );
