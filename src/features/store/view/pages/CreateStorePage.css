@@ -99,6 +99,18 @@
   transition: background-color var(--transition), background-image var(--transition);
 }
 
+/* Habilitar scroll en móviles */
+@media (max-width: 768px) {
+  .create-store-page-background {
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: 100vh;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+}
+
 [data-theme="dark"] .create-store-page-background {
   --bg-image: linear-gradient(135deg, #121212 0%, #1e1e1e 100%);
 }
@@ -115,6 +127,13 @@
   opacity: var(--overlay-opacity);
   z-index: 0;
   transition: background var(--transition), opacity var(--transition);
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .create-store-page-background::before {
+    position: absolute;
+  }
 }
 
 .create-store-container {
@@ -2864,4 +2883,64 @@ textarea {
   }
 }
 
+/* ========== SCROLL TÁCTIL PARA MÓVILES - VERSIÓN MEJORADA ========== */
+@media (max-width: 768px) {
+  /* IMPORTANTE: Contenedor principal debe tener altura fija y scroll */
+  .create-store-page-background {
+    position: relative !important;
+    overflow-y: scroll !important; /* Cambiado de auto a scroll para forzar */
+    overflow-x: hidden !important;
+    height: 100vh !important; /* Altura fija del viewport */
+    max-height: 100vh !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+
+  /* Contenedor interno sin restricciones de altura */
+  .create-store-container {
+    position: relative !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    padding-bottom: 60px !important;
+  }
+
+  /* Formulario sin bloqueos */
+  .create-store-form {
+    position: relative !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  /* Smooth scrolling */
+  .create-store-page-background {
+    scroll-behavior: smooth !important;
+  }
+
+  /* Ocultar scrollbar pero mantener funcionalidad */
+  .create-store-page-background::-webkit-scrollbar {
+    width: 4px !important;
+  }
+
+  .create-store-page-background::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+
+  .create-store-page-background::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.5) !important;
+    border-radius: 4px !important;
+  }
+
+  .create-store-page-background::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.8) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .create-store-container {
+    padding-bottom: 80px !important;
+  }
+}
 

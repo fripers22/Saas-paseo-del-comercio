@@ -51,6 +51,11 @@ export function Header() {
           <h1 className="header-logo-text">Paseo del Comercio</h1>
         </div>
 
+        {/* Desplegable de categorías */}
+        <div className="header-categories">
+          <CategoryDropdown />
+        </div>
+
         {/* Contenedor de búsqueda con botón de menú para móviles */}
         <div className="header-search-wrapper">
           {/* Barra de búsqueda */}
@@ -162,11 +167,6 @@ export function Header() {
           </div>
         </div>
 
-        {/* Desplegable de categorías - reemplaza botón de planos */}
-        <div className="header-categories">
-          <CategoryDropdown />
-        </div>
-
         {/* Botón de cambio de tema */}
         <button 
           className="theme-toggle-btn" 
@@ -177,7 +177,7 @@ export function Header() {
           <div className="theme-toggle-icon">
             {isDark ? (
               // Icono de Sol (modo día)
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="5"/>
                 <line x1="12" y1="1" x2="12" y2="3"/>
                 <line x1="12" y1="21" x2="12" y2="23"/>
@@ -190,14 +190,11 @@ export function Header() {
               </svg>
             ) : (
               // Icono de Luna (modo noche)
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
               </svg>
             )}
           </div>
-          <span className="theme-toggle-text">
-            {isDark ? 'Día' : 'Noche'}
-          </span>
         </button>
 
         {/* Botones de autenticación */}

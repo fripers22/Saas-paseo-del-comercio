@@ -44,4 +44,49 @@ body {
     height: 100%;
     overflow: hidden;
   }
+  
+  /* ========================================================================
+     🔄 SCROLL TÁCTIL MÓVILES - FORMULARIO CREAR TIENDA (/crear-tienda)
+     ========================================================================
+     
+     IMPORTANTE: Esta excepción habilita el scroll con gestos táctiles 
+     (deslizar con el dedo) ÚNICAMENTE en la vista de crear tienda.
+     
+     ✅ Estilos clave que hacen posible el scroll táctil:
+     
+     1. overflow-y: auto !important
+        → Permite desplazamiento vertical cuando el contenido excede la altura
+     
+     2. -webkit-overflow-scrolling: touch !important
+        → Habilita scroll momentum (suave) en dispositivos iOS/Safari
+        → Responde a gestos de deslizamiento con el dedo
+     
+     3. position: relative !important
+        → Necesario para que el scroll funcione (evita position: fixed)
+     
+     4. height: auto !important
+        → Permite que el body crezca con el contenido
+        → El scroll aparece cuando contenido > viewport
+     
+     Selector: body:has(.create-store-page-background)
+     → Solo se activa cuando existe un elemento con clase 
+       "create-store-page-background" en el DOM
+     → Esta clase solo existe en /crear-tienda
+     
+     ======================================================================== */
+  
+  body:has(.create-store-page-background) {
+    position: relative !important;        /* ← Habilita posicionamiento para scroll */
+    overflow-y: auto !important;           /* ← Permite scroll vertical */
+    overflow-x: hidden !important;         /* ← Bloquea scroll horizontal */
+    height: auto !important;               /* ← Altura dinámica según contenido */
+    min-height: 100vh !important;
+    -webkit-overflow-scrolling: touch !important;  /* ← CLAVE: Scroll táctil iOS */
+  }
+  
+  body:has(.create-store-page-background) #__next {
+    height: auto !important;               /* ← Contenedor crece con contenido */
+    overflow: visible !important;          /* ← No bloquea contenido interno */
+    min-height: 100vh !important;
+  }
 }
