@@ -3,51 +3,114 @@
 export const dashboardMetrics = {
   mainStats: [
     {
+      id: 'total_sales',
+      label: 'Ventas Totales',
+      value: 847,
+      previousValue: 634,
+      change: 33.6,
+      icon: '💰',
+      format: 'number'
+    },
+    {
+      id: 'total_revenue',
+      label: 'Ingresos',
+      value: 125840,
+      previousValue: 89560,
+      change: 40.5,
+      icon: '💵',
+      format: 'currency'
+    },
+    {
       id: 'store_visits',
       label: 'Visitas a la tienda',
-      value: 2847,
-      previousValue: 2234,
-      change: 27.4,
-      icon: '🏪'
+      value: 8947,
+      previousValue: 7234,
+      change: 23.7,
+      icon: '👥',
+      format: 'number'
     },
     {
-      id: 'most_viewed_product',
-      label: 'Producto más visto',
-      value: 'MacBook Pro M3',
-      previousValue: 'iPhone 15 Pro',
-      change: 0,
-      icon: '👁️'
+      id: 'conversion_rate',
+      label: 'Tasa de Conversión',
+      value: 9.46,
+      previousValue: 8.77,
+      change: 7.9,
+      icon: '📊',
+      format: 'percentage'
     },
     {
-      id: 'total_product_views',
-      label: 'Total visitas productos',
-      value: 1623,
-      previousValue: 1298,
-      change: 25.0,
-      icon: '📦'
+      id: 'avg_order_value',
+      label: 'Valor Promedio Orden',
+      value: 148.60,
+      previousValue: 141.30,
+      change: 5.2,
+      icon: '🛒',
+      format: 'currency'
+    },
+    {
+      id: 'total_products',
+      label: 'Productos Activos',
+      value: 127,
+      previousValue: 118,
+      change: 7.6,
+      icon: '📦',
+      format: 'number'
+    },
+    {
+      id: 'customer_satisfaction',
+      label: 'Satisfacción Cliente',
+      value: 4.8,
+      previousValue: 4.6,
+      change: 4.3,
+      icon: '⭐',
+      format: 'rating'
+    },
+    {
+      id: 'return_customers',
+      label: 'Clientes Recurrentes',
+      value: 68.5,
+      previousValue: 62.1,
+      change: 10.3,
+      icon: '🔄',
+      format: 'percentage'
     }
   ],
   
   chartData: {
-    last12Months: [
-      { month: 'Jul', value: 850 },
-      { month: 'Ago', value: 920 },
-      { month: 'Sep', value: 1100 },
-      { month: 'Oct', value: 1200 },
-      { month: 'Nov', value: 1380 },
-      { month: 'Dic', value: 1420 },
-      { month: 'Ene', value: 1350 },
-      { month: 'Feb', value: 1180 },
-      { month: 'Mar', value: 950 },
-      { month: 'Abr', value: 850 },
-      { month: 'May', value: 720 },
-      { month: 'Jun', value: 650 }
+    salesByMonth: [
+      { month: 'Ene 2024', sales: 45, revenue: 6750, visits: 1250 },
+      { month: 'Feb 2024', sales: 52, revenue: 7840, visits: 1380 },
+      { month: 'Mar 2024', sales: 48, revenue: 7200, visits: 1420 },
+      { month: 'Abr 2024', sales: 61, revenue: 9150, visits: 1580 },
+      { month: 'May 2024', sales: 58, revenue: 8700, visits: 1650 },
+      { month: 'Jun 2024', sales: 73, revenue: 10950, visits: 1820 },
+      { month: 'Jul 2024', sales: 85, revenue: 12750, visits: 2100 },
+      { month: 'Ago 2024', sales: 92, revenue: 13800, visits: 2250 },
+      { month: 'Sep 2024', sales: 78, revenue: 11700, visits: 2180 },
+      { month: 'Oct 2024', sales: 89, revenue: 13350, visits: 2320 },
+      { month: 'Nov 2024', sales: 105, revenue: 15750, visits: 2480 },
+      { month: 'Dic 2024', sales: 124, revenue: 18600, visits: 2650 }
+    ],
+    
+    topProducts: [
+      { name: 'Smartphone Pro X1', sales: 156, revenue: 124800, category: 'Tecnología' },
+      { name: 'Auriculares Bluetooth', sales: 89, revenue: 13350, category: 'Tecnología' },
+      { name: 'Smartwatch Sport', sales: 67, revenue: 20100, category: 'Tecnología' },
+      { name: 'Cámara Digital 4K', sales: 34, revenue: 20400, category: 'Tecnología' },
+      { name: 'Tablet Ultra Slim', sales: 45, revenue: 22500, category: 'Tecnología' }
     ],
     
     deviceUsage: [
-      { name: 'Ordenadores', value: 45, color: '#3b82f6' },
-      { name: 'Móviles', value: 35, color: '#60a5fa' },
-      { name: 'Tablets', value: 20, color: '#1e40af' }
+      { name: 'Móviles', value: 58.3, color: '#3b82f6' },
+      { name: 'Ordenadores', value: 32.1, color: '#60a5fa' },
+      { name: 'Tablets', value: 9.6, color: '#1e40af' }
+    ],
+    
+    trafficSources: [
+      { name: 'Búsqueda Orgánica', value: 42.5, color: '#10b981' },
+      { name: 'Redes Sociales', value: 28.7, color: '#f59e0b' },
+      { name: 'Publicidad', value: 18.2, color: '#ef4444' },
+      { name: 'Directo', value: 10.6, color: '#8b5cf6' }
     ]
   },
   

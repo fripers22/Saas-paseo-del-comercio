@@ -22,6 +22,15 @@
   position: sticky;
   top: 24px;
   z-index: 100;
+  transition: all 0.3s ease;
+}
+
+/* Modo oscuro para sidebar */
+[data-theme="dark"] .sidebar-dashboard {
+  background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+  color: #f9fafb;
+  border-right: 1px solid #374151;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
 }
 
 /* 👤 SECCIÓN DE PERFIL */
@@ -30,14 +39,21 @@
   padding: 2rem 1.5rem;
   text-align: center;
   border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
 }
 
-.profile-image-container {
-  margin-bottom: 1rem;
+/* Modo oscuro para sección de perfil */
+[data-theme="dark"] .sidebar-profile {
+  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
 }
 
 .store-info {
   color: var(--shein-black);
+}
+
+/* Modo oscuro para información de tienda */
+[data-theme="dark"] .store-info {
+  color: #f9fafb;
 }
 
 .store-name {
@@ -50,6 +66,38 @@
   padding: 0.25rem;
   border-radius: 6px;
   transition: var(--shein-transition-normal);
+  position: relative;
+}
+
+.store-name::after {
+  content: "✎";
+  position: absolute;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  color: #6b7280;
+}
+
+.store-name:hover::after {
+  opacity: 1;
+}
+
+.store-name[contenteditable="true"] {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: #3b82f6;
+  outline: none;
+}
+
+.store-name[contenteditable="true"]::after {
+  display: none;
+}
+
+/* Modo oscuro para nombre de tienda */
+[data-theme="dark"] .store-name {
+  color: #f9fafb;
 }
 
 .store-name:hover,
@@ -67,6 +115,39 @@
   padding: 0.25rem;
   border-radius: 4px;
   transition: var(--shein-transition-normal);
+  border: 2px solid transparent;
+  position: relative;
+}
+
+.store-tagline::after {
+  content: "✎";
+  position: absolute;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.7rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  color: #6b7280;
+}
+
+.store-tagline:hover::after {
+  opacity: 1;
+}
+
+.store-tagline[contenteditable="true"] {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: #3b82f6;
+  outline: none;
+}
+
+.store-tagline[contenteditable="true"]::after {
+  display: none;
+}
+
+/* Modo oscuro para tagline de tienda */
+[data-theme="dark"] .store-tagline {
+  color: #d1d5db;
 }
 
 .store-tagline:hover,
@@ -285,4 +366,113 @@
   padding: 0 16px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+}
+
+/* 🍔 BOTÓN HAMBURGUESA PARA MÓVILES */
+.dashboard-hamburger-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 2100;
+  background: var(--shein-primary);
+  border: none;
+  border-radius: 8px;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-theme="dark"] .dashboard-hamburger-btn {
+  background: #374151;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.dashboard-hamburger-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.dashboard-hamburger-icon {
+  font-size: 20px;
+  color: black;
+  font-weight: bold;
+}
+
+[data-theme="dark"] .dashboard-hamburger-icon {
+  color: #f9fafb;
+}
+
+/* 🌫️ BACKDROP PARA CERRAR DRAWER */
+.sidebar-dashboard__backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 2000;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+/* 📱 RESPONSIVE MEJORADO */
+@media (max-width: 900px) {
+  .sidebar-dashboard {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100vh;
+    z-index: 2050;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    flex-direction: column;
+    padding: 1rem;
+    overflow-y: auto;
+  }
+  
+  .sidebar-dashboard.open {
+    transform: translateX(0);
+  }
+  
+  .sidebar-section {
+    margin-bottom: 1.5rem;
+    margin-right: 0;
+  }
+  
+  .sidebar-logout {
+    margin-top: auto;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar-dashboard {
+    width: 100vw;
+    padding: 1rem 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar-dashboard {
+    padding: 1rem;
+  }
+  
+  .sidebar-profile {
+    text-align: center;
+    padding: 1rem 0;
+  }
+  
+  .store-name {
+    font-size: 1.2rem;
+  }
+  
+  .store-tagline {
+    font-size: 0.8rem;
+  }
 }
