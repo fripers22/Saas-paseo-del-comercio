@@ -13,10 +13,10 @@ const ProfileImageUploader = () => {
   // Cargar imagen existente al montar el componente desde JSON
   useEffect(() => {
     const profile = getProfileData();
-    if (profile.foto_perfil) {
+    if (profile.foto_perfil && !image) {
       setImage(profile.foto_perfil);
     }
-  }, []);
+  }, [image]);
 
   const validateFile = (file) => {
     // Validar tipo de archivo
@@ -69,7 +69,10 @@ const ProfileImageUploader = () => {
             setSaving(false);
 
             if (result.success) {
-              setShowModal(true);
+              // Delay para evitar conflicto con useEffect
+              setTimeout(() => {
+                setShowModal(true);
+              }, 100);
               console.log('✅ Imagen guardada en JSON:', result.data);
             } else {
               setError(result.message || 'Error al guardar la imagen');

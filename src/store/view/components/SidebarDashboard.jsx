@@ -78,9 +78,7 @@ const SidebarDashboard = ({
     >
       {/* 👤 PERFIL DE USUARIO Y TIENDA */}
       <div className="sidebar-profile">
-        <div className="profile-image-container">
-          {profileImageComponent}
-        </div>
+        {profileImageComponent}
         <div className="store-info">
           <h2 
             className="store-name" 
@@ -219,9 +217,15 @@ const SidebarDashboard = ({
       <div className="sidebar-section sidebar-section--social">
         <h3 className="sidebar-title">Conecta</h3>
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-          <a href="#" className="social-link" title="WhatsApp">📱</a>
-          <a href="#" className="social-link" title="Instagram">📷</a>
-          <a href="#" className="social-link" title="Facebook">📘</a>
+          <a href="#" className="social-link" title="WhatsApp">
+            <img src="/assets/redes_sociales/whatsapp.png" alt="WhatsApp" style={{ width: '20px', height: '20px' }} />
+          </a>
+          <a href="#" className="social-link" title="Instagram">
+            <img src="/assets/redes_sociales/instagram.png" alt="Instagram" style={{ width: '20px', height: '20px' }} />
+          </a>
+          <a href="#" className="social-link" title="Facebook">
+            <img src="/assets/redes_sociales/facebook.png" alt="Facebook" style={{ width: '20px', height: '20px' }} />
+          </a>
         </div>
       </div>
 
