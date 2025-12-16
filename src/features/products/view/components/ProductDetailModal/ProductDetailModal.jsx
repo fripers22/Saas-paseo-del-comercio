@@ -11,16 +11,20 @@
  * @param {Function} props.onClose - Callback para cerrar el modal
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import ProductGallery from '../ProductGallery/ProductGallery';
 import ProductInfo from '../ProductInfo/ProductInfo';
 import { modalProducts } from '../../../../../shared/data/ModalProductos';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
+import Header from '../../../../../shared/components/Header';
 // CSS importado en _app.jsx
 
 export function ProductDetailModal({ product, store, isOpen, onClose }) {
   
   const { isDark } = useTheme();
+  const [showHeader, setShowHeader] = useState(true);
+  const contentRef = useRef(null);
+  const lastScrollY = useRef(0);
   
   // Obtener productos sugeridos (excluyendo el producto actual)
   const suggestedProducts = modalProducts
@@ -61,6 +65,43 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
     };
   }, [isOpen, onClose]);
 
+  // Efecto para manejar el scroll y ocultar/mostrar el header
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleScroll = () => {
+      if (!contentRef.current) return;
+      
+      const currentScrollY = contentRef.current.scrollTop;
+      
+      // Si está en la parte superior (menos de 50px), mostrar header
+      if (currentScrollY < 50) {
+        setShowHeader(true);
+      } 
+      // Si hace scroll hacia abajo, ocultar header
+      else if (currentScrollY > lastScrollY.current && currentScrollY > 100) {
+        setShowHeader(false);
+      } 
+      // Si hace scroll hacia arriba, mostrar header
+      else if (currentScrollY < lastScrollY.current) {
+        setShowHeader(true);
+      }
+      
+      lastScrollY.current = currentScrollY;
+    };
+
+    const contentElement = contentRef.current;
+    if (contentElement) {
+      contentElement.addEventListener('scroll', handleScroll);
+    }
+
+    return () => {
+      if (contentElement) {
+        contentElement.removeEventListener('scroll', handleScroll);
+      }
+    };
+  }, [isOpen]);
+
   // No renderizar si el modal está cerrado
   if (!isOpen) return null;
 
@@ -81,6 +122,7 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
 
         {/* Contenido del modal */}
         <div 
+          ref={contentRef}
           className="product-modal-content"
           style={{
             display: 'flex',
@@ -89,29 +131,90 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
             maxWidth: '100%'
           }}
         >
-          {/* Galería de imágenes */}
+          {/* Header del Home - con transición suave */}
           <div 
-            className="product-modal-gallery-section"
-            style={{ width: '100%' }}
-          >
-            <ProductGallery 
-              images={product?.images || []}
-              productName={product?.nombre_producto || 'Producto'}
-            />
-          </div>
-
-          {/* Información del producto */}
-          <div 
-            className="product-modal-details-section"
-            style={{ 
-              width: '100%',
-              maxWidth: '100%',
-              padding: '30px',
-              boxSizing: 'border-box',
-              backgroundColor: 'var(--color-bg-secondary)'
+            style={{
+              position: 'sticky',
+              top: 0,
+              zIndex: 1000,
+              transform: showHeader ? 'translateY(0)' : 'translateY(-100%)',
+              transition: 'transform 0.3s ease-in-out',
+              backgroundColor: 'var(--card-bg)',
+              boxShadow: showHeader ? '0 2px 8px rgba(0,0,0,0.1)' : 'none'
             }}
           >
-            <ProductInfo product={product} />
+            <Header />
+          </div>
+
+          {/* Contenedor principal: Galería (65%) + Información básica (35%) */}
+          <div 
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              width: '100%',
+              minHeight: '600px',
+              gap: 0
+            }}
+          >
+            {/* Galería de imágenes - 65% */}
+            <div 
+              className="product-modal-gallery-section"
+              style={{ 
+                width: '65%',
+                flex: '0 0 65%',
+                backgroundColor: 'var(--card-bg)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '40px'
+              }}
+            >
+              <ProductGallery 
+                images={product?.images || []}
+                productName={product?.nombre_producto || 'Producto'}
+              />
+            </div>
+
+            {/* Información básica (precio, WhatsApp, etc.) - 35% */}
+            <div 
+              className="product-modal-details-section"
+              style={{ 
+                width: '35%',
+                flex: '0 0 35%',
+                padding: '40px 30px',
+                boxSizing: 'border-box',
+                backgroundColor: 'var(--color-bg-secondary)',
+                overflowY: 'auto'
+              }}
+            >
+              <ProductInfo product={product} />
+            </div>
+          </div>
+
+          {/* Sección de información detallada y reseñas - 100% ancho */}
+          <div 
+            style={{
+              width: '100%',
+              padding: '40px 60px',
+              backgroundColor: 'var(--card-bg)',
+              borderTop: '1px solid var(--color-border-primary)'
+            }}
+          >
+            {/* Aquí irá el contenido de tabs de información y reseñas */}
+            <div style={{
+              maxWidth: '1200px',
+              margin: '0 auto'
+            }}>
+              <h3 style={{
+                fontSize: '24px',
+                fontWeight: 700,
+                color: 'var(--color-text-primary)',
+                marginBottom: '24px'
+              }}>
+                Información Detallada del Producto
+              </h3>
+              {/* El contenido de tabs se mostrará aquí */}
+            </div>
           </div>
 
           {/* Productos Sugeridos */}

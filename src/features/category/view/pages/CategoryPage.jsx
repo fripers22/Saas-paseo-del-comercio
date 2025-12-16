@@ -22,7 +22,7 @@ import StoresCatalog from '../components/StoresCatalog';
 import ProductsGrid from '../components/ProductsGrid';
 import CategoryPlazaSlider from '../components/CategoryPlazaSlider';
 import { plazasData } from '../../../home/view/data/plazaButtons';
-import ProductModal from '../../../store/view/components/ProductModal';
+import { ProductDetailModal, useProductModal } from '../../../products';
 import Footer from '../../../../shared/components/Footer';
 // CSS importado en _app.jsx
 
@@ -93,8 +93,9 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  // Hook del modal de productos avanzado
+  const { isModalOpen, selectedProduct, openProductModal, closeProductModal } = useProductModal();
   
   // Detectar si es móvil/tablet
   useEffect(() => {
@@ -144,22 +145,49 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     }
   };
 
-  // Abrir modal de producto
-  const handleOpenProductModal = (product) => {
-    setSelectedProduct(product);
-    setIsModalOpen(true);
+  // Adaptador: Convertir producto de categoría al formato del ProductDetailModal
+  const adaptProductForModal = (product) => {
+    if (!product) return null;
+    
+    return {
+      id: product.id,
+      nombre_producto: product.name,
+      descripcion: product.description || 'Sin descripción disponible',
+      precio_base: product.price,
+      precio_original: product.price,
+      descuento: 0,
+      cantidad: product.stock || 1,
+      categoria: categoryName,
+      images: product.image ? [product.image] : [],
+      calificacion_promedio: product.rating || 0,
+      total_valoraciones: product.reviewCount || 0,
+      storeId: product.storeId,
+      simpleTags: [
+        { id: 1, content: '🚚 Envío disponible' },
+        { id: 2, content: '✅ Producto verificado' }
+      ],
+      customDetails: []
+    };
   };
 
-  // Cerrar modal
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setTimeout(() => setSelectedProduct(null), 300);
-  };
+  // Producto adaptado para el modal
+  const adaptedProduct = adaptProductForModal(selectedProduct);
 
-  // Encontrar la tienda del producto seleccionado
+  // Encontrar la tienda del producto seleccionado y adaptarla
   const selectedProductStore = selectedProduct 
     ? stores.find(store => store.id === selectedProduct.storeId)
     : null;
+  
+  // Adaptador: Convertir tienda al formato esperado por el modal
+  const adaptedStore = selectedProductStore ? {
+    id_tienda: selectedProductStore.id,
+    nombre_tienda: selectedProductStore.name,
+    telefono: selectedProductStore.whatsapp || selectedProductStore.phone || '300-000-0000',
+    direccion: selectedProductStore.address || 'Bucaramanga, Santander',
+    whatsapp: selectedProductStore.whatsapp || selectedProductStore.phone,
+    instagram: selectedProductStore.instagram,
+    facebook: selectedProductStore.facebook
+  } : null;
 
   // Determinar el tipo de categoría para la navegación
   const categoryType = categoryId || (isFood ? 'food' : 'technology');
@@ -204,7 +232,7 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
           <ProductsGrid 
             products={displayedProducts}
             formatPrice={formatPrice}
-            onProductClick={handleOpenProductModal}
+            onProductClick={openProductModal}
             title={`Productos de ${categoryName}`}
           />
           
@@ -249,12 +277,12 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
         </>
       )}
 
-      {/* Modal de producto */}
-      <ProductModal
-        product={selectedProduct}
-        store={selectedProductStore}
+      {/* Modal de producto avanzado */}
+      <ProductDetailModal
+        product={adaptedProduct}
+        store={adaptedStore}
         isOpen={isModalOpen}
-        onClose={handleCloseModal}
+        onClose={closeProductModal}
       />
 
       {/* Footer */}
