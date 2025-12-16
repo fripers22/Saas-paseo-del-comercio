@@ -1,4 +1,5 @@
 'use client';
+import { useUser, SignOutButton } from "@clerk/nextjs";
 
 import { useState } from 'react';
 import { useNavigate } from '../../../lib/navigation';
@@ -10,6 +11,8 @@ export function Header() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { isSignedIn, isLoaded } = useUser();
+
   const navigate = useNavigate();
   const { theme, toggleTheme, isDark } = useTheme();
 
@@ -225,6 +228,33 @@ export function Header() {
               </div>
               <span>{isDark ? 'Día' : 'Noche'}</span>
         </button>
+{/* Botones de autenticación */}
+<div className="header-auth">
+  {!isLoaded ? null : isSignedIn ? (
+    <SignOutButton signOutCallback={() => navigate('/login')}>
+      <button className="auth-btn auth-btn--login">
+        Cerrar sesión
+      </button>
+    </SignOutButton>
+  ) : (
+    <>
+      <button
+        className="auth-btn auth-btn--login"
+        onClick={handleLoginClick}
+      >
+        Iniciar Sesión
+      </button>
+
+      <button
+        className="auth-btn auth-btn--register"
+        onClick={handleRegisterClick}
+      >
+        <span className="auth-btn-text">Soy Emprendedor</span>
+      </button>
+    </>
+  )}
+</div>
+
       </div>
     </div>
   </header>

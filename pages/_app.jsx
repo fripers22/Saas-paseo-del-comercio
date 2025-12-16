@@ -1,6 +1,8 @@
 // Importar todos los estilos globales aquí (requerido por Next.js)
 import '../styles/globals.css';
 import '../src/index.css';
+import { ClerkProvider } from "@clerk/nextjs";
+
 
 // Estilos de componentes Home
 import '../src/features/home/view/pages/HomePage.css';
@@ -11,7 +13,6 @@ import '../src/features/home/view/components/PlazaGrid/PlazaGrid.css';
 
 // Estilos de Auth (Login/Registro)
 import '../src/features/auth/view/pages/LoginPage.css';
-import '../src/features/auth/view/pages/RegisterPage.css';
 
 // Estilos de Category
 import '../src/features/category/view/pages/CategoryPage.css';
@@ -84,11 +85,14 @@ function MyApp({ Component, pageProps }) {
     });
   }
   
-  return (
+return (
+  <ClerkProvider {...pageProps}>
     <ThemeProvider>
       <Component {...pageProps} />
     </ThemeProvider>
-  );
+  </ClerkProvider>
+);
+
 }
 
 export default MyApp;
