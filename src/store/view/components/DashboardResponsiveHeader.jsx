@@ -53,31 +53,29 @@ const DashboardResponsiveHeader = ({
           </h1>
         </div>
 
-        {/* 🔍 Barra de búsqueda del home adaptada */}
-        <div className="dashboard-search-wrapper">
-          <form className="dashboard-search-form" onSubmit={handleSearch}>
-            <img
-              className="dashboard-search-icon"
-              src="/assets/IconsButtonsHome/lupa.avif"
-              alt="Buscar"
-              width={32}
-              height={32}
-            />
-            <input
-              type="text"
-              className="dashboard-search-input"
-              placeholder="Plaza, producto, precio..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-            <button 
-              type="submit" 
-              className="dashboard-search-btn" 
-              aria-label="Buscar"
-            >
-              <span className="search-arrow">▶</span>
-            </button>
-          </form>
+        {/* 🔍 Barra de búsqueda del home (EXACTA) */}
+        <div className="header-center">
+          <div className="header-search-wrapper">
+            <div className="header-search">
+              <form onSubmit={handleSearch} className="search-form">
+                <input
+                  type="search"
+                  inputMode="search"
+                  className="search-input"
+                  placeholder="Buscar tiendas, productos o servicios..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  autoComplete="off"
+                />
+                <button type="submit" className="search-btn" aria-label="Buscar">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.35-4.35"/>
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </div>
         </div>
 
         {/* ⚡ Acciones del header */}
