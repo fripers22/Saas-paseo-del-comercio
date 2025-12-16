@@ -96,3 +96,100 @@
 .product-card--featured .product-card-title {
   color: #c9a227;
 }
+
+/* ===== RESPONSIVE - Tablets (768px - 1024px) ===== */
+@media (max-width: 1024px) {
+  .product-card-title {
+    font-size: 1.1rem;
+    height: 3rem;
+  }
+  
+  .product-card-price {
+    font-size: 1.3rem;
+  }
+  
+  .product-card-content {
+    padding: 1rem;
+    min-height: 140px;
+  }
+}
+
+/* ===== RESPONSIVE - Tablets pequeñas (640px - 768px) ===== */
+@media (max-width: 768px) {
+  .product-card-title {
+    font-size: 1rem;
+    height: 2.8rem;
+  }
+  
+  .product-card-price {
+    font-size: 1.2rem;
+  }
+  
+  .product-card-content {
+    padding: 0.9rem;
+    min-height: 130px;
+  }
+}
+
+/* ===== RESPONSIVE - Móviles (480px - 640px) ===== */
+@media (max-width: 640px) {
+  .product-card-title {
+    font-size: 0.95rem;
+    height: 2.6rem;
+  }
+  
+  .product-card-price {
+    font-size: 1.15rem;
+  }
+  
+  .product-card-content {
+    padding: 0.85rem;
+    min-height: 120px;
+  }
+  
+  .placeholder-icon {
+    font-size: 2rem;
+  }
+}
+
+/* ===== RESPONSIVE - Móviles pequeños (<480px) ===== */
+@media (max-width: 480px) {
+  .product-card-title {
+    font-size: 0.9rem;
+    height: 2.4rem;
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+  }
+  
+  .product-card-price {
+    font-size: 1.1rem;
+    margin: 0.4rem 0;
+  }
+  
+  .product-card-content {
+    padding: 0.75rem;
+    min-height: 110px;
+    gap: 0.3rem;
+  }
+  
+  .placeholder-icon {
+    font-size: 1.75rem;
+  }
+}
+
+/* ===== TOUCH SUPPORT ===== */
+@media (hover: none) and (pointer: coarse) {
+  .product-card {
+    /* Evitar efectos hover en touch */
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .product-card:active {
+    transform: scale(0.98);
+  }
+  
+  /* Área de toque mínima recomendada 44x44px */
+  .product-card {
+    min-height: 240px;
+  }
+}
