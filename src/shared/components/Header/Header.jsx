@@ -176,88 +176,61 @@ export function Header() {
 
       {/* Menú desplegable para móviles */}
       <div className={`mobile-menu ${menuOpen ? 'mobile-menu--open' : ''}`}>
-          {/* Categorías */}
-          <div className="mobile-menu-item">
-            <CategoryDropdown />
-          </div>
+        {/* Categorías */}
+        <div className="mobile-menu-item">
+          <CategoryDropdown />
+        </div>
 
-          {/* Botones de autenticación */}
-          <div className="mobile-menu-item">
-            <button className="mobile-menu-auth-btn mobile-menu-auth-btn--login" onClick={handleLoginClick}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                <circle cx="12" cy="7" r="4"/>
-              </svg>
-              <span>Iniciar Sesión</span>
-            </button>
-          </div>
+        {/* Botones de autenticación */}
+        <div className="mobile-menu-item">
+          <button className="mobile-menu-auth-btn mobile-menu-auth-btn--login" onClick={handleLoginClick}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span>Iniciar Sesión</span>
+          </button>
+        </div>
 
-          <div className="mobile-menu-item">
-            <button className="mobile-menu-auth-btn mobile-menu-auth-btn--register" onClick={handleRegisterClick}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <line x1="19" y1="8" x2="19" y2="14"/>
-                <line x1="22" y1="11" x2="16" y2="11"/>
-              </svg>
-              <span>Soy Emprendedor</span>
-            </button>
-          </div>
+        <div className="mobile-menu-item">
+          <button className="mobile-menu-auth-btn mobile-menu-auth-btn--register" onClick={handleRegisterClick}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <line x1="19" y1="8" x2="19" y2="14"/>
+              <line x1="22" y1="11" x2="16" y2="11"/>
+            </svg>
+            <span>Soy Emprendedor</span>
+          </button>
+        </div>
 
-          {/* Botón de tema */}
-          <div className="mobile-menu-item">
-            <button className="mobile-menu-theme-btn" onClick={handleThemeToggle}>
-              <div className="theme-toggle-icon">
-                {isDark ? (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="5"/>
-                    <line x1="12" y1="1" x2="12" y2="3"/>
-                    <line x1="12" y1="21" x2="12" y2="23"/>
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                    <line x1="1" y1="12" x2="3" y2="12"/>
-                    <line x1="21" y1="12" x2="23" y2="12"/>
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-                  </svg>
-                ) : (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                  </svg>
-                )}
-              </div>
-              <span>{isDark ? 'Día' : 'Noche'}</span>
-        </button>
-{/* Botones de autenticación */}
-<div className="header-auth">
-  {!isLoaded ? null : isSignedIn ? (
-    <SignOutButton signOutCallback={() => navigate('/login')}>
-      <button className="auth-btn auth-btn--login">
-        Cerrar sesión
-      </button>
-    </SignOutButton>
-  ) : (
-    <>
-      <button
-        className="auth-btn auth-btn--login"
-        onClick={handleLoginClick}
-      >
-        Iniciar Sesión
-      </button>
-
-      <button
-        className="auth-btn auth-btn--register"
-        onClick={handleRegisterClick}
-      >
-        <span className="auth-btn-text">Soy Emprendedor</span>
-      </button>
-    </>
-  )}
-</div>
-
+        {/* Botón de tema */}
+        <div className="mobile-menu-item">
+          <button className="mobile-menu-theme-btn" onClick={handleThemeToggle}>
+            <div className="theme-toggle-icon">
+              {isDark ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="5"/>
+                  <line x1="12" y1="1" x2="12" y2="3"/>
+                  <line x1="12" y1="21" x2="12" y2="23"/>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                  <line x1="1" y1="12" x2="3" y2="12"/>
+                  <line x1="21" y1="12" x2="23" y2="12"/>
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              )}
+            </div>
+            <span>{isDark ? 'Día' : 'Noche'}</span>
+          </button>
+        </div>
       </div>
-    </div>
-  </header>
+    </header>
   );
 }
 
