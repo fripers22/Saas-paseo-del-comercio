@@ -263,6 +263,7 @@ export const dashboardProducts = [
     id: 1,
     name: 'MacBook Pro 14"',
     image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 8999000,
     rating: 4.9,
     reviewCount: 245,
     clicks: 156
@@ -271,6 +272,7 @@ export const dashboardProducts = [
     id: 2,
     name: 'iPhone 15 Pro Max',
     image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 5499000,
     rating: 4.8,
     reviewCount: 532,
     clicks: 89
@@ -279,6 +281,7 @@ export const dashboardProducts = [
     id: 3,
     name: 'Samsung Galaxy S24',
     image: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 3899000,
     rating: 4.7,
     reviewCount: 428,
     clicks: 203
@@ -287,6 +290,7 @@ export const dashboardProducts = [
     id: 4,
     name: 'AirPods Pro 2',
     image: 'https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 899000,
     rating: 4.6,
     reviewCount: 315,
     clicks: 78
@@ -295,6 +299,7 @@ export const dashboardProducts = [
     id: 5,
     name: 'iPad Pro 12.9"',
     image: 'https://images.unsplash.com/photo-1561154464-82e9adf32764?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 4599000,
     rating: 4.8,
     reviewCount: 189,
     clicks: 134
@@ -303,6 +308,7 @@ export const dashboardProducts = [
     id: 6,
     name: 'PlayStation 5',
     image: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 2299000,
     rating: 4.9,
     reviewCount: 672,
     clicks: 298

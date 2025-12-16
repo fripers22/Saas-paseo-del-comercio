@@ -219,6 +219,16 @@ function ProductsSection({ products, onProductClick }) {
                 {product.name}
               </h3>
               
+              {/* Precio del producto */}
+              <div style={{
+                fontSize: '18px',
+                fontWeight: '700',
+                color: '#059669',
+                marginBottom: '8px'
+              }}>
+                ${product.price?.toLocaleString('es-CO') || 'N/A'}
+              </div>
+              
               {/* Calificación */}
               <div style={{ marginBottom: '12px' }}>
                 <DashboardStarRating 
