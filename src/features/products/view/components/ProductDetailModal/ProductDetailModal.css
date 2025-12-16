@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: center;
   z-index: 9999;
-  padding: 40px;
+  padding: 0;
   animation: fadeIn 0.3s ease-out;
 }
 
@@ -33,10 +33,11 @@
 /* Contenedor del modal */
 .product-modal-container {
   background: var(--card-bg);
-  border-radius: 16px;
-  max-width: 65%;
+  border-radius: 0;
+  max-width: 100%;
   width: 100%;
-  max-height: 90vh;
+  max-height: 100vh;
+  height: 100vh;
   overflow: hidden;
   position: relative;
   box-shadow: var(--shadow-xl);
@@ -98,7 +99,8 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  max-height: 90vh;
+  max-height: 100vh;
+  height: 100vh;
   overflow-y: auto;
   align-items: stretch;
   width: 100%;
