@@ -68,7 +68,7 @@
   backdrop-filter: blur(10px);
   border-radius: 0;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
-  padding: 72px 64px;
+  padding: 48px 40px;
   z-index: 1000;
   animation: megaMenuFadeIn 0.3s ease;
   max-height: calc(100vh - 80px);
@@ -106,17 +106,17 @@
 .mega-menu-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 40px;
+  gap: 24px;
 }
 
 .mega-menu-card {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 32px 36px;
+  gap: 16px;
+  padding: 20px 24px;
   background: transparent;
   border: 2px solid transparent;
-  border-radius: 18px;
+  border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s ease;
   text-align: left;
@@ -131,19 +131,19 @@
 
 .mega-menu-icon {
   flex-shrink: 0;
-  width: 80px;
-  height: 80px;
+  width: 60px;
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
-  border-radius: 16px;
+  border-radius: 12px;
   overflow: hidden;
 }
 
 .mega-menu-icon img {
-  width: 56px;
-  height: 56px;
+  width: 42px;
+  height: 42px;
   object-fit: contain;
 }
 
@@ -154,12 +154,12 @@
 
 .mega-menu-title {
   font-family: 'Playfair Display', serif;
-  font-size: 23px;
+  font-size: 18px;
   font-weight: 700;
   color: #1a1a1a;
-  margin: 0 0 10px 0;
+  margin: 0 0 6px 0;
   text-transform: uppercase;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.5px;
 }
 
 :root[data-theme='dark'] .mega-menu-title {
@@ -167,10 +167,10 @@
 }
 
 .mega-menu-description {
-  font-size: 17px;
+  font-size: 14px;
   color: #666;
   margin: 0;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 :root[data-theme='dark'] .mega-menu-description {

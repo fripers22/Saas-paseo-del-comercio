@@ -19,11 +19,11 @@
   max-width: 100%;
   margin: 0;
   padding: 0.75rem 20px 0.75rem 40px;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 1rem;
+  gap: 1.5rem;
   position: relative;
-  justify-content: flex-start;
 }
 
 /* Logo */
@@ -58,14 +58,35 @@
   color: var(--color-accent-gold-light);
 }
 
+/* Contenedor izquierdo: Logo + Categorías */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Contenedor central: Búsqueda */
+.header-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Contenedor derecho: Tema + Auth */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 /* Barra de búsqueda - Centrada */
 .header-search {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  position: relative;
   max-width: 750px;
   min-width: 500px;
   width: 100%;
+  margin: 0 auto;
   z-index: 1;
 }
 
@@ -191,7 +212,6 @@
   flex-shrink: 0;
   position: relative;
   z-index: 1000;
-  margin-left: 300px;
 }
 
 /* Botón de cambio de tema */
@@ -200,7 +220,8 @@
   align-items: center;
   justify-content: center;
   gap: 0;
-  padding: 0.65rem;
+  padding: 0;
+  margin: 0 0 0 1rem;
   background: linear-gradient(135deg, #1a1a1a, #000000);
   border: 2px solid #333333;
   border-radius: 50%;
@@ -212,24 +233,22 @@
   white-space: nowrap;
   flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 15px rgba(0, 0, 0, 0.2);
-  width: 46px;
-  height: 46px;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translateX(calc(50% + 395px)) translateY(-50%);
+  width: 40px;
+  height: 40px;
+  position: relative;
   z-index: 2;
+  transform: translateY(-20px);
 }
 
 .theme-toggle-btn:hover {
   background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
   border-color: #444444;
-  transform: translateX(calc(50% + 395px)) translateY(calc(-50% - 2px)) scale(1.05);
+  transform: translateY(-21px) scale(1.05);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 0, 0, 0.3);
 }
 
 .theme-toggle-btn:active {
-  transform: translateX(calc(50% + 395px)) translateY(-50%) scale(1);
+  transform: scale(1);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
@@ -245,20 +264,25 @@
   border-color: #d0d0d0;
   background: linear-gradient(135deg, #ffffff, #fafafa);
   box-shadow: 0 4px 20px rgba(255, 255, 255, 0.4), 0 0 25px rgba(255, 255, 255, 0.3);
-  transform: translateX(calc(50% + 395px)) translateY(calc(-50% - 2px)) scale(1.05);
+  transform: translateY(-21px) scale(1.05);
 }
 
 .theme-toggle-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   transition: transform 0.3s ease;
 }
 
 .theme-toggle-btn:hover .theme-toggle-icon {
   transform: rotate(20deg) scale(1.1);
+}
+
+/* Ocultar el texto del botón de tema en el header (solo mostrar icono) */
+.theme-toggle-btn > span {
+  display: none;
 }
 
 .theme-toggle-icon svg {
@@ -283,7 +307,7 @@
   display: flex;
   gap: 0.75rem;
   flex-shrink: 0;
-  margin-left: auto;
+  margin-left: 0;
   margin-right: 0;
 }
 
@@ -373,22 +397,26 @@
   }
 
   .header-container {
-    flex-wrap: wrap;
-    gap: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
     padding: 0.9rem 1rem;
     position: relative;
   }
 
-  /* Fila 1: Logo centrado */
-  .header-logo {
+  /* Contenedor izquierdo: Logo ocupa todo el ancho en la parte superior */
+  .header-left {
     order: 1;
-    flex-shrink: 0;
+    width: 100%;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Logo centrado */
+  .header-logo {
     width: 100%;
     text-align: center;
-    margin-top: 0.5rem;
-    margin-bottom: 0.75rem;
-    position: static;
-    z-index: auto;
+    margin: 0.5rem 0 0.75rem 0;
   }
 
   .header-logo-text {
@@ -396,9 +424,20 @@
     letter-spacing: 3px;
   }
 
+  /* Ocultar categorías en móvil */
+  .header-categories {
+    display: none !important;
+  }
+
+  /* Contenedor central: Segunda fila con búsqueda (85%) + botón menú (15%) */
+  .header-center {
+    order: 2;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
   /* Fila 2: Wrapper de búsqueda + botón menú */
   .header-search-wrapper {
-    order: 2;
     width: 100%;
     display: flex;
     gap: 0.75rem;
@@ -406,8 +445,9 @@
   }
 
   .header-search {
-    flex: 1;
-    max-width: 100%;
+    flex: 0 0 85%;
+    width: 85%;
+    max-width: 85%;
     min-width: 0;
     position: relative;
     left: auto;
@@ -433,12 +473,13 @@
     max-height: 44px;
   }
 
-  /* Botón de menú hamburguesa (solo móviles) */
+  /* Botón de menú hamburguesa (solo móviles) - 15% del ancho */
   .mobile-menu-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
+    flex: 0 0 calc(15% - 0.75rem);
+    width: auto;
     height: 44px;
     min-width: 44px;
     background: var(--btn-primary-bg);
@@ -448,6 +489,11 @@
     cursor: pointer;
     transition: all 0.3s ease;
     flex-shrink: 0;
+  }
+
+  /* Ocultar elementos de escritorio en móviles */
+  .header-right {
+    display: none !important;
   }
 
   /* Hover desactivado en móviles */
@@ -483,18 +529,17 @@
 
   /* Menú desplegable móvil */
   .mobile-menu {
-    order: 3;
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
     width: 100vw;
     max-height: 0;
     overflow: hidden;
     opacity: 0;
-    transition: max-height 0.4s ease, opacity 0.3s ease, margin-top 0.3s ease;
+    transition: max-height 0.4s ease, opacity 0.3s ease;
     background: var(--header-bg);
     border-radius: 0;
-    margin-top: 0;
-    margin-left: -1rem;
-    margin-right: -1rem;
-    position: relative;
     z-index: 999;
   }
 
@@ -502,11 +547,18 @@
     max-height: 600px;
     opacity: 1;
     margin-top: 0;
-    padding: 1rem;
+    padding: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   .mobile-menu-item {
     margin-bottom: 0.85rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
   }
 
   .mobile-menu-item:last-child {
@@ -515,22 +567,29 @@
 
   /* Dropdown de categorías dentro del menú móvil - ancho completo */
   .mobile-menu .category-dropdown {
-    width: 100%;
-    display: block;
+    width: 90%;
+    max-width: 350px;
+    display: flex;
+    justify-content: center;
+    margin: 0;
   }
 
   .mobile-menu .category-dropdown-trigger {
     width: 100%;
+    justify-content: center;
+    margin: 0;
   }
 
   /* Botones dentro del menú móvil */
   .mobile-menu-auth-btn {
-    width: 100%;
+    width: 90%;
+    max-width: 350px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
     padding: 0.85rem 1.25rem;
+    margin: 0;
     border-radius: 8px;
     font-size: 0.95rem;
     font-weight: 600;
@@ -575,12 +634,14 @@
   /* Hover desactivado en móviles */
 
   .mobile-menu-theme-btn {
-    width: 100%;
+    width: 90%;
+    max-width: 350px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
     padding: 0.85rem 1.25rem;
+    margin: 0;
     background: var(--overlay-light);
     border: 2px solid var(--color-border-accent);
     border-radius: 8px;
