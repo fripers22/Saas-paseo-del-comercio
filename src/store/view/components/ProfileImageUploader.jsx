@@ -1,12 +1,22 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
+import { saveProfileImage, getProfileData } from "../../../shared/data/perfil";
 // CSS importado en _app.jsx
 
 const ProfileImageUploader = () => {
   const [image, setImage] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const fileInputRef = useRef();
+
+  // Cargar imagen existente al montar el componente desde JSON
+  useEffect(() => {
+    const profile = getProfileData();
+    if (profile.foto_perfil) {
+      setImage(profile.foto_perfil);
+    }
+  }, []);
 
   const validateFile = (file) => {
     // Validar tipo de archivo
@@ -24,7 +34,7 @@ const ProfileImageUploader = () => {
     return null; // Sin errores
   };
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     try {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -38,29 +48,44 @@ const ProfileImageUploader = () => {
       if (validationError) {
         setError(validationError);
         setLoading(false);
-        if (e.target) e.target.value = ''; // Limpiar input
+        if (e.target) e.target.value = '';
         return;
       }
 
       // Crear FileReader
       const reader = new FileReader();
       
-      reader.onload = (event) => {
+      reader.onload = async (event) => {
         try {
           if (event.target?.result) {
-            setImage(event.target.result);
-            setShowModal(true);
+            const imageUrl = event.target.result;
+            setImage(imageUrl);
+            setLoading(false);
+            setSaving(true);
+
+            // 🔥 GUARDAR EN DATOS JSON - Simular tabla "perfil" atributo "foto_perfil"
+            const result = await saveProfileImage(imageUrl);
+            
+            setSaving(false);
+
+            if (result.success) {
+              setShowModal(true);
+              console.log('✅ Imagen guardada en JSON:', result.data);
+            } else {
+              setError(result.message || 'Error al guardar la imagen');
+            }
           }
         } catch (err) {
           setError('Error al procesar la imagen.');
-        } finally {
           setLoading(false);
+          setSaving(false);
         }
       };
       
       reader.onerror = () => {
         setError('Error al cargar la imagen. Inténtelo de nuevo.');
         setLoading(false);
+        setSaving(false);
       };
       
       // Iniciar lectura del archivo
@@ -73,12 +98,13 @@ const ProfileImageUploader = () => {
       console.error('Error en handleImageChange:', err);
       setError('Error inesperado. Inténtelo de nuevo.');
       setLoading(false);
+      setSaving(false);
     }
   };
 
   const handleUploadClick = () => {
     try {
-      if (loading) return;
+      if (loading || saving) return;
       setError(null);
       
       if (fileInputRef.current) {
@@ -109,10 +135,10 @@ const ProfileImageUploader = () => {
   return (
     <div className="profile-image-uploader">
       <div className="profile-image-container" onClick={handleUploadClick}>
-        {loading ? (
+        {(loading || saving) ? (
           <div className="profile-loading">
             <div className="loading-spinner"></div>
-            <span>Cargando...</span>
+            <span>{loading ? 'Cargando...' : 'Guardando en JSON...'}</span>
           </div>
         ) : image ? (
           <img src={image} alt="Perfil" className="profile-image" />
@@ -128,7 +154,7 @@ const ProfileImageUploader = () => {
           style={{ display: "none" }}
           ref={fileInputRef}
           onChange={handleImageChange}
-          disabled={loading}
+          disabled={loading || saving}
         />
       </div>
       
@@ -137,8 +163,8 @@ const ProfileImageUploader = () => {
         <div className="profile-modal-overlay" onClick={closeModal}>
           <div className="profile-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-success-icon">✓</div>
-            <h2>Imagen subida correctamente</h2>
-            <p>Tu foto de perfil ha sido actualizada</p>
+            <h2>Imagen guardada en JSON</h2>
+            <p>Tu foto de perfil ha sido guardada en la tabla "perfil" con el atributo "foto_perfil"</p>
             <button onClick={closeModal} className="modal-btn-primary">
               Continuar
             </button>

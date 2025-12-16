@@ -12,25 +12,27 @@
 }
 
 .category-back-btn {
-  position: absolute;
+  position: fixed;  /* ⬅️ Fijo en pantalla */
   left: 1.5rem;
-  top: 1.5rem;
-  background: var(--overlay-dark);
-  border: 2px solid var(--color-accent-gold);
+  top: 90px;  /* ⬅️ Debajo del header */
+  z-index: 100;
+  background: rgba(26, 26, 26, 0.9);
+  border: 2px solid #c9a227;
   font-size: 1.5rem;
   cursor: pointer;
-  color: var(--color-accent-gold);
+  color: #c9a227;
   padding: 0.75rem 1rem;
   border-radius: 8px;
   transition: all 0.3s ease;
   backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .category-back-btn:hover {
-  background-color: var(--btn-primary-bg);
-  color: var(--btn-primary-text);
+  background-color: #c9a227;
+  color: #000;
   transform: scale(1.05);
-  box-shadow: 0 4px 16px var(--overlay-medium);
+  box-shadow: 0 4px 16px rgba(201, 162, 39, 0.5);
 }
 
 .category-header-content {
@@ -62,8 +64,8 @@
 }
 
 .category-icon-container {
-  width: 110px;
-  height: 110px;
+  width: 140px;
+  height: 140px;
   padding: 1rem;
   border: 3px solid var(--color-accent-gold);
   border-radius: 12px;
@@ -77,11 +79,34 @@
 }
 
 .category-icon {
-  font-size: 4.5rem;
+  font-size: 5.5rem;
   filter: drop-shadow(0 0 12px rgba(201, 162, 39, 0.4));
 }
 
-/* Responsive */
+/* ===== RESPONSIVE - Tablets (768px - 1024px) ===== */
+@media (max-width: 1024px) {
+  .category-header {
+    min-height: 280px;
+    padding: 3.5rem 1.5rem;
+  }
+  
+  .category-title {
+    font-size: 2.2rem;
+    letter-spacing: 3px;
+    padding: 1rem 2rem;
+  }
+  
+  .category-icon-container {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .category-icon {
+    font-size: 4.5rem;
+  }
+}
+
+/* ===== RESPONSIVE - Tablets pequeñas (640px - 768px) ===== */
 @media (max-width: 768px) {
   .category-header {
     min-height: 220px;
@@ -95,18 +120,18 @@
   
   .category-title {
     font-size: 1.8rem;
-    letter-spacing: 4px;
+    letter-spacing: 2px;
     padding: 1rem 1.5rem;
     max-width: 100%;
   }
   
   .category-icon-container {
-    width: 80px;
-    height: 80px;
+    width: 100px;
+    height: 100px;
   }
   
   .category-icon {
-    font-size: 3rem;
+    font-size: 3.8rem;
   }
   
   .category-back-btn {

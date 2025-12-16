@@ -42,9 +42,20 @@ import '../src/store/view/components/ProductActions.css';
 import '../src/store/view/components/dashboard/ThemeToggle/ThemeToggle.css';
 import '../src/store/view/components/dashboard/DashboardHeader/DashboardHeader.css';
 import '../src/store/view/components/dashboard/CategoryFilter/CategoryFilter.css';
+// 🎯 NUEVO: Header responsivo del dashboard  
+import '../src/store/view/components/DashboardResponsiveHeader.css';
 
 // 🔥 NUEVO: Estilos de CreateProduct - IMPORTARLOS AQUÍ
 import '../src/features/store/view/pages/CreateProductPage.css';
+
+// 🆕 ESTILOS DE PRODUCTS MODAL (NUEVO FEATURE)
+import '../src/features/products/view/components/ProductDetailModal/ProductDetailModal.css';
+import '../src/features/products/view/components/ProductGallery/ProductGallery.css';
+import '../src/features/products/view/components/ProductInfo/ProductInfo.css';
+import '../src/features/products/view/components/ProductActions/ProductActions.css';
+import '../src/features/products/view/components/ProductGallery/ProductGallery.css';
+import '../src/features/products/view/components/ProductInfo/ProductInfo.css';
+import '../src/features/products/view/components/ProductActions/ProductActions.css';
 
 // Estilos compartidos
 import '../src/shared/components/Footer/Footer.css';
