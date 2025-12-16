@@ -120,6 +120,74 @@
   }
 }
 
+/* Estilos para modo oscuro del dashboard usando clase */
+.dashboard-page.dashboard-dark {
+  background: #0f0f0f;
+  color: #ffffff;
+  min-height: 100vh;
+}
+
+.dashboard-page.dashboard-dark .dashboard-content {
+  background: #1a1a1a !important;
+  border: 1px solid #333333 !important;
+  color: #ffffff;
+}
+
+.dashboard-page.dashboard-dark .sidebar-dashboard {
+  background: linear-gradient(135deg, #111111 0%, #1a1a1a 100%) !important;
+  border-right: 1px solid #333333;
+}
+
+.dashboard-page.dashboard-dark .sidebar-profile {
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid #333333;
+}
+
+.dashboard-page.dashboard-dark .store-name,
+.dashboard-page.dashboard-dark .store-tagline {
+  color: #ffffff !important;
+}
+
+.dashboard-page.dashboard-dark .sidebar-title {
+  color: #d4af37 !important;
+}
+
+.dashboard-page.dashboard-dark .dashboard-header {
+  background: #1a1a1a;
+  border-bottom: 1px solid #333333;
+}
+
+.dashboard-page.dashboard-dark .search-input {
+  background: #2a2a2a;
+  border: 1px solid #444444;
+  color: #ffffff;
+}
+
+.dashboard-page.dashboard-dark .metric-card {
+  background: #2a2a2a;
+  border: 1px solid #444444;
+  color: #ffffff;
+}
+
+.dashboard-page.dashboard-dark .stats-card {
+  background: #2a2a2a;
+  border: 1px solid #444444;
+  color: #ffffff;
+}
+
+.dashboard-page.dashboard-dark .product-card {
+  background: #2a2a2a;
+  border: 1px solid #444444;
+  color: #ffffff;
+}
+
+.dashboard-page.dashboard-dark h1,
+.dashboard-page.dashboard-dark h2,
+.dashboard-page.dashboard-dark h3,
+.dashboard-page.dashboard-dark p {
+  color: #ffffff;
+}
+
 /* 📱 CONTENEDOR PRINCIPAL DEL DASHBOARD */
 .dashboard-container {
   width: 100%;
@@ -1698,4 +1766,96 @@
   .product-image-container-responsive {
     height: 140px;
   }
+}
+
+/* 🛍️ ESTILOS PARA MODALES DE PRODUCTOS - MODO OSCURO */
+[data-theme="dark"] .product-modal-overlay {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+[data-theme="dark"] .product-modal {
+  background: var(--mode-bg-primary);
+  color: var(--mode-text-primary);
+  border: 1px solid #374151;
+}
+
+[data-theme="dark"] .product-modal h2 {
+  color: var(--mode-text-primary);
+}
+
+[data-theme="dark"] .product-modal input,
+[data-theme="dark"] .product-modal textarea {
+  background: #374151;
+  color: var(--mode-text-primary);
+  border: 1px solid #4b5563;
+}
+
+[data-theme="dark"] .product-modal input::placeholder,
+[data-theme="dark"] .product-modal textarea::placeholder {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .product-modal-close {
+  color: var(--mode-text-secondary);
+}
+
+[data-theme="dark"] .product-modal-close:hover {
+  color: var(--mode-text-primary);
+}
+
+[data-theme="dark"] .product-action-btn {
+  background: var(--mode-bg-accent);
+  color: var(--mode-text-primary);
+  border: 1px solid #374151;
+}
+
+[data-theme="dark"] .product-action-btn:hover {
+  background: #374151;
+}
+
+/* 📊 ESTILOS PARA DASHBOARD STATS - MODO OSCURO */
+[data-theme="dark"] .dashboard-stats-container {
+  background: var(--mode-bg-primary);
+  color: var(--mode-text-primary);
+}
+
+[data-theme="dark"] .dashboard-stat-card {
+  background: var(--mode-bg-accent);
+  border: 1px solid #374151;
+}
+
+[data-theme="dark"] .dashboard-stat-value {
+  color: var(--mode-text-primary);
+}
+
+[data-theme="dark"] .dashboard-stat-label {
+  color: var(--mode-text-secondary);
+}
+
+/* 🎯 ESTILOS PARA PRODUCTOS GRID - MODO OSCURO */
+[data-theme="dark"] .products-grid {
+  background: transparent;
+}
+
+[data-theme="dark"] .product-card {
+  background: var(--mode-bg-accent);
+  border: 1px solid #374151;
+  color: var(--mode-text-primary);
+}
+
+[data-theme="dark"] .product-card:hover {
+  border-color: var(--dashboard-accent);
+  transform: translateY(-2px);
+}
+
+[data-theme="dark"] .product-card h3 {
+  color: var(--mode-text-primary);
+}
+
+[data-theme="dark"] .product-card .product-price {
+  color: var(--dashboard-accent);
+}
+
+[data-theme="dark"] .product-card .product-description {
+  color: var(--mode-text-secondary);
 }

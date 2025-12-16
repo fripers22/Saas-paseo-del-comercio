@@ -87,11 +87,71 @@ function DashboardNavigation({ activeSection, onSectionChange }) {
 function ProductsSection({ products, onProductClick }) {
   const mockProducts = dashboardProducts; // Usar productos mock
   
+  const handleCreateProduct = () => {
+    // Navegar a la página de crear producto
+    if (typeof window !== 'undefined') {
+      window.location.href = '/dashboard/crear-producto';
+    }
+    // Alternativamente, podrías abrir un modal aquí
+    // setShowCreateModal(true);
+  };
+  
   return (
     <div>
-      <h2 style={{ margin: '0 0 24px 0', fontSize: '24px', fontWeight: '600', color: '#1f2937' }}>
-        Gestión de Productos
-      </h2>
+      {/* Header con título y botón de crear */}
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center', 
+        marginBottom: '24px' 
+      }}>
+        <h2 style={{ 
+          margin: 0, 
+          fontSize: '24px', 
+          fontWeight: '600', 
+          color: document.documentElement.getAttribute('data-theme') === 'dark' ? '#f9fafb' : '#1f2937' 
+        }}>
+          Gestión de Productos
+        </h2>
+        <button
+          onClick={handleCreateProduct}
+          style={{
+            background: document.documentElement.getAttribute('data-theme') === 'dark' 
+              ? 'linear-gradient(135deg, #10b981 0%, #047857 100%)'
+              : 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '12px',
+            padding: '12px 20px',
+            fontSize: '14px',
+            fontWeight: '600',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            transition: 'all 0.3s ease',
+            boxShadow: document.documentElement.getAttribute('data-theme') === 'dark'
+              ? '0 4px 12px rgba(16, 185, 129, 0.25)'
+              : '0 4px 12px rgba(59, 130, 246, 0.25)'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'translateY(-2px)';
+            e.currentTarget.style.boxShadow = document.documentElement.getAttribute('data-theme') === 'dark'
+              ? '0 8px 20px rgba(16, 185, 129, 0.35)'
+              : '0 8px 20px rgba(59, 130, 246, 0.35)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = document.documentElement.getAttribute('data-theme') === 'dark'
+              ? '0 4px 12px rgba(16, 185, 129, 0.25)'
+              : '0 4px 12px rgba(59, 130, 246, 0.25)';
+          }}
+        >
+          <span style={{ fontSize: '16px', fontWeight: 'bold' }}>+</span>
+          Crear Producto
+        </button>
+      </div>
+      
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',

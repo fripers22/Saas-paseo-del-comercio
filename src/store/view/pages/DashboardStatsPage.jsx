@@ -1,57 +1,171 @@
 // ...eliminado, ya que se importa abajo...
 
 import React from "react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, AreaChart, Area, CartesianGrid } from 'recharts';
+import "./DashboardStatsPage.css";
 
 // Recibe las estadísticas por props desde SellerDashboard
 
 const DashboardStatsPage = ({ stats, products }) => {
-  const COLORS = ['#1976d2', '#c9a227', '#43a047', '#d32f2f', '#7e57c2', '#ff9800'];
+  const COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#f97316'];
 
-  const barData = products ? products.map(p => ({ name: p.name, clicks: p.clicks ?? 0 })) : [];
-  const pieData = products ? products.map(p => ({ name: p.name, value: p.clicks ?? 0 })) : [];
+  // Datos más realistas y profesionales
+  const salesData = [
+    { month: 'Ene', ventas: 45, ingresos: 67500 },
+    { month: 'Feb', ventas: 52, ingresos: 78000 },
+    { month: 'Mar', ventas: 48, ingresos: 72000 },
+    { month: 'Abr', ventas: 61, ingresos: 91500 },
+    { month: 'May', ventas: 58, ingresos: 87000 },
+    { month: 'Jun', ventas: 73, ingresos: 109500 },
+  ];
+
+  const categoryData = [
+    { name: 'Electrónicos', value: 45, ingresos: 89000 },
+    { name: 'Ropa', value: 25, ingresos: 35000 },
+    { name: 'Hogar', value: 20, ingresos: 28000 },
+    { name: 'Deportes', value: 10, ingresos: 15000 },
+  ];
+
+  const customerData = [
+    { name: 'Nuevos', value: 35 },
+    { name: 'Recurrentes', value: 65 },
+  ];
+
+  const formatCurrency = (value) => {
+    return new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      minimumFractionDigits: 0
+    }).format(value);
+  };
 
   return (
-    <div style={{ color: '#fff', padding: '2rem', maxWidth: 900, margin: '0 auto' }}>
-      <h2 style={{ marginBottom: '2rem' }}>Estadísticas de tu tienda</h2>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', justifyContent: 'center' }}>
-        <div style={{ background: '#232323', borderRadius: 12, padding: '1.2rem', minWidth: 260, flex: '1 1 260px', boxShadow: '0 2px 8px #0002' }}>
-          <strong>Total de vistas:</strong>
-          <span style={{ float: 'right', fontWeight: 700, color: '#1976d2' }}>{stats?.totalViews ?? 0}</span>
+    <div className="dashboard-stats-responsive-container">
+      <h2 style={{ marginBottom: '2rem', color: '#333', fontSize: '2rem' }}>Dashboard de Ventas</h2>
+      
+      {/* KPIs Principales */}
+      <div className="dashboard-stats-cards">
+        <div className="dashboard-stats-card primary">
+          <div className="stat-icon">💰</div>
+          <div className="stat-content">
+            <span className="stat-label">Ventas Totales</span>
+            <span className="stat-value">847</span>
+            <span className="stat-change positive">+33.6%</span>
+          </div>
         </div>
-        <div style={{ background: '#232323', borderRadius: 12, padding: '1.2rem', minWidth: 260, flex: '1 1 260px', boxShadow: '0 2px 8px #0002' }}>
-          <strong>Producto más visto:</strong>
-          <span style={{ float: 'right', fontWeight: 700, color: '#c9a227' }}>{stats?.mostViewedProduct ?? 'Ninguno'}</span>
+        <div className="dashboard-stats-card success">
+          <div className="stat-icon">💵</div>
+          <div className="stat-content">
+            <span className="stat-label">Ingresos</span>
+            <span className="stat-value">{formatCurrency(589500)}</span>
+            <span className="stat-change positive">+40.5%</span>
+          </div>
         </div>
-        <div style={{ background: '#232323', borderRadius: 12, padding: '1.2rem', minWidth: 260, flex: '1 1 260px', boxShadow: '0 2px 8px #0002' }}>
-          <strong>Total de productos:</strong>
-          <span style={{ float: 'right', fontWeight: 700, color: '#43a047' }}>{products?.length ?? 0}</span>
+        <div className="dashboard-stats-card info">
+          <div className="stat-icon">👥</div>
+          <div className="stat-content">
+            <span className="stat-label">Clientes</span>
+            <span className="stat-value">1,247</span>
+            <span className="stat-change positive">+23.7%</span>
+          </div>
+        </div>
+        <div className="dashboard-stats-card warning">
+          <div className="stat-icon">📈</div>
+          <div className="stat-content">
+            <span className="stat-label">Conversión</span>
+            <span className="stat-value">9.46%</span>
+            <span className="stat-change positive">+7.9%</span>
+          </div>
         </div>
       </div>
 
-      <div style={{ marginTop: '2.5rem', display: 'flex', flexWrap: 'wrap', gap: '2rem', justifyContent: 'center' }}>
-        <div style={{ background: '#232323', borderRadius: 12, padding: '2rem', minWidth: 340, flex: '1 1 340px', boxShadow: '0 2px 8px #0002' }}>
-          <h3 style={{ color: '#c9a227', marginBottom: '1rem' }}>Clicks por producto</h3>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={barData}>
-              <XAxis dataKey="name" stroke="#fff" tick={{ fill: '#fff', fontSize: 12 }} />
-              <YAxis stroke="#fff" tick={{ fill: '#fff', fontSize: 12 }} allowDecimals={false} />
-              <Tooltip wrapperStyle={{ background: '#232323', color: '#fff', borderRadius: 8 }} labelStyle={{ color: '#c9a227' }} itemStyle={{ color: '#1976d2' }} />
-              <Bar dataKey="clicks" fill="#1976d2" radius={[6, 6, 0, 0]} />
-            </BarChart>
+      {/* Gráficos Profesionales */}
+      <div className="dashboard-stats-charts">
+        {/* Ventas por Mes */}
+        <div className="dashboard-stats-chart large">
+          <h3 style={{ color: '#333', marginBottom: '1rem', fontSize: '1.3rem' }}>Ventas Mensuales</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <AreaChart data={salesData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
+              <XAxis dataKey="month" stroke="#666" tick={{ fill: '#666', fontSize: 12 }} />
+              <YAxis stroke="#666" tick={{ fill: '#666', fontSize: 12 }} />
+              <Tooltip 
+                wrapperStyle={{ 
+                  background: '#fff', 
+                  border: '1px solid #ddd', 
+                  borderRadius: 8,
+                  boxShadow: '0 4px 8px rgba(0,0,0,0.1)'
+                }} 
+                labelStyle={{ color: '#333' }} 
+                itemStyle={{ color: '#3b82f6' }}
+                formatter={(value, name) => {
+                  if (name === 'ingresos') return [formatCurrency(value), 'Ingresos'];
+                  return [value, 'Ventas'];
+                }}
+              />
+              <Area type="monotone" dataKey="ventas" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.2} />
+            </AreaChart>
           </ResponsiveContainer>
         </div>
-        <div style={{ background: '#232323', borderRadius: 12, padding: '2rem', minWidth: 340, flex: '1 1 340px', boxShadow: '0 2px 8px #0002' }}>
-          <h3 style={{ color: '#c9a227', marginBottom: '1rem' }}>Distribución de vistas</h3>
-          <ResponsiveContainer width="100%" height={220}>
+
+        {/* Ventas por Categoría */}
+        <div className="dashboard-stats-chart">
+          <h3 style={{ color: '#333', marginBottom: '1rem', fontSize: '1.3rem' }}>Ventas por Categoría</h3>
+          <ResponsiveContainer width="100%" height={250}>
             <PieChart>
-              <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
-                {pieData.map((entry, index) => (
+              <Pie 
+                data={categoryData} 
+                dataKey="value" 
+                nameKey="name" 
+                cx="50%" 
+                cy="50%" 
+                outerRadius={80} 
+                innerRadius={40}
+                label={({ name, value }) => `${name}: ${value}%`}
+                labelLine={false}
+              >
+                {categoryData.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip wrapperStyle={{ background: '#232323', color: '#fff', borderRadius: 8 }} labelStyle={{ color: '#c9a227' }} itemStyle={{ color: '#1976d2' }} />
-              <Legend iconType="circle" wrapperStyle={{ color: '#fff' }} />
+              <Tooltip 
+                formatter={(value, name) => [`${value}%`, name]}
+                wrapperStyle={{ 
+                  background: '#fff', 
+                  border: '1px solid #ddd', 
+                  borderRadius: 8 
+                }}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Tipos de Cliente */}
+        <div className="dashboard-stats-chart">
+          <h3 style={{ color: '#333', marginBottom: '1rem', fontSize: '1.3rem' }}>Tipos de Cliente</h3>
+          <ResponsiveContainer width="100%" height={250}>
+            <PieChart>
+              <Pie 
+                data={customerData} 
+                dataKey="value" 
+                nameKey="name" 
+                cx="50%" 
+                cy="50%" 
+                outerRadius={80}
+                label={({ name, value }) => `${name}: ${value}%`}
+              >
+                {customerData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={index === 0 ? '#10b981' : '#3b82f6'} />
+                ))}
+              </Pie>
+              <Tooltip 
+                formatter={(value, name) => [`${value}%`, name]}
+                wrapperStyle={{ 
+                  background: '#fff', 
+                  border: '1px solid #ddd', 
+                  borderRadius: 8 
+                }}
+              />
             </PieChart>
           </ResponsiveContainer>
         </div>
