@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "name": "Laptop Lenovo ThinkPad",
+    "description": "Laptop profesional de alto rendimiento.",
+    "category": "Tecnología",
+    "price": 3500000,
+    "stock": 10,
+    "image": "/public/assets/IconsButtonsHome/computadora.avif"
+  },
+  {
+    "id": 2,
+    "name": "Silla Ergonómica",
+    "description": "Silla cómoda para oficina y hogar.",
+    "category": "Hogar",
+    "price": 420000,
+    "stock": 15,
+    "image": "/public/assets/IconsButtonsHome/muebles.avif"
+  }
+]

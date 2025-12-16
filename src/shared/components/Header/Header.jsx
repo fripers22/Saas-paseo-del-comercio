@@ -49,72 +49,133 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="header-container">
-        {/* Logo */}
-        <div className="header-logo" onClick={handleLogoClick}>
-          <h1 className="header-logo-text">Paseo del Comercio</h1>
-        </div>
-
-        {/* Desplegable de categorías */}
-        <div className="header-categories">
-          <CategoryDropdown />
-        </div>
-
-        {/* Contenedor de búsqueda con botón de menú para móviles */}
-        <div className="header-search-wrapper">
-          {/* Barra de búsqueda */}
-          <div className="header-search">
-            <form onSubmit={handleSearch} className="search-form">
-              <input
-                type="search"
-                inputMode="search"
-                className="search-input"
-                placeholder="Buscar tiendas, productos o servicios..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onFocus={() => setShowSearch(true)}
-                onBlur={() => setTimeout(() => setShowSearch(false), 200)}
-                autoComplete="off"
-              />
-              <button type="submit" className="search-btn" aria-label="Buscar">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="8"/>
-                  <path d="m21 21-4.35-4.35"/>
-                </svg>
-              </button>
-            </form>
+        {/* Contenedor Izquierdo: Logo + Categorías */}
+        <div className="header-left">
+          {/* Logo */}
+          <div className="header-logo" onClick={handleLogoClick}>
+            <h1 className="header-logo-text">Paseo del Comercio</h1>
           </div>
 
-          {/* Botón de menú hamburguesa (solo visible en móviles) */}
-          <button 
-            className="mobile-menu-btn" 
-            onClick={toggleMenu}
-            aria-label="Abrir menú"
-            aria-expanded={menuOpen}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              {menuOpen ? (
-                // Icono X cuando está abierto
-                <>
-                  <line x1="18" y1="6" x2="6" y2="18"/>
-                  <line x1="6" y1="6" x2="18" y2="18"/>
-                </>
-              ) : (
-                // Icono hamburguesa cuando está cerrado
-                <>
-                  <line x1="3" y1="12" x2="21" y2="12"/>
-                  <line x1="3" y1="6" x2="21" y2="6"/>
-                  <line x1="3" y1="18" x2="21" y2="18"/>
-                </>
-              )}
-            </svg>
-          </button>
+          {/* Desplegable de categorías */}
+          <div className="header-categories">
+            <CategoryDropdown />
+          </div>
         </div>
 
-        {/* Backdrop para menú móvil */}
-        {menuOpen && <div className="mobile-menu-backdrop" onClick={toggleMenu} />}
+        {/* Contenedor Central: Búsqueda */}
+        <div className="header-center">
+          {/* Contenedor de búsqueda con botón de menú para móviles */}
+          <div className="header-search-wrapper">
+            {/* Barra de búsqueda */}
+            <div className="header-search">
+              <form onSubmit={handleSearch} className="search-form">
+                <input
+                  type="search"
+                  inputMode="search"
+                  className="search-input"
+                  placeholder="Buscar tiendas, productos o servicios..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setShowSearch(true)}
+                  onBlur={() => setTimeout(() => setShowSearch(false), 200)}
+                  autoComplete="off"
+                />
+                <button type="submit" className="search-btn" aria-label="Buscar">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.35-4.35"/>
+                  </svg>
+                </button>
+              </form>
+            </div>
 
-        {/* Menú desplegable para móviles */}
-        <div className={`mobile-menu ${menuOpen ? 'mobile-menu--open' : ''}`}>
+            {/* Botón de menú hamburguesa (solo visible en móviles) */}
+            <button 
+              className="mobile-menu-btn" 
+              onClick={toggleMenu}
+              aria-label="Abrir menú"
+              aria-expanded={menuOpen}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                {menuOpen ? (
+                  // Icono X cuando está abierto
+                  <>
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                  </>
+                ) : (
+                  // Icono hamburguesa cuando está cerrado
+                  <>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                  </>
+                )}
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* Contenedor Derecho: Tema + Auth */}
+        <div className="header-right">
+          {/* Botón de cambio de tema */}
+          <button 
+            className="theme-toggle-btn" 
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+            title={isDark ? 'Modo Día' : 'Modo Noche'}
+          >
+            <div className="theme-toggle-icon">
+              {isDark ? (
+                // Icono de Sol (modo día)
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="5"/>
+                  <line x1="12" y1="1" x2="12" y2="3"/>
+                  <line x1="12" y1="21" x2="12" y2="23"/>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                  <line x1="1" y1="12" x2="3" y2="12"/>
+                  <line x1="21" y1="12" x2="23" y2="12"/>
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+              ) : (
+                // Icono de Luna (modo noche)
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              )}
+            </div>
+            <span>{isDark ? 'Día' : 'Noche'}</span>
+          </button>
+
+          {/* Botones de autenticación */}
+          <div className="header-auth">
+            <button className="auth-btn auth-btn--login" onClick={handleLoginClick}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span>Iniciar Sesión</span>
+            </button>
+            <button className="auth-btn auth-btn--register" onClick={handleRegisterClick}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <line x1="19" y1="8" x2="19" y2="14"/>
+                <line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+              <span className="auth-btn-text">Soy Emprendedor</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Backdrop para menú móvil */}
+      {menuOpen && <div className="mobile-menu-backdrop" onClick={toggleMenu} />}
+
+      {/* Menú desplegable para móviles */}
+      <div className={`mobile-menu ${menuOpen ? 'mobile-menu--open' : ''}`}>
           {/* Categorías */}
           <div className="mobile-menu-item">
             <CategoryDropdown />
@@ -166,41 +227,8 @@ export function Header() {
                 )}
               </div>
               <span>{isDark ? 'Día' : 'Noche'}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Botón de cambio de tema */}
-        <button 
-          className="theme-toggle-btn" 
-          onClick={toggleTheme}
-          aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-          title={isDark ? 'Modo Día' : 'Modo Noche'}
-        >
-          <div className="theme-toggle-icon">
-            {isDark ? (
-              // Icono de Sol (modo día)
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="5"/>
-                <line x1="12" y1="1" x2="12" y2="3"/>
-                <line x1="12" y1="21" x2="12" y2="23"/>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                <line x1="1" y1="12" x2="3" y2="12"/>
-                <line x1="21" y1="12" x2="23" y2="12"/>
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-              </svg>
-            ) : (
-              // Icono de Luna (modo noche)
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-              </svg>
-            )}
-          </div>
         </button>
-
-        {/* Botones de autenticación */}
+{/* Botones de autenticación */}
 <div className="header-auth">
   {!isLoaded ? null : isSignedIn ? (
     <SignOutButton signOutCallback={() => navigate('/login')}>
@@ -210,10 +238,17 @@ export function Header() {
     </SignOutButton>
   ) : (
     <>
-      <button className="auth-btn auth-btn--login" onClick={handleLoginClick}>
+      <button
+        className="auth-btn auth-btn--login"
+        onClick={handleLoginClick}
+      >
         Iniciar Sesión
       </button>
-      <button className="auth-btn auth-btn--register" onClick={handleRegisterClick}>
+
+      <button
+        className="auth-btn auth-btn--register"
+        onClick={handleRegisterClick}
+      >
         <span className="auth-btn-text">Soy Emprendedor</span>
       </button>
     </>
@@ -221,7 +256,8 @@ export function Header() {
 </div>
 
       </div>
-    </header>
+    </div>
+  </header>
   );
 }
 

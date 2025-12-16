@@ -13,14 +13,15 @@
  * @param {Function} props.onBack - Optional callback when back button is clicked
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from '../../../../lib/navigation';
 import { useCategoryViewModel } from '../../viewmodel/useCategoryViewModel';
 import Header from '../../../../shared/components/Header';
 import CategoryHeader from '../components/CategoryHeader';
 import StoresCatalog from '../components/StoresCatalog';
 import ProductsGrid from '../components/ProductsGrid';
-import CategoryNavigation from '../components/CategoryNavigation';
+import CategoryPlazaSlider from '../components/CategoryPlazaSlider';
+import { plazasData } from '../../../home/view/data/plazaButtons';
 import ProductModal from '../../../store/view/components/ProductModal';
 import Footer from '../../../../shared/components/Footer';
 // CSS importado en _app.jsx
@@ -84,14 +85,28 @@ const CATEGORY_CONFIG = {
   },
 };
 
-const PRODUCTS_PER_PAGE = 12;
+const PRODUCTS_PER_PAGE_DESKTOP = 12; // 4x3 grid
+const PRODUCTS_PER_PAGE_MOBILE = 6;   // 2x3 grid
 
 export function CategoryPage({ categoryName: propCategoryName, categoryIcon: propCategoryIcon, onBack }) {
   const { categoryId } = useParams();
   const navigate = useNavigate();
-  const [visibleProducts, setVisibleProducts] = useState(PRODUCTS_PER_PAGE);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [isMobile, setIsMobile] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  // Detectar si es móvil/tablet
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
   
   // Usar props o obtener de la URL
   const categoryConfig = CATEGORY_CONFIG[categoryId] || { name: propCategoryName, icon: propCategoryIcon };
@@ -119,9 +134,14 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     }
   };
 
-  // Cargar más productos
-  const handleLoadMore = () => {
-    setVisibleProducts(prev => prev + PRODUCTS_PER_PAGE);
+  // Cambiar de página
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+    // Scroll suave hacia el grid de productos
+    const productsSection = document.querySelector('.products-grid-section');
+    if (productsSection) {
+      productsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   // Abrir modal de producto
@@ -144,9 +164,18 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
   // Determinar el tipo de categoría para la navegación
   const categoryType = categoryId || (isFood ? 'food' : 'technology');
 
-  // Productos a mostrar
-  const displayedProducts = products.slice(0, visibleProducts);
-  const hasMoreProducts = visibleProducts < products.length;
+  // Productos a mostrar según paginación
+  const productsPerPage = isMobile ? PRODUCTS_PER_PAGE_MOBILE : PRODUCTS_PER_PAGE_DESKTOP;
+  const totalPages = Math.ceil(products.length / productsPerPage);
+  const startIndex = (currentPage - 1) * productsPerPage;
+  const endIndex = startIndex + productsPerPage;
+  const displayedProducts = products.slice(startIndex, endIndex);
+  
+  // Generar array de números de página
+  const pageNumbers = [];
+  for (let i = 1; i <= totalPages; i++) {
+    pageNumbers.push(i);
+  }
 
   return (
     <div className="category-page">
@@ -179,26 +208,46 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
             title={`Productos de ${categoryName}`}
           />
           
-          {/* Botón cargar más */}
-          {hasMoreProducts && (
-            <div className="load-more-container">
-              <button 
-                className="load-more-btn"
-                onClick={handleLoadMore}
-              >
-                <span className="load-more-icon">⬇</span>
-                Ver más productos
-                <span className="load-more-count">
-                  ({products.length - visibleProducts} restantes)
-                </span>
-              </button>
+          {/* Paginación */}
+          <div className="pagination-container">
+            <button 
+              className="pagination-btn pagination-btn-prev"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+            >
+              ‹ Anterior
+            </button>
+            
+            <div className="pagination-numbers">
+              {pageNumbers.map((pageNum) => (
+                <button
+                  key={pageNum}
+                  className={`pagination-number ${currentPage === pageNum ? 'active' : ''}`}
+                  onClick={() => handlePageChange(pageNum)}
+                >
+                  {pageNum}
+                </button>
+              ))}
             </div>
-          )}
+            
+            <button 
+              className="pagination-btn pagination-btn-next"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+            >
+              Siguiente ›
+            </button>
+          </div>
+
+          {/* Slider de plazas para explorar otros pisos */}
+          <CategoryPlazaSlider 
+            plazas={plazasData.map((plaza) => ({
+              ...plaza,
+              onClick: () => navigate(plaza.path),
+            }))}
+          />
         </>
       )}
-
-      {/* Navegación entre categorías */}
-      <CategoryNavigation currentCategory={categoryType} />
 
       {/* Modal de producto */}
       <ProductModal

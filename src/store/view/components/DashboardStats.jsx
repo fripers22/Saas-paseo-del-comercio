@@ -1,6 +1,4 @@
-'use client';
-
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   AreaChart, 
   Area, 
@@ -11,9 +9,21 @@ import {
   ResponsiveContainer,
   PieChart,
   Pie,
-  Cell
+  Cell 
 } from 'recharts';
-import { ChevronDown, TrendingUp, TrendingDown, Eye, Users, Clock, RefreshCw, Sparkles, User } from 'lucide-react';
+import { 
+  ChevronDown, 
+  TrendingUp, 
+  TrendingDown, 
+  Eye, 
+  Users, 
+  Clock, 
+  RefreshCw, 
+  Sparkles, 
+  User,
+  DollarSign,
+  ShoppingCart
+} from 'lucide-react';
 import { dashboardMetrics } from '../../data/dashboardData';
 
 const DashboardStats = () => {
@@ -22,7 +32,6 @@ const DashboardStats = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // Evitar problemas de hidratación
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -36,22 +45,47 @@ const DashboardStats = () => {
       '⏱️': <Clock size={24} />,
       '🔄': <RefreshCw size={24} />,
       '✨': <Sparkles size={24} />,
-      '👤': <User size={24} />
+      '👤': <User size={24} />,
+      '💰': <DollarSign size={24} />,
+      '💵': <DollarSign size={24} />,
+      '👥': <Users size={24} />,
+      '📈': <TrendingUp size={24} />,
+      '🛒': <ShoppingCart size={24} />,
+      '📦': <ShoppingCart size={24} />,
+      '⭐': <Sparkles size={24} />
     };
     return iconMap[iconStr] || <TrendingUp size={24} />;
+  };
+
+  const formatValue = (value, format) => {
+    if (!value && value !== 0) return '0';
+    
+    switch (format) {
+      case 'currency':
+        return new Intl.NumberFormat('es-CO', {
+          style: 'currency',
+          currency: 'COP',
+          minimumFractionDigits: 0
+        }).format(value);
+      case 'percentage':
+        return `${value}%`;
+      case 'rating':
+        return `${value}/5.0`;
+      case 'number':
+      default:
+        return new Intl.NumberFormat('es-CO').format(value);
+    }
   };
 
   const handleTimeRangeChange = (value) => {
     setIsLoading(true);
     setSelectedTimeRange(value);
-    // Simular carga de datos
     setTimeout(() => setIsLoading(false), 500);
   };
 
   const handleProductChange = (value) => {
     setIsLoading(true);
     setSelectedProduct(value);
-    // Simular carga de datos
     setTimeout(() => setIsLoading(false), 500);
   };
 
@@ -108,7 +142,7 @@ const DashboardStats = () => {
 
       {/* Métricas principales */}
       <div className="main-metrics">
-        <h2 className="metrics-title">Estadísticas del último año</h2>
+        <h2 className="metrics-title">Estadísticas Generales</h2>
         <div className="metrics-grid">
           {mainStats.map((stat) => (
             <div key={stat.id} className="metric-card">
@@ -118,108 +152,81 @@ const DashboardStats = () => {
                 </div>
                 <div className={`metric-change ${stat.change > 0 ? 'positive' : 'negative'}`}>
                   {stat.change > 0 ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
-                  {Math.abs(stat.change)}%
+                  <span>{Math.abs(stat.change).toFixed(1)}%</span>
                 </div>
               </div>
-              <div className="metric-value">{stat.value.toLocaleString()}</div>
-              <div className="metric-label">{stat.label}</div>
+              <div className="metric-content">
+                <h3 className="metric-label">{stat.label}</h3>
+                <p className="metric-value">{formatValue(stat.value, stat.format)}</p>
+                <p className="metric-previous">
+                  vs. {formatValue(stat.previousValue, stat.format)} anterior
+                </p>
+              </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Gráficas principales */}
-      <div className="charts-container">
-        <div className="chart-section large">
-          <div className="chart-header">
-            <h3>Últimos 12 meses</h3>
-            <div className="chart-legend">
-              <span className="legend-item">
-                <span className="legend-color area"></span>
-                Visitas
-              </span>
-            </div>
-          </div>
-          <div className="chart-wrapper">
-            <ResponsiveContainer width="100%" height={300}>
-              <AreaChart data={chartData.last12Months} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                <defs>
-                  <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--dashboard-medium-gray)" stopOpacity={0.8} />
-                    <stop offset="95%" stopColor="var(--dashboard-medium-gray)" stopOpacity={0.1} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--mode-border)" />
-                <XAxis 
-                  dataKey="month" 
-                  stroke="var(--mode-text-secondary)"
-                  fontSize={12}
-                />
-                <YAxis 
-                  stroke="var(--mode-text-secondary)"
-                  fontSize={12}
-                />
-                <Tooltip 
-                  contentStyle={{
-                    backgroundColor: 'var(--mode-bg-primary)',
-                    border: '1px solid var(--mode-border)',
-                    borderRadius: 'var(--dashboard-radius-md)',
-                    boxShadow: 'var(--dashboard-shadow-lg)'
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="value"
-                  stroke="var(--dashboard-medium-gray)"
-                  strokeWidth={3}
-                  fill="url(#areaGradient)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+      {/* Gráficos */}
+      <div className="charts-section">
+        <div className="chart-container">
+          <h3>Ventas por Mes</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <AreaChart data={chartData.salesByMonth}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="month" />
+              <YAxis />
+              <Tooltip 
+                formatter={(value, name) => {
+                  if (name === 'sales') return [value, 'Ventas'];
+                  if (name === 'revenue') return [formatValue(value, 'currency'), 'Ingresos'];
+                  return [value, name];
+                }}
+              />
+              <Area 
+                type="monotone" 
+                dataKey="sales" 
+                stroke="#3b82f6" 
+                fill="#3b82f6" 
+                fillOpacity={0.3}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
         </div>
 
-        <div className="chart-section small">
-          <div className="chart-header">
-            <h3>Dispositivos utilizados</h3>
-          </div>
-          <div className="chart-wrapper">
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={chartData.deviceUsage}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={100}
-                  paddingAngle={5}
-                  dataKey="value"
-                >
-                  {chartData.deviceUsage.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip 
-                  contentStyle={{
-                    backgroundColor: 'var(--mode-bg-primary)',
-                    border: '1px solid var(--mode-border)',
-                    borderRadius: 'var(--dashboard-radius-md)'
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="donut-legend">
-              {chartData.deviceUsage.map((entry, index) => (
-                <div key={index} className="legend-item">
-                  <span 
-                    className="legend-color" 
-                    style={{ backgroundColor: entry.color }}
-                  ></span>
-                  <span className="legend-text">{entry.name}</span>
-                  <span className="legend-value">{entry.value}%</span>
-                </div>
-              ))}
-            </div>
+        <div className="chart-container">
+          <h3>Dispositivos Utilizados</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <PieChart>
+              <Pie
+                data={chartData.deviceUsage}
+                cx="50%"
+                cy="50%"
+                innerRadius={60}
+                outerRadius={100}
+                paddingAngle={5}
+                dataKey="value"
+              >
+                {chartData.deviceUsage.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
+              </Pie>
+              <Tooltip 
+                formatter={(value) => [`${value}%`, 'Porcentaje']}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="device-legend">
+            {chartData.deviceUsage.map((entry, index) => (
+              <div key={index} className="legend-item">
+                <span 
+                  className="legend-color" 
+                  style={{ backgroundColor: entry.color }}
+                ></span>
+                <span className="legend-text">{entry.name}</span>
+                <span className="legend-value">{entry.value}%</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -251,7 +258,9 @@ const DashboardStats = () => {
 
       {isLoading && (
         <div className="loading-overlay">
-          <div className="loading-spinner"></div>
+          <div className="loading-spinner">
+            <RefreshCw className="spin" size={24} />
+          </div>
         </div>
       )}
     </div>
