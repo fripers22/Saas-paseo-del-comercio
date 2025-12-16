@@ -33,16 +33,16 @@ body {
   background: var(--color-bg-primary);
 }
 
-/* Evitar barra de scroll en móviles: bloquear overflow del viewport */
+/* Scroll móviles habilitado por defecto */
 @media (max-width: 768px) {
   html, body {
-    position: fixed;
-    overflow: hidden;
-    overscroll-behavior: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   #__next {
-    height: 100%;
-    overflow: hidden;
+    min-height: 100vh;
+    overflow: visible;
   }
   
   /* ========================================================================
@@ -87,6 +87,31 @@ body {
   body:has(.create-store-page-background) #__next {
     height: auto !important;               /* ← Contenedor crece con contenido */
     overflow: visible !important;          /* ← No bloquea contenido interno */
+    min-height: 100vh !important;
+  }
+  
+  /* ========================================================================
+     🔄 SCROLL TÁCTIL MÓVILES - PÁGINAS DE CATEGORÍA (/category/*)
+     ========================================================================
+     
+     Habilita el scroll con gestos táctiles en las páginas de categoría.
+     Selector: body:has(.category-page)
+     → Solo se activa cuando existe un elemento con clase "category-page"
+     
+     ======================================================================== */
+  
+  body:has(.category-page) {
+    position: relative !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  
+  body:has(.category-page) #__next {
+    height: auto !important;
+    overflow: visible !important;
     min-height: 100vh !important;
   }
 }
