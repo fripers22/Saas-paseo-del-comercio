@@ -1,0 +1,237 @@
+/* ProductDetailModal.css - Modal Principal */
+
+/* Overlay del modal */
+.product-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 40px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Overlay más oscuro en tema oscuro */
+:root[data-theme='dark'] .product-modal-overlay {
+  background-color: rgba(0, 0, 0, 0.90);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Contenedor del modal */
+.product-modal-container {
+  background: var(--card-bg);
+  border-radius: 16px;
+  max-width: 65%;
+  width: 100%;
+  max-height: 90vh;
+  overflow: hidden;
+  position: relative;
+  box-shadow: var(--shadow-xl);
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Botón de cerrar */
+.product-modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+
+:root[data-theme='dark'] .product-modal-close {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.product-modal-close:hover {
+  background-color: rgba(0, 0, 0, 0.7);
+  transform: scale(1.1);
+}
+
+:root[data-theme='dark'] .product-modal-close:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+.product-modal-close:active {
+  transform: scale(0.95);
+}
+
+/* Contenido del modal */
+.product-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: 90vh;
+  overflow-y: auto;
+  align-items: stretch;
+  width: 100%;
+}
+
+/* Sección de galería - Ahora arriba ocupando todo el ancho */
+.product-modal-gallery-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  background: var(--card-bg);
+}
+
+/* Sección de detalles - Ahora abajo */
+.product-modal-details-section {
+  display: block !important;
+  width: 100% !important;
+  padding: 30px;
+  background: var(--color-bg-secondary);
+  box-sizing: border-box;
+}
+
+/* Scroll personalizado - Opción 2: Minimalista Premium */
+.product-modal-content::-webkit-scrollbar {
+  width: 10px;
+}
+
+.product-modal-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.product-modal-content::-webkit-scrollbar-thumb {
+  background: #6b7280;
+  border-radius: 10px;
+  opacity: 0.5;
+}
+
+:root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb {
+  background: #9ca3af;
+}
+
+.product-modal-content::-webkit-scrollbar-thumb:hover {
+  background: #374151;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb:hover {
+  background: #d1d5db;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.2);
+}
+
+/* ESTILOS PARA TABLETS */
+@media (max-width: 768px) {
+  .product-modal-overlay {
+    padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  .product-modal-container {
+    max-width: 100%;
+    width: 100%;
+    max-height: 100vh;
+    height: 100vh;
+    border-radius: 0;
+  }
+
+  .product-modal-content {
+    max-height: 100vh;
+    height: 100%;
+  }
+
+  /* Scrollbar delgado y translúcido para móviles */
+  .product-modal-content::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .product-modal-content::-webkit-scrollbar-thumb {
+    background: rgba(107, 114, 128, 0.3);
+    border-radius: 10px;
+  }
+
+  :root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb {
+    background: rgba(156, 163, 175, 0.3);
+  }
+
+  .product-modal-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(55, 65, 81, 0.5);
+  }
+
+  :root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(209, 213, 219, 0.5);
+  }
+}
+
+/* ESTILOS PARA MÓVILES */
+@media (max-width: 480px) {
+  .product-modal-overlay {
+    padding: 0;
+  }
+
+  .product-modal-container {
+    border-radius: 0;
+    max-width: 100%;
+    width: 100%;
+    max-height: 100vh;
+    height: 100vh;
+  }
+
+  .product-modal-content {
+    max-height: 100vh;
+    height: 100%;
+  }
+
+  .product-modal-details-section {
+    padding: 1.5rem;
+  }
+
+  /* Ocupar 100% del ancho en móviles */
+  .product-modal-details-section,
+  .product-modal-suggestions-section {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .product-modal-details-section {
+    padding: 1rem 0 !important;
+  }
+
+  .product-modal-suggestions-section {
+    padding: 1.5rem 0 !important;
+  }
+}

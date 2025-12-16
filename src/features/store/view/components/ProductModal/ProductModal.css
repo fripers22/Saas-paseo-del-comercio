@@ -361,6 +361,15 @@
 
 /* ========== RESPONSIVE ========== */
 @media (max-width: 768px) {
+  .product-modal-overlay {
+    padding: 20px;
+  }
+
+  .product-modal-content {
+    max-width: 100%;
+    width: 100%;
+  }
+
   .product-modal-grid {
     grid-template-columns: 1fr;
   }
