@@ -43,8 +43,6 @@ const SidebarDashboard = ({
   const sections = [
     { id: 'productos', name: 'Productos', icon: '📦', description: 'Gestionar productos' },
     { id: 'estadisticas', name: 'Estadísticas', icon: '📊', description: 'Ver rendimiento' },
-    { id: 'categorias', name: 'Categorías', icon: '🏷️', description: 'Organizar productos' },
-    { id: 'enlaces', name: 'Enlaces', icon: '🔗', description: 'Enlaces útiles' },
     { id: 'suscripcion', name: 'Suscripción', icon: '💳', description: 'Plan actual' }
   ];
 
@@ -221,10 +219,9 @@ const SidebarDashboard = ({
       <div className="sidebar-section sidebar-section--social">
         <h3 className="sidebar-title">Conecta</h3>
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+          <a href="#" className="social-link" title="WhatsApp">📱</a>
           <a href="#" className="social-link" title="Instagram">📷</a>
           <a href="#" className="social-link" title="Facebook">📘</a>
-          <a href="#" className="social-link" title="WhatsApp">📱</a>
-          <a href="#" className="social-link" title="Email">📧</a>
         </div>
       </div>
 

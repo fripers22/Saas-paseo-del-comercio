@@ -209,8 +209,9 @@
 
 .dashboard-main {
   flex: 1;
-  margin-left: 280px;
+  margin-left: 304px; /* 8px + 280px (sidebar) + 16px (separación) */
   padding: var(--dashboard-spacing-xl);
+  padding-top: 104px; /* 80px (altura header) + 24px (separación) */
   background: var(--mode-bg-secondary);
   transition: all var(--dashboard-transition-normal);
   overflow-x: hidden;
@@ -220,12 +221,14 @@
   .dashboard-main {
     margin-left: 0;
     padding: var(--dashboard-spacing-lg);
+    padding-top: 104px; /* Mantener espacio para header fijo */
   }
 }
 
 @media (max-width: 768px) {
   .dashboard-main {
     padding: var(--dashboard-spacing-md);
+    padding-top: 104px; /* Espacio para header en móviles */
   }
 }
 

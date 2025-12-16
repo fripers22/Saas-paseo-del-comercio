@@ -8,55 +8,26 @@ const DashboardResponsiveHeader = ({
   isMobileMenuOpen = false 
 }) => {
   const [search, setSearch] = useState("");
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
-  // Secciones del dashboard (navegación específica, no home)
-  const dashboardSections = [
-    { 
-      id: 'productos', 
-      label: 'Productos', 
-      icon: '📦',
-      description: 'Gestionar productos'
-    },
-    { 
-      id: 'estadisticas', 
-      label: 'Estadísticas', 
-      icon: '📊',
-      description: 'Ver métricas y rendimiento'
-    },
-    { 
-      id: 'categorias', 
-      label: 'Categorías', 
-      icon: '🏷️',
-      description: 'Organizar productos'
-    },
-    { 
-      id: 'enlaces', 
-      label: 'Enlaces', 
-      icon: '🔗',
-      description: 'Enlaces útiles'
-    },
-    { 
-      id: 'suscripcion', 
-      label: 'Suscripción', 
-      icon: '💳',
-      description: 'Gestionar plan'
-    }
-  ];
+  // Detectar tema actual
+  React.useEffect(() => {
+    const theme = document.documentElement.getAttribute('data-theme');
+    setIsDarkMode(theme === 'dark');
+  }, []);
+
+  // Toggle de tema
+  const toggleTheme = () => {
+    const newTheme = isDarkMode ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    setIsDarkMode(!isDarkMode);
+    localStorage.setItem('theme', newTheme);
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
     // Implementar búsqueda en dashboard
     console.log('Buscar en dashboard:', search);
-  };
-
-  const handleSectionClick = (sectionId) => {
-    if (onSectionChange) {
-      onSectionChange(sectionId);
-    }
-    // Cerrar menú móvil después de seleccionar
-    if (isMobileMenuOpen && onMenuToggle) {
-      onMenuToggle();
-    }
   };
 
   return (
@@ -82,81 +53,47 @@ const DashboardResponsiveHeader = ({
           </h1>
         </div>
 
-        {/* 🧭 Navegación del Dashboard (desktop) */}
-        <nav className="dashboard-navigation-desktop">
-          {dashboardSections.map(section => (
-            <button
-              key={section.id}
-              onClick={() => handleSectionClick(section.id)}
-              className={`dashboard-nav-btn ${
-                activeSection === section.id ? 'active' : ''
-              }`}
-              title={section.description}
+        {/* 🔍 Barra de búsqueda del home adaptada */}
+        <div className="dashboard-search-wrapper">
+          <form className="dashboard-search-form" onSubmit={handleSearch}>
+            <img
+              className="dashboard-search-icon"
+              src="/assets/IconsButtonsHome/lupa.avif"
+              alt="Buscar"
+              width={32}
+              height={32}
+            />
+            <input
+              type="text"
+              className="dashboard-search-input"
+              placeholder="Plaza, producto, precio..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+            <button 
+              type="submit" 
+              className="dashboard-search-btn" 
+              aria-label="Buscar"
             >
-              <span className="nav-icon">{section.icon}</span>
-              <span className="nav-label">{section.label}</span>
+              <span className="search-arrow">▶</span>
             </button>
-          ))}
-        </nav>
-
-        {/* 🔍 Barra de búsqueda */}
-        <form className="dashboard-search-form" onSubmit={handleSearch}>
-          <input
-            type="text"
-            className="dashboard-search-input"
-            placeholder="Buscar productos, estadísticas..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
-          <button 
-            type="submit" 
-            className="dashboard-search-btn" 
-            aria-label="Buscar"
-          >
-            <span className="search-icon">🔍</span>
-          </button>
-        </form>
+          </form>
+        </div>
 
         {/* ⚡ Acciones del header */}
         <div className="dashboard-header-actions">
           <button className="dashboard-action-btn" title="Notificaciones">
             <span className="action-icon">🔔</span>
           </button>
-          <button className="dashboard-action-btn" title="Configuración">
-            <span className="action-icon">⚙️</span>
-          </button>
-          <button className="dashboard-action-btn" title="Ayuda">
-            <span className="action-icon">❓</span>
+          <button 
+            className="dashboard-action-btn" 
+            title={isDarkMode ? "Modo claro" : "Modo oscuro"}
+            onClick={toggleTheme}
+          >
+            <span className="action-icon">{isDarkMode ? '☀️' : '🌙'}</span>
           </button>
         </div>
       </div>
-
-      {/* 📱 Navegación móvil (overlay) */}
-      {isMobileMenuOpen && (
-        <div className="dashboard-navigation-mobile">
-          <div className="mobile-nav-content">
-            <h3 className="mobile-nav-title">Secciones del Dashboard</h3>
-            {dashboardSections.map(section => (
-              <button
-                key={section.id}
-                onClick={() => handleSectionClick(section.id)}
-                className={`mobile-nav-btn ${
-                  activeSection === section.id ? 'active' : ''
-                }`}
-              >
-                <span className="mobile-nav-icon">{section.icon}</span>
-                <div className="mobile-nav-info">
-                  <span className="mobile-nav-label">{section.label}</span>
-                  <span className="mobile-nav-desc">{section.description}</span>
-                </div>
-                {activeSection === section.id && (
-                  <span className="mobile-nav-active">✓</span>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </header>
   );
 };
