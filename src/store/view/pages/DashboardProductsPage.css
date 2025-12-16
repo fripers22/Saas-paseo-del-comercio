@@ -1,8 +1,8 @@
 /* Responsive para Dashboard (productos y stats) */
 .dashboard-responsive-container {
   color: #fff;
-  padding: 2rem;
-  max-width: 1100px;
+  padding: 1.5rem;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
@@ -16,7 +16,7 @@
 .dashboard-products-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem;
+  gap: 1.5rem;
   justify-content: center;
 }
 

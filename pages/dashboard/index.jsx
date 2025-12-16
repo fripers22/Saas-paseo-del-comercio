@@ -1,6 +1,7 @@
 import dynamic from 'next/dynamic';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { dashboardProducts } from '../../src/store/data/dashboardData';
+import dynamicStats, { registerProductClick, getProductStats, getAvailableProducts, getChartData, loadStatsFromDB } from '../../src/store/data/dynamicStats';
 
 const SellerDashboard = dynamic(() => import('../../src/store/view/pages/SellerDashboard'), {
   ssr: false,
@@ -219,6 +220,16 @@ function ProductsSection({ products, onProductClick }) {
                 {product.name}
               </h3>
               
+              {/* Precio del producto */}
+              <div style={{
+                fontSize: '18px',
+                fontWeight: '700',
+                color: '#059669',
+                marginBottom: '8px'
+              }}>
+                ${product.price?.toLocaleString('es-CO') || 'N/A'}
+              </div>
+              
               {/* Calificación */}
               <div style={{ marginBottom: '12px' }}>
                 <DashboardStarRating 
@@ -279,41 +290,58 @@ function StatsSection() {
   const [selectedTimeRange, setSelectedTimeRange] = useState('lastyear');
   const [selectedProduct, setSelectedProduct] = useState('all');
   const [isLoading, setIsLoading] = useState(false);
+  const [statsData, setStatsData] = useState({});
+  const [availableProducts, setAvailableProducts] = useState([]);
+  
+  // 🚀 Cargar datos al inicializar
+  useEffect(() => {
+    loadStatsFromDB();
+    setAvailableProducts(getAvailableProducts());
+    updateStatsData();
+  }, []);
+
+  // 🔄 Actualizar cuando cambien los filtros
+  useEffect(() => {
+    updateStatsData();
+  }, [selectedProduct, selectedTimeRange]);
+
+  // 📊 Función para actualizar estadísticas
+  const updateStatsData = () => {
+    setIsLoading(true);
+    
+    setTimeout(() => {
+      const chartData = getChartData(selectedProduct, selectedTimeRange);
+      const productStats = getProductStats(selectedProduct, selectedTimeRange);
+      
+      setStatsData({
+        chartData,
+        stats: productStats.data || {},
+        totalViews: chartData.totalViews || 0,
+        averageDaily: chartData.averageDaily || 0,
+        growthRate: chartData.growthRate || 0
+      });
+      
+      setIsLoading(false);
+    }, 300);
+  };
   
   const mockProducts = dashboardProducts;
   
-  // Encontrar el producto más visto
-  const mostViewedProduct = mockProducts.reduce((max, product) => 
-    product.clicks > max.clicks ? product : max, mockProducts[0]
-  );
-  
-  // Calcular estadísticas
-  const totalProductViews = mockProducts.reduce((total, product) => total + product.clicks, 0);
-  const storeVisits = Math.floor(totalProductViews * 1.75); // Simular que hay más visitas generales
-  
-  // Datos para las gráficas
-  const chartData = {
-    last12Months: [
-      { month: 'Jul', value: 850 },
-      { month: 'Ago', value: 920 },
-      { month: 'Sep', value: 1100 },
-      { month: 'Oct', value: 1200 },
-      { month: 'Nov', value: 1380 },
-      { month: 'Dic', value: 1420 },
-      { month: 'Ene', value: 1350 },
-      { month: 'Feb', value: 1180 },
-      { month: 'Mar', value: 950 },
-      { month: 'Abr', value: 850 },
-      { month: 'May', value: 720 },
-      { month: 'Jun', value: 650 }
-    ],
-    productViews: mockProducts.map(product => ({
-      name: product.name.substring(0, 10) + '...',
-      views: product.clicks,
-      color: `hsl(${Math.random() * 360}, 70%, 60%)`
-    }))
+  // Datos dinámicos para las gráficas
+  const chartData = statsData.chartData || {
+    timeBased: [],
+    productViews: []
   };
-  
+
+  const handleTimeRangeChange = (value) => {
+    setSelectedTimeRange(value);
+  };
+
+  const handleProductChange = (value) => {
+    setSelectedProduct(value);
+  };
+
+  // 📊 Definir filtros disponibles
   const filters = {
     timeRanges: [
       { value: 'lastweek', label: 'Última semana' },
@@ -321,25 +349,7 @@ function StatsSection() {
       { value: 'last3months', label: 'Últimos 3 meses' },
       { value: 'last6months', label: 'Últimos 6 meses' },
       { value: 'lastyear', label: 'Último año' }
-    ],
-    products: [
-      { value: 'all', label: 'Todos los productos' },
-      { value: 'electronics', label: 'Electrónicos' },
-      { value: 'fashion', label: 'Moda' },
-      { value: 'home', label: 'Hogar' }
     ]
-  };
-
-  const handleTimeRangeChange = (value) => {
-    setIsLoading(true);
-    setSelectedTimeRange(value);
-    setTimeout(() => setIsLoading(false), 500);
-  };
-
-  const handleProductChange = (value) => {
-    setIsLoading(true);
-    setSelectedProduct(value);
-    setTimeout(() => setIsLoading(false), 500);
   };
   
   return (
@@ -384,7 +394,7 @@ function StatsSection() {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <label style={{ fontSize: '12px', fontWeight: '500', color: '#6b7280' }}>
-            Categoría:
+            Producto específico:
           </label>
           <select
             value={selectedProduct}
@@ -398,7 +408,7 @@ function StatsSection() {
               cursor: 'pointer'
             }}
           >
-            {filters.products.map((product) => (
+            {availableProducts.map((product) => (
               <option key={product.value} value={product.value}>
                 {product.label}
               </option>
@@ -442,12 +452,14 @@ function StatsSection() {
           borderRadius: '12px',
           boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
         }}>
-          <div style={{ fontSize: '24px', marginBottom: '8px' }}>🏪</div>
+          <div style={{ fontSize: '24px', marginBottom: '8px' }}>�</div>
           <div style={{ fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>
-            {storeVisits.toLocaleString()}
+            {statsData.totalViews?.toLocaleString('es-CO') || '0'}
           </div>
-          <div style={{ fontSize: '14px', opacity: 0.9 }}>Visitas a la tienda</div>
-          <div style={{ fontSize: '12px', marginTop: '8px', opacity: 0.8 }}>+15.3% vs mes anterior</div>
+          <div style={{ fontSize: '14px', opacity: 0.9 }}>Total Clicks</div>
+          <div style={{ fontSize: '12px', marginTop: '8px', opacity: 0.8 }}>
+            {selectedProduct === 'all' ? 'Todos los productos' : 'Producto seleccionado'}
+          </div>
         </div>
         
         {/* Total visitas productos */}
@@ -458,12 +470,12 @@ function StatsSection() {
           borderRadius: '12px',
           boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
         }}>
-          <div style={{ fontSize: '24px', marginBottom: '8px' }}>📦</div>
+          <div style={{ fontSize: '24px', marginBottom: '8px' }}>�</div>
           <div style={{ fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>
-            {totalProductViews.toLocaleString()}
+            {statsData.averageDaily || '0'}
           </div>
-          <div style={{ fontSize: '14px', opacity: 0.9 }}>Clicks en productos</div>
-          <div style={{ fontSize: '12px', marginTop: '8px', opacity: 0.8 }}>+23.7% vs mes anterior</div>
+          <div style={{ fontSize: '14px', opacity: 0.9 }}>Promedio Diario</div>
+          <div style={{ fontSize: '12px', marginTop: '8px', opacity: 0.8 }}>Clicks por día</div>
         </div>
         
         {/* Producto más visto */}
@@ -474,13 +486,13 @@ function StatsSection() {
           borderRadius: '12px',
           boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
         }}>
-          <div style={{ fontSize: '24px', marginBottom: '8px' }}>👁️</div>
-          <div style={{ fontSize: '16px', fontWeight: '700', marginBottom: '4px' }}>
-            {mostViewedProduct.name}
+          <div style={{ fontSize: '24px', marginBottom: '8px' }}>�</div>
+          <div style={{ fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>
+            {statsData.growthRate > 0 ? '+' : ''}{statsData.growthRate || 0}%
           </div>
-          <div style={{ fontSize: '14px', opacity: 0.9 }}>Producto más visto</div>
+          <div style={{ fontSize: '14px', opacity: 0.9 }}>Tasa de Crecimiento</div>
           <div style={{ fontSize: '12px', marginTop: '8px', opacity: 0.8 }}>
-            {mostViewedProduct.clicks} clicks
+            vs período anterior
           </div>
         </div>
       </div>
@@ -536,20 +548,23 @@ function StatsSection() {
               
               {/* Área de la gráfica */}
               <path
-                d={`M 50 ${200 - (chartData.last12Months[0].value / 1500) * 160} ${chartData.last12Months.map((point, index) => 
-                  `L ${50 + (index * 60)} ${200 - (point.value / 1500) * 160}`
-                ).join(' ')} L ${50 + (chartData.last12Months.length - 1) * 60} 200 L 50 200 Z`}
+                d={chartData.timeBased && chartData.timeBased.length > 0 
+                  ? `M 50 ${200 - (chartData.timeBased[0].value / Math.max(...chartData.timeBased.map(p => p.value)) || 1) * 160} ${chartData.timeBased.map((point, index) => 
+                    `L ${50 + (index * 60)} ${200 - (point.value / Math.max(...chartData.timeBased.map(p => p.value)) || 1) * 160}`
+                  ).join(' ')} L ${50 + (chartData.timeBased.length - 1) * 60} 200 L 50 200 Z`
+                  : 'M 50 200 L 50 200 Z'
+                }
                 fill="url(#areaGradient)"
                 stroke="#3b82f6"
                 strokeWidth="2"
               />
               
               {/* Puntos en la línea */}
-              {chartData.last12Months.map((point, index) => (
+              {chartData.timeBased && chartData.timeBased.map((point, index) => (
                 <circle
                   key={index}
                   cx={50 + (index * 60)}
-                  cy={200 - (point.value / 1500) * 160}
+                  cy={200 - (point.value / Math.max(...chartData.timeBased.map(p => p.value)) || 1) * 160}
                   r="4"
                   fill="#3b82f6"
                   stroke="white"
@@ -558,7 +573,7 @@ function StatsSection() {
               ))}
               
               {/* Etiquetas del eje X */}
-              {chartData.last12Months.map((point, index) => (
+              {chartData.timeBased && chartData.timeBased.map((point, index) => (
                 <text
                   key={index}
                   x={50 + (index * 60)}
@@ -567,7 +582,7 @@ function StatsSection() {
                   fontSize="12"
                   fill="#6b7280"
                 >
-                  {point.month}
+                  {point.label}
                 </text>
               ))}
               
@@ -1124,7 +1139,15 @@ function FunctionalDashboard({ stats, products, activeSection, onSectionChange }
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const openModal = (product) => {
+  // 🎯 Manejar click en producto con tracking
+  const handleProductClick = (product) => {
+    // Registrar el click
+    const result = registerProductClick(product.id);
+    if (result.success) {
+      console.log(`🎯 Click registrado en ${product.name}: ${result.productTotal} clicks totales`);
+    }
+    
+    // Abrir modal
     setSelectedProduct(product);
     setIsModalOpen(true);
   };
@@ -1137,13 +1160,13 @@ function FunctionalDashboard({ stats, products, activeSection, onSectionChange }
   const renderSection = () => {
     switch (activeSection) {
       case 'productos':
-        return <ProductsSection products={products} onProductClick={openModal} />;
+        return <ProductsSection products={products} onProductClick={handleProductClick} />;
       case 'estadisticas':
         return <StatsSection />;
       case 'suscripcion':
         return <SubscriptionSection />;
       default:
-        return <ProductsSection products={products} onProductClick={openModal} />;
+        return <ProductsSection products={products} onProductClick={handleProductClick} />;
     }
   };
 

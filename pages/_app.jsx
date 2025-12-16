@@ -43,6 +43,8 @@ import '../src/store/view/components/ProductActions.css';
 import '../src/store/view/components/dashboard/ThemeToggle/ThemeToggle.css';
 import '../src/store/view/components/dashboard/DashboardHeader/DashboardHeader.css';
 import '../src/store/view/components/dashboard/CategoryFilter/CategoryFilter.css';
+// 🎯 NUEVO: Header responsivo del dashboard  
+import '../src/store/view/components/DashboardResponsiveHeader.css';
 
 // 🔥 NUEVO: Estilos de CreateProduct - IMPORTARLOS AQUÍ
 import '../src/features/store/view/pages/CreateProductPage.css';

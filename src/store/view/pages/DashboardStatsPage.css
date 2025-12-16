@@ -1,8 +1,8 @@
 /* Responsive para DashboardStatsPage */
 .dashboard-stats-responsive-container {
   color: #fff;
-  padding: 2rem;
-  max-width: 900px;
+  padding: 1.5rem;
+  max-width: 1000px;
   margin: 0 auto;
 }
 
@@ -16,7 +16,7 @@
 .dashboard-stats-cards {
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem;
+  gap: 1.5rem;
   justify-content: center;
 }
 
