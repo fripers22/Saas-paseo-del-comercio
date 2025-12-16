@@ -1,0 +1,231 @@
+/* Sección del slider de plazas */
+.categoryPlazaSliderSection {
+  padding: 4rem 0;
+  background: var(--color-bg-secondary);
+  position: relative;
+  overflow: hidden;
+}
+
+.categoryPlazaSliderTitle {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-accent-gold);
+  margin: 0 auto 2rem;
+  text-transform: uppercase;
+  letter-spacing: 5px;
+  text-align: center;
+  font-family: 'Playfair Display', 'Georgia', serif;
+  background: #3a3a3a;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  display: block;
+  max-width: 1400px;
+  transition: var(--theme-transition);
+}
+
+/* Contenedor principal del carrusel */
+.categoryPlazaCarouselWrapper {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 2000px;
+  margin: 0 auto;
+  max-width: 1400px;
+}
+
+/* Carrusel con efecto 3D */
+.categoryPlazaCarousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+/* Cada item del carrusel */
+.categoryPlazaCarouselItem {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.categoryPlazaCarouselItem :global(.plaza-card) {
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+}
+
+.categoryPlazaCarouselItem :global(.plaza-card-active) {
+  box-shadow: 0 8px 32px rgba(212, 175, 55, 0.4);
+  border: 2px solid rgba(212, 175, 55, 0.6);
+}
+
+/* Botones de navegación */
+.categoryCarouselNav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.95);
+  border: none;
+  border-radius: 50%;
+  width: 65px;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 100;
+  color: #1a1a1a;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.categoryCarouselNav svg {
+  width: 28px;
+  height: 28px;
+}
+
+.categoryCarouselNav:hover {
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.categoryCarouselNavPrev {
+  left: 5%;
+}
+
+.categoryCarouselNavNext {
+  right: 5%;
+}
+
+/* Indicadores */
+.categoryCarouselIndicators {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 100;
+}
+
+.categoryCarouselIndicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid rgba(212, 175, 55, 0.5);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.categoryCarouselIndicator:hover {
+  border-color: rgba(212, 175, 55, 0.8);
+  transform: scale(1.2);
+}
+
+.categoryCarouselIndicator.active {
+  background: rgba(212, 175, 55, 1);
+  border-color: rgba(212, 175, 55, 1);
+  transform: scale(1.3);
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .categoryPlazaSliderTitle {
+    font-size: 1.75rem;
+  }
+
+  .categoryPlazaCarouselWrapper {
+    height: 500px;
+  }
+
+  .categoryPlazaCarouselItem {
+    width: 220px;
+    height: 220px;
+  }
+
+  .categoryCarouselNav {
+    width: 50px;
+    height: 50px;
+  }
+
+  .categoryCarouselNavPrev {
+    left: 2%;
+  }
+
+  .categoryCarouselNavNext {
+    right: 2%;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .categoryPlazaSliderSection {
+    padding: 3rem 0;
+  }
+
+  .categoryPlazaSliderTitle {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .categoryPlazaCarouselWrapper {
+    height: 450px;
+  }
+
+  .categoryPlazaCarouselItem {
+    width: 200px;
+    height: 200px;
+  }
+
+  /* Ocultar botones de navegación en móviles */
+  .categoryCarouselNav {
+    display: none;
+  }
+
+  .categoryCarouselIndicators {
+    bottom: 10px;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .categoryPlazaSliderSection {
+    padding: 2rem 0;
+  }
+
+  .categoryPlazaSliderTitle {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .categoryPlazaCarouselWrapper {
+    height: 380px;
+  }
+
+  .categoryPlazaCarouselItem {
+    width: 170px;
+    height: 170px;
+  }
+
+  .categoryCarouselIndicators {
+    gap: 6px;
+  }
+
+  .categoryCarouselIndicator {
+    width: 8px;
+    height: 8px;
+  }
+}
