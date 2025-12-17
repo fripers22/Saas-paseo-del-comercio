@@ -1,45 +1,12 @@
 # 🏪 Imágenes de Fachadas de Tiendas
 
-Esta carpeta contiene las imágenes de fachadas que se mostrarán en las páginas individuales de tiendas según su categoría.
+Esta carpeta contiene la imagen de fachada que se mostrará en las páginas individuales de todas las tiendas.
 
-## 📋 Lista de archivos necesarios
+## 📋 Archivo actual
 
-Coloca las siguientes imágenes en esta carpeta con los nombres exactos:
-
-### Categorías Principales:
-
-1. **`fachada-tecnologia.avif`** - Fachada para tiendas de Tecnología 💻
-   - Sugerencia: Fachada moderna con pantallas digitales, vitrinas LED
-
-2. **`fachada-comidas.avif`** - Fachada para restaurantes y alimentos 🍔
-   - Sugerencia: Fachada acogedora tipo restaurante, con letrero luminoso
-
-3. **`fachada-moda.avif`** - Fachada para tiendas de Moda y Ropa 👔
-   - Sugerencia: Fachada elegante de boutique, maniquíes en vitrinas
-
-4. **`fachada-hogar.avif`** - Fachada para tiendas de Hogar y Muebles 🏠
-   - Sugerencia: Fachada con vitrinas grandes mostrando muebles
-
-5. **`fachada-salud.avif`** - Fachada para tiendas de Salud 💊
-   - Sugerencia: Fachada tipo farmacia o centro de salud
-
-6. **`fachada-servicios.avif`** - Fachada para Servicios Profesionales 🔧
-   - Sugerencia: Fachada profesional tipo oficina o taller
-
-7. **`fachada-automotriz.avif`** - Fachada para tiendas Automotrices 🚗
-   - Sugerencia: Fachada de concesionario o taller mecánico
-
-8. **`fachada-juguetes.avif`** - Fachada para tiendas de Juguetes 🧸
-   - Sugerencia: Fachada colorida y divertida, vitrinas con juguetes
-
-9. **`fachada-belleza.avif`** - Fachada para tiendas de Belleza 💄
-   - Sugerencia: Fachada elegante de salón de belleza o cosmética
-
-10. **`fachada-deportes.avif`** - Fachada para tiendas de Deportes ⚽
-    - Sugerencia: Fachada deportiva, vitrinas con equipamiento
-
-11. **`fachada-profesional.avif`** - Fachada para Belleza Profesional 💅
-    - Sugerencia: Fachada de salón profesional, spa o centro estético
+**`fachada_tienda.png`** - Fachada general predeterminada para todas las tiendas 🏪
+   - Esta imagen se usa para todas las categorías de tiendas
+   - No hay diferenciación por categoría
 
 ## 📐 Especificaciones técnicas
 
@@ -57,10 +24,9 @@ Coloca las siguientes imágenes en esta carpeta con los nombres exactos:
 - Las imágenes se mostrarán con una grilla de productos superpuesta
 - Considerar que habrá un banner con el nombre de la tienda en la parte superior
 
-## 🔄 Fallback
+## 🔄 Uso
 
-Si no existe una imagen para una categoría específica, el sistema usará automáticamente:
-`fachada-tecnologia.avif` como imagen predeterminada.
+Todas las tiendas utilizan la misma imagen `fachada_tienda.png` independientemente de su categoría.
 
 ## 💡 Fuentes sugeridas para imágenes
 
