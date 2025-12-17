@@ -84,154 +84,101 @@ function DashboardNavigation({ activeSection, onSectionChange }) {
     </div>
   );
 }
-// Componente de productos con diseño inspirado en category/technology
+// Componente de productos con diseño inspirado en category/technology y paginación
 function ProductsSection({ products, onProductClick }) {
   const mockProducts = dashboardProducts; // Usar productos mock
+  const [currentPage, setCurrentPage] = useState(1);
+  const [isMobile, setIsMobile] = useState(false);
+  
+  // Detectar si es móvil/tablet
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+  
+  const PRODUCTS_PER_PAGE_DESKTOP = 12; // 4x3 grid - igual que category/food
+  const PRODUCTS_PER_PAGE_MOBILE = 6;   // 2x3 grid
+  
+  const productsPerPage = isMobile ? PRODUCTS_PER_PAGE_MOBILE : PRODUCTS_PER_PAGE_DESKTOP;
+  const totalPages = Math.ceil(mockProducts.length / productsPerPage);
+  const startIndex = (currentPage - 1) * productsPerPage;
+  const endIndex = startIndex + productsPerPage;
+  const currentProducts = mockProducts.slice(startIndex, endIndex);
   
   const handleCreateProduct = () => {
     // Navegar a la página de crear producto
     if (typeof window !== 'undefined') {
       window.location.href = '/dashboard/crear-producto';
     }
-    // Alternativamente, podrías abrir un modal aquí
-    // setShowCreateModal(true);
+  };
+  
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+    // Scroll suave hacia el inicio de la sección
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  
+  // Generar números de página para la paginación
+  const getPageNumbers = () => {
+    const pages = [];
+    for (let i = 1; i <= totalPages; i++) {
+      pages.push(i);
+    }
+    return pages;
   };
   
   return (
     <div>
       {/* Header con título y botón de crear */}
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center', 
-        marginBottom: '24px' 
-      }}>
-        <h2 style={{ 
-          margin: 0, 
-          fontSize: '24px', 
-          fontWeight: '600', 
-          color: document.documentElement.getAttribute('data-theme') === 'dark' ? '#f9fafb' : '#1f2937' 
-        }}>
+      <div className="dashboard-products-header">
+        <h2 className="dashboard-products-title">
           Gestión de Productos
         </h2>
         <button
           onClick={handleCreateProduct}
-          style={{
-            background: document.documentElement.getAttribute('data-theme') === 'dark' 
-              ? 'linear-gradient(135deg, #10b981 0%, #047857 100%)'
-              : 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
-            color: '#fff',
-            border: 'none',
-            borderRadius: '12px',
-            padding: '12px 20px',
-            fontSize: '14px',
-            fontWeight: '600',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            transition: 'all 0.3s ease',
-            boxShadow: document.documentElement.getAttribute('data-theme') === 'dark'
-              ? '0 4px 12px rgba(16, 185, 129, 0.25)'
-              : '0 4px 12px rgba(59, 130, 246, 0.25)'
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = document.documentElement.getAttribute('data-theme') === 'dark'
-              ? '0 8px 20px rgba(16, 185, 129, 0.35)'
-              : '0 8px 20px rgba(59, 130, 246, 0.35)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = document.documentElement.getAttribute('data-theme') === 'dark'
-              ? '0 4px 12px rgba(16, 185, 129, 0.25)'
-              : '0 4px 12px rgba(59, 130, 246, 0.25)';
-          }}
+          className="dashboard-create-btn"
         >
           <span style={{ fontSize: '16px', fontWeight: 'bold' }}>+</span>
           Crear Producto
         </button>
       </div>
       
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-        gap: '24px'
-      }}>
-        {mockProducts.map(product => (
+      {/* Grid de productos */}
+      <div className="dashboard-products-grid">
+        {currentProducts.map(product => (
           <article 
             key={product.id} 
             onClick={() => onProductClick && onProductClick(product)}
-            style={{
-              background: '#ffffff',
-              border: '1px solid #e5e7eb',
-              borderRadius: '12px',
-              overflow: 'hidden',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-              transition: 'all 0.3s ease',
-              cursor: 'pointer'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-4px)';
-              e.currentTarget.style.boxShadow = '0 8px 25px rgba(0,0,0,0.15)';
-              e.currentTarget.style.borderColor = '#3b82f6';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
-              e.currentTarget.style.borderColor = '#e5e7eb';
-            }}
+            className="dashboard-product-card"
           >
             {/* Imagen del producto */}
-            <div style={{
-              width: '100%',
-              height: '200px',
-              overflow: 'hidden',
-              background: '#f8f9fa'
-            }}>
+            <div className="dashboard-product-image">
               <img 
                 src={product.image} 
                 alt={product.name}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  transition: 'transform 0.3s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.target.style.transform = 'scale(1.05)';
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.transform = 'scale(1)';
-                }}
               />
             </div>
             
             {/* Contenido del producto */}
-            <div style={{ padding: '16px' }}>
+            <div className="dashboard-product-content">
               {/* Nombre del producto */}
-              <h3 style={{ 
-                margin: '0 0 8px 0', 
-                fontSize: '16px', 
-                fontWeight: '600', 
-                color: '#1f2937',
-                lineHeight: '1.4'
-              }}>
+              <h3 className="dashboard-product-name">
                 {product.name}
               </h3>
               
               {/* Precio del producto */}
-              <div style={{
-                fontSize: '18px',
-                fontWeight: '700',
-                color: '#059669',
-                marginBottom: '8px'
-              }}>
+              <div className="dashboard-product-price">
                 ${product.price?.toLocaleString('es-CO') || 'N/A'}
               </div>
               
               {/* Calificación */}
-              <div style={{ marginBottom: '12px' }}>
+              <div className="dashboard-product-rating">
                 <DashboardStarRating 
                   rating={product.rating} 
                   showCount={true} 
@@ -240,39 +187,16 @@ function ProductsSection({ products, onProductClick }) {
               </div>
               
               {/* Estadísticas adicionales */}
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                paddingTop: '12px',
-                borderTop: '1px solid #f3f4f6'
-              }}>
-                <span style={{ 
-                  fontSize: '12px', 
-                  color: '#6b7280',
-                  background: '#f3f4f6',
-                  padding: '4px 8px',
-                  borderRadius: '4px'
-                }}>
+              <div className="dashboard-product-footer">
+                <span className="dashboard-product-views">
                   {product.clicks} vistas
                 </span>
-                <button style={{
-                  padding: '6px 12px',
-                  background: '#3b82f6',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  fontSize: '12px',
-                  fontWeight: '500',
-                  cursor: 'pointer',
-                  transition: 'background 0.2s'
-                }}
-                onMouseEnter={(e) => {
-                  e.target.style.background = '#2563eb';
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.background = '#3b82f6';
-                }}
+                <button 
+                  className="dashboard-product-edit-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // Lógica de edición
+                  }}
                 >
                   Editar
                 </button>
@@ -281,6 +205,39 @@ function ProductsSection({ products, onProductClick }) {
           </article>
         ))}
       </div>
+      
+      {/* Paginación - igual que category/food */}
+      {totalPages > 1 && (
+        <div className="pagination-container">
+          <button
+            className="pagination-btn pagination-btn-prev"
+            disabled={currentPage === 1}
+            onClick={() => handlePageChange(currentPage - 1)}
+          >
+            ← Anterior
+          </button>
+          
+          <div className="pagination-numbers">
+            {getPageNumbers().map(pageNum => (
+              <button
+                key={pageNum}
+                className={`pagination-number ${currentPage === pageNum ? 'active' : ''}`}
+                onClick={() => handlePageChange(pageNum)}
+              >
+                {pageNum}
+              </button>
+            ))}
+          </div>
+          
+          <button
+            className="pagination-btn pagination-btn-next"
+            disabled={currentPage === totalPages}
+            onClick={() => handlePageChange(currentPage + 1)}
+          >
+            Siguiente →
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -49,6 +49,10 @@ import '../src/store/view/components/DashboardResponsiveHeader.css';
 // 🔥 NUEVO: Estilos de CreateProduct - IMPORTARLOS AQUÍ
 import '../src/features/store/view/pages/CreateProductPage.css';
 
+// Estilos de Dashboard - Productos y Paginación
+import '../src/store/view/components/DashboardProducts.css';
+import '../src/shared/styles/Pagination.css';
+
 // 🆕 ESTILOS DE PRODUCTS MODAL (NUEVO FEATURE)
 import '../src/features/products/view/components/ProductDetailModal/ProductDetailModal.css';
 import '../src/features/products/view/components/ProductGallery/ProductGallery.css';

@@ -25,12 +25,13 @@
   transition: all 0.3s ease;
 }
 
-/* Modo oscuro para sidebar */
+/* Modo oscuro para sidebar - Consistente con category/food */
 [data-theme="dark"] .sidebar-dashboard {
-  background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
-  color: #f9fafb;
+  background: #1a1a1a;  /* Color sólido consistente */
+  color: #ffffff;
   border-right: 1px solid #374151;
   box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
 /* 👤 SECCIÓN DE PERFIL */
@@ -44,7 +45,8 @@
 
 /* Modo oscuro para sección de perfil */
 [data-theme="dark"] .sidebar-profile {
-  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+  background: #2d2d2d;  /* Fondo terciario consistente */
+  transition: background-color 0.3s ease;
 }
 
 .store-info {
@@ -53,7 +55,8 @@
 
 /* Modo oscuro para información de tienda */
 [data-theme="dark"] .store-info {
-  color: #f9fafb;
+  color: #ffffff;
+  transition: color 0.3s ease;
 }
 
 .store-name {

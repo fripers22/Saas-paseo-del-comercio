@@ -1,9 +1,14 @@
 /* Responsive para DashboardStatsPage */
 .dashboard-stats-responsive-container {
-  color: #fff;
+  color: #1f2937;
   padding: 1.5rem;
   max-width: 1000px;
   margin: 0 auto;
+  transition: color 0.3s ease;
+}
+
+[data-theme="dark"] .dashboard-stats-responsive-container {
+  color: #ffffff;
 }
 
 @media (max-width: 900px) {
@@ -34,12 +39,20 @@
 }
 
 .dashboard-stats-card {
-  background: #232323;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
   border-radius: 12px;
   padding: 1.2rem;
   min-width: 260px;
   flex: 1 1 260px;
-  box-shadow: 0 2px 8px #0002;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+[data-theme="dark"] .dashboard-stats-card {
+  background: #1a1a1a;
+  border-color: #374151;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 .dashboard-stats-charts {
@@ -64,10 +77,123 @@
 }
 
 .dashboard-stats-chart {
-  background: #232323;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
   border-radius: 12px;
   padding: 2rem;
   min-width: 340px;
   flex: 1 1 340px;
-  box-shadow: 0 2px 8px #0002;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+[data-theme="dark"] .dashboard-stats-chart {
+  background: #1a1a1a;
+  border-color: #374151;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== TÍTULOS ===== */
+.dashboard-stats-title {
+  margin-bottom: 2rem;
+  color: #1f2937;
+  font-size: 2rem;
+  font-weight: 700;
+  transition: color 0.3s ease;
+}
+
+[data-theme="dark"] .dashboard-stats-title {
+  color: #ffffff;
+}
+
+.dashboard-chart-title {
+  color: #1f2937;
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+[data-theme="dark"] .dashboard-chart-title {
+  color: #ffffff;
+}
+
+/* ===== ESTILOS PARA KPI CARDS ===== */
+.stat-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.stat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: #6b7280;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+[data-theme="dark"] .stat-label {
+  color: #a0a0a0;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1f2937;
+  transition: color 0.3s ease;
+}
+
+[data-theme="dark"] .stat-value {
+  color: #ffffff;
+}
+
+.stat-change {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.stat-change.positive {
+  color: #10b981;
+}
+
+.stat-change.negative {
+  color: #ef4444;
+}
+
+/* ===== COLORES DE CARDS POR TIPO ===== */
+.dashboard-stats-card.primary {
+  border-left: 4px solid #3b82f6;
+}
+
+.dashboard-stats-card.success {
+  border-left: 4px solid #10b981;
+}
+
+.dashboard-stats-card.info {
+  border-left: 4px solid #8b5cf6;
+}
+
+.dashboard-stats-card.warning {
+  border-left: 4px solid #f59e0b;
+}
+
+[data-theme="dark"] .dashboard-stats-card.primary {
+  border-left-color: var(--color-accent-gold);
+}
+
+[data-theme="dark"] .dashboard-stats-card.success {
+  border-left-color: var(--color-accent-gold);
+}
+
+[data-theme="dark"] .dashboard-stats-card.info {
+  border-left-color: var(--color-accent-gold);
+}
+
+[data-theme="dark"] .dashboard-stats-card.warning {
+  border-left-color: var(--color-accent-gold);
 }

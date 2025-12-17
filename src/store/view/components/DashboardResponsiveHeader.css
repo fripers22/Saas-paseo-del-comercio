@@ -11,12 +11,14 @@
   backdrop-filter: blur(12px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   height: 80px;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 [data-theme="dark"] .dashboard-responsive-header {
-  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+  background: #1a1a1a;  /* Color sólido consistente con category/food */
   border-bottom: 1px solid #374151;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .dashboard-header-content {
