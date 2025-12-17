@@ -254,27 +254,12 @@ function StatsSection() {
   const [isLoading, setIsLoading] = useState(false);
   const [statsData, setStatsData] = useState({});
   const [availableProducts, setAvailableProducts] = useState([]);
-  const [isDark, setIsDark] = useState(false);
   
   // 🚀 Cargar datos al inicializar
   useEffect(() => {
     loadStatsFromDB();
     setAvailableProducts(getAvailableProducts());
     updateStatsData();
-    // Detectar tema solo en el cliente
-    setIsDark(document.documentElement.getAttribute('data-theme') === 'dark');
-    
-    // Listener para cambios de tema
-    const observer = new MutationObserver(() => {
-      setIsDark(document.documentElement.getAttribute('data-theme') === 'dark');
-    });
-    
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme']
-    });
-    
-    return () => observer.disconnect();
   }, []);
 
   // 🔄 Actualizar cuando cambien los filtros
@@ -328,6 +313,8 @@ function StatsSection() {
       { value: 'lastyear', label: 'Último año' }
     ]
   };
+  
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   
   return (
     <div>
