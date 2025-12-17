@@ -22,13 +22,80 @@
 export const techProducts = [
   {
     id: 1,
-    name: 'MacBook Pro 14"',
-    description: 'Chip M3 Pro, 18GB RAM, 512GB SSD. Pantalla Liquid Retina XDR. El portátil más potente para profesionales.',
+    name: 'MacBook Pro 14" - Chip M3 Pro de Última Generación con 18GB RAM Unificada, 512GB SSD, Pantalla Liquid Retina XDR ProMotion 120Hz - Modelo 2024 Sellado de Fábrica',
+    description: 'Laptop profesional de alto rendimiento con Chip M3 Pro de última generación. 18GB de RAM unificada para multitarea fluida, almacenamiento SSD ultrarrápido de 512GB. Pantalla Liquid Retina XDR de 14.2 pulgadas con tecnología ProMotion de hasta 120Hz y brillo extremo de 1600 nits. Batería de hasta 18 horas de duración. Sistema de cámaras HD 1080p con audio de calidad estudio. El portátil más potente para profesionales creativos, desarrolladores y power users.',
     price: 8499000, // Precio en pesos colombianos
     image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=300&fit=crop&q=80&auto=format', // Imagen optimizada
+    images: [
+      'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&q=80',
+      'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=800&q=80',
+      'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80',
+      'https://images.unsplash.com/photo-1484788984921-03950022c9ef?w=800&q=80'
+    ],
     rating: 4.9,
     reviewCount: 245,
     storeId: 1, // Pertenece a Apple (id: 1)
+    stock: 8,
+    detalles_adicionales: 'Chip: Apple M3 Pro (12-core CPU, 18-core GPU) | RAM: 18GB unificada | Almacenamiento: 512GB SSD | Pantalla: 14.2" Liquid Retina XDR (3024x1964) | Batería: Hasta 18 horas | Peso: 1.55 kg | Puertos: 3x Thunderbolt 4, HDMI, SD Card, MagSafe 3',
+    simpleTags: [
+      { id: 1, content: '🚚 Envío GRATIS a todo el país' },
+      { id: 2, content: '🔄 Devolución en 14 días sin costo' },
+      { id: 3, content: '🛡️ Garantía oficial Apple de 1 año' },
+      { id: 4, content: '💳 Hasta 24 cuotas sin interés' },
+      { id: 5, content: '✅ Producto nuevo, sellado de fábrica' },
+      { id: 6, content: '🎁 AppleCare+ disponible' }
+    ],
+    customDetails: [
+      {
+        id: 1,
+        title: 'Especificaciones Técnicas',
+        description: 'Chip Apple M3 Pro con CPU de 12 núcleos (6 de rendimiento, 6 de eficiencia) y GPU de 18 núcleos. Neural Engine de 16 núcleos para tareas de ML. 18GB de memoria unificada LPDDR5. SSD NVMe de 512GB con velocidades de hasta 5000 MB/s. Pantalla Liquid Retina XDR con ProMotion (120Hz), True Tone, y amplia gama de colores P3. Wi-Fi 6E y Bluetooth 5.3. Cámara FaceTime HD 1080p. Sistema de audio de 6 altavoces con Spatial Audio.',
+        iconType: 'default'
+      },
+      {
+        id: 2,
+        title: 'Texto Muy Corto',
+        description: 'Producto 100% original.',
+        iconType: 'delivery'
+      },
+      {
+        id: 3,
+        title: 'Tiempos de Entrega',
+        description: 'Entrega en Bogotá y área metropolitana: 24-48 horas. Principales ciudades (Medellín, Cali, Barranquilla, Cartagena): 2-3 días hábiles. Otras ciudades: 3-5 días hábiles. Todos los envíos incluyen seguro completo y número de rastreo en tiempo real. Empaque premium Apple original sellado.',
+        iconType: 'delivery'
+      },
+      {
+        id: 4,
+        title: 'Garantía',
+        description: '1 año.',
+        iconType: 'default'
+      },
+      {
+        id: 5,
+        title: 'Contenido del Paquete',
+        description: 'MacBook Pro 14" en caja sellada de Apple, Cargador MagSafe 3 de 96W con cable trenzado de 2 metros, Cable USB-C a MagSafe 3, Documentación (Guía de inicio rápido, Información importante del producto, Pegatinas Apple), Paño de limpieza de microfibra Apple, Herramienta de expulsión de SIM (si aplica según región)',
+        iconType: 'default'
+      },
+      {
+        id: 6,
+        title: 'Info Breve',
+        description: 'Envío gratis.',
+        iconType: 'tips'
+      },
+      {
+        id: 7,
+        title: 'Recomendaciones de Uso',
+        description: 'Ideal para: Edición de video 4K/8K en Final Cut Pro o Adobe Premiere, desarrollo de software y compilación de código, diseño gráfico y 3D en Adobe Creative Suite, producción musical con Logic Pro o Ableton, machine learning y data science. Soporta hasta 2 pantallas externas 6K. Excelente para gaming AAA con gráficos medios-altos. Mantener macOS actualizado para mejor rendimiento y seguridad.',
+        iconType: 'tips'
+      },
+      {
+        id: 8,
+        title: 'Sostenibilidad',
+        description: 'Fabricado con aluminio 100% reciclado en el chasis. Cero emisiones de carbono en la fabricación. Libre de mercurio, BFR, PVC y berilio. Embalaje con fibra 100% reciclada. Energy Star certificado. Diseñado para durar y ser reparable. Programa de reciclaje Apple Trade In disponible.',
+        iconType: 'default'
+      }
+    ],
+    estado: 'PUBLICADO'
   },
   {
     id: 2,

@@ -7,7 +7,7 @@ import { useTheme } from '../../context/ThemeContext';
 import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
 // CSS importado en _app.jsx
 
-export function Header() {
+export function Header({ onNavigate }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -25,16 +25,37 @@ export function Header() {
   };
 
   const handleLogoClick = () => {
-    navigate('/');
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 150);
+    } else {
+      navigate('/');
+    }
   };
 
   const handleLoginClick = () => {
-    navigate('/login');
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = '/login';
+      }, 150);
+    } else {
+      navigate('/login');
+    }
   };
 
   const handleRegisterClick = () => {
-    navigate('/registro');
     setMenuOpen(false);
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = '/registro';
+      }, 150);
+    } else {
+      navigate('/registro');
+    }
   };
 
   const toggleMenu = () => {
@@ -58,7 +79,7 @@ export function Header() {
 
           {/* Desplegable de categorías */}
           <div className="header-categories">
-            <CategoryDropdown />
+            <CategoryDropdown onNavigate={onNavigate} />
           </div>
         </div>
 

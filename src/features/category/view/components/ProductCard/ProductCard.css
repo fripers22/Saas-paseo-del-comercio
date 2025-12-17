@@ -10,6 +10,26 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
+/* Tema oscuro - card */
+:root[data-theme='dark'] .product-card {
+  background: #474545;
+}
+
+/* Tema oscuro - content */
+:root[data-theme='dark'] .product-card-content {
+  background: #474545;
+}
+
+/* Tema oscuro - título */
+:root[data-theme='dark'] .product-card-title {
+  color: #ffffff;
+}
+
+/* Tema oscuro - precio */
+:root[data-theme='dark'] .product-card-price {
+  color: #ffffff;
+}
+
 .product-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);

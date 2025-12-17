@@ -7,11 +7,12 @@ import { categoryTree } from '../../../../features/home/view/data/plazaCategorie
  * CategoryDropdown - Mega menú estilo Tesla con hover
  * Muestra categorías en un grid amplio y visualmente atractivo
  */
-const CategoryDropdown = () => {
+const CategoryDropdown = ({ onNavigate }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
   const timeoutRef = useRef(null);
   const navigate = useNavigate();
+
 
   const handleMouseEnter = () => {
     if (timeoutRef.current) {
@@ -39,8 +40,15 @@ const CategoryDropdown = () => {
   }, []);
 
   const handleCategoryClick = (path) => {
-    navigate(path);
     setIsOpen(false);
+    
+    if (onNavigate) {
+      onNavigate();
+    }
+    
+    setTimeout(() => {
+      window.location.href = path;
+    }, onNavigate ? 150 : 0);
   };
 
   const handleBackdropClick = () => {

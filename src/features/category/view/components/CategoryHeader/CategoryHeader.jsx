@@ -20,6 +20,9 @@ export function CategoryHeader({ categoryName, categoryIcon, backgroundImage, on
     backgroundPosition: 'center',
   } : {};
 
+  // Detectar si categoryIcon es una ruta de imagen
+  const isImageIcon = categoryIcon && (categoryIcon.includes('/') || categoryIcon.includes('.'));
+
   return (
     <header className="category-header" style={headerStyle}>
       {onBack && (
@@ -30,7 +33,11 @@ export function CategoryHeader({ categoryName, categoryIcon, backgroundImage, on
       <div className="category-header-content">
         {categoryIcon && (
           <div className="category-icon-container">
-            <span className="category-icon">{categoryIcon}</span>
+            {isImageIcon ? (
+              <img src={categoryIcon} alt={categoryName} className="category-icon-image" />
+            ) : (
+              <span className="category-icon">{categoryIcon}</span>
+            )}
           </div>
         )}
         <h1 className="category-title">{categoryName}</h1>

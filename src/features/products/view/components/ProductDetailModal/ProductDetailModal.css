@@ -58,7 +58,7 @@
 /* Botón de cerrar */
 .product-modal-close {
   position: absolute;
-  top: 20px;
+  top: 80px;
   right: 20px;
   width: 40px;
   height: 40px;
@@ -73,7 +73,7 @@
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
-  z-index: 10;
+  z-index: 10001;
 }
 
 :root[data-theme='dark'] .product-modal-close {
@@ -126,6 +126,11 @@
 
 /* Scroll personalizado - Opción 2: Minimalista Premium */
 .product-modal-content::-webkit-scrollbar {
+  width: 6px;
+  transition: width 1s ease;
+}
+
+.product-modal-content.scrollbar-hover::-webkit-scrollbar {
   width: 10px;
 }
 
@@ -133,24 +138,56 @@
   background: transparent;
 }
 
+:root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+}
+
 .product-modal-content::-webkit-scrollbar-thumb {
-  background: #6b7280;
+  background: rgba(107, 114, 128, 0.4);
   border-radius: 10px;
-  opacity: 0.5;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 
 :root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb {
-  background: #9ca3af;
+  background: #6b7280;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .product-modal-content::-webkit-scrollbar-thumb:hover {
-  background: #374151;
+  background: rgba(55, 65, 81, 0.9);
   box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
 }
 
 :root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb:hover {
-  background: #d1d5db;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.2);
+  background: #ffffff !important;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.4) !important;
+}
+
+:root[data-theme='dark'] .product-modal-content.scrollbar-hover::-webkit-scrollbar-thumb {
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+}
+
+/* Estilos base para productos sugeridos - Desktop */
+.product-modal-suggestions-section {
+  width: 100%;
+  padding: 40px 30px;
+  background-color: var(--card-bg);
+  border-top: 1px solid var(--color-border-primary);
+}
+
+.product-modal-suggestions-section h3 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0;
+  margin-bottom: 40px;
+}
+
+.product-suggestions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
 }
 
 /* ESTILOS PARA TABLETS */
@@ -199,41 +236,274 @@
 
 /* ESTILOS PARA MÓVILES */
 @media (max-width: 480px) {
+  /* Overlay - Pantalla completa */
   .product-modal-overlay {
     padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
   }
 
+  /* Contenedor - Pantalla completa sin bordes redondeados */
   .product-modal-container {
     border-radius: 0;
     max-width: 100%;
     width: 100%;
     max-height: 100vh;
     height: 100vh;
+    margin: 0;
+    background: var(--card-bg) !important;
   }
 
+  /* Contenido - Ajuste para scroll vertical */
   .product-modal-content {
     max-height: 100vh;
     height: 100%;
+    gap: 0;
+    padding: 0;
+    display: flex !important;
+    flex-direction: column !important;
+    background: var(--card-bg) !important;
   }
 
-  .product-modal-details-section {
-    padding: 1.5rem;
+  /* Botón de cerrar - Reposicionado para móviles más abajo */
+  .product-modal-close {
+    top: 140px;
+    right: 15px;
+    width: 36px;
+    height: 36px;
+    font-size: 24px;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 10002;
   }
 
-  /* Ocupar 100% del ancho en móviles */
-  .product-modal-details-section,
-  .product-modal-suggestions-section {
-    padding-left: 0 !important;
-    padding-right: 0 !important;
+  :root[data-theme='dark'] .product-modal-close {
+    background-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .product-modal-close:hover,
+  .product-modal-close:active {
+    background-color: rgba(0, 0, 0, 0.8);
+    transform: scale(1.05);
+  }
+
+  :root[data-theme='dark'] .product-modal-close:hover,
+  :root[data-theme='dark'] .product-modal-close:active {
+    background-color: rgba(255, 255, 255, 0.35);
+  }
+
+  /* 1️⃣ GALERÍA DE IMÁGENES - 100% ancho, sin bordes ni divisiones */
+  .product-modal-gallery-section {
     width: 100% !important;
-    max-width: 100% !important;
+    flex: none !important;
+    padding: 0 !important;
+    background: var(--card-bg) !important;
+    min-height: auto !important;
+    order: 1;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
   }
 
+  /* 2️⃣ INFORMACIÓN BÁSICA - 100% ancho, sin bordes ni divisiones */
   .product-modal-details-section {
-    padding: 1rem 0 !important;
+    width: 100% !important;
+    flex: none !important;
+    padding: 20px 16px !important;
+    max-width: 100% !important;
+    background: var(--card-bg) !important;
+    order: 2;
+    border: none !important;
+    border-top: none !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
   }
 
+  /* 3️⃣ CONTENEDOR DE TABS (Información + Reseñas) - Sin bordes ni padding lateral */
+  .product-modal-content > div:nth-child(4) {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    order: 3;
+    background: var(--card-bg) !important;
+    border: none !important;
+    border-top: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    position: relative;
+    left: 0;
+    right: 0;
+  }
+
+  /* Contenedor interno del tab - Sin max-width, sin margen, sin padding */
+  .product-modal-content > div:nth-child(4) > div {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Forzar product-info-tabs-only a 100% */
+  .product-info-tabs-only {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* 4️⃣ PRODUCTOS SUGERIDOS - Sin bordes ni divisiones */
   .product-modal-suggestions-section {
-    padding: 1.5rem 0 !important;
+    width: 100% !important;
+    padding: 24px 16px !important;
+    order: 4;
+    background: var(--card-bg) !important;
+    border: none !important;
+    border-top: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  /* Grid de productos sugeridos - 2 columnas en móviles con margen lateral */
+  .product-suggestions-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    margin-left: 12px !important;
+    margin-right: 12px !important;
+  }
+
+  /* Cards de productos sugeridos - Sin bordes pronunciados */
+  .product-suggestions-grid > div {
+    border: 1px solid rgba(0, 0, 0, 0.05) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  }
+
+  :root[data-theme='dark'] .product-suggestions-grid > div {
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  /* Título de sugeridos - Tamaño reducido con margen lateral */
+  .product-modal-suggestions-section h3 {
+    font-size: 18px !important;
+    margin-bottom: 16px !important;
+    margin-left: 12px !important;
+    margin-right: 12px !important;
+  }
+
+  /* Ajustes para cards de productos sugeridos en móviles - 2 columnas compactas */
+  
+  /* Imagen del producto - Reducida */
+  .suggested-product-image {
+    height: 110px !important;
+  }
+
+  /* Información del producto - Padding reducido */
+  .suggested-product-info {
+    padding: 10px !important;
+  }
+
+  /* Título del producto - Más pequeño */
+  .suggested-product-title {
+    font-size: 12px !important;
+    height: 32px !important;
+    line-height: 1.3 !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Contenedor de precio - Espaciado reducido */
+  .suggested-product-price-container {
+    margin-bottom: 10px !important;
+  }
+
+  /* Precio original - Más pequeño */
+  .suggested-product-original-price {
+    font-size: 10px !important;
+    margin-bottom: 2px !important;
+  }
+
+  /* Precio principal - Reducido */
+  .suggested-product-price {
+    font-size: 18px !important;
+  }
+
+  /* Badge de descuento - Más pequeño */
+  .suggested-product-discount {
+    font-size: 9px !important;
+    padding: 2px 6px !important;
+  }
+
+  /* Footer de la card - Espaciado reducido */
+  .suggested-product-footer {
+    padding-top: 8px !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    align-items: flex-start !important;
+  }
+
+  /* Calificación - Ajustada */
+  .suggested-product-rating {
+    gap: 4px !important;
+    font-size: 11px !important;
+  }
+
+  .suggested-product-rating span {
+    font-size: 11px !important;
+  }
+
+  /* Estrellas más pequeñas */
+  .suggested-product-rating > div {
+    gap: 1px !important;
+  }
+
+  .suggested-product-rating > div span {
+    font-size: 12px !important;
+  }
+
+  /* Categoría - Más pequeña y en nueva línea */
+  .suggested-product-category {
+    font-size: 9px !important;
+    padding: 3px 8px !important;
+    letter-spacing: 0.3px !important;
+  }
+
+  /* Scrollbar - Más delgado y sutil en móviles */
+  .product-modal-content::-webkit-scrollbar {
+    width: 3px;
+  }
+
+  .product-modal-content::-webkit-scrollbar-thumb {
+    background: rgba(107, 114, 128, 0.25);
+    border-radius: 10px;
+  }
+
+  :root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb {
+    background: rgba(156, 163, 175, 0.25);
+  }
+
+  .product-modal-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(55, 65, 81, 0.4);
+  }
+
+  :root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(209, 213, 219, 0.4);
+  }
+
+  /* Reorganizar el contenedor principal (galería + info básica) */
+  .product-modal-content > div:nth-child(2) {
+    flex-direction: column !important;
+    width: 100% !important;
+    min-height: auto !important;
+    gap: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Forzar que galería e info básica estén en columna sin separaciones */
+  .product-modal-content > div:nth-child(2) > div {
+    width: 100% !important;
+    flex: none !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 }

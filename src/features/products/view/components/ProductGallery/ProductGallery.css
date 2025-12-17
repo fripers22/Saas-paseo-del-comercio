@@ -5,6 +5,8 @@
   display: flex;
   flex-direction: column;
   gap: 0;
+  margin: 0;
+  padding: 0;
 }
 
 /* Imagen principal */
@@ -15,7 +17,7 @@
   overflow: hidden;
   background-color: var(--color-bg-tertiary);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   position: relative;
 }
@@ -180,5 +182,98 @@
 
   .product-gallery-placeholder .placeholder-icon {
     font-size: 60px;
+  }
+}
+
+/* ESTILOS PARA MÓVILES (TELÉFONOS) */
+@media (max-width: 480px) {
+  /* Imagen principal - Altura optimizada para móviles con scroll táctil */
+  .product-gallery-main {
+    height: 320px;
+    border-radius: 0;
+    touch-action: pan-x;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: grab;
+  }
+
+  .product-gallery-main:active {
+    cursor: grabbing;
+  }
+
+  /* Ocultar botones de navegación en móviles */
+  .product-gallery-nav--desktop-only {
+    display: none !important;
+  }
+
+  /* Placeholder - Tamaño reducido para móviles */
+  .product-gallery-placeholder .placeholder-icon {
+    font-size: 50px;
+    opacity: 0.4;
+  }
+
+  .product-gallery-placeholder p {
+    font-size: 14px;
+  }
+
+  /* Botones de navegación - Más pequeños y mejor posicionados */
+  .product-gallery-nav {
+    width: 28px;
+    height: 28px;
+    font-size: 18px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+
+  .product-gallery-nav--prev {
+    transform: translateX(-60px);
+  }
+
+  .product-gallery-nav--next {
+    transform: translateX(60px);
+  }
+
+  .product-gallery-nav--prev:hover {
+    transform: translateX(-60px) scale(1.05);
+  }
+
+  .product-gallery-nav--next:hover {
+    transform: translateX(60px) scale(1.05);
+  }
+
+  /* Indicador de posición - Tamaño reducido */
+  .product-gallery-indicator {
+    bottom: 10px;
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 15px;
+  }
+
+  /* Thumbnails - Tamaño y espaciado ajustados */
+  .product-gallery-thumbnails {
+    gap: 8px;
+    padding: 12px 16px 4px 16px;
+  }
+
+  .product-gallery-thumbnail {
+    width: 55px;
+    height: 55px;
+    border-radius: 6px;
+  }
+
+  /* Scrollbar de thumbnails - Más delgado */
+  .product-gallery-thumbnails::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .product-gallery-thumbnails::-webkit-scrollbar-thumb {
+    background: rgba(201, 162, 39, 0.6);
+  }
+
+  /* Etiqueta de categoría - Mover al costado izquierdo */
+  .product-gallery-main > div[style*="position: absolute"][style*="top: 20px"] {
+    right: auto !important;
+    left: 16px !important;
+    top: 16px !important;
   }
 }
