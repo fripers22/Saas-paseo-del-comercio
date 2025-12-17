@@ -10,16 +10,16 @@
   color: black;
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 104px); /* 80px header + 24px espacio */
+  height: calc(100vh - 96px); /* 80px header + 16px espacio */
   padding: 0;
   box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
   border-right: 1px solid var(--shein-primary);
   border-radius: 16px;
-  margin: 24px 0 24px 8px; /* Reducir margen izquierdo de 24px a 8px */
+  margin: 0 0 0 8px;
   overflow-y: auto;
   overflow-x: hidden;
   position: fixed;
-  top: 104px; /* 80px header + 24px espacio */
+  top: 96px; /* 80px header + 16px espacio visual */
   left: 0;
   z-index: 100;
   transition: all 0.3s ease;
