@@ -37,6 +37,8 @@ import '../src/store/view/components/SidebarDashboard.css';
 import '../src/store/view/components/ProfileImageUploader.css';
 import '../src/store/view/components/Dashboard.css';
 import '../src/store/view/components/DashboardStats.css';
+import '../src/store/view/components/DashboardSubscription.css';
+import '../src/store/view/components/DashboardProductModal.css';
 import '../src/store/view/components/AddProductButton.css';
 import '../src/store/view/components/ProductActions.css';
 // Nuevos componentes profesionales

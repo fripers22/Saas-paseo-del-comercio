@@ -818,58 +818,19 @@ function StatsSection() {
 
 // Componente de suscripción
 function SubscriptionSection() {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  
   return (
-    <div>
-      <h2 style={{ margin: '0 0 20px 0', fontSize: '24px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
+    <div className="subscription-section">
+      <h2 className="subscription-title">
         Gestión de Suscripción
       </h2>
-      <div style={{
-        display: 'grid',
-        gap: '16px',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
-      }}>
-        <button style={{
-          padding: '20px',
-          background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
-          color: 'white',
-          border: isDark ? '1px solid #374151' : 'none',
-          borderRadius: '8px',
-          fontSize: '16px',
-          fontWeight: '600',
-          cursor: 'pointer',
-          textAlign: 'center',
-          transition: 'all 0.3s ease'
-        }}>
+      <div className="subscription-cards-container">
+        <button className="subscription-cta-button primary">
           💳 Historial de Pagos
         </button>
-        <button style={{
-          padding: '20px',
-          background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #10b981, #047857)',
-          color: 'white',
-          border: isDark ? '1px solid #374151' : 'none',
-          borderRadius: '8px',
-          fontSize: '16px',
-          fontWeight: '600',
-          cursor: 'pointer',
-          textAlign: 'center',
-          transition: 'all 0.3s ease'
-        }}>
+        <button className="subscription-cta-button featured">
           💰 Hacer Pago
         </button>
-        <button style={{
-          padding: '20px',
-          background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
-          color: 'white',
-          border: isDark ? '1px solid #374151' : 'none',
-          borderRadius: '8px',
-          fontSize: '16px',
-          fontWeight: '600',
-          cursor: 'pointer',
-          textAlign: 'center',
-          transition: 'all 0.3s ease'
-        }}>
+        <button className="subscription-cta-button secondary">
           👤 Mi Cuenta
         </button>
       </div>
@@ -887,7 +848,7 @@ function ProductModal({ product, onClose }) {
       }
     };
     document.addEventListener('keydown', handleEscape);
-    document.body.style.overflow = 'hidden'; // Prevenir scroll del body
+    document.body.style.overflow = 'hidden';
     
     return () => {
       document.removeEventListener('keydown', handleEscape);
@@ -896,292 +857,88 @@ function ProductModal({ product, onClose }) {
   }, [onClose]);
 
   return (
-    <div 
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '20px',
-        backdropFilter: 'blur(8px)'
-      }}
-      onClick={onClose}
-    >
-      <div 
-        style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '20px',
-          maxWidth: '600px',
-          width: '100%',
-          maxHeight: '90vh',
-          overflow: 'auto',
-          boxShadow: '0 25px 50px rgba(0, 0, 0, 0.25)',
-          transform: 'scale(1)',
-          animation: 'modalSlideIn 0.3s ease-out'
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="product-modal-overlay" onClick={onClose}>
+      <div className="product-modal-container" onClick={(e) => e.stopPropagation()}>
         {/* Header del modal */}
-        <div style={{
-          position: 'relative',
-          padding: '0',
-          borderBottom: '1px solid #e5e7eb'
-        }}>
+        <div className="product-modal-header">
           <img 
             src={product.image}
             alt={product.name}
-            style={{
-              width: '100%',
-              height: '300px',
-              objectFit: 'cover',
-              borderRadius: '20px 20px 0 0'
-            }}
+            className="product-modal-image"
           />
-          <button
-            onClick={onClose}
-            style={{
-              position: 'absolute',
-              top: '16px',
-              right: '16px',
-              background: 'rgba(0, 0, 0, 0.5)',
-              color: 'white',
-              border: 'none',
-              borderRadius: '50%',
-              width: '40px',
-              height: '40px',
-              fontSize: '20px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'all 0.2s ease',
-              backdropFilter: 'blur(10px)'
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.background = 'rgba(0, 0, 0, 0.7)';
-              e.target.style.transform = 'scale(1.1)';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.background = 'rgba(0, 0, 0, 0.5)';
-              e.target.style.transform = 'scale(1)';
-            }}
-          >
+          <button onClick={onClose} className="product-modal-close">
             ✕
           </button>
         </div>
 
         {/* Contenido del modal */}
-        <div style={{ padding: '32px' }}>
-          {/* Título del producto */}
-          <h2 style={{
-            margin: '0 0 16px 0',
-            fontSize: '28px',
-            fontWeight: '700',
-            color: '#1f2937',
-            lineHeight: '1.3'
-          }}>
-            {product.name}
-          </h2>
+        <div className="product-modal-content">
+          <h2 className="product-modal-title">{product.name}</h2>
 
           {/* Calificación y reviews */}
-          <div style={{ 
-            marginBottom: '24px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px'
-          }}>
+          <div className="product-modal-meta">
             <DashboardStarRating 
               rating={product.rating} 
               showCount={true} 
               count={product.reviewCount}
             />
-            <span style={{
-              fontSize: '14px',
-              color: '#6b7280',
-              padding: '4px 12px',
-              background: '#f3f4f6',
-              borderRadius: '20px'
-            }}>
+            <span className="product-modal-views-badge">
               {product.clicks} vistas
             </span>
           </div>
 
           {/* Descripción */}
-          <div style={{ marginBottom: '32px' }}>
-            <h3 style={{
-              fontSize: '18px',
-              fontWeight: '600',
-              color: '#374151',
-              marginBottom: '12px'
-            }}>
+          <div className="product-modal-description">
+            <h3 className="product-modal-description-title">
               Descripción del Producto
             </h3>
-            <p style={{
-              fontSize: '16px',
-              lineHeight: '1.6',
-              color: '#6b7280',
-              margin: 0
-            }}>
+            <p className="product-modal-description-text">
               Este es un excelente producto de alta calidad que ofrece características premium 
               para satisfacer las necesidades de nuestros clientes más exigentes.
             </p>
           </div>
 
           {/* Estadísticas del producto */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-            gap: '16px',
-            marginBottom: '32px'
-          }}>
-            <div style={{
-              textAlign: 'center',
-              padding: '16px',
-              background: '#f8fafc',
-              borderRadius: '12px'
-            }}>
-              <div style={{
-                fontSize: '24px',
-                fontWeight: '700',
-                color: '#3b82f6',
-                marginBottom: '4px'
-              }}>
+          <div className="product-modal-stats">
+            <div className="product-modal-stat-card blue">
+              <div className="product-modal-stat-value blue">
                 {product.rating}
               </div>
-              <div style={{
-                fontSize: '12px',
-                color: '#6b7280',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px'
-              }}>
+              <div className="product-modal-stat-label">
                 Rating
               </div>
             </div>
             
-            <div style={{
-              textAlign: 'center',
-              padding: '16px',
-              background: '#f0fdf4',
-              borderRadius: '12px'
-            }}>
-              <div style={{
-                fontSize: '24px',
-                fontWeight: '700',
-                color: '#16a34a',
-                marginBottom: '4px'
-              }}>
+            <div className="product-modal-stat-card green">
+              <div className="product-modal-stat-value green">
                 {product.reviewCount}
               </div>
-              <div style={{
-                fontSize: '12px',
-                color: '#6b7280',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px'
-              }}>
+              <div className="product-modal-stat-label">
                 Reviews
               </div>
             </div>
             
-            <div style={{
-              textAlign: 'center',
-              padding: '16px',
-              background: '#fffbeb',
-              borderRadius: '12px'
-            }}>
-              <div style={{
-                fontSize: '24px',
-                fontWeight: '700',
-                color: '#d97706',
-                marginBottom: '4px'
-              }}>
+            <div className="product-modal-stat-card yellow">
+              <div className="product-modal-stat-value yellow">
                 {product.clicks}
               </div>
-              <div style={{
-                fontSize: '12px',
-                color: '#6b7280',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px'
-              }}>
+              <div className="product-modal-stat-label">
                 Vistas
               </div>
             </div>
           </div>
 
           {/* Botones de acción */}
-          <div style={{
-            display: 'flex',
-            gap: '12px',
-            justifyContent: 'flex-end'
-          }}>
-            <button
-              onClick={onClose}
-              style={{
-                padding: '12px 24px',
-                background: '#f3f4f6',
-                color: '#374151',
-                border: 'none',
-                borderRadius: '8px',
-                fontSize: '14px',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.background = '#e5e7eb';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.background = '#f3f4f6';
-              }}
-            >
+          <div className="product-modal-actions">
+            <button onClick={onClose} className="product-modal-btn secondary">
               Cerrar
             </button>
-            
-            <button
-              style={{
-                padding: '12px 24px',
-                background: '#3b82f6',
-                color: 'white',
-                border: 'none',
-                borderRadius: '8px',
-                fontSize: '14px',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.background = '#2563eb';
-                e.target.style.transform = 'translateY(-1px)';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.background = '#3b82f6';
-                e.target.style.transform = 'translateY(0)';
-              }}
-            >
+            <button className="product-modal-btn primary">
               Editar Producto
             </button>
           </div>
         </div>
       </div>
-
-      {/* Estilos de animación */}
-      <style jsx>{`
-        @keyframes modalSlideIn {
-          from {
-            transform: scale(0.95) translateY(-10px);
-            opacity: 0;
-          }
-          to {
-            transform: scale(1) translateY(0);
-            opacity: 1;
-          }
-        }
-      `}</style>
     </div>
   );
 }
