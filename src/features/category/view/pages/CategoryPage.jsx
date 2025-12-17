@@ -30,42 +30,42 @@ import Footer from '../../../../shared/components/Footer';
 const CATEGORY_CONFIG = {
   technology: { 
     name: 'Tecnología', 
-    icon: '💻',
+    icon: '/assets/IconsButtonsHome/computadora.avif',
     backgroundImage: '/assets/fondocards/ftecnologia.avif'
   },
   food: { 
     name: 'Comida', 
-    icon: '🍔',
+    icon: '/assets/IconsButtonsHome/pizza.svg',
     backgroundImage: '/assets/fondocards/fcomidas.avif'
   },
   fashion: { 
     name: 'Moda', 
-    icon: '👔',
+    icon: '/assets/IconsButtonsHome/ropa.avif',
     backgroundImage: '/assets/fondocards/fropa.avif'
   },
   home: { 
     name: 'Hogar', 
-    icon: '🏠',
+    icon: '/assets/IconsButtonsHome/muebles.avif',
     backgroundImage: '/assets/fondocards/fhogar.avif'
   },
   health: { 
     name: 'Salud', 
-    icon: '💊',
+    icon: '/assets/IconsButtonsHome/medicina.avif',
     backgroundImage: '/assets/fondocards/fsalud.avif'
   },
   services: { 
     name: 'Servicios', 
-    icon: '🔧',
+    icon: '/assets/IconsButtonsHome/llave.avif',
     backgroundImage: '/assets/fondocards/fservicios.avif'
   },
   automotive: { 
     name: 'Automóviles', 
-    icon: '🚗',
+    icon: '/assets/IconsButtonsHome/concesionario.avif',
     backgroundImage: '/assets/fondocards/fautos.avif'
   },
   toys: { 
     name: 'Juguetes', 
-    icon: '🧸',
+    icon: '/assets/IconsButtonsHome/juguetes.avif',
     backgroundImage: '/assets/fondocards/fjuguetes.avif'
   },
   professional: { 
@@ -75,12 +75,12 @@ const CATEGORY_CONFIG = {
   },
   sports: { 
     name: 'Deportes', 
-    icon: '⚽',
+    icon: '/assets/IconsButtonsHome/deportes.avif',
     backgroundImage: '/assets/fondocards/fdeportes.avif'
   },
   beauty: { 
     name: 'Belleza', 
-    icon: '💄',
+    icon: '/assets/IconsButtonsHome/esmalte.avif',
     backgroundImage: '/assets/fondocards/fbelleza.avif'
   },
 };
@@ -108,6 +108,18 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
+
+  // Scroll al inicio cuando cambia la categoría
+  useEffect(() => {
+    // Usar setTimeout para asegurar que se ejecute después del render
+    const timer = setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }, 0);
+    
+    return () => clearTimeout(timer);
+  }, [categoryId]);
   
   // Usar props o obtener de la URL
   const categoryConfig = CATEGORY_CONFIG[categoryId] || { name: propCategoryName, icon: propCategoryIcon };
@@ -158,15 +170,17 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
       descuento: 0,
       cantidad: product.stock || 1,
       categoria: categoryName,
-      images: product.image ? [product.image] : [],
+      images: product.images || (product.image ? [product.image] : []),
       calificacion_promedio: product.rating || 0,
       total_valoraciones: product.reviewCount || 0,
       storeId: product.storeId,
-      simpleTags: [
+      estado: product.estado || 'PUBLICADO',
+      detalles_adicionales: product.detalles_adicionales || '',
+      simpleTags: product.simpleTags || [
         { id: 1, content: '🚚 Envío disponible' },
         { id: 2, content: '✅ Producto verificado' }
       ],
-      customDetails: []
+      customDetails: product.customDetails || []
     };
   };
 

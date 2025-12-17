@@ -13,8 +13,10 @@
 import React, { useState } from 'react';
 // CSS importado en _app.jsx
 
-export function ProductGallery({ images = [], productName = 'Producto' }) {
+export function ProductGallery({ images = [], productName = 'Producto', category = '' }) {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [touchStart, setTouchStart] = useState(0);
+  const [touchEnd, setTouchEnd] = useState(0);
   
   // Si no hay imágenes, mostrar placeholder
   if (!images || images.length === 0) {
@@ -61,28 +63,81 @@ export function ProductGallery({ images = [], productName = 'Producto' }) {
     );
   };
 
+  // Manejo de gestos táctiles (swipe)
+  const handleTouchStart = (e) => {
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchMove = (e) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
+    
+    if (isLeftSwipe && hasMultipleImages) {
+      handleNextImage();
+    }
+    if (isRightSwipe && hasMultipleImages) {
+      handlePrevImage();
+    }
+    
+    // Reset
+    setTouchStart(0);
+    setTouchEnd(0);
+  };
+
   return (
-    <div className="product-gallery">
+    <div className="product-gallery" style={{ margin: 0, padding: 0 }}>
       {/* Imagen principal */}
-      <div className="product-gallery-main">
+      <div 
+        className="product-gallery-main" 
+        style={{ margin: 0, padding: 0 }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
         <img 
           src={currentImage} 
           alt={`${productName} - Imagen ${selectedImageIndex + 1}`}
           className="product-gallery-image"
         />
         
-        {/* Botones de navegación (solo si hay múltiples imágenes) */}
+        {/* Etiqueta de categoría en la esquina superior derecha */}
+        {category && (
+          <div style={{
+            position: 'absolute',
+            top: '20px',
+            right: '20px',
+            fontSize: '13px',
+            fontWeight: 700,
+            color: '#1f1f1f',
+            backgroundColor: '#f3f4f6',
+            padding: '6px 12px',
+            borderRadius: '6px',
+            border: '1.5px solid #e5e7eb',
+            zIndex: 10
+          }}>
+            {category}
+          </div>
+        )}
+        
+        {/* Botones de navegación (solo si hay múltiples imágenes) - Ocultos en móviles */}
         {hasMultipleImages && (
           <>
             <button 
-              className="product-gallery-nav product-gallery-nav--prev"
+              className="product-gallery-nav product-gallery-nav--prev product-gallery-nav--desktop-only"
               onClick={handlePrevImage}
               aria-label="Imagen anterior"
             >
               ‹
             </button>
             <button 
-              className="product-gallery-nav product-gallery-nav--next"
+              className="product-gallery-nav product-gallery-nav--next product-gallery-nav--desktop-only"
               onClick={handleNextImage}
               aria-label="Imagen siguiente"
             >

@@ -42,7 +42,7 @@
   bottom: 0;
   background: rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(8px);
-  z-index: 999;
+  z-index: 10100;
   animation: backdropFadeIn 0.3s ease;
 }
 
@@ -69,7 +69,7 @@
   border-radius: 0;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
   padding: 48px 40px;
-  z-index: 1000;
+  z-index: 10200;
   animation: megaMenuFadeIn 0.3s ease;
   max-height: calc(100vh - 80px);
   overflow-y: auto;
