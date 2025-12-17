@@ -215,7 +215,7 @@ const SidebarDashboard = ({
 
       {/* Sección social */}
       <div className="sidebar-section sidebar-section--social">
-        <h3 className="sidebar-title">Conecta</h3>
+        <h3 className="sidebar-title">Contactanos</h3>
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
           <a href="#" className="social-link" title="WhatsApp">
             <img src="/assets/redes_sociales/whatsapp.png" alt="WhatsApp" style={{ width: '20px', height: '20px' }} />
