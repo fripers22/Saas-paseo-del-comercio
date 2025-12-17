@@ -58,8 +58,40 @@
 /* ===== GRID DE PRODUCTOS ===== */
 .dashboard-products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(4, 1fr); /* 4 columnas fijas en desktop para 4x3 = 12 productos */
   gap: 24px;
+  margin-bottom: 32px;
+}
+
+/* Responsive: Tablet grande */
+@media (max-width: 1200px) {
+  .dashboard-products-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Responsive: Tablet */
+@media (max-width: 1024px) {
+  .dashboard-products-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+}
+
+/* Responsive: Móvil - 2 columnas para 2x3 = 6 productos */
+@media (max-width: 768px) {
+  .dashboard-products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+/* Responsive: Móvil pequeño */
+@media (max-width: 480px) {
+  .dashboard-products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
 }
 
 /* ===== CARD DE PRODUCTO ===== */
@@ -71,6 +103,8 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
   cursor: pointer;
+  width: 100%;
+  min-width: 0; /* Permite que las tarjetas se reduzcan en móvil */
 }
 
 .dashboard-product-card:hover {
@@ -201,14 +235,7 @@
   background: #e0c557;
 }
 
-/* ===== RESPONSIVE ===== */
-@media (max-width: 1024px) {
-  .dashboard-products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 20px;
-  }
-}
-
+/* ===== RESPONSIVE ADICIONAL ===== */
 @media (max-width: 768px) {
   .dashboard-products-header {
     flex-direction: column;
@@ -221,21 +248,12 @@
     justify-content: center;
   }
 
-  .dashboard-products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 16px;
-  }
-
   .dashboard-product-image {
     height: 160px;
   }
 }
 
 @media (max-width: 480px) {
-  .dashboard-products-grid {
-    grid-template-columns: 1fr;
-  }
-
   .dashboard-product-image {
     height: 180px;
   }

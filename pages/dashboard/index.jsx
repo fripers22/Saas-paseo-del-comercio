@@ -120,8 +120,13 @@ function ProductsSection({ products, onProductClick }) {
   
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
-    // Scroll suave hacia el inicio de la sección
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Scroll suave hacia el inicio de la sección de productos
+    const productsSection = document.querySelector('.dashboard-products-section');
+    if (productsSection) {
+      productsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
   
   // Generar números de página para la paginación
@@ -134,7 +139,7 @@ function ProductsSection({ products, onProductClick }) {
   };
   
   return (
-    <div>
+    <div className="dashboard-products-section">
       {/* Header con título y botón de crear */}
       <div className="dashboard-products-header">
         <h2 className="dashboard-products-title">
@@ -214,7 +219,7 @@ function ProductsSection({ products, onProductClick }) {
             disabled={currentPage === 1}
             onClick={() => handlePageChange(currentPage - 1)}
           >
-            ← Anterior
+            ‹ Anterior
           </button>
           
           <div className="pagination-numbers">
@@ -234,7 +239,7 @@ function ProductsSection({ products, onProductClick }) {
             disabled={currentPage === totalPages}
             onClick={() => handlePageChange(currentPage + 1)}
           >
-            Siguiente →
+            Siguiente ›
           </button>
         </div>
       )}
