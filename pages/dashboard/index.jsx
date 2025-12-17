@@ -309,9 +309,11 @@ function StatsSection() {
     ]
   };
   
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  
   return (
     <div>
-      <h2 style={{ margin: '0 0 24px 0', fontSize: '24px', fontWeight: '600', color: '#1f2937' }}>
+      <h2 style={{ margin: '0 0 24px 0', fontSize: '24px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
         📊 Estadísticas de tu Tienda
       </h2>
       
@@ -321,12 +323,12 @@ function StatsSection() {
         gap: '16px',
         marginBottom: '24px',
         padding: '16px',
-        background: '#f8f9fa',
+        background: isDark ? '#2d2d2d' : '#f8f9fa',
         borderRadius: '8px',
         flexWrap: 'wrap'
       }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <label style={{ fontSize: '12px', fontWeight: '500', color: '#6b7280' }}>
+          <label style={{ fontSize: '12px', fontWeight: '500', color: isDark ? '#a0a0a0' : '#6b7280' }}>
             Período de tiempo:
           </label>
           <select
@@ -334,10 +336,11 @@ function StatsSection() {
             onChange={(e) => handleTimeRangeChange(e.target.value)}
             style={{
               padding: '8px 12px',
-              border: '1px solid #d1d5db',
+              border: isDark ? '1px solid #374151' : '1px solid #d1d5db',
               borderRadius: '6px',
               fontSize: '14px',
-              background: 'white',
+              background: isDark ? '#1a1a1a' : 'white',
+              color: isDark ? '#ffffff' : '#1f2937',
               cursor: 'pointer'
             }}
           >
@@ -350,7 +353,7 @@ function StatsSection() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <label style={{ fontSize: '12px', fontWeight: '500', color: '#6b7280' }}>
+          <label style={{ fontSize: '12px', fontWeight: '500', color: isDark ? '#a0a0a0' : '#6b7280' }}>
             Producto específico:
           </label>
           <select
@@ -358,10 +361,11 @@ function StatsSection() {
             onChange={(e) => handleProductChange(e.target.value)}
             style={{
               padding: '8px 12px',
-              border: '1px solid #d1d5db',
+              border: isDark ? '1px solid #374151' : '1px solid #d1d5db',
               borderRadius: '6px',
               fontSize: '14px',
-              background: 'white',
+              background: isDark ? '#1a1a1a' : 'white',
+              color: isDark ? '#ffffff' : '#1f2937',
               cursor: 'pointer'
             }}
           >
@@ -403,10 +407,11 @@ function StatsSection() {
       }}>
         {/* Visitas a la tienda */}
         <div style={{
-          background: 'linear-gradient(135deg, #3b82f6, #1e40af)',
+          background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #3b82f6, #1e40af)',
           color: 'white',
           padding: '24px',
           borderRadius: '12px',
+          border: isDark ? '1px solid #374151' : 'none',
           boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
         }}>
           <div style={{ fontSize: '24px', marginBottom: '8px' }}>�</div>
@@ -421,10 +426,11 @@ function StatsSection() {
         
         {/* Total visitas productos */}
         <div style={{
-          background: 'linear-gradient(135deg, #10b981, #047857)',
+          background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #10b981, #047857)',
           color: 'white',
           padding: '24px',
           borderRadius: '12px',
+          border: isDark ? '1px solid #374151' : 'none',
           boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
         }}>
           <div style={{ fontSize: '24px', marginBottom: '8px' }}>�</div>
@@ -437,10 +443,11 @@ function StatsSection() {
         
         {/* Producto más visto */}
         <div style={{
-          background: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+          background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
           color: 'white',
           padding: '24px',
           borderRadius: '12px',
+          border: isDark ? '1px solid #374151' : 'none',
           boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
         }}>
           <div style={{ fontSize: '24px', marginBottom: '8px' }}>�</div>
@@ -463,20 +470,21 @@ function StatsSection() {
       }}>
         {/* Gráfica de área - Visitas por meses */}
         <div style={{
-          background: 'white',
+          background: isDark ? '#1a1a1a' : 'white',
           borderRadius: '12px',
+          border: isDark ? '1px solid #374151' : 'none',
           boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
           overflow: 'hidden'
         }}>
           <div style={{
             padding: '20px 24px',
-            borderBottom: '1px solid #e5e7eb',
-            background: '#f8f9fa'
+            borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
+            background: isDark ? '#2d2d2d' : '#f8f9fa'
           }}>
-            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '600', color: '#1f2937' }}>
+            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
               📈 Visitas por Mes
             </h3>
-            <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#6b7280' }}>
+            <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: isDark ? '#a0a0a0' : '#6b7280' }}>
               Evolución de visitas en el {selectedTimeRange === 'lastyear' ? 'último año' : 'período seleccionado'}
             </p>
           </div>
@@ -562,17 +570,18 @@ function StatsSection() {
         
         {/* Gráfica de barras - Top productos */}
         <div style={{
-          background: 'white',
+          background: isDark ? '#1a1a1a' : 'white',
           borderRadius: '12px',
+          border: isDark ? '1px solid #374151' : 'none',
           boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
           overflow: 'hidden'
         }}>
           <div style={{
             padding: '20px 24px',
-            borderBottom: '1px solid #e5e7eb',
-            background: '#f8f9fa'
+            borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
+            background: isDark ? '#2d2d2d' : '#f8f9fa'
           }}>
-            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '600', color: '#1f2937' }}>
+            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
               📊 Top Productos
             </h3>
           </div>
@@ -592,7 +601,7 @@ function StatsSection() {
                   <div style={{ 
                     flex: 1, 
                     height: '8px', 
-                    background: '#f1f5f9', 
+                    background: isDark ? '#374151' : '#f1f5f9', 
                     borderRadius: '4px',
                     overflow: 'hidden'
                   }}>
@@ -603,7 +612,7 @@ function StatsSection() {
                       borderRadius: '4px'
                     }}></div>
                   </div>
-                  <div style={{ fontSize: '12px', fontWeight: '500', color: '#374151', minWidth: '30px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: '500', color: isDark ? '#e0e0e0' : '#374151', minWidth: '30px' }}>
                     {product.views}
                   </div>
                 </div>
@@ -615,17 +624,18 @@ function StatsSection() {
       
       {/* Tabla de visitas por producto */}
       <div style={{
-        background: 'white',
+        background: isDark ? '#1a1a1a' : 'white',
         borderRadius: '12px',
+        border: isDark ? '1px solid #374151' : 'none',
         boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
         overflow: 'hidden'
       }}>
         <div style={{
           padding: '20px 24px',
-          borderBottom: '1px solid #e5e7eb',
-          background: '#f8f9fa'
+          borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
+          background: isDark ? '#2d2d2d' : '#f8f9fa'
         }}>
-          <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '600', color: '#1f2937' }}>
+          <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
             📈 Estadísticas de Visitas por Producto
           </h3>
         </div>
@@ -633,11 +643,11 @@ function StatsSection() {
         <div style={{ padding: '0' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
-                <th style={{ padding: '12px 24px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>Producto</th>
-                <th style={{ padding: '12px 24px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>Clicks</th>
-                <th style={{ padding: '12px 24px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>Rating</th>
-                <th style={{ padding: '12px 24px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>Reviews</th>
+              <tr style={{ background: isDark ? '#2d2d2d' : '#f9fafb', borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb' }}>
+                <th style={{ padding: '12px 24px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Producto</th>
+                <th style={{ padding: '12px 24px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Clicks</th>
+                <th style={{ padding: '12px 24px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Rating</th>
+                <th style={{ padding: '12px 24px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Reviews</th>
               </tr>
             </thead>
             <tbody>
@@ -649,7 +659,7 @@ function StatsSection() {
                   transition: 'background-color 0.2s'
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#f9fafb';
+                  e.currentTarget.style.backgroundColor = isDark ? '#2d2d2d' : '#f9fafb';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = 'transparent';
@@ -667,7 +677,7 @@ function StatsSection() {
                         }}
                       />
                       <div>
-                        <div style={{ fontSize: '14px', fontWeight: '500', color: '#1f2937' }}>
+                        <div style={{ fontSize: '14px', fontWeight: '500', color: isDark ? '#ffffff' : '#1f2937' }}>
                           {product.name}
                         </div>
                         {index === 0 && (
@@ -728,9 +738,11 @@ function StatsSection() {
 
 // Componente de suscripción
 function SubscriptionSection() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  
   return (
     <div>
-      <h2 style={{ margin: '0 0 20px 0', fontSize: '24px', fontWeight: '600', color: '#1f2937' }}>
+      <h2 style={{ margin: '0 0 20px 0', fontSize: '24px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
         Gestión de Suscripción
       </h2>
       <div style={{
@@ -740,40 +752,43 @@ function SubscriptionSection() {
       }}>
         <button style={{
           padding: '20px',
-          background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+          background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
           color: 'white',
-          border: 'none',
+          border: isDark ? '1px solid #374151' : 'none',
           borderRadius: '8px',
           fontSize: '16px',
           fontWeight: '600',
           cursor: 'pointer',
-          textAlign: 'center'
+          textAlign: 'center',
+          transition: 'all 0.3s ease'
         }}>
           💳 Historial de Pagos
         </button>
         <button style={{
           padding: '20px',
-          background: 'linear-gradient(135deg, #10b981, #047857)',
+          background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #10b981, #047857)',
           color: 'white',
-          border: 'none',
+          border: isDark ? '1px solid #374151' : 'none',
           borderRadius: '8px',
           fontSize: '16px',
           fontWeight: '600',
           cursor: 'pointer',
-          textAlign: 'center'
+          textAlign: 'center',
+          transition: 'all 0.3s ease'
         }}>
           💰 Hacer Pago
         </button>
         <button style={{
           padding: '20px',
-          background: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+          background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
           color: 'white',
-          border: 'none',
+          border: isDark ? '1px solid #374151' : 'none',
           borderRadius: '8px',
           fontSize: '16px',
           fontWeight: '600',
           cursor: 'pointer',
-          textAlign: 'center'
+          textAlign: 'center',
+          transition: 'all 0.3s ease'
         }}>
           👤 Mi Cuenta
         </button>
