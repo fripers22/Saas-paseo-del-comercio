@@ -312,5 +312,131 @@ export const dashboardProducts = [
     rating: 4.9,
     reviewCount: 672,
     clicks: 298
+  },
+  {
+    id: 7,
+    name: 'Apple Watch Series 9',
+    image: 'https://images.unsplash.com/photo-1434494878577-86c23bcb06b9?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 1899000,
+    rating: 4.7,
+    reviewCount: 284,
+    clicks: 142
+  },
+  {
+    id: 8,
+    name: 'Dell XPS 15',
+    image: 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 6499000,
+    rating: 4.6,
+    reviewCount: 198,
+    clicks: 112
+  },
+  {
+    id: 9,
+    name: 'Sony WH-1000XM5',
+    image: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 1299000,
+    rating: 4.8,
+    reviewCount: 456,
+    clicks: 189
+  },
+  {
+    id: 10,
+    name: 'GoPro HERO 12',
+    image: 'https://images.unsplash.com/photo-1519638399535-1b036603ac77?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 1899000,
+    rating: 4.7,
+    reviewCount: 267,
+    clicks: 98
+  },
+  {
+    id: 11,
+    name: 'Nintendo Switch OLED',
+    image: 'https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 1599000,
+    rating: 4.8,
+    reviewCount: 543,
+    clicks: 234
+  },
+  {
+    id: 12,
+    name: 'DJI Mini 4 Pro',
+    image: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 3299000,
+    rating: 4.9,
+    reviewCount: 167,
+    clicks: 145
+  },
+  {
+    id: 13,
+    name: 'Canon EOS R6',
+    image: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 8999000,
+    rating: 4.9,
+    reviewCount: 312,
+    clicks: 178
+  },
+  {
+    id: 14,
+    name: 'Samsung Galaxy Tab S9',
+    image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 3199000,
+    rating: 4.6,
+    reviewCount: 223,
+    clicks: 156
+  },
+  {
+    id: 15,
+    name: 'Logitech MX Master 3S',
+    image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 399000,
+    rating: 4.8,
+    reviewCount: 489,
+    clicks: 201
+  },
+  {
+    id: 16,
+    name: 'Keychron K8 Pro',
+    image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 549000,
+    rating: 4.7,
+    reviewCount: 334,
+    clicks: 167
+  },
+  {
+    id: 17,
+    name: 'LG UltraWide 34"',
+    image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 2899000,
+    rating: 4.8,
+    reviewCount: 276,
+    clicks: 189
+  },
+  {
+    id: 18,
+    name: 'Razer DeathAdder V3',
+    image: 'https://images.unsplash.com/photo-1580910051074-3eb694886505?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 299000,
+    rating: 4.7,
+    reviewCount: 412,
+    clicks: 143
+  },
+  {
+    id: 19,
+    name: 'Samsung 980 Pro 2TB',
+    image: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 899000,
+    rating: 4.9,
+    reviewCount: 567,
+    clicks: 234
+  },
+  {
+    id: 20,
+    name: 'ASUS ROG Swift PG279Q',
+    image: 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=400&h=300&fit=crop&q=80&auto=format',
+    price: 2199000,
+    rating: 4.8,
+    reviewCount: 298,
+    clicks: 176
   }
 ];

@@ -79,24 +79,24 @@
   --option-text: var(--color-black);
 }
 
-/* Modo Oscuro CORREGIDO */
+/* Modo Oscuro - Consistente con category/food y resto del dashboard */
 [data-theme="dark"] {
-  --bg-primary: #121212;
-  --bg-secondary: #1E1E1E;
-  --bg-tertiary: #2D2D2D;
+  --bg-primary: #1a1a1a;              /* Consistente con dashboard */
+  --bg-secondary: #2d2d2d;            /* Consistente con dashboard */
+  --bg-tertiary: #0a0a0a;             /* Negro profundo */
   --text-primary: #FFFFFF;
   --text-secondary: #E0E0E0;
   --text-tertiary: #A0A0A0;
-  --border-primary: rgba(255, 255, 255, 0.1);
-  --card-bg: #1E1E1E;
-  --input-bg: #242424;
-  --select-bg: #242424;
+  --border-primary: #374151;          /* Bordes consistentes */
+  --card-bg: #1a1a1a;
+  --input-bg: #2d2d2d;
+  --select-bg: #2d2d2d;
   --select-text: #FFFFFF;
-  --option-bg: #242424;
+  --option-bg: #2d2d2d;
   --option-text: #FFFFFF;
   --shadow-card: 0px 8px 24px rgba(0, 0, 0, 0.3);
   --shadow-card-small: 0 4px 12px rgba(0, 0, 0, 0.25);
-  --border-color: rgba(255, 255, 255, 0.08);
+  --border-color: #374151;
 }
 
 /* ========== CÓDIGO DEL SCROLL PERSONALIZADO - SOLO PARA MÓVIL ========== */

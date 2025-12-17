@@ -90,17 +90,20 @@
   --dashboard-breakpoint-2xl: 1536px;
 }
 
-/* 🌙 MODO OSCURO */
+/* 🌙 MODO OSCURO - Consistente con Home y Category/Food */
 [data-theme="dark"] {
-  --mode-bg-primary: var(--dashboard-secondary);
-  --mode-bg-secondary: var(--dashboard-primary);
-  --mode-bg-accent: #111827;
-  --mode-text-primary: var(--dashboard-white);
-  --mode-text-secondary: #d1d5db;
-  --mode-text-muted: #9ca3af;
-  --mode-border: #374151;
-  --mode-border-hover: #4b5563;
-  --mode-shadow: rgba(0, 0, 0, 0.3);
+  --mode-bg-primary: #1a1a1a;           /* Fondo principal - mismo que category/food */
+  --mode-bg-secondary: #2d2d2d;         /* Fondo secundario */
+  --mode-bg-accent: #0a0a0a;            /* Fondo acento - negro profundo */
+  --mode-text-primary: #ffffff;         /* Texto principal */
+  --mode-text-secondary: #e0e0e0;       /* Texto secundario */
+  --mode-text-muted: #a0a0a0;           /* Texto atenuado */
+  --mode-border: #374151;               /* Bordes */
+  --mode-border-hover: #4b5563;         /* Bordes hover */
+  --mode-shadow: rgba(0, 0, 0, 0.3);    /* Sombras */
+  
+  /* Transiciones suaves para cambio de tema */
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
 /* 🔍 MODO ALTO CONTRASTE */
