@@ -19,19 +19,22 @@ import ProductModal from '../components/ProductModal';
 import useStoreViewModel from '../../viewmodel/useStoreViewModel';
 // CSS importado en _app.jsx
 
-// Mapeo de fachadas por categoría
-const CATEGORY_FACADES = {
-  technology: '/assets/facades/fachada-tecnologia.jpeg',
-  food: '/assets/facades/fachada-comidas.jpeg',
-  fashion: '/assets/facades/fachada-moda.jpeg',
-  home: '/assets/facades/fachada-hogar.jpeg',
-  health: '/assets/facades/fachada-salud.jpeg',
-  services: '/assets/facades/fachada-tecnologia.jpeg', // TODO: Agregar imagen específica
-  automotive: '/assets/facades/fachada-automotriz.jpeg',
-  toys: '/assets/facades/fachada-juguetes.jpeg',
-  professional: '/assets/facades/fachada-belleza.jpeg', // TODO: Agregar imagen específica
-  sports: '/assets/facades/fachada-deportes.jpeg',
-  beauty: '/assets/facades/fachada-belleza.jpeg',
+// Imagen de fachada predeterminada para todas las tiendas
+const DEFAULT_FACADE_IMAGE = '/assets/facades/fachada_tienda.png';
+
+// Mapeo de categorías a imágenes de fondo
+const CATEGORY_BACKGROUNDS = {
+  'technology': '/assets/categories/tecnologia.png',
+  'automotive': '/assets/categories/automotriz.png',
+  'fashion': '/assets/categories/moda.png',
+  'food': '/assets/categories/comidas.png',
+  'toys': '/assets/categories/juguetes.png',
+  // Placeholder para categorías faltantes
+  'beauty': '/assets/categories/comidas.png',
+  'sports': '/assets/categories/comidas.png',
+  'home': '/assets/categories/comidas.png',
+  'health': '/assets/categories/comidas.png',
+  'services': '/assets/categories/comidas.png',
 };
 
 const StorePage = () => {
@@ -53,6 +56,26 @@ const StorePage = () => {
     error 
   } = useStoreViewModel(parseInt(storeId), categoryType);
 
+  // Constantes
+  const showcaseItemsPerPage = 4; // 4x1 (una fila)
+  
+  // Auto-sliding effect - slider automático de productos
+  React.useEffect(() => {
+    if (!products?.length) return;
+    
+    const interval = setInterval(() => {
+      setShowcaseStartIndex(prev => {
+        const nextIndex = prev + showcaseItemsPerPage;
+        if (nextIndex >= products.length) {
+          return 0; // Reinicia desde el principio
+        }
+        return nextIndex;
+      });
+    }, 5000); // Cambiar cada 5 segundos
+    
+    return () => clearInterval(interval);
+  }, [showcaseItemsPerPage, products?.length]);
+
   const handleBack = () => {
     navigate(`/category/${categoryType}`);
   };
@@ -65,6 +88,18 @@ const StorePage = () => {
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setTimeout(() => setSelectedProduct(null), 200);
+  };
+
+  const handleNextShowcase = () => {
+    if (showcaseStartIndex + showcaseItemsPerPage < products.length) {
+      setShowcaseStartIndex(showcaseStartIndex + showcaseItemsPerPage);
+    }
+  };
+
+  const handlePrevShowcase = () => {
+    if (showcaseStartIndex > 0) {
+      setShowcaseStartIndex(Math.max(0, showcaseStartIndex - showcaseItemsPerPage));
+    }
   };
 
   if (isLoading) {
@@ -89,27 +124,14 @@ const StorePage = () => {
     );
   }
 
-  const facadeImage = store.facadeImage || CATEGORY_FACADES[categoryType] || CATEGORY_FACADES.technology;
+  const facadeImage = store.facadeImage || DEFAULT_FACADE_IMAGE;
   const displayProducts = featuredProducts.slice(0, 4);
   
   // Productos para el showcase con navegación
-  const showcaseItemsPerPage = 8; // 4x2
   const allShowcaseProducts = products;
   const showcaseProducts = allShowcaseProducts.slice(showcaseStartIndex, showcaseStartIndex + showcaseItemsPerPage);
   const hasMoreShowcase = showcaseStartIndex + showcaseItemsPerPage < allShowcaseProducts.length;
   const hasPrevShowcase = showcaseStartIndex > 0;
-
-  const handleNextShowcase = () => {
-    if (hasMoreShowcase) {
-      setShowcaseStartIndex(showcaseStartIndex + showcaseItemsPerPage);
-    }
-  };
-
-  const handlePrevShowcase = () => {
-    if (hasPrevShowcase) {
-      setShowcaseStartIndex(Math.max(0, showcaseStartIndex - showcaseItemsPerPage));
-    }
-  };
 
   // Formatear precio con separadores de miles
   const formatPrice = (price) => {
@@ -148,17 +170,18 @@ const StorePage = () => {
             <div className="showcase-container">
               
               {/* Flecha izquierda */}
-              {hasPrevShowcase && (
-                <button 
-                  className="showcase-arrow showcase-arrow--left"
-                  onClick={handlePrevShowcase}
-                  aria-label="Anterior"
-                >
-                  ←
-                </button>
-              )}
+              <button 
+                className="showcase-arrow showcase-arrow--left"
+                onClick={handlePrevShowcase}
+                aria-label="Anterior"
+                title="Anterior"
+                disabled={!hasPrevShowcase}
+                style={{ opacity: hasPrevShowcase ? 1 : 0.5 }}
+              >
+                ←
+              </button>
               
-              {/* Grilla de productos 4x2 */}
+              {/* Grilla de productos 4x1 */}
               <div className="showcase-grid">
                 {showcaseProducts.map((product, index) => (
                   <div 
@@ -197,15 +220,16 @@ const StorePage = () => {
               </div>
               
               {/* Flecha derecha */}
-              {hasMoreShowcase && (
-                <button 
-                  className="showcase-arrow showcase-arrow--right"
-                  onClick={handleNextShowcase}
-                  aria-label="Siguiente"
-                >
-                  →
-                </button>
-              )}
+              <button 
+                className="showcase-arrow showcase-arrow--right"
+                onClick={handleNextShowcase}
+                aria-label="Siguiente"
+                title="Siguiente"
+                disabled={!hasMoreShowcase}
+                style={{ opacity: hasMoreShowcase ? 1 : 0.5 }}
+              >
+                →
+              </button>
               
             </div>
           </div>
@@ -220,6 +244,42 @@ const StorePage = () => {
             {!store.logo && <span>🏪</span>}
           </div>
           
+        </div>
+      </section>
+
+      {/* Sección de horarios de atención */}
+      <section className="store-hours-section">
+        <div className="store-header-container">
+          <div className="store-hours-content">
+            <h2 className="store-hours-title">Horarios de Atención</h2>
+            
+            <div className="hours-grid">
+              {['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map((day, idx) => {
+                const dayData = store.businessDays?.[idx] || { isOpen: true, openTime: '08:00', closeTime: '22:00' };
+                
+                // Convertir hora militar a AM/PM
+                const formatTime = (time) => {
+                  if (!time) return '';
+                  const [hours, minutes] = time.split(':');
+                  const hour = parseInt(hours);
+                  const ampm = hour >= 12 ? 'PM' : 'AM';
+                  const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+                  return `${displayHour}:${minutes} ${ampm}`;
+                };
+                
+                return (
+                  <div key={day} className={`hour-card ${dayData.isOpen ? 'open' : 'closed'}`}>
+                    <span className="day-name">{day}</span>
+                    <span className="day-hours">
+                      {dayData.isOpen 
+                        ? `${formatTime(dayData.openTime)} - ${formatTime(dayData.closeTime)}` 
+                        : 'Cerrado'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -325,42 +385,6 @@ const StorePage = () => {
                 →
               </button>
             )}
-          </div>
-        </div>
-      </section>
-
-      {/* Sección de horarios de atención */}
-      <section className="store-hours-section">
-        <div className="store-header-container">
-          <div className="store-hours-content">
-            <h2 className="store-hours-title">Horarios de Atención</h2>
-            
-            <div className="hours-grid">
-              {['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map((day, idx) => {
-                const dayData = store.businessDays?.[idx] || { isOpen: true, openTime: '08:00', closeTime: '22:00' };
-                
-                // Convertir hora militar a AM/PM
-                const formatTime = (time) => {
-                  if (!time) return '';
-                  const [hours, minutes] = time.split(':');
-                  const hour = parseInt(hours);
-                  const ampm = hour >= 12 ? 'PM' : 'AM';
-                  const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
-                  return `${displayHour}:${minutes} ${ampm}`;
-                };
-                
-                return (
-                  <div key={day} className={`hour-card ${dayData.isOpen ? 'open' : 'closed'}`}>
-                    <span className="day-name">{day}</span>
-                    <span className="day-hours">
-                      {dayData.isOpen 
-                        ? `${formatTime(dayData.openTime)} - ${formatTime(dayData.closeTime)}` 
-                        : 'Cerrado'}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
           </div>
         </div>
       </section>

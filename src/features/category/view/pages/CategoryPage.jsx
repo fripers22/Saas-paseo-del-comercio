@@ -26,7 +26,7 @@ import { ProductDetailModal, useProductModal } from '../../../products';
 import Footer from '../../../../shared/components/Footer';
 // CSS importado en _app.jsx
 
-// Mapeo de IDs de categoría a nombres, iconos e imágenes de fondo
+// Mapeo de IDs de categoría a nombres, iconos e imágenes de fondo para HEADER
 const CATEGORY_CONFIG = {
   technology: { 
     name: 'Tecnología', 
@@ -83,6 +83,21 @@ const CATEGORY_CONFIG = {
     icon: '/assets/IconsButtonsHome/esmalte.avif',
     backgroundImage: '/assets/fondocards/fbelleza.avif'
   },
+};
+
+// Mapeo de categorías a imágenes de fondo para SECCIÓN DE PRODUCTOS
+const CATEGORY_PRODUCTS_BACKGROUNDS = {
+  'technology': '/assets/categories/tecnologia.png',
+  'automotive': '/assets/categories/automotriz.png',
+  'fashion': '/assets/categories/moda.png',
+  'food': '/assets/categories/comidas.png',
+  'toys': '/assets/categories/juguetes.png',
+  // Placeholder para categorías faltantes
+  'beauty': '/assets/categories/comidas.png',
+  'sports': '/assets/categories/comidas.png',
+  'home': '/assets/categories/comidas.png',
+  'health': '/assets/categories/comidas.png',
+  'services': '/assets/categories/comidas.png',
 };
 
 const PRODUCTS_PER_PAGE_DESKTOP = 12; // 4x3 grid
@@ -248,6 +263,7 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
             formatPrice={formatPrice}
             onProductClick={openProductModal}
             title={`Productos de ${categoryName}`}
+            backgroundImage={CATEGORY_PRODUCTS_BACKGROUNDS[categoryType] || CATEGORY_PRODUCTS_BACKGROUNDS['food']}
           />
           
           {/* Paginación */}
