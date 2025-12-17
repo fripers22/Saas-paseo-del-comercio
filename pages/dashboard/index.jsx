@@ -332,7 +332,7 @@ function StatsSection() {
         borderRadius: '8px',
         flexWrap: 'wrap'
       }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: '1', minWidth: '150px' }}>
           <label style={{ fontSize: '12px', fontWeight: '500', color: isDark ? '#a0a0a0' : '#6b7280' }}>
             Período de tiempo:
           </label>
@@ -346,7 +346,8 @@ function StatsSection() {
               fontSize: '14px',
               background: isDark ? '#1a1a1a' : 'white',
               color: isDark ? '#ffffff' : '#1f2937',
-              cursor: 'pointer'
+              cursor: 'pointer',
+              width: '100%'
             }}
           >
             {filters.timeRanges.map((range) => (
@@ -357,7 +358,7 @@ function StatsSection() {
           </select>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: '1', minWidth: '150px' }}>
           <label style={{ fontSize: '12px', fontWeight: '500', color: isDark ? '#a0a0a0' : '#6b7280' }}>
             Producto específico:
           </label>
@@ -371,7 +372,8 @@ function StatsSection() {
               fontSize: '14px',
               background: isDark ? '#1a1a1a' : 'white',
               color: isDark ? '#ffffff' : '#1f2937',
-              cursor: 'pointer'
+              cursor: 'pointer',
+              width: '100%'
             }}
           >
             {availableProducts.map((product) => (
@@ -406,10 +408,10 @@ function StatsSection() {
       {/* Cards principales de estadísticas */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-        gap: '20px',
-        marginBottom: '32px'
-      }}>
+        gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+        gap: '12px',
+        marginBottom: '24px'
+      }} className="stats-kpi-cards">
         {/* Visitas a la tienda */}
         <div style={{
           background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #3b82f6, #1e40af)',
@@ -469,9 +471,9 @@ function StatsSection() {
       {/* Gráficas */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: '2fr 1fr',
-        gap: '24px',
-        marginBottom: '32px'
+        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+        gap: '16px',
+        marginBottom: '24px'
       }}>
         {/* Gráfica de área - Visitas por meses */}
         <div style={{
@@ -645,8 +647,8 @@ function StatsSection() {
           </h3>
         </div>
         
-        <div style={{ padding: '0' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <div style={{ padding: '0', overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '500px' }}>
             <thead>
               <tr style={{ background: isDark ? '#2d2d2d' : '#f9fafb', borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb' }}>
                 <th style={{ padding: '12px 24px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Producto</th>
@@ -730,11 +732,84 @@ function StatsSection() {
         </div>
       </div>
       
-      {/* Estilos para animación */}
+      {/* Estilos para animación y responsive */}
       <style jsx>{`
         @keyframes spin {
           0% { transform: rotate(0deg); }
           100% { transform: rotate(360deg); }
+        }
+        
+        .stats-kpi-cards {
+          width: 100%;
+          overflow-x: hidden;
+        }
+        
+        @media (max-width: 768px) {
+          svg {
+            height: 180px !important;
+          }
+          
+          h2 {
+            font-size: 20px !important;
+          }
+          
+          h3 {
+            font-size: 16px !important;
+            padding: 12px 16px !important;
+          }
+        }
+        
+        @media (max-width: 600px) {
+          .stats-kpi-cards {
+            grid-template-columns: 1fr !important;
+            gap: 12px !important;
+          }
+        }
+        
+        @media (max-width: 480px) {
+          svg {
+            height: 150px !important;
+            width: 100% !important;
+          }
+          
+          h2 {
+            font-size: 18px !important;
+            margin-bottom: 16px !important;
+          }
+          
+          div[style*="padding: 24px"] {
+            padding: 12px !important;
+          }
+          
+          div[style*="padding: 20px 24px"] {
+            padding: 12px 16px !important;
+          }
+          
+          div[style*="fontSize: '28px'"] {
+            font-size: 24px !important;
+          }
+          
+          div[style*="fontSize: '24px'"] {
+            font-size: 20px !important;
+          }
+        }
+        
+        @media (max-width: 380px) {
+          svg {
+            height: 120px !important;
+          }
+          
+          h2 {
+            font-size: 16px !important;
+          }
+          
+          div[style*="fontSize: '28px'"] {
+            font-size: 20px !important;
+          }
+          
+          div[style*="fontSize: '24px'"] {
+            font-size: 18px !important;
+          }
         }
       `}</style>
     </div>

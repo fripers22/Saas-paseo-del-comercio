@@ -579,7 +579,129 @@
     font-size: 14px;
   }
 }
+/* ============================================ */
+/* SEGUNDA FILA MÓVIL - Búsqueda + Acciones */
+/* ============================================ */
+.dashboard-header-search-row {
+  display: none;
+}
 
+.header-search-mobile {
+  display: none;
+}
+
+.dashboard-header-actions-mobile {
+  display: none;
+}
+
+/* Responsive móvil */
+@media (max-width: 1024px) {
+  .dashboard-responsive-header {
+    height: auto;
+    min-height: 80px;
+  }
+
+  /* Ocultar búsqueda y acciones de desktop */
+  .header-center-desktop,
+  .dashboard-header-actions-desktop {
+    display: none !important;
+  }
+
+  /* Mostrar segunda fila en móvil */
+  .dashboard-header-search-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem 0.75rem;
+    width: 100%;
+  }
+
+  /* Búsqueda 75% */
+  .header-search-mobile {
+    display: block;
+    flex: 0 0 75%;
+    max-width: 75%;
+  }
+
+  .header-search-mobile .search-form {
+    position: relative;
+    width: 100%;
+  }
+
+  .header-search-mobile .search-input {
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    font-size: 0.9rem;
+    padding: 0.5rem 2.5rem 0.5rem 1rem;
+    border-radius: 20px;
+    box-sizing: border-box;
+  }
+
+  .header-search-mobile .search-btn {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  /* Acciones 25% */
+  .dashboard-header-actions-mobile {
+    display: flex;
+    flex: 0 0 25%;
+    max-width: 25%;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .dashboard-action-btn-mobile {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #374151;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  [data-theme="dark"] .dashboard-action-btn-mobile {
+    background: #374151;
+    color: #f9fafb;
+  }
+
+  .dashboard-action-btn-mobile:active {
+    transform: scale(0.95);
+  }
+
+  .dashboard-action-btn-mobile .action-icon {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-search-mobile .search-input {
+    font-size: 0.85rem;
+    height: 38px;
+    min-height: 38px;
+    max-height: 38px;
+  }
+
+  .dashboard-action-btn-mobile {
+    width: 38px;
+    height: 38px;
+  }
+
+  .dashboard-action-btn-mobile .action-icon {
+    font-size: 1.1rem;
+  }
+}
 @media (max-width: 480px) {
   .dashboard-header-content {
     padding: 0.5rem 0.75rem;
