@@ -318,16 +318,16 @@ function StatsSection() {
   
   return (
     <div>
-      <h2 style={{ margin: '0 0 24px 0', fontSize: '24px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
+      <h2 style={{ margin: '0 0 8px 0', fontSize: '20px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
         📊 Estadísticas de tu Tienda
       </h2>
       
       {/* Filtros */}
       <div style={{
         display: 'flex',
-        gap: '16px',
-        marginBottom: '24px',
-        padding: '16px',
+        gap: '12px',
+        marginBottom: '12px',
+        padding: '8px',
         background: isDark ? '#2d2d2d' : '#f8f9fa',
         borderRadius: '8px',
         flexWrap: 'wrap'
@@ -408,26 +408,26 @@ function StatsSection() {
       {/* Cards principales de estadísticas */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-        gap: '12px',
-        marginBottom: '24px'
+        gridTemplateColumns: 'repeat(2, 1fr)',
+        gap: '8px',
+        marginBottom: '12px'
       }} className="stats-kpi-cards">
         {/* Visitas a la tienda */}
         <div style={{
           background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #3b82f6, #1e40af)',
           color: 'white',
-          padding: '24px',
-          borderRadius: '12px',
+          padding: '10px 8px',
+          borderRadius: '8px',
           border: isDark ? '1px solid #374151' : 'none',
-          boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
+          boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
         }}>
-          <div style={{ fontSize: '24px', marginBottom: '8px' }}>�</div>
-          <div style={{ fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>
+          <div style={{ fontSize: '16px', marginBottom: '2px' }}>👁️</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', marginBottom: '1px' }}>
             {statsData.totalViews?.toLocaleString('es-CO') || '0'}
           </div>
-          <div style={{ fontSize: '14px', opacity: 0.9 }}>Total Clicks</div>
-          <div style={{ fontSize: '12px', marginTop: '8px', opacity: 0.8 }}>
-            {selectedProduct === 'all' ? 'Todos los productos' : 'Producto seleccionado'}
+          <div style={{ fontSize: '11px', opacity: 0.9 }}>Total Clicks</div>
+          <div style={{ fontSize: '9px', marginTop: '2px', opacity: 0.8 }}>
+            {selectedProduct === 'all' ? 'Todos' : 'Seleccionado'}
           </div>
         </div>
         
@@ -435,35 +435,39 @@ function StatsSection() {
         <div style={{
           background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #10b981, #047857)',
           color: 'white',
-          padding: '24px',
-          borderRadius: '12px',
+          padding: '10px 8px',
+          borderRadius: '8px',
           border: isDark ? '1px solid #374151' : 'none',
-          boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
+          boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
         }}>
-          <div style={{ fontSize: '24px', marginBottom: '8px' }}>�</div>
-          <div style={{ fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>
+          <div style={{ fontSize: '16px', marginBottom: '2px' }}>📈</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', marginBottom: '1px' }}>
             {statsData.averageDaily || '0'}
           </div>
-          <div style={{ fontSize: '14px', opacity: 0.9 }}>Promedio Diario</div>
-          <div style={{ fontSize: '12px', marginTop: '8px', opacity: 0.8 }}>Clicks por día</div>
+          <div style={{ fontSize: '11px', opacity: 0.9 }}>Promedio Diario</div>
+          <div style={{ fontSize: '9px', marginTop: '2px', opacity: 0.8 }}>Clicks/día</div>
         </div>
         
         {/* Producto más visto */}
         <div style={{
           background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
           color: 'white',
-          padding: '24px',
-          borderRadius: '12px',
+          padding: '10px 8px',
+          borderRadius: '8px',
           border: isDark ? '1px solid #374151' : 'none',
-          boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
+          boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+          gridColumn: '1 / -1',
+          maxWidth: '300px',
+          margin: '0 auto',
+          width: '100%'
         }}>
-          <div style={{ fontSize: '24px', marginBottom: '8px' }}>�</div>
-          <div style={{ fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>
+          <div style={{ fontSize: '16px', marginBottom: '2px' }}>🔥</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', marginBottom: '1px' }}>
             {statsData.growthRate > 0 ? '+' : ''}{statsData.growthRate || 0}%
           </div>
-          <div style={{ fontSize: '14px', opacity: 0.9 }}>Tasa de Crecimiento</div>
-          <div style={{ fontSize: '12px', marginTop: '8px', opacity: 0.8 }}>
-            vs período anterior
+          <div style={{ fontSize: '11px', opacity: 0.9 }}>Crecimiento</div>
+          <div style={{ fontSize: '9px', marginTop: '2px', opacity: 0.8 }}>
+            vs anterior
           </div>
         </div>
       </div>
@@ -471,9 +475,9 @@ function StatsSection() {
       {/* Gráficas */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-        gap: '16px',
-        marginBottom: '24px'
+        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+        gap: '12px',
+        marginBottom: '16px'
       }}>
         {/* Gráfica de área - Visitas por meses */}
         <div style={{
@@ -488,15 +492,15 @@ function StatsSection() {
             borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
             background: isDark ? '#2d2d2d' : '#f8f9fa'
           }}>
-            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
+            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
               📈 Visitas por Mes
             </h3>
-            <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: isDark ? '#a0a0a0' : '#6b7280' }}>
+            <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: isDark ? '#a0a0a0' : '#6b7280' }}>
               Evolución de visitas en el {selectedTimeRange === 'lastyear' ? 'último año' : 'período seleccionado'}
             </p>
           </div>
-          <div style={{ padding: '24px' }}>
-            <svg width="100%" height="250" style={{ overflow: 'visible' }}>
+          <div style={{ padding: '8px 4px', overflowX: 'auto' }}>
+            <svg width="100%" height="160" viewBox="0 0 350 160" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
               {/* Ejes y cuadrícula */}
               <defs>
                 <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -509,22 +513,36 @@ function StatsSection() {
               {[0, 1, 2, 3, 4].map(i => (
                 <line
                   key={i}
-                  x1="50"
-                  y1={40 + (i * 40)}
-                  x2="95%"
-                  y2={40 + (i * 40)}
-                  stroke="#f1f5f9"
-                  strokeWidth="1"
+                  x1="35"
+                  y1={20 + (i * 25)}
+                  x2="340"
+                  y2={20 + (i * 25)}
+                  stroke={isDark ? '#374151' : '#e5e7eb'}
+                  strokeWidth="0.5"
                 />
+              ))}
+              
+              {/* Etiquetas del eje Y */}
+              {[1500, 1125, 750, 375, 0].map((value, index) => (
+                <text
+                  key={index}
+                  x="30"
+                  y={24 + (index * 25)}
+                  textAnchor="end"
+                  fontSize="9"
+                  fill={isDark ? '#9ca3af' : '#6b7280'}
+                >
+                  {value}
+                </text>
               ))}
               
               {/* Área de la gráfica */}
               <path
                 d={chartData.timeBased && chartData.timeBased.length > 0 
-                  ? `M 50 ${200 - (chartData.timeBased[0].value / Math.max(...chartData.timeBased.map(p => p.value)) || 1) * 160} ${chartData.timeBased.map((point, index) => 
-                    `L ${50 + (index * 60)} ${200 - (point.value / Math.max(...chartData.timeBased.map(p => p.value)) || 1) * 160}`
-                  ).join(' ')} L ${50 + (chartData.timeBased.length - 1) * 60} 200 L 50 200 Z`
-                  : 'M 50 200 L 50 200 Z'
+                  ? `M 40 ${120 - (chartData.timeBased[0].value / Math.max(...chartData.timeBased.map(p => p.value)) || 1) * 100} ${chartData.timeBased.map((point, index) => 
+                    `L ${40 + (index * 50)} ${120 - (point.value / Math.max(...chartData.timeBased.map(p => p.value)) || 1) * 100}`
+                  ).join(' ')} L ${40 + (chartData.timeBased.length - 1) * 50} 120 L 40 120 Z`
+                  : 'M 40 120 L 40 120 Z'
                 }
                 fill="url(#areaGradient)"
                 stroke="#3b82f6"
@@ -535,12 +553,12 @@ function StatsSection() {
               {chartData.timeBased && chartData.timeBased.map((point, index) => (
                 <circle
                   key={index}
-                  cx={50 + (index * 60)}
-                  cy={200 - (point.value / Math.max(...chartData.timeBased.map(p => p.value)) || 1) * 160}
-                  r="4"
+                  cx={40 + (index * 50)}
+                  cy={120 - (point.value / Math.max(...chartData.timeBased.map(p => p.value)) || 1) * 100}
+                  r="3"
                   fill="#3b82f6"
                   stroke="white"
-                  strokeWidth="2"
+                  strokeWidth="1.5"
                 />
               ))}
               
@@ -548,27 +566,13 @@ function StatsSection() {
               {chartData.timeBased && chartData.timeBased.map((point, index) => (
                 <text
                   key={index}
-                  x={50 + (index * 60)}
-                  y={220}
+                  x={40 + (index * 50)}
+                  y={140}
                   textAnchor="middle"
-                  fontSize="12"
-                  fill="#6b7280"
+                  fontSize="10"
+                  fill={isDark ? '#9ca3af' : '#6b7280'}
                 >
                   {point.label}
-                </text>
-              ))}
-              
-              {/* Etiquetas del eje Y */}
-              {[0, 375, 750, 1125, 1500].map((value, index) => (
-                <text
-                  key={index}
-                  x="40"
-                  y={205 - (index * 40)}
-                  textAnchor="end"
-                  fontSize="12"
-                  fill="#6b7280"
-                >
-                  {value}
                 </text>
               ))}
             </svg>
@@ -584,42 +588,42 @@ function StatsSection() {
           overflow: 'hidden'
         }}>
           <div style={{
-            padding: '20px 24px',
+            padding: '10px 8px',
             borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
             background: isDark ? '#2d2d2d' : '#f8f9fa'
           }}>
-            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
+            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
               📊 Top Productos
             </h3>
           </div>
-          <div style={{ padding: '24px' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ padding: '12px 8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {chartData.productViews.slice(0, 5).map((product, index) => (
-                <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <div style={{ 
-                    width: '8px', 
-                    height: '8px', 
+                    width: '6px', 
+                    height: '6px', 
                     borderRadius: '50%', 
                     background: product.color 
                   }}></div>
-                  <div style={{ fontSize: '12px', width: '80px', overflow: 'hidden' }}>
+                  <div style={{ fontSize: '11px', width: '70px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {product.name}
                   </div>
                   <div style={{ 
                     flex: 1, 
-                    height: '8px', 
+                    height: '6px', 
                     background: isDark ? '#374151' : '#f1f5f9', 
-                    borderRadius: '4px',
+                    borderRadius: '3px',
                     overflow: 'hidden'
                   }}>
                     <div style={{
                       width: `${(product.views / Math.max(...chartData.productViews.map(p => p.views))) * 100}%`,
                       height: '100%',
                       background: product.color,
-                      borderRadius: '4px'
+                      borderRadius: '3px'
                     }}></div>
                   </div>
-                  <div style={{ fontSize: '12px', fontWeight: '500', color: isDark ? '#e0e0e0' : '#374151', minWidth: '30px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: '500', color: isDark ? '#e0e0e0' : '#374151', minWidth: '25px', textAlign: 'right' }}>
                     {product.views}
                   </div>
                 </div>
@@ -638,23 +642,23 @@ function StatsSection() {
         overflow: 'hidden'
       }}>
         <div style={{
-          padding: '20px 24px',
+          padding: '12px 16px',
           borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
           background: isDark ? '#2d2d2d' : '#f8f9fa'
         }}>
-          <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
+          <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
             📈 Estadísticas de Visitas por Producto
           </h3>
         </div>
         
         <div style={{ padding: '0', overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '500px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '400px' }}>
             <thead>
               <tr style={{ background: isDark ? '#2d2d2d' : '#f9fafb', borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb' }}>
-                <th style={{ padding: '12px 24px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Producto</th>
-                <th style={{ padding: '12px 24px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Clicks</th>
-                <th style={{ padding: '12px 24px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Rating</th>
-                <th style={{ padding: '12px 24px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Reviews</th>
+                <th style={{ padding: '8px 6px', textAlign: 'left', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Producto</th>
+                <th style={{ padding: '8px 6px', textAlign: 'center', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Clicks</th>
+                <th style={{ padding: '8px 6px', textAlign: 'center', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Rating</th>
+                <th style={{ padding: '8px 6px', textAlign: 'center', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Reviews</th>
               </tr>
             </thead>
             <tbody>
@@ -671,57 +675,57 @@ function StatsSection() {
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = 'transparent';
                 }}>
-                  <td style={{ padding: '16px 24px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <td style={{ padding: '10px 6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <img 
                         src={product.image} 
                         alt={product.name}
                         style={{
-                          width: '40px',
-                          height: '40px',
+                          width: '32px',
+                          height: '32px',
                           borderRadius: '6px',
                           objectFit: 'cover'
                         }}
                       />
                       <div>
-                        <div style={{ fontSize: '14px', fontWeight: '500', color: isDark ? '#ffffff' : '#1f2937' }}>
+                        <div style={{ fontSize: '13px', fontWeight: '500', color: isDark ? '#ffffff' : '#1f2937' }}>
                           {product.name}
                         </div>
                         {index === 0 && (
                           <span style={{
-                            fontSize: '10px',
+                            fontSize: '9px',
                             background: '#10b981',
                             color: 'white',
-                            padding: '2px 6px',
-                            borderRadius: '10px',
+                            padding: '2px 4px',
+                            borderRadius: '8px',
                             fontWeight: '500'
-                          }}>MÁS VISTO</span>
+                          }}>TOP</span>
                         )}
                       </div>
                     </div>
                   </td>
-                  <td style={{ padding: '16px 24px', textAlign: 'center' }}>
+                  <td style={{ padding: '10px 6px', textAlign: 'center' }}>
                     <span style={{
-                      fontSize: '14px',
+                      fontSize: '13px',
                       fontWeight: '600',
                       color: '#1f2937',
                       background: '#f0f9ff',
-                      padding: '4px 8px',
-                      borderRadius: '6px'
+                      padding: '3px 6px',
+                      borderRadius: '4px'
                     }}>
                       {product.clicks}
                     </span>
                   </td>
-                  <td style={{ padding: '16px 24px', textAlign: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                      <span style={{ color: '#fbbf24', fontSize: '12px' }}>★</span>
-                      <span style={{ fontSize: '13px', fontWeight: '500', color: '#1f2937' }}>
+                  <td style={{ padding: '10px 6px', textAlign: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px' }}>
+                      <span style={{ color: '#fbbf24', fontSize: '11px' }}>★</span>
+                      <span style={{ fontSize: '12px', fontWeight: '500', color: '#1f2937' }}>
                         {product.rating}
                       </span>
                     </div>
                   </td>
-                  <td style={{ padding: '16px 24px', textAlign: 'center' }}>
-                    <span style={{ fontSize: '13px', color: '#6b7280' }}>
+                  <td style={{ padding: '10px 6px', textAlign: 'center' }}>
+                    <span style={{ fontSize: '12px', color: '#6b7280' }}>
                       {product.reviewCount}
                     </span>
                   </td>
@@ -759,38 +763,66 @@ function StatsSection() {
           }
         }
         
-        @media (max-width: 600px) {
+        @media (max-width: 768px) {
           .stats-kpi-cards {
-            grid-template-columns: 1fr !important;
-            gap: 12px !important;
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 8px !important;
+          }
+        }
+        
+        @media (max-width: 480px) {
+          .stats-kpi-cards {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 6px !important;
+          }
+          
+          .stats-kpi-cards > div:nth-child(3) {
+            grid-column: 1 / -1 !important;
+            max-width: 250px !important;
           }
         }
         
         @media (max-width: 480px) {
           svg {
-            height: 150px !important;
+            height: 160px !important;
             width: 100% !important;
           }
           
           h2 {
-            font-size: 18px !important;
-            margin-bottom: 16px !important;
+            font-size: 16px !important;
+            margin-bottom: 8px !important;
           }
           
-          div[style*="padding: 24px"] {
-            padding: 12px !important;
+          .stats-kpi-cards > div {
+            padding: 8px 6px !important;
           }
           
-          div[style*="padding: 20px 24px"] {
-            padding: 12px 16px !important;
+          table {
+            font-size: 11px !important;
+            min-width: 100% !important;
           }
           
-          div[style*="fontSize: '28px'"] {
-            font-size: 24px !important;
+          table th {
+            padding: 6px 4px !important;
+            font-size: 10px !important;
           }
           
-          div[style*="fontSize: '24px'"] {
-            font-size: 20px !important;
+          table td {
+            padding: 8px 4px !important;
+          }
+          
+          table img {
+            width: 28px !important;
+            height: 28px !important;
+          }
+          
+          div[style*="padding: '12px'"] {
+            padding: 8px 4px !important;
+          }
+          
+          div[style*="borderRadius: '12px'"] {
+            border-radius: 8px !important;
+          }
           }
         }
         
