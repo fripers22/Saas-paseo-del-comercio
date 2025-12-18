@@ -1,5 +1,5 @@
 'use client';
-import { useUser, SignOutButton } from "@clerk/nextjs";
+import { useUser, UserButton } from "@clerk/nextjs";
 
 import { useState } from 'react';
 import { useNavigate } from '../../../lib/navigation';
@@ -171,24 +171,48 @@ export function Header({ onNavigate }) {
           </button>
 
           {/* Botones de autenticación */}
-          <div className="header-auth">
-            <button className="auth-btn auth-btn--login" onClick={handleLoginClick}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                <circle cx="12" cy="7" r="4"/>
-              </svg>
-              <span>Iniciar Sesión</span>
-            </button>
-            <button className="auth-btn auth-btn--register" onClick={handleRegisterClick}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <line x1="19" y1="8" x2="19" y2="14"/>
-                <line x1="22" y1="11" x2="16" y2="11"/>
-              </svg>
-              <span className="auth-btn-text">Soy Emprendedor</span>
-            </button>
-          </div>
+<div className="header-auth">
+  {!isSignedIn ? (
+    <>
+      <button className="auth-btn auth-btn--login" onClick={handleLoginClick}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Iniciar Sesión</span>
+      </button>
+
+      <button className="auth-btn auth-btn--register" onClick={handleRegisterClick}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <line x1="19" y1="8" x2="19" y2="14"/>
+          <line x1="22" y1="11" x2="16" y2="11"/>
+        </svg>
+        <span className="auth-btn-text">Soy Emprendedor</span>
+      </button>
+    </>
+  ) : (
+    <div className="header-user">
+      <UserButton
+        afterSignOutUrl="/"
+        appearance={{
+          elements: {
+            avatarBox: {
+              width: "40px",
+              height: "40px",
+              borderRadius: "9999px",
+              border: "2px solid #8b5cf6",
+            },
+          },
+        }}
+      />
+    </div>
+  )}
+</div>
+
+
+
         </div>
       </div>
 
