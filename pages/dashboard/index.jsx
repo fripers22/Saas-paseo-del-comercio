@@ -5,7 +5,7 @@ import dynamicStats, { registerProductClick, getProductStats, getAvailableProduc
 
 const SellerDashboard = dynamic(() => import('../../src/store/view/pages/SellerDashboard'), {
   ssr: false,
-  loading: () => <div style={{ padding: '20px', textAlign: 'center' }}>Cargando dashboard...</div>
+  loading: () => <div style={{ padding: '20px', textAlign: 'center' }}>Cargando Panel de control...</div>
 });
 
 const DashboardStats = dynamic(() => import('../../src/store/view/components/DashboardStats'), {

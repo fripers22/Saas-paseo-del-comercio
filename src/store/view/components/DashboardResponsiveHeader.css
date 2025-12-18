@@ -543,7 +543,7 @@
   }
   
   .dashboard-title-text {
-    display: none;
+    font-size: 1rem;
   }
   
   .header-center {
