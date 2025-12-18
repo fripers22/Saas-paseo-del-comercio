@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from '../../../../lib/navigation';
 import { ConfirmModal } from '../../../../shared/components/Modal/Modal';
 import { useTheme } from '../../../../shared/context/ThemeContext';
@@ -21,18 +21,18 @@ export function CreateProductPage() {
   const { theme, toggleTheme, isDark } = useTheme();
   
   // ========== BACKGROUND DINÁMICO SEGÚN TEMA GLOBAL ==========
- const backgroundStyle = {
-  minHeight: '100vh',
-  backgroundImage: isDark 
-    ? 'linear-gradient(135deg, #121212 0%, #1e1e1e 100%)'
-    : ' url(/assets/ImagesBackgroundHome/difuminada2.png)',
-  backgroundSize: 'cover',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
-  backgroundAttachment: 'fixed',
-  position: 'relative',
-  transition: 'background 0.3s ease'
-};
+  const backgroundStyle = {
+    minHeight: '100vh',
+    backgroundImage: isDark 
+      ? 'linear-gradient(135deg, #121212 0%, #1e1e1e 100%)'
+      : ' url(/assets/ImagesBackgroundHome/difuminada2.png)',
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    backgroundRepeat: 'no-repeat',
+    backgroundAttachment: 'fixed',
+    position: 'relative',
+    transition: 'background 0.3s ease'
+  };
   
   // ========== ESTADOS PRINCIPALES ==========
   const [productData, setProductData] = useState(initialProductData);
@@ -40,12 +40,15 @@ export function CreateProductPage() {
   const [loading, setLoading] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showExampleModal, setShowExampleModal] = useState(false);
+  const [showClearFormModal, setShowClearFormModal] = useState(false);
+  const [showSecurityModal, setShowSecurityModal] = useState(false); // Nuevo estado para modal de seguridad
   const [newProductId, setNewProductId] = useState('');
   const [storeId, setStoreId] = useState('');
 
   // ========== SISTEMA 1: ETIQUETAS SIMPLES ==========
   const [simpleTags, setSimpleTags] = useState([]);
   const [newSimpleTagContent, setNewSimpleTagContent] = useState('');
+  const tagIdCounter = useRef(1);
 
   // ========== SISTEMA 2: DETALLES PERSONALIZADOS ==========
   const [customDetails, setCustomDetails] = useState([]);
@@ -61,6 +64,37 @@ export function CreateProductPage() {
     }
   }, []);
 
+  // ========== FUNCIÓN PARA DETECTAR DATOS DE EJEMPLO ==========
+  const isExampleData = () => {
+    // Verificar datos básicos del producto
+    const isProductDataExample = 
+      productData.nombre_producto === exampleProductData.nombre_producto &&
+      productData.descripcion === exampleProductData.descripcion &&
+      productData.precio_base === exampleProductData.precio_base &&
+      productData.cantidad === exampleProductData.cantidad &&
+      productData.categoria === exampleProductData.categoria &&
+      productData.estado === exampleProductData.estado;
+    
+    // Verificar etiquetas simples (comparar contenido)
+    const isSimpleTagsExample = 
+      simpleTags.length === exampleSimpleTags.length &&
+      simpleTags.every((tag, index) => 
+        index < exampleSimpleTags.length && 
+        tag.content === exampleSimpleTags[index].content
+      );
+    
+    // Verificar detalles personalizados
+    const isCustomDetailsExample = 
+      customDetails.length === exampleCustomDetails.length &&
+      customDetails.every((detail, index) => 
+        index < exampleCustomDetails.length && 
+        detail.title === exampleCustomDetails[index].title &&
+        detail.description === exampleCustomDetails[index].description
+      );
+    
+    return isProductDataExample && isSimpleTagsExample && isCustomDetailsExample;
+  };
+
   // ========== FUNCIONES PARA ETIQUETAS SIMPLES ==========
   const addSimpleTag = () => {
     if (newSimpleTagContent.trim() === '') {
@@ -69,10 +103,11 @@ export function CreateProductPage() {
     }
     
     const newTag = {
-      id: Date.now(),
+      id: `tag_${tagIdCounter.current}`,
       content: newSimpleTagContent.trim()
     };
     
+    tagIdCounter.current += 1;
     setSimpleTags([...simpleTags, newTag]);
     setNewSimpleTagContent('');
   };
@@ -94,16 +129,16 @@ export function CreateProductPage() {
     }
     
     const newDetail = {
-      id: nextDetailId,
+      id: `detail_${nextDetailId}`,
       title: newDetailTitle.trim(),
       description: newDetailDescription.trim(),
-      iconType: getIconType(newDetailTitle) // Determinar tipo de icono
+      iconType: getIconType(newDetailTitle)
     };
     
     setCustomDetails([...customDetails, newDetail]);
     setNewDetailTitle('');
     setNewDetailDescription('');
-    setNextDetailId(nextDetailId + 1);
+    setNextDetailId(prev => prev + 1);
   };
 
   // Función para determinar el tipo de icono basado en el título
@@ -217,6 +252,12 @@ export function CreateProductPage() {
   const handleSubmit = (e) => {
     e.preventDefault();
     
+    // VALIDACIÓN DE SEGURIDAD: Detectar si son datos de ejemplo
+    if (isExampleData()) {
+      setShowSecurityModal(true);
+      return;
+    }
+    
     const errors = validateForm();
     if (errors.length > 0) {
       alert(`⚠️ Por favor corrige los siguientes errores:\n\n• ${errors.join('\n• ')}`);
@@ -232,9 +273,8 @@ export function CreateProductPage() {
     setLoading(true);
     
     try {
-      const productId = 'product_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+      const productId = `product_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       
-      // Crear producto según futura estructura de BD
       const newProduct = {
         id: productId,
         id_tienda: storeId,
@@ -255,7 +295,6 @@ export function CreateProductPage() {
         updated_at: new Date().toISOString()
       };
 
-      // Guardar en localStorage
       const existingProducts = JSON.parse(localStorage.getItem(`products_${storeId}`)) || [];
       const updatedProducts = [...existingProducts, newProduct];
       localStorage.setItem(`products_${storeId}`, JSON.stringify(updatedProducts));
@@ -273,12 +312,12 @@ export function CreateProductPage() {
 
   // ========== FUNCIONES AUXILIARES ==========
   const fillExampleData = () => {
+    // Cargar datos de ejemplo sin alertas
     setProductData(exampleProductData);
     setSimpleTags(exampleSimpleTags);
     setCustomDetails(exampleCustomDetails);
     setNextDetailId(4);
     setImagePreviews([]);
-    setShowExampleModal(true);
   };
 
   const clearForm = () => {
@@ -289,8 +328,9 @@ export function CreateProductPage() {
     setNewDetailTitle('');
     setNewDetailDescription('');
     setNextDetailId(1);
+    tagIdCounter.current = 1;
     setImagePreviews([]);
-    alert('✅ Formulario limpiado correctamente');
+    setShowClearFormModal(false);
   };
 
   const handleGoToDashboard = () => {
@@ -300,7 +340,17 @@ export function CreateProductPage() {
 
   const handleAddAnotherProduct = () => {
     setShowSuccessModal(false);
+    setShowClearFormModal(true);
+  };
+
+  // ========== FUNCIONES PARA MODALES DE SEGURIDAD ==========
+  const handleCloseSecurityModal = () => {
+    setShowSecurityModal(false);
+  };
+
+  const handleClearAndContinue = () => {
     clearForm();
+    setShowSecurityModal(false);
   };
 
   // Formatear precio para mostrar
@@ -343,7 +393,7 @@ export function CreateProductPage() {
             </button>
             <button 
               type="button" 
-              onClick={clearForm}
+              onClick={() => setShowClearFormModal(true)}
               className="btn-header btn-clear"
             >
               🗑️ Limpiar
@@ -354,7 +404,7 @@ export function CreateProductPage() {
         <form onSubmit={handleSubmit} className="create-product-form">
           {/* Sección 1: Información Básica */}
           <div className="section-basic-info">
-            <h2>📋 Información Básica</h2>
+            <h2> Información Básica</h2>
             
             {/* Nombre del Producto */}
             <div className="form-group required">
@@ -476,7 +526,7 @@ export function CreateProductPage() {
 
             {/* ========== ETIQUETAS SIMPLES ========== */}
             <div className="section-simple-tags">
-              <h3>🏷️ Etiquetas Informativas</h3>
+              <h3> Etiquetas Informativas</h3>
               
               <div className="tag-input-group">
                 <input
@@ -523,13 +573,12 @@ export function CreateProductPage() {
             <div className="section-custom-details">
               <div className="custom-details-header">
                 <div>
-                  <h3>📋 informacion extra</h3>
+                  <h3>ℹ️ informacion extra</h3>
                   <p>Crea cajitas con título y descripción para agregar información adicional</p>
                 </div>
                 <button 
                   type="button" 
                   onClick={() => {
-                    // Aquí podrías agregar lógica para mostrar un modal o input contextual
                     addCustomDetail();
                   }}
                   className="btn-add-detail-main"
@@ -632,7 +681,7 @@ export function CreateProductPage() {
 
           {/* Sección 2: Imágenes */}
           <div className="section-images">
-            <h2>🖼️ Imágenes del Producto</h2>
+            <h2> Imágenes del Producto</h2>
             
             <div className="image-upload">
               <label>
@@ -708,7 +757,7 @@ export function CreateProductPage() {
 
           {/* Resumen */}
           <div className="section-summary">
-            <h3>📊 Resumen del Producto</h3>
+            <h3> Resumen del Producto</h3>
             
             <div className="summary-stats-grid">
               <div className="stat-card">
@@ -811,100 +860,120 @@ export function CreateProductPage() {
         </form>
       </div>
 
+      {/* ========== MODAL DE SEGURIDAD - SIMPLIFICADO ========== */}
+      <ConfirmModal
+        isOpen={showSecurityModal}
+        onClose={handleCloseSecurityModal}
+        onConfirm={handleClearAndContinue}
+        title=" Acción No Permitida"
+        type="warning"
+        confirmText="Limpiar Formulario"
+        cancelText="Modificar Datos"
+        onCancel={handleCloseSecurityModal}
+        theme={isDark ? "dark" : "light"}
+        message={
+          <>
+            <p className="modal-message-text">
+              No puedes crear un producto con datos de ejemplo.
+
+            </p>
+             <p className="modal-message-text">
+                tienes  dos  opciones
+            </p>
+              
+            <div className="modal-simple-options" style={{ margin: '20px 0' }}>
+              <div style={{ 
+                display: 'flex', 
+                flexDirection: 'column', 
+                gap: '15px',
+                margin: '10px 0'
+              }}>
+                <div style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '10px',
+                  padding: '12px',
+                  borderRadius: '8px'
+                }}>
+                  <span style={{ fontSize: '1.2rem' }}>✏️</span>
+                  <div>
+                    <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>Modificar Datos</div>
+                    <div style={{ fontSize: '0.9rem', color: isDark ? '#b0b0b0' : '#666' }}>
+                      Cambia la información actual con tus datos reales
+                    </div>
+                  </div>
+                </div>
+                
+                <div style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '10px',
+                  padding: '12px',
+
+                  borderRadius: '8px'
+                }}>
+                  <span style={{ fontSize: '1.2rem' }}>🧹</span>
+                  <div>
+                    <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>Limpiar Formulario</div>
+                    <div style={{ fontSize: '0.9rem', color: isDark ? '#b0b0b0' : '#666' }}>
+                      Comienza desde cero con datos reales
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <p style={{ 
+              marginTop: '15px', 
+              fontSize: '0.9rem', 
+              color: isDark ? '#b0b0b0' : '#666',
+              fontStyle: 'italic'
+            }}>
+            </p>
+          </>
+        }
+      />
+
       {/* Modal de Éxito */}
       <ConfirmModal
         isOpen={showSuccessModal}
         onClose={() => setShowSuccessModal(false)}
         onConfirm={handleGoToDashboard}
-        title="✅ ¡Producto Creado!"
+        title=" ¡Producto Creado!"
         type="success"
         confirmText="Ver Productos"
         cancelText="Crear Otro"
         onCancel={handleAddAnotherProduct}
         message={
           <>
-            <p className="modal-message-text"><strong>¡Felicidades! Tu producto ha sido creado exitosamente.</strong></p>
-            <p className="modal-message-line">Nombre: <span className="modal-highlight">{productData.nombre_producto}</span></p>
-            
-            <div className="modal-success-box">
-              <p className="modal-box-title"><strong>Resumen del producto:</strong></p>
-              <div className="modal-list">
-                <div className="modal-list-item">
-                  <span className="modal-icon">💰</span>
-                  <span>Precio: <strong>{productData.precio_base ? formatPrice(parseFloat(productData.precio_base)) : '0'}</strong></span>
-                </div>
-                <div className="modal-list-item">
-                  <span className="modal-icon">📦</span>
-                  <span>Stock: <strong>{productData.cantidad || '0'} unidades</strong></span>
-                </div>
-                <div className="modal-list-item">
-                  <span className="modal-icon">🏷️</span>
-                  <span>Categoría: <strong>{productData.categoria || 'No definida'}</strong></span>
-                </div>
-                <div className="modal-list-item">
-                  <span className="modal-icon">📸</span>
-                  <span>Imágenes: <strong>{imagePreviews.length} subidas</strong></span>
-                </div>
-                <div className="modal-list-item">
-                  <span className="modal-icon">🏷️</span>
-                  <span>Etiquetas: <strong>{simpleTags.length} informativas</strong></span>
-                </div>
-                <div className="modal-list-item">
-                  <span className="modal-icon">📋</span>
-                  <span>Detalles: <strong>{customDetails.length} personalizados</strong></span>
-                </div>
-                <div className="modal-list-item">
-                  <span className="modal-icon">⚡</span>
-                  <span>Estado: <strong>
-                    {productData.estado === 'PUBLICADO' ? 'Publicado' : 
-                     productData.estado === 'BORRADOR' ? 'Borrador' : 
-                     productData.estado === 'AGOTADO' ? 'Agotado' : 'Eliminado'}
-                  </strong></span>
-                </div>
-              </div>
-            </div>
-            
+            <p className="modal-message-text">
+              <strong>{productData.nombre_producto}</strong> ha sido creado exitosamente.
+            </p>
             <p className="modal-footer-text">
-              ⚡ Tu producto está listo para ser publicado en tu tienda
+              Tu producto está listo para ser publicado en tu tienda.
             </p>
           </>
         }
       />
 
-      {/* Modal de Ejemplo */}
+      {/* Modal de Confirmación para Limpiar Formulario */}
       <ConfirmModal
-        isOpen={showExampleModal}
-        onClose={() => setShowExampleModal(false)}
-        onConfirm={() => setShowExampleModal(false)}
-        title="📋 Ejemplo Cargado"
+        isOpen={showClearFormModal}
+        onClose={() => setShowClearFormModal(false)}
+        onConfirm={clearForm}
+        title="🧹 Limpiar Formulario"
         type="info"
-        confirmText="Entendido"
+        confirmText="Sí, Limpiar"
+        cancelText="Cancelar"
+        onCancel={() => setShowClearFormModal(false)}
         message={
           <>
-            <p className="modal-message-text"><strong>Se han cargado datos de ejemplo.</strong></p>
-            <p className="modal-message-line">Puedes:</p>
-            <div className="modal-list">
-              <div className="modal-list-item">
-                <span className="modal-icon">✏️</span>
-                <span>Modificar los campos según tus necesidades</span>
-              </div>
-              <div className="modal-list-item">
-                <span className="modal-icon">🏷️</span>
-                <span>Agregar o quitar etiquetas informativas</span>
-              </div>
-              <div className="modal-list-item">
-                <span className="modal-icon">📋</span>
-                <span>Editar los detalles personalizados</span>
-              </div>
-              <div className="modal-list-item">
-                <span className="modal-icon">🚀</span>
-                <span>Hacer clic en "Crear Producto" para probar</span>
-              </div>
-              <div className="modal-list-item">
-                <span className="modal-icon">🗑️</span>
-                <span>Usar "Limpiar" para empezar desde cero</span>
-              </div>
-            </div>
+            <p className="modal-message-text">
+              <strong>¿Estás seguro de limpiar el formulario?</strong>
+            </p>
+            <p className="modal-message-line">
+              Se eliminarán todos los datos ingresados y comenzarás desde cero.
+            </p>
           </>
         }
       />
