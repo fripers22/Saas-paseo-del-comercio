@@ -89,8 +89,8 @@
    ============================================ */
 :root[data-theme='dark'] {
   /* Colores base */
-  --color-bg-primary: #0a0a0a;
-  --color-bg-secondary: #1a1a1a;
+  --color-bg-primary: #1a1a1a;
+  --color-bg-secondary: #2a2a2a;
   --color-bg-tertiary: #2d2d2d;
   
   /* Texto */
@@ -126,7 +126,7 @@
   --overlay-dark: rgba(255, 255, 255, 0.2);
   
   /* Header específico */
-  --header-bg: #0a0a0a;
+  --header-bg: #1a1a1a;
   --header-text: #ffffff;
   --header-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
   
@@ -140,15 +140,15 @@
   --btn-secondary-hover: #f8f9fa;
   
   /* Inputs */
-  --input-bg: #1a1a1a;
-  --input-border: #2d2d2d;
+  --input-bg: #2a2a2a;
+  --input-border: #3d3d3d;
   --input-text: #ffffff;
   --input-placeholder: #a0a0a0;
   --input-focus-border: #f4d03f;
   
   /* Cards */
-  --card-bg: #1a1a1a;
-  --card-border: #2d2d2d;
+  --card-bg: #2a2a2a;
+  --card-border: #3d3d3d;
   --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   --card-hover-shadow: 0 8px 16px rgba(0, 0, 0, 0.6);
 }
