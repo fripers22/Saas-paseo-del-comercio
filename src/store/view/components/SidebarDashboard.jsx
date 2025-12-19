@@ -179,7 +179,7 @@ const SidebarDashboard = ({
 
       {/* Navegación de secciones */}
       <div className="sidebar-section sidebar-section--dashboard">
-        <h3 className="sidebar-title">Navegación Dashboard</h3>
+        <h3 className="sidebar-title">Navegación panel de control</h3>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {sections.map(section => (
             <button
