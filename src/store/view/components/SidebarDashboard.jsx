@@ -13,6 +13,26 @@ const SidebarDashboard = ({
   const [storeName, setStoreName] = useState("Tienda de Ejemplo");
   const [storeTagline, setStoreTagline] = useState("Tecnología • Plaza Tecnología");
   const [isMobile, setIsMobile] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Detectar tema oscuro
+  useEffect(() => {
+    const checkTheme = () => {
+      const theme = document.documentElement.getAttribute('data-theme');
+      setIsDarkMode(theme === 'dark');
+    };
+    
+    checkTheme();
+    
+    // Observar cambios en el atributo data-theme
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+    
+    return () => observer.disconnect();
+  }, []);
 
   // Detectar dispositivo móvil
   useEffect(() => {
@@ -171,8 +191,10 @@ const SidebarDashboard = ({
                 borderRadius: '8px',
                 background: activeSection === section.id 
                   ? 'linear-gradient(135deg, #d4af37 0%, #f59e0b 100%)'
-                  : '#f8f9fa',
-                color: activeSection === section.id ? 'white' : '#374151',
+                  : isDarkMode ? '#2d2d2d' : '#f8f9fa',
+                color: activeSection === section.id 
+                  ? 'white' 
+                  : isDarkMode ? '#e5e7eb' : '#374151',
                 fontSize: '14px',
                 fontWeight: activeSection === section.id ? '600' : '500',
                 cursor: 'pointer',
@@ -185,12 +207,12 @@ const SidebarDashboard = ({
               }}
               onMouseEnter={e => {
                 if (activeSection !== section.id) {
-                  e.target.style.background = '#e5e7eb';
+                  e.target.style.background = isDarkMode ? '#374151' : '#e5e7eb';
                 }
               }}
               onMouseLeave={e => {
                 if (activeSection !== section.id) {
-                  e.target.style.background = '#f8f9fa';
+                  e.target.style.background = isDarkMode ? '#2d2d2d' : '#f8f9fa';
                 }
               }}
             >
@@ -200,7 +222,9 @@ const SidebarDashboard = ({
                 <div style={{ 
                   fontSize: '12px', 
                   opacity: 0.8,
-                  color: activeSection === section.id ? 'rgba(255,255,255,0.8)' : '#6b7280'
+                  color: activeSection === section.id 
+                    ? 'rgba(255,255,255,0.8)' 
+                    : isDarkMode ? '#9ca3af' : '#6b7280'
                 }}>
                   {section.description}
                 </div>
