@@ -469,15 +469,16 @@
   .sidebar-dashboard {
     position: fixed;
     top: 0;
-    left: 0;
+    left: -10px;
     width: 280px;
     height: 100vh;
     z-index: 2050;
-    transform: translateX(-100%);
+    transform: translateX(-110%);
     transition: transform 0.3s ease;
     flex-direction: column;
     padding: 1rem;
     overflow-y: auto;
+    overflow-x: hidden;
   }
   
   .sidebar-dashboard.open {

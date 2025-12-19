@@ -91,6 +91,9 @@ const SidebarDashboard = ({
           width: '280px',
           height: 'calc(100vh - 80px)',
           zIndex: 2000,
+          background: isDarkMode 
+            ? '#1a1a1a' 
+            : 'linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%)',
           transform: isMobileOpen ? 'translateX(0)' : 'translateX(-100%)',
           transition: 'transform 0.3s ease'
         })
