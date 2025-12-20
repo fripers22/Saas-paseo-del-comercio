@@ -48,10 +48,9 @@
 
 .catalogHeader {
   text-align: center;
-  margin-bottom: 3rem;
-  padding: 0 2rem;
-  position: relative;
-  z-index: 2;
+  padding: 2rem 2rem 1.5rem;
+  background: var(--color-bg-secondary);
+  transition: var(--theme-transition);
 }
 
 .storesCatalogTitle {
@@ -143,22 +142,29 @@
 /* ===== RESPONSIVE - Móviles (480px - 640px) ===== */
 @media (max-width: 640px) {
   .storesCatalog {
-    padding: 1.75rem 0 2.5rem;
+    padding: 2.5rem 0;
   }
   
   .catalogHeader {
-    padding: 0 0.75rem;
-    margin-bottom: 1.5rem;
+    padding: 1.5rem 1rem;
+    margin: 0;
+    width: 100%;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.7) 100%);
   }
   
   .storesCatalogTitle {
     font-size: 1.3rem;
     letter-spacing: 1.5px;
     padding: 0.6rem 1.5rem;
+    width: 100%;
+    display: block;
+    background: transparent;
+    box-shadow: none;
   }
   
   .storesCatalogSubtitle {
     font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.9);
   }
   
   /* Scroll horizontal para tiendas en móvil */
@@ -180,22 +186,29 @@
 /* ===== RESPONSIVE - Móviles pequeños (<480px) ===== */
 @media (max-width: 480px) {
   .storesCatalog {
-    padding: 1.5rem 0 2rem;
+    padding: 2rem 0;
   }
   
   .catalogHeader {
-    padding: 0 0.5rem;
-    margin-bottom: 1.25rem;
+    padding: 1.25rem 0.75rem;
+    margin: 0;
+    width: 100%;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.7) 100%);
   }
   
   .storesCatalogTitle {
     font-size: 1.1rem;
     letter-spacing: 1px;
     padding: 0.5rem 1.25rem;
+    width: 100%;
+    display: block;
+    background: transparent;
+    box-shadow: none;
   }
   
   .storesCatalogSubtitle {
     font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.9);
   }
   
   /* Scroll horizontal optimizado */

@@ -271,23 +271,23 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Personalizar scrollbar en móviles */
+  /* Personalizar scrollbar en móviles - casi imperceptible */
   .mega-menu-grid::-webkit-scrollbar {
-    width: 8px;
+    width: 3px;
   }
 
   .mega-menu-grid::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.05);
-    border-radius: 4px;
+    background: transparent;
+    border-radius: 2px;
   }
 
   .mega-menu-grid::-webkit-scrollbar-thumb {
-    background: var(--color-accent-gold);
-    border-radius: 4px;
+    background: rgba(212, 175, 55, 0.3);
+    border-radius: 2px;
   }
 
   .mega-menu-grid::-webkit-scrollbar-thumb:hover {
-    background: var(--color-accent-gold-light);
+    background: rgba(212, 175, 55, 0.5);
   }
 
   .mega-menu-card {

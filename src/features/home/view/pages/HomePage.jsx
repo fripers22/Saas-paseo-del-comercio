@@ -10,8 +10,6 @@ import WelcomeSplashModal from '../components/ModalsHome/WelcomeSplashModal';
 import { plazasData } from '../data/plazaButtons';
 // CSS importado en _app.jsx
 
-console.log('🟢 [HomePage] Componente cargado');
-
 const HomePage = () => {
   const navigate = useNavigate();
   const location = useLocation();

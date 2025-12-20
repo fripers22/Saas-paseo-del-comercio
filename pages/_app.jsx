@@ -73,13 +73,7 @@ import '../src/shared/components/Header/CategoryDropdown/CategoryDropdown.css';
 // Importar ThemeProvider
 import { ThemeProvider } from '../src/shared/context/ThemeContext';
 
-// 🔍 LOGS DE DIAGNÓSTICO
-console.log('🟢 [_app.jsx] Aplicación iniciada');
-console.log('✅ [_app.jsx] CSS globales cargados');
-
 function MyApp({ Component, pageProps }) {
-  console.log('🟢 [MyApp] Renderizando componente:', Component.name || 'Anónimo');
-  console.log('🟢 [MyApp] Props recibidas:', Object.keys(pageProps));
   
   // Capturar errores de renderizado
   if (typeof window !== 'undefined') {
