@@ -50,7 +50,7 @@ const DashboardResponsiveHeader = ({
         <div className="dashboard-brand">
           <h1 className="dashboard-title">
             <span className="dashboard-icon">🛍️</span>
-            <span className="dashboard-title-text">Dashboard</span>
+            <span className="dashboard-title-text">Panel de control</span>
           </h1>
         </div>
 

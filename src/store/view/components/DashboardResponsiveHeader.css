@@ -535,7 +535,8 @@
   }
   
   .dashboard-brand {
-    flex: 0 0 auto;
+    flex: 1;
+    justify-content: center;
   }
   
   .dashboard-title {
@@ -543,7 +544,7 @@
   }
   
   .dashboard-title-text {
-    display: none;
+    font-size: 0.9rem;
   }
   
   .header-center {

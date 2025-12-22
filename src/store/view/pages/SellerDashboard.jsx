@@ -155,8 +155,8 @@ const SellerDashboard = ({ children, activeSection, onSectionChange }) => {
           overflow: "auto",
           // Mobile responsive
           ...(typeof window !== 'undefined' && window.innerWidth <= 768 && {
-            padding: "1rem",
-            margin: "0.5rem"
+            padding: "0.5rem 0.25rem",
+            margin: "0.25rem 0"
           })
         }}>
           {childrenWithProps}
