@@ -228,16 +228,36 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
   const endIndex = startIndex + productsPerPage;
   const displayedProducts = products.slice(startIndex, endIndex);
   
-  // Generar array de números de página
-  const pageNumbers = [];
-  for (let i = 1; i <= totalPages; i++) {
-    pageNumbers.push(i);
-  }
+  // Generar array de números de página con truncamiento
+  const getPageNumbers = () => {
+    const pages = [];
+    
+    // Si hay 7 páginas o menos, mostrar todas
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+      return pages;
+    }
+    
+    // Mostrar 2 al inicio
+    pages.push(1, 2);
+    
+    // Agregar puntos suspensivos
+    pages.push('...');
+    
+    // Mostrar 2 al final
+    pages.push(totalPages - 1, totalPages);
+    
+    return pages;
+  };
+  
+  const pageNumbers = getPageNumbers();
 
   return (
     <div className="category-page">
-      {/* Header global con búsqueda y autenticación */}
-      <Header />
+      {/* Header global con búsqueda y autenticación - Oculto cuando el modal está abierto */}
+      {!isModalOpen && <Header />}
       
       {/* Header con nombre de categoría e icono */}
       <CategoryHeader 
@@ -272,28 +292,39 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
               className="pagination-btn pagination-btn-prev"
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
+              aria-label="Página anterior"
             >
-              ‹ Anterior
+              ←
             </button>
             
             <div className="pagination-numbers">
-              {pageNumbers.map((pageNum) => (
-                <button
-                  key={pageNum}
-                  className={`pagination-number ${currentPage === pageNum ? 'active' : ''}`}
-                  onClick={() => handlePageChange(pageNum)}
-                >
-                  {pageNum}
-                </button>
-              ))}
+              {pageNumbers.map((pageNum, index) => {
+                if (pageNum === '...') {
+                  return (
+                    <span key={`ellipsis-${index}`} className="pagination-ellipsis">
+                      ...
+                    </span>
+                  );
+                }
+                return (
+                  <button
+                    key={pageNum}
+                    className={`pagination-number ${currentPage === pageNum ? 'active' : ''}`}
+                    onClick={() => handlePageChange(pageNum)}
+                  >
+                    {pageNum}
+                  </button>
+                );
+              })}
             </div>
             
             <button 
               className="pagination-btn pagination-btn-next"
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === totalPages}
+              aria-label="Página siguiente"
             >
-              Siguiente ›
+              →
             </button>
           </div>
 

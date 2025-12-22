@@ -209,7 +209,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
             <h2 className="product-info-title" style={{ 
               marginBottom: '0',
               flex: '1',
-              fontSize: '22px',
+              fontSize: '20px',
               color: isDark ? '#ffffff' : '#1f1f1f',
               lineHeight: '1.3',
               wordBreak: 'break-word'
@@ -303,15 +303,15 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
             <div style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '8px 12px',
-              borderRadius: '6px',
+              gap: '8px',
+              padding: '12px 18px',
+              borderRadius: '8px',
               backgroundColor: 'transparent',
-              border: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+              border: isDark ? '1px solid #ffffff' : '1px solid #000000'
             }}>
               <span style={{
-                fontSize: '12px',
-                fontWeight: 500,
+                fontSize: '15px',
+                fontWeight: 600,
                 color: isDark ? '#ffffff' : '#0c4a6e',
                 whiteSpace: 'nowrap'
               }}>
@@ -323,16 +323,16 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
             <div style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '8px 12px',
-              borderRadius: '6px',
+              gap: '8px',
+              padding: '12px 18px',
+              borderRadius: '8px',
               backgroundColor: 'transparent',
-              border: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+              border: isDark ? '1px solid #ffffff' : '1px solid #000000'
             }}>
               <span style={{
-                fontSize: '12px',
-                fontWeight: 500,
-                color: isOutOfStock ? '#e53935' : (isDark ? '#ffffff' : '#10b981'),
+                fontSize: '15px',
+                fontWeight: 600,
+                color: isOutOfStock ? '#e53935' : (isDark ? '#ffffff' : '#000000'),
                 whiteSpace: 'nowrap'
               }}>
                 {isOutOfStock ? '❌ Producto agotado' : 
@@ -350,9 +350,9 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
               display: 'flex', 
               justifyContent: 'center',
               padding: '12px',
-              backgroundColor: isDark ? '#1f2937' : '#fafafa',
+              backgroundColor: 'transparent',
               borderRadius: '8px',
-              border: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+              border: 'none'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 {renderStars(calificacion_promedio)}
@@ -378,14 +378,17 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
           )}
 
           {/* Tarjeta de Tienda con Redes Sociales */}
-          <div style={{
-            marginTop: '20px',
-            backgroundColor: isDark ? '#1f2937' : '#ffffff',
-            border: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
-            borderRadius: '12px',
-            padding: '20px',
-            boxShadow: isDark ? '0 4px 12px rgba(0, 0, 0, 0.3)' : '0 4px 12px rgba(0, 0, 0, 0.08)'
-          }}>
+          <div 
+            className="product-store-social-container"
+            style={{
+              marginTop: '20px',
+              backgroundColor: 'transparent',
+              border: 'none',
+              borderRadius: '12px',
+              padding: '20px',
+              boxShadow: 'none'
+            }}
+          >
             {/* Header con Logo y Nombre de Tienda - Clickeable */}
             <div 
               onClick={() => router.push('/tienda/1')}
@@ -400,15 +403,16 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                 transition: 'transform 0.2s ease, background-color 0.2s ease',
                 borderRadius: '8px',
                 padding: '8px',
-                margin: '0 -8px 20px -8px'
+                margin: '0 -8px 20px -8px',
+                backgroundColor: isDark ? '#7c3aed' : '#8b5cf6'
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'scale(1.02)';
-                e.currentTarget.style.backgroundColor = isDark ? 'rgba(55, 65, 81, 0.3)' : 'rgba(243, 244, 246, 0.5)';
+                e.currentTarget.style.backgroundColor = isDark ? '#6d28d9' : '#7c3aed';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'scale(1)';
-                e.currentTarget.style.backgroundColor = 'transparent';
+                e.currentTarget.style.backgroundColor = isDark ? '#7c3aed' : '#8b5cf6';
               }}
             >
               {/* Contenedor cuadrado con logo circular */}
@@ -452,12 +456,25 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                   margin: 0,
                   fontSize: '20px',
                   fontWeight: 800,
-                  color: isDark ? '#ffffff' : '#111827',
+                  color: '#ffffff',
                   fontFamily: '"Poppins", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
                   letterSpacing: '-0.02em'
                 }}>
                   Apple
                 </h3>
+              </div>
+              
+              {/* Placeholder Tienda */}
+              <div style={{
+                fontSize: '13px',
+                fontWeight: 600,
+                color: 'rgba(255, 255, 255, 0.7)',
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                padding: '6px 12px',
+                borderRadius: '6px',
+                marginRight: '8px'
+              }}>
+                Tienda
               </div>
             </div>
 
@@ -649,14 +666,14 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
         <div className="product-info-tabs-container" style={{
           backgroundColor: isDark ? 'var(--color-bg-secondary)' : '#ffffff',
           borderRadius: '12px',
-          border: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
+          border: 'none',
           overflow: 'hidden'
         }}>
           {/* Sistema de Tabs */}
           <div className="product-info-tabs-header" style={{
             display: 'flex',
-            borderBottom: isDark ? '2px solid #1f2937' : '2px solid #f3f4f6',
-            backgroundColor: isDark ? '#111111' : '#fafafa'
+            borderBottom: isDark ? '2px solid #374151' : '2px solid #f3f4f6',
+            backgroundColor: 'transparent'
           }}>
             {[
               { id: 'informacion', label: 'Información del Producto' },
@@ -748,10 +765,10 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                     Especificaciones
                   </h3>
                   <div style={{
-                    backgroundColor: isDark ? '#1f2937' : '#f9fafb',
+                    backgroundColor: 'transparent',
                     padding: '28px',
                     borderRadius: '10px',
-                    border: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+                    border: 'none'
                   }}>
                     <p style={{ 
                       fontSize: '16px', 
@@ -784,19 +801,20 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                   <div style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                    gap: '16px'
+                    gap: '16px',
+                    marginTop: '10px'
                   }}>
                     {simpleTags.map((tag) => (
                       <div 
                         key={tag.id}
                         style={{
-                          backgroundColor: isDark ? '#1f2937' : '#f9fafb',
+                          backgroundColor: 'transparent',
                           color: isDark ? '#e5e7eb' : '#374151',
                           padding: '16px 20px',
                           borderRadius: '8px',
                           fontSize: '16px',
                           fontWeight: 500,
-                          border: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+                          border: isDark ? '1px solid #4b5563' : '1px solid #d1d5db'
                         }}
                       >
                         {tag.content}
@@ -821,16 +839,16 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                   }}>
                     Detalles Adicionales
                   </h3>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
                     {customDetails.map((detail) => (
                       <div 
                         key={detail.id}
                         style={{
-                          padding: '28px',
-                          backgroundColor: isDark ? '#1f2937' : '#ffffff',
+                          padding: '20px 0px',
+                          backgroundColor: 'transparent',
                           borderRadius: '10px',
-                          border: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
-                          boxShadow: isDark ? 'none' : '0 1px 3px rgba(0,0,0,0.05)',
+                          border: 'none',
+                          boxShadow: 'none',
                           width: 'fit-content',
                           minWidth: '100%'
                         }}
@@ -890,10 +908,10 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                   flexDirection: 'column'
                 }}>
                   <div style={{
-                    backgroundColor: isDark ? '#1f2937' : '#f9fafb',
+                    backgroundColor: 'transparent',
                     padding: '40px',
                     borderRadius: '12px',
-                    border: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
+                    border: 'none',
                     textAlign: 'center',
                     flex: 1,
                     display: 'flex',

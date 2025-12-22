@@ -31,6 +31,19 @@ const CategoryDropdown = ({ onNavigate }) => {
     setIsOpen(!isOpen);
   };
 
+  // Bloquear scroll de la página principal cuando el menú está abierto en móviles
+  useEffect(() => {
+    if (isOpen && window.innerWidth <= 768) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     return () => {
       if (timeoutRef.current) {

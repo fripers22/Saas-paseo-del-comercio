@@ -9,10 +9,11 @@
   bottom: 0;
   background-color: rgba(0, 0, 0, 0.65);
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: stretch;
   z-index: 9999;
-  padding: 1rem;
+  padding: 0;
+  margin: 0;
   animation: fadeIn 0.3s ease-out;
 }
 
@@ -40,8 +41,10 @@
   height: auto;
   overflow: hidden;
   position: relative;
-  box-shadow: var(--shadow-xl);
+  box-shadow: none;
   animation: slideUp 0.3s ease-out;
+  margin: 0;
+  padding: 0;
 }
 
 @keyframes slideUp {
@@ -102,8 +105,21 @@
   max-height: 85vh;
   height: auto;
   overflow-y: auto;
+  overflow-x: hidden;
   align-items: stretch;
-  width: 100%;
+  width: calc(100% - 20px);
+  margin: 0;
+  padding: 0;
+  /* Asegurar que el scrollbar sea interactivo */
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Hacer que todos los hijos directos dejen espacio para el scrollbar */
+.product-modal-content > * {
+  padding-right: 0;
+  box-sizing: border-box;
+  pointer-events: auto;
 }
 
 /* Sección de galería - Ahora arriba ocupando todo el ancho */
@@ -124,48 +140,71 @@
   box-sizing: border-box;
 }
 
-/* Scroll personalizado - Opción 2: Minimalista Premium */
+/* ========== SCROLLBAR ESTILIZADO - MEJORADO PARA MEJOR INTERACCIÓN ========== */
+/* Scrollbar principal del modal - Compatible con temas día/noche */
+/* Ancho aumentado para facilitar la selección */
 .product-modal-content::-webkit-scrollbar {
-  width: 6px;
-  transition: width 1s ease;
-}
-
-.product-modal-content.scrollbar-hover::-webkit-scrollbar {
-  width: 10px;
-}
-
-.product-modal-content::-webkit-scrollbar-track {
+  width: 16px;
   background: transparent;
 }
 
-:root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-track {
-  background: var(--color-bg-secondary);
+.product-modal-content::-webkit-scrollbar-track {
+  background: var(--color-bg-tertiary);
+  border-radius: 8px;
+  margin: 4px 0;
 }
 
 .product-modal-content::-webkit-scrollbar-thumb {
-  background: rgba(107, 114, 128, 0.4);
-  border-radius: 10px;
+  background: var(--color-border-secondary);
+  border-radius: 8px;
+  min-height: 50px;
+  /* Sin borde para maximizar el área clickeable */
+  border: none;
   transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Tema específico - Modo Claro (Día) */
+:root[data-theme='light'] .product-modal-content::-webkit-scrollbar-track {
+  background: #e8e8e8;
+}
+
+:root[data-theme='light'] .product-modal-content::-webkit-scrollbar-thumb {
+  background: #c0c0c0;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+:root[data-theme='light'] .product-modal-content::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffeb3b 0%, #ffd700 100%) !important;
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.8), inset 0 0 8px rgba(255, 235, 59, 0.5) !important;
+  cursor: grab;
+}
+
+:root[data-theme='light'] .product-modal-content::-webkit-scrollbar-thumb:active {
+  background: #ffcc00 !important;
+  box-shadow: 0 0 16px rgba(255, 204, 0, 0.9) !important;
+  cursor: grabbing;
+}
+
+/* Tema específico - Modo Oscuro (Noche) */
+:root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-track {
+  background: #1a1a1a;
 }
 
 :root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb {
-  background: #6b7280;
+  background: #4a4a4a;
   transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 
-.product-modal-content::-webkit-scrollbar-thumb:hover {
-  background: rgba(55, 65, 81, 0.9);
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
-}
-
 :root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb:hover {
-  background: #ffffff !important;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.4) !important;
+  background: linear-gradient(180deg, #ffeb3b 0%, #ffd700 100%) !important;
+  box-shadow: 0 0 16px rgba(255, 215, 0, 0.9), inset 0 0 10px rgba(255, 235, 59, 0.6) !important;
+  cursor: grab;
 }
 
-:root[data-theme='dark'] .product-modal-content.scrollbar-hover::-webkit-scrollbar-thumb {
-  background: #ffffff;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+:root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb:active {
+  background: #ffcc00 !important;
+  box-shadow: 0 0 20px rgba(255, 204, 0, 1) !important;
+  cursor: grabbing;
 }
 
 /* Estilos base para productos sugeridos - Desktop */
@@ -211,26 +250,57 @@
     height: auto;
   }
 
-  /* Scrollbar delgado y translúcido para móviles */
+  /* Scrollbar para tablets - Ancho optimizado y área clickeable */
   .product-modal-content::-webkit-scrollbar {
-    width: 4px;
+    width: 14px;
+  }
+
+  .product-modal-content::-webkit-scrollbar-track {
+    background: var(--color-bg-tertiary);
+    border-radius: 7px;
   }
 
   .product-modal-content::-webkit-scrollbar-thumb {
-    background: rgba(107, 114, 128, 0.3);
-    border-radius: 10px;
+    background: var(--color-border-secondary);
+    border-radius: 7px;
+    min-height: 50px;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  :root[data-theme='light'] .product-modal-content::-webkit-scrollbar-track {
+    background: #e8e8e8;
+  }
+
+  :root[data-theme='light'] .product-modal-content::-webkit-scrollbar-thumb {
+    background: #c0c0c0;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  :root[data-theme='light'] .product-modal-content::-webkit-scrollbar-thumb:hover {
+    background: #ffd700 !important;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.8) !important;
+  }
+
+  :root[data-theme='light'] .product-modal-content::-webkit-scrollbar-thumb:active {
+    background: #ffcc00 !important;
+  }
+
+  :root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-track {
+    background: #1a1a1a;
   }
 
   :root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb {
-    background: rgba(156, 163, 175, 0.3);
-  }
-
-  .product-modal-content::-webkit-scrollbar-thumb:hover {
-    background: rgba(55, 65, 81, 0.5);
+    background: #4a4a4a;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
   }
 
   :root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb:hover {
-    background: rgba(209, 213, 219, 0.5);
+    background: #ffd700 !important;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.9) !important;
+  }
+
+  :root[data-theme='dark'] .product-modal-content::-webkit-scrollbar-thumb:active {
+    background: #ffcc00 !important;
   }
 }
 
@@ -403,10 +473,10 @@
     padding: 10px !important;
   }
 
-  /* Título del producto - Más pequeño */
+  /* Título del producto - Tamaño aumentado */
   .suggested-product-title {
-    font-size: 12px !important;
-    height: 32px !important;
+    font-size: 16px !important;
+    height: 44px !important;
     line-height: 1.3 !important;
     margin-bottom: 8px !important;
   }
@@ -416,48 +486,72 @@
     margin-bottom: 10px !important;
   }
 
-  /* Precio original - Más pequeño */
+  /* Precio original - Tamaño aumentado */
   .suggested-product-original-price {
-    font-size: 10px !important;
+    font-size: 13px !important;
     margin-bottom: 2px !important;
   }
 
-  /* Precio principal - Reducido */
+  /* Precio principal - Tamaño ajustado */
   .suggested-product-price {
-    font-size: 18px !important;
+    font-size: 24px !important;
   }
 
-  /* Badge de descuento - Más pequeño */
+  /* Badge de descuento - Tamaño aumentado */
   .suggested-product-discount {
-    font-size: 9px !important;
-    padding: 2px 6px !important;
+    font-size: 11px !important;
+    padding: 3px 8px !important;
   }
 
-  /* Footer de la card - Espaciado reducido */
+  /* Footer de la card - Centrado y espaciado ajustado */
   .suggested-product-footer {
     padding-top: 8px !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
     gap: 6px !important;
-    align-items: flex-start !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 
-  /* Calificación - Ajustada */
+  /* Calificación - Tamaño aumentado */
   .suggested-product-rating {
-    gap: 4px !important;
-    font-size: 11px !important;
+    gap: 6px !important;
+    font-size: 13px !important;
   }
 
   .suggested-product-rating span {
-    font-size: 11px !important;
+    font-size: 13px !important;
   }
 
-  /* Estrellas más pequeñas */
+  /* Estrellas más grandes */
   .suggested-product-rating > div {
-    gap: 1px !important;
+    gap: 2px !important;
   }
 
   .suggested-product-rating > div span {
-    font-size: 12px !important;
+    font-size: 16px !important;
+  }
+
+  /* Desactivar todas las animaciones y transiciones en móviles para mejor rendimiento */
+  .product-suggestions-grid > div {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .product-suggestions-grid > div:hover {
+    transform: none !important;
+    box-shadow: var(--card-shadow) !important;
+  }
+
+  .product-suggestions-grid > div:active {
+    transform: none !important;
+  }
+
+  /* Desactivar animaciones en todos los elementos interactivos del modal */
+  .product-modal-content *,
+  .product-modal-content *:before,
+  .product-modal-content *:after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
   }
 
   /* Categoría - Más pequeña y en nueva línea */

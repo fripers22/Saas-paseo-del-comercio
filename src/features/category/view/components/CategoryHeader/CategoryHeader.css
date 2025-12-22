@@ -21,8 +21,13 @@
   font-size: 1.5rem;
   cursor: pointer;
   color: #c9a227;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
+  padding: 0;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: all 0.3s ease;
   backdrop-filter: blur(4px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
@@ -146,7 +151,8 @@
   .category-back-btn {
     top: 1rem;
     left: 1rem;
-    padding: 0.5rem 0.75rem;
-    font-size: 1.2rem;
+    width: 45px;
+    height: 45px;
+    font-size: 1.3rem;
   }
 }

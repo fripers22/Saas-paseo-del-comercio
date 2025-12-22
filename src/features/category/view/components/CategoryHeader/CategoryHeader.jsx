@@ -27,7 +27,7 @@ export function CategoryHeader({ categoryName, categoryIcon, backgroundImage, on
     <header className="category-header" style={headerStyle}>
       {onBack && (
         <button className="category-back-btn" onClick={onBack} aria-label="Volver">
-          ← Volver
+          ←
         </button>
       )}
       <div className="category-header-content">

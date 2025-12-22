@@ -92,11 +92,10 @@ export function ProductGallery({ images = [], productName = 'Producto', category
   };
 
   return (
-    <div className="product-gallery" style={{ margin: 0, padding: 0 }}>
+    <div className="product-gallery product-gallery-desktop-spacing">
       {/* Imagen principal */}
       <div 
-        className="product-gallery-main" 
-        style={{ margin: 0, padding: 0 }}
+        className="product-gallery-main product-gallery-main-desktop-style"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -104,7 +103,7 @@ export function ProductGallery({ images = [], productName = 'Producto', category
         <img 
           src={currentImage} 
           alt={`${productName} - Imagen ${selectedImageIndex + 1}`}
-          className="product-gallery-image"
+          className="product-gallery-image product-gallery-image-desktop-rounded"
         />
         
         {/* Etiqueta de categoría en la esquina superior derecha */}
