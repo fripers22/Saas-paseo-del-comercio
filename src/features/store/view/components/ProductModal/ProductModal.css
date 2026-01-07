@@ -560,22 +560,30 @@
 
   .product-modal-content {
     border-radius: 12px;
+    max-width: 340px;
+    min-width: 0;
+    width: 95vw;
   }
 
   .product-modal-image-section {
-    padding: 1rem;
+    padding: 0.5rem;
   }
 
   .product-modal-info {
-    padding: 1rem;
+    padding: 0.5rem;
   }
 
   .product-modal-title {
-    font-size: 1.25rem;
+    font-size: 1rem;
   }
 
   .product-modal-price .current-price {
-    font-size: 1.5rem;
+    font-size: 1.1rem;
+  }
+
+  .product-modal-main-image img {
+    max-width: 90px;
+    max-height: 90px;
   }
 
   .btn-contact {

@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">
-  <circle cx="70" cy="50" r="35" fill="#CC1E4A"/>
-  <circle cx="130" cy="50" r="35" fill="#F9D616"/>
-  <path d="M70 20 L75 35 L90 35 L78 45 L83 60 L70 50 L57 60 L62 45 L50 35 L65 35 Z" fill="#F9D616"/>
-  <path d="M130 20 L135 35 L150 35 L138 45 L143 60 L130 50 L117 60 L122 45 L110 35 L125 35 Z" fill="#CC1E4A"/>
-  <text x="100" y="90" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#1E3264" text-anchor="middle">RED BULL</text>
-</svg>

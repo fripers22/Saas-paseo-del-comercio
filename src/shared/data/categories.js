@@ -11,31 +11,33 @@
  * - Metadata (position, featured, floor)
  */
 
-// Importar datos de tiendas
-import { techStores } from '../../features/category/data/techStores';
-import { foodStores } from '../../features/category/data/foodStores';
-import { fashionStores } from '../../features/category/data/fashionStores';
-import { homeStores } from '../../features/category/data/homeStores';
-import { healthStores } from '../../features/category/data/healthStores';
-import { servicesStores } from '../../features/category/data/servicesStores';
-import { automotiveStores } from '../../features/category/data/automotiveStores';
-import { toysStores } from '../../features/category/data/toysStores';
-import { professionalStores } from '../../features/category/data/professionalStores';
-import { sportsStores } from '../../features/category/data/sportsStores';
-import { beautyStores } from '../../features/category/data/beautyStores';
-
-// Importar datos de productos
-import { techProducts } from '../../features/category/data/techProducts';
-import { foodProducts } from '../../features/category/data/foodProducts';
-import { fashionProducts } from '../../features/category/data/fashionProducts';
-import { homeProducts } from '../../features/category/data/homeProducts';
-import { healthProducts } from '../../features/category/data/healthProducts';
-import { servicesProducts } from '../../features/category/data/servicesProducts';
-import { automotiveProducts } from '../../features/category/data/automotiveProducts';
-import { toysProducts } from '../../features/category/data/toysProducts';
-import { professionalProducts } from '../../features/category/data/professionalProducts';
-import { sportsProducts } from '../../features/category/data/sportsProducts';
-import { beautyProducts } from '../../features/category/data/beautyProducts';
+// Importar todos los datos desde el módulo consolidado
+import {
+  // Stores
+  techStores,
+  foodStores,
+  fashionStores,
+  homeStores,
+  healthStores,
+  servicesStores,
+  automotiveStores,
+  toysStores,
+  professionalStores,
+  sportsStores,
+  beautyStores,
+  // Products
+  techProducts,
+  foodProducts,
+  fashionProducts,
+  homeProducts,
+  healthProducts,
+  servicesProducts,
+  automotiveProducts,
+  toysProducts,
+  professionalProducts,
+  sportsProducts,
+  beautyProducts,
+} from './data';
 
 /**
  * DICCIONARIO DE CATEGORÍAS

@@ -15,15 +15,17 @@ import React, { useEffect, useState, useRef } from 'react';
 import ProductGallery from '../ProductGallery/ProductGallery';
 import ProductInfo from '../ProductInfo/ProductInfo';
 import { modalProducts } from '../../../../../shared/data/ModalProductos';
-import { techProducts } from '../../../../category/data/techProducts';
-import { fashionProducts } from '../../../../category/data/fashionProducts';
-import { foodProducts } from '../../../../category/data/foodProducts';
-import { homeProducts } from '../../../../category/data/homeProducts';
-import { beautyProducts } from '../../../../category/data/beautyProducts';
-import { healthProducts } from '../../../../category/data/healthProducts';
-import { sportsProducts } from '../../../../category/data/sportsProducts';
-import { toysProducts } from '../../../../category/data/toysProducts';
-import { servicesProducts } from '../../../../category/data/servicesProducts';
+import {
+  techProducts,
+  fashionProducts,
+  foodProducts,
+  homeProducts,
+  beautyProducts,
+  healthProducts,
+  sportsProducts,
+  toysProducts,
+  servicesProducts,
+} from '../../../../../shared/data/data';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import Header from '../../../../../shared/components/Header';
 // CSS importado en _app.jsx

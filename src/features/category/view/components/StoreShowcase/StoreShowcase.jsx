@@ -208,9 +208,9 @@ const StoreShowcase = ({ stores, categoryId }) => {
                 }}
               >
                 <div className={styles.storeLogoContainer}>
-                  {store.logo ? (
+                  {store.image || store.logo ? (
                     <img
-                      src={store.logo}
+                      src={store.image || store.logo}
                       alt={`${store.name} logo`}
                       className={styles.storeLogo}
                       loading="lazy"

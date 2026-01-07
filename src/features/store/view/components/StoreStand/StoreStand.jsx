@@ -179,9 +179,9 @@ const StoreStand = ({ store, colorPalette = 'turquoise' }) => {
       {/* Letrero superior con logo/marca */}
       <div className="stand-sign">
         <div className="sign-frame">
-          {store?.logo ? (
+          {store?.image || store?.logo ? (
             <img 
-              src={store.logo} 
+              src={store.image || store.logo} 
               alt={store.name} 
               className="sign-logo"
             />

@@ -18,29 +18,33 @@
 
 import { useState, useMemo } from 'react';
 
-// Importar datos de tiendas y productos desde módulos separados
-import { techStores } from '../data/techStores';       // Tiendas de tecnología
-import { techProducts } from '../data/techProducts';   // Productos tecnológicos
-import { foodStores } from '../data/foodStores';       // Tiendas de comida
-import { foodProducts } from '../data/foodProducts';   // Productos de comida
-import { fashionStores } from '../data/fashionStores'; // Tiendas de moda
-import { fashionProducts } from '../data/fashionProducts'; // Productos de moda
-import { homeStores } from '../data/homeStores';       // Tiendas de hogar
-import { homeProducts } from '../data/homeProducts';   // Productos de hogar
-import { healthStores } from '../data/healthStores';   // Tiendas de salud
-import { healthProducts } from '../data/healthProducts'; // Productos de salud
-import { servicesStores } from '../data/servicesStores'; // Tiendas de servicios
-import { servicesProducts } from '../data/servicesProducts'; // Productos de servicios
-import { automotiveStores } from '../data/automotiveStores'; // Tiendas de automóviles
-import { automotiveProducts } from '../data/automotiveProducts'; // Productos de automóviles
-import { toysStores } from '../data/toysStores';       // Tiendas de juguetes
-import { toysProducts } from '../data/toysProducts';   // Productos de juguetes
-import { professionalStores } from '../data/professionalStores'; // Tiendas de profesionales
-import { professionalProducts } from '../data/professionalProducts'; // Productos de profesionales
-import { sportsStores } from '../data/sportsStores'; // Tiendas de deportes
-import { sportsProducts } from '../data/sportsProducts'; // Productos de deportes
-import { beautyStores } from '../data/beautyStores'; // Tiendas de belleza
-import { beautyProducts } from '../data/beautyProducts'; // Productos de belleza
+// Importar datos de tiendas y productos desde el módulo consolidado en shared/data
+import {
+  // Stores
+  techStores,
+  foodStores,
+  fashionStores,
+  homeStores,
+  healthStores,
+  servicesStores,
+  automotiveStores,
+  toysStores,
+  professionalStores,
+  sportsStores,
+  beautyStores,
+  // Products
+  techProducts,
+  foodProducts,
+  fashionProducts,
+  homeProducts,
+  healthProducts,
+  servicesProducts,
+  automotiveProducts,
+  toysProducts,
+  professionalProducts,
+  sportsProducts,
+  beautyProducts,
+} from '../../../shared/data/data';
 
 /**
  * Función helper que determina el tipo de categoría basándose en palabras clave
