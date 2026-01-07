@@ -92,12 +92,11 @@ const CATEGORY_PRODUCTS_BACKGROUNDS = {
   'fashion': '/assets/categories/moda.png',
   'food': '/assets/categories/comidas.png',
   'toys': '/assets/categories/juguetes.png',
-  // Placeholder para categorías faltantes
-  'beauty': '/assets/categories/comidas.png',
-  'sports': '/assets/categories/comidas.png',
-  'home': '/assets/categories/comidas.png',
-  'health': '/assets/categories/comidas.png',
-  'services': '/assets/categories/comidas.png',
+  'beauty': '/assets/categories/belleza.jpeg',
+  'sports': '/assets/categories/deportes.jpeg',
+  'home': '/assets/categories/hogar.jpeg',
+  'health': '/assets/categories/salud.jpeg',
+  'services': '/assets/categories/servicios.jpeg',
 };
 
 const PRODUCTS_PER_PAGE_DESKTOP = 12; // 4x3 grid

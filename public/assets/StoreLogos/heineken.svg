@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80">
-  <rect x="10" y="15" width="180" height="50" rx="5" fill="#00843D"/>
-  <text x="100" y="48" font-family="serif" font-size="28" font-weight="bold" fill="#fff" text-anchor="middle">Heineken</text>
-  <path d="M25 40 L35 30 L45 40 L35 50 Z" fill="#E41E26"/>
-</svg>

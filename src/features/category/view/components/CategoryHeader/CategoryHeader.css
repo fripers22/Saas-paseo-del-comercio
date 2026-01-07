@@ -12,20 +12,24 @@
 }
 
 .category-back-btn {
-  position: fixed;  /* ⬅️ Fijo en pantalla */
+  position: fixed;
   left: 1.5rem;
-  top: 90px;  /* ⬅️ Debajo del header */
+  top: 90px;
   z-index: 100;
   background: rgba(26, 26, 26, 0.9);
   border: 2px solid #c9a227;
   font-size: 1.5rem;
   cursor: pointer;
   color: #c9a227;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
   transition: all 0.3s ease;
   backdrop-filter: blur(4px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .category-back-btn:hover {
@@ -146,7 +150,8 @@
   .category-back-btn {
     top: 1rem;
     left: 1rem;
-    padding: 0.5rem 0.75rem;
-    font-size: 1.2rem;
+    width: 45px;
+    height: 45px;
+    font-size: 1.3rem;
   }
 }

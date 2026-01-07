@@ -27,8 +27,8 @@ export function StoreCard({ store, isSelected, onClick, categoryType = 'technolo
         <div className="store-banner-area">
           {store.banner ? (
             <img src={store.banner} alt={`Banner de ${store.name}`} className="store-banner-img" />
-          ) : store.logo ? (
-            <img src={store.logo} alt={`Logo de ${store.name}`} className="store-logo-img" />
+          ) : store.image || store.logo ? (
+            <img src={store.image || store.logo} alt={`Logo de ${store.name}`} className="store-logo-img" />
           ) : (
             <div className="store-banner-placeholder">
               <span className="store-name-placeholder">{store.name}</span>
