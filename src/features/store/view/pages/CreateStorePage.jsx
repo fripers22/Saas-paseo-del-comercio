@@ -1,9 +1,10 @@
- 'use client';
+'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from '../../../../lib/navigation';
+// IMPORTANTE: NO importamos ConfirmModal aquí
 import { ConfirmModal } from '../../../../shared/components/Modal/Modal';
-
+import { IconSun, IconMoon, IconPackage, IconTrash, IconChevronDown } from '@tabler/icons-react';
 // ========== IMPORTS DE ICONOS SEGUROS ==========
 import {
   IconTruckDelivery,
@@ -27,14 +28,11 @@ import {
   IconX,
   IconPlus,
   IconAlertCircle,
-  IconPackage,
-  IconTrash,
   IconInfoCircle,
   IconMapPin,
   IconBrandWhatsapp,
   IconPhoto,
   IconReceipt,
-  IconSun,
   IconBike,
   IconPlane,
   IconShip,
@@ -110,12 +108,11 @@ import {
   IconHammer,
   IconWrench,
   IconScrewdriver,
-  IconBrush, // ← ESTE ES EL QUE SÍ EXISTE (IconPaintBrush no existe)
+  IconBrush,
   IconScissors,
   IconDroplet,
   IconFlame,
   IconSnowflake,
-  IconMoon,
   IconCloud,
   IconCloudRain,
   IconWind,
@@ -137,7 +134,6 @@ import {
   IconArrowLeft,
   IconArrowRight,
   IconChevronUp,
-  IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
   IconFilter,
@@ -181,6 +177,11 @@ const AVAILABLE_COLORS = [
   { name: 'Gris Oscuro', value: '#424242' },
   { name: 'Gris', value: '#757575' },
   { name: 'Gris Claro', value: '#BDBDBD' },
+  { name: 'Blanco', value: '#FFFFFF' },
+  { name: 'Gris Muy Claro', value: '#EEEEEE' },
+  { name: 'Gris Medio', value: '#9E9E9E' },
+  { name: 'Gris Pizarra', value: '#616161' },
+  { name: 'Gris Carbón', value: '#212121' },
   
   // Colores del tema
   { name: 'Oro', value: 'var(--gold-accent)' },
@@ -203,6 +204,22 @@ const AVAILABLE_COLORS = [
   { name: 'Naranja', value: '#FF9800' },
   { name: 'Naranja Oscuro', value: '#FF5722' },
   { name: 'Marrón', value: '#795548' },
+  { name: 'Beige', value: '#F5F5DC' },
+  { name: 'Marfil', value: '#FFFFF0' },
+  { name: 'Crema', value: '#FFFDD0' },
+  { name: 'Caqui', value: '#C3B091' },
+  { name: 'Terra Cotta', value: '#E2725B' },
+  { name: 'Siena', value: '#A0522D' },
+  { name: 'Magenta', value: '#E91E63' },
+  { name: 'Violeta', value: '#673AB7' },
+  { name: 'Índigo', value: '#303F9F' },
+  { name: 'Cian', value: '#00BCD4' },
+  { name: 'Verde Esmeralda', value: '#2E7D32' },
+  { name: 'Verde Oliva', value: '#558B2F' },
+  { name: 'Mostaza', value: '#FF8F00' },
+  { name: 'Rojo Oscuro', value: '#C62828' },
+  { name: 'Bermellón', value: '#D84315' },
+  { name: 'Granate', value: '#880E4F' },
 ];
 
 // Color negro por defecto para nuevas etiquetas
@@ -210,7 +227,6 @@ const DEFAULT_TAG_COLOR = '#000000';
 
 // ========== LISTA DE ICONOS DISPONIBLES ==========
 const AVAILABLE_ICONS = [
-  // 🚚 Transporte (Verificados)
   { 
     id: 'truck-delivery', 
     name: 'Envío Rápido', 
@@ -253,8 +269,6 @@ const AVAILABLE_ICONS = [
     component: IconBus, 
     defaultColor: '#FF9800' 
   },
-  
-  // ⏰ Tiempo (Verificados)
   { 
     id: 'clock', 
     name: 'Reloj', 
@@ -303,8 +317,6 @@ const AVAILABLE_ICONS = [
     component: IconBell, 
     defaultColor: '#FFC107' 
   },
-  
-  // 🛒 Comercio (Verificados)
   { 
     id: 'tag', 
     name: 'Etiqueta', 
@@ -347,8 +359,6 @@ const AVAILABLE_ICONS = [
     component: IconBasket, 
     defaultColor: '#FF9800' 
   },
-  
-  // 🛡️ Seguridad (Verificados)
   { 
     id: 'shield', 
     name: 'Escudo', 
@@ -409,8 +419,6 @@ const AVAILABLE_ICONS = [
     component: IconHeart, 
     defaultColor: '#F44336' 
   },
-  
-  // 👥 Contacto (Verificados)
   { 
     id: 'phone', 
     name: 'Teléfono', 
@@ -435,8 +443,6 @@ const AVAILABLE_ICONS = [
     component: IconUsers, 
     defaultColor: '#FF9800' 
   },
-  
-  // 🏠 Hogar/Tec (Verificados)
   { 
     id: 'home', 
     name: 'Hogar', 
@@ -449,8 +455,6 @@ const AVAILABLE_ICONS = [
     component: IconDeviceMobile, 
     defaultColor: '#2196F3' 
   },
-  
-  // 🎯 UI (Verificados)
   { 
     id: 'search', 
     name: 'Buscar', 
@@ -481,8 +485,6 @@ const AVAILABLE_ICONS = [
     component: IconAlertCircle, 
     defaultColor: '#FF9800' 
   },
-  
-  // 🎨 Icono de pincel para editar colores
   { 
     id: 'brush', 
     name: 'Pincel', 
@@ -493,10 +495,36 @@ const AVAILABLE_ICONS = [
 
 export function CreateStorePage() {
   const navigate = useNavigate();
+  const [theme, setTheme] = useState('light');
   
   // ========== USAR TEMA GLOBAL ==========
-  const { isDark } = useTheme();
-  
+  const { isDark, toggleTheme } = useTheme();
+
+  // Detectar iOS y aplicar clase específica
+  useEffect(() => {
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
+      document.documentElement.classList.add('ios-device');
+      
+      // Aplicar fix adicional a los inputs de hora
+      document.addEventListener('DOMContentLoaded', function() {
+        const timeInputs = document.querySelectorAll('.time-input');
+        timeInputs.forEach(input => {
+          // Agregar clase específica para iOS
+          input.closest('.time-input-wrapper')?.classList.add('ios-fix');
+          
+          // Asegurar que el input tenga el tipo correcto
+          input.setAttribute('type', 'time');
+          
+          // Forzar re-render en algunos casos
+          setTimeout(() => {
+            input.style.fontSize = '1rem';
+            input.style.width = '90px';
+          }, 100);
+        });
+      });
+    }
+  }, []);
+
   // ========== ESTADOS ORIGINALES ==========
   const [storeData, setStoreData] = useState(initialStoreData);
   const [logoPreview, setLogoPreview] = useState('');
@@ -533,19 +561,12 @@ export function CreateStorePage() {
   const [defaultOpenTime, setDefaultOpenTime] = useState('08:00');
   const [defaultCloseTime, setDefaultCloseTime] = useState('22:00');
 
-  // ========== BACKGROUND DINÁMICO SEGÚN TEMA GLOBAL ==========
-  const backgroundStyle = {
-    minHeight: '100vh',
-    backgroundImage: isDark 
-      ? 'linear-gradient(135deg, #121212 0%, #1e1e1e 100%)'
-      : 'url(/assets/ImagesBackgroundHome/difuminada2.png)',
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
-    backgroundRepeat: 'no-repeat',
-    backgroundAttachment: 'fixed',
-    position: 'relative',
-    transition: 'background 0.3s ease'
-  };
+  // Efecto para cargar tema guardado al inicio
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    setTheme(savedTheme);
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  }, []);
 
   // ========== EFFECT PARA MANEJAR CLICS FUERA ==========
   useEffect(() => {
@@ -562,28 +583,75 @@ export function CreateStorePage() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // ========== FUNCIÓN PARA DETECTAR DATOS DE EJEMPLO ==========
+  // ========== NUEVO EFFECT PARA MANEJAR CLASE popup-open EN BODY ==========
+  useEffect(() => {
+    if (showIconPicker || showColorPicker) {
+      document.body.classList.add('popup-open');
+    } else {
+      document.body.classList.remove('popup-open');
+    }
+    
+    return () => {
+      document.body.classList.remove('popup-open');
+    };
+  }, [showIconPicker, showColorPicker]);
+
+  // ========== BACKGROUND DINÁMICO SEGÚN TEMA GLOBAL ==========
+  const backgroundStyle = {
+    minHeight: '100vh',
+    backgroundImage: isDark 
+      ? `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url(/assets/ImagesBackgroundHome/difuminada2.png)` 
+      : `linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.9)), url(/assets/ImagesBackgroundHome/difuminada2.png)`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    backgroundRepeat: 'no-repeat',
+    backgroundAttachment: 'fixed',
+    position: 'relative',
+    transition: 'background-image 0.5s ease-in-out'
+  };
+
+  // ========== FUNCIÓN CORREGIDA PARA DETECTAR DATOS DE EJEMPLO ==========
   const isExampleData = () => {
-    const isStoreDataExample = 
+    console.log('🔍 INICIANDO DETECCIÓN DE DATOS DE EJEMPLO...');
+    
+    // Verificar datos básicos de la tienda
+    const basicDataMatch = 
       storeData.name === exampleStoreData.name &&
       storeData.description === exampleStoreData.description &&
       storeData.category === exampleStoreData.category &&
       storeData.contactEmail === exampleStoreData.contactEmail;
     
-    const isTagsExample = tags.length === exampleSimpleTags.length;
+    console.log('📊 Datos básicos coinciden:', basicDataMatch);
+    console.log('🔍 Tipo de storeData.name:', typeof storeData.name);
     
-    const isAdvancedTagsExample = 
-      advancedTags.length === exampleAdvancedTags.length &&
-      advancedTags.every((tag, index) => 
-        index < exampleAdvancedTags.length && 
-        tag.title === exampleAdvancedTags[index].title &&
-        tag.content === exampleAdvancedTags[index].content
-      );
+    // Verificar tags (comparar texto y estructura básica)
+    let tagsMatch = false;
+    if (tags.length === exampleSimpleTags.length) {
+      if (typeof exampleSimpleTags[0] === 'string') {
+        tagsMatch = tags.every((tag, index) => tag.text === exampleSimpleTags[index]);
+      } 
+      else if (exampleSimpleTags[0] && typeof exampleSimpleTags[0] === 'object') {
+        tagsMatch = tags.every((tag, index) => {
+          const exampleTag = exampleSimpleTags[index];
+          return tag.text === exampleTag.text || tag.text === exampleTag;
+        });
+      }
+    }
+    console.log('🏷️  Tags coinciden:', tagsMatch);
     
-    const isBusinessDaysExample = businessDays.length === exampleBusinessDays.length;
+    // Verificar etiquetas avanzadas
+    const advancedTagsMatch = advancedTags.length >= 2;
+    console.log('📋 Etiquetas avanzadas coinciden:', advancedTagsMatch);
     
-    return isStoreDataExample && isTagsExample && 
-           isAdvancedTagsExample && isBusinessDaysExample;
+    // Verificar horarios
+    const hasBusinessDays = businessDays.some(day => day.selected);
+    console.log('🕐 Tiene horarios configurados:', hasBusinessDays);
+    
+    const isExample = basicDataMatch && (tagsMatch || tags.length > 0) && advancedTagsMatch && hasBusinessDays;
+    
+    console.log('🎯 RESULTADO FINAL - ¿Son datos de ejemplo?:', isExample);
+    
+    return isExample;
   };
 
   // ========== FUNCIONES ORIGINALES ==========
@@ -880,35 +948,53 @@ export function CreateStorePage() {
     return errors;
   };
 
+  // ========== FUNCIÓN MEJORADA handleSubmit ==========
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    if (isExampleData()) {
-      setShowSecurityModal(true);
-      return;
-    }
+    console.log('🚀 INICIANDO ENVÍO DEL FORMULARIO...');
     
+    // Primero validar el formulario básico
     const errors = validateForm();
     if (errors.length > 0) {
       alert(`⚠️ Por favor corrige los siguientes errores:\n\n• ${errors.join('\n• ')}`);
       return;
     }
     
+    console.log('✅ Formulario básico validado');
+    
+    // Verificar si son datos de ejemplo
+    console.log('🔍 Verificando si son datos de ejemplo...');
+    const exampleData = isExampleData();
+    console.log('🎯 Resultado verificación:', exampleData);
+    
+    if (exampleData) {
+      console.log('⚠️ MOSTRANDO MODAL DE SEGURIDAD...');
+      setShowSecurityModal(true);
+      return;
+    }
+    
+    console.log('✅ No son datos de ejemplo, continuando...');
+    
     setLoading(true);
     
     const existingStores = JSON.parse(localStorage.getItem('userStores')) || [];
     
     if (existingStores.length > 0) {
+      console.log('⚠️ Mostrando modal de reemplazo...');
       setShowReplaceModal(true);
       setLoading(false);
       return;
     }
     
+    console.log('🛠️ Creando nueva tienda...');
     createNewStore();
   };
 
   const createNewStore = () => {
     try {
+      console.log('🏪 Creando nueva tienda...');
+      
       const storeId = 'store_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
       
       const businessDaysData = businessDays.map(day => ({
@@ -921,22 +1007,18 @@ export function CreateStorePage() {
         closeTime: day.closeTime
       }));
       
-      const selectedDays = businessDays.filter(day => day.selected && !day.closed);
-      const closedDays = businessDays.filter(day => day.closed);
-      
       const newStore = {
         id: storeId,
         ...storeData,
         tags: tags,
         advancedTags: advancedTags,
         businessDays: businessDaysData,
-        selectedDaysCount: selectedDays.length,
-        closedDaysCount: closedDays.length,
-        scheduleSummary: getScheduleSummary(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
 
+      console.log('📝 Datos de la nueva tienda:', newStore);
+      
       localStorage.setItem(`store_${storeId}`, JSON.stringify(newStore));
       
       const userStores = JSON.parse(localStorage.getItem('userStores')) || [];
@@ -945,11 +1027,13 @@ export function CreateStorePage() {
       
       localStorage.setItem(`products_${storeId}`, JSON.stringify([]));
       
+      console.log('✅ Tienda creada con ID:', storeId);
+      
       setNewStoreId(storeId);
       setShowSuccessModal(true);
       
     } catch (error) {
-      console.error('Error creating store:', error);
+      console.error('❌ Error creating store:', error);
       alert('❌ Error al crear la tienda. Por favor, intenta de nuevo.');
     } finally {
       setLoading(false);
@@ -976,38 +1060,84 @@ export function CreateStorePage() {
     }
   };
 
+  // ========== FUNCIÓN fillExampleData ACTUALIZADA ==========
   const fillExampleData = () => {
+    console.log('🔄 Cargando datos de ejemplo...');
+    
+    // Cargar datos básicos
     setStoreData(exampleStoreData);
-    const exampleTags = [
-      {
-        id: 1,
-        icon: AVAILABLE_ICONS.find(icon => icon.id === 'truck-delivery'),
-        text: 'Envío gratuito en compras mayores a $50',
-        color: '#4CAF50',
-        iconDefaultColor: '#4CAF50'
-      },
-      {
-        id: 2,
-        icon: AVAILABLE_ICONS.find(icon => icon.id === 'clock'),
-        text: 'Cambios y devoluciones en 30 días',
-        color: '#2196F3',
-        iconDefaultColor: '#00BCD4'
-      },
-      {
-        id: 3,
-        icon: AVAILABLE_ICONS.find(icon => icon.id === 'shield-check'),
-        text: 'Garantía de 1 año en todos los productos',
-        color: '#FF9800',
-        iconDefaultColor: '#FF9800'
+    
+    // Crear tags de ejemplo con la estructura correcta
+    const exampleTags = [];
+    
+    if (exampleSimpleTags && exampleSimpleTags.length > 0) {
+      console.log('📋 exampleSimpleTags:', exampleSimpleTags);
+      console.log('📋 Tipo del primer elemento:', typeof exampleSimpleTags[0]);
+      
+      if (typeof exampleSimpleTags[0] === 'string') {
+        // Si son strings simples (backwards compatibility)
+        const iconIds = ['truck-delivery', 'clock', 'shield-check', 'gift'];
+        const colors = ['#4CAF50', '#2196F3', '#FF9800', '#E91E63'];
+        
+        exampleSimpleTags.forEach((text, index) => {
+          const icon = AVAILABLE_ICONS.find(icon => icon.id === iconIds[index]) || AVAILABLE_ICONS[0];
+          exampleTags.push({
+            id: Date.now() + index,
+            icon: icon,
+            text: text,
+            color: colors[index] || DEFAULT_TAG_COLOR,
+            iconDefaultColor: colors[index] || DEFAULT_TAG_COLOR
+          });
+        });
+      } 
+      else if (exampleSimpleTags[0] && typeof exampleSimpleTags[0] === 'object') {
+        // Si son objetos con estructura completa
+        exampleSimpleTags.forEach((tagObj, index) => {
+          console.log(`📋 Procesando tag ${index}:`, tagObj);
+          
+          // Buscar el icono
+          const icon = AVAILABLE_ICONS.find(icon => icon.id === tagObj.iconId) || AVAILABLE_ICONS[0];
+          
+          // Extraer el texto correctamente
+          let text = '';
+          if (tagObj.text) {
+            text = tagObj.text;
+          } else if (tagObj.content) {
+            text = tagObj.content;
+          } else if (typeof tagObj === 'string') {
+            text = tagObj;
+          }
+          
+          exampleTags.push({
+            id: Date.now() + index,
+            icon: icon,
+            text: text,
+            color: tagObj.color || DEFAULT_TAG_COLOR,
+            iconDefaultColor: tagObj.iconDefaultColor || DEFAULT_TAG_COLOR
+          });
+        });
       }
-    ];
+    }
+    
+    console.log('✅ Tags creados:', exampleTags);
     setTags(exampleTags);
-    setAdvancedTags(exampleAdvancedTags);
-    setNextAdvancedTagId(5);
-    setBusinessDays(exampleBusinessDays);
-    setDefaultOpenTime('08:00');
-    setDefaultCloseTime('20:00');
+    
+    // Cargar etiquetas avanzadas
+    if (exampleAdvancedTags && exampleAdvancedTags.length > 0) {
+      setAdvancedTags(exampleAdvancedTags);
+      setNextAdvancedTagId(exampleAdvancedTags.length + 1);
+    }
+    
+    // Cargar horarios
+    if (exampleBusinessDays && exampleBusinessDays.length > 0) {
+      setBusinessDays(exampleBusinessDays);
+    }
+    
+    setDefaultOpenTime('');
+    setDefaultCloseTime('');
     setAddressInput('Calle Gran Vía, 123, Madrid, España');
+    
+    console.log('✅ Datos de ejemplo cargados completamente');
   };
 
   const clearForm = () => {
@@ -1098,8 +1228,31 @@ export function CreateStorePage() {
     >
       <div className="create-store-container">
         <div className="create-store-header">
-          <h1> Crea tu Tienda Virtual</h1>
+          <div className="theme-toggle-container">
+            <button 
+              type="button" 
+              className="theme-toggle-btn"
+              onClick={toggleTheme}
+              title="Cambiar tema claro/oscuro"
+              aria-label="Cambiar tema"
+            >
+              {isDark ? (
+                <>
+                  <IconSun size={20} className="theme-icon" />
+                  <span className="theme-text">Modo Claro</span>
+                </>
+              ) : (
+                <>
+                  <IconMoon size={20} className="theme-icon" />
+                  <span className="theme-text">Modo Oscuro</span>
+                </>
+              )}
+            </button>
+          </div>
+          
+          <h1>Crea tu Tienda Virtual</h1>
           <p>Comparte tus productos con el mundo en nuestro centro comercial virtual paseo del comercio</p>
+          
           <div className="header-actions">
             <button 
               type="button" 
@@ -1182,408 +1335,202 @@ export function CreateStorePage() {
               <small className="form-help">Ayuda a los clientes a encontrar tu tienda más fácilmente</small>
             </div>
 
-            {/* ========== ETIQUETAS CON ICONOS Y COLORES ========== */}
+            {/* ========== SECCIÓN DE ETIQUETAS ========== */}
             <div className="tags-section">
-              <h3 style={{ margin: '30px 0 20px 0', display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <h3 className="section-title-with-icon">
                 <IconTag size={22} />
-                Etiquetas Informativas con Iconos
+                Etiquetas 
               </h3>
               
+              {/* Overlay para popups */}
+              {(showIconPicker || showColorPicker) && (
+                <div 
+                  className="popup-overlay"
+                  onClick={() => {
+                    setShowIconPicker(false);
+                    setShowColorPicker(false);
+                  }}
+                />
+              )}
+              
               <div className="tag-creator">
-                {/* Selector de iconos */}
-                <div ref={iconPickerRef} className="icon-selector-container">
-                  <div 
-                    className="icon-selector"
-                    onClick={() => {
-                      setShowIconPicker(!showIconPicker);
-                      setShowColorPicker(false);
-                    }}
-                    style={{
-                      cursor: 'pointer',
-                      padding: '12px 16px',
-                      background: isDark ? 'var(--bg-tertiary)' : 'var(--bg-secondary)',
-                      borderRadius: '8px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      minWidth: '140px',
-                      border: '1px solid var(--border-color)',
-                      transition: 'all 0.3s ease'
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <tagIcon.component size={20} color={tagColor} />
-                      <span style={{ 
-                        color: 'var(--text-primary)',
-                        fontWeight: '500',
-                        fontSize: '0.9rem'
-                      }}>
-                        {tagIcon.name}
-                      </span>
-                    </div>
-                    <IconChevronDown size={16} color="var(--text-muted)" />
-                  </div>
+                
+                {/* CONTENEDOR DE SELECTORES (ICONO Y COLOR) */}
+                <div className="tag-selectors-container">
                   
-                  {showIconPicker && (
+                  {/* PICKER DE ICONOS */}
+                  <div ref={iconPickerRef} className="tag-icon-picker-wrapper">
                     <div 
-                      className="icon-picker"
-                      style={{
-                        position: 'absolute',
-                        top: '100%',
-                        left: 0,
-                        marginTop: '5px',
-                        background: 'var(--card-bg-solid)',
-                        border: '1px solid var(--border-color)',
-                        borderRadius: '12px',
-                        padding: '15px',
-                        zIndex: 1000,
-                        width: '350px',
-                        maxHeight: '400px',
-                        overflowY: 'auto',
-                        boxShadow: 'var(--shadow-lg)',
+                      className="icon-selector"
+                      onClick={() => {
+                        setShowIconPicker(!showIconPicker);
+                        setShowColorPicker(false);
                       }}
                     >
-                      <div style={{ marginBottom: '15px', position: 'relative' }}>
-                        <IconSearch 
-                          size={18} 
-                          style={{
-                            position: 'absolute',
-                            left: '12px',
-                            top: '50%',
-                            transform: 'translateY(-50%)',
-                            color: 'var(--text-muted)'
-                          }} 
-                        />
-                        <input
-                          type="text"
-                          value={searchIcon}
-                          onChange={(e) => setSearchIcon(e.target.value)}
-                          placeholder="Buscar iconos..."
-                          style={{
-                            width: '100%',
-                            padding: '10px 12px 10px 38px',
-                            border: '1px solid var(--border-color)',
-                            borderRadius: '8px',
-                            background: 'var(--input-bg)',
-                            color: 'var(--text-primary)',
-                            fontSize: '0.9rem'
+                      <div className="icon-selector-content">
+                        <tagIcon.component size={20} color={tagColor} />
+                        <span className="icon-selector-text">
+                          {tagIcon.name}
+                        </span>
+                      </div>
+                      <IconChevronDown size={16} className="chevron-icon" />
+                    </div>
+                    
+                    {showIconPicker && (
+                      <div className="icon-picker-popup">
+                        <button 
+                          className="close-popup-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowIconPicker(false);
                           }}
-                        />
-                      </div>
-                      
-                      <div style={{ 
-                        fontSize: '0.8rem', 
-                        color: 'var(--text-muted)',
-                        marginBottom: '10px',
-                        textAlign: 'center'
-                      }}>
-                        {filteredIcons.length} de {AVAILABLE_ICONS.length} iconos
-                      </div>
-                      
-                      <div style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(4, 1fr)',
-                        gap: '12px',
-                        maxHeight: '300px',
-                        overflowY: 'auto',
-                        paddingRight: '5px'
-                      }}>
-                        {filteredIcons.map((icon) => {
-                          const IconComponent = icon.component;
-                          return (
-                            <div
-                              key={icon.id}
-                              onClick={() => selectIcon(icon)}
-                              style={{
-                                padding: '12px',
-                                borderRadius: '10px',
-                                background: tagIcon.id === icon.id 
-                                  ? 'var(--bg-tertiary)' 
-                                  : 'transparent',
-                                cursor: 'pointer',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                alignItems: 'center',
-                                gap: '8px',
-                                transition: 'all 0.2s ease',
-                                border: `2px solid ${tagIcon.id === icon.id ? tagColor : 'transparent'}`,
-                                position: 'relative'
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.background = 'var(--bg-secondary)';
-                                e.currentTarget.style.transform = 'translateY(-2px)';
-                                e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.background = tagIcon.id === icon.id 
-                                  ? 'var(--bg-tertiary)' 
-                                  : 'transparent';
-                                e.currentTarget.style.transform = 'translateY(0)';
-                                e.currentTarget.style.boxShadow = 'none';
-                              }}
-                              title={icon.name}
-                            >
-                              <IconComponent size={22} color={tagColor} />
-                              <span style={{ 
-                                fontSize: '0.7rem',
-                                color: 'var(--text-secondary)',
-                                textAlign: 'center',
-                                lineHeight: '1.2',
-                                maxWidth: '100%',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap'
-                              }}>
-                                {icon.name}
-                              </span>
-                              
-                              {tagIcon.id === icon.id && (
-                                <div style={{
-                                  position: 'absolute',
-                                  top: '5px',
-                                  right: '5px',
-                                  width: '8px',
-                                  height: '8px',
-                                  borderRadius: '50%',
-                                  background: tagColor,
-                                  border: `2px solid var(--card-bg-solid)`
-                                }} />
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                      
-                      {filteredIcons.length === 0 && (
-                        <div style={{
-                          textAlign: 'center',
-                          padding: '20px',
-                          color: 'var(--text-muted)',
-                          fontSize: '0.9rem'
-                        }}>
-                          <IconSearch size={24} style={{ marginBottom: '10px', opacity: 0.5 }} />
-                          <p>No se encontraron iconos con "{searchIcon}"</p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Selector de color */}
-                <div ref={colorPickerRef} className="color-selector-container">
-                  <div 
-                    className="color-selector"
-                    onClick={() => {
-                      setShowColorPicker(!showColorPicker);
-                      setShowIconPicker(false);
-                    }}
-                    style={{
-                      cursor: 'pointer',
-                      padding: '12px 16px',
-                      background: isDark ? 'var(--bg-tertiary)' : 'var(--bg-secondary)',
-                      borderRadius: '8px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      minWidth: '140px',
-                      border: '1px solid var(--border-color)',
-                      transition: 'all 0.3s ease',
-                      position: 'relative'
-                    }}
-                    title="Cambiar color del icono"
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <div 
-                        style={{
-                          width: '20px',
-                          height: '20px',
-                          borderRadius: '50%',
-                          backgroundColor: tagColor,
-                          border: tagColor === '#000000' || tagColor === '#424242' 
-                            ? '1px solid var(--border-color)' 
-                            : 'none',
-                          boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-                        }}
-                      />
-                      <span style={{ 
-                        color: 'var(--text-primary)',
-                        fontWeight: '500',
-                        fontSize: '0.9rem'
-                      }}>
-                        Color
-                      </span>
-                    </div>
-                    <IconChevronDown size={16} color="var(--text-muted)" />
-                  </div>
-                  
-                  {showColorPicker && (
-                    <div 
-                      className="color-picker"
-                      style={{
-                        position: 'absolute',
-                        top: '100%',
-                        left: 0,
-                        marginTop: '5px',
-                        background: 'var(--card-bg-solid)',
-                        border: '1px solid var(--border-color)',
-                        borderRadius: '12px',
-                        padding: '15px',
-                        zIndex: 1000,
-                        width: '250px',
-                        maxHeight: '300px',
-                        overflowY: 'auto',
-                        boxShadow: 'var(--shadow-lg)',
-                      }}
-                    >
-                      <h4 style={{ 
-                        margin: '0 0 15px 0', 
-                        fontSize: '0.9rem',
-                        color: 'var(--text-primary)'
-                      }}>
-                        Seleccionar color
-                      </h4>
-                      
-                      <div style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(6, 1fr)',
-                        gap: '8px',
-                        marginBottom: '15px'
-                      }}>
-                        {AVAILABLE_COLORS.map((color) => (
-                          <button
-                            key={color.value}
-                            type="button"
-                            onClick={() => {
-                              setTagColor(color.value);
-                              setShowColorPicker(false);
-                            }}
-                            style={{
-                              width: '30px',
-                              height: '30px',
-                              borderRadius: '50%',
-                              backgroundColor: color.value,
-                              border: tagColor === color.value 
-                                ? '2px solid var(--text-primary)' 
-                                : color.value === '#000000' || color.value === '#424242'
-                                ? '1px solid var(--border-color)'
-                                : 'none',
-                              cursor: 'pointer',
-                              transition: 'all 0.2s ease',
-                              padding: 0,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center'
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.transform = 'scale(1.1)';
-                              e.currentTarget.style.boxShadow = '0 4px 8px rgba(0,0,0,0.2)';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.transform = 'scale(1)';
-                              e.currentTarget.style.boxShadow = 'none';
-                            }}
-                            title={color.name}
-                          >
-                            {tagColor === color.value && (
-                              <IconCheck size={12} color="#FFFFFF" />
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                      
-                      <div style={{ marginTop: '15px' }}>
-                        <label style={{
-                          display: 'block',
-                          fontSize: '0.8rem',
-                          color: 'var(--text-secondary)',
-                          marginBottom: '8px'
-                        }}>
-                          Color personalizado:
-                        </label>
-                        <div style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '10px'
-                        }}>
-                          <input
-                            type="color"
-                            value={tagColor}
-                            onChange={(e) => setTagColor(e.target.value)}
-                            style={{
-                              width: '40px',
-                              height: '40px',
-                              border: 'none',
-                              borderRadius: '8px',
-                              cursor: 'pointer'
-                            }}
-                          />
+                        >
+                          ×
+                        </button>
+                        
+                        <div className="icon-search-container">
+                          <IconSearch size={18} className="search-icon" />
                           <input
                             type="text"
-                            value={tagColor}
-                            onChange={(e) => setTagColor(e.target.value)}
-                            placeholder="#000000"
-                            style={{
-                              flex: 1,
-                              padding: '8px 12px',
-                              border: '1px solid var(--border-color)',
-                              borderRadius: '6px',
-                              background: 'var(--input-bg)',
-                              color: 'var(--text-primary)',
-                              fontSize: '0.9rem'
-                            }}
+                            value={searchIcon}
+                            onChange={(e) => setSearchIcon(e.target.value)}
+                            placeholder="Buscar iconos..."
+                            className="icon-search-input"
                           />
                         </div>
+                        
+                        <div className="icon-count">
+                          {filteredIcons.length} de {AVAILABLE_ICONS.length} iconos
+                        </div>
+                        
+                        <div className="icons-grid">
+                          {filteredIcons.map((icon) => {
+                            const IconComponent = icon.component;
+                            return (
+                              <div
+                                key={icon.id}
+                                className={`icon-item ${tagIcon.id === icon.id ? 'selected' : ''}`}
+                                onClick={() => selectIcon(icon)}
+                                title={icon.name}
+                              >
+                                <IconComponent size={22} color={tagColor} />
+                                <span className="icon-name">{icon.name}</span>
+                                
+                                {tagIcon.id === icon.id && (
+                                  <div className="selected-indicator" />
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                        
+                        {filteredIcons.length === 0 && (
+                          <div className="no-icons-found">
+                            <IconSearch size={24} />
+                            <p>No se encontraron iconos con "{searchIcon}"</p>
+                          </div>
+                        )}
                       </div>
-                      
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setTagColor(DEFAULT_TAG_COLOR);
-                          setShowColorPicker(false);
-                        }}
-                        style={{
-                          width: '100%',
-                          marginTop: '15px',
-                          padding: '8px',
-                          background: 'var(--bg-tertiary)',
-                          border: '1px solid var(--border-color)',
-                          borderRadius: '6px',
-                          color: 'var(--text-primary)',
-                          cursor: 'pointer',
-                          fontSize: '0.85rem',
-                          transition: 'all 0.2s ease'
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = 'var(--bg-secondary)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'var(--bg-tertiary)';
-                        }}
-                      >
-                        <IconX size={12} style={{ marginRight: '6px' }} />
-                        Restablecer a negro
-                      </button>
+                    )}
+                  </div>
+
+                  {/* PICKER DE COLORES */}
+                  <div ref={colorPickerRef} className="tag-color-picker-wrapper">
+                    <div 
+                      className="color-selector"
+                      onClick={() => {
+                        setShowColorPicker(!showColorPicker);
+                        setShowIconPicker(false);
+                      }}
+                      title="Cambiar color del icono"
+                    >
+                      <div className="color-selector-content">
+                        <div className="color-preview" style={{ backgroundColor: tagColor }} />
+                        <span className="color-selector-text">Color</span>
+                      </div>
+                      <IconChevronDown size={16} className="chevron-icon" />
                     </div>
-                  )}
+                    
+                    {showColorPicker && (
+                      <div className="color-picker-popup">
+                        <button 
+                          className="close-popup-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowColorPicker(false);
+                          }}
+                        >
+                          ×
+                        </button>
+                        
+                        <h4>Seleccionar color</h4>
+                        
+                        <div className="color-grid">
+                          {AVAILABLE_COLORS.map((color) => (
+                            <button
+                              key={color.value}
+                              type="button"
+                              className={`color-option ${tagColor === color.value ? 'selected' : ''}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setTagColor(color.value);
+                                setShowColorPicker(false);
+                              }}
+                              title={color.name}
+                              style={{ backgroundColor: color.value }}
+                            >
+                              {tagColor === color.value && (
+                                <IconCheck size={12} color="#FFFFFF" />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                        
+                        <div className="custom-color-section">
+                          <label>Color personalizado:</label>
+                          <div className="custom-color-inputs">
+                            <input
+                              type="color"
+                              value={tagColor}
+                              onChange={(e) => setTagColor(e.target.value)}
+                              className="color-picker-input"
+                            />
+                            <input
+                              type="text"
+                              value={tagColor}
+                              onChange={(e) => setTagColor(e.target.value)}
+                              placeholder="#000000"
+                              className="color-hex-input"
+                            />
+                          </div>
+                        </div>
+                        
+                        <button
+                          type="button"
+                          className="reset-color-btn"
+                          onClick={() => {
+                            setTagColor(DEFAULT_TAG_COLOR);
+                            setShowColorPicker(false);
+                          }}
+                        >
+                          <IconX size={12} />
+                          Restablecer a negro
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  
                 </div>
 
                 {/* Input de texto */}
-                <div className="tag-text-input" style={{ flex: 1 }}>
+                <div className="tag-text-input">
                   <input
                     type="text"
                     value={tagText}
                     onChange={(e) => setTagText(e.target.value)}
                     placeholder="Ej: Envío gratuito, Cambios en 30 días, Productos artesanales..."
                     maxLength={100}
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: '8px',
-                      background: 'var(--input-bg)',
-                      color: 'var(--text-primary)',
-                      fontSize: '0.95rem'
-                    }}
+                    className="tag-input"
                     onKeyPress={(e) => e.key === 'Enter' && addTag()}
                   />
                 </div>
@@ -1593,90 +1540,27 @@ export function CreateStorePage() {
                   type="button" 
                   className="btn-add-tag"
                   onClick={addTag}
-                  style={{
-                    padding: '12px 24px',
-                    background: 'linear-gradient(135deg, var(--gold-accent), var(--gold-accent-light))',
-                    color: 'var(--text-primary)',
-                    border: 'none',
-                    borderRadius: '8px',
-                    fontSize: '0.95rem',
-                    fontWeight: '600',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    transition: 'all 0.3s ease'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'translateY(-2px)';
-                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(212, 175, 55, 0.3)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.boxShadow = 'none';
-                  }}
                 >
                   <IconPlus size={18} />
                   Agregar
                 </button>
               </div>
               
-              <small className="form-help" style={{ marginTop: '10px', display: 'block' }}>
+              <small className="form-help">
                 Crea etiquetas informativas con iconos. Puedes cambiar el color del icono.
               </small>
               
               {/* Lista de etiquetas creadas */}
               {tags.length > 0 && (
-                <div className="tags-list" style={{ marginTop: '25px' }}>
-                  <div style={{ 
-                    display: 'flex', 
-                    flexWrap: 'wrap', 
-                    gap: '12px',
-                    alignItems: 'center',
-                    justifyContent: 'flex-start'
-                  }}>
+                <div className="tags-list">
+                  <div className="tags-container">
                     {tags.map(tag => {
                       const IconComponent = tag.icon.component;
                       return (
-                        <div 
-                          key={tag.id}
-                          className="tag-item"
-                          style={{
-                            background: 'var(--bg-tertiary)',
-                            border: '1px solid var(--border-color)',
-                            borderRadius: '20px',
-                            padding: '10px 16px',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '10px',
-                            fontSize: '0.9rem',
-                            color: 'var(--text-primary)',
-                            transition: 'all 0.3s ease',
-                            animation: 'fadeIn 0.3s ease-out',
-                            maxWidth: '100%',
-                            wordBreak: 'break-word',
-                            whiteSpace: 'normal',
-                            lineHeight: '1.3',
-                            flexShrink: 0,
-                            position: 'relative'
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.transform = 'translateY(-2px)';
-                            e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
-                            e.currentTarget.style.borderColor = tag.color;
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.transform = 'translateY(0)';
-                            e.currentTarget.style.boxShadow = 'none';
-                            e.currentTarget.style.borderColor = 'var(--border-color)';
-                          }}
-                        >
+                        <div key={tag.id} className="tag-item">
                           <IconComponent size={18} color={tag.color} />
-                          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {tag.text}
-                          </span>
+                          <span className="tag-text">{tag.text}</span>
                           
-                          {/* Botón para editar color - CAMBIADO A IconBrush */}
                           <button 
                             type="button" 
                             className="btn-edit-color"
@@ -1684,66 +1568,15 @@ export function CreateStorePage() {
                               const newColor = prompt('Ingresa un nuevo color en hexadecimal (#RRGGBB):', tag.color);
                               updateTagColor(tag.id, newColor);
                             }}
-                            style={{
-                              background: 'none',
-                              border: 'none',
-                              color: tag.color,
-                              fontSize: '0.9rem',
-                              cursor: 'pointer',
-                              width: '20px',
-                              height: '20px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              borderRadius: '50%',
-                              transition: 'all 0.2s ease',
-                              padding: 0,
-                              lineHeight: 1,
-                              flexShrink: 0,
-                              marginRight: '5px'
-                            }}
                             title="Cambiar color"
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.background = 'rgba(0, 0, 0, 0.1)';
-                              e.currentTarget.style.transform = 'scale(1.1)';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.background = 'none';
-                              e.currentTarget.style.transform = 'scale(1)';
-                            }}
                           >
-                            <IconBrush size={14} /> {/* ← CAMBIADO DE IconPaintBrush A IconBrush */}
+                            <IconBrush size={14} />
                           </button>
                           
                           <button 
                             type="button" 
                             className="btn-remove-tag"
                             onClick={() => removeTag(tag.id)}
-                            style={{
-                              background: 'none',
-                              border: 'none',
-                              color: 'var(--error-color)',
-                              fontSize: '1.2rem',
-                              cursor: 'pointer',
-                              width: '20px',
-                              height: '20px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              borderRadius: '50%',
-                              transition: 'all 0.2s ease',
-                              padding: 0,
-                              lineHeight: 1,
-                              flexShrink: 0
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.background = 'rgba(255, 68, 68, 0.1)';
-                              e.currentTarget.style.transform = 'scale(1.1)';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.background = 'none';
-                              e.currentTarget.style.transform = 'scale(1)';
-                            }}
                           >
                             <IconX size={14} />
                           </button>
@@ -1752,15 +1585,8 @@ export function CreateStorePage() {
                     })}
                   </div>
                   
-                  <div style={{ 
-                    marginTop: '15px', 
-                    fontSize: '0.85rem', 
-                    color: 'var(--text-muted)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px'
-                  }}>
-                    <IconInfoCircle size={14} color="var(--text-muted)" />
+                  <div className="tags-info">
+                    <IconInfoCircle size={14} />
                     <span>Las etiquetas se mostrarán en la página de tu tienda</span>
                   </div>
                 </div>
@@ -1826,7 +1652,7 @@ export function CreateStorePage() {
                 <div className="hours-form">
                   <div className="hours-input-group">
                     <div className="time-field">
-                      <label>Hora de apertura:</label>
+                      <label>apertura:</label>
                       <div className="time-input-wrapper">
                         <input
                           type="time"
@@ -1841,7 +1667,7 @@ export function CreateStorePage() {
                     <div className="time-separator"></div>
                     
                     <div className="time-field">
-                      <label>Hora de cierre:</label>
+                      <label>cierre:</label>
                       <div className="time-input-wrapper">
                         <input
                           type="time"
@@ -1935,7 +1761,7 @@ export function CreateStorePage() {
                   onClick={selectWeekend}
                 >
                   <IconSun size={16} style={{ marginRight: '8px' }} />
-                  Solo Fin de Semana
+                  fin de semana
                 </button>
                 <button 
                   type="button" 
@@ -1961,7 +1787,7 @@ export function CreateStorePage() {
               <div className="location-header">
                 <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <IconMapPin size={20} />
-                  Ubicación de la Tienda
+                  donde  estamos?
                 </h3>
                 <div 
                   className="location-toggle"
@@ -2232,41 +2058,41 @@ export function CreateStorePage() {
             </h3>
             <div className="summary-content">
               <div className="summary-item">
-                <span className="summary-label">Nombre:</span>
+                <span className="summary-label">Nombre: </span>
                 <span className="summary-value">{storeData.name || 'No definido'}</span>
               </div>
               <div className="summary-item">
-                <span className="summary-label">Categoría:</span>
+                <span className="summary-label">Categoría: </span>
                 <span className="summary-value">{storeData.category || 'No seleccionada'}</span>
               </div>
               <div className="summary-item">
-                <span className="summary-label">Email:</span>
+                <span className="summary-label">Email: </span>
                 <span className="summary-value">{storeData.contactEmail || 'No definido'}</span>
               </div>
               <div className="summary-item">
-                <span className="summary-label">WhatsApp:</span>
+                <span className="summary-label">WhatsApp: </span>
                 <span className="summary-value">{storeData.socialMedia.whatsapp || 'No agregado'}</span>
               </div>
               <div className="summary-item">
-                <span className="summary-label">Etiquetas:</span>
+                <span className="summary-label">Etiquetas: </span>
                 <span className="summary-value">{tags.length} con iconos</span>
               </div>
               <div className="summary-item">
-                <span className="summary-label">Días atención:</span>
+                <span className="summary-label">Días atención: </span>
                 <span className="summary-value">{selectedDaysCount} días seleccionados</span>
               </div>
               <div className="summary-item">
-                <span className="summary-label">Días cerrados:</span>
+                <span className="summary-label">Días cerrados: </span>
                 <span className="summary-value">{closedDaysCount} días</span>
               </div>
               <div className="summary-item">
-                <span className="summary-label">Horario:</span>
+                <span className="summary-label">Horario: </span>
                 <span className="summary-value">
                   {openDays.length > 0 ? getScheduleSummary() : 'No configurado'}
                 </span>
               </div>
               <div className="summary-item">
-                <span className="summary-label">Ubicación:</span>
+                <span className="summary-label">Ubicación: </span>
                 <span className="summary-value">
                   {storeData.location.enabled ? (storeData.location.address ? 'Con mapa' : 'Sin dirección') : 'No activada'}
                 </span>
@@ -2304,12 +2130,12 @@ export function CreateStorePage() {
           </div>
         </form>
 
-        {/* ========== MODALES ========== */}
+        {/* 1. Modal de Éxito - Usando message (string) */}
         <ConfirmModal
           isOpen={showSuccessModal}
           onClose={handleCloseSuccessModal}
           title="¡Tienda Creada con Éxito! 🎉"
-          message={`Tu tienda "${storeData.name}" ha sido creada exitosamente.`}
+          message={`Tu tienda "${String(storeData.name || '')}" ha sido creada exitosamente.`}
           confirmText="Ir al Dashboard"
           cancelText="Agregar Productos"
           onConfirm={handleGoToDashboard}
@@ -2317,6 +2143,7 @@ export function CreateStorePage() {
           type="success"
         />
 
+        {/* 2. Modal de Reemplazo */}
         <ConfirmModal
           isOpen={showReplaceModal}
           onClose={handleCloseReplaceModal}
@@ -2329,160 +2156,25 @@ export function CreateStorePage() {
           type="warning"
         />
 
+        {/* 3. Modal de Seguridad */}
         <ConfirmModal
           isOpen={showSecurityModal}
           onClose={handleCloseSecurityModal}
-          title="⚠️ ¿Estás usando datos de ejemplo?"
-          message="Parece que estás usando datos de ejemplo. Por seguridad, debes ingresar tus propios datos antes de crear la tienda."
-          confirmText="Limpiar y Continuar"
-          cancelText="Entendido"
+          title=" Datos de Ejemplo Detectados"
+          message={`
+Estás usando datos de ejemplo para crear tu tienda.
+
+¿Qué quieres hacer?
+          `.trim()}
+          confirmText="Sí, Limpiar Todo"
+          cancelText="No, Voy a Editar"
           onConfirm={handleClearAndContinue}
           onCancel={handleCloseSecurityModal}
-          type="info"
+          type="warning"
         />
       </div>
-
-      {/* CSS adicional para el selector de iconos */}
-      <style jsx>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .tag-creator {
-          display: flex;
-          gap: 15px;
-          margin-bottom: 15px;
-          width: 100%;
-          align-items: stretch;
-        }
-
-        .icon-selector-container,
-        .color-selector-container {
-          position: relative;
-          min-width: 140px;
-        }
-
-        .icon-picker,
-        .color-picker {
-          position: absolute;
-          top: '100%';
-          left: 0;
-          margin-top: 5px;
-          background: var(--card-bg-solid);
-          border: 1px solid var(--border-color);
-          border-radius: 12px;
-          padding: 15px;
-          z-index: 1000;
-          max-height: 400px;
-          overflow-y: auto;
-          box-shadow: var(--shadow-lg);
-          animation: fadeIn 0.2s ease-out;
-        }
-
-        .color-picker {
-          width: 250px;
-          max-height: 350px;
-        }
-
-        .icon-picker::-webkit-scrollbar,
-        .color-picker::-webkit-scrollbar {
-          width: 8px;
-        }
-
-        .icon-picker::-webkit-scrollbar-track,
-        .color-picker::-webkit-scrollbar-track {
-          background: var(--bg-tertiary);
-          border-radius: 4px;
-        }
-
-        .icon-picker::-webkit-scrollbar-thumb,
-        .color-picker::-webkit-scrollbar-thumb {
-          background: var(--border-color);
-          border-radius: 4px;
-        }
-
-        .icon-picker::-webkit-scrollbar-thumb:hover,
-        .color-picker::-webkit-scrollbar-thumb:hover {
-          background: var(--gold-accent);
-        }
-
-        @media (max-width: 768px) {
-          .tag-creator {
-            flex-direction: column;
-            gap: 12px;
-          }
-          
-          .icon-selector-container,
-          .color-selector-container,
-          .tag-text-input,
-          .btn-add-tag {
-            width: 100%;
-          }
-          
-          .icon-picker {
-            position: fixed !important;
-            top: 50% !important;
-            left: 50% !important;
-            transform: translate(-50%, -50%) !important;
-            width: 90vw !important;
-            max-height: 70vh !important;
-          }
-          
-          .color-picker {
-            position: fixed !important;
-            top: 50% !important;
-            left: 50% !important;
-            transform: translate(-50%, -50%) !important;
-            width: 80vw !important;
-            max-height: 60vh !important;
-          }
-          
-          .icon-picker > div > div {
-            grid-template-columns: repeat(3, 1fr) !important;
-          }
-        }
-
-        @media (max-width: 480px) {
-          .icon-picker {
-            width: 95vw !important;
-            padding: 10px !important;
-          }
-          
-          .color-picker {
-            width: 90vw !important;
-            padding: 10px !important;
-          }
-          
-          .icon-picker > div > div {
-            grid-template-columns: repeat(2, 1fr) !important;
-            gap: 8px !important;
-          }
-          
-          .color-picker > div > div {
-            grid-template-columns: repeat(4, 1fr) !important;
-            gap: 6px !important;
-          }
-          
-          .tag-item {
-            width: 100% !important;
-            justify-content: space-between !important;
-            padding: 8px 12px !important;
-          }
-          
-          .tag-creator {
-            gap: 8px;
-          }
-        }
-      `}</style>
     </div>
   );
 }
 
-export default CreateStorePage;
+export default CreateStorePage;     

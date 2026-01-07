@@ -1,6 +1,139 @@
+// storeData.js - VERSIÓN CORREGIDA
 
-// Datos quemados para la aplicación
+// ========== ESTRUCTURA PARA GUARDAR DATOS DE USUARIOS ==========
+let userStoresData = [];
 
+// ========== FUNCIONES PRINCIPALES ==========
+
+// Cargar datos de usuarios (desde localStorage)
+export const loadUserStoresData = () => {
+  try {
+    const savedData = localStorage.getItem('userStoresData');
+    if (savedData) {
+      userStoresData = JSON.parse(savedData);
+      console.log('📂 Cargadas tiendas de usuario:', userStoresData.length);
+    }
+  } catch (error) {
+    console.error('Error al cargar datos de usuarios:', error);
+    userStoresData = [];
+  }
+  return userStoresData;
+};
+
+// Guardar datos en localStorage
+export const saveUserStoresData = (data) => {
+  try {
+    userStoresData = data;
+    localStorage.setItem('userStoresData', JSON.stringify(data));
+    console.log('💾 Guardadas tiendas de usuario:', data.length);
+  } catch (error) {
+    console.error('Error al guardar datos de usuarios:', error);
+  }
+};
+
+// Agregar una nueva tienda
+export const addUserStore = (storeData) => {
+  console.log('➕ Agregando nueva tienda a userStoresData');
+  
+  const newStore = {
+    id: `user_store_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+    timestamp: new Date().toISOString(),
+    ...storeData
+  };
+  
+  userStoresData.push(newStore);
+  saveUserStoresData(userStoresData);
+  
+  // También guardar individualmente para compatibilidad
+  localStorage.setItem(`store_${newStore.id}`, JSON.stringify(newStore));
+  
+  return newStore;
+};
+
+// Obtener todas las tiendas del usuario
+export const getUserStores = () => {
+  return userStoresData;
+};
+
+// Obtener una tienda específica por ID
+export const getUserStore = (storeId) => {
+  return userStoresData.find(store => store.id === storeId);
+};
+
+// Actualizar una tienda existente
+export const updateUserStore = (storeId, updatedData) => {
+  const index = userStoresData.findIndex(store => store.id === storeId);
+  if (index !== -1) {
+    userStoresData[index] = {
+      ...userStoresData[index],
+      ...updatedData,
+      updatedAt: new Date().toISOString()
+    };
+    saveUserStoresData(userStoresData);
+    return userStoresData[index];
+  }
+  return null;
+};
+
+// Eliminar una tienda
+export const deleteUserStore = (storeId) => {
+  userStoresData = userStoresData.filter(store => store.id !== storeId);
+  saveUserStoresData(userStoresData);
+  
+  // También eliminar individualmente
+  localStorage.removeItem(`store_${storeId}`);
+};
+
+// Limpiar todas las tiendas
+export const clearAllUserStores = () => {
+  // Primero, eliminar todas las tiendas individuales del localStorage
+  userStoresData.forEach(store => {
+    localStorage.removeItem(`store_${store.id}`);
+    localStorage.removeItem(`products_${store.id}`);
+  });
+  
+  // Limpiar el array
+  userStoresData = [];
+  saveUserStoresData(userStoresData);
+  
+  // También limpiar la clave 'userStores' por si acaso
+  localStorage.removeItem('userStores');
+  
+  console.log('🧹 Todas las tiendas de usuario han sido eliminadas');
+};
+
+// ========== FUNCIONES PARA FORMULARIO EN PROGRESO ==========
+export const saveFormInProgress = (formData) => {
+  try {
+    localStorage.setItem('form_in_progress', JSON.stringify({
+      ...formData,
+      lastSaved: new Date().toISOString()
+    }));
+    console.log('📝 Formulario en progreso guardado');
+  } catch (error) {
+    console.error('Error al guardar formulario en progreso:', error);
+  }
+};
+
+export const loadFormInProgress = () => {
+  try {
+    const savedForm = localStorage.getItem('form_in_progress');
+    if (savedForm) {
+      console.log('📝 Formulario en progreso cargado');
+      return JSON.parse(savedForm);
+    }
+  } catch (error) {
+    console.error('Error al cargar formulario en progreso:', error);
+  }
+  return null;
+};
+
+export const clearFormInProgress = () => {
+  localStorage.removeItem('form_in_progress');
+  console.log('🧹 Formulario en progreso limpiado');
+};
+
+// ========== DATOS DE EJEMPLO ==========
 export const categories = [
   'Moda y Accesorios',
   'Belleza y Cuidado Personal',
@@ -121,10 +254,30 @@ export const exampleStoreData = {
 };
 
 export const exampleSimpleTags = [
-  { id: 1, content: '✓ Envío gratuito en compras superiores a 50€' },
-  { id: 2, content: '✓ Cambios y devoluciones en 30 días' },
-  { id: 3, content: '✓ Personal shopper disponible' },
-  { id: 4, content: '✓ Regalos personalizados' }
+  { 
+    iconId: 'truck-delivery', 
+    text: '✓ Envío gratuito en compras superiores a 50€',
+    color: '#4CAF50',
+    iconDefaultColor: '#4CAF50'
+  },
+  { 
+    iconId: 'clock', 
+    text: '✓ Cambios y devoluciones en 30 días',
+    color: '#2196F3',
+    iconDefaultColor: '#2196F3'
+  },
+  { 
+    iconId: 'shield-check', 
+    text: '✓ Personal shopper disponible',
+    color: '#FF9800',
+    iconDefaultColor: '#FF9800'
+  },
+  { 
+    iconId: 'gift', 
+    text: '✓ Regalos personalizados',
+    color: '#E91E63',
+    iconDefaultColor: '#E91E63'
+  }
 ];
 
 export const exampleAdvancedTags = [

@@ -14,6 +14,9 @@ import {
   exampleCustomDetails
 } from '../../data/productData';
 
+// En la parte de imports
+import { IconSun, IconMoon } from '@tabler/icons-react';
+
 export function CreateProductPage() {
   const navigate = useNavigate();
   
@@ -24,16 +27,16 @@ export function CreateProductPage() {
   const backgroundStyle = {
     minHeight: '100vh',
     backgroundImage: isDark 
-      ? 'linear-gradient(135deg, #121212 0%, #1e1e1e 100%)'
-      : ' url(/assets/ImagesBackgroundHome/difuminada2.png)',
+      ? `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.8)), url(/assets/ImagesBackgroundHome/difuminada2.png)` 
+      : `linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.4)), url(/assets/ImagesBackgroundHome/difuminada2.png)`,
     backgroundSize: 'cover',
     backgroundPosition: 'center',
     backgroundRepeat: 'no-repeat',
     backgroundAttachment: 'fixed',
     position: 'relative',
-    transition: 'background 0.3s ease'
+    transition: 'background-image 0.5s ease-in-out'
   };
-  
+
   // ========== ESTADOS PRINCIPALES ==========
   const [productData, setProductData] = useState(initialProductData);
   const [imagePreviews, setImagePreviews] = useState([]);
@@ -41,7 +44,7 @@ export function CreateProductPage() {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showExampleModal, setShowExampleModal] = useState(false);
   const [showClearFormModal, setShowClearFormModal] = useState(false);
-  const [showSecurityModal, setShowSecurityModal] = useState(false); // Nuevo estado para modal de seguridad
+  const [showSecurityModal, setShowSecurityModal] = useState(false);
   const [newProductId, setNewProductId] = useState('');
   const [storeId, setStoreId] = useState('');
 
@@ -381,7 +384,30 @@ export function CreateProductPage() {
     >
       <div className="create-product-container">
         <div className="create-product-header">
-          <h1> Crear Nuevo Producto</h1>
+          {/* Botón de tema en la esquina inferior derecha */}
+          <div className="theme-toggle-container">
+            <button 
+              type="button" 
+              className="theme-toggle-btn"
+              onClick={toggleTheme}
+              title="Cambiar tema claro/oscuro"
+              aria-label="Cambiar tema"
+            >
+              {isDark ? (
+                <>
+                  <IconSun size={20} className="theme-icon" />
+                  <span className="theme-text">Claro</span>
+                </>
+              ) : (
+                <>
+                  <IconMoon size={20} className="theme-icon" />
+                  <span className="theme-text">Oscuro</span>
+                </>
+              )}
+            </button>
+          </div>
+          
+          <h1>Crear Nuevo Producto</h1>
           <p>Agrega productos a tu tienda virtual</p>
           <div className="header-actions">
             <button 
@@ -755,7 +781,7 @@ export function CreateProductPage() {
             </div>
           </div>
 
-          {/* Resumen */}
+          {/* Resumen y Botones de acción - ESTA PARTE FALTABA */}
           <div className="section-summary">
             <h3> Resumen del Producto</h3>
             
@@ -858,125 +884,44 @@ export function CreateProductPage() {
             </button>
           </div>
         </form>
+
+        {/* ========== MODALES ========== */}
+        {/* Modal de Seguridad */}
+        <ConfirmModal
+          isOpen={showSecurityModal}
+          onClose={handleCloseSecurityModal}
+          onConfirm={handleClearAndContinue}
+          title="Atención: Datos de Ejemplo"
+          type="warning"
+          confirmText="Limpiar formulario"
+          cancelText="Editar datos "
+          message=" Necesitas reemplazar la información de ejemplo con tus propios datos. Elige cómo quieres proceder."
+        />
+
+        {/* Modal de Éxito - simple pero cálido */}
+        <ConfirmModal
+          isOpen={showSuccessModal}
+          onClose={() => setShowSuccessModal(false)}
+          onConfirm={handleGoToDashboard}
+          title="¡Producto Creado con Éxito!"
+          type="success"
+          confirmText="Ver mi producto"
+          cancelText="Agregar otro"
+          message={`"${productData.nombre_producto}" ha sido agregado a tu tienda.`}
+        />
+
+        {/* Modal de Confirmación - claro y directo */}
+        <ConfirmModal
+          isOpen={showClearFormModal}
+          onClose={() => setShowClearFormModal(false)}
+          onConfirm={clearForm}
+          title="Confirmar limpieza"
+          type="info"
+          confirmText="Limpiar todo"
+          cancelText="Mantener datos"
+          message="¿Estás seguro de que quieres borrar todos los datos del formulario?"
+        />
       </div>
-
-      {/* ========== MODAL DE SEGURIDAD - SIMPLIFICADO ========== */}
-      <ConfirmModal
-        isOpen={showSecurityModal}
-        onClose={handleCloseSecurityModal}
-        onConfirm={handleClearAndContinue}
-        title=" Acción No Permitida"
-        type="warning"
-        confirmText="Limpiar Formulario"
-        cancelText="Modificar Datos"
-        onCancel={handleCloseSecurityModal}
-        theme={isDark ? "dark" : "light"}
-        message={
-          <>
-            <p className="modal-message-text">
-              No puedes crear un producto con datos de ejemplo.
-
-            </p>
-             <p className="modal-message-text">
-                tienes  dos  opciones
-            </p>
-              
-            <div className="modal-simple-options" style={{ margin: '20px 0' }}>
-              <div style={{ 
-                display: 'flex', 
-                flexDirection: 'column', 
-                gap: '15px',
-                margin: '10px 0'
-              }}>
-                <div style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '10px',
-                  padding: '12px',
-                  borderRadius: '8px'
-                }}>
-                  <span style={{ fontSize: '1.2rem' }}>✏️</span>
-                  <div>
-                    <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>Modificar Datos</div>
-                    <div style={{ fontSize: '0.9rem', color: isDark ? '#b0b0b0' : '#666' }}>
-                      Cambia la información actual con tus datos reales
-                    </div>
-                  </div>
-                </div>
-                
-                <div style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '10px',
-                  padding: '12px',
-
-                  borderRadius: '8px'
-                }}>
-                  <span style={{ fontSize: '1.2rem' }}>🧹</span>
-                  <div>
-                    <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>Limpiar Formulario</div>
-                    <div style={{ fontSize: '0.9rem', color: isDark ? '#b0b0b0' : '#666' }}>
-                      Comienza desde cero con datos reales
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <p style={{ 
-              marginTop: '15px', 
-              fontSize: '0.9rem', 
-              color: isDark ? '#b0b0b0' : '#666',
-              fontStyle: 'italic'
-            }}>
-            </p>
-          </>
-        }
-      />
-
-      {/* Modal de Éxito */}
-      <ConfirmModal
-        isOpen={showSuccessModal}
-        onClose={() => setShowSuccessModal(false)}
-        onConfirm={handleGoToDashboard}
-        title=" ¡Producto Creado!"
-        type="success"
-        confirmText="Ver Productos"
-        cancelText="Crear Otro"
-        onCancel={handleAddAnotherProduct}
-        message={
-          <>
-            <p className="modal-message-text">
-              <strong>{productData.nombre_producto}</strong> ha sido creado exitosamente.
-            </p>
-            <p className="modal-footer-text">
-              Tu producto está listo para ser publicado en tu tienda.
-            </p>
-          </>
-        }
-      />
-
-      {/* Modal de Confirmación para Limpiar Formulario */}
-      <ConfirmModal
-        isOpen={showClearFormModal}
-        onClose={() => setShowClearFormModal(false)}
-        onConfirm={clearForm}
-        title="🧹 Limpiar Formulario"
-        type="info"
-        confirmText="Sí, Limpiar"
-        cancelText="Cancelar"
-        onCancel={() => setShowClearFormModal(false)}
-        message={
-          <>
-            <p className="modal-message-text">
-              <strong>¿Estás seguro de limpiar el formulario?</strong>
-            </p>
-            <p className="modal-message-line">
-              Se eliminarán todos los datos ingresados y comenzarás desde cero.
-            </p>
-          </>
-        }
-      />
     </div>
   );
 }

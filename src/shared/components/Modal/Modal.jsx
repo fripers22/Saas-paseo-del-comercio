@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import React, { useEffect } from 'react'; // <-- Añade React aquí
 // CSS importado en _app.jsx
 
 export function Modal({ isOpen, onClose, title, children, type = 'info', showCloseButton = true }) {
@@ -82,11 +82,14 @@ export function ConfirmModal({
   onConfirm, 
   onCancel,
   title, 
-  message, 
+  message,  // SOLO STRINGS
   confirmText = "Aceptar", 
   cancelText = "Cancelar",
   type = "question"
 }) {
+  // Fuerza a string NO IMPORTA QUÉ
+  const displayMessage = String(message || '');
+
   const handleConfirm = () => {
     onConfirm();
     onClose();
@@ -102,7 +105,9 @@ export function ConfirmModal({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} type={type} showCloseButton={false}>
       <div className="confirm-modal-content">
-        <div className="confirm-message">{message}</div>
+        <div className="confirm-message">
+          {displayMessage}
+        </div>
         <div className="confirm-buttons">
           <button 
             className="confirm-btn confirm-btn--cancel" 
