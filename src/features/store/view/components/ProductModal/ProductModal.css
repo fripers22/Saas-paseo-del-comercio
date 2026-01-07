@@ -5,7 +5,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -13,6 +13,12 @@
   z-index: 1000;
   padding: 1rem;
   animation: fadeIn 0.2s ease-out;
+  transition: background-color 0.3s ease;
+}
+
+/* Overlay más oscuro en modo oscuro */
+[data-theme="dark"] .product-modal-overlay {
+  background: rgba(0, 0, 0, 0.75);
 }
 
 @keyframes fadeIn {
@@ -28,13 +34,21 @@
 .product-modal-content {
   background: #fff;
   border-radius: 16px;
-  max-width: 900px;
+  max-width: 750px;
   width: 100%;
-  max-height: 90vh;
+  max-height: 85vh;
   overflow: hidden;
   position: relative;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   animation: slideUp 0.3s ease-out;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Modo oscuro - Consistente con category/food */
+[data-theme="dark"] .product-modal-content {
+  background: #1a1a1a;
+  color: #ffffff;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
 }
 
 /* MODAL VERTICAL - Nuevo diseño */
@@ -81,6 +95,15 @@
   transform: rotate(90deg);
 }
 
+[data-theme="dark"] .product-modal-close {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .product-modal-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 /* ========== IMAGEN TOP (VERTICAL) ========== */
 .product-modal-image-top {
   width: 100%;
@@ -90,6 +113,11 @@
   justify-content: center;
   padding: 2rem;
   min-height: 300px;
+  transition: background-color 0.3s ease;
+}
+
+[data-theme="dark"] .product-modal-image-top {
+  background: #2d2d2d;
 }
 
 .product-modal-image-top img {
@@ -106,6 +134,11 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+[data-theme="dark"] .product-modal-info-bottom {
+  background: #1a1a1a;
 }
 
 .product-title-large {
@@ -116,6 +149,11 @@
   line-height: 1.35;
   letter-spacing: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  transition: color 0.3s ease;
+}
+
+[data-theme="dark"] .product-title-large {
+  color: #ffffff;
 }
 
 .product-price-large {
@@ -125,6 +163,11 @@
   margin: 0.5rem 0;
   letter-spacing: -0.5px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  transition: color 0.3s ease;
+}
+
+[data-theme="dark"] .product-price-large {
+  color: #ffffff;
 }
 
 .product-rating-row {
@@ -146,13 +189,18 @@
   font-size: 0.875rem;
   color: #2b2b2b;
   margin-left: 4px;
+  transition: color 0.3s ease;
+}
+
+[data-theme="dark"] .rating-count {
+  color: #e0e0e0;
 }
 
 /* ========== GRID PRINCIPAL ========== */
 .product-modal-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  max-height: 90vh;
+  max-height: 85vh;
   overflow-y: auto;
 }
 
@@ -163,6 +211,11 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  transition: background-color 0.3s ease;
+}
+
+[data-theme="dark"] .product-modal-image-section {
+  background: #2d2d2d;
 }
 
 .product-modal-main-image {
@@ -174,6 +227,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.3s ease;
+}
+
+[data-theme="dark"] .product-modal-main-image {
+  background: #0a0a0a;
 }
 
 .product-modal-main-image img {
@@ -213,6 +271,14 @@
   overflow: hidden;
 }
 
+[data-theme="dark"] .thumbnail {
+  background: #0a0a0a;
+}
+
+[data-theme="dark"] .thumbnail:hover {
+  border-color: #555;
+}
+
 .thumbnail img {
   width: 100%;
   height: 100%;
@@ -250,6 +316,11 @@
   color: #1a1a1a;
   margin: 0;
   line-height: 1.3;
+  transition: color 0.3s ease;
+}
+
+[data-theme="dark"] .product-modal-title {
+  color: #ffffff;
 }
 
 .product-modal-rating {
@@ -267,6 +338,11 @@
 .product-modal-rating .rating-text {
   color: #666;
   font-size: 0.9rem;
+  transition: color 0.3s ease;
+}
+
+[data-theme="dark"] .product-modal-rating .rating-text {
+  color: #a0a0a0;
 }
 
 /* Precio */
@@ -274,6 +350,12 @@
   padding: 1rem 0;
   border-top: 1px solid #eee;
   border-bottom: 1px solid #eee;
+  transition: border-color 0.3s ease;
+}
+
+[data-theme="dark"] .product-modal-price {
+  border-top-color: #374151;
+  border-bottom-color: #374151;
 }
 
 .product-modal-price .current-price {
@@ -294,6 +376,11 @@
   font-weight: 600;
   color: #1a1a1a;
   margin: 0;
+  transition: color 0.3s ease;
+}
+
+[data-theme="dark"] .product-modal-description h3 {
+  color: #ffffff;
 }
 
 .product-modal-description p {

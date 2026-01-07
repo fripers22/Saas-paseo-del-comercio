@@ -1,7 +1,5 @@
 ﻿import dynamic from 'next/dynamic';
 
-console.log('🟢 [pages/index.jsx] Cargando HomePage...');
-
 // Cargar HomePage dinámicamente sin SSR para evitar problemas de hidratación
 const HomePage = dynamic(
   () => import('../src/features/home/view/pages/HomePage'),
@@ -26,6 +24,5 @@ const HomePage = dynamic(
 );
 
 export default function Home() {
-  console.log('🟢 [Home] Renderizando HomePage...');
   return <HomePage />;
 }

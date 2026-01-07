@@ -37,15 +37,29 @@ body {
    📱 SCROLL MÓVILES (por defecto habilitado)
    ========================================================================== */
 @media (max-width: 768px) {
+  /* Eliminar todos los efectos de focus en móviles */
+  *:focus,
+  *:focus-visible,
+  button:focus,
+  a:focus,
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none !important;
+  }
+  
   html, body {
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
   }
 
   #__next {
     min-height: 100vh;
     overflow: visible;
+    overscroll-behavior: none;
   }
 
   /* ========================================================================

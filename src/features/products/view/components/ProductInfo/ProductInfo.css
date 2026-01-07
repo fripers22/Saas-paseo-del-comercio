@@ -188,10 +188,16 @@
 
 /* ESTILOS PARA MÓVILES (TELÉFONOS) */
 @media (max-width: 480px) {
-  /* Contenedor principal - Padding ajustado */
+  /* Contenedor principal - Sin padding */
   .product-info {
     gap: 16px;
-    padding: 0 !important;
+    padding: 16px 0 !important;
+  }
+
+  /* Asegurar que los elementos internos no tengan márgenes laterales excesivos */
+  .product-info > * {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
   }
 
   /* Placeholder - Ajustes para móviles */
@@ -510,5 +516,20 @@
   .product-info-stock {
     border: none !important;
     border-left: 3px solid #2dbe60 !important;
+  }
+
+  /* Contenedor de tienda y redes sociales - Sin márgenes ni padding laterales, ancho 100vw para salir del contenedor padre */
+  .product-store-social-container {
+    margin-top: 20px !important;
+    margin-left: calc(-50vw + 50%) !important;
+    margin-right: calc(-50vw + 50%) !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    padding-top: 20px !important;
+    padding-bottom: 20px !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
   }
 }

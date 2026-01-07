@@ -214,14 +214,14 @@
   z-index: 1000;
 }
 
-/* Botón de cambio de tema */
+/* Botón de cambio de tema - CORREGIDO */
 .theme-toggle-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0;
   padding: 0;
-  margin: 0 0 0 1rem;
+  margin: 0;
   background: linear-gradient(135deg, #1a1a1a, #000000);
   border: 2px solid #333333;
   border-radius: 50%;
@@ -237,18 +237,18 @@
   height: 40px;
   position: relative;
   z-index: 2;
-  transform: translateY(-20px);
+  /* Eliminada la transformación que causaba el desalineamiento */
 }
 
 .theme-toggle-btn:hover {
   background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
   border-color: #444444;
-  transform: translateY(-21px) scale(1.05);
+  transform: scale(1.05); /* Solo escala, sin traslación vertical */
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 0, 0, 0.3);
 }
 
 .theme-toggle-btn:active {
-  transform: scale(1);
+  transform: scale(0.95);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
@@ -264,7 +264,7 @@
   border-color: #d0d0d0;
   background: linear-gradient(135deg, #ffffff, #fafafa);
   box-shadow: 0 4px 20px rgba(255, 255, 255, 0.4), 0 0 25px rgba(255, 255, 255, 0.3);
-  transform: translateY(-21px) scale(1.05);
+  transform: scale(1.05); /* Solo escala, sin traslación vertical */
 }
 
 .theme-toggle-icon {
@@ -751,3 +751,6 @@
     display: none !important;
   }
 }
+
+
+

@@ -38,10 +38,6 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
   const contentRef = useRef(null);
   const lastScrollY = useRef(0);
   const scrollPositionRef = useRef(0);
-  const scrollbarTimeoutRef = useRef(null);
-  const suggestionsGridRef = useRef(null);
-  const suggestionsTitleRef = useRef(null);
-  const suggestionsSectionRef = useRef(null);
 
   // Wrapper para onClose con logging
   const handleClose = () => {
@@ -101,7 +97,6 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
     const checkMobile = () => {
       const mobile = window.innerWidth <= 480;
       setIsMobile(mobile);
-      console.log('📱 [MOBILE CHECK] Width:', window.innerWidth, 'Es móvil:', mobile);
     };
     
     checkMobile();
@@ -169,139 +164,71 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
       lastScrollY.current = currentScrollY;
     };
 
-    const handleMouseMove = (e) => {
-      if (!contentRef.current) return;
-      
-      const rect = contentRef.current.getBoundingClientRect();
-      const scrollbarWidth = 15;
-      const isNearScrollbar = e.clientX >= rect.right - scrollbarWidth;
-      
-      if (isNearScrollbar) {
-        // Limpiar cualquier timeout pendiente
-        if (scrollbarTimeoutRef.current) {
-          clearTimeout(scrollbarTimeoutRef.current);
-          scrollbarTimeoutRef.current = null;
-        }
-        contentRef.current.classList.add('scrollbar-hover');
-      } else {
-        // Esperar 1 segundo antes de quitar la clase
-        if (!scrollbarTimeoutRef.current) {
-          scrollbarTimeoutRef.current = setTimeout(() => {
-            if (contentRef.current) {
-              contentRef.current.classList.remove('scrollbar-hover');
-            }
-            scrollbarTimeoutRef.current = null;
-          }, 1000);
-        }
-      }
-    };
-
     const contentElement = contentRef.current;
     if (contentElement) {
       contentElement.addEventListener('scroll', handleScroll);
-      contentElement.addEventListener('mousemove', handleMouseMove);
-      contentElement.addEventListener('mouseleave', () => {
-        // Esperar 1 segundo antes de quitar la clase al salir
-        scrollbarTimeoutRef.current = setTimeout(() => {
-          if (contentElement) {
-            contentElement.classList.remove('scrollbar-hover');
-          }
-          scrollbarTimeoutRef.current = null;
-        }, 1000);
-      });
     }
 
     return () => {
       if (contentElement) {
         contentElement.removeEventListener('scroll', handleScroll);
-        contentElement.removeEventListener('mousemove', handleMouseMove);
-      }
-      // Limpiar timeout al desmontar
-      if (scrollbarTimeoutRef.current) {
-        clearTimeout(scrollbarTimeoutRef.current);
       }
     };
   }, [isOpen]);
 
-  // Efecto para aplicar estilos directamente al DOM en móviles con !important
-  useEffect(() => {
-    if (!isOpen || !isMobile) return;
 
-    console.log('🔧 [APLICANDO ESTILOS] isMobile:', isMobile);
-    
-    if (suggestionsSectionRef.current) {
-      suggestionsSectionRef.current.style.setProperty('padding', '24px 16px', 'important');
-      console.log('🔧 [SECCIÓN] Aplicando padding: 24px 16px !important');
-    }
-    
-    if (suggestionsTitleRef.current) {
-      suggestionsTitleRef.current.style.setProperty('margin-left', '12px', 'important');
-      suggestionsTitleRef.current.style.setProperty('margin-right', '12px', 'important');
-      suggestionsTitleRef.current.style.setProperty('text-align', 'center', 'important');
-      suggestionsTitleRef.current.style.setProperty('font-size', '30px', 'important');
-      console.log('🔧 [TÍTULO] Aplicando márgenes: 12px, text-align: center, font-size: 30px !important');
-    }
-    
-    if (suggestionsGridRef.current) {
-      suggestionsGridRef.current.style.setProperty('margin-left', '12px', 'important');
-      suggestionsGridRef.current.style.setProperty('margin-right', '12px', 'important');
-      suggestionsGridRef.current.style.setProperty('width', 'calc(100% - 24px)', 'important');
-      console.log('🔧 [GRID] Aplicando márgenes: 12px y width: calc(100% - 24px) !important');
-    }
-  }, [isOpen, isMobile]);
 
-  // Efecto para debug de estilos en móviles
-  useEffect(() => {
-    if (!isOpen) return;
 
-    const checkStyles = () => {
-      const isMobile = window.innerWidth <= 480;
-      console.log('📱 [MODAL PRODUCTOS] Viewport width:', window.innerWidth);
-      console.log('📱 [MODAL PRODUCTOS] Es móvil:', isMobile);
-      
-      if (suggestionsSectionRef.current) {
-        const sectionStyles = window.getComputedStyle(suggestionsSectionRef.current);
-        console.log('📦 [SECCIÓN] Padding:', sectionStyles.padding);
-        console.log('📦 [SECCIÓN] Width:', sectionStyles.width);
-      }
-      
-      if (suggestionsTitleRef.current) {
-        const titleStyles = window.getComputedStyle(suggestionsTitleRef.current);
-        console.log('📝 [TÍTULO] Margin:', titleStyles.margin);
-        console.log('📝 [TÍTULO] Padding:', titleStyles.padding);
-        console.log('📝 [TÍTULO] Font-size:', titleStyles.fontSize);
-      }
-      
-      if (suggestionsGridRef.current) {
-        const gridStyles = window.getComputedStyle(suggestionsGridRef.current);
-        console.log('🎨 [GRID] Grid-template-columns:', gridStyles.gridTemplateColumns);
-        console.log('🎨 [GRID] Gap:', gridStyles.gap);
-        console.log('🎨 [GRID] Margin:', gridStyles.margin);
-        console.log('🎨 [GRID] Padding:', gridStyles.padding);
-        console.log('🎨 [GRID] Width:', gridStyles.width);
-      }
-    };
 
-    // Ejecutar después de que el DOM se actualice
-    const timer = setTimeout(checkStyles, 100);
+
+
+  // Handler para el clic en el contenedor - detiene la propagación para evitar cerrar el modal
+  const handleContainerClick = (e) => {
+    e.stopPropagation();
+  };
+
+  // Handler para detectar eventos de mouse en toda el área
+  const handleMouseEvent = (e, eventType, elementName) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const contentWidth = rect.width;
+    const distanceFromRight = contentWidth - mouseX;
     
-    // También ejecutar al redimensionar
-    window.addEventListener('resize', checkStyles);
-    
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('resize', checkStyles);
-    };
-  }, [isOpen]);
+    console.log(`========== ${eventType} EN ${elementName} ==========`);
+    console.log('Mouse X:', mouseX);
+    console.log('Content Width:', contentWidth);
+    console.log('Distance from right:', distanceFromRight);
+    console.log('Target class:', e.target.className || e.target.tagName);
+    console.log('Target computed style width:', window.getComputedStyle(e.target).width);
+    console.log('CurrentTarget class:', e.currentTarget.className);
+    console.log('Z-index del target:', window.getComputedStyle(e.target).zIndex);
+    console.log('Position del target:', window.getComputedStyle(e.target).position);
+    console.log('Pointer-events del target:', window.getComputedStyle(e.target).pointerEvents);
+    console.log('===================================\n');
+  };
 
   // No renderizar si el modal está cerrado
   if (!isOpen) return null;
 
   return (
-    <div className="product-modal-overlay" onClick={handleClose}>
+    <div 
+      className="product-modal-overlay" 
+      onClick={handleClose}
+      style={{ margin: 0, padding: 0 }}
+    >
       <div 
         className="product-modal-container" 
-        onClick={(e) => e.stopPropagation()}
+        onClick={handleContainerClick}
+        onMouseDown={(e) => handleMouseEvent(e, 'MOUSEDOWN', 'CONTAINER')}
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const mouseX = e.clientX - rect.left;
+          const distanceFromRight = rect.width - mouseX;
+          if (distanceFromRight < 20) {
+            console.log('🔴 Mouse cerca del scrollbar - Distance:', distanceFromRight);
+          }
+        }}
+        style={{ margin: 0, padding: 0 }}
       >
         {/* Botón de cerrar */}
         <button 
@@ -322,23 +249,31 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
         <div 
           ref={contentRef}
           className="product-modal-content"
+          onMouseDown={(e) => handleMouseEvent(e, 'MOUSEDOWN', 'CONTENT')}
+          onClick={(e) => handleMouseEvent(e, 'CLICK', 'CONTENT')}
           style={{
             display: 'flex',
             flexDirection: 'column',
-            width: '100%',
-            maxWidth: '100%'
+            width: 'calc(100% - 20px)',
+            maxWidth: 'calc(100% - 20px)',
+            margin: 0,
+            padding: 0
           }}
         >
           {/* Header del Home - con transición suave */}
           <div 
+            onMouseDown={(e) => handleMouseEvent(e, 'MOUSEDOWN', 'HEADER-WRAPPER')}
             style={{
               position: 'sticky',
               top: 0,
-              zIndex: 10050,
+              zIndex: 1,
               transform: showHeader ? 'translateY(0)' : 'translateY(-100%)',
               transition: 'transform 0.3s ease-in-out',
               backgroundColor: 'var(--card-bg)',
-              boxShadow: showHeader ? '0 2px 8px rgba(0,0,0,0.1)' : 'none'
+              boxShadow: showHeader ? '0 2px 8px rgba(0,0,0,0.1)' : 'none',
+              margin: 0,
+              padding: 0,
+              width: '100%'
             }}
           >
             <Header onNavigate={handleClose} />
@@ -415,40 +350,12 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
           </div>
 
           {/* Productos Sugeridos */}
-          <div 
-            ref={suggestionsSectionRef}
-            className="product-modal-suggestions-section"
-            style={{
-              ...(isMobile && {
-                padding: '24px 16px'
-              })
-            }}
-          >
-            <h3 
-              ref={suggestionsTitleRef}
-              style={{
-                ...(isMobile && {
-                  marginLeft: '12px',
-                  marginRight: '12px',
-                  textAlign: 'center',
-                  fontSize: '30px'
-                })
-              }}
-            >
+          <div className="product-modal-suggestions-section">
+            <h3>
               {isMobile ? 'Sugerencias' : 'Productos que también te pueden interesar'}
             </h3>
 
-            <div 
-              ref={suggestionsGridRef} 
-              className="product-suggestions-grid"
-              style={{
-                ...(isMobile && {
-                  marginLeft: '12px',
-                  marginRight: '12px',
-                  width: 'calc(100% - 24px)'
-                })
-              }}
-            >
+            <div className="product-suggestions-grid">
               {suggestedProducts.map((suggestedProduct) => (
                 <div
                   key={suggestedProduct.id}
@@ -473,9 +380,6 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
                   }}
                   onClick={() => {
                     // Aquí se podría abrir el modal del producto sugerido
-                    console.log('Producto seleccionado:', suggestedProduct.nombre_producto);
-                    console.log('Imágenes disponibles:', suggestedProduct.images);
-                    console.log('Image prop:', suggestedProduct.image);
                   }}
                 >
                   {/* Imagen del producto */}
@@ -491,7 +395,6 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
                       src={suggestedProduct.images?.[0] || suggestedProduct.image || '/placeholder.png'}
                       alt={suggestedProduct.nombre_producto || 'Producto'}
                       onError={(e) => {
-                        console.error('Error cargando imagen:', e.target.src);
                         e.target.src = '/placeholder.png';
                       }}
                       style={{
@@ -516,14 +419,14 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
                     <h4 
                       className="suggested-product-title"
                       style={{
-                        fontSize: '15px',
+                        fontSize: '18px',
                         fontWeight: 600,
                         color: 'var(--color-text-primary)',
                         marginBottom: '12px',
                         margin: 0,
                         marginBottom: '12px',
                         lineHeight: '1.4',
-                        height: '42px',
+                        height: '50px',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         display: '-webkit-box',
@@ -547,7 +450,7 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
                         <div 
                           className="suggested-product-original-price"
                           style={{
-                            fontSize: '13px',
+                            fontSize: '15px',
                             color: '#9ca3af',
                             textDecoration: 'line-through',
                             marginBottom: '4px'
@@ -566,7 +469,7 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
                         <span 
                           className="suggested-product-price"
                           style={{
-                            fontSize: suggestedProduct.precio_original && suggestedProduct.precio_original > suggestedProduct.precio_base ? '28px' : '28px',
+                            fontSize: suggestedProduct.precio_original && suggestedProduct.precio_original > suggestedProduct.precio_base ? '26px' : '26px',
                             fontWeight: 700,
                             color: isDark ? '#25D366' : '#10b981'
                           }}>
@@ -577,11 +480,11 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
                           <span 
                             className="suggested-product-discount"
                             style={{
-                              fontSize: '11px',
+                              fontSize: '13px',
                               fontWeight: 700,
                               color: '#ffffff',
                               backgroundColor: '#ef4444',
-                              padding: '3px 8px',
+                              padding: '4px 10px',
                               borderRadius: '4px'
                             }}>
                             -{suggestedProduct.descuento}%
@@ -607,30 +510,30 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
                           style={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: '6px'
+                            gap: '8px'
                           }}>
-                          <div style={{ display: 'flex', gap: '2px' }}>
+                          <div style={{ display: 'flex', gap: '3px' }}>
                             {[1, 2, 3, 4, 5].map((star) => (
                               <span 
                                 key={star}
                                 style={{ 
                                   color: star <= Math.round(suggestedProduct.calificacion_promedio) ? '#f59e0b' : '#d1d5db',
-                                  fontSize: '14px'
+                                  fontSize: '18px'
                                 }}
                               >
                                 ★
                               </span>
                             ))}
                           </div>
-                          <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
+                          <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
                             {suggestedProduct.calificacion_promedio.toFixed(1)}
                           </span>
-                          <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                          <span style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
                             ({suggestedProduct.total_valoraciones})
                           </span>
                         </div>
                       ) : (
-                        <div style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>Sin reseñas</div>
+                        <div style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>Sin reseñas</div>
                       )}
                     </div>
                   </div>

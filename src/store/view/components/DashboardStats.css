@@ -85,7 +85,7 @@
 
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--dashboard-spacing-lg);
   margin-bottom: var(--dashboard-spacing-2xl);
 }

@@ -185,6 +185,25 @@
   }
 }
 
+/* Estilos específicos para desktop (pantallas mayores a 480px) */
+@media (min-width: 481px) {
+  .product-gallery-desktop-spacing {
+    margin: 0;
+    padding-top: 20px;
+    padding-left: 20px;
+  }
+
+  .product-gallery-main-desktop-style {
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+  }
+
+  .product-gallery-image-desktop-rounded {
+    border-radius: 20px;
+  }
+}
+
 /* ESTILOS PARA MÓVILES (TELÉFONOS) */
 @media (max-width: 480px) {
   /* Imagen principal - Altura optimizada para móviles con scroll táctil */

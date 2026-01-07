@@ -37,6 +37,8 @@ import '../src/store/view/components/SidebarDashboard.css';
 import '../src/store/view/components/ProfileImageUploader.css';
 import '../src/store/view/components/Dashboard.css';
 import '../src/store/view/components/DashboardStats.css';
+import '../src/store/view/components/DashboardSubscription.css';
+import '../src/store/view/components/DashboardProductModal.css';
 import '../src/store/view/components/AddProductButton.css';
 import '../src/store/view/components/ProductActions.css';
 // Nuevos componentes profesionales
@@ -48,6 +50,10 @@ import '../src/store/view/components/DashboardResponsiveHeader.css';
 
 // 🔥 NUEVO: Estilos de CreateProduct - IMPORTARLOS AQUÍ
 import '../src/features/store/view/pages/CreateProductPage.css';
+
+// Estilos de Dashboard - Productos y Paginación
+import '../src/store/view/components/DashboardProducts.css';
+import '../src/shared/styles/Pagination.css';
 
 // 🆕 ESTILOS DE PRODUCTS MODAL (NUEVO FEATURE)
 import '../src/features/products/view/components/ProductDetailModal/ProductDetailModal.css';
@@ -67,13 +73,7 @@ import '../src/shared/components/Header/CategoryDropdown/CategoryDropdown.css';
 // Importar ThemeProvider
 import { ThemeProvider } from '../src/shared/context/ThemeContext';
 
-// 🔍 LOGS DE DIAGNÓSTICO
-console.log('🟢 [_app.jsx] Aplicación iniciada');
-console.log('✅ [_app.jsx] CSS globales cargados');
-
 function MyApp({ Component, pageProps }) {
-  console.log('🟢 [MyApp] Renderizando componente:', Component.name || 'Anónimo');
-  console.log('🟢 [MyApp] Props recibidas:', Object.keys(pageProps));
   
   // Capturar errores de renderizado
   if (typeof window !== 'undefined') {

@@ -1,36 +1,35 @@
+/* MODAL.CSS - Ahora usa variables CSS del tema global */
+
 .modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: var(--overlay-color);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 9999;
   animation: fadeIn 0.3s ease;
   padding: 20px;
+  backdrop-filter: blur(4px);
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .modal-container {
-  background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
-  border: 2px solid #c9a227;
+  background: var(--card-bg-solid);
+  border: 2px solid var(--gold-accent);
   border-radius: 12px;
   width: 100%;
   max-width: 500px;
   max-height: 90vh;
   overflow: hidden;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-lg);
   animation: slideUp 0.3s ease;
 }
 
@@ -48,10 +47,11 @@
 .modal-header {
   padding: 20px 24px;
   border-bottom: 2px solid;
+  border-bottom-color: var(--gold-accent);
   display: flex;
   align-items: center;
   gap: 15px;
-  background: rgba(201, 162, 39, 0.05);
+  background: var(--bg-secondary);
 }
 
 .modal-icon {
@@ -61,17 +61,16 @@
 
 .modal-title {
   margin: 0;
-  color: #ffffff;
+  color: var(--text-primary);
   font-size: 1.4rem;
   font-weight: 700;
   flex: 1;
-  font-family: 'Playfair Display', serif;
 }
 
 .modal-close-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(201, 162, 39, 0.3);
-  color: #c9a227;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid var(--gold-accent);
+  color: var(--gold-accent);
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -85,19 +84,20 @@
 }
 
 .modal-close-btn:hover {
-  background: rgba(201, 162, 39, 0.2);
-  border-color: #c9a227;
-  color: #d4b13f;
+  background: rgba(212, 175, 55, 0.2);
+  border-color: var(--gold-accent-light);
+  color: var(--gold-accent-light);
   transform: rotate(90deg);
 }
 
 .modal-content {
   padding: 24px;
-  color: #e0e0e0;
+  color: var(--text-primary);
   line-height: 1.6;
   font-size: 1rem;
   max-height: calc(90vh - 100px);
   overflow-y: auto;
+  background: var(--card-bg-solid);
 }
 
 /* Estilos específicos para el modal de confirmación */
@@ -109,7 +109,7 @@
 
 .confirm-message {
   margin: 0;
-  color: #e0e0e0;
+  color: var(--text-secondary);
   font-size: 1.1rem;
   line-height: 1.5;
   text-align: center;
@@ -134,26 +134,36 @@
 }
 
 .confirm-btn--cancel {
-  background: #FFA500; /* Naranja estándar */
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
 }
 
 .confirm-btn--cancel:hover {
-  background: #FFA500; /* Naranja estándar */
+  background: var(--bg-secondary);
   transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] .confirm-btn--cancel:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .confirm-btn--confirm {
-  background: #2196F3;
-  color: white;
-  border: 1px solid #1976D2;
+  background: linear-gradient(135deg, var(--gold-accent), var(--gold-accent-light));
+  color: var(--text-primary);
+  border: 1px solid var(--gold-accent);
 }
 
 .confirm-btn--confirm:hover {
-  opacity: 0.9;
+  background: linear-gradient(135deg, var(--gold-accent-light), var(--gold-accent));
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+}
+
+/* Para asegurar que el modal herede el tema, añade esto */
+.modal-container[data-theme] {
+  color: var(--text-primary);
 }
 
 /* Responsive */

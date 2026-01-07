@@ -86,7 +86,7 @@ const SellerDashboard = ({ children, activeSection, onSectionChange }) => {
     <div style={{ 
       display: "flex", 
       minHeight: "100vh", 
-      background: isDarkMode ? "#111827" : "#f1f5f9", 
+      background: isDarkMode ? "#1a1a1a" : "#f1f5f9", 
       transition: "background-color 0.3s ease",
       position: "relative"
     }}>
@@ -143,7 +143,7 @@ const SellerDashboard = ({ children, activeSection, onSectionChange }) => {
         <div style={{ 
           flex: 1, 
           padding: "2rem", 
-          background: isDarkMode ? "#1f2937" : "#ffffff",
+          background: isDarkMode ? "#1a1a1a" : "#ffffff",
           margin: "1rem",
           borderRadius: "16px",
           boxShadow: isDarkMode 
@@ -155,8 +155,8 @@ const SellerDashboard = ({ children, activeSection, onSectionChange }) => {
           overflow: "auto",
           // Mobile responsive
           ...(typeof window !== 'undefined' && window.innerWidth <= 768 && {
-            padding: "1rem",
-            margin: "0.5rem"
+            padding: "0.5rem 0.25rem",
+            margin: "0.25rem 0"
           })
         }}>
           {childrenWithProps}

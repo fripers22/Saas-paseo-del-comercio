@@ -32,6 +32,7 @@ const DashboardResponsiveHeader = ({
 
   return (
     <header className="dashboard-responsive-header">
+      {/* Primera fila: Menú + Ícono Dashboard */}
       <div className="dashboard-header-content">
         
         {/* 🍔 Botón de menú móvil - controla sidebar */}
@@ -49,12 +50,12 @@ const DashboardResponsiveHeader = ({
         <div className="dashboard-brand">
           <h1 className="dashboard-title">
             <span className="dashboard-icon">🛍️</span>
-            <span className="dashboard-title-text">Dashboard</span>
+            <span className="dashboard-title-text">Panel de control</span>
           </h1>
         </div>
 
-        {/* 🔍 Barra de búsqueda del home (EXACTA) */}
-        <div className="header-center">
+        {/* 🔍 Barra de búsqueda (desktop) */}
+        <div className="header-center header-center-desktop">
           <div className="header-search-wrapper">
             <div className="header-search">
               <form onSubmit={handleSearch} className="search-form">
@@ -78,13 +79,51 @@ const DashboardResponsiveHeader = ({
           </div>
         </div>
 
-        {/* ⚡ Acciones del header */}
-        <div className="dashboard-header-actions">
+        {/* ⚡ Acciones del header (desktop) */}
+        <div className="dashboard-header-actions dashboard-header-actions-desktop">
           <button className="dashboard-action-btn" title="Notificaciones">
             <span className="action-icon">🔔</span>
           </button>
           <button 
             className="dashboard-action-btn" 
+            title={isDarkMode ? "Modo claro" : "Modo oscuro"}
+            onClick={toggleTheme}
+          >
+            <span className="action-icon">{isDarkMode ? '☀️' : '🌙'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Segunda fila móvil: Búsqueda (75%) + Acciones (25%) */}
+      <div className="dashboard-header-search-row">
+        {/* Búsqueda 75% */}
+        <div className="header-search-mobile">
+          <form onSubmit={handleSearch} className="search-form">
+            <input
+              type="search"
+              inputMode="search"
+              className="search-input"
+              placeholder="Buscar..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              autoComplete="off"
+            />
+            <button type="submit" className="search-btn" aria-label="Buscar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        {/* Acciones 25% */}
+        <div className="dashboard-header-actions-mobile">
+          <button className="dashboard-action-btn-mobile" title="Notificaciones">
+            <span className="action-icon">🔔</span>
+          </button>
+          <button 
+            className="dashboard-action-btn-mobile" 
             title={isDarkMode ? "Modo claro" : "Modo oscuro"}
             onClick={toggleTheme}
           >

@@ -17,7 +17,7 @@ import styles from './StoresCatalog.module.css';
 
 export function StoresCatalog({ stores, categoryType = 'technology' }) {
   return (
-    <section className={styles.storesCatalog}>
+    <>
       <div className={styles.catalogHeader}>
         <h2 className={styles.storesCatalogTitle}>Catálogo de Tiendas</h2>
         <p className={styles.storesCatalogSubtitle}>
@@ -25,8 +25,10 @@ export function StoresCatalog({ stores, categoryType = 'technology' }) {
         </p>
       </div>
 
-      <StoreShowcase stores={stores} categoryId={categoryType} />
-    </section>
+      <section className={styles.storesCatalog}>
+        <StoreShowcase stores={stores} categoryId={categoryType} />
+      </section>
+    </>
   );
 }
 
