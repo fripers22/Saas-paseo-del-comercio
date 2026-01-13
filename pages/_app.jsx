@@ -55,6 +55,9 @@ import '../src/features/store/view/pages/CreateProductPage.css';
 import '../src/store/view/components/DashboardProducts.css';
 import '../src/shared/styles/Pagination.css';
 
+// 🆕 Modal de Crear Producto
+import '../src/store/view/components/CreateProductModal.css';
+
 // 🆕 ESTILOS DE PRODUCTS MODAL (NUEVO FEATURE)
 import '../src/features/products/view/components/ProductDetailModal/ProductDetailModal.css';
 import '../src/features/products/view/components/ProductGallery/ProductGallery.css';
