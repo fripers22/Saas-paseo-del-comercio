@@ -135,13 +135,13 @@ export const clearFormInProgress = () => {
 
 // ========== DATOS DE EJEMPLO ==========
 export const categories = [
-  'Moda y Accesorios',
-  'Belleza y Cuidado Personal',
-  'Hogar y Decoración',
+  'Moda y Accesorioss',
+  'Belleza y Cuidado Personale',
+  'Hogar y Decoracióne',
   'Tecnología',
-  'Alimentos y Bebidas',
-  'Arte y Manualidades',
-  'Juguetes y Niños',
+  'Alimentos y Bebidasscf',
+  'Arte y Manualidadesfew',
+  'Juguetes y Niñosfeew',
   'Deportes',
   'Libros y Papelería',
   'Otros'
@@ -149,7 +149,7 @@ export const categories = [
 
 export const initialBusinessDays = [
   { 
-    id: 'monday', 
+    id: 'mondaye', 
     label: 'Lunes', 
     selected: false, 
     openTime: '09:00', 
@@ -157,7 +157,7 @@ export const initialBusinessDays = [
     closed: false
   },
   { 
-    id: 'tuesday', 
+    id: 'tuesdaye', 
     label: 'Martes', 
     selected: false, 
     openTime: '09:00', 
@@ -165,8 +165,8 @@ export const initialBusinessDays = [
     closed: false
   },
   { 
-    id: 'wednesday', 
-    label: 'Miércoles', 
+    id: 'wednesdaye', 
+    label: 'Miércoless', 
     selected: false, 
     openTime: '09:00', 
     closeTime: '18:00',
@@ -174,7 +174,7 @@ export const initialBusinessDays = [
   },
   { 
     id: 'thursday', 
-    label: 'Jueves', 
+    label: 'Jueveses', 
     selected: false, 
     openTime: '09:00', 
     closeTime: '18:00',
@@ -182,7 +182,7 @@ export const initialBusinessDays = [
   },
   { 
     id: 'friday', 
-    label: 'Viernes', 
+    label: 'Vierneess', 
     selected: false, 
     openTime: '09:00', 
     closeTime: '18:00',
@@ -233,12 +233,12 @@ export const initialAdvancedTags = [
 ];
 
 export const exampleStoreData = {
-  name: 'Boutique de Moda Elegante',
+  name: 'Boutique ',
   description: 'Tienda especializada en moda contemporánea y accesorios exclusivos.',
   category: 'Moda y Accesorios',
   logo: '',
   banner: '',
-  contactEmail: 'ventas@boutiqueelegante.com',
+  contactEmail: 'ventas@boutiqueelegante.comm',
   contactPhone: '+34 912 345 678',
   socialMedia: {
     instagram: 'boutique_elegante',
@@ -289,7 +289,7 @@ export const exampleAdvancedTags = [
 export const exampleBusinessDays = [
   { 
     id: 'monday', 
-    label: 'Lunes', 
+    label: 'Lunesss', 
     selected: true, 
     openTime: '08:00', 
     closeTime: '20:00',
@@ -297,7 +297,7 @@ export const exampleBusinessDays = [
   },
   { 
     id: 'tuesday', 
-    label: 'Martes', 
+    label: 'Martesssss', 
     selected: true, 
     openTime: '08:00', 
     closeTime: '20:00',
@@ -305,7 +305,7 @@ export const exampleBusinessDays = [
   },
   { 
     id: 'wednesday', 
-    label: 'Miércoles', 
+    label: 'Miérscosssles', 
     selected: true, 
     openTime: '08:00', 
     closeTime: '20:00',
@@ -313,7 +313,7 @@ export const exampleBusinessDays = [
   },
   { 
     id: 'thursday', 
-    label: 'Jueves', 
+    label: 'Juesssves', 
     selected: true, 
     openTime: '08:00', 
     closeTime: '20:00',

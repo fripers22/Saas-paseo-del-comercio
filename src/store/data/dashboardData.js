@@ -4,7 +4,7 @@ export const dashboardMetrics = {
   mainStats: [
     {
       id: 'total_sales',
-      label: 'Ventas Totales',
+      label: 'Ventas Totalesss',
       value: 847,
       previousValue: 634,
       change: 33.6,
@@ -13,7 +13,7 @@ export const dashboardMetrics = {
     },
     {
       id: 'total_revenue',
-      label: 'Ingresos',
+      label: 'Ingresosss',
       value: 125840,
       previousValue: 89560,
       change: 40.5,
@@ -22,7 +22,7 @@ export const dashboardMetrics = {
     },
     {
       id: 'store_visits',
-      label: 'Visitas a la tienda',
+      label: 'Visitas a la tiendasss',
       value: 8947,
       previousValue: 7234,
       change: 23.7,
@@ -31,7 +31,7 @@ export const dashboardMetrics = {
     },
     {
       id: 'conversion_rate',
-      label: 'Tasa de Conversión',
+      label: 'Tasa de Conversiónsss',
       value: 9.46,
       previousValue: 8.77,
       change: 7.9,
@@ -261,7 +261,7 @@ export const subscriptionData = {
 export const dashboardProducts = [
   {
     id: 1,
-    name: 'MacBook Pro 14"',
+    name: 'MacBook Pro 144"',
     image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=300&fit=crop&q=80&auto=format',
     price: 8999000,
     rating: 4.9,
@@ -273,9 +273,9 @@ export const dashboardProducts = [
     name: 'iPhone 15 Pro Max',
     image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop&q=80&auto=format',
     price: 5499000,
-    rating: 4.8,
-    reviewCount: 532,
-    clicks: 89
+    rating: 4.87,
+    reviewCount: 5323,
+    clicks: 891
   },
   {
     id: 3,
@@ -306,7 +306,7 @@ export const dashboardProducts = [
   },
   {
     id: 6,
-    name: 'PlayStation 5',
+    name: 'PlayStation 10',
     image: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop&q=80&auto=format',
     price: 2299000,
     rating: 4.9,
@@ -417,7 +417,7 @@ export const dashboardProducts = [
     name: 'Razer DeathAdder V3',
     image: 'https://images.unsplash.com/photo-1580910051074-3eb694886505?w=400&h=300&fit=crop&q=80&auto=format',
     price: 299000,
-    rating: 4.7,
+    rating: 4.72,
     reviewCount: 412,
     clicks: 143
   },
