@@ -92,7 +92,7 @@ const DashboardStats = () => {
   if (!mounted) {
     return (
       <div className="dashboard-stats-container">
-        <div className="stats-skeleton">Cargando estadística...</div>
+        <div className="stats-skeleton">Cargando estadísticas...</div>
       </div>
     );
   }
