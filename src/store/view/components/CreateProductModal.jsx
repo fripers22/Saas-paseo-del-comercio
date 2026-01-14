@@ -239,8 +239,8 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
                   >
                     <option value="">Seleccionar categoría</option>
                     {productCategories.map(cat => (
-                      <option key={cat.value} value={cat.value}>
-                        {cat.label}
+                      <option key={cat.id} value={cat.name}>
+                        {cat.name}
                       </option>
                     ))}
                   </select>
