@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { initialBusinessDays } from '../../../../../shared/data/storeData';
+import { initialBusinessDays } from '../../../../../shared/data/CreateStore/storeData';
 
 export const useBusinessDays = () => {
   const [businessDays, setBusinessDays] = useState(initialBusinessDays);

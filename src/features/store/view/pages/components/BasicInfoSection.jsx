@@ -1,5 +1,5 @@
 import React from 'react';
-import { productCategories, productStatusOptions } from '../../../../../shared/data/productData';
+import { productCategories, productStatusOptions } from '../../../../../shared/data/CreateProduct/productData';
 import styles from './BasicInfoSection.module.css';
 
 const BasicInfoSection = ({ productData, onChange }) => {

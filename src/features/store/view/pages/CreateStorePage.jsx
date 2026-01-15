@@ -23,6 +23,7 @@ import { SocialMediaInputs } from './components/SocialMediaInputs';
 import { ImageUpload } from './components/ImageUpload';
 import { SummarySection } from './components/SummarySection1';
 import styles from './CreateStorePage.module.css'; // Cambiado - asumiendo que el módulo CSS está en la misma carpeta
+ 
 // Constants
 import { 
   initialStoreData, 
@@ -31,7 +32,7 @@ import {
   exampleAdvancedTags, 
   exampleBusinessDays,
   initialBusinessDays // Asegúrate de que esta constante exista
-} from '../../../../shared/data/storeData';
+} from '../../../../shared/data/CreateStore/storeData';
 import { AVAILABLE_ICONS } from './constants/icons';
 
 export function CreateStorePage() {

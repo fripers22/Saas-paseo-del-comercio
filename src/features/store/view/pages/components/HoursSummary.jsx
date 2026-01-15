@@ -1,21 +1,22 @@
 import { IconClock, IconX } from '@tabler/icons-react';
+import styles from './business-days.module.css'; // Mismo módulo que DaySelector y HoursConfig
 
 export const HoursSummary = ({ businessDays, formatTime }) => {
   const openDays = businessDays.filter(day => day.selected && !day.closed);
 
   return (
-    <div className="hours-summary-container">
+    <div className={styles["hours-summary-container"]}>
       <h4>Resumen de horarios:</h4>
       
       {openDays.length > 0 ? (
-        <div className="summary-grid">
+        <div className={styles["summary-grid"]}>
           {openDays.map(day => (
-            <div key={day.id} className="summary-day-item">
-              <div className="summary-day-header">
-                <span className="summary-day-name">{day.label}</span>
-                <span className="summary-day-status">Activo</span>
+            <div key={day.id} className={styles["summary-day-item"]}>
+              <div className={styles["summary-day-header"]}>
+                <span className={styles["summary-day-name"]}>{day.label}</span>
+                <span className={styles["summary-day-status"]}>Activo</span>
               </div>
-              <div className="summary-day-hours">
+              <div className={styles["summary-day-hours"]}>
                 <IconClock size={14} style={{ marginRight: '5px' }} />
                 {formatTime(day.openTime)} - {formatTime(day.closeTime)}
               </div>
@@ -23,12 +24,12 @@ export const HoursSummary = ({ businessDays, formatTime }) => {
           ))}
           
           {businessDays.filter(day => day.closed).map(day => (
-            <div key={day.id} className="summary-day-item">
-              <div className="summary-day-header">
-                <span className="summary-day-name">{day.label}</span>
-                <span className="summary-day-status closed">Cerrado</span>
+            <div key={day.id} className={styles["summary-day-item"]}>
+              <div className={styles["summary-day-header"]}>
+                <span className={styles["summary-day-name"]}>{day.label}</span>
+                <span className={`${styles["summary-day-status"]} ${styles["closed"]}`}>Cerrado</span>
               </div>
-              <div className="summary-day-hours">
+              <div className={styles["summary-day-hours"]}>
                 <IconX size={14} style={{ marginRight: '5px' }} />
                 No disponible
               </div>
@@ -36,8 +37,8 @@ export const HoursSummary = ({ businessDays, formatTime }) => {
           ))}
         </div>
       ) : (
-        <div className="empty-summary">
-          <div className="empty-icon">📅</div>
+        <div className={styles["empty-summary"]}>
+          <div className={styles["empty-icon"]}>📅</div>
           <p>No hay días seleccionados para mostrar</p>
           <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
             Selecciona días en las casillas superiores y configura sus horarios
