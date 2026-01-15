@@ -2,6 +2,7 @@
 import '../styles/globals.css';
 import '../src/index.css';
 import { ClerkProvider } from "@clerk/nextjs";
+import { esES } from "@clerk/localizations";
 
 
 // Estilos de componentes Home
@@ -91,7 +92,8 @@ function MyApp({ Component, pageProps }) {
   }
   
 return (
-  <ClerkProvider {...pageProps}>
+<ClerkProvider localization={esES} {...pageProps}>
+
     <ThemeProvider>
       <Component {...pageProps} />
     </ThemeProvider>

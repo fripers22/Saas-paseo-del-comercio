@@ -14,6 +14,7 @@
     "images:fallbacks": "node scripts/generate-fallbacks.cjs"
   },
   "dependencies": {
+    "@clerk/localizations": "^3.34.0",
     "@clerk/nextjs": "^6.36.3",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
