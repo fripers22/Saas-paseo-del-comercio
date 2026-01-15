@@ -27,10 +27,10 @@ import '../src/features/category/view/components/StarRating/StarRating.css';
 
 // Estilos de Store
 import '../src/features/store/view/pages/StorePage.css';
-import '../src/features/store/view/pages/CreateStorePage.css';
-import '../src/features/store/view/components/ProductModal/ProductModal.css';
-import '../src/features/store/view/components/StoreStand/StoreStand.css';
-import '../src/features/store/view/components/StoreProducts/StoreProducts.css';
+import '../src/features/store/view/pages/CreateStorePage.module.css';
+import '../src/features/store/view/pages/components/ProductModal/ProductModal.css';
+import '../src/features/store/view/pages/components/StoreStand/StoreStand.css';
+import '../src/features/store/view/pages/components/StoreProducts/StoreProducts.css';
 
 // Estilos de Dashboard (store/view/components) - INTEGRACIÓN COMPLETA
 import '../src/store/view/components/SidebarDashboard.css';
@@ -49,7 +49,7 @@ import '../src/store/view/components/dashboard/CategoryFilter/CategoryFilter.css
 import '../src/store/view/components/DashboardResponsiveHeader.css';
 
 // 🔥 NUEVO: Estilos de CreateProduct - IMPORTARLOS AQUÍ
-import '../src/features/store/view/pages/CreateProductPage.css';
+import '../src/features/store/view/pages/CreateProductPage.module.css';
 
 // Estilos de Dashboard - Productos y Paginación
 import '../src/store/view/components/DashboardProducts.css';

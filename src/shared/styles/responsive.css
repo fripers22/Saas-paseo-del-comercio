@@ -1,0 +1,609 @@
+/* _responsive.css - Todos los media queries */
+
+/* Tablet grande (900px - 1023px) */
+@media (max-width: 1023px) {
+  .create-store-container {
+    padding: 30px 20px;
+    max-width: 100%;
+  }
+  
+  .create-store-header {
+    padding: 40px 25px;
+    margin-bottom: 40px;
+  }
+  
+  .create-store-header h1 {
+    font-size: 2.5rem;
+  }
+  
+  .create-store-header p {
+    font-size: 1.1rem;
+  }
+  
+  .create-store-form {
+    padding: 30px;
+  }
+  
+  .form-section {
+    padding: 30px;
+    margin: 30px 0;
+  }
+  
+  .form-section h2 {
+    font-size: 1.7rem;
+  }
+  
+  .image-upload-group {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  
+  .tag-creator {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .icon-selector-container,
+  .color-selector-container,
+  .tag-text-input {
+    width: 100%;
+    min-width: 100%;
+  }
+  
+  .btn-add-tag {
+    width: 100%;
+  }
+  
+  .days-grid {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, auto);
+  }
+  
+  .summary-grid {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, auto);
+  }
+  
+  .location-toggle {
+    max-width: 100%;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .btn-primary, .btn-secondary {
+    width: 100%;
+    max-width: 350px;
+  }
+}
+
+/* Tablet (768px - 899px) */
+@media (max-width: 899px) {
+  .create-store-header h1 {
+    font-size: 2.2rem;
+  }
+  
+  .create-store-header p {
+    font-size: 1rem;
+  }
+  
+  .header-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .btn-example, .btn-clear {
+    width: 100%;
+    max-width: 350px;
+  }
+  
+  .days-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  
+  .day-item {
+    min-height: 80px;
+    padding: 12px 8px;
+  }
+  
+  .day-name {
+    font-size: 0.9rem;
+  }
+  
+  .summary-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, auto);
+  }
+  
+  .hours-input-group {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .time-field {
+    width: 100%;
+  }
+  
+  .time-separator {
+    display: none;
+  }
+  
+  .social-prefix {
+    min-width: 140px;
+  }
+}
+
+/* Móvil grande (600px - 767px) */
+@media (max-width: 767px) {
+  .create-store-container {
+    padding: 25px 15px;
+  }
+  
+  .create-store-header {
+    padding: 30px 20px;
+    margin-bottom: 30px;
+  }
+  
+  .create-store-header h1 {
+    font-size: 1.8rem;
+  }
+  
+  .create-store-form {
+    padding: 20px;
+    border-radius: 18px;
+  }
+  
+  .form-section {
+    padding: 20px;
+    border-radius: 18px;
+  }
+  
+  .form-section h2 {
+    font-size: 1.5rem;
+  }
+  
+  .section-subtitle {
+    font-size: 1rem;
+  }
+  
+  .days-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, auto);
+  }
+  
+  .day-item:nth-child(7) {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, auto);
+  }
+  
+  .summary-day-item:nth-child(7) {
+    grid-column: 1 / span 2;
+    grid-row: 4;
+  }
+  
+  .location-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+  
+  .location-toggle-wrapper {
+    width: 100%;
+  }
+  
+  .location-toggle {
+    max-width: 100%;
+  }
+  
+  .address-search {
+    flex-direction: column;
+  }
+  
+  .btn-search-location {
+    width: 100%;
+    max-width: 100%;
+  }
+  
+  .social-input {
+    flex-direction: column;
+    height: auto;
+    padding: 15px;
+  }
+  
+  .social-prefix {
+    width: 100%;
+    border-right: none;
+    border-bottom: 2.5px solid var(--border-color);
+    padding: 15px;
+    min-height: 60px;
+  }
+  
+  .social-input input {
+    padding: 15px 0 0 0;
+    width: 100%;
+  }
+  
+  .icons-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  
+  .color-grid {
+    grid-template-columns: repeat(5, 1fr) !important;
+  }
+}
+
+/* Móvil mediano (480px - 599px) */
+@media (max-width: 599px) {
+  .create-store-header h1 {
+    font-size: 1.6rem;
+  }
+  
+  .create-store-header p {
+    font-size: 0.95rem;
+  }
+  
+  .btn-example, .btn-clear {
+    padding: 12px 20px;
+    font-size: 0.9rem;
+    min-height: 50px;
+  }
+  
+  .days-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, auto);
+  }
+  
+  .day-item:nth-child(7) {
+    grid-column: 1 / span 2;
+    grid-row: 4;
+  }
+  
+  .day-item {
+    min-height: 70px;
+  }
+  
+  .summary-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(7, auto);
+  }
+  
+  .summary-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .image-upload-group {
+    gap: 20px;
+  }
+  
+  .upload-area {
+    min-height: 180px;
+    padding: 30px 20px;
+  }
+  
+  .form-actions {
+    margin-top: 30px;
+  }
+  
+  .btn-primary, .btn-secondary {
+    min-height: 55px;
+    font-size: 1rem;
+  }
+  
+  .icon-picker,
+  .color-picker {
+    width: 95vw !important;
+    padding: 15px !important;
+  }
+  
+  .icons-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  
+  .color-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+}
+
+/* Móvil pequeño (375px - 479px) */
+@media (min-width: 375px) and (max-width: 479px) {
+  .create-store-container {
+    padding: 20px 12px;
+  }
+  
+  .create-store-header {
+    padding: 25px 15px;
+    border-radius: 16px;
+  }
+  
+  .create-store-header h1 {
+    font-size: 1.4rem;
+  }
+    
+  .create-store-form {
+    padding: 15px;
+    border-radius: 16px;
+  }
+  
+  .form-section {
+    padding: 15px;
+    border-radius: 16px;
+    margin: 25px 0;
+  }
+  
+  .form-section h2 {
+    font-size: 1.3rem;
+  }
+
+  .location-toggle{
+    width: 100%;
+  }
+  .theme-toggle-btn{
+    right: 200px;
+  }
+  
+  /* ... (resto de estilos para móvil pequeño) ... */
+}
+
+/* Ajustes específicos para iPhone SE (375px) */
+@media (min-width: 375px) and (max-width: 376px) {
+  .day-name {
+    font-size: 0.83rem !important;
+  }
+  
+  .day-item:nth-child(3) .day-name {
+    font-size: 0.8rem !important;
+  }
+  
+  .day-item:nth-child(7) .day-name {
+    font-size: 0.88rem !important;
+  }
+  
+  .summary-day-name {
+    font-size: 0.8rem !important;
+  }
+  
+  .summary-day-item:nth-child(7) .summary-day-name {
+    font-size: 0.84rem !important;
+  }
+  
+  .summary-day-item {
+    padding: 9px 5px !important;
+    min-height: 65px !important;
+  }
+  
+  .days-actions {
+    gap: 5px !important;
+    margin: 16px 0 !important;
+  }
+  
+  .days-action-btn {
+    padding: 8px 4px !important;
+    font-size: 0.73rem !important;
+    min-height: 34px !important;
+    border-radius: 6px !important;
+    letter-spacing: -0.2px !important;
+  }
+  
+  .days-action-btn i {
+    font-size: 0.68rem !important;
+    margin-right: 2px !important;
+  }
+  
+  /* ... (resto de ajustes iPhone SE) ... */
+}
+
+/* iPhone XR - 414px de ancho */
+@media (min-width: 414px) and (max-width: 415px) {
+  .day-name {
+    font-size: 0.88rem !important;
+  }
+  
+  .day-item:nth-child(3) .day-name {
+    font-size: 0.85rem !important;
+  }
+  
+  .day-item:nth-child(7) .day-name {
+    font-size: 0.93rem !important;
+  }
+  
+  .summary-day-name {
+    font-size: 0.85rem !important;
+  }
+  
+  .summary-day-item:nth-child(7) .summary-day-name {
+    font-size: 0.89rem !important;
+  }
+  
+  .summary-day-item {
+    padding: 10px 6px !important;
+    min-height: 68px !important;
+  }
+  
+  .days-actions {
+    gap: 6px !important;
+    margin: 18px 0 !important;
+  }
+  
+  .days-action-btn {
+    padding: 9px 5px !important;
+    font-size: 0.78rem !important;
+    min-height: 36px !important;
+    border-radius: 7px !important;
+    letter-spacing: -0.1px !important;
+  }
+  
+  .days-action-btn i {
+    font-size: 0.73rem !important;
+    margin-right: 3px !important;
+  }
+  
+  /* ... (resto de ajustes iPhone XR) ... */
+}
+
+/* iPhone 12 Pro (390px) */
+@media (min-width: 390px) and (max-width: 391px) {
+  .days-actions {
+    gap: 7px !important;
+  }
+  
+  .days-action-btn {
+    padding: 9px 6px !important;
+    font-size: 0.78rem !important;
+    min-height: 37px !important;
+  }
+  
+  .days-action-btn i {
+    font-size: 0.75rem !important;
+    margin-right: 4px !important;
+  }
+  
+  /* ... (resto de ajustes iPhone 12 Pro) ... */
+}
+
+/* Samsung Galaxy S8+ (360px) */
+@media (min-width: 360px) and (max-width: 374px) {
+  .create-store-container {
+    padding: 18px 10px;
+  }
+  
+  .create-store-header {
+    padding: 22px 12px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+  }
+  
+  .create-store-header h1 {
+    font-size: 1.35rem;
+  }
+  
+  .create-store-form {
+    padding: 12px;
+    border-radius: 14px;
+  }
+  
+  .form-section {
+    padding: 12px;
+    border-radius: 14px;
+    margin: 20px 0;
+  }
+  
+  .form-section h2 {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+  }
+   .location-toggle{
+    width: 100%;
+  }
+  
+  /* ... (resto de ajustes Samsung S8+) ... */
+}
+
+/* Landscape para móviles */
+@media (max-height: 500px) and (orientation: landscape) {
+  .create-store-container {
+    padding: 15px;
+  }
+  
+  .create-store-header {
+    padding: 20px 15px;
+    margin-bottom: 20px;
+  }
+  
+  .header-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  
+  .btn-example, .btn-clear {
+    min-width: 160px;
+    max-width: none;
+  }
+  
+  .icon-picker,
+  .color-picker {
+    max-height: 70vh !important;
+  }
+  
+  .icons-grid {
+    max-height: 200px !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+/* Scroll suave para pickers en móviles */
+@media (max-width: 768px) {
+  .icon-picker,
+  .color-picker,
+  .icons-grid {
+    -webkit-overflow-scrolling: touch !important;
+  }
+}
+
+/* FIX ULTRA ESPECÍFICO PARA SAFARI iOS */
+.ios-device .hours-config-container {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.ios-device .hours-row {
+  padding: 0 8px !important;
+}
+
+.ios-device .time-input-wrapper {
+  padding: 12px 10px !important;
+  min-height: 52px !important;
+}
+
+.ios-device .time-input {
+  font-size: 1.05rem !important;
+  letter-spacing: 0 !important;
+}
+
+.ios-device .time-input::-webkit-datetime-edit-fields-wrapper {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 1px !important;
+}
+
+.ios-device .time-format {
+  font-size: 0.9rem !important;
+  margin-left: 8px !important;
+}
+
+.ios-device .time-separator {
+  font-size: 1.3rem !important;
+  min-height: 52px !important;
+}
+
+.ios-device .apply-hours-btn {
+  width: calc(100% - 16px) !important;
+  margin: 5px 8px 0 8px !important;
+  min-height: 52px !important;
+}
+
+/* FIX PARA ICON-PICKER Y COLOR-PICKER EN SAFARI iOS */
+.ios-device .tag-icon-picker-wrapper,
+.ios-device .tag-color-picker-wrapper {
+  padding: 12px 10px !important;
+}
+
+.ios-device .color-picker-input {
+  height: 44px !important;
+}
+
+.ios-device .color-picker-input::-webkit-color-swatch-wrapper {
+  padding: 4px !important;
+}
+
+.ios-device .color-picker-input::-webkit-color-swatch {
+  border-radius: 8px !important;
+}

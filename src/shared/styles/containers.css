@@ -1,0 +1,33 @@
+/* _containers.css - Contenedores principales y estructura */
+
+.create-store-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Todos los subcontenedores ocupan ancho completo */
+.create-store-header,
+.create-store-form,
+.form-section,
+.tags-section,
+.business-days-section,
+.location-section,
+.form-summary,
+.image-upload-group,
+.form-actions,
+.form-group,
+.days-selection-container,
+.hours-config-container,
+.hours-summary-container,
+.map-search-container,
+.address-search,
+.social-input-container {
+  width: 100% !important;
+  box-sizing :border-box !important;
+  max-width: 100% !important;
+}
