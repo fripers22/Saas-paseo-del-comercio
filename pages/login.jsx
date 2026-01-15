@@ -1,6 +1,8 @@
 import { SignIn, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
+import { esES } from "@clerk/localizations";
+
 
 export default function Login() {
   const { isSignedIn, isLoaded } = useUser();
@@ -16,19 +18,24 @@ export default function Login() {
 
   return (
     <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundImage: 'url("/assets/ImagesBackgroundHome/difuminada2.png")',
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-        zIndex: 9999,
-        padding: "20px",
-      }}
+style={{
+  position: "absolute",
+  top: 0,
+  left: 0,
+  width: "100%",
+  minHeight: "100svh",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  backgroundImage: 'url("/assets/ImagesBackgroundHome/difuminada2.png")',
+  backgroundSize: "cover",
+  backgroundPosition: "center",
+  backgroundRepeat: "no-repeat",
+  zIndex: 9999,
+  padding: "20px",
+  overflowY: "auto"
+}}
+
     >
       {/* Overlay oscuro */}
       <div
@@ -41,17 +48,18 @@ export default function Login() {
 
       {/* Contenedor principal centrado */}
       <div
-        style={{
-          position: "relative",
-          zIndex: 1,
-          width: "100%",
-          maxWidth: "420px",
-          minWidth: "300px", // Ancho mínimo para evitar que se haga muy pequeño
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
+
+style={{
+  position: "relative",
+  zIndex: 1,
+  width: "min(420px, 95vw)", // Solo esto
+  minWidth: "280px",
+  margin: "0 20px",
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  justifyContent: "center",
+}}
       >
         {/* Contenedor con borde animado */}
         <div
@@ -86,6 +94,7 @@ export default function Login() {
               <SignIn
                 routing="hash"
                 signInForceRedirectUrl="/"
+                localization={esES}
                 appearance={{
                   layout: {
                     socialButtonsPlacement: "top",
@@ -97,8 +106,9 @@ export default function Login() {
                     socialButtonsBlockPosition: "separate",
                   },
                   variables: {
-                    fontFamily: "Inter, system-ui, sans-serif",
-                    colorPrimary: "#8b5cf6",
+  fontFamily: "Inter, system-ui, sans-serif",
+  fontSize: "clamp(13px, 1.1vw, 16px)",
+  colorPrimary: "#8b5cf6",
                     colorBackground: "#0f172a",
                     colorText: "#e5e7eb",
                     colorTextSecondary: "#9ca3af",
@@ -111,7 +121,8 @@ export default function Login() {
                       backgroundColor: "#0f172a",
                       boxShadow: "none",
                       width: "100%",
-                      maxWidth: "none",
+                      maxWidth: "100%",
+                      overflow: "hidden",
                       padding: "clamp(12px, 4vw, 24px)", // Padding responsivo
                     },
                     header: {
@@ -292,147 +303,178 @@ export default function Login() {
           </p>
         </div>
       </div>
+<style jsx global>{`
+  @keyframes borderGlow {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
 
-      <style jsx global>{`
-        @keyframes borderGlow {
-          0% {
-            background-position: 0% 50%;
-          }
-          50% {
-            background-position: 100% 50%;
-          }
-          100% {
-            background-position: 0% 50%;
-          }
-        }
-        
-        /* ESTILOS RESPONSIVOS */
-        
-        /* Contenedor principal responsivo */
-        .cl-rootBox, .cl-card {
-          width: 100% !important;
-          max-width: 100% !important;
-          min-width: 0 !important;
-        }
-        
-        /* Reset del contenedor de botones sociales */
-        .cl-socialButtonsBlock {
-          width: 100% !important;
-          display: flex !important;
-          flex-direction: column !important;
-          gap: clamp(8px, 2vw, 12px) !important;
-          margin-top: clamp(16px, 4vw, 20px) !important;
-        }
-        
-        /* Asegurar que TODOS los botones tengan el mismo ancho */
-        .cl-socialButtonsBlockButton {
-          width: 100% !important;
-          min-width: 100% !important;
-          max-width: 100% !important;
-          display: flex !important;
-          align-items: center !important;
-          justify-content: flex-start !important;
-          padding: 0 clamp(12px, 3vw, 16px) !important;
-          box-sizing: border-box !important;
-          height: clamp(42px, 10vw, 46px) !important;
-          min-height: clamp(42px, 10vw, 46px) !important;
-        }
-        
-        /* Estilo específico para el texto de los botones */
-        .cl-socialButtonsBlockButtonText {
-          flex: 1 !important;
-          text-align: center !important;
-          margin-left: clamp(-12px, -3vw, -16px) !important;
-          display: block !important;
-          width: 100% !important;
-          font-size: clamp(0.85rem, 2.5vw, 0.95rem) !important;
-        }
-        
-        /* Asegurar que los iconos sean consistentes */
-        .cl-socialButtonsBlockButtonIcon {
-          flex-shrink: 0 !important;
-          margin-right: clamp(10px, 2.5vw, 12px) !important;
-          width: clamp(18px, 4vw, 20px) !important;
-          height: clamp(18px, 4vw, 20px) !important;
-        }
-        
-        /* Eliminar flechas completamente */
-        .cl-socialButtonsBlockButtonArrow {
-          display: none !important;
-          visibility: hidden !important;
-          width: 0 !important;
-          height: 0 !important;
-          opacity: 0 !important;
-        }
-        
-        /* Forzar que el texto ocupe todo el ancho disponible */
-        .cl-socialButtonsBlockButtonText span {
-          display: block !important;
-          width: 100% !important;
-          text-align: center !important;
-        }
-        
-        /* Solución alternativa: usar flex para distribuir espacio */
-        .cl-socialButtonsBlockButton > div {
-          display: flex !important;
-          align-items: center !important;
-          width: 100% !important;
-          justify-content: flex-start !important;
-        }
-        
-        /* Media queries para diferentes niveles de zoom y pantallas */
-        @media (max-width: 400px) {
-          .cl-headerTitle {
-            font-size: 1.4rem !important;
-          }
-          
-          .cl-socialButtonsBlockButtonText {
-            font-size: 0.8rem !important;
-          }
-        }
-        
-        @media (max-width: 320px) {
-          .cl-headerTitle {
-            font-size: 1.2rem !important;
-          }
-          
-          .cl-socialButtonsBlockButton {
-            padding: 0 10px !important;
-          }
-          
-          .cl-socialButtonsBlockButtonText {
-            font-size: 0.75rem !important;
-            margin-left: -10px !important;
-          }
-          
-          .cl-socialButtonsBlockButtonIcon {
-            margin-right: 8px !important;
-            width: 16px !important;
-            height: 16px !important;
-          }
-        }
-        
-        /* Para altos niveles de zoom (texto muy grande) */
-        @media (min-resolution: 200dpi) {
-          .cl-card {
-            transform-origin: center center;
-          }
-        }
-        
-        /* Mejorar el escalado en pantallas muy pequeñas */
-        html {
-          -webkit-text-size-adjust: 100%;
-          -moz-text-size-adjust: 100%;
-          -ms-text-size-adjust: 100%;
-          text-size-adjust: 100%;
-        }
-        
-        /* Prevenir desbordamientos horizontales */
-        body {
-          overflow-x: hidden;
-          max-width: 100vw;
-        }
-      `}</style>
+  /* CONTENEDOR PRINCIPAL RESPONSIVE AL ZOOM */
+  .cl-rootBox {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .cl-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    transform-origin: center !important;
+  }
+
+  /* Reset del contenedor de botones sociales */
+  .cl-socialButtonsBlock {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: clamp(8px, 2vw, 12px) !important;
+    margin-top: clamp(16px, 4vw, 20px) !important;
+  }
+
+  /* Asegurar que TODOS los botones tengan el mismo ancho */
+  .cl-socialButtonsBlockButton {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 0 clamp(12px, 3vw, 16px) !important;
+    box-sizing: border-box !important;
+    height: clamp(42px, 10vw, 46px) !important;
+    min-height: clamp(42px, 10vw, 46px) !important;
+  }
+
+  /* Estilo específico para el texto de los botones */
+  .cl-socialButtonsBlockButtonText {
+    flex: 1 !important;
+    text-align: center !important;
+    margin-left: clamp(-12px, -3vw, -16px) !important;
+    display: block !important;
+    width: 100% !important;
+    font-size: clamp(0.85rem, 2.5vw, 0.95rem) !important;
+  }
+
+  /* Asegurar que los iconos sean consistentes */
+  .cl-socialButtonsBlockButtonIcon {
+    flex-shrink: 0 !important;
+    margin-right: clamp(10px, 2.5vw, 12px) !important;
+    width: clamp(18px, 4vw, 20px) !important;
+    height: clamp(18px, 4vw, 20px) !important;
+  }
+
+  /* Eliminar flechas completamente */
+  .cl-socialButtonsBlockButtonArrow {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    opacity: 0 !important;
+  }
+
+  /* Forzar que el texto ocupe todo el ancho disponible */
+  .cl-socialButtonsBlockButtonText span {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+  }
+
+  /* Solución alternativa: usar flex para distribuir espacio */
+  .cl-socialButtonsBlockButton > div {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
+
+  /* MEDIA QUERIES PARA ZOOM Y RESPONSIVIDAD */
+
+  /* Para pantallas medianas y zoom */
+  @media (max-width: 768px) {
+    .cl-card {
+      padding: clamp(10px, 5vw, 20px) !important;
+    }
+    
+    .cl-socialButtonsBlockButton {
+      height: auto !important;
+      min-height: 44px !important;
+      padding: 10px 12px !important;
+    }
+  }
+
+  /* Para pantallas pequeñas (400px) */
+  @media (max-width: 400px) {
+    .cl-headerTitle {
+      font-size: 1.4rem !important;
+    }
+    
+    .cl-card {
+      border-radius: 12px !important;
+    }
+    
+    .cl-headerTitle {
+      font-size: 1.3rem !important;
+      line-height: 1.4 !important;
+    }
+    
+    .cl-socialButtonsBlockButtonText {
+      font-size: 0.8rem !important;
+      line-height: 1.3 !important;
+    }
+  }
+
+  /* Para pantallas muy pequeñas (320px) y zoom alto */
+  @media (max-width: 320px) {
+    .cl-headerTitle {
+      font-size: 1.2rem !important;
+    }
+    
+    .cl-socialButtonsBlockButton {
+      padding: 0 10px !important;
+    }
+    
+    .cl-socialButtonsBlockButtonText {
+      font-size: 0.75rem !important;
+      margin-left: -10px !important;
+    }
+    
+    .cl-socialButtonsBlockButtonIcon {
+      margin-right: 8px !important;
+      width: 16px !important;
+      height: 16px !important;
+    }
+  }
+
+  /* Para altos niveles de zoom (texto muy grande) */
+  @media (min-resolution: 200dpi) {
+    .cl-card {
+      transform-origin: center center;
+    }
+  }
+
+  /* Mejorar el escalado en pantallas muy pequeñas */
+  html {
+    -webkit-text-size-adjust: 100%;
+    -moz-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Prevenir desbordamientos horizontales */
+  body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+`}</style>
     </div>
   );
 }
