@@ -21,7 +21,9 @@ import CategoryHeader from '../components/CategoryHeader';
 import StoresCatalog from '../components/StoresCatalog';
 import ProductsGrid from '../components/ProductsGrid';
 import CategoryPlazaSlider from '../components/CategoryPlazaSlider';
-import { plazasData } from '../../../home/view/data/plazaButtons';
+// Importar datos centralizados desde shared/data
+import { CATEGORIES_ARRAY } from '../../../../shared/data/categories';
+import { mapCategoriesToPlazas } from '../../../../shared/data/categoryIcons';
 import { ProductDetailModal, useProductModal } from '../../../products';
 import Footer from '../../../../shared/components/Footer';
 // CSS importado en _app.jsx
@@ -328,11 +330,9 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
           </div>
 
           {/* Slider de plazas para explorar otros pisos */}
+          {/* Usa datos centralizados desde shared/data/categories.js */}
           <CategoryPlazaSlider 
-            plazas={plazasData.map((plaza) => ({
-              ...plaza,
-              onClick: () => navigate(plaza.path),
-            }))}
+            plazas={mapCategoriesToPlazas(CATEGORIES_ARRAY, navigate)}
           />
         </>
       )}
