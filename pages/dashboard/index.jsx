@@ -579,8 +579,8 @@ function StatsSection() {
               Evolución de visitas en el {selectedTimeRange === 'lastyear' ? 'último año' : 'período seleccionado'}
             </p>
           </div>
-          <div style={{ padding: '8px 4px', overflowX: 'auto' }}>
-            <svg width="100%" height="160" viewBox="0 0 350 160" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
+          <div style={{ padding: '20px 24px', overflowX: 'auto' }}>
+            <svg width="100%" height="200" viewBox="0 0 380 200" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
               {/* Ejes y cuadrícula */}
               <defs>
                 <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -668,7 +668,7 @@ function StatsSection() {
           overflow: 'hidden'
         }}>
           <div style={{
-            padding: '10px 8px',
+            padding: '20px 24px',
             borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
             background: isDark ? '#2d2d2d' : '#f8f9fa'
           }}>
@@ -676,7 +676,7 @@ function StatsSection() {
               📊 Top Productos
             </h3>
           </div>
-          <div style={{ padding: '12px 8px' }}>
+          <div style={{ padding: '20px 24px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {chartData.productViews.slice(0, 5).map((product, index) => (
                 <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -736,9 +736,9 @@ function StatsSection() {
             <thead>
               <tr style={{ background: isDark ? '#2d2d2d' : '#f9fafb', borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb' }}>
                 <th style={{ padding: '8px 6px', textAlign: 'left', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Producto</th>
-                <th style={{ padding: '8px 6px', textAlign: 'center', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Clicks</th>
-                <th style={{ padding: '8px 6px', textAlign: 'center', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Rating</th>
-                <th style={{ padding: '8px 6px', textAlign: 'center', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Reviews</th>
+                <th style={{ padding: '8px 6px', textAlign: 'center', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Clics</th>
+                <th style={{ padding: '8px 6px', textAlign: 'center', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Calificación</th>
+                <th style={{ padding: '8px 6px', textAlign: 'center', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Reseñas</th>
               </tr>
             </thead>
             <tbody>
@@ -788,8 +788,8 @@ function StatsSection() {
                     <span style={{
                       fontSize: '13px',
                       fontWeight: '600',
-                      color: '#1f2937',
-                      background: '#f0f9ff',
+                      color: isDark ? '#1f2937' : '#1f2937',
+                      background: isDark ? '#60a5fa' : '#f0f9ff',
                       padding: '3px 6px',
                       borderRadius: '4px'
                     }}>
@@ -798,14 +798,14 @@ function StatsSection() {
                   </td>
                   <td style={{ padding: '10px 6px', textAlign: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px' }}>
-                      <span style={{ color: '#fbbf24', fontSize: '11px' }}>★</span>
-                      <span style={{ fontSize: '12px', fontWeight: '500', color: '#1f2937' }}>
+                      <span style={{ color: '#fbbf24', fontSize: '11px', filter: isDark ? 'brightness(1.3)' : 'none' }}>★</span>
+                      <span style={{ fontSize: '12px', fontWeight: '500', color: isDark ? '#ffffff' : '#1f2937' }}>
                         {product.rating}
                       </span>
                     </div>
                   </td>
                   <td style={{ padding: '10px 6px', textAlign: 'center' }}>
-                    <span style={{ fontSize: '12px', color: '#6b7280' }}>
+                    <span style={{ fontSize: '12px', color: isDark ? '#d1d5db' : '#6b7280' }}>
                       {product.reviewCount}
                     </span>
                   </td>
