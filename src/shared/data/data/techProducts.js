@@ -22,7 +22,7 @@
 export const techProducts = [
   {
     id: 1,
-    name: 'MacBook Pro 14" - Chip M3 Pro de Última Generación con 18GB RAM Unificada, 512GB SSD, Pantalla Liquid Retina XDR ProMotion 120Hz - Modelo 2024 Sellado de Fábrica',
+    name: 'MacBook Pro 14',
     description: 'Laptop profesional de alto rendimiento con Chip M3 Pro de última generación. 18GB de RAM unificada para multitarea fluida, almacenamiento SSD ultrarrápido de 512GB. Pantalla Liquid Retina XDR de 14.2 pulgadas con tecnología ProMotion de hasta 120Hz y brillo extremo de 1600 nits. Batería de hasta 18 horas de duración. Sistema de cámaras HD 1080p con audio de calidad estudio. El portátil más potente para profesionales creativos, desarrolladores y power users.',
     price: 8499000, // Precio en pesos colombianos
     image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=300&fit=crop&q=80&auto=format', // Imagen optimizada

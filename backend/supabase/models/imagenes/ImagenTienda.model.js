@@ -1,0 +1,40 @@
+/**
+ * =========================================
+ * MODELO DE DATOS: IMAGEN TIENDA
+ * =========================================
+ */
+
+import { supabaseClient } from '../../config/supabase.client.config.js';
+
+export const TABLE_NAME = 'imagen_tienda';
+
+export const IMAGEN_TIENDA_COLUMNS = {
+  ID_IMAGEN: 'id_imagen',
+  FECHA_SUBIDA: 'fecha_subida',
+  TIENDA_ID: 'tienda_id',
+  URL_IMAGEN: 'url_imagen',
+  TIPO_IMAGEN: 'tipo_imagen',
+  ORDEN: 'orden',
+  ALT_TEXT: 'alt_text',
+  ACTIVA: 'activa',
+};
+
+export async function getImagenesByTienda(tiendaId) {
+  try {
+    const { data, error } = await supabaseClient
+      .from(TABLE_NAME)
+      .select('*')
+      .eq(IMAGEN_TIENDA_COLUMNS.TIENDA_ID, tiendaId)
+      .order(IMAGEN_TIENDA_COLUMNS.ORDEN, { ascending: true });
+
+    if (error) throw error;
+    return data || [];
+  } catch (error) {
+    console.error('❌ Error:', error);
+    throw error;
+  }
+}
+
+export default {
+  getByTienda: getImagenesByTienda,
+};

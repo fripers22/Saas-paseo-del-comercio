@@ -1,0 +1,39 @@
+/**
+ * =========================================
+ * MODELO DE DATOS: IMAGEN PLAZOLETA
+ * =========================================
+ */
+
+import { supabaseClient } from '../../config/supabase.client.config.js';
+
+export const TABLE_NAME = 'imagen_plazoleta';
+
+export const IMAGEN_PLAZOLETA_COLUMNS = {
+  ID: 'id',
+  FECHA_SUBIDA: 'fecha_subida',
+  ID_UBICACION: 'id_ubicacion',
+  URL_IMAGEN: 'url_imagen',
+  TIPO_IMAGEN: 'tipo_imagen',
+  ORDEN: 'orden',
+  ALT_TEXT: 'alt_text',
+  ACTIVA: 'activa',
+};
+
+export async function getImagenesByPlazoleta(plazoletaId) {
+  try {
+    const { data, error } = await supabaseClient
+      .from(TABLE_NAME)
+      .select('*')
+      .eq(IMAGEN_PLAZOLETA_COLUMNS.ID_UBICACION, plazoletaId);
+
+    if (error) throw error;
+    return data || [];
+  } catch (error) {
+    console.error('❌ Error:', error);
+    throw error;
+  }
+}
+
+export default {
+  getByPlazoleta: getImagenesByPlazoleta,
+};

@@ -13,6 +13,7 @@ import '../src/features/home/view/components/PlazaGrid/PlazaGrid.css';
 
 // Estilos de Auth (Login/Registro)
 import '../src/features/auth/view/pages/LoginPage.css';
+import '../src/features/auth/view/pages/RegisterPage.css';
 
 // Estilos de Category
 import '../src/features/category/view/pages/CategoryPage.css';
@@ -54,6 +55,8 @@ import '../src/features/store/view/pages/CreateProductPage.css';
 // Estilos de Dashboard - Productos y Paginación
 import '../src/store/view/components/DashboardProducts.css';
 import '../src/shared/styles/Pagination.css';
+// 🆕 DASHBOARD STATS PAGE
+import '../src/store/view/pages/DashboardStatsPage.css';
 
 // 🆕 ESTILOS DE PRODUCTS MODAL (NUEVO FEATURE)
 import '../src/features/products/view/components/ProductDetailModal/ProductDetailModal.css';
