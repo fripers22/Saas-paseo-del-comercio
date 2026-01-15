@@ -1,8 +1,5 @@
-// ...eliminado, ya que se importa abajo...
-
 import React from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, AreaChart, Area, CartesianGrid } from 'recharts';
-import "./DashboardStatsPage.css";
 
 // Recibe las estadísticas por props desde SellerDashboard
 

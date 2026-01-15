@@ -46,7 +46,7 @@ import {
 export const CATEGORIES_DICT = {
   technology: {
     id: 'technology',
-    name: 'Tecnología',
+    name: 'Tecnologíaaaa',
     description: 'Productos electrónicos y gadgets',
     icon: '💻',
     slug: 'technology',

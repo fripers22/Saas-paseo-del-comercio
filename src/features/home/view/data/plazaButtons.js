@@ -1,3 +1,19 @@
+/**
+ * ⚠️⚠️⚠️ DEPRECATED - ARCHIVO OBSOLETO ⚠️⚠️⚠️
+ * 
+ * Este archivo YA NO SE USA en ninguna vista activa:
+ * ✅ HomePage migrado → usa shared/data/categories.js
+ * ✅ CategoryPage migrado → usa shared/data/categories.js
+ * 
+ * Único uso restante: MobilePlazaSwitcher (componente no utilizado)
+ * 
+ * IMPORTANTE: Si necesitas datos de categorías/plazas:
+ * - Importar desde: shared/data/categories.js (CATEGORIES_ARRAY)
+ * - Helper de mapeo: shared/data/categoryIcons.js (mapCategoriesToPlazas)
+ * 
+ * Este archivo se mantiene temporalmente por compatibilidad pero puede eliminarse.
+ */
+
 // Datos de las plazas para el grid de cards
 // Cada plaza representa una categoría principal del centro comercial
 
