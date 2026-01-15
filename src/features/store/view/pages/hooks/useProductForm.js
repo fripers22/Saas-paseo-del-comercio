@@ -7,7 +7,7 @@ import {
   exampleProductData,
   exampleSimpleTags,
   exampleCustomDetails
-} from '../../../../../shared/data/productData';
+} from '../../../../../shared/data/CreateProduct/productData';
 
 export const useProductForm = () => {
   const router = useRouter();

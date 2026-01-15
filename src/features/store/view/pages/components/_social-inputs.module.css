@@ -1,28 +1,57 @@
-/* _social-inputs.css - Inputs de redes sociales */
-
+/* _social-inputs.module.css */
 @import '../../../../../shared/styles/variable.css';
-@import '../../../../../shared/styles/animationes.css';
 
-@import '../../../../../shared/styles/containers.css';
-@import '../../../../../shared/styles/reset.css';
-@import '../../../../../shared/styles/responsive.css';
-/* FIX SOLO PARA REDES SOCIALES */
-.social-input-container {
-  display: flex !important;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  margin-top: 20px;
-  opacity: 1 !important;
-  visibility: visible !important;
+/* Estilos principales */
+.form-section {
+  background: var(--bg-primary);
+  border: 2px solid var(--border-color);
+  border-radius: 24px;
+  padding: 40px;
+  margin: 45px 0;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
+.form-section:hover {
+  box-shadow: var(--shadow-lg);
+  border-color: var(--gold-accent-light);
+  transform: translateY(-3px);
+}
+
+.form-section h2 {
+  font-size: 1.9rem;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+}
+
+.section-subtitle {
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  margin-bottom: 35px;
+  line-height: 1.6;
+}
+
+.form-group {
+  margin-bottom: 25px;
+}
+
+.form-help {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-top: 6px;
+  display: block;
+}
+
+/* Estilos específicos para inputs de redes sociales */
 .social-input {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  background: var(--input-bg) !important;
-  border: 2.5px solid var(--border-color) !important;
+  display: flex;
+  background: var(--input-bg);
+  border: 2.5px solid var(--border-color);
   border-radius: 16px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -30,16 +59,35 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   height: 65px;
   width: 100%;
-  animation: fadeInUp 0.5s ease-out forwards;
+}
+
+.social-input:hover {
+  border-color: var(--gold-accent);
+  box-shadow: var(--shadow-md);
+}
+
+.social-prefix {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 25px;
+  background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+  border-right: 2.5px solid var(--border-color);
+  min-width: 160px;
+  height: 100%;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  flex-shrink: 0;
 }
 
 .social-logo {
-  display: inline-block !important;
-  width: 30px !important;
-  height: 30px !important;
-  background-size: contain !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
   border-radius: 6px;
   flex-shrink: 0;
 }
@@ -107,24 +155,6 @@
   background-position: center;
 }
 
-.social-prefix {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 25px;
-  background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
-  border-right: 2.5px solid var(--border-color);
-  min-width: 160px;
-  height: 100%;
-  font-weight: 700;
-  color: var(--text-primary);
-  font-size: 1.05rem;
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
 .social-input input {
   flex: 1;
   padding: 0 25px;
@@ -147,4 +177,9 @@
 
 .social-input:focus-within input::placeholder {
   opacity: 0.5;
+}
+
+.social-input:focus-within {
+  border-color: var(--gold-accent);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
 }

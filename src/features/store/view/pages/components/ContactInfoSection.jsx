@@ -1,5 +1,5 @@
 import { IconPhone } from '@tabler/icons-react';
-import styles from './BasicInfoSection.module.css';
+import styles from './ContactInfoSection.module.css'; // Importar el CSS correcto
 export const ContactInfoSection = ({ storeData, handleChange }) => {
   return (
     <div className={styles["form-section"]}>

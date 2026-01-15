@@ -1,5 +1,5 @@
 import { IconPackage } from '@tabler/icons-react';
-import { categories } from '../../../../../shared/data/storeData';
+import { categories } from '../../../../../shared/data/CreateStore/storeData';
 import styles from './_form-sections.module.css';
 
 export const BasicInfoSection = ({ storeData, handleChange }) => {

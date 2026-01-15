@@ -1,5 +1,6 @@
 import { IconSearch, IconChevronDown } from '@tabler/icons-react';
 import { AVAILABLE_ICONS } from '../constants/icons';
+import styles from './_tags.module.css'; 
 
 export const IconPicker = ({
   tagIcon,
@@ -17,26 +18,26 @@ export const IconPicker = ({
   );
 
   return (
-    <div ref={iconPickerRef} className="tag-icon-picker-wrapper">
+    <div ref={iconPickerRef} className={styles["tag-icon-picker-wrapper"]}>
       <div 
-        className="icon-selector"
+        className={styles["icon-selector"]}
         onClick={() => {
           setShowIconPicker(!showIconPicker);
         }}
       >
-        <div className="icon-selector-content">
+        <div className={styles["icon-selector-content"]}>
           <tagIcon.component size={20} color={tagColor} />
-          <span className="icon-selector-text">
+          <span className={styles["icon-selector-text"]}>
             {tagIcon.name}
           </span>
         </div>
-        <IconChevronDown size={16} className="chevron-icon" />
+        <IconChevronDown size={16} className={styles["chevron-icon"]} />
       </div>
       
       {showIconPicker && (
-        <div className="icon-picker-popup">
+        <div className={styles["icon-picker-popup"]}>
           <button 
-            className="close-popup-btn"
+            className={styles["close-popup-btn"]}
             onClick={(e) => {
               e.stopPropagation();
               setShowIconPicker(false);
@@ -45,36 +46,36 @@ export const IconPicker = ({
             ×
           </button>
           
-          <div className="icon-search-container">
-            <IconSearch size={18} className="search-icon" />
+          <div className={styles["icon-search-container"]}>
+            <IconSearch size={18} className={styles["search-icon"]} />
             <input
               type="text"
               value={searchIcon}
               onChange={(e) => setSearchIcon(e.target.value)}
               placeholder="Buscar iconos..."
-              className="icon-search-input"
+              className={styles["icon-search-input"]}
             />
           </div>
           
-          <div className="icon-count">
+          <div className={styles["icon-count"]}>
             {filteredIcons.length} de {AVAILABLE_ICONS.length} iconos
           </div>
           
-          <div className="icons-grid">
+          <div className={styles["icons-grid"]}>
             {filteredIcons.map((icon) => {
               const IconComponent = icon.component;
               return (
                 <div
                   key={icon.id}
-                  className={`icon-item ${tagIcon.id === icon.id ? 'selected' : ''}`}
+                  className={`${styles["icon-item"]} ${tagIcon.id === icon.id ? styles["selected"] : ''}`}
                   onClick={() => selectIcon(icon)}
                   title={icon.name}
                 >
                   <IconComponent size={22} color={tagColor} />
-                  <span className="icon-name">{icon.name}</span>
+                  <span className={styles["icon-name"]}>{icon.name}</span>
                   
                   {tagIcon.id === icon.id && (
-                    <div className="selected-indicator" />
+                    <div className={styles["selected-indicator"]} />
                   )}
                 </div>
               );
@@ -82,7 +83,7 @@ export const IconPicker = ({
           </div>
           
           {filteredIcons.length === 0 && (
-            <div className="no-icons-found">
+            <div className={styles["no-icons-found"]}>
               <IconSearch size={24} />
               <p>No se encontraron iconos con "{searchIcon}"</p>
             </div>
