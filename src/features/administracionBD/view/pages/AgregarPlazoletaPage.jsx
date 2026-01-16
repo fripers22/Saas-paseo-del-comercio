@@ -24,12 +24,30 @@ const AgregarPlazoletaPage = () => {
 
   const [iconoFile, setIconoFile] = useState(null);
   const [fondoFile, setFondoFile] = useState(null);
+  const [productosFondoFile, setProductosFondoFile] = useState(null);
   const [iconoPreview, setIconoPreview] = useState('');
   const [fondoPreview, setFondoPreview] = useState('');
+  const [productosFondoPreview, setProductosFondoPreview] = useState('');
+  const [productosFondoSource, setProductosFondoSource] = useState('upload'); // 'upload' o 'existing'
+  const [selectedExistingImage, setSelectedExistingImage] = useState('');
   
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState('');
   const [message, setMessage] = useState({ type: '', text: '' });
+
+  // Imágenes existentes en /assets/categories/
+  const existingImages = [
+    { value: '/assets/categories/tecnologia.png', label: 'Tecnología' },
+    { value: '/assets/categories/automotriz.png', label: 'Automotriz' },
+    { value: '/assets/categories/moda.png', label: 'Moda' },
+    { value: '/assets/categories/comidas.png', label: 'Alimentos' },
+    { value: '/assets/categories/juguetes.png', label: 'Juguetería' },
+    { value: '/assets/categories/belleza.jpeg', label: 'Belleza' },
+    { value: '/assets/categories/deportes.jpeg', label: 'Deportes' },
+    { value: '/assets/categories/hogar.jpeg', label: 'Hogar' },
+    { value: '/assets/categories/salud.jpeg', label: 'Salud' },
+    { value: '/assets/categories/servicios.jpeg', label: 'Servicios' }
+  ];
 
   // Auto-generar slug desde el nombre
   const generateSlug = (nombre) => {
@@ -85,10 +103,31 @@ const AgregarPlazoletaPage = () => {
     if (type === 'icono') {
       setIconoFile(file);
       setIconoPreview(URL.createObjectURL(file));
-    } else {
+    } else if (type === 'fondo') {
       setFondoFile(file);
       setFondoPreview(URL.createObjectURL(file));
+    } else if (type === 'productos_fondo') {
+      setProductosFondoFile(file);
+      setProductosFondoPreview(URL.createObjectURL(file));
     }
+  };
+
+  // Manejar cambio de fuente de imagen de productos
+  const handleProductosFondoSourceChange = (source) => {
+    setProductosFondoSource(source);
+    if (source === 'existing') {
+      // Limpiar archivo subido
+      setProductosFondoFile(null);
+      setProductosFondoPreview('');
+    } else {
+      // Limpiar selección
+      setSelectedExistingImage('');
+    }
+  };
+
+  // Manejar selección de imagen existente
+  const handleExistingImageChange = (e) => {
+    setSelectedExistingImage(e.target.value);
   };
 
   // Subir imagen a Contabo S3
@@ -98,7 +137,7 @@ const AgregarPlazoletaPage = () => {
     formData.append('folder', 'plazoletas');
     formData.append('metadata', JSON.stringify({ tipo }));
 
-    const response = await fetch('/api/upload-image', {
+    const response = await fetch('/api/imagenes/upload', {
       method: 'POST',
       body: formData
     });
@@ -126,6 +165,7 @@ const AgregarPlazoletaPage = () => {
     try {
       let iconoUrl = '';
       let fondoUrl = '';
+      let productosFondoUrl = '';
 
       // PASO 1: Subir imagen del icono si existe
       if (iconoFile) {
@@ -139,9 +179,17 @@ const AgregarPlazoletaPage = () => {
         fondoUrl = await uploadImageToContabo(fondoFile, 'fondo');
       }
 
-      // PASO 3: Crear plazoleta con las URLs
+      // PASO 3: Gestionar imagen de fondo de productos
+      if (productosFondoSource === 'upload' && productosFondoFile) {
+        setUploadProgress('📤 Subiendo imagen de productos a Contabo...');
+        productosFondoUrl = await uploadImageToContabo(productosFondoFile, 'productos_fondo');
+      } else if (productosFondoSource === 'existing' && selectedExistingImage) {
+        productosFondoUrl = selectedExistingImage;
+      }
+
+      // PASO 4: Crear plazoleta con las URLs
       setUploadProgress('💾 Guardando plazoleta en base de datos...');
-      const response = await fetch('/api/create-plazoleta', {
+      const response = await fetch('/api/plazoletas/create', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -149,7 +197,8 @@ const AgregarPlazoletaPage = () => {
         body: JSON.stringify({
           ...formData,
           iconoUrl,
-          fondoUrl
+          fondoUrl,
+          productosFondoUrl
         })
       });
 
@@ -170,8 +219,12 @@ const AgregarPlazoletaPage = () => {
         });
         setIconoFile(null);
         setFondoFile(null);
+        setProductosFondoFile(null);
         setIconoPreview('');
         setFondoPreview('');
+        setProductosFondoPreview('');
+        setProductosFondoSource('upload');
+        setSelectedExistingImage('');
         setUploadProgress('');
 
         // Redirigir después de 2 segundos
@@ -333,6 +386,100 @@ const AgregarPlazoletaPage = () => {
             )}
             <small style={styles.hint}>
               Formatos: JPG, PNG, WEBP, AVIF. Máximo 5MB. Se subirá automáticamente a Contabo S3.
+            </small>
+          </div>
+
+          {/* Imagen de Fondo de Productos */}
+          <div style={styles.formGroup}>
+            <label style={styles.label}>Imagen de Fondo de Productos</label>
+            
+            {/* Selector de fuente */}
+            <div style={styles.radioGroup}>
+              <label style={styles.radioLabel}>
+                <input
+                  type="radio"
+                  name="productosFondoSource"
+                  value="upload"
+                  checked={productosFondoSource === 'upload'}
+                  onChange={() => handleProductosFondoSourceChange('upload')}
+                  style={styles.radioInput}
+                />
+                Subir nueva imagen
+              </label>
+              <label style={styles.radioLabel}>
+                <input
+                  type="radio"
+                  name="productosFondoSource"
+                  value="existing"
+                  checked={productosFondoSource === 'existing'}
+                  onChange={() => handleProductosFondoSourceChange('existing')}
+                  style={styles.radioInput}
+                />
+                Usar imagen existente
+              </label>
+            </div>
+
+            {/* Subir nueva imagen */}
+            {productosFondoSource === 'upload' && (
+              <>
+                <div style={styles.fileInputWrapper}>
+                  <input
+                    type="file"
+                    id="productosFondoFile"
+                    accept="image/jpeg,image/jpg,image/png,image/webp,image/avif"
+                    onChange={(e) => handleFileChange(e, 'productos_fondo')}
+                    style={styles.fileInput}
+                  />
+                  <label htmlFor="productosFondoFile" style={styles.fileLabel}>
+                    📁 {productosFondoFile ? productosFondoFile.name : 'Seleccionar imagen de productos'}
+                  </label>
+                </div>
+                {productosFondoPreview && (
+                  <div style={styles.imagePreview}>
+                    <img src={productosFondoPreview} alt="Vista previa productos fondo" style={styles.previewImage} />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProductosFondoFile(null);
+                        setProductosFondoPreview('');
+                      }}
+                      style={styles.removeButton}
+                    >
+                      ✕ Quitar
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Seleccionar imagen existente */}
+            {productosFondoSource === 'existing' && (
+              <>
+                <select
+                  value={selectedExistingImage}
+                  onChange={handleExistingImageChange}
+                  style={styles.input}
+                >
+                  <option value="">-- Selecciona una imagen --</option>
+                  {existingImages.map((img) => (
+                    <option key={img.value} value={img.value}>
+                      {img.label}
+                    </option>
+                  ))}
+                </select>
+                {selectedExistingImage && (
+                  <div style={styles.imagePreview}>
+                    <img src={selectedExistingImage} alt="Vista previa" style={styles.previewImage} />
+                    <span style={{ fontSize: '13px', color: '#6b7280' }}>
+                      {existingImages.find(img => img.value === selectedExistingImage)?.label}
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
+
+            <small style={styles.hint}>
+              Esta imagen se mostrará como fondo en la sección de productos de la plazoleta.
             </small>
           </div>
 
@@ -618,6 +765,30 @@ const styles = {
     fontSize: '14px',
     fontWeight: '500',
     textAlign: 'center'
+  },
+  radioGroup: {
+    display: 'flex',
+    gap: '20px',
+    marginBottom: '15px',
+    padding: '10px',
+    backgroundColor: '#f9fafb',
+    borderRadius: '8px',
+    border: '1px solid #e5e7eb'
+  },
+  radioLabel: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    fontSize: '14px',
+    color: '#374151',
+    cursor: 'pointer',
+    fontWeight: '500'
+  },
+  radioInput: {
+    width: '18px',
+    height: '18px',
+    cursor: 'pointer',
+    accentColor: '#667eea'
   }
 };
 

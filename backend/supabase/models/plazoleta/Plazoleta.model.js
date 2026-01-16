@@ -27,6 +27,7 @@ export const PLAZOLETA_COLUMNS = {
   DESCRIPCION: 'descripcion',
   SLUG: 'slug',
   TIPO_UBICACION: 'tipo_ubicacion',
+  CATEGORIA_PRINCIPAL_ID: 'categoria_principal_id',
 };
 
 // =========================================

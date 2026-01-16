@@ -34,10 +34,10 @@ export const mapCategoriesToPlazas = (categories, navigate) => {
   return categories.map((category) => ({
     id: `plaza-${category.slug}`, // Usar slug en vez de id
     name: category.name,
-    path: `/category/${category.slug}`,
+    path: `/plazoleta/${category.slug}`,
     image: category.iconoPlaza || categoryIcons[category.slug] || '🏬', // Prioridad: BD → fallback estático → emoji
     backgroundImage: category.imagenFondo, // Viene de BD
-    onClick: () => navigate(`/category/${category.slug}`),
+    onClick: () => navigate(`/plazoleta/${category.slug}`),
   }));
 };
 
@@ -52,7 +52,7 @@ export const mapCategoriesToDropdown = (categories) => {
   return categories.map((category) => ({
     id: category.slug, // Usar slug como identificador
     label: category.name,
-    path: `/category/${category.slug}`,
+    path: `/plazoleta/${category.slug}`,
     icon: category.iconoPlaza || categoryIcons[category.slug] || '🏬', // Prioridad: BD → fallback estático → emoji
     description: category.description,
     subcategories: [], // Preparado para futuras subcategorías

@@ -7,3 +7,5 @@
  */
 
 export { default as AgregarPlazoletaPage } from './pages/AgregarPlazoletaPage';
+export { default as GestionarContactosPage } from './pages/GestionarContactosPage';
+export { default as GestionarRedesSocialesPage } from './pages/GestionarRedesSocialesPage';

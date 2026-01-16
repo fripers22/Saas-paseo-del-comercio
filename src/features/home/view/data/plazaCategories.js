@@ -23,7 +23,7 @@ export const categoryTree = [
   {
     id: 'technology',
     label: 'Tecnología',
-    path: '/category/technology',
+    path: '/plazoleta/technology',
     icon: '/assets/IconsButtonsHome/computadora.avif',
     description: 'Electrónica y gadgets',
     subcategories: []

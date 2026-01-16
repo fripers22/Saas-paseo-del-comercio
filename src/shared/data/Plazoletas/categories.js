@@ -127,7 +127,7 @@ export const categoryExists = (categoryId) => {
 export const loadCategoriesFromAPI = async () => {
   try {
     // Llamar a la API con parámetros para incluir imágenes
-    const response = await fetch('/api/get-plazoletas?include_images=true&only_active=true');
+    const response = await fetch('/api/plazoletas/get-all?include_images=true&only_active=true');
     
     if (!response.ok) {
       throw new Error(`Error al cargar plazoletas: ${response.status} ${response.statusText}`);
@@ -150,7 +150,8 @@ export const loadCategoriesFromAPI = async () => {
         description: plazoleta.descripcion || '',
         slug: plazoleta.slug,
         iconoPlaza: plazoleta.url_imagen || '/assets/IconsButtonsHome/default.avif',
-        imagenFondo: plazoleta.backgroundImage || '/assets/fondocards/default.avif'
+        imagenFondo: plazoleta.backgroundImage || '/assets/fondocards/default.avif',
+        productsBackgroundImage: plazoleta.productsBackgroundImage || ''
       };
     });
 
