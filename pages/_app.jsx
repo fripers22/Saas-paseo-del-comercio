@@ -3,7 +3,7 @@ import '../styles/globals.css';
 import '../src/index.css';
 import { ClerkProvider } from "@clerk/nextjs";
 import { PlazoletasProvider } from '../src/shared/context/PlazoletasContext';
-
+import { esES } from "@clerk/localizations";
 
 // Estilos de componentes Home
 import '../src/features/home/view/pages/HomePage.css';
@@ -95,7 +95,7 @@ function MyApp({ Component, pageProps }) {
   }
   
 return (
-  <ClerkProvider {...pageProps}>
+  <ClerkProvider localization={esES} {...pageProps}>
     <PlazoletasProvider>
       <ThemeProvider>
         <Component {...pageProps} />
