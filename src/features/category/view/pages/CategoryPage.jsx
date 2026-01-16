@@ -21,9 +21,9 @@ import CategoryHeader from '../components/CategoryHeader';
 import StoresCatalog from '../components/StoresCatalog';
 import ProductsGrid from '../components/ProductsGrid';
 import CategoryPlazaSlider from '../components/CategoryPlazaSlider';
-// Importar datos centralizados desde shared/data
-import { CATEGORIES_ARRAY } from '../../../../shared/data/categories';
-import { mapCategoriesToPlazas } from '../../../../shared/data/categoryIcons';
+// Importar Context de Plazoletas para datos dinámicos
+import { usePlazoletas } from '../../../../shared/context/PlazoletasContext';
+import { mapCategoriesToPlazas } from '../../../../shared/data/Plazoletas/categoryIcons';
 import { ProductDetailModal, useProductModal } from '../../../products';
 import Footer from '../../../../shared/components/Footer';
 // CSS importado en _app.jsx
@@ -113,6 +113,9 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
   // Hook del modal de productos avanzado
   const { isModalOpen, selectedProduct, openProductModal, closeProductModal } = useProductModal();
   
+  // Obtener plazoletas dinámicamente desde Context
+  const { plazoletas, loading: plazoletasLoading } = usePlazoletas();
+  
   // Detectar si es móvil/tablet
   useEffect(() => {
     const checkMobile = () => {
@@ -137,11 +140,12 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     return () => clearTimeout(timer);
   }, [categoryId]);
   
-  // Usar props o obtener de la URL
-  const categoryConfig = CATEGORY_CONFIG[categoryId] || { name: propCategoryName, icon: propCategoryIcon };
+  // Buscar configuración dinámica de la plazoleta o usar fallback estático
+  const currentPlazoleta = plazoletas.find(p => p.slug === categoryId);
+  const categoryConfig = currentPlazoleta || CATEGORY_CONFIG[categoryId] || { name: propCategoryName, icon: propCategoryIcon };
   const categoryName = categoryConfig.name || propCategoryName || 'Categoría';
-  const categoryIcon = categoryConfig.icon || propCategoryIcon || '🛒';
-  const categoryBackgroundImage = categoryConfig.backgroundImage || '';
+  const categoryIcon = currentPlazoleta?.iconoPlaza || categoryConfig.icon || propCategoryIcon || '🛒';
+  const categoryBackgroundImage = currentPlazoleta?.imagenFondo || categoryConfig.backgroundImage || '';
   
   const {
     stores,
@@ -330,9 +334,9 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
           </div>
 
           {/* Slider de plazas para explorar otros pisos */}
-          {/* Usa datos centralizados desde shared/data/categories.js */}
+          {/* Usa datos dinámicos desde Context */}
           <CategoryPlazaSlider 
-            plazas={mapCategoriesToPlazas(CATEGORIES_ARRAY, navigate)}
+            plazas={mapCategoriesToPlazas(plazoletas, navigate)}
           />
         </>
       )}

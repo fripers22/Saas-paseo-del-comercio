@@ -97,23 +97,26 @@ export default async function handler(req, res) {
 
     const tableName = tableMap[folder];
     
-    if (!tableName) {
-      // Si no hay tabla, solo devolver resultado de Contabo
+    // Si no hay tabla O no hay id_ubicacion, solo devolver resultado de Contabo
+    if (!tableName || !metadata.id_ubicacion) {
       return res.status(200).json({
         success: true,
+        url: uploadResult.url,
         contabo: uploadResult,
         supabase: null,
-        message: 'Imagen subida a Contabo (sin guardar en Supabase)'
+        message: 'Imagen subida a Contabo (sin guardar en Supabase por falta de id_ubicacion)'
       });
     }
 
     // Guardar en Supabase usando Admin client (bypasea RLS)
     const insertData = {
-      id_ubicacion: metadata.id_ubicacion || 1,
-      url_imagen: uploadResult.url
+      id_ubicacion: metadata.id_ubicacion,
+      url_imagen: uploadResult.url,
+      tipo_imagen: metadata.tipo || 'principal',
+      orden: metadata.orden || 1,
+      activa: metadata.activa !== undefined ? metadata.activa : true,
+      alt_text: metadata.alt_text || ''
     };
-    
-    console.log('📝 Insertando en Supabase:', insertData);
     
     const { data, error: supabaseError } = await supabaseAdmin
       .from(tableName)
@@ -125,6 +128,7 @@ export default async function handler(req, res) {
       return res.status(500).json({
         success: false,
         error: `Error en Supabase: ${supabaseError.message}`,
+        url: uploadResult.url,
         contabo: uploadResult // Imagen ya está en Contabo
       });
     }
@@ -132,6 +136,7 @@ export default async function handler(req, res) {
     // ÉXITO: Imagen subida y guardada
     return res.status(200).json({
       success: true,
+      url: uploadResult.url,
       contabo: uploadResult,
       supabase: data,
       message: 'Imagen subida y guardada exitosamente'

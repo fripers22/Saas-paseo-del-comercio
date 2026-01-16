@@ -2,6 +2,7 @@
 import '../styles/globals.css';
 import '../src/index.css';
 import { ClerkProvider } from "@clerk/nextjs";
+import { PlazoletasProvider } from '../src/shared/context/PlazoletasContext';
 
 
 // Estilos de componentes Home
@@ -95,9 +96,11 @@ function MyApp({ Component, pageProps }) {
   
 return (
   <ClerkProvider {...pageProps}>
-    <ThemeProvider>
-      <Component {...pageProps} />
-    </ThemeProvider>
+    <PlazoletasProvider>
+      <ThemeProvider>
+        <Component {...pageProps} />
+      </ThemeProvider>
+    </PlazoletasProvider>
   </ClerkProvider>
 );
 

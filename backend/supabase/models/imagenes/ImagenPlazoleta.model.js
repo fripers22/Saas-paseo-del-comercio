@@ -4,7 +4,7 @@
  * =========================================
  */
 
-import { supabaseClient } from '../../config/supabase.client.config.js';
+import { supabaseAdmin } from '../../config/supabase.client.config.js';
 
 export const TABLE_NAME = 'imagen_plazoleta';
 
@@ -21,7 +21,7 @@ export const IMAGEN_PLAZOLETA_COLUMNS = {
 
 export async function getImagenesByPlazoleta(plazoletaId) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(IMAGEN_PLAZOLETA_COLUMNS.ID_UBICACION, plazoletaId);
