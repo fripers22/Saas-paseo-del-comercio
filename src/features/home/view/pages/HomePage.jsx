@@ -21,9 +21,8 @@ import { useHomeViewModel } from '../../viewmodel/useHomeViewModel';
 import PlazaGrid from '../components/PlazaGrid';
 import React, { useState, useEffect } from 'react';
 import WelcomeSplashModal from '../components/ModalsHome/WelcomeSplashModal';
-// Importar datos centralizados desde shared/data
-import { CATEGORIES_ARRAY } from '../../../../shared/data/categories';
-import { mapCategoriesToPlazas } from '../../../../shared/data/categoryIcons';
+import { usePlazoletas } from '../../../../shared/context/PlazoletasContext';
+import { mapCategoriesToPlazas } from '../../../../shared/data/Plazoletas/categoryIcons';
 // CSS importado en _app.jsx
 
 const HomePage = () => {
@@ -34,10 +33,12 @@ const HomePage = () => {
   const { showNext, onIntroComplete } = useHomeViewModel(skipIntro);
 
   const [welcomeOpen, setWelcomeOpen] = useState(false);
+  
+  // Usar context en lugar de fetch directo
+  const { plazoletas, isLoading: isLoadingPlazas } = usePlazoletas();
 
-  // Preparar datos de plazas desde CATEGORIES_ARRAY (centralizado en shared/data)
-  // Usa función compartida para mapear categorías → plazas
-  const plazasWithHandlers = mapCategoriesToPlazas(CATEGORIES_ARRAY, navigate);
+  // Preparar datos de plazas con handlers usando datos del context
+  const plazasWithHandlers = mapCategoriesToPlazas(plazoletas, navigate);
 
   // Mostrar modal de bienvenida solo si es la primera vez
   useEffect(() => {

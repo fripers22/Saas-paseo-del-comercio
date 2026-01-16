@@ -12,7 +12,7 @@
  * @created 2026-01-15
  */
 
-import { supabaseClient } from '../../config/supabase.client.config.js';
+import { supabaseAdmin } from '../../config/supabase.client.config.js';
 
 // =========================================
 // DEFINICIÓN DEL MODELO
@@ -25,6 +25,7 @@ export const PLAZOLETA_COLUMNS = {
   FECHA_CREACION: 'fecha_creacion',
   NOMBRE: 'nombre',
   DESCRIPCION: 'descripcion',
+  SLUG: 'slug',
   TIPO_UBICACION: 'tipo_ubicacion',
 };
 
@@ -37,7 +38,7 @@ export const PLAZOLETA_COLUMNS = {
  */
 export async function getAllPlazoletas(filters = {}) {
   try {
-    let query = supabaseClient.from(TABLE_NAME).select('*');
+    let query = supabaseAdmin.from(TABLE_NAME).select('*');
 
     if (filters.tipo_ubicacion) {
       query = query.eq(PLAZOLETA_COLUMNS.TIPO_UBICACION, filters.tipo_ubicacion);
@@ -63,7 +64,7 @@ export async function getAllPlazoletas(filters = {}) {
  */
 export async function getPlazoletaById(id) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(PLAZOLETA_COLUMNS.ID, id)
@@ -80,7 +81,7 @@ export async function getPlazoletaById(id) {
 /**
  * Crear nueva plazoleta
  */
-export async function createPlazoleta(plazDetaData) {
+export async function createPlazoleta(plazoletaData) {
   try {
     const { data, error } = await supabaseClient
       .from(TABLE_NAME)

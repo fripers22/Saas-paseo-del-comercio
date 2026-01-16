@@ -1,17 +1,26 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from '../../../../lib/navigation';
-import { categoryTree } from '../../../../features/home/view/data/plazaCategories';
+import { usePlazoletas } from '../../../context/PlazoletasContext';
+import { mapCategoriesToDropdown } from '../../../data/Plazoletas/categoryIcons';
 // CSS importado en _app.jsx
 
 /**
  * CategoryDropdown - Mega menú estilo Tesla con hover
  * Muestra categorías en un grid amplio y visualmente atractivo
+ * 
+ * DATOS CENTRALIZADOS: Usa context de Plazoletas para evitar múltiples llamadas a la API
  */
 const CategoryDropdown = ({ onNavigate }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
   const timeoutRef = useRef(null);
   const navigate = useNavigate();
+
+  // Usar context en lugar de fetch directo
+  const { plazoletas } = usePlazoletas();
+
+  // Generar categoryTree desde datos del context
+  const categoryTree = mapCategoriesToDropdown(plazoletas);
 
 
   const handleMouseEnter = () => {

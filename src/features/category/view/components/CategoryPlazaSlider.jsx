@@ -124,9 +124,12 @@ const CategoryPlazaSlider = ({ plazas = [] }) => {
       
       if (!isVisible) return null;
       
+      // Key única usando rowIndex + index para evitar duplicados
+      const uniqueKey = `${plaza.id}-row${rowIndex}-${index}`;
+      
       return (
         <div
-          key={plaza.id}
+          key={uniqueKey}
           className={styles.categoryPlazaCarouselItem}
           style={getCardStyle(position, rowIndex)}
         >
