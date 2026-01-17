@@ -68,7 +68,7 @@ class ImageStorageService {
         Key: key,
         Body: fileBuffer,
         ContentType: mimeType,
-        ACL: 'public-read',
+        // ACL: 'public-read', // Comentado: Contabo requiere configuración de bucket público
         Metadata: {
           originalName: fileName,
           uploadedAt: new Date().toISOString(),

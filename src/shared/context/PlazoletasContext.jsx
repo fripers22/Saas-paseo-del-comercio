@@ -29,16 +29,26 @@ export const PlazoletasProvider = ({ children }) => {
     let isMounted = true;
 
     const fetchPlazoletas = async () => {
+      console.log('\n🔷 [PLAZOLETAS CONTEXT] Cargando plazoletas...');
       try {
         setIsLoading(true);
         const { CATEGORIES_ARRAY: dynamicPlazoletas } = await loadCategoriesFromAPI();
         
+        console.log('✅ [PLAZOLETAS CONTEXT] Plazoletas cargadas:', dynamicPlazoletas.length);
+        dynamicPlazoletas.forEach((p, idx) => {
+          console.log(`  📍 ${idx + 1}. ${p.name}:`, {
+            iconoPlaza: p.iconoPlaza,
+            imagenFondo: p.imagenFondo
+          });
+        });
+        
         if (isMounted) {
           setPlazoletas(dynamicPlazoletas);
           setError(null);
+          console.log('✅ [PLAZOLETAS CONTEXT] Estado actualizado con éxito');
         }
       } catch (err) {
-        console.error('Error cargando plazoletas:', err);
+        console.error('❌ [PLAZOLETAS CONTEXT] Error cargando plazoletas:', err);
         if (isMounted) {
           setError(err);
           // Mantener datos estáticos como fallback
@@ -46,6 +56,7 @@ export const PlazoletasProvider = ({ children }) => {
       } finally {
         if (isMounted) {
           setIsLoading(false);
+          console.log('🔷 [PLAZOLETAS CONTEXT] Carga finalizada\n');
         }
       }
     };

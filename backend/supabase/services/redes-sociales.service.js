@@ -24,6 +24,9 @@ import * as RedesSocialesModel from '../models/redes-sociales/RedesSociales.mode
  * @returns {Promise<Array>} Array de redes sociales
  */
 export async function getAllRedesSociales(options = {}) {
+  console.log('\n🟪 [SERVICE] getAllRedesSociales - INICIO');
+  console.log('🟪 [SERVICE] Opciones:', options);
+  
   try {
     const { limit = null } = options;
 
@@ -32,16 +35,39 @@ export async function getAllRedesSociales(options = {}) {
       filters.limit = limit;
     }
 
+    console.log('🟪 [SERVICE] Consultando modelo con filtros:', filters);
     const redesSociales = await RedesSocialesModel.getAllRedesSociales(filters);
+    console.log('✅ [SERVICE] Redes sociales obtenidas desde DB:', redesSociales.length);
+    
+    redesSociales.forEach((r, idx) => {
+      console.log(`  📋 Red Social ${idx + 1} (raw):`, {
+        id: r.id,
+        nombre: r.nombre,
+        link_red: r.link_red,
+        url_icono: r.url_icono
+      });
+    });
 
     // Mapear a formato más descriptivo
-    return redesSociales.map(red => ({
+    const mapped = redesSociales.map(red => ({
       id: red.id,
       nombre: red.nombre,
       linkRed: red.link_red,
       urlIcono: red.url_icono,
       createdAt: red.created_at,
     }));
+    
+    console.log('✅ [SERVICE] Redes sociales mapeadas:', mapped.length);
+    mapped.forEach((r, idx) => {
+      console.log(`  📤 Red Social ${idx + 1} (mapped):`, {
+        id: r.id,
+        nombre: r.nombre,
+        urlIcono: r.urlIcono || 'NO'
+      });
+    });
+    console.log('🟪 [SERVICE] getAllRedesSociales - FIN\n');
+    
+    return mapped;
   } catch (error) {
     console.error('❌ Error en getAllRedesSociales:', error);
     throw error;

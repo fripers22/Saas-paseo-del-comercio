@@ -24,6 +24,9 @@ import * as ContactoEmpresaModel from '../models/contacto-empresa/ContactoEmpres
  * @returns {Promise<Array>} Array de contactos de empresa
  */
 export async function getAllContactosEmpresa(options = {}) {
+  console.log('\n🟩 [SERVICE] getAllContactosEmpresa - INICIO');
+  console.log('🟩 [SERVICE] Opciones:', options);
+  
   try {
     const { limit = null } = options;
 
@@ -32,16 +35,39 @@ export async function getAllContactosEmpresa(options = {}) {
       filters.limit = limit;
     }
 
+    console.log('🟩 [SERVICE] Consultando modelo con filtros:', filters);
     const contactos = await ContactoEmpresaModel.getAllContactosEmpresa(filters);
+    console.log('✅ [SERVICE] Contactos obtenidos desde DB:', contactos.length);
+    
+    contactos.forEach((c, idx) => {
+      console.log(`  📋 Contacto ${idx + 1} (raw):`, {
+        id: c.id,
+        nombre: c.nombre,
+        valor: c.valor,
+        url_icono: c.url_icono
+      });
+    });
 
     // Mapear a formato más descriptivo
-    return contactos.map(contacto => ({
+    const mapped = contactos.map(contacto => ({
       id: contacto.id,
       nombre: contacto.nombre,
       valor: contacto.valor,
       urlIcono: contacto.url_icono,
       createdAt: contacto.created_at,
     }));
+    
+    console.log('✅ [SERVICE] Contactos mapeados:', mapped.length);
+    mapped.forEach((c, idx) => {
+      console.log(`  📤 Contacto ${idx + 1} (mapped):`, {
+        id: c.id,
+        nombre: c.nombre,
+        urlIcono: c.urlIcono || 'NO'
+      });
+    });
+    console.log('🟩 [SERVICE] getAllContactosEmpresa - FIN\n');
+    
+    return mapped;
   } catch (error) {
     console.error('❌ Error en getAllContactosEmpresa:', error);
     throw error;

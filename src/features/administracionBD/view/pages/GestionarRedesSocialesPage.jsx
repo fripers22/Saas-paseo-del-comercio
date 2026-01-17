@@ -36,16 +36,27 @@ const GestionarRedesSocialesPage = () => {
   }, []);
 
   const fetchRedesSociales = async () => {
+    console.log('🟣 [REDES PAGE] Cargando redes sociales...');
     try {
       setLoadingRedes(true);
       const response = await fetch('/api/redes-sociales/get-all');
       const result = await response.json();
 
+      console.log('🟣 [REDES PAGE] Respuesta de API:', result);
+
       if (result.success) {
+        console.log('✅ [REDES PAGE] Redes sociales recibidas:', result.data?.length || 0);
+        result.data?.forEach((r, idx) => {
+          console.log(`  📱 Red Social ${idx + 1}:`, {
+            id: r.id,
+            nombre: r.nombre,
+            urlIcono: r.urlIcono || 'NO TIENE'
+          });
+        });
         setRedesSociales(result.data || []);
       }
     } catch (error) {
-      console.error('Error cargando redes sociales:', error);
+      console.error('❌ [REDES PAGE] Error cargando redes sociales:', error);
     } finally {
       setLoadingRedes(false);
     }
@@ -350,18 +361,25 @@ const GestionarRedesSocialesPage = () => {
             <p style={styles.emptyText}>No hay redes sociales registradas aún.</p>
           ) : (
             <div style={styles.table}>
-              {redesSociales.map((red) => (
-                <div key={red.id} style={styles.tableRow}>
-                  <div style={styles.socialInfo}>
-                    {red.urlIcono ? (
-                      <img 
-                        src={red.urlIcono} 
-                        alt={red.nombre}
-                        style={styles.socialIcon}
-                      />
-                    ) : (
-                      <span style={styles.socialIconPlaceholder}>🌐</span>
-                    )}
+              {redesSociales.map((red) => {
+                console.log(`🖼️ [RENDER RED SOCIAL] ID: ${red.id}, Icono:`, red.urlIcono);
+                return (
+                  <div key={red.id} style={styles.tableRow}>
+                    <div style={styles.socialInfo}>
+                      {red.urlIcono ? (
+                        <img 
+                          src={red.urlIcono} 
+                          alt={red.nombre}
+                          style={styles.socialIcon}
+                          onLoad={() => console.log(`✅ [IMG LOADED] Icono red social ${red.id}`)}
+                          onError={(e) => {
+                            console.error(`❌ [IMG ERROR] Icono red social ${red.id}:`, e.target.src);
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        <span style={styles.socialIconPlaceholder}>🌐</span>
+                      )}
                     <div>
                       <strong style={styles.socialNombre}>{red.nombre}</strong>
                       <a 
