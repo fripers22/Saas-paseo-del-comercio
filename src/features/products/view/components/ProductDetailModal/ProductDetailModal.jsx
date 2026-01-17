@@ -15,17 +15,6 @@ import React, { useEffect, useState, useRef } from 'react';
 import ProductGallery from '../ProductGallery/ProductGallery';
 import ProductInfo from '../ProductInfo/ProductInfo';
 import { modalProducts } from '../../../../../shared/data/ModalProductos';
-import {
-  techProducts,
-  fashionProducts,
-  foodProducts,
-  homeProducts,
-  beautyProducts,
-  healthProducts,
-  sportsProducts,
-  toysProducts,
-  servicesProducts,
-} from '../../../../../shared/data/data';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import Header from '../../../../../shared/components/Header';
 // CSS importado en _app.jsx
@@ -44,38 +33,13 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
     onClose();
   };
   
-  // Mapa de categorías a sus productos
-  const categoryProductsMap = {
-    'Tecnología': techProducts,
-    'Ropa': fashionProducts,
-    'Alimentos': foodProducts,
-    'Hogar': homeProducts,
-    'Belleza': beautyProducts,
-    'Salud': healthProducts,
-    'Deportes': sportsProducts,
-    'Juguetes': toysProducts,
-    'Servicios': servicesProducts
-  };
-  
   // Obtener productos sugeridos de la misma categoría
+  // Nota: Por ahora usamos modalProducts como fallback hasta tener Supabase completamente integrado
   const suggestedProducts = (() => {
-    const productCategory = product?.categoria || product?.category;
-    if (productCategory && categoryProductsMap[productCategory]) {
-      return categoryProductsMap[productCategory]
-        .filter(p => p.id !== product?.id)
-        .slice(0, 4)
-        .map(p => ({
-          ...p,
-          nombre_producto: p.name || p.nombre_producto,
-          precio_base: p.price || p.precio_base,
-          precio_original: p.originalPrice || p.precio_original,
-          descuento: p.discount || p.descuento || 0,
-          calificacion_promedio: p.rating || p.calificacion_promedio || 0,
-          total_valoraciones: p.reviewCount || p.total_valoraciones || 0,
-          categoria: p.category || productCategory
-        }));
-    }
-    // Fallback a productos de modalProducts si no hay categoría
+    // TODO: Cuando Supabase esté integrado, llamar a getProductsByCategory aquí
+    // const categoryProducts = await getProductsByCategory(product?.categoria);
+    
+    // Fallback a productos de modalProducts
     return modalProducts
       .filter(p => p.id !== product?.id)
       .slice(0, 4);

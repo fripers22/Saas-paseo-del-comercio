@@ -146,9 +146,10 @@ const StoreShowcase = ({ stores, categoryId }) => {
     );
   }
 
-  // Obtener las 4 tiendas visibles en un ciclo continuo
+  // Obtener las tiendas visibles sin repetir si hay menos de visibleStores
   const displayStores = [];
-  for (let i = 0; i < visibleStores; i++) {
+  const storesToShow = Math.min(visibleStores, stores.length);
+  for (let i = 0; i < storesToShow; i++) {
     const index = (startIndex + i) % stores.length;
     displayStores.push(stores[index]);
   }

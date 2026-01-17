@@ -3,6 +3,8 @@ import '../styles/globals.css';
 import '../src/index.css';
 import { ClerkProvider } from "@clerk/nextjs";
 import { PlazoletasProvider } from '../src/shared/context/PlazoletasContext';
+import { ContactosEmpresaProvider } from '../src/shared/context/ContactosEmpresaContext';
+import { RedesSocialesProvider } from '../src/shared/context/RedesSocialesContext';
 import { esES } from "@clerk/localizations";
 
 // Estilos de componentes Home
@@ -19,7 +21,6 @@ import '../src/features/auth/view/pages/RegisterPage.css';
 // Estilos de Category
 import '../src/features/category/view/pages/CategoryPage.css';
 import '../src/features/category/view/components/CategoryHeader/CategoryHeader.css';
-import '../src/features/category/view/components/CategoryNavigation/CategoryNavigation.css';
 // StoresCatalog y StoreShowcase ahora usan CSS Modules (no importar aquí)
 import '../src/features/category/view/components/StoreCard/StoreCard.css';
 import '../src/features/category/view/components/ProductsSlider/ProductsSlider.css';
@@ -97,9 +98,13 @@ function MyApp({ Component, pageProps }) {
 return (
   <ClerkProvider localization={esES} {...pageProps}>
     <PlazoletasProvider>
-      <ThemeProvider>
-        <Component {...pageProps} />
-      </ThemeProvider>
+      <ContactosEmpresaProvider>
+        <RedesSocialesProvider>
+          <ThemeProvider>
+            <Component {...pageProps} />
+          </ThemeProvider>
+        </RedesSocialesProvider>
+      </ContactosEmpresaProvider>
     </PlazoletasProvider>
   </ClerkProvider>
 );

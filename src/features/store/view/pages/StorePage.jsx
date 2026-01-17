@@ -157,7 +157,7 @@ const StorePage = () => {
         <div className="error-icon">🏪</div>
         <h2>Tienda no encontrada</h2>
         <p>Lo sentimos, no pudimos encontrar esta tienda.</p>
-        <button onClick={() => navigate(`/category/${categoryType}`)} className="back-button">
+        <button onClick={() => navigate(`/plazoleta/${categoryType}`)} className="back-button">
           Volver
         </button>
       </div>
@@ -168,7 +168,7 @@ const StorePage = () => {
   return (
     <div className="store-page-clean">
       <Header />
-      <button onClick={() => navigate(`/category/${categoryType}`)} className="store-back-btn" aria-label="Volver">
+      <button onClick={() => navigate(`/plazoleta/${categoryType}`)} className="store-back-btn" aria-label="Volver">
         <span>←</span>
       </button>
       {/* HEADER: Estructura de Empuje - Identidad de marca separada y fachada debajo */}

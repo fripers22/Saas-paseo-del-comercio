@@ -28,84 +28,12 @@ import { ProductDetailModal, useProductModal } from '../../../products';
 import Footer from '../../../../shared/components/Footer';
 // CSS importado en _app.jsx
 
-// Mapeo de IDs de categoría a nombres, iconos e imágenes de fondo para HEADER
-const CATEGORY_CONFIG = {
-  technology: { 
-    name: 'Tecnología', 
-    icon: '/assets/IconsButtonsHome/computadora.avif',
-    backgroundImage: '/assets/fondocards/ftecnologia.avif'
-  },
-  food: { 
-    name: 'Comida', 
-    icon: '/assets/IconsButtonsHome/pizza.svg',
-    backgroundImage: '/assets/fondocards/fcomidas.avif'
-  },
-  fashion: { 
-    name: 'Moda', 
-    icon: '/assets/IconsButtonsHome/ropa.avif',
-    backgroundImage: '/assets/fondocards/fropa.avif'
-  },
-  home: { 
-    name: 'Hogar', 
-    icon: '/assets/IconsButtonsHome/muebles.avif',
-    backgroundImage: '/assets/fondocards/fhogar.avif'
-  },
-  health: { 
-    name: 'Salud', 
-    icon: '/assets/IconsButtonsHome/medicina.avif',
-    backgroundImage: '/assets/fondocards/fsalud.avif'
-  },
-  services: { 
-    name: 'Servicios', 
-    icon: '/assets/IconsButtonsHome/llave.avif',
-    backgroundImage: '/assets/fondocards/fservicios.avif'
-  },
-  automotive: { 
-    name: 'Automóviles', 
-    icon: '/assets/IconsButtonsHome/concesionario.avif',
-    backgroundImage: '/assets/fondocards/fautos.avif'
-  },
-  toys: { 
-    name: 'Juguetes', 
-    icon: '/assets/IconsButtonsHome/juguetes.avif',
-    backgroundImage: '/assets/fondocards/fjuguetes.avif'
-  },
-  professional: { 
-    name: 'Profesionales', 
-    icon: '💼',
-    backgroundImage: '/assets/fondocards/fservicios.avif'
-  },
-  sports: { 
-    name: 'Deportes', 
-    icon: '/assets/IconsButtonsHome/deportes.avif',
-    backgroundImage: '/assets/fondocards/fdeportes.avif'
-  },
-  beauty: { 
-    name: 'Belleza', 
-    icon: '/assets/IconsButtonsHome/esmalte.avif',
-    backgroundImage: '/assets/fondocards/fbelleza.avif'
-  },
-};
-
-// Mapeo de categorías a imágenes de fondo para SECCIÓN DE PRODUCTOS
-const CATEGORY_PRODUCTS_BACKGROUNDS = {
-  'technology': '/assets/categories/tecnologia.png',
-  'automotive': '/assets/categories/automotriz.png',
-  'fashion': '/assets/categories/moda.png',
-  'food': '/assets/categories/comidas.png',
-  'toys': '/assets/categories/juguetes.png',
-  'beauty': '/assets/categories/belleza.jpeg',
-  'sports': '/assets/categories/deportes.jpeg',
-  'home': '/assets/categories/hogar.jpeg',
-  'health': '/assets/categories/salud.jpeg',
-  'services': '/assets/categories/servicios.jpeg',
-};
-
 const PRODUCTS_PER_PAGE_DESKTOP = 12; // 4x3 grid
 const PRODUCTS_PER_PAGE_MOBILE = 6;   // 2x3 grid
 
 export function CategoryPage({ categoryName: propCategoryName, categoryIcon: propCategoryIcon, onBack }) {
-  const { categoryId } = useParams();
+  const params = useParams();
+  const categoryId = params.plazoletaId || params.categoryId; // Soportar ambos nombres
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
@@ -140,12 +68,12 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     return () => clearTimeout(timer);
   }, [categoryId]);
   
-  // Buscar configuración dinámica de la plazoleta o usar fallback estático
+  // Buscar configuración dinámica de la plazoleta desde Context
   const currentPlazoleta = plazoletas.find(p => p.slug === categoryId);
-  const categoryConfig = currentPlazoleta || CATEGORY_CONFIG[categoryId] || { name: propCategoryName, icon: propCategoryIcon };
-  const categoryName = categoryConfig.name || propCategoryName || 'Categoría';
-  const categoryIcon = currentPlazoleta?.iconoPlaza || categoryConfig.icon || propCategoryIcon || '🛒';
-  const categoryBackgroundImage = currentPlazoleta?.imagenFondo || categoryConfig.backgroundImage || '';
+  const categoryName = currentPlazoleta?.name || propCategoryName || 'Categoría';
+  const categoryIcon = currentPlazoleta?.iconoPlaza || propCategoryIcon || '🛒';
+  const categoryBackgroundImage = currentPlazoleta?.imagenFondo || '';
+  const categoryProductsBackground = currentPlazoleta?.productsBackgroundImage || '';
   
   const {
     stores,
@@ -288,7 +216,7 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
             formatPrice={formatPrice}
             onProductClick={openProductModal}
             title={`Productos de ${categoryName}`}
-            backgroundImage={CATEGORY_PRODUCTS_BACKGROUNDS[categoryType] || CATEGORY_PRODUCTS_BACKGROUNDS['food']}
+            backgroundImage={categoryProductsBackground}
           />
           
           {/* Paginación */}
@@ -332,14 +260,14 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
               →
             </button>
           </div>
-
-          {/* Slider de plazas para explorar otros pisos */}
-          {/* Usa datos dinámicos desde Context */}
-          <CategoryPlazaSlider 
-            plazas={mapCategoriesToPlazas(plazoletas, navigate)}
-          />
         </>
       )}
+
+      {/* Slider de plazas para explorar otros pisos */}
+      {/* Siempre visible, usa datos dinámicos desde Context */}
+      <CategoryPlazaSlider 
+        plazas={mapCategoriesToPlazas(plazoletas, navigate)}
+      />
 
       {/* Modal de producto avanzado */}
       <ProductDetailModal

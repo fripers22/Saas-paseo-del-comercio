@@ -2,49 +2,34 @@
  * Category ViewModel Hook
  * 
  * Hook personalizado que maneja la lógica de negocio y datos para las páginas de categoría.
- * Proporciona tiendas, productos y funcionalidad de filtrado para categorías de tecnología y comida.
+ * Proporciona tiendas y productos integrados con Supabase para datos dinámicos.
  * 
  * Funcionalidades principales:
- * - Determina automáticamente si es categoría de comida o tecnología
- * - Carga los datos apropiados desde los módulos de datos
+ * - Determina automáticamente la categoría según el nombre
+ * - Carga tiendas desde Supabase filtradas por categoría
+ * - Carga productos desde Supabase de forma asíncrona
  * - Filtra productos por tienda seleccionada
  * - Proporciona productos destacados para el slider
  * - Formatea precios en pesos colombianos (COP)
  * 
- * @param {string} categoryName - Identificador de categoría ('tecnologia' o 'comida')
+ * @param {string} categoryName - Identificador de categoría
  * @param {string} categoryIcon - Icono emoji para mostrar en el header
  * @returns {Object} Datos de categoría y valores computados (stores, products, handlers)
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 
-// Importar datos de tiendas y productos desde el módulo consolidado en shared/data
+// Importar funciones de servicio de productos desde CardsProductos
 import {
-  // Stores
-  techStores,
-  foodStores,
-  fashionStores,
-  homeStores,
-  healthStores,
-  servicesStores,
-  automotiveStores,
-  toysStores,
-  professionalStores,
-  sportsStores,
-  beautyStores,
-  // Products
-  techProducts,
-  foodProducts,
-  fashionProducts,
-  homeProducts,
-  healthProducts,
-  servicesProducts,
-  automotiveProducts,
-  toysProducts,
-  professionalProducts,
-  sportsProducts,
-  beautyProducts,
-} from '../../../shared/data/data';
+  getProductsByCategory,
+  getProductsByStore as getProductsByStoreService,
+  PRODUCT_CATEGORIES,
+} from '../../../shared/data/CardsProductos';
+
+// Importar servicio de tiendas
+import {
+  getStoresByCategory,
+} from '../../../shared/data/BannerTienda';
 
 /**
  * Función helper que determina el tipo de categoría basándose en palabras clave
@@ -103,8 +88,14 @@ export function useCategoryViewModel(categoryName, categoryIcon) {
   // Estado para la tienda actualmente seleccionada (null = ninguna seleccionada)
   const [selectedStore, setSelectedStore] = useState(null);
   
-  // Estado de carga (para futuras llamadas asíncronas si se necesitan)
-  const [isLoading, setIsLoading] = useState(false);
+  // Estado de carga para llamadas asíncronas a Supabase
+  const [isLoading, setIsLoading] = useState(true);
+  
+  // Estado para almacenar productos cargados desde Supabase
+  const [allProducts, setAllProducts] = useState([]);
+  
+  // Estado para almacenar tiendas cargadas desde Supabase
+  const [stores, setStores] = useState([]);
 
   // Determinar el tipo de categoría basándose en el nombre
   const categoryType = useMemo(() => getCategoryType(categoryName), [categoryName]);
@@ -112,64 +103,29 @@ export function useCategoryViewModel(categoryName, categoryIcon) {
   // Variable booleana para saber si es categoría de comida
   const isFood = categoryType === 'food';
 
-  const stores = useMemo(() => {
-    switch (categoryType) {
-      case 'food':
-        return foodStores;
-      case 'technology':
-        return techStores;
-      case 'fashion':
-        return fashionStores;
-      case 'home':
-        return homeStores;
-      case 'health':
-        return healthStores;
-      case 'services':
-        return servicesStores;
-      case 'automotive':
-        return automotiveStores;
-      case 'toys':
-        return toysStores;
-      case 'professional':
-        return professionalStores;
-      case 'sports':
-        return sportsStores;
-      case 'beauty':
-        return beautyStores;
-      default:
-        return techStores;
-    }
-  }, [categoryType]);
+  // Efecto para cargar tiendas y productos desde Supabase cuando cambia la categoría
+  useEffect(() => {
+    const loadData = async () => {
+      setIsLoading(true);
+      try {
+        // Cargar tiendas y productos en paralelo
+        const [tiendas, products] = await Promise.all([
+          getStoresByCategory(categoryType),
+          getProductsByCategory(categoryType)
+        ]);
+        
+        setStores(tiendas);
+        setAllProducts(products);
+      } catch (error) {
+        console.error('Error al cargar datos de categoría:', error);
+        setStores([]);
+        setAllProducts([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  // Obtener todos los productos de la categoría actual
-  // Estos se usan como fuente base para filtrar y mostrar
-  const allProducts = useMemo(() => {
-    switch (categoryType) {
-      case 'food':
-        return foodProducts;
-      case 'technology':
-        return techProducts;
-      case 'fashion':
-        return fashionProducts;
-      case 'home':
-        return homeProducts;
-      case 'health':
-        return healthProducts;
-      case 'services':
-        return servicesProducts;
-      case 'automotive':
-        return automotiveProducts;
-      case 'toys':
-        return toysProducts;
-      case 'professional':
-        return professionalProducts;
-      case 'sports':
-        return sportsProducts;
-      case 'beauty':
-        return beautyProducts;
-      default:
-        return techProducts;
-    }
+    loadData();
   }, [categoryType]);
 
   // Obtener productos para mostrar, filtrados por tienda si hay una seleccionada
