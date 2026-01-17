@@ -20,8 +20,13 @@ import plazoletasService from '../../../backend/supabase/services/plazoletas.ser
  * @param {Object} res - Response de Next.js
  */
 export default async function handler(req, res) {
+  console.log('\n🔵 ===== INICIO API GET PLAZOLETAS =====');
+  console.log('🔵 Timestamp:', new Date().toISOString());
+  console.log('🔵 Método:', req.method);
+  
   // Solo permitir método GET
   if (req.method !== 'GET') {
+    console.log('❌ Método no permitido:', req.method);
     return res.status(405).json({ 
       success: false, 
       error: 'Método no permitido',
@@ -37,6 +42,8 @@ export default async function handler(req, res) {
       only_active = 'true',
       summary = 'false'
     } = req.query;
+    
+    console.log('🔵 Query params:', { tipo_ubicacion, include_images, only_active, summary });
 
     // Si se solicita solo resumen
     if (summary === 'true') {
@@ -57,7 +64,24 @@ export default async function handler(req, res) {
       tipoUbicacion: tipo_ubicacion || null,
     };
 
+    console.log('🔵 Opciones de consulta:', options);
+    console.log('🔵 Llamando a plazoletasService.getPlazoletasWithImages...');
+    
     const plazoletas = await plazoletasService.getPlazoletasWithImages(options);
+    
+    console.log('✅ Plazoletas obtenidas:', plazoletas.length);
+    plazoletas.forEach((p, idx) => {
+      console.log(`  📍 Plazoleta ${idx + 1}:`, {
+        id: p.id,
+        nombre: p.nombre,
+        imagenes_count: p.imagenes?.length || 0,
+        imagen_principal: p.imagen_principal ? { id: p.imagen_principal.id, url: p.imagen_principal.url_imagen } : 'NO',
+        imagen_fondo: p.imagen_fondo ? { id: p.imagen_fondo.id, url: p.imagen_fondo.url_imagen } : 'NO',
+        url_imagen: p.url_imagen || 'NO',
+        backgroundImage: p.backgroundImage || 'NO'
+      });
+    });
+    console.log('🔵 ===== FIN API GET PLAZOLETAS =====\n');
 
     // Respuesta exitosa
     return res.status(200).json({

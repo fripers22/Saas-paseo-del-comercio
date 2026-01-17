@@ -48,16 +48,28 @@ const GestionarContactosPage = () => {
   }, []);
 
   const fetchContactos = async () => {
+    console.log('🟢 [CONTACTOS PAGE] Cargando contactos...');
     try {
       setLoadingContactos(true);
       const response = await fetch('/api/contactos-empresa/get-all');
       const result = await response.json();
 
+      console.log('🟢 [CONTACTOS PAGE] Respuesta de API:', result);
+
       if (result.success) {
+        console.log('✅ [CONTACTOS PAGE] Contactos recibidos:', result.data?.length || 0);
+        result.data?.forEach((c, idx) => {
+          console.log(`  📞 Contacto ${idx + 1}:`, {
+            id: c.id,
+            nombre: c.nombre,
+            urlIcono: c.urlIcono || 'NO TIENE',
+            tipoIcono: c.urlIcono?.startsWith('http') ? 'URL' : 'EMOJI'
+          });
+        });
         setContactos(result.data || []);
       }
     } catch (error) {
-      console.error('Error cargando contactos:', error);
+      console.error('❌ [CONTACTOS PAGE] Error cargando contactos:', error);
     } finally {
       setLoadingContactos(false);
     }
@@ -391,15 +403,33 @@ const GestionarContactosPage = () => {
             <p style={styles.emptyText}>No hay contactos registrados aún.</p>
           ) : (
             <div style={styles.table}>
-              {contactos.map((contacto) => (
-                <div key={contacto.id} style={styles.tableRow}>
-                  <div style={styles.contactInfo}>
-                    <span style={styles.contactIcon}>{contacto.urlIcono}</span>
-                    <div>
-                      <strong style={styles.contactNombre}>{contacto.nombre}</strong>
-                      <p style={styles.contactValor}>{contacto.valor}</p>
+              {contactos.map((contacto) => {
+                console.log(`🖼️ [RENDER CONTACTO] ID: ${contacto.id}, Icono:`, contacto.urlIcono);
+                const esEmoji = !contacto.urlIcono?.startsWith('http');
+                console.log(`  Tipo: ${esEmoji ? 'EMOJI' : 'IMAGEN URL'}`);
+                
+                return (
+                  <div key={contacto.id} style={styles.tableRow}>
+                    <div style={styles.contactInfo}>
+                      {esEmoji ? (
+                        <span style={styles.contactIcon}>{contacto.urlIcono}</span>
+                      ) : (
+                        <img 
+                          src={contacto.urlIcono} 
+                          alt={contacto.nombre}
+                          style={styles.contactIconImg}
+                          onLoad={() => console.log(`✅ [IMG LOADED] Icono de contacto ${contacto.id}`)}
+                          onError={(e) => {
+                            console.error(`❌ [IMG ERROR] Icono de contacto ${contacto.id}:`, e.target.src);
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      )}
+                      <div>
+                        <strong style={styles.contactNombre}>{contacto.nombre}</strong>
+                        <p style={styles.contactValor}>{contacto.valor}</p>
+                      </div>
                     </div>
-                  </div>
                   <div style={styles.actions}>
                     <button
                       onClick={() => handleEdit(contacto)}
@@ -414,8 +444,8 @@ const GestionarContactosPage = () => {
                       🗑️ Eliminar
                     </button>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -652,6 +682,13 @@ const styles = {
     fontSize: '32px',
     minWidth: '40px',
     textAlign: 'center'
+  },
+  contactIconImg: {
+    width: '40px',
+    height: '40px',
+    objectFit: 'contain',
+    borderRadius: '8px',
+    minWidth: '40px'
   },
   contactNombre: {
     display: 'block',

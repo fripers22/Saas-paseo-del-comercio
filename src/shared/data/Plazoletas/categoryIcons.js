@@ -31,14 +31,28 @@ export const categoryIcons = {
  * @returns {Array} Array de plazas con handlers listos para usar
  */
 export const mapCategoriesToPlazas = (categories, navigate) => {
-  return categories.map((category) => ({
-    id: `plaza-${category.slug}`, // Usar slug en vez de id
-    name: category.name,
-    path: `/plazoleta/${category.slug}`,
-    image: category.iconoPlaza || categoryIcons[category.slug] || '🏬', // Prioridad: BD → fallback estático → emoji
-    backgroundImage: category.imagenFondo, // Viene de BD
-    onClick: () => navigate(`/plazoleta/${category.slug}`),
-  }));
+  console.log('\n🗺️ [MAP CATEGORIES] Mapeando categorías a plazas:', categories.length);
+  
+  return categories.map((category, idx) => {
+    const mapped = {
+      id: `plaza-${category.slug}`,
+      name: category.name,
+      path: `/plazoleta/${category.slug}`,
+      image: category.iconoPlaza || categoryIcons[category.slug] || '🏬',
+      backgroundImage: category.imagenFondo,
+      onClick: () => navigate(`/plazoleta/${category.slug}`),
+    };
+    
+    console.log(`  🏬 ${idx + 1}. ${category.name}:`, {
+      slug: category.slug,
+      iconoPlaza: category.iconoPlaza || 'FALLBACK',
+      imagenFondo: category.imagenFondo || 'NO BACKGROUND',
+      mappedImage: mapped.image,
+      mappedBackground: mapped.backgroundImage
+    });
+    
+    return mapped;
+  });
 };
 
 /**

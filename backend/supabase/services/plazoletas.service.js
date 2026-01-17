@@ -29,6 +29,9 @@ import * as ImagenPlazoletaModel from '../models/imagenes/ImagenPlazoleta.model.
  * @returns {Promise<Array>} Array de plazoletas con imágenes
  */
 export async function getPlazoletasWithImages(options = {}) {
+  console.log('\n🔷 [SERVICE] getPlazoletasWithImages - INICIO');
+  console.log('🔷 [SERVICE] Opciones recibidas:', options);
+  
   try {
     const {
       includeImages = true,
@@ -36,29 +39,48 @@ export async function getPlazoletasWithImages(options = {}) {
       tipoUbicacion = null,
     } = options;
 
+    console.log('🔷 [SERVICE] Parámetros procesados:', { includeImages, onlyActive, tipoUbicacion });
+
     // 1. Obtener todas las plazoletas
     const filters = {};
     if (tipoUbicacion) {
       filters.tipo_ubicacion = tipoUbicacion;
     }
 
+    console.log('🔷 [SERVICE] Obteniendo plazoletas con filtros:', filters);
     const plazoletas = await PlazoletaModel.getAllPlazoletas(filters);
+    console.log('✅ [SERVICE] Plazoletas obtenidas desde DB:', plazoletas.length);
 
     if (!includeImages) {
       return plazoletas;
     }
 
     // 2. Para cada plazoleta, obtener sus imágenes
+    console.log('🔷 [SERVICE] Procesando imágenes para cada plazoleta...');
     const plazoletasConImagenes = await Promise.all(
       plazoletas.map(async (plazoleta) => {
+        console.log(`  🔸 Procesando plazoleta: ${plazoleta.nombre} (ID: ${plazoleta.id})`);
         try {
           // Obtener todas las imágenes de la plazoleta
           const imagenes = await ImagenPlazoletaModel.getImagenesByPlazoleta(plazoleta.id);
+          console.log(`    📷 Imágenes encontradas para plazoleta ${plazoleta.id}:`, imagenes?.length || 0);
+          if (imagenes && imagenes.length > 0) {
+            imagenes.forEach((img, idx) => {
+              console.log(`      Imagen ${idx + 1}:`, {
+                id: img.id,
+                tipo: img.tipo_imagen,
+                url: img.url_imagen,
+                activa: img.activa,
+                orden: img.orden
+              });
+            });
+          }
 
           // Filtrar solo imágenes activas si se solicita
           let imagenesFiltradas = imagenes || [];
           if (onlyActive) {
             imagenesFiltradas = imagenesFiltradas.filter(img => img.activa === true);
+            console.log(`    ✔️ Imágenes activas: ${imagenesFiltradas.length}`);
           }
 
           // Ordenar por campo 'orden'
@@ -68,15 +90,24 @@ export async function getPlazoletasWithImages(options = {}) {
           const imagenPrincipal = imagenesFiltradas.find(img => img.tipo_imagen === 'principal') 
             || imagenesFiltradas[0] 
             || null;
+          console.log(`    🖼️ Imagen principal:`, imagenPrincipal ? 
+            { id: imagenPrincipal.id, tipo: imagenPrincipal.tipo_imagen, url: imagenPrincipal.url_imagen } : 
+            'NO ENCONTRADA');
 
           // Identificar imagen de fondo (tipo_imagen='detalle' o segunda imagen)
           const imagenFondo = imagenesFiltradas.find(img => img.tipo_imagen === 'detalle')
             || imagenesFiltradas[1]
             || imagenPrincipal;
+          console.log(`    🎨 Imagen fondo:`, imagenFondo ? 
+            { id: imagenFondo.id, tipo: imagenFondo.tipo_imagen, url: imagenFondo.url_imagen } : 
+            'NO ENCONTRADA');
 
           // Identificar imagen de fondo para sección de productos
           const imagenProductosFondo = imagenesFiltradas.find(img => img.tipo_imagen === 'plazoleta_productos_fondo')
             || null;
+          console.log(`    🛍️ Imagen productos fondo:`, imagenProductosFondo ? 
+            { id: imagenProductosFondo.id, url: imagenProductosFondo.url_imagen } : 
+            'NO ENCONTRADA');
 
           return {
             ...plazoleta,
@@ -113,9 +144,12 @@ export async function getPlazoletasWithImages(options = {}) {
       })
     );
 
+    console.log('✅ [SERVICE] Procesamiento completo. Plazoletas con imágenes:', plazoletasConImagenes.length);
+    console.log('🔷 [SERVICE] getPlazoletasWithImages - FIN\n');
+    
     return plazoletasConImagenes;
   } catch (error) {
-    console.error('❌ Error en getPlazoletasWithImages:', error);
+    console.error('❌ [SERVICE] Error en getPlazoletasWithImages:', error);
     throw error;
   }
 }

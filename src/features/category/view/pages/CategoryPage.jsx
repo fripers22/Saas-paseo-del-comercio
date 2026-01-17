@@ -75,6 +75,15 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
   const categoryBackgroundImage = currentPlazoleta?.imagenFondo || '';
   const categoryProductsBackground = currentPlazoleta?.productsBackgroundImage || '';
   
+  console.log('\n📄 [CATEGORY PAGE] Renderizando página:', {
+    categoryId,
+    categoryName,
+    hasPlazoleta: !!currentPlazoleta,
+    categoryIcon: categoryIcon?.substring(0, 50) + '...',
+    categoryBackgroundImage: categoryBackgroundImage?.substring(0, 50) + '...',
+    categoryProductsBackground: categoryProductsBackground?.substring(0, 50) + '...'
+  });
+  
   const {
     stores,
     products,

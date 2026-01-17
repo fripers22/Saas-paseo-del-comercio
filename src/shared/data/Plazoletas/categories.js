@@ -125,24 +125,38 @@ export const categoryExists = (categoryId) => {
  * const { CATEGORIES_DICT, CATEGORIES_ARRAY } = await loadCategoriesFromAPI();
  */
 export const loadCategoriesFromAPI = async () => {
+  console.log('\n🟦 [CATEGORIES] loadCategoriesFromAPI - INICIO');
   try {
     // Llamar a la API con parámetros para incluir imágenes
+    console.log('🟦 [CATEGORIES] Llamando a /api/plazoletas/get-all...');
     const response = await fetch('/api/plazoletas/get-all?include_images=true&only_active=true');
+    
+    console.log('🟦 [CATEGORIES] Respuesta HTTP:', response.status, response.statusText);
     
     if (!response.ok) {
       throw new Error(`Error al cargar plazoletas: ${response.status} ${response.statusText}`);
     }
 
     const result = await response.json();
+    console.log('🟦 [CATEGORIES] Datos recibidos:', result);
 
     if (!result.success || !result.data) {
       throw new Error(result.message || 'Respuesta inválida de la API');
     }
 
+    console.log('✅ [CATEGORIES] Plazoletas en respuesta:', result.data.length);
+
     // Mapear datos del backend al formato del frontend
     const categoriesDict = {};
     
-    result.data.forEach(plazoleta => {
+    result.data.forEach((plazoleta, idx) => {
+      console.log(`  📍 Plazoleta ${idx + 1}: ${plazoleta.nombre}`);
+      console.log(`    - ID: ${plazoleta.id}`);
+      console.log(`    - Slug: ${plazoleta.slug}`);
+      console.log(`    - url_imagen (icono): ${plazoleta.url_imagen || 'NO'}`);
+      console.log(`    - backgroundImage (fondo): ${plazoleta.backgroundImage || 'NO'}`);
+      console.log(`    - productsBackgroundImage: ${plazoleta.productsBackgroundImage || 'NO'}`);
+      
       // Construir objeto con estructura del frontend
       categoriesDict[plazoleta.slug] = {
         id: plazoleta.id,
@@ -153,9 +167,17 @@ export const loadCategoriesFromAPI = async () => {
         imagenFondo: plazoleta.backgroundImage || '/assets/fondocards/default.avif',
         productsBackgroundImage: plazoleta.productsBackgroundImage || ''
       };
+      
+      console.log(`    ✅ Mapeado a:`, {
+        iconoPlaza: categoriesDict[plazoleta.slug].iconoPlaza,
+        imagenFondo: categoriesDict[plazoleta.slug].imagenFondo
+      });
     });
 
     const categoriesArray = Object.values(categoriesDict);
+    
+    console.log('✅ [CATEGORIES] Categorías procesadas:', categoriesArray.length);
+    console.log('🟦 [CATEGORIES] loadCategoriesFromAPI - FIN\n');
 
     return {
       CATEGORIES_DICT: categoriesDict,
@@ -163,10 +185,10 @@ export const loadCategoriesFromAPI = async () => {
     };
 
   } catch (error) {
-    console.error('Error cargando plazoletas desde API:', error);
+    console.error('❌ [CATEGORIES] Error cargando plazoletas desde API:', error);
     
     // En caso de error, retornar datos estáticos como fallback
-    console.warn('Usando datos estáticos como fallback');
+    console.warn('⚠️ [CATEGORIES] Usando datos estáticos como fallback');
     return {
       CATEGORIES_DICT,
       CATEGORIES_ARRAY
