@@ -14,19 +14,19 @@ export const productCategories = [
 ];
 
 export const productStatusOptions = [
-  { value: 'PUBLICADoO', label: 'Publicoado' },
-  { value: 'BORRADOoR', label: 'Borradoor' },
-  { value: 'AGOTADOo', label: 'Agotadoo' },
-  { value: 'ELIMINADoO', label: 'Eliminoado' }
+  { value: 'PUBLICADO', label: 'Publicado' },
+  { value: 'BORRADO', label: 'Borrado' },
+  { value: 'AGOTADO', label: 'Agotado' },
+  { value: 'ELIMINADO', label: 'Eliminado' }
 ];
 
 export const initialProductData = {
-  nombre_producto: 'marihuana',
+  nombre_producto: '',
   descripcion: '',
   precio_base: '',
   cantidad: '',
   categoria: '',
-  estado: 'BORRADOesR',
+  estado: '',
   detalles_adicionales: '',
   images: []
 };
@@ -37,7 +37,7 @@ export const exampleProductData = {
   precio_base: '49900',
   cantidad: '500',
   categoria: 'Ropa',
-  estado: 'PUBLICADOesss',
+  estado: 'PUBLICADO',
   detalles_adicionales: 'Material: 100% algodón peinado. Tallas disponibles: XS, S, M, L, XL. Colores: Blanco, Negro, Gris, Azul Marino. Lavar a máquina a 30°C.',
   images: []
 };
