@@ -42,7 +42,14 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
   const { isModalOpen, selectedProduct, openProductModal, closeProductModal } = useProductModal();
   
   // Obtener plazoletas dinámicamente desde Context
-  const { plazoletas, loading: plazoletasLoading } = usePlazoletas();
+  const { plazoletas, loading: plazoletasLoading, refetch: refetchPlazoletas, hasLoaded } = usePlazoletas();
+  
+  // ✅ Cargar plazoletas si no están cargadas (necesario para vista directa)
+  useEffect(() => {
+    if (!hasLoaded) {
+      refetchPlazoletas();
+    }
+  }, [hasLoaded, refetchPlazoletas]);
   
   // Detectar si es móvil/tablet
   useEffect(() => {
@@ -75,15 +82,6 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
   const categoryBackgroundImage = currentPlazoleta?.imagenFondo || '';
   const categoryProductsBackground = currentPlazoleta?.productsBackgroundImage || '';
   
-  console.log('\n📄 [CATEGORY PAGE] Renderizando página:', {
-    categoryId,
-    categoryName,
-    hasPlazoleta: !!currentPlazoleta,
-    categoryIcon: categoryIcon?.substring(0, 50) + '...',
-    categoryBackgroundImage: categoryBackgroundImage?.substring(0, 50) + '...',
-    categoryProductsBackground: categoryProductsBackground?.substring(0, 50) + '...'
-  });
-  
   const {
     stores,
     products,
@@ -94,6 +92,12 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     handleProductClick,
     formatPrice,
   } = useCategoryViewModel(categoryId || categoryName, categoryIcon);
+  
+  // Modificar handleProductClick para pasar solo el ID del producto
+  const handleProductClickWithId = (product) => {
+    // Pasar solo el ID al modal para que haga su propia consulta
+    openProductModal(product.id);
+  };
 
   // Volver al home
   const onBackClick = () => {
@@ -114,38 +118,10 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     }
   };
 
-  // Adaptador: Convertir producto de categoría al formato del ProductDetailModal
-  const adaptProductForModal = (product) => {
-    if (!product) return null;
-    
-    return {
-      id: product.id,
-      nombre_producto: product.name,
-      descripcion: product.description || 'Sin descripción disponible',
-      precio_base: product.price,
-      precio_original: product.price,
-      descuento: 0,
-      cantidad: product.stock || 1,
-      categoria: categoryName,
-      images: product.images || (product.image ? [product.image] : []),
-      calificacion_promedio: product.rating || 0,
-      total_valoraciones: product.reviewCount || 0,
-      storeId: product.storeId,
-      estado: product.estado || 'PUBLICADO',
-      detalles_adicionales: product.detalles_adicionales || '',
-      simpleTags: product.simpleTags || [
-        { id: 1, content: '🚚 Envío disponible' },
-        { id: 2, content: '✅ Producto verificado' }
-      ],
-      customDetails: product.customDetails || []
-    };
-  };
+  // Ya no necesitamos el adaptador porque el modal hace su propia consulta
 
-  // Producto adaptado para el modal
-  const adaptedProduct = adaptProductForModal(selectedProduct);
-
-  // Encontrar la tienda del producto seleccionado y adaptarla
-  const selectedProductStore = selectedProduct 
+  // Encontrar la tienda del producto seleccionado (si selectedProduct es un ID)
+  const selectedProductStore = selectedProduct && typeof selectedProduct === 'object'
     ? stores.find(store => store.id === selectedProduct.storeId)
     : null;
   
@@ -223,7 +199,7 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
           <ProductsGrid 
             products={displayedProducts}
             formatPrice={formatPrice}
-            onProductClick={openProductModal}
+            onProductClick={handleProductClickWithId}
             title={`Productos de ${categoryName}`}
             backgroundImage={categoryProductsBackground}
           />
@@ -278,9 +254,9 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
         plazas={mapCategoriesToPlazas(plazoletas, navigate)}
       />
 
-      {/* Modal de producto avanzado */}
+      {/* Modal de producto avanzado - Ahora recibe solo el ID */}
       <ProductDetailModal
-        product={adaptedProduct}
+        product={selectedProduct}
         store={adaptedStore}
         isOpen={isModalOpen}
         onClose={closeProductModal}

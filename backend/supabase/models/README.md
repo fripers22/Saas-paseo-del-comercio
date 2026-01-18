@@ -57,6 +57,7 @@ Cada subcarpeta contiene:
 | **Store** | `tienda` | [Ver docs](./tienda/README.md) |
 | **Product** | `producto` | [Ver docs](./producto/README.md) |
 | **Usuario** | `usuario` | [Ver docs](./usuario/README.md) |
+| **Roles** | `roles` | [Ver docs](./roles/README.md) |
 | **Categoria** | `categoria` | [Ver docs](./categoria/README.md) |
 | **Horario** | `horario` | [Ver docs](./horario/README.md) |
 | **Plazoleta** | `plazoleta` | [Ver docs](./plazoleta/README.md) |
@@ -90,7 +91,11 @@ await Model.delete(id);
 ### Diagrama de Relaciones
 
 ```
+Roles
+  └── tiene muchos → Usuario
+
 Usuario
+  ├── pertenece a → Roles (roles_id)
   ├── tiene muchas → Tienda (como propietario)
   └── tiene muchas → ValoracionProducto
 
@@ -181,8 +186,12 @@ La base de datos usa nombres en **español**. Estos son los campos más importan
 #### Usuario
 - `clerk_user_id` (importante para integración con Clerk)
 - `nombre_completo`
-- `rol_usuario`
+- `roles_id` (FK a tabla roles)
 - `estado_usuario`
+
+#### Roles
+- `rol` (tipo enum: 'admin', 'propietario', 'cliente')
+- `id` (usado como FK en usuario.roles_id)
 
 ## 🧪 Testing
 

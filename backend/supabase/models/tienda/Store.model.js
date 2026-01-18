@@ -12,7 +12,7 @@
  * @created 2026-01-14
  */
 
-import { supabaseClient } from '../../config/supabase.client.config.js';
+import { supabaseAdmin } from '../../config/supabase.client.config.js';
 
 // =========================================
 // DEFINICIÓN DEL MODELO
@@ -149,7 +149,7 @@ export class StoreModel {
  */
 export async function getAllStores(filters = {}) {
   try {
-    let query = supabaseClient.from(TABLE_NAME).select('*');
+    let query = supabaseAdmin.from(TABLE_NAME).select('*');
 
     // Aplicar filtros según las columnas reales
     if (filters.id_propietario) {
@@ -191,7 +191,7 @@ export async function getAllStores(filters = {}) {
  */
 export async function getStoreById(storeId) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(STORE_COLUMNS.ID, storeId)
@@ -219,14 +219,13 @@ export async function createStore(storeData) {
       throw new Error(`Validación fallida: ${validation.errors.join(', ')}`);
     }
 
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .insert([store.toJSON()])
       .select()
       .single();
 
     if (error) throw error;
-    console.log('✅ Tienda creada:', data.id);
     return data;
   } catch (error) {
     console.error('❌ Error al crear tienda:', error);
@@ -242,7 +241,7 @@ export async function createStore(storeData) {
  */
 export async function updateStore(storeId, updates) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .update({ ...updates, updated_at: new Date().toISOString() })
       .eq(STORE_COLUMNS.ID, storeId)
@@ -250,7 +249,6 @@ export async function updateStore(storeId, updates) {
       .single();
 
     if (error) throw error;
-    console.log('✅ Tienda actualizada:', storeId);
     return data;
   } catch (error) {
     console.error(`❌ Error al actualizar tienda ${storeId}:`, error);
@@ -265,13 +263,12 @@ export async function updateStore(storeId, updates) {
  */
 export async function deleteStore(storeId) {
   try {
-    const { error } = await supabaseClient
+    const { error } = await supabaseAdmin
       .from(TABLE_NAME)
       .delete()
       .eq(STORE_COLUMNS.ID, storeId);
 
     if (error) throw error;
-    console.log('✅ Tienda eliminada:', storeId);
     return true;
   } catch (error) {
     console.error(`❌ Error al eliminar tienda ${storeId}:`, error);
@@ -286,7 +283,7 @@ export async function deleteStore(storeId) {
  */
 export async function searchStores(searchTerm) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .ilike(STORE_COLUMNS.NAME, `%${searchTerm}%`);

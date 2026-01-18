@@ -14,6 +14,7 @@
 export { default as StoreModel } from './tienda/Store.model.js';
 export { default as ProductModel } from './producto/Product.model.js';
 export { default as UsuarioModel } from './usuario/Usuario.model.js';
+export { default as RolesModel } from './roles/Roles.model.js';
 export { default as CategoriaModel } from './categoria/Categoria.model.js';
 
 // Modelos de relaciones y configuración

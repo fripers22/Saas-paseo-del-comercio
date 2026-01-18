@@ -35,7 +35,14 @@ const HomePage = () => {
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   
   // Usar context en lugar de fetch directo
-  const { plazoletas, isLoading: isLoadingPlazas } = usePlazoletas();
+  const { plazoletas, isLoading: isLoadingPlazas, refetch, hasLoaded } = usePlazoletas();
+  
+  // ✅ Cargar plazoletas solo cuando se necesitan (HomePage)
+  useEffect(() => {
+    if (!hasLoaded) {
+      refetch();
+    }
+  }, [hasLoaded, refetch]);
 
   // Preparar datos de plazas con handlers usando datos del context
   const plazasWithHandlers = mapCategoriesToPlazas(plazoletas, navigate);

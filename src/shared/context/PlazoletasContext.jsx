@@ -8,7 +8,8 @@
  */
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { loadCategoriesFromAPI, CATEGORIES_ARRAY } from '../data/Plazoletas/categories';
+import { CATEGORIES_ARRAY } from '../data/Plazoletas/categories';
+import { getAllPlazoletas } from '../data/Plazoletas/service';
 
 const PlazoletasContext = createContext();
 
@@ -22,60 +23,49 @@ export const usePlazoletas = () => {
 
 export const PlazoletasProvider = ({ children }) => {
   const [plazoletas, setPlazoletas] = useState(CATEGORIES_ARRAY);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false); // ✅ Cambiar a false por defecto
   const [error, setError] = useState(null);
+  const [hasLoaded, setHasLoaded] = useState(false); // ✅ Nuevo estado
+  const loadingRef = React.useRef(false); // 🔒 Prevenir race conditions
 
   useEffect(() => {
-    let isMounted = true;
+    // ❌ NO cargar automáticamente - solo cuando se solicite explícitamente
+    // Se carga bajo demanda con refetch()
+  }, []);
 
-    const fetchPlazoletas = async () => {
-      console.log('\n🔷 [PLAZOLETAS CONTEXT] Cargando plazoletas...');
-      try {
-        setIsLoading(true);
-        const { CATEGORIES_ARRAY: dynamicPlazoletas } = await loadCategoriesFromAPI();
-        
-        console.log('✅ [PLAZOLETAS CONTEXT] Plazoletas cargadas:', dynamicPlazoletas.length);
-        dynamicPlazoletas.forEach((p, idx) => {
-          console.log(`  📍 ${idx + 1}. ${p.name}:`, {
-            iconoPlaza: p.iconoPlaza,
-            imagenFondo: p.imagenFondo
-          });
-        });
-        
-        if (isMounted) {
-          setPlazoletas(dynamicPlazoletas);
-          setError(null);
-          console.log('✅ [PLAZOLETAS CONTEXT] Estado actualizado con éxito');
-        }
-      } catch (err) {
-        console.error('❌ [PLAZOLETAS CONTEXT] Error cargando plazoletas:', err);
-        if (isMounted) {
-          setError(err);
-          // Mantener datos estáticos como fallback
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-          console.log('🔷 [PLAZOLETAS CONTEXT] Carga finalizada\n');
-        }
+  const refetch = async (force = false) => {
+    // 🔒 Prevenir múltiples llamadas simultáneas
+    if (!force && (hasLoaded || loadingRef.current)) return;
+    loadingRef.current = true;
+    
+    setIsLoading(true);
+    try {
+      // Si force=true, limpiar cache primero
+      if (force && typeof window !== 'undefined') {
+        localStorage.removeItem('plazoletas_cache');
       }
-    };
-
-    fetchPlazoletas();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []); // Solo ejecutar una vez al montar
+      
+      // ✅ Usar servicio centralizado con cache de 24 horas
+      const dynamicPlazoletas = await getAllPlazoletas();
+      
+      setPlazoletas(dynamicPlazoletas);
+      setHasLoaded(true);
+      setError(null);
+    } catch (err) {
+      console.error('Error cargando plazoletas:', err);
+      setError(err);
+    } finally {
+      setIsLoading(false);
+      loadingRef.current = false; // 🔒 Liberar el lock
+    }
+  };
 
   const value = {
     plazoletas,
     isLoading,
     error,
-    refetch: async () => {
-      const { CATEGORIES_ARRAY: dynamicPlazoletas } = await loadCategoriesFromAPI();
-      setPlazoletas(dynamicPlazoletas);
-    }
+    hasLoaded,
+    refetch // ✅ Ahora se llama manualmente desde componentes que lo necesitan
   };
 
   return (

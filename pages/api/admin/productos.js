@@ -52,7 +52,11 @@ export default async function handler(req, res) {
 
   try {
     // Parsear FormData
-    const form = formidable({ multiples: true, maxFileSize: 5 * 1024 * 1024 }); // 5MB max
+    const form = formidable({ 
+      multiples: true, 
+      maxFileSize: 5 * 1024 * 1024, // 5MB por archivo
+      maxTotalFileSize: 25 * 1024 * 1024 // 25MB total
+    });
     
     console.log('1. Parseando FormData...');
     const [fields, files] = await new Promise((resolve, reject) => {
@@ -257,6 +261,70 @@ export default async function handler(req, res) {
       totalImagenes: imagenesSubidas.length
     });
 
+    // 4. Procesar características
+    const caracteristicasInsertadas = [];
+    if (fields.caracteristicas && fields.caracteristicas[0]) {
+      try {
+        const caracteristicas = JSON.parse(fields.caracteristicas[0]);
+        console.log('18. Procesando características:', caracteristicas.length);
+        
+        if (caracteristicas.length > 0) {
+          const caracteristicasData = caracteristicas.map(c => ({
+            producto_id: producto.id,
+            nombre: c.nombre,
+            valor: c.valor,
+            unidad: c.unidad || null
+          }));
+
+          const { data: caracteristicasResult, error: caracteristicasError } = await supabaseAdmin
+            .from('caracteristicas')
+            .insert(caracteristicasData)
+            .select();
+
+          if (caracteristicasError) {
+            console.error('19. ERROR al insertar características:', caracteristicasError);
+          } else {
+            console.log('19. Características insertadas:', caracteristicasResult.length);
+            caracteristicasInsertadas.push(...caracteristicasResult);
+          }
+        }
+      } catch (error) {
+        console.error('ERROR al procesar características:', error);
+      }
+    }
+
+    // 5. Procesar etiquetas
+    const etiquetasInsertadas = [];
+    if (fields.etiquetas && fields.etiquetas[0]) {
+      try {
+        const etiquetas = JSON.parse(fields.etiquetas[0]);
+        console.log('20. Procesando etiquetas:', etiquetas.length);
+        
+        if (etiquetas.length > 0) {
+          const etiquetasData = etiquetas.map(e => ({
+            producto_id: producto.id,
+            nombre: e.nombre,
+            icono: e.icono || null,
+            color: e.color || '#8b5cf6'
+          }));
+
+          const { data: etiquetasResult, error: etiquetasError } = await supabaseAdmin
+            .from('etiqueta_producto')
+            .insert(etiquetasData)
+            .select();
+
+          if (etiquetasError) {
+            console.error('21. ERROR al insertar etiquetas:', etiquetasError);
+          } else {
+            console.log('21. Etiquetas insertadas:', etiquetasResult.length);
+            etiquetasInsertadas.push(...etiquetasResult);
+          }
+        }
+      } catch (error) {
+        console.error('ERROR al procesar etiquetas:', error);
+      }
+    }
+
     console.log('=== FIN CREACIÓN DE PRODUCTO ===\n');
 
     return res.status(200).json({
@@ -264,7 +332,9 @@ export default async function handler(req, res) {
       message: 'Producto creado exitosamente',
       productoId: producto.id,
       producto: producto,
-      imagenes: imagenesSubidas.length
+      imagenes: imagenesSubidas.length,
+      caracteristicas: caracteristicasInsertadas.length,
+      etiquetas: etiquetasInsertadas.length
     });
 
   } catch (error) {

@@ -7,6 +7,8 @@
  * @module shared/data/CardsProductos
  */
 
+import { getAllProducts as getAllProductsService, getProductById as getProductByIdService } from './service';
+
 // ========== CONSTANTES ==========
 
 /**
@@ -27,25 +29,7 @@ export const PRODUCT_STATUS = {
  * @returns {Promise<Array>} Array de productos
  */
 export const getAllProducts = async (filters = {}) => {
-  try {
-    const response = await fetch('/api/products', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(filters),
-    });
-    
-    if (!response.ok) {
-      const errorData = await response.json();
-      console.error('Error en API:', errorData);
-      throw new Error(errorData.error || 'Error al obtener productos');
-    }
-    
-    const data = await response.json();
-    return data.products || [];
-  } catch (error) {
-    console.error('Error en getAllProducts:', error);
-    return [];
-  }
+  return await getAllProductsService(filters);
 };
 
 /**
@@ -75,19 +59,7 @@ export const getProductsByCategory = async (categoryId, options = {}) => {
  * @returns {Promise<Object|null>} Producto encontrado o null
  */
 export const getProductById = async (productId) => {
-  try {
-    const response = await fetch(`/api/products/${productId}`);
-    
-    if (!response.ok) {
-      throw new Error('Producto no encontrado');
-    }
-    
-    const data = await response.json();
-    return data.product || null;
-  } catch (error) {
-    console.error(`Error al obtener producto ${productId}:`, error);
-    return null;
-  }
+  return await getProductByIdService(productId);
 };
 
 /**

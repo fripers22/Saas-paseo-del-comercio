@@ -81,6 +81,9 @@ import '../src/shared/components/Header/CategoryDropdown/CategoryDropdown.css';
 // Importar ThemeProvider
 import { ThemeProvider } from '../src/shared/context/ThemeContext';
 
+// Importar UserSyncProvider para sincronización automática con Clerk
+import { UserSyncProvider } from '../src/shared/data/Login/UserSyncProvider';
+
 function MyApp({ Component, pageProps }) {
   
   // Capturar errores de renderizado
@@ -97,15 +100,17 @@ function MyApp({ Component, pageProps }) {
   
 return (
   <ClerkProvider localization={esES} {...pageProps}>
-    <PlazoletasProvider>
-      <ContactosEmpresaProvider>
-        <RedesSocialesProvider>
-          <ThemeProvider>
-            <Component {...pageProps} />
-          </ThemeProvider>
-        </RedesSocialesProvider>
-      </ContactosEmpresaProvider>
-    </PlazoletasProvider>
+    <UserSyncProvider>
+      <PlazoletasProvider>
+        <ContactosEmpresaProvider>
+          <RedesSocialesProvider>
+            <ThemeProvider>
+              <Component {...pageProps} />
+            </ThemeProvider>
+          </RedesSocialesProvider>
+        </ContactosEmpresaProvider>
+      </PlazoletasProvider>
+    </UserSyncProvider>
   </ClerkProvider>
 );
 

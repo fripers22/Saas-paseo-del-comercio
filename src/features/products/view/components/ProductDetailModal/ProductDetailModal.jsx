@@ -5,7 +5,7 @@
  * Integra todos los subcomponentes: galería, información y acciones.
  * 
  * @param {Object} props - Propiedades del componente
- * @param {Object} props.product - Objeto producto con toda su información
+ * @param {Object|number} props.product - Objeto producto completo O solo el ID del producto
  * @param {Object} props.store - Información de la tienda (opcional)
  * @param {boolean} props.isOpen - Controla la visibilidad del modal
  * @param {Function} props.onClose - Callback para cerrar el modal
@@ -14,12 +14,12 @@
 import React, { useEffect, useState, useRef } from 'react';
 import ProductGallery from '../ProductGallery/ProductGallery';
 import ProductInfo from '../ProductInfo/ProductInfo';
-import { modalProducts } from '../../../../../shared/data/ModalProductos';
+import { getProductDetails, getRelatedProducts, modalProducts } from '../../../../../shared/data/ModalProductos';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import Header from '../../../../../shared/components/Header';
 // CSS importado en _app.jsx
 
-export function ProductDetailModal({ product, store, isOpen, onClose }) {
+export function ProductDetailModal({ product: productProp, store, isOpen, onClose }) {
   
   const { isDark } = useTheme();
   const [showHeader, setShowHeader] = useState(true);
@@ -27,11 +27,62 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
   const contentRef = useRef(null);
   const lastScrollY = useRef(0);
   const scrollPositionRef = useRef(0);
+  
+  // Estado para producto completo cuando se recibe solo ID
+  const [productData, setProductData] = useState(null);
+  const [isLoadingProduct, setIsLoadingProduct] = useState(false);
+  const [productError, setProductError] = useState(null);
 
+  // Efecto para cargar datos completos del producto si solo se recibe ID
+  useEffect(() => {
+    // Si product es un objeto completo, usarlo directamente
+    if (productProp && typeof productProp === 'object' && productProp.name) {
+      setProductData(productProp);
+      setIsLoadingProduct(false);
+      return;
+    }
+    
+    // Si product es solo un ID (número o string), hacer fetch
+    const productId = typeof productProp === 'object' ? productProp?.id : productProp;
+    
+    if (!productId || !isOpen) {
+      setProductData(null);
+      return;
+    }
+    
+    const fetchProductDetails = async () => {
+      setIsLoadingProduct(true);
+      setProductError(null);
+      
+      try {
+        // ✅ Usar servicio centralizado con cache
+        const product = await getProductDetails(productId);
+        
+        if (!product) {
+          throw new Error('No se pudo cargar el producto');
+        }
+        
+        setProductData(product);
+      } catch (error) {
+        console.error('Error al cargar detalles del producto:', error);
+        setProductError(error.message);
+      } finally {
+        setIsLoadingProduct(false);
+      }
+    };
+    
+    fetchProductDetails();
+  }, [productProp, isOpen]);
+  
   // Wrapper para onClose con logging
   const handleClose = () => {
+    setProductData(null);
+    setProductError(null);
     onClose();
   };
+  
+  // Producto actual (del estado o del prop)
+  const product = productData;
   
   // Obtener productos sugeridos de la misma categoría
   // Nota: Por ahora usamos modalProducts como fallback hasta tener Supabase completamente integrado
@@ -173,6 +224,34 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
 
   // No renderizar si el modal está cerrado
   if (!isOpen) return null;
+  
+  // Mostrar estado de carga
+  if (isLoadingProduct) {
+    return (
+      <div className="product-modal-overlay" onClick={handleClose}>
+        <div className="product-modal-container" onClick={handleContainerClick}>
+          <div className="product-modal-loading">
+            <div className="spinner"></div>
+            <p>Cargando producto...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  
+  // Mostrar error si hubo problema al cargar
+  if (productError || !product) {
+    return (
+      <div className="product-modal-overlay" onClick={handleClose}>
+        <div className="product-modal-container" onClick={handleContainerClick}>
+          <div className="product-modal-error">
+            <p>⚠️ No se pudo cargar el producto</p>
+            <button onClick={handleClose}>Cerrar</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div 

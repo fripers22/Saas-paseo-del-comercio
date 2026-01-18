@@ -28,7 +28,7 @@ export function useHomeViewModel(skipIntro = false) {
     });
   };
   
-  const onSearch = (q) => console.log('search:', q);
+  const onSearch = (q) => {};
   
   const onBackFromCategory = () => {
     setSelectedCategory(null);

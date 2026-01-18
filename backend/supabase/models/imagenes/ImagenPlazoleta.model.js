@@ -20,7 +20,6 @@ export const IMAGEN_PLAZOLETA_COLUMNS = {
 };
 
 export async function getImagenesByPlazoleta(plazoletaId) {
-  console.log(`  🔶 [MODEL] getImagenesByPlazoleta - plazoletaId: ${plazoletaId}`);
   try {
     const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
@@ -30,19 +29,6 @@ export async function getImagenesByPlazoleta(plazoletaId) {
     if (error) {
       console.error(`  ❌ [MODEL] Error en query para plazoleta ${plazoletaId}:`, error);
       throw error;
-    }
-    
-    console.log(`  ✅ [MODEL] Imágenes obtenidas para plazoleta ${plazoletaId}:`, data?.length || 0);
-    if (data && data.length > 0) {
-      data.forEach((img, idx) => {
-        console.log(`    🖼️ Img ${idx + 1}:`, {
-          id: img.id,
-          tipo_imagen: img.tipo_imagen,
-          url_imagen: img.url_imagen,
-          activa: img.activa,
-          orden: img.orden
-        });
-      });
     }
     
     return data || [];
