@@ -14,7 +14,7 @@ const DashboardResponsiveHeader = ({
   const handleSearch = (e) => {
     e.preventDefault();
     // Implementar búsqueda en dashboard
-    console.log('Buscar en dashboard:', search);
+    console.log('Buscar en dashboard algo:', search);
   };
 
   return (
