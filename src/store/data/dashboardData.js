@@ -261,10 +261,8 @@ export const subscriptionData = {
 export const dashboardProducts = [
   {
     id: 1,
- features/segmentacion-tienda
     name: 'MacBook Pro 14"',
     description: 'Potencia profesional con chip M3, perfecta para creadores de contenido y desarrolladores',
-    development
     image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=300&fit=crop&q=80&auto=format',
     price: 8999000,
     originalPrice: 9999000,
@@ -280,18 +278,12 @@ export const dashboardProducts = [
     description: 'El iPhone más avanzado con cámara de 48MP y titanio premium',
     image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop&q=80&auto=format',
     price: 5499000,
- features/segmentacion-tienda
-    rating: 4.87,
-    reviewCount: 5323,
-    clicks: 891
-
     originalPrice: 5999000,
     discount: 8,
     category: 'Tecnología',
     rating: 4.8,
     reviewCount: 532,
     clicks: 89
-    development
   },
   {
     id: 3,
@@ -330,12 +322,8 @@ export const dashboardProducts = [
   },
   {
     id: 6,
- features/segmentacion-tienda
-    name: 'PlayStation 10',
-
     name: 'PlayStation 5',
     description: 'Consola de nueva generación, gráficos 4K, experiencia inmersiva',
-          development
     image: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop&q=80&auto=format',
     price: 2299000,
     originalPrice: 2599000,
