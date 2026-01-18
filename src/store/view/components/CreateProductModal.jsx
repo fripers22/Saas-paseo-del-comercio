@@ -9,7 +9,7 @@ import {
   exampleProductData,
   exampleSimpleTags,
   exampleCustomDetails
-} from '../../../features/store/data/productData';
+  } from '../../../shared/data/CreateProduct/productData';
 
 export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
   const { isDark } = useTheme();
