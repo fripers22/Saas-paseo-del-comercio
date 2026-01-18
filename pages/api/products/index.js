@@ -1,11 +1,24 @@
 /**
- * API Route: /api/products
+ * API Route: /api/products (INDEX)
  * 
- * Endpoint para obtener productos optimizado para cards de plazoleta.
- * Solo retorna los campos necesarios para renderizar las cards.
+ * ⚠️ DEPRECADO: Este endpoint ahora está en /api/cardsproductos
+ * 
+ * Esta ruta ahora redirige a /api/cardsproductos para mantener
+ * compatibilidad con código legacy.
+ * 
+ * Por favor usa /api/cardsproductos en lugar de /api/products
+ * para obtener listados simples de productos.
  */
 
-import { createClient } from '@supabase/supabase-js';
+export default async function handler(req, res) {
+  // Redirigir a la nueva ruta
+  return res.status(301).json({ 
+    error: 'Endpoint movido',
+    message: 'Este endpoint ahora está en /api/cardsproductos',
+    newEndpoint: '/api/cardsproductos',
+    redirectUrl: '/api/cardsproductos'
+  });
+}
 
 // Cliente admin de Supabase (bypasea RLS para consultas públicas)
 const supabaseAdmin = createClient(
@@ -41,9 +54,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { category, storeId, status = 'publicado', limit = 50, offset = 0 } = req.body;
-
-    console.log('📦 Query productos - Filtros:', { category, storeId, status, limit, offset });
+    const { category, storeId, status = 'publicado', limit = 500, offset = 0 } = req.body; // ✅ Límite aumentado a 500
 
     // Si se proporciona una categoría como string, buscar su ID numérico
     let categoriaId = null;
@@ -54,7 +65,6 @@ export default async function handler(req, res) {
       } else {
         // Es un string, buscar el ID de la categoría
         const categoriaNombre = CATEGORY_MAPPING[category] || category;
-        console.log('🔍 Buscando categoría:', categoriaNombre);
         
         const { data: categoriaData, error: catError } = await supabaseAdmin
           .from('categoria')
@@ -65,12 +75,10 @@ export default async function handler(req, res) {
           .single();
 
         if (catError) {
-          console.error('❌ Error al buscar categoría:', catError);
           // Si no se encuentra, no filtrar por categoría
           categoriaId = null;
         } else {
           categoriaId = categoriaData.id;
-          console.log('✅ Categoría encontrada:', { nombre: categoriaNombre, id: categoriaId });
         }
       }
     }
@@ -95,8 +103,6 @@ export default async function handler(req, res) {
       .eq('estado_producto', status)
       .eq('imagen_productos.activa', true);
 
-    console.log('🔍 Query optimizada - Solo campos necesarios');
-
     // Aplicar filtros opcionales
     if (categoriaId) {
       query = query.eq('categoria_id', categoriaId);
@@ -111,12 +117,6 @@ export default async function handler(req, res) {
 
     // Ejecutar query
     const { data, error } = await query;
-
-    console.log('📊 Resultado query:', { 
-      success: !error, 
-      productsCount: data?.length || 0,
-      error: error?.message 
-    });
 
     if (error) {
       console.error('Error en query de productos:', error);
@@ -148,8 +148,6 @@ export default async function handler(req, res) {
         discount: 0
       };
     });
-
-    console.log('✅ Productos mapeados:', products.length);
 
     return res.status(200).json({ 
       success: true,

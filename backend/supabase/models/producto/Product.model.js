@@ -314,7 +314,6 @@ export async function createProduct(productData) {
       .single();
 
     if (error) throw error;
-    console.log('✅ Producto creado:', data.id);
     return data;
   } catch (error) {
     console.error('❌ Error al crear producto:', error);
@@ -338,7 +337,6 @@ export async function updateProduct(productId, updates) {
       .single();
 
     if (error) throw error;
-    console.log('✅ Producto actualizado:', productId);
     return data;
   } catch (error) {
     console.error(`❌ Error al actualizar producto ${productId}:`, error);
@@ -359,7 +357,6 @@ export async function deleteProduct(productId) {
       .eq(PRODUCT_COLUMNS.ID, productId);
 
     if (error) throw error;
-    console.log('✅ Producto eliminado:', productId);
     return true;
   } catch (error) {
     console.error(`❌ Error al eliminar producto ${productId}:`, error);

@@ -56,6 +56,17 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
   // Estado para mostrar confirmación cuando se copia el link del producto
   const [copied, setCopied] = useState(false);
 
+  // Estados para reseñas
+  const [reviews, setReviews] = useState([]);
+  const [loadingReviews, setLoadingReviews] = useState(false);
+  const [reviewForm, setReviewForm] = useState({
+    nombre_usuario: '',
+    calificacion: 0,
+    comentario: ''
+  });
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewMessage, setReviewMessage] = useState({ type: '', text: '' });
+
   // Efecto para cerrar modal con tecla Escape y prevenir scroll del body
   useEffect(() => {
     // Handler que escucha la tecla Escape
@@ -81,7 +92,85 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
   useEffect(() => {
     setSelectedImage(0);
     setCopied(false);
+    setReviewForm({ nombre_usuario: '', calificacion: 0, comentario: '' });
+    setReviewMessage({ type: '', text: '' });
+    
+    // Cargar reseñas del producto
+    if (product?.id) {
+      loadReviews();
+    }
   }, [product]);
+
+  // Cargar reseñas del producto
+  const loadReviews = async () => {
+    if (!product?.id) return;
+    
+    setLoadingReviews(true);
+    try {
+      const response = await fetch(`/api/products/${product.id}/reviews`);
+      if (response.ok) {
+        const data = await response.json();
+        setReviews(data.reviews || []);
+      }
+    } catch (error) {
+      console.error('Error cargando reseñas:', error);
+    } finally {
+      setLoadingReviews(false);
+    }
+  };
+
+  // Enviar nueva reseña
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    
+    if (!reviewForm.calificacion || reviewForm.calificacion < 1) {
+      setReviewMessage({ type: 'error', text: 'Por favor selecciona una calificación' });
+      return;
+    }
+
+    if (reviewForm.comentario.trim().length < 10) {
+      setReviewMessage({ type: 'error', text: 'El comentario debe tener al menos 10 caracteres' });
+      return;
+    }
+
+    if (!reviewForm.nombre_usuario.trim()) {
+      setReviewMessage({ type: 'error', text: 'Por favor ingresa tu nombre' });
+      return;
+    }
+
+    setSubmittingReview(true);
+    setReviewMessage({ type: '', text: '' });
+
+    try {
+      const response = await fetch(`/api/products/${product.id}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reviewForm)
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setReviewMessage({ type: 'success', text: '¡Reseña publicada exitosamente!' });
+        setReviewForm({ nombre_usuario: '', calificacion: 0, comentario: '' });
+        loadReviews(); // Recargar reseñas
+        
+        // Actualizar rating del producto en el modal
+        if (data.stats) {
+          product.rating = data.stats.avgRating;
+          product.reviewCount = data.stats.totalReviews;
+        }
+        
+        setTimeout(() => setReviewMessage({ type: '', text: '' }), 3000);
+      } else {
+        setReviewMessage({ type: 'error', text: data.error || 'Error al publicar reseña' });
+      }
+    } catch (error) {
+      setReviewMessage({ type: 'error', text: 'Error al conectar con el servidor' });
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   // No renderizar nada si el modal está cerrado o no hay producto
   if (!isOpen || !product) return null;
@@ -230,6 +319,47 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
               <p>{product.description}</p>
             </div>
 
+            {/* Etiquetas del producto */}
+            {product.etiquetas && product.etiquetas.length > 0 && (
+              <div className="product-modal-tags">
+                <h3>🏷️ Etiquetas</h3>
+                <div className="tags-container">
+                  {product.etiquetas.map((etiqueta) => (
+                    <span
+                      key={etiqueta.id}
+                      className="product-tag"
+                      style={{
+                        backgroundColor: `${etiqueta.color}20`,
+                        border: `2px solid ${etiqueta.color}`,
+                        color: etiqueta.color
+                      }}
+                    >
+                      {etiqueta.icono && <span className="tag-icon">{etiqueta.icono}</span>}
+                      <span className="tag-name">{etiqueta.nombre}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Detalles Adicionales (Características) */}
+            {product.caracteristicas && product.caracteristicas.length > 0 && (
+              <div className="product-modal-details">
+                <h3>📋 Detalles Adicionales</h3>
+                <div className="details-list">
+                  {product.caracteristicas.map((caracteristica) => (
+                    <div key={caracteristica.id} className="detail-item">
+                      <div className="detail-icon">📄</div>
+                      <div className="detail-content">
+                        <strong>{caracteristica.nombre}</strong>
+                        <p>{caracteristica.valor} {caracteristica.unidad || ''}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {store && (
               <div className="product-modal-store">
                 <h3>Vendido por</h3>
@@ -243,6 +373,107 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
                 </div>
               </div>
             )}
+
+            {/* Sección de Reseñas */}
+            <div className="product-modal-reviews">
+              <h3>✍️ Reseñas de clientes</h3>
+              
+              {/* Formulario para nueva reseña */}
+              <div className="review-form-container">
+                <h4>Escribe tu reseña</h4>
+                
+                {reviewMessage.text && (
+                  <div className={`review-message ${reviewMessage.type}`}>
+                    {reviewMessage.text}
+                  </div>
+                )}
+
+                <form onSubmit={handleSubmitReview} className="review-form">
+                  <div className="form-field">
+                    <label>Tu nombre</label>
+                    <input
+                      type="text"
+                      value={reviewForm.nombre_usuario}
+                      onChange={(e) => setReviewForm(prev => ({ ...prev, nombre_usuario: e.target.value }))}
+                      placeholder="Ingresa tu nombre"
+                      maxLength={50}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label>Calificación</label>
+                    <div className="star-rating">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          className={`star-btn ${star <= reviewForm.calificacion ? 'active' : ''}`}
+                          onClick={() => setReviewForm(prev => ({ ...prev, calificacion: star }))}
+                        >
+                          ⭐
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="form-field">
+                    <label>Tu opinión</label>
+                    <textarea
+                      value={reviewForm.comentario}
+                      onChange={(e) => setReviewForm(prev => ({ ...prev, comentario: e.target.value }))}
+                      placeholder="Cuéntanos sobre tu experiencia con este producto..."
+                      rows="4"
+                      maxLength={500}
+                      required
+                    />
+                    <small>{reviewForm.comentario.length}/500</small>
+                  </div>
+
+                  <button 
+                    type="submit" 
+                    className="btn-submit-review"
+                    disabled={submittingReview}
+                  >
+                    {submittingReview ? 'Publicando...' : 'Publicar reseña'}
+                  </button>
+                </form>
+              </div>
+
+              {/* Lista de reseñas existentes */}
+              <div className="reviews-list">
+                <h4>Opiniones de otros clientes ({reviews.length})</h4>
+                
+                {loadingReviews ? (
+                  <p className="loading-reviews">Cargando reseñas...</p>
+                ) : reviews.length === 0 ? (
+                  <p className="no-reviews">Aún no hay reseñas. ¡Sé el primero en opinar!</p>
+                ) : (
+                  reviews.map((review) => (
+                    <div key={review.id} className="review-item">
+                      <div className="review-header">
+                        <div className="review-author">
+                          <span className="author-name">
+                            {review.usuario?.nombre_completo || 'Usuario'}
+                          </span>
+                          <span className="review-stars">
+                            {'⭐'.repeat(review.calificacion)}
+                          </span>
+                        </div>
+                        <span className="review-date">
+                          {new Date(review.fecha_creacion).toLocaleDateString('es-ES', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                          })}
+                        </span>
+                      </div>
+                      <p className="review-comment">{review.comentario}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
 
             <div className="product-modal-actions">
               {store?.whatsapp && (

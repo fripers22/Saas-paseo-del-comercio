@@ -8,21 +8,6 @@ import React from 'react';
 const PlazaCard = ({ id, onClick, className = '', image, name, backgroundImage }) => {
   const isClickable = onClick !== undefined;
   
-  console.log(`🏪 [PLAZA CARD RENDER] ${name}:`, {
-    id,
-    image,
-    backgroundImage,
-    hasImage: !!image,
-    hasBackground: !!backgroundImage
-  });
-  
-  if (image) {
-    console.log(`  🔗 URL icono completa:`, image);
-  }
-  if (backgroundImage) {
-    console.log(`  🔗 URL fondo completa:`, backgroundImage);
-  }
-  
   return (
     <div
       className={`plaza-card ${className}`}
@@ -53,7 +38,6 @@ const PlazaCard = ({ id, onClick, className = '', image, name, backgroundImage }
               alt="" 
               className="plaza-card-image"
               loading="lazy"
-              onLoad={() => console.log(`✅ [PLAZA CARD IMG LOADED] ${name}: ${image}`)}
               onError={(e) => {
                 console.error(`❌ [PLAZA CARD IMG ERROR] ${name}:`, {
                   src: e.target.src,

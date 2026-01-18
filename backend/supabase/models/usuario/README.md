@@ -7,14 +7,14 @@ Gestiona las operaciones CRUD para la tabla `usuario` en Supabase, con integraci
 ```javascript
 {
   id: number,
-  fecha_creacion: timestamp,
+  fecha_registro: timestamp,
   clerk_user_id: string,       // ID de Clerk
   nombre_completo: string,
   email: string,
   telefono: string,
-  direccion: string,
-  avatar_url: string,
-  rol_usuario: string,         // 'cliente', 'propietario', 'admin'
+  ultimo_login: timestamp,
+  perfil_publico: boolean,
+  roles_id: number,            // FK -> roles.id
   estado_usuario: string       // 'activo', 'inactivo', 'suspendido'
 }
 ```
@@ -53,8 +53,7 @@ const nuevoUsuario = await Usuario.create({
   clerk_user_id: user.id,
   nombre_completo: user.fullName,
   email: user.primaryEmailAddress.emailAddress,
-  avatar_url: user.imageUrl,
-  rol_usuario: 'cliente',
+  roles_id: 3,              // ID del rol 'cliente' en la tabla roles
   estado_usuario: 'activo'
 });
 ```
@@ -136,21 +135,23 @@ export default function PerfilUsuario() {
 ```javascript
 // En _app.jsx o layout
 import { useUser } from '@clerk/nextjs';
-import { Usuario } from '@/backend/models';
+import { UsuarioModel, RolesModel } from '@/backend/supabase/models';
 
 function SyncUser() {
   const { user, isLoaded } = useUser();
   
   useEffect(() => {
     if (isLoaded && user) {
-      Usuario.getByClerkId(user.id).then(data => {
+      UsuarioModel.getByClerkId(user.id).then(async (data) => {
         if (!data) {
-          Usuario.create({
+          // Obtener el ID del rol 'cliente'
+          const rolCliente = await RolesModel.getByTipo('cliente');
+          
+          await UsuarioModel.create({
             clerk_user_id: user.id,
             nombre_completo: user.fullName,
             email: user.primaryEmailAddress.emailAddress,
-            avatar_url: user.imageUrl,
-            rol_usuario: 'cliente',
+            roles_id: rolCliente.id,
             estado_usuario: 'activo'
           });
         }
@@ -163,5 +164,6 @@ function SyncUser() {
 ```
 
 ## Relaciones
+- **Pertenece a**: [Roles](../roles/README.md) - referenciado por `roles_id`
 - **Tiene muchas**: [Tiendas](../tienda/README.md) como propietario
 - **Tiene muchas**: [Valoraciones](../valoraciones/README.md)

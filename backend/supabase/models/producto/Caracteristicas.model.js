@@ -1,17 +1,10 @@
 /**
  * =========================================
- * MODELO DE DATOS: CARACTERÍSTICAS
+ * MODELO DE DATOS: CARACTERÍSTICAS DE PRODUCTOS
  * =========================================
- * 
- * Define la estructura y operaciones para características de productos
- * 
- * @module backend/models/Caracteristicas.model
- * @description Modelo de datos para características de productos
- * @author Comercio en Santander
- * @created 2026-01-15
  */
 
-import { supabaseClient } from '../../config/supabase.client.config.js';
+import { supabaseAdmin } from '../../config/supabase.client.config.js';
 
 export const TABLE_NAME = 'caracteristicas';
 
@@ -29,7 +22,7 @@ export const CARACTERISTICAS_COLUMNS = {
  */
 export async function getCaracteristicasByProducto(productoId) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(CARACTERISTICAS_COLUMNS.PRODUCTO_ID, productoId);

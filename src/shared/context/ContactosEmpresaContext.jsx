@@ -14,6 +14,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { contactosEmpresa as contactosEstaticos, empresaInfo } from '../data/ContactoEmpresa/contactData';
+import { getAllContactos } from '../data/ContactoEmpresa/service';
 
 const ContactosEmpresaContext = createContext();
 
@@ -33,91 +34,58 @@ export const useContactosEmpresa = () => {
  */
 export const ContactosEmpresaProvider = ({ children }) => {
   const [contactos, setContactos] = useState(contactosEstaticos);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false); // ✅ Cambiar a false
   const [error, setError] = useState(null);
+  const [hasLoaded, setHasLoaded] = useState(false); // ✅ Nuevo estado
+  const loadingRef = React.useRef(false); // 🔒 Prevenir race conditions
 
   useEffect(() => {
-    let isMounted = true;
+    // ❌ NO cargar automáticamente - solo cuando se solicite
+  }, []);
 
-    const fetchContactos = async () => {
-      try {
-        setIsLoading(true);
-        
-        // Llamar a la API de contactos
-        const response = await fetch('/api/contactos-empresa/get-all');
-        
-        if (!response.ok) {
-          throw new Error(`Error HTTP: ${response.status}`);
-        }
+  const refetch = async () => {
+    // 🔒 Prevenir múltiples llamadas simultáneas
+    if (hasLoaded || loadingRef.current) return;
+    loadingRef.current = true;
+    
+    setIsLoading(true);
+    try {
+      // ✅ Usar servicio centralizado con cache de 7 días
+      const data = await getAllContactos();
+      
+      if (data && data.length > 0) {
+        const contactosMapeados = data.map(contacto => ({
+          id: contacto.id,
+          nombre: contacto.nombre,
+          valor: contacto.valor,
+          urlIcono: contacto.urlIcono,
+          tipo: getContactoTipo(contacto.nombre),
+          label: getContactoLabel(contacto.nombre),
+          href: getContactoHref(contacto.nombre, contacto.valor),
+          createdAt: contacto.createdAt
+        }));
 
-        const result = await response.json();
-        
-        if (result.success && result.data && isMounted) {
-          // Mapear datos de la API al formato esperado por el frontend
-          const contactosMapeados = result.data.map(contacto => ({
-            id: contacto.id,
-            nombre: contacto.nombre,
-            valor: contacto.valor,
-            urlIcono: contacto.urlIcono,
-            tipo: getContactoTipo(contacto.nombre),
-            label: getContactoLabel(contacto.nombre),
-            href: getContactoHref(contacto.nombre, contacto.valor),
-            createdAt: contacto.createdAt
-          }));
-
-          setContactos(contactosMapeados);
-          setError(null);
-        }
-      } catch (err) {
-        console.error('Error cargando contactos empresa:', err);
-        if (isMounted) {
-          setError(err);
-          // Mantener datos estáticos como fallback
-          console.warn('Usando datos de contacto estáticos como fallback');
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
+        setContactos(contactosMapeados);
+        setHasLoaded(true);
+        setError(null);
       }
-    };
-
-    fetchContactos();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []); // Solo ejecutar una vez al montar
+    } catch (err) {
+      console.error('Error cargando contactos empresa:', err);
+      setError(err);
+      console.warn('Usando datos de contacto estáticos como fallback');
+    } finally {
+      setIsLoading(false);
+      loadingRef.current = false; // 🔒 Liberar el lock
+    }
+  };
 
   const value = {
     contactos,
     empresaInfo,
     isLoading,
     error,
-    refetch: async () => {
-      try {
-        const response = await fetch('/api/contactos-empresa/get-all');
-        const result = await response.json();
-        
-        if (result.success && result.data) {
-          const contactosMapeados = result.data.map(contacto => ({
-            id: contacto.id,
-            nombre: contacto.nombre,
-            valor: contacto.valor,
-            urlIcono: contacto.urlIcono,
-            tipo: getContactoTipo(contacto.nombre),
-            label: getContactoLabel(contacto.nombre),
-            href: getContactoHref(contacto.nombre, contacto.valor),
-            createdAt: contacto.createdAt
-          }));
-          
-          setContactos(contactosMapeados);
-        }
-      } catch (err) {
-        console.error('Error al refrescar contactos:', err);
-        throw err;
-      }
-    }
+    hasLoaded,
+    refetch
   };
 
   return (

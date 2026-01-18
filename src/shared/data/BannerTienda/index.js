@@ -2,7 +2,7 @@
  * Tiendas Service
  * 
  * Servicio centralizado para consultar datos de tiendas desde Supabase.
- * Todas las funciones consultan la base de datos directamente.
+ * Todas las funciones consultan la base de datos con cache de 15 minutos.
  * 
  * Funcionalidades:
  * - Obtener todas las tiendas activas
@@ -14,24 +14,18 @@
  * @module shared/data/Tiendas
  */
 
+import { 
+  getAllStores as getAllStoresService, 
+  getStoresByCategory as getStoresByCategoryService,
+  getStoreById as getStoreByIdService 
+} from './service';
+
 /**
  * Obtiene todas las tiendas activas de la base de datos
  * @returns {Promise<Array>} Array de tiendas
  */
 export async function getAllStores() {
-  try {
-    const response = await fetch('/api/tiendas');
-    
-    if (!response.ok) {
-      throw new Error('Error al obtener tiendas');
-    }
-    
-    const data = await response.json();
-    return data.stores || [];
-  } catch (error) {
-    console.error('Error en getAllStores:', error);
-    return [];
-  }
+  return await getAllStoresService();
 }
 
 /**
@@ -40,19 +34,7 @@ export async function getAllStores() {
  * @returns {Promise<Array>} Array de tiendas con productos en esa categoría
  */
 export async function getStoresByCategory(categoryId) {
-  try {
-    const response = await fetch(`/api/tiendas?categoria=${categoryId}`);
-    
-    if (!response.ok) {
-      throw new Error('Error al obtener tiendas por categoría');
-    }
-    
-    const data = await response.json();
-    return data.stores || [];
-  } catch (error) {
-    console.error('Error en getStoresByCategory:', error);
-    return [];
-  }
+  return await getStoresByCategoryService(categoryId);
 }
 
 /**
@@ -61,22 +43,7 @@ export async function getStoresByCategory(categoryId) {
  * @returns {Promise<Object|null>} Objeto de tienda o null si no existe
  */
 export async function getStoreById(storeId) {
-  try {
-    const response = await fetch(`/api/tiendas/${storeId}`);
-    
-    if (!response.ok) {
-      if (response.status === 404) {
-        return null;
-      }
-      throw new Error('Error al obtener tienda');
-    }
-    
-    const data = await response.json();
-    return data.store || null;
-  } catch (error) {
-    console.error('Error en getStoreById:', error);
-    return null;
-  }
+  return await getStoreByIdService(storeId);
 }
 
 /**

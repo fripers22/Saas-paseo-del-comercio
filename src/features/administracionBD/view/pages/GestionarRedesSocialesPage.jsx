@@ -380,34 +380,35 @@ const GestionarRedesSocialesPage = () => {
                       ) : (
                         <span style={styles.socialIconPlaceholder}>🌐</span>
                       )}
-                    <div>
-                      <strong style={styles.socialNombre}>{red.nombre}</strong>
-                      <a 
-                        href={red.linkRed} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        style={styles.socialLink}
+                      <div>
+                        <strong style={styles.socialNombre}>{red.nombre}</strong>
+                        <a 
+                          href={red.linkRed} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          style={styles.socialLink}
+                        >
+                          {red.linkRed}
+                        </a>
+                      </div>
+                    </div>
+                    <div style={styles.actions}>
+                      <button
+                        onClick={() => handleEdit(red)}
+                        style={styles.editButton}
                       >
-                        {red.linkRed}
-                      </a>
+                        ✏️ Editar
+                      </button>
+                      <button
+                        onClick={() => handleDelete(red.id)}
+                        style={styles.deleteButton}
+                      >
+                        🗑️ Eliminar
+                      </button>
                     </div>
                   </div>
-                  <div style={styles.actions}>
-                    <button
-                      onClick={() => handleEdit(red)}
-                      style={styles.editButton}
-                    >
-                      ✏️ Editar
-                    </button>
-                    <button
-                      onClick={() => handleDelete(red.id)}
-                      style={styles.deleteButton}
-                    >
-                      🗑️ Eliminar
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

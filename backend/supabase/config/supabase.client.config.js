@@ -71,6 +71,13 @@ export const supabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
 // =========================================
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
+if (!supabaseServiceKey) {
+  console.warn(
+    '⚠️ ADVERTENCIA: SUPABASE_SERVICE_ROLE_KEY no está configurado.\n' +
+    'El cliente admin no estará disponible. Configúralo en backend/.env.local'
+  );
+}
+
 /**
  * Cliente de Supabase con privilegios administrativos
  * Usa la clave de Service Role que bypasea Row Level Security (RLS)
@@ -80,22 +87,20 @@ const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
  * @type {import('@supabase/supabase-js').SupabaseClient}
  * @description Cliente para operaciones administrativas (migraciones, scripts)
  */
-export const supabaseAdmin = supabaseServiceKey
-  ? createClient(supabaseUrl, supabaseServiceKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-      },
-      db: {
-        schema: 'public',
-      },
-      global: {
-        headers: {
-          'x-application-name': 'comercio-santander-admin',
-        },
-      },
-    })
-  : null;
+export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey || supabaseAnonKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+  },
+  db: {
+    schema: 'public',
+  },
+  global: {
+    headers: {
+      'x-application-name': 'comercio-santander-admin',
+    },
+  },
+});
 
 // =========================================
 // UTILIDADES DE CONEXIÓN

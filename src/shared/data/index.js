@@ -30,6 +30,22 @@ export {
   mapCategoriesToDropdown
 } from './Plazoletas/categoryIcons';
 
+// =========================================
+// AUTENTICACIÓN Y LOGIN
+// =========================================
+// Exportar funciones y hook de autenticación con Clerk
+export {
+  transformClerkUserData,
+  syncUserWithDatabase,
+  getAuthenticatedUserData,
+  hasRole,
+  getAuthProvider,
+  getExternalAccountInfo
+} from './Login';
+
+export { useAuthUser } from './Login/useAuthUser';
+export { UserSyncProvider } from './Login/UserSyncProvider';
+
 // TODO: Exportar datos de productos y tiendas cuando estén listos
 // export * from './products';
 // export * from './stores';

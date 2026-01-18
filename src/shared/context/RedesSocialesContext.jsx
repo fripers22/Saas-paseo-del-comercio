@@ -14,6 +14,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { redesSociales as redesEstaticas } from '../data/RedesSociales/socialData';
+import { getAllRedesSociales } from '../data/RedesSociales/service';
 
 const RedesSocialesContext = createContext();
 
@@ -33,86 +34,55 @@ export const useRedesSociales = () => {
  */
 export const RedesSocialesProvider = ({ children }) => {
   const [redesSociales, setRedesSociales] = useState(redesEstaticas);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false); // ✅ Cambiar a false
   const [error, setError] = useState(null);
+  const [hasLoaded, setHasLoaded] = useState(false); // ✅ Nuevo estado
+  const loadingRef = React.useRef(false); // 🔒 Prevenir race conditions
 
   useEffect(() => {
-    let isMounted = true;
+    // ❌ NO cargar automáticamente
+  }, []);
 
-    const fetchRedesSociales = async () => {
-      try {
-        setIsLoading(true);
-        
-        // Llamar a la API de redes sociales
-        const response = await fetch('/api/redes-sociales/get-all');
-        
-        if (!response.ok) {
-          throw new Error(`Error HTTP: ${response.status}`);
-        }
+  const refetch = async () => {
+    // 🔒 Prevenir múltiples llamadas simultáneas
+    if (hasLoaded || loadingRef.current) return;
+    loadingRef.current = true;
+    
+    setIsLoading(true);
+    try {
+      // ✅ Usar servicio centralizado con cache de 7 días
+      const data = await getAllRedesSociales();
+      
+      if (data && data.length > 0) {
+        const redesMapeadas = data.map(red => ({
+          id: red.id,
+          nombre: red.nombre,
+          url: red.linkRed,
+          urlIcono: red.urlIcono,
+          ariaLabel: red.nombre,
+          createdAt: red.createdAt
+        }));
 
-        const result = await response.json();
-        
-        if (result.success && result.data && isMounted) {
-          // Mapear datos de la API al formato esperado por el frontend
-          const redesMapeadas = result.data.map(red => ({
-            id: red.id,
-            nombre: red.nombre,
-            url: red.linkRed,
-            urlIcono: red.urlIcono,
-            ariaLabel: red.nombre,
-            createdAt: red.createdAt
-          }));
-
-          setRedesSociales(redesMapeadas);
-          setError(null);
-        }
-      } catch (err) {
-        console.error('Error cargando redes sociales:', err);
-        if (isMounted) {
-          setError(err);
-          // Mantener datos estáticos como fallback
-          console.warn('Usando datos de redes sociales estáticos como fallback');
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
+        setRedesSociales(redesMapeadas);
+        setHasLoaded(true);
+        setError(null);
       }
-    };
-
-    fetchRedesSociales();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []); // Solo ejecutar una vez al montar
+    } catch (err) {
+      console.error('Error cargando redes sociales:', err);
+      setError(err);
+      console.warn('Usando datos de redes sociales estáticos como fallback');
+    } finally {
+      setIsLoading(false);
+      loadingRef.current = false; // 🔒 Liberar el lock
+    }
+  };
 
   const value = {
     redesSociales,
     isLoading,
     error,
-    refetch: async () => {
-      try {
-        const response = await fetch('/api/redes-sociales/get-all');
-        const result = await response.json();
-        
-        if (result.success && result.data) {
-          const redesMapeadas = result.data.map(red => ({
-            id: red.id,
-            nombre: red.nombre,
-            url: red.linkRed,
-            urlIcono: red.urlIcono,
-            ariaLabel: red.nombre,
-            createdAt: red.createdAt
-          }));
-          
-          setRedesSociales(redesMapeadas);
-        }
-      } catch (err) {
-        console.error('Error al refrescar redes sociales:', err);
-        throw err;
-      }
-    }
+    hasLoaded,
+    refetch
   };
 
   return (

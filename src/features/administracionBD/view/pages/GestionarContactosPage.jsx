@@ -430,19 +430,20 @@ const GestionarContactosPage = () => {
                         <p style={styles.contactValor}>{contacto.valor}</p>
                       </div>
                     </div>
-                  <div style={styles.actions}>
-                    <button
-                      onClick={() => handleEdit(contacto)}
-                      style={styles.editButton}
-                    >
-                      ✏️ Editar
-                    </button>
-                    <button
-                      onClick={() => handleDelete(contacto.id)}
-                      style={styles.deleteButton}
-                    >
-                      🗑️ Eliminar
-                    </button>
+                    <div style={styles.actions}>
+                      <button
+                        onClick={() => handleEdit(contacto)}
+                        style={styles.editButton}
+                      >
+                        ✏️ Editar
+                      </button>
+                      <button
+                        onClick={() => handleDelete(contacto.id)}
+                        style={styles.deleteButton}
+                      >
+                        🗑️ Eliminar
+                      </button>
+                    </div>
                   </div>
                 );
               })}

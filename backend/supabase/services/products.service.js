@@ -3,395 +3,157 @@
  * SERVICIO: GESTIÓN DE PRODUCTOS
  * =========================================
  * 
- * Capa de servicio que implementa lógica de negocio
- * para operaciones relacionadas con productos.
+ * Servicio simplificado para obtener productos completos
+ * con todas sus relaciones (imágenes, características, etiquetas, valoraciones)
  * 
  * @module backend/services/products.service
- * @description Servicio de lógica de negocio para productos
+ * @description Servicio de productos con relaciones completas
  * @author Comercio en Santander
  * @created 2026-01-14
+ * @updated 2026-01-14 - Simplificado para solo fetchProductComplete
  */
 
-import ProductModel from '../models/Product.model.js';
-import StoreModel from '../models/Store.model.js';
-import { withRetry } from '../config/database.connection.config.js';
+import { supabaseAdmin } from '../config/supabase.client.config.js';
+import { getImagenesByProducto } from '../models/imagenes/ImagenProductos.model.js';
+import { getCaracteristicasByProducto } from '../models/producto/Caracteristicas.model.js';
+import { getEtiquetasByProducto } from '../models/etiquetas/EtiquetaProducto.model.js';
+import { getValoracionesByProducto } from '../models/valoraciones/ValoracionProducto.model.js';
+import { getStoreById } from '../models/tienda/Store.model.js';
+
 
 // =========================================
-// OPERACIONES DE CONSULTA
+// FUNCIÓN PRINCIPAL: PRODUCTO COMPLETO
 // =========================================
 
 /**
- * Obtener todos los productos con filtros y paginación
- * @param {Object} options - Opciones de consulta
- * @returns {Promise<Object>} { data: Array, total: number, page: number }
- */
-export async function fetchAllProducts(options = {}) {
-  try {
-    const {
-      storeId = null,
-      category = null,
-      isFeatured = null,
-      isNew = null,
-      inStock = false,
-      minPrice = null,
-      maxPrice = null,
-      page = 1,
-      pageSize = 20,
-      orderBy = 'name',
-      orderDirection = 'asc',
-    } = options;
-
-    // Calcular offset para paginación
-    const offset = (page - 1) * pageSize;
-
-    // Construir filtros
-    const filters = {
-      storeId,
-      category,
-      isFeatured,
-      isNew,
-      inStock,
-      minPrice,
-      maxPrice,
-      orderBy,
-      orderDirection,
-      limit: pageSize,
-      offset,
-    };
-
-    // Obtener productos con retry
-    const products = await withRetry(() => ProductModel.getAll(filters));
-
-    // Obtener total de registros (sin paginación)
-    const allProducts = await withRetry(() => 
-      ProductModel.getAll({ storeId, category, isFeatured, isNew, inStock, minPrice, maxPrice })
-    );
-
-    return {
-      data: products,
-      total: allProducts.length,
-      page,
-      pageSize,
-      totalPages: Math.ceil(allProducts.length / pageSize),
-    };
-  } catch (error) {
-    console.error('❌ Error en fetchAllProducts:', error);
-    throw new Error(`No se pudieron obtener los productos: ${error.message}`);
-  }
-}
-
-/**
- * Obtener un producto por ID con información de tienda
+ * Obtener un producto COMPLETO con TODAS sus relaciones
+ * Incluye: imágenes, características, etiquetas, valoraciones
+ * 
  * @param {number} productId - ID del producto
- * @param {boolean} includeStore - Si incluir info de tienda
- * @returns {Promise<Object>} Producto con tienda
+ * @returns {Promise<Object>} Producto completo con todas sus relaciones
  */
-export async function fetchProductWithDetails(productId, includeStore = false) {
+export async function fetchProductComplete(productId) {
   try {
-    // Obtener producto
-    const product = await withRetry(() => ProductModel.getById(productId));
+    // 1. Obtener producto base
+    const { data: producto, error } = await supabaseAdmin
+      .from('producto')
+      .select('*')
+      .eq('id', productId)
+      .single();
 
-    if (!product) {
+    if (error || !producto) {
       throw new Error(`Producto con ID ${productId} no encontrado`);
     }
 
-    // Si se solicita info de tienda
-    if (includeStore && product.store_id) {
-      const store = await withRetry(() => StoreModel.getById(product.store_id));
+    // 2. Obtener todas las relaciones en paralelo (incluyendo tienda)
+    const [imagenes, caracteristicas, etiquetas, valoraciones, tienda] = await Promise.all([
+      getImagenesByProducto(productId),
+      getCaracteristicasByProducto(productId),
+      getEtiquetasByProducto(productId),
+      getValoracionesByProducto(productId),
+      producto.tienda_id ? getStoreById(producto.tienda_id) : Promise.resolve(null)
+    ]);
+
+    // 3. Mapear a formato camelCase para frontend (con compatibilidad snake_case)
+    const productComplete = {
+      // IDs y metadata
+      id: producto.id,
+      categoryId: producto.categoria_id,
+      storeId: producto.tienda_id,
       
-      return {
-        ...product,
-        store: store ? {
-          id: store.id,
-          name: store.name,
-          logo: store.logo,
-          rating: store.rating,
-        } : null,
-      };
-    }
-
-    return product;
-  } catch (error) {
-    console.error(`❌ Error en fetchProductWithDetails(${productId}):`, error);
-    throw new Error(`No se pudo obtener el producto: ${error.message}`);
-  }
-}
-
-/**
- * Obtener productos de una tienda específica
- * @param {number} storeId - ID de la tienda
- * @param {Object} options - Opciones adicionales
- * @returns {Promise<Object>} Productos y metadata
- */
-export async function fetchProductsByStore(storeId, options = {}) {
-  try {
-    // Verificar que la tienda existe
-    const store = await withRetry(() => StoreModel.getById(storeId));
-    if (!store) {
-      throw new Error(`Tienda con ID ${storeId} no encontrada`);
-    }
-
-    const products = await withRetry(() => 
-      ProductModel.getByStore(storeId, options)
-    );
-
-    return {
-      storeId,
-      storeName: store.name,
-      products,
-      count: products.length,
-    };
-  } catch (error) {
-    console.error(`❌ Error en fetchProductsByStore(${storeId}):`, error);
-    throw new Error(`No se pudieron obtener productos: ${error.message}`);
-  }
-}
-
-/**
- * Obtener productos destacados de una tienda
- * @param {number} storeId - ID de la tienda
- * @param {number} limit - Cantidad máxima
- * @returns {Promise<Array>} Productos destacados
- */
-export async function fetchFeaturedProducts(storeId, limit = 8) {
-  try {
-    const products = await withRetry(() => 
-      ProductModel.getFeatured(storeId, limit)
-    );
-
-    return products;
-  } catch (error) {
-    console.error(`❌ Error en fetchFeaturedProducts:`, error);
-    throw new Error(`Error al obtener productos destacados: ${error.message}`);
-  }
-}
-
-/**
- * Buscar productos por término
- * @param {string} searchTerm - Término de búsqueda
- * @param {Object} filters - Filtros adicionales
- * @returns {Promise<Array>} Productos encontrados
- */
-export async function searchProductsByTerm(searchTerm, filters = {}) {
-  try {
-    if (!searchTerm || searchTerm.trim().length < 2) {
-      throw new Error('El término de búsqueda debe tener al menos 2 caracteres');
-    }
-
-    let products = await withRetry(() => ProductModel.search(searchTerm));
-
-    // Aplicar filtros adicionales
-    if (filters.category) {
-      products = products.filter(p => p.category === filters.category);
-    }
-
-    if (filters.storeId) {
-      products = products.filter(p => p.store_id === filters.storeId);
-    }
-
-    if (filters.inStock) {
-      products = products.filter(p => p.stock > 0);
-    }
-
-    if (filters.minPrice) {
-      products = products.filter(p => p.price >= filters.minPrice);
-    }
-
-    if (filters.maxPrice) {
-      products = products.filter(p => p.price <= filters.maxPrice);
-    }
-
-    return products;
-  } catch (error) {
-    console.error('❌ Error en searchProductsByTerm:', error);
-    throw new Error(`Error en búsqueda: ${error.message}`);
-  }
-}
-
-// =========================================
-// OPERACIONES DE ESCRITURA
-// =========================================
-
-/**
- * Crear un nuevo producto
- * @param {Object} productData - Datos del producto
- * @returns {Promise<Object>} Producto creado
- */
-export async function createNewProduct(productData) {
-  try {
-    // Validar que la tienda existe
-    if (productData.store_id) {
-      const store = await StoreModel.getById(productData.store_id);
-      if (!store) {
-        throw new Error(`Tienda con ID ${productData.store_id} no encontrada`);
-      }
-    }
-
-    // Crear producto con retry
-    const newProduct = await withRetry(() => ProductModel.create(productData));
-
-    console.log(`✅ Nuevo producto creado: ${newProduct.name} (ID: ${newProduct.id})`);
-    return newProduct;
-  } catch (error) {
-    console.error('❌ Error en createNewProduct:', error);
-    throw new Error(`No se pudo crear el producto: ${error.message}`);
-  }
-}
-
-/**
- * Actualizar información de un producto
- * @param {number} productId - ID del producto
- * @param {Object} updates - Datos a actualizar
- * @returns {Promise<Object>} Producto actualizado
- */
-export async function updateProductInfo(productId, updates) {
-  try {
-    // Verificar que el producto existe
-    const existingProduct = await ProductModel.getById(productId);
-    if (!existingProduct) {
-      throw new Error(`Producto con ID ${productId} no encontrado`);
-    }
-
-    // No permitir cambiar el ID
-    if (updates.id) {
-      delete updates.id;
-    }
-
-    // Actualizar con retry
-    const updatedProduct = await withRetry(() => 
-      ProductModel.update(productId, updates)
-    );
-
-    console.log(`✅ Producto actualizado: ${productId}`);
-    return updatedProduct;
-  } catch (error) {
-    console.error(`❌ Error en updateProductInfo(${productId}):`, error);
-    throw new Error(`No se pudo actualizar el producto: ${error.message}`);
-  }
-}
-
-/**
- * Eliminar un producto
- * @param {number} productId - ID del producto
- * @returns {Promise<Object>} Resultado de la operación
- */
-export async function deleteProductById(productId) {
-  try {
-    // Verificar que el producto existe
-    const existingProduct = await ProductModel.getById(productId);
-    if (!existingProduct) {
-      throw new Error(`Producto con ID ${productId} no encontrado`);
-    }
-
-    // Eliminar con retry
-    await withRetry(() => ProductModel.delete(productId));
-
-    console.log(`✅ Producto eliminado: ${productId}`);
-    return {
-      success: true,
-      message: `Producto ${existingProduct.name} eliminado correctamente`,
-      deletedProductId: productId,
-    };
-  } catch (error) {
-    console.error(`❌ Error en deleteProductById(${productId}):`, error);
-    throw new Error(`No se pudo eliminar el producto: ${error.message}`);
-  }
-}
-
-// =========================================
-// OPERACIONES ESPECIALES
-// =========================================
-
-/**
- * Actualizar stock de un producto
- * @param {number} productId - ID del producto
- * @param {number} quantityChange - Cantidad a cambiar (+ o -)
- * @returns {Promise<Object>} Producto actualizado
- */
-export async function updateProductStock(productId, quantityChange) {
-  try {
-    const updatedProduct = await withRetry(() => 
-      ProductModel.updateStock(productId, quantityChange)
-    );
-
-    console.log(`✅ Stock actualizado: Producto ${productId}, nuevo stock: ${updatedProduct.stock}`);
-    return updatedProduct;
-  } catch (error) {
-    console.error(`❌ Error en updateProductStock:`, error);
-    throw new Error(`Error al actualizar stock: ${error.message}`);
-  }
-}
-
-/**
- * Marcar/desmarcar producto como destacado
- * @param {number} productId - ID del producto
- * @param {boolean} isFeatured - Si es destacado
- * @returns {Promise<Object>} Producto actualizado
- */
-export async function toggleProductFeatured(productId, isFeatured) {
-  try {
-    return await updateProductInfo(productId, { isFeatured });
-  } catch (error) {
-    console.error(`❌ Error en toggleProductFeatured:`, error);
-    throw new Error(`Error al cambiar estado destacado: ${error.message}`);
-  }
-}
-
-/**
- * Aplicar descuento a un producto
- * @param {number} productId - ID del producto
- * @param {number} discountPercent - Porcentaje de descuento (0-100)
- * @returns {Promise<Object>} Producto actualizado
- */
-export async function applyProductDiscount(productId, discountPercent) {
-  try {
-    if (discountPercent < 0 || discountPercent > 100) {
-      throw new Error('El descuento debe estar entre 0 y 100');
-    }
-
-    const product = await ProductModel.getById(productId);
-    if (!product) {
-      throw new Error(`Producto con ID ${productId} no encontrado`);
-    }
-
-    // Calcular nuevo precio
-    const discountedPrice = product.originalPrice * (1 - discountPercent / 100);
-
-    return await ProductModel.update(productId, {
-      price: parseFloat(discountedPrice.toFixed(2)),
-      discount: discountPercent,
-    });
-  } catch (error) {
-    console.error(`❌ Error en applyProductDiscount:`, error);
-    throw new Error(`Error al aplicar descuento: ${error.message}`);
-  }
-}
-
-/**
- * Obtener estadísticas de productos
- * @param {number} storeId - ID de tienda (opcional)
- * @returns {Promise<Object>} Estadísticas
- */
-export async function getProductsStatistics(storeId = null) {
-  try {
-    const products = await withRetry(() => 
-      ProductModel.getAll({ storeId })
-    );
-
-    const stats = {
-      total: products.length,
-      inStock: products.filter(p => p.stock > 0).length,
-      outOfStock: products.filter(p => p.stock === 0).length,
-      featured: products.filter(p => p.isFeatured).length,
-      new: products.filter(p => p.isNew).length,
-      averagePrice: products.reduce((sum, p) => sum + p.price, 0) / products.length || 0,
-      totalValue: products.reduce((sum, p) => sum + (p.price * p.stock), 0),
+      // Información básica (camelCase)
+      name: producto.nombre,
+      description: producto.descripcion,
+      price: producto.precio_base,
+      stock: producto.cantidad,
+      rating: producto.calificacion_promedio || 0,
+      reviewCount: producto.total_valoracion || 0,
+      status: producto.estado_producto,
+      
+      // Información básica (snake_case para compatibilidad)
+      nombre_producto: producto.nombre,
+      descripcion: producto.descripcion,
+      precio_base: producto.precio_base,
+      cantidad: producto.cantidad,
+      calificacion_promedio: producto.calificacion_promedio || 0,
+      total_valoraciones: producto.total_valoracion || 0,
+      estado: producto.estado_producto || 'PUBLICADO',
+      categoria: producto.categoria_id,
+      
+      // Campos adicionales
+      precio_original: null,
+      descuento: 0,
+      originalPrice: null,
+      discount: 0,
+      detalles_adicionales: null,
+      
+      // Fechas
+      createdAt: producto.fecha_creacion,
+      updatedAt: producto.fecha_actualizacion,
+      
+      // RELACIONES - Imágenes
+      images: imagenes
+        .filter(img => img.activa)
+        .sort((a, b) => a.orden - b.orden)
+        .map(img => img.url_imagen),
+      image: imagenes.find(img => img.activa && img.orden === 1)?.url_imagen || 
+             imagenes.find(img => img.activa)?.url_imagen || 
+             null,
+      
+      // RELACIONES - Características técnicas
+      caracteristicas: caracteristicas.map(car => ({
+        id: car.id,
+        nombre: car.nombre,
+        valor: car.valor,
+        unidad: car.unidad
+      })),
+      customDetails: caracteristicas.map(car => ({
+        id: car.id,
+        title: car.nombre,
+        description: car.unidad ? `${car.valor} ${car.unidad}` : car.valor,
+        label: car.nombre,
+        value: car.unidad ? `${car.valor} ${car.unidad}` : car.valor,
+        iconType: 'default'
+      })),
+      
+      // RELACIONES - Etiquetas/Tags
+      etiquetas: etiquetas.map(etq => ({
+        id: etq.id,
+        nombre: etq.nombre,
+        icono: etq.icono,
+        color: etq.color
+      })),
+      simpleTags: etiquetas.map(etq => ({
+        id: etq.id,
+        content: `${etq.icono || ''} ${etq.nombre}`.trim()
+      })),
+      
+      // RELACIONES - Valoraciones/Reviews
+      valoraciones: valoraciones
+        .filter(val => val.estado_valoracion === 'publicado')
+        .map(val => ({
+          id: val.id,
+          usuarioId: val.usuario_id,
+          calificacion: val.calificacion,
+          comentario: val.comentario,
+          fecha: val.fecha_creacion
+        })),
+      
+      // RELACIÓN - Tienda
+      tienda: tienda ? {
+        id: tienda.id,
+        nombre: tienda.nombre_tienda,
+        nombre_tienda: tienda.nombre_tienda,
+        descripcion: tienda.descripcion,
+        logo: null, // TODO: Obtener del modelo de imágenes de tienda cuando esté disponible
+        redes_sociales: tienda.redes_sociales
+      } : null
     };
 
-    return stats;
+    return productComplete;
   } catch (error) {
-    console.error('❌ Error en getProductsStatistics:', error);
-    throw new Error(`Error al obtener estadísticas: ${error.message}`);
+    console.error(`❌ Error en fetchProductComplete(${productId}):`, error);
+    throw new Error(`No se pudo obtener el producto completo: ${error.message}`);
   }
 }
 
@@ -400,16 +162,6 @@ export async function getProductsStatistics(storeId = null) {
 // =========================================
 
 export default {
-  fetchAll: fetchAllProducts,
-  fetchWithDetails: fetchProductWithDetails,
-  fetchByStore: fetchProductsByStore,
-  fetchFeatured: fetchFeaturedProducts,
-  search: searchProductsByTerm,
-  create: createNewProduct,
-  update: updateProductInfo,
-  delete: deleteProductById,
-  updateStock: updateProductStock,
-  toggleFeatured: toggleProductFeatured,
-  applyDiscount: applyProductDiscount,
-  getStatistics: getProductsStatistics,
+  fetchComplete: fetchProductComplete,
 };
+

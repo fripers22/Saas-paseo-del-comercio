@@ -12,7 +12,7 @@
  * @created 2026-01-15
  */
 
-import { supabaseClient } from '../../config/supabase.client.config.js';
+import { supabaseClient, supabaseAdmin } from '../../config/supabase.client.config.js';
 
 // =========================================
 // DEFINICIÓN DEL MODELO
@@ -29,7 +29,7 @@ export const USUARIO_COLUMNS = {
   FECHA_REGISTRO: 'fecha_registro',
   ULTIMO_LOGIN: 'ultimo_login',
   PERFIL_PUBLICO: 'perfil_publico',
-  ROL_USUARIO: 'rol_usuario',
+  ROLES_ID: 'roles_id',
   ESTADO_USUARIO: 'estado_usuario',
 };
 
@@ -44,8 +44,8 @@ export async function getAllUsuarios(filters = {}) {
   try {
     let query = supabaseClient.from(TABLE_NAME).select('*');
 
-    if (filters.rol_usuario) {
-      query = query.eq(USUARIO_COLUMNS.ROL_USUARIO, filters.rol_usuario);
+    if (filters.roles_id) {
+      query = query.eq(USUARIO_COLUMNS.ROLES_ID, filters.roles_id);
     }
 
     if (filters.estado_usuario) {
@@ -92,14 +92,18 @@ export async function getUsuarioById(id) {
  */
 export async function getUsuarioByClerkId(clerkUserId) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(USUARIO_COLUMNS.CLERK_USER_ID, clerkUserId)
-      .single();
+      .maybeSingle();
 
-    if (error) throw error;
-    return data;
+    if (error) {
+      console.error('❌ Error al obtener usuario por Clerk ID:', error);
+      throw error;
+    }
+    
+    return data; // Retorna null si no existe
   } catch (error) {
     console.error('❌ Error al obtener usuario por Clerk ID:', error);
     throw error;
@@ -111,7 +115,7 @@ export async function getUsuarioByClerkId(clerkUserId) {
  */
 export async function createUsuario(userData) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .insert(userData)
       .select()
@@ -130,7 +134,7 @@ export async function createUsuario(userData) {
  */
 export async function updateUsuario(id, updates) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .update(updates)
       .eq(USUARIO_COLUMNS.ID, id)
@@ -165,6 +169,13 @@ export async function deleteUsuario(id) {
 
 // Exportar objeto con todos los métodos
 export default {
+  getAllUsuarios,
+  getUsuarioById,
+  getUsuarioByClerkId,
+  createUsuario,
+  updateUsuario,
+  deleteUsuario,
+  // Alias para compatibilidad
   getAll: getAllUsuarios,
   getById: getUsuarioById,
   getByClerkId: getUsuarioByClerkId,

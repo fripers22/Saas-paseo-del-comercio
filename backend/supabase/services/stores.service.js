@@ -189,7 +189,6 @@ export async function createNewStore(storeData) {
     // Crear tienda con retry
     const newStore = await withRetry(() => StoreModel.create(storeData));
 
-    console.log(`✅ Nueva tienda creada: ${newStore.name} (ID: ${newStore.id})`);
     return newStore;
   } catch (error) {
     console.error('❌ Error en createNewStore:', error);
@@ -221,7 +220,6 @@ export async function updateStoreInfo(storeId, updates) {
       StoreModel.update(storeId, updates)
     );
 
-    console.log(`✅ Tienda actualizada: ${storeId}`);
     return updatedStore;
   } catch (error) {
     console.error(`❌ Error en updateStoreInfo(${storeId}):`, error);
@@ -245,7 +243,6 @@ export async function deleteStoreById(storeId) {
     // Eliminar con retry
     await withRetry(() => StoreModel.delete(storeId));
 
-    console.log(`✅ Tienda eliminada: ${storeId}`);
     return {
       success: true,
       message: `Tienda ${existingStore.name} eliminada correctamente`,

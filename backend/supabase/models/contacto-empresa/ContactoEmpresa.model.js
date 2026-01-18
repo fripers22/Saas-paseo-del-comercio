@@ -39,7 +39,6 @@ export const CONTACTO_EMPRESA_COLUMNS = {
  * @returns {Promise<Array>} Array de contactos
  */
 export async function getAllContactosEmpresa(filters = {}) {
-  console.log('🔷 [MODEL] getAllContactosEmpresa - filters:', filters);
   try {
     let query = supabaseAdmin
       .from(TABLE_NAME)
@@ -50,24 +49,11 @@ export async function getAllContactosEmpresa(filters = {}) {
       query = query.limit(filters.limit);
     }
 
-    console.log('🔷 [MODEL] Ejecutando query en tabla:', TABLE_NAME);
     const { data, error } = await query;
     
     if (error) {
       console.error('❌ [MODEL] Error en query:', error);
       throw error;
-    }
-    
-    console.log('✅ [MODEL] Registros obtenidos:', data?.length || 0);
-    if (data && data.length > 0) {
-      data.forEach((c, idx) => {
-        console.log(`  📋 ${idx + 1}:`, {
-          id: c.id,
-          nombre: c.nombre,
-          valor: c.valor,
-          url_icono: c.url_icono
-        });
-      });
     }
     
     return data || [];

@@ -17,7 +17,7 @@
  * @returns {Object} Datos de categoría y valores computados (stores, products, handlers)
  */
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 
 // Importar funciones de servicio de productos desde CardsProductos
 import {
@@ -96,6 +96,10 @@ export function useCategoryViewModel(categoryName, categoryIcon) {
   
   // Estado para almacenar tiendas cargadas desde Supabase
   const [stores, setStores] = useState([]);
+  
+  // 🔒 Prevenir race conditions en cargas duplicadas
+  const loadingRef = useRef(false);
+  const loadedCategoryRef = useRef(null);
 
   // Determinar el tipo de categoría basándose en el nombre
   const categoryType = useMemo(() => getCategoryType(categoryName), [categoryName]);
@@ -106,12 +110,21 @@ export function useCategoryViewModel(categoryName, categoryIcon) {
   // Efecto para cargar tiendas y productos desde Supabase cuando cambia la categoría
   useEffect(() => {
     const loadData = async () => {
+      // 🔒 Prevenir múltiples llamadas simultáneas para la misma categoría
+      if (loadingRef.current && loadedCategoryRef.current === categoryType) {
+        return;
+      }
+      
+      loadingRef.current = true;
+      loadedCategoryRef.current = categoryType;
       setIsLoading(true);
+      
       try {
-        // Cargar tiendas y productos en paralelo
+        // Cargar TODOS los productos de la plazoleta (límite alto para cubrir plazoletas grandes)
+        // El cache de 15 minutos optimiza consultas repetidas
         const [tiendas, products] = await Promise.all([
           getStoresByCategory(categoryType),
-          getProductsByCategory(categoryType)
+          getProductsByCategory(categoryType, { limit: 500 }) // ✅ Límite alto para plazoletas con muchos productos
         ]);
         
         setStores(tiendas);
@@ -122,6 +135,7 @@ export function useCategoryViewModel(categoryName, categoryIcon) {
         setAllProducts([]);
       } finally {
         setIsLoading(false);
+        loadingRef.current = false;
       }
     };
 
@@ -155,14 +169,14 @@ export function useCategoryViewModel(categoryName, categoryIcon) {
   // Actualmente solo registra el clic en consola
   // TODO: Implementar apertura de modal de producto
   const handleProductClick = (product) => {
-    console.log('Producto seleccionado:', product);
+    // Sin acción por ahora
   };
 
   // Handler para cuando se hace clic en una tienda
   // Actualmente solo registra el clic en consola
   // TODO: Implementar navegación a página de tienda
   const handleStoreClick = (store) => {
-    console.log('Tienda seleccionada:', store);
+    // Sin acción por ahora
   };
 
   // Handler para el botón de retroceso

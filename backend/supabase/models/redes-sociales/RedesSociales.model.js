@@ -39,7 +39,6 @@ export const REDES_SOCIALES_COLUMNS = {
  * @returns {Promise<Array>} Array de redes sociales
  */
 export async function getAllRedesSociales(filters = {}) {
-  console.log('🔸 [MODEL] getAllRedesSociales - filters:', filters);
   try {
     let query = supabaseAdmin
       .from(TABLE_NAME)
@@ -50,24 +49,11 @@ export async function getAllRedesSociales(filters = {}) {
       query = query.limit(filters.limit);
     }
 
-    console.log('🔸 [MODEL] Ejecutando query en tabla:', TABLE_NAME);
     const { data, error } = await query;
     
     if (error) {
       console.error('❌ [MODEL] Error en query:', error);
       throw error;
-    }
-    
-    console.log('✅ [MODEL] Registros obtenidos:', data?.length || 0);
-    if (data && data.length > 0) {
-      data.forEach((r, idx) => {
-        console.log(`  📋 ${idx + 1}:`, {
-          id: r.id,
-          nombre: r.nombre,
-          link_red: r.link_red,
-          url_icono: r.url_icono
-        });
-      });
     }
     
     return data || [];

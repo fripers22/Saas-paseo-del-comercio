@@ -31,8 +31,6 @@ export const categoryIcons = {
  * @returns {Array} Array de plazas con handlers listos para usar
  */
 export const mapCategoriesToPlazas = (categories, navigate) => {
-  console.log('\n🗺️ [MAP CATEGORIES] Mapeando categorías a plazas:', categories.length);
-  
   return categories.map((category, idx) => {
     const mapped = {
       id: `plaza-${category.slug}`,
@@ -42,14 +40,6 @@ export const mapCategoriesToPlazas = (categories, navigate) => {
       backgroundImage: category.imagenFondo,
       onClick: () => navigate(`/plazoleta/${category.slug}`),
     };
-    
-    console.log(`  🏬 ${idx + 1}. ${category.name}:`, {
-      slug: category.slug,
-      iconoPlaza: category.iconoPlaza || 'FALLBACK',
-      imagenFondo: category.imagenFondo || 'NO BACKGROUND',
-      mappedImage: mapped.image,
-      mappedBackground: mapped.backgroundImage
-    });
     
     return mapped;
   });

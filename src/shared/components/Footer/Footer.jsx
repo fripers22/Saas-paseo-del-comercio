@@ -2,10 +2,17 @@
 import { useContactosEmpresa } from '../../context/ContactosEmpresaContext';
 import { useRedesSociales } from '../../context/RedesSocialesContext';
 import { renderSocialIcon } from '../../data/RedesSociales/socialData';
+import { useEffect } from 'react';
 
 export function Footer() {
-  const { contactos, empresaInfo, isLoading } = useContactosEmpresa();
-  const { redesSociales, isLoading: isLoadingRedes } = useRedesSociales();
+  const { contactos, empresaInfo, isLoading, refetch: refetchContactos } = useContactosEmpresa();
+  const { redesSociales, isLoading: isLoadingRedes, refetch: refetchRedes } = useRedesSociales();
+
+  // ✅ Cargar datos solo cuando el Footer se muestre
+  useEffect(() => {
+    refetchContactos();
+    refetchRedes();
+  }, [refetchContactos, refetchRedes]);
 
   // Función helper para detectar si es URL de imagen
   const isImageUrl = (url) => {

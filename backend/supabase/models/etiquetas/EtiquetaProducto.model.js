@@ -4,7 +4,7 @@
  * =========================================
  */
 
-import { supabaseClient } from '../../config/supabase.client.config.js';
+import { supabaseAdmin } from '../../config/supabase.client.config.js';
 
 export const TABLE_NAME = 'etiqueta_producto';
 
@@ -19,7 +19,7 @@ export const ETIQUETA_PRODUCTO_COLUMNS = {
 
 export async function getEtiquetasByProducto(productoId) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(ETIQUETA_PRODUCTO_COLUMNS.PRODUCTO_ID, productoId);

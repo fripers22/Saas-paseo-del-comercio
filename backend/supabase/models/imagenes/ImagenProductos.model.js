@@ -4,7 +4,7 @@
  * =========================================
  */
 
-import { supabaseClient } from '../../config/supabase.client.config.js';
+import { supabaseAdmin } from '../../config/supabase.client.config.js';
 
 export const TABLE_NAME = 'imagen_productos';
 
@@ -21,7 +21,7 @@ export const IMAGEN_PRODUCTOS_COLUMNS = {
 
 export async function getImagenesByProducto(productoId) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(IMAGEN_PRODUCTOS_COLUMNS.ID_PRODUCTO, productoId)
