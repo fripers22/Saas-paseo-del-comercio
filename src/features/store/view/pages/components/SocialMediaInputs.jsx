@@ -1,12 +1,12 @@
 import { IconBrandWhatsapp } from '@tabler/icons-react';
 import styles from './_social-inputs.module.css';
 
-export const SocialMediaInputs = ({ storeData, handleSocialMediaChange }) => {
+export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErrors = {} }) => {
   return (
     <div className={styles["form-section"]}>
       <h2>
         <IconBrandWhatsapp size={24} style={{ marginRight: '10px' }} />
-        Redes Sociales (opcional)
+        Redes Sociales (WhatsApp requerido)
       </h2>
       <p className={styles["section-subtitle"]}>Conecta tus redes sociales para que los clientes puedan seguirte</p>
       
@@ -71,7 +71,7 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange }) => {
         <div className={styles["social-input"]}>
           <div className={styles["social-prefix"]}>
             <span className={styles["social-logo"] + " " + styles["whatsapp"]}></span>
-            <span>WhatsApp</span>
+            <span>WhatsApp <span style={{color: '#e74c3c', fontWeight: 'bold'}}>*</span></span>
           </div>
           <input
             type="text"
@@ -81,8 +81,14 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange }) => {
             onChange={handleSocialMediaChange}
             placeholder="+34123456789"
             maxLength={20}
+            required
           />
         </div>
+        {fieldErrors.whatsapp && (
+          <small className={styles["form-error"]} style={{color: '#e74c3c', display: 'block', marginTop: '5px'}}>
+            {fieldErrors.whatsapp}
+          </small>
+        )}
         <small className={styles["form-help"]}>Número de WhatsApp con código de país</small>
       </div>
     </div>

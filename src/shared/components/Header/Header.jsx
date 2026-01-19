@@ -257,6 +257,9 @@ export function Header({ onNavigate }) {
               borderRadius: "9999px",
               border: "2px solid #8b5cf6",
             },
+            userButtonPopoverFooter: {
+              display: "none",
+            },
           },
         }}
       >

@@ -84,23 +84,58 @@ export const getProductsByStore = async (storeId, options = {}) => {
 };
 
 /**
- * Obtiene productos destacados (mejor valorados)
+ * Obtiene productos destacados ordenados por score combinado
+ * Combina visualizaciones (60%) y calificación promedio (40%)
+ * 
+ * Fórmula: score = (visualizaciones_norm * 0.6) + (rating_norm * 0.4)
+ * 
  * @param {number} limit - Cantidad máxima de productos
  * @param {string} category - Categoría opcional para filtrar
- * @returns {Promise<Array>} Array de productos destacados
+ * @returns {Promise<Array>} Array de productos destacados ordenados
  */
 export const getFeaturedProducts = async (limit = 10, category = null) => {
   try {
     const filters = {
       status: PRODUCT_STATUS.PUBLISHED,
-      limit: limit,
+      limit: limit * 3, // Obtener más para calcular mejor el ranking
     };
     
     if (category) {
       filters.category = category;
     }
     
-    return await getAllProducts(filters);
+    const products = await getAllProducts(filters);
+    
+    // Si no hay productos, retornar vacío
+    if (!products || products.length === 0) {
+      return [];
+    }
+    
+    // Calcular score combinado para cada producto
+    const maxViews = Math.max(...products.map(p => p.total_visualizaciones || 0), 1);
+    
+    const productsWithScore = products.map(product => {
+      // Normalizar visualizaciones (0 a 1)
+      const viewsNormalized = (product.total_visualizaciones || 0) / maxViews;
+      
+      // Normalizar calificación (0 a 1, donde 5.0 es el máximo)
+      const ratingNormalized = (product.calificacion_promedio || 0) / 5.0;
+      
+      // Score combinado: 60% vistas + 40% rating
+      const score = (viewsNormalized * 0.6) + (ratingNormalized * 0.4);
+      
+      return {
+        ...product,
+        _featuredScore: score
+      };
+    });
+    
+    // Ordenar por score descendente
+    productsWithScore.sort((a, b) => b._featuredScore - a._featuredScore);
+    
+    // Retornar solo la cantidad solicitada
+    return productsWithScore.slice(0, limit);
+    
   } catch (error) {
     console.error('Error al obtener productos destacados:', error);
     return [];

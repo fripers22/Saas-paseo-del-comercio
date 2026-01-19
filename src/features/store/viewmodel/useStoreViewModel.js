@@ -48,8 +48,6 @@ const useStoreViewModel = (storeId, categoryType = 'technology') => {
     }
   }, [storeId]);
 
-  }, [storeId]);
-
   // Productos destacados (primeros 3)
   const featuredProducts = useMemo(() => {
     return storeProducts.slice(0, 3);
