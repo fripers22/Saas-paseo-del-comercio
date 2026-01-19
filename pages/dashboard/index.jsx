@@ -4,6 +4,7 @@ import { dashboardProducts } from '../../src/store/data/dashboardData';
 import dynamicStats, { registerProductClick, getProductStats, getAvailableProducts, getChartData, loadStatsFromDB } from '../../src/store/data/dynamicStats';
 import CreateProductModal from '../../src/store/view/components/CreateProductModal';
 import { ProductCard } from '../../src/features/category/view/components/ProductCard/ProductCard';
+import OrganizationSection from './components/OrganizationSection';
 
 const SellerDashboard = dynamic(() => import('../../src/store/view/pages/SellerDashboard'), {
   ssr: false,
@@ -1211,6 +1212,8 @@ function FunctionalDashboard({ stats, products, activeSection, onSectionChange }
         return <StatsSection />;
       case 'suscripcion':
         return <SubscriptionSection />;
+      case 'organizacion':
+        return <OrganizationSection />;
       default:
         return <ProductsSection products={products} onProductClick={handleProductClick} />;
     }
