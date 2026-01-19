@@ -1,5 +1,6 @@
 import { IconSearch, IconChevronDown } from '@tabler/icons-react';
-import { AVAILABLE_ICONS } from '../constants/icons';
+import { useState, useEffect, useRef } from 'react';
+import { AVAILABLE_ICONS } from '../../../../../shared/data/CreateStore/storeData';
 import styles from './_tags.module.css'; 
 
 export const IconPicker = ({
@@ -12,21 +13,54 @@ export const IconPicker = ({
   selectIcon,
   iconPickerRef
 }) => {
+  const [popupPosition, setPopupPosition] = useState({ top: 0, left: 0 });
+  const selectorRef = useRef(null);
+  
   const filteredIcons = AVAILABLE_ICONS.filter(icon =>
     icon.name.toLowerCase().includes(searchIcon.toLowerCase()) ||
     icon.id.toLowerCase().includes(searchIcon.toLowerCase())
   );
 
+  const IconComponent = tagIcon.component;
+  
+  // Calcular posición del popup cuando se abre y actualizar en scroll
+  useEffect(() => {
+    if (!showIconPicker || !selectorRef.current) return;
+    
+    const updatePosition = () => {
+      if (selectorRef.current) {
+        const rect = selectorRef.current.getBoundingClientRect();
+        setPopupPosition({
+          top: rect.bottom + 8,
+          left: rect.left
+        });
+      }
+    };
+    
+    // Calcular posición inicial
+    updatePosition();
+    
+    // Actualizar posición cuando se hace scroll
+    window.addEventListener('scroll', updatePosition, true);
+    window.addEventListener('resize', updatePosition);
+    
+    return () => {
+      window.removeEventListener('scroll', updatePosition, true);
+      window.removeEventListener('resize', updatePosition);
+    };
+  }, [showIconPicker]);
+
   return (
     <div ref={iconPickerRef} className={styles["tag-icon-picker-wrapper"]}>
       <div 
+        ref={selectorRef}
         className={styles["icon-selector"]}
         onClick={() => {
           setShowIconPicker(!showIconPicker);
         }}
       >
         <div className={styles["icon-selector-content"]}>
-          <tagIcon.component size={20} color={tagColor} />
+          <IconComponent size={20} color={tagColor} stroke={2} />
           <span className={styles["icon-selector-text"]}>
             {tagIcon.name}
           </span>
@@ -35,7 +69,13 @@ export const IconPicker = ({
       </div>
       
       {showIconPicker && (
-        <div className={styles["icon-picker-popup"]}>
+        <div 
+          className={styles["icon-picker-popup"]}
+          style={{
+            top: `${popupPosition.top}px`,
+            left: `${popupPosition.left}px`
+          }}
+        >
           <button 
             className={styles["close-popup-btn"]}
             onClick={(e) => {

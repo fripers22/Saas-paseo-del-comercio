@@ -1,7 +1,213 @@
 // storeData.js - VERSIÓN CORREGIDA
 
+import {
+  IconTruckDelivery,
+  IconTruck,
+  IconCar,
+  IconClock,
+  IconCalendar,
+  IconTag,
+  IconGift,
+  IconShoppingCart,
+  IconShieldCheck,
+  IconCheck,
+  IconCircleCheck,
+  IconPhone,
+  IconMail,
+  IconUser,
+  IconHome,
+  IconDeviceMobile,
+  IconSearch,
+  IconSettings,
+  IconX,
+  IconPlus,
+  IconAlertCircle,
+  IconInfoCircle,
+  IconMapPin,
+  IconBrandWhatsapp,
+  IconPhoto,
+  IconReceipt,
+  IconBike,
+  IconPlane,
+  IconShip,
+  IconBus,
+  IconMap,
+  IconBox,
+  IconCalendarTime,
+  IconHistory,
+  IconHourglass,
+  IconAlarm,
+  IconBell,
+  IconCalendarEvent,
+  IconTags,
+  IconDiscount,
+  IconPercentage,
+  IconBasket,
+  IconReceipt2,
+  IconCash,
+  IconCashBanknote,
+  IconCoin,
+  IconCoins,
+  IconCurrencyDollar,
+  IconCurrencyEuro,
+  IconCurrencyBitcoin,
+  IconCreditCard,
+  IconWallet,
+  IconShield,
+  IconLock,
+  IconLockOpen,
+  IconKey,
+  IconFingerprint,
+  IconEye,
+  IconEyeOff,
+  IconBadge,
+  IconAward,
+  IconStar,
+  IconCrown,
+  IconMedal,
+  IconThumbUp,
+  IconHeart,
+  IconMessage,
+  IconMessage2,
+  IconMessageCircle,
+  IconHeadphones,
+  IconUsers,
+  IconUserPlus,
+  IconUserCheck,
+  IconCoffee,
+  IconCake,
+  IconCup,
+  IconWine,
+  IconPizza,
+  IconBurger,
+  IconFish,
+  IconEgg,
+  IconBread,
+  IconCheese,
+  IconIceCream,
+  IconApple,
+  IconDeviceLaptop,
+  IconDeviceDesktop,
+  IconDeviceTablet,
+  IconDeviceTv,
+  IconCamera,
+  IconCpu,
+  IconBattery,
+  IconPlug,
+  IconWifi,
+  IconBluetooth,
+  IconRobot,
+  IconBuilding,
+  IconTools,
+  IconHammer,
+  IconWrench,
+  IconScrewdriver,
+  IconBrush,
+  IconScissors,
+  IconDroplet,
+  IconFlame,
+  IconSnowflake,
+  IconCloud,
+  IconCloudRain,
+  IconWind,
+  IconBook,
+  IconNotebook,
+  IconPen,
+  IconPencil,
+  IconCalculator,
+  IconBriefcase,
+  IconClipboard,
+  IconFile,
+  IconFileText,
+  IconFolder,
+  IconArchive,
+  IconMenu,
+  IconMinus,
+  IconArrowUp,
+  IconArrowDown,
+  IconArrowLeft,
+  IconArrowRight,
+  IconChevronUp,
+  IconChevronLeft,
+  IconChevronRight,
+  IconFilter,
+  IconDashboard,
+  IconChartBar,
+  IconChartLine,
+  IconChartPie,
+  IconTrendingUp,
+  IconTrendingDown,
+  IconAlertTriangle,
+  IconHelpCircle,
+  IconExclamationMark,
+  IconBan,
+  IconFlag,
+  IconRocket,
+  IconTrophy,
+  IconRun,
+  IconSwimming,
+  IconYoga,
+} from '@tabler/icons-react';
+
 // ========== ESTRUCTURA PARA GUARDAR DATOS DE USUARIOS ==========
 let userStoresData = [];
+
+// ========== CONSTANTES DE ICONOS Y COLORES ==========
+export const DEFAULT_TAG_COLOR = '#000000';
+
+export const AVAILABLE_ICONS = [
+  { id: 'truck-delivery', name: 'Envío Rápido', component: IconTruckDelivery, defaultColor: '#4CAF50' },
+  { id: 'truck', name: 'Transporte', component: IconTruck, defaultColor: '#795548' },
+  { id: 'car', name: 'Delivery', component: IconCar, defaultColor: '#FF5722' },
+  { id: 'bike', name: 'Bicicleta', component: IconBike, defaultColor: '#00BCD4' },
+  { id: 'plane', name: 'Avión', component: IconPlane, defaultColor: '#2196F3' },
+  { id: 'ship', name: 'Barco', component: IconShip, defaultColor: '#3F51B5' },
+  { id: 'bus', name: 'Bus', component: IconBus, defaultColor: '#FF9800' },
+  { id: 'clock', name: 'Reloj', component: IconClock, defaultColor: '#00BCD4' },
+  { id: 'calendar', name: 'Calendario', component: IconCalendar, defaultColor: '#FF9800' },
+  { id: 'calendar-time', name: 'Horario', component: IconCalendarTime, defaultColor: '#FF9800' },
+  { id: 'calendar-event', name: 'Evento', component: IconCalendarEvent, defaultColor: '#E91E63' },
+  { id: 'history', name: 'Historial', component: IconHistory, defaultColor: '#795548' },
+  { id: 'hourglass', name: 'Tiempo limitado', component: IconHourglass, defaultColor: '#FF5722' },
+  { id: 'alarm', name: 'Alarma', component: IconAlarm, defaultColor: '#FF9800' },
+  { id: 'bell', name: 'Notificación', component: IconBell, defaultColor: '#FFC107' },
+  { id: 'tag', name: 'Etiqueta', component: IconTag, defaultColor: '#FF5722' },
+  { id: 'tags', name: 'Etiquetas', component: IconTags, defaultColor: '#FF5722' },
+  { id: 'discount', name: 'Descuento', component: IconDiscount, defaultColor: '#9C27B0' },
+  { id: 'percentage', name: 'Porcentaje', component: IconPercentage, defaultColor: '#673AB7' },
+  { id: 'gift', name: 'Regalo', component: IconGift, defaultColor: '#E91E63' },
+  { id: 'shopping-cart', name: 'Carrito', component: IconShoppingCart, defaultColor: '#2196F3' },
+  { id: 'basket', name: 'Canasta', component: IconBasket, defaultColor: '#FF9800' },
+  { id: 'shield', name: 'Escudo', component: IconShield, defaultColor: '#757575' },
+  { id: 'shield-check', name: 'Garantía', component: IconShieldCheck, defaultColor: '#FF9800' },
+  { id: 'lock', name: 'Candado', component: IconLock, defaultColor: '#795548' },
+  { id: 'lock-open', name: 'Candado abierto', component: IconLockOpen, defaultColor: '#795548' },
+  { id: 'key', name: 'Llave', component: IconKey, defaultColor: '#795548' },
+  { id: 'check', name: 'Check', component: IconCheck, defaultColor: '#4CAF50' },
+  { id: 'circle-check', name: 'Verificado', component: IconCircleCheck, defaultColor: '#4CAF50' },
+  { id: 'thumb-up', name: 'Pulgar arriba', component: IconThumbUp, defaultColor: '#4CAF50' },
+  { id: 'star', name: 'Estrella', component: IconStar, defaultColor: '#FFC107' },
+  { id: 'heart', name: 'Corazón', component: IconHeart, defaultColor: '#F44336' },
+  { id: 'phone', name: 'Teléfono', component: IconPhone, defaultColor: '#4CAF50' },
+  { id: 'mail', name: 'Correo', component: IconMail, defaultColor: '#E91E63' },
+  { id: 'user', name: 'Usuario', component: IconUser, defaultColor: '#FF9800' },
+  { id: 'users', name: 'Usuarios', component: IconUsers, defaultColor: '#FF9800' },
+  { id: 'home', name: 'Hogar', component: IconHome, defaultColor: '#FF9800' },
+  { id: 'device-mobile', name: 'Móvil', component: IconDeviceMobile, defaultColor: '#2196F3' },
+  { id: 'search', name: 'Buscar', component: IconSearch, defaultColor: '#757575' },
+  { id: 'settings', name: 'Configuración', component: IconSettings, defaultColor: '#757575' },
+  { id: 'x', name: 'Cerrar', component: IconX, defaultColor: '#F44336' },
+  { id: 'plus', name: 'Agregar', component: IconPlus, defaultColor: '#4CAF50' },
+  { id: 'alert-circle', name: 'Alerta', component: IconAlertCircle, defaultColor: '#FF9800' },
+  { id: 'brush', name: 'Pincel', component: IconBrush, defaultColor: '#9C27B0' },
+  { id: 'info-circle', name: 'Información', component: IconInfoCircle, defaultColor: '#2196F3' },
+  { id: 'map-pin', name: 'Ubicación', component: IconMapPin, defaultColor: '#F44336' },
+  { id: 'whatsapp', name: 'WhatsApp', component: IconBrandWhatsapp, defaultColor: '#25D366' },
+  { id: 'photo', name: 'Foto', component: IconPhoto, defaultColor: '#9C27B0' },
+  { id: 'receipt', name: 'Recibo', component: IconReceipt, defaultColor: '#795548' },
+  { id: 'map', name: 'Mapa', component: IconMap, defaultColor: '#4CAF50' },
+  { id: 'box', name: 'Caja', component: IconBox, defaultColor: '#795548' },
+];
 
 // ========== FUNCIONES PRINCIPALES ==========
 
@@ -134,22 +340,10 @@ export const clearFormInProgress = () => {
 };
 
 // ========== DATOS DE EJEMPLO ==========
-export const categories = [
-  'Moda y Accesorioss',
-  'Belleza y Cuidado Personale',
-  'Hogar y Decoracióne',
-  'Tecnología',
-  'Alimentos y Bebidasscf',
-  'Arte y Manualidadesfew',
-  'Juguetes y Niñosfeew',
-  'Deportes',
-  'Libros y Papelería',
-  'Otros'
-];
 
 export const initialBusinessDays = [
   { 
-    id: 'mondaye', 
+    id: 'lunes', 
     label: 'Lunes', 
     selected: false, 
     openTime: '09:00', 
@@ -157,7 +351,7 @@ export const initialBusinessDays = [
     closed: false
   },
   { 
-    id: 'tuesdaye', 
+    id: 'martes', 
     label: 'Martes', 
     selected: false, 
     openTime: '09:00', 
@@ -165,31 +359,31 @@ export const initialBusinessDays = [
     closed: false
   },
   { 
-    id: 'wednesdaye', 
-    label: 'Miércoless', 
+    id: 'miercoles', 
+    label: 'Miércoles', 
     selected: false, 
     openTime: '09:00', 
     closeTime: '18:00',
     closed: false
   },
   { 
-    id: 'thursday', 
-    label: 'Jueveses', 
+    id: 'jueves', 
+    label: 'Jueves', 
     selected: false, 
     openTime: '09:00', 
     closeTime: '18:00',
     closed: false
   },
   { 
-    id: 'friday', 
-    label: 'Vierneess', 
+    id: 'viernes', 
+    label: 'Viernes', 
     selected: false, 
     openTime: '09:00', 
     closeTime: '18:00',
     closed: false
   },
   { 
-    id: 'saturday', 
+    id: 'sabado', 
     label: 'Sábado', 
     selected: false, 
     openTime: '10:00', 
@@ -197,7 +391,7 @@ export const initialBusinessDays = [
     closed: false
   },
   { 
-    id: 'sunday', 
+    id: 'domingo', 
     label: 'Domingo', 
     selected: false, 
     openTime: '10:00', 
@@ -209,7 +403,6 @@ export const initialBusinessDays = [
 export const initialStoreData = {
   name: '',
   description: '',
-  category: '',
   logo: '',
   banner: '',
   contactEmail: '',
@@ -235,7 +428,6 @@ export const initialAdvancedTags = [
 export const exampleStoreData = {
   name: 'Boutique ',
   description: 'Tienda especializada en moda contemporánea y accesorios exclusivos.',
-  category: 'Moda y Accesorios',
   logo: '',
   banner: '',
   contactEmail: 'ventas@boutiqueelegante.comm',
@@ -288,39 +480,39 @@ export const exampleAdvancedTags = [
 
 export const exampleBusinessDays = [
   { 
-    id: 'monday', 
-    label: 'Lunesss', 
+    id: 'lunes', 
+    label: 'Lunes', 
     selected: true, 
     openTime: '08:00', 
     closeTime: '20:00',
     closed: false
   },
   { 
-    id: 'tuesday', 
-    label: 'Martesssss', 
+    id: 'martes', 
+    label: 'Martes', 
     selected: true, 
     openTime: '08:00', 
     closeTime: '20:00',
     closed: false
   },
   { 
-    id: 'wednesday', 
-    label: 'Miérscosssles', 
+    id: 'miercoles', 
+    label: 'Miércoles', 
     selected: true, 
     openTime: '08:00', 
     closeTime: '20:00',
     closed: false
   },
   { 
-    id: 'thursday', 
-    label: 'Juesssves', 
+    id: 'jueves', 
+    label: 'Jueves', 
     selected: true, 
     openTime: '08:00', 
     closeTime: '20:00',
     closed: false
   },
   { 
-    id: 'friday', 
+    id: 'viernes', 
     label: 'Viernes', 
     selected: true, 
     openTime: '08:00', 
@@ -328,7 +520,7 @@ export const exampleBusinessDays = [
     closed: false
   },
   { 
-    id: 'saturday', 
+    id: 'sabado', 
     label: 'Sábado', 
     selected: true, 
     openTime: '10:00', 
@@ -336,7 +528,7 @@ export const exampleBusinessDays = [
     closed: false
   },
   { 
-    id: 'sunday', 
+    id: 'domingo', 
     label: 'Domingo', 
     selected: false, 
     openTime: '10:00', 
@@ -344,3 +536,179 @@ export const exampleBusinessDays = [
     closed: true
   }
 ];
+
+// ========== FUNCIONES DE MAPEO Y TRANSFORMACIÓN ==========
+
+/**
+ * Mapea el ID del día en español a su número correspondiente (1-7)
+ * PostgreSQL: 1 = Lunes, 7 = Domingo
+ */
+export const getDiaSemanaNumero = (diaId) => {
+  const diasMap = {
+    'lunes': 1,
+    'martes': 2,
+    'miercoles': 3,
+    'miércoles': 3, // Alternativa con acento
+    'jueves': 4,
+    'viernes': 5,
+    'sabado': 6,
+    'sábado': 6, // Alternativa con acento
+    'domingo': 7
+  };
+  
+  const numero = diasMap[diaId?.toLowerCase()];
+  
+  if (!numero) {
+    console.error(`⚠️ Día no reconocido: "${diaId}". Se esperaba: lunes, martes, miércoles, jueves, viernes, sábado o domingo`);
+    throw new Error(`Día inválido: ${diaId}`);
+  }
+  
+  return numero;
+};
+
+/**
+ * Transforma los datos del formulario al formato esperado por la base de datos
+ */
+export const mapFormDataToDatabase = (formData) => {
+  // Sanitizar textos para prevenir XSS
+  const sanitizarTexto = (texto) => {
+    if (!texto) return texto;
+    return texto
+      .replace(/<script[^>]*>.*?<\/script>/gi, '')
+      .replace(/<[^>]+>/g, '')
+      .trim();
+  };
+
+  // Validar y preparar redes sociales como JSON
+  const redesSocialesJSON = {};
+  Object.entries(formData.socialMedia || {}).forEach(([key, value]) => {
+    if (value && value.trim() !== '') {
+      // Validar que sea una URL válida
+      const url = value.trim();
+      if (!/^https?:\/\/.+/i.test(url)) {
+        console.warn(`⚠️ URL de ${key} no comienza con http:// o https://`);
+      }
+      redesSocialesJSON[key] = url;
+    }
+  });
+
+  // Validar horarios
+  const horariosValidos = (formData.businessDays || [])
+    .filter(day => day.selected && !day.closed)
+    .map(day => {
+      const diaSemana = getDiaSemanaNumero(day.id);
+      
+      // Validar que apertura < cierre
+      const [aperturaH, aperturaM] = day.openTime.split(':').map(Number);
+      const [cierreH, cierreM] = day.closeTime.split(':').map(Number);
+      const aperturaMinutos = aperturaH * 60 + aperturaM;
+      const cierreMinutos = cierreH * 60 + cierreM;
+      
+      if (aperturaMinutos >= cierreMinutos) {
+        throw new Error(`Horario inválido para ${day.label}: la hora de apertura debe ser menor que la de cierre`);
+      }
+      
+      return {
+        dia_semana: diaSemana,
+        apertura: day.openTime,
+        cierre: day.closeTime,
+        tipo_horario: 'normal',
+        cerrado: false
+      };
+    });
+
+  return {
+    tienda: {
+      nombre_tienda: sanitizarTexto(formData.name),
+      descripcion: sanitizarTexto(formData.description),
+      email_contacto: formData.contactEmail?.trim() || null,
+      telefono_contacto: formData.contactPhone?.trim() || null,
+      direccion: formData.location?.address || null,
+      organizacion_id: null,
+      redes_sociales: Object.keys(redesSocialesJSON).length > 0 ? redesSocialesJSON : null
+    },
+    imagenes: [
+      formData.logo && {
+        url_imagen: formData.logo,
+        tipo_imagen: 'logo',
+        orden: 1,
+        alt_text: `Logo de ${sanitizarTexto(formData.name)}`,
+        activa: true
+      },
+      formData.banner && {
+        url_imagen: formData.banner,
+        tipo_imagen: 'banner',
+        orden: 2,
+        alt_text: `Banner de ${sanitizarTexto(formData.name)}`,
+        activa: true
+      }
+    ].filter(Boolean),
+    etiquetas: (formData.tags || []).slice(0, 10).map(tag => {
+      const etiqueta = {
+        nombre: sanitizarTexto(tag.text),
+        color: tag.color,
+        icono: tag.icon?.id || tag.icon
+      };
+      console.log('🏷️ Etiqueta mapeada:', etiqueta);
+      return etiqueta;
+    }),
+    horarios: horariosValidos
+  };
+};
+
+/**
+ * Crea una tienda con todas sus relaciones en Supabase
+ * @param {Object} formData - Datos del formulario
+ * @param {string} userId - ID del usuario autenticado (Clerk)
+ * @returns {Promise<Object>} - Tienda creada con todas sus relaciones
+ */
+export const createTiendaWithRelations = async (formData, userId) => {
+  try {
+    // Transformar datos del formulario (sin el userId ya que se obtendrá en el backend)
+    const dbData = mapFormDataToDatabase(formData, userId);
+
+    // Llamar a la API route para crear la tienda, enviando el clerkUserId
+    const response = await fetch('/api/tiendas/crear', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        ...dbData,
+        clerkUserId: userId
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      // Si hay un error específico, devolverlo tal cual sin lanzar excepción
+      if (result.errorType === 'DUPLICATE_STORE' || 
+          result.errorType === 'STORE_LIMIT_REACHED') {
+        return result;
+      }
+      
+      // Para otros errores, lanzar excepción con mensaje descriptivo
+      throw new Error(result.error || result.message || 'Error al crear la tienda');
+    }
+
+    console.log('✅ Tienda creada exitosamente:', result.tienda);
+    return result;
+
+  } catch (error) {
+    console.error('❌ Error al crear tienda:', error);
+    
+    // Diferenciar errores de red vs errores de validación
+    if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+      return {
+        success: false,
+        error: 'Error de conexión. Verifica tu internet e intenta nuevamente.'
+      };
+    }
+    
+    return {
+      success: false,
+      error: error.message
+    };
+  }
+};

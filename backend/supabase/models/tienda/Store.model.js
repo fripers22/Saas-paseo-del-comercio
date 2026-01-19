@@ -31,25 +31,12 @@ export const STORE_COLUMNS = {
   NOMBRE_TIENDA: 'nombre_tienda',
   DESCRIPCION: 'descripcion',
   ID_PROPIETARIO: 'id_propietario',
-  ID_UBICACION: 'id_ubicacion',
+  ORGANIZACION_ID: 'organizacion_id',
   REDES_SOCIALES: 'redes_sociales',
+  EMAIL_CONTACTO: 'email_contacto',
+  TELEFONO_CONTACTO: 'telefono_contacto',
+  DIRECCION: 'direccion',
   FECHA_CREACION: 'fecha_creacion',
-};
-
-/**
- * Categorías válidas para tiendas
- */
-export const STORE_CATEGORIES = {
-  TECHNOLOGY: 'technology',
-  AUTOMOTIVE: 'automotive',
-  FASHION: 'fashion',
-  FOOD: 'food',
-  TOYS: 'toys',
-  BEAUTY: 'beauty',
-  SPORTS: 'sports',
-  HOME: 'home',
-  HEALTH: 'health',
-  SERVICES: 'services',
 };
 
 // =========================================
@@ -69,8 +56,11 @@ export class StoreModel {
     this.nombre_tienda = data.nombre_tienda || '';
     this.descripcion = data.descripcion || '';
     this.id_propietario = data.id_propietario || null;
-    this.id_ubicacion = data.id_ubicacion || null;
+    this.organizacion_id = data.organizacion_id || null;
     this.redes_sociales = data.redes_sociales || null;
+    this.email_contacto = data.email_contacto || null;
+    this.telefono_contacto = data.telefono_contacto || null;
+    this.direccion = data.direccion || null;
     this.fecha_creacion = data.fecha_creacion || null;
   }
 
@@ -81,20 +71,12 @@ export class StoreModel {
   validate() {
     const errors = [];
 
-    if (!this.name || this.name.trim().length < 3) {
+    if (!this.nombre_tienda || this.nombre_tienda.trim().length < 3) {
       errors.push('El nombre debe tener al menos 3 caracteres');
     }
 
-    if (!Object.values(STORE_CATEGORIES).includes(this.category)) {
-      errors.push('Categoría inválida');
-    }
-
-    if (this.email && !this.isValidEmail(this.email)) {
+    if (this.email_contacto && !this.isValidEmail(this.email_contacto)) {
       errors.push('Email inválido');
-    }
-
-    if (this.rating < 0 || this.rating > 5) {
-      errors.push('La calificación debe estar entre 0 y 5');
     }
 
     return {
@@ -119,21 +101,14 @@ export class StoreModel {
    */
   toJSON() {
     return {
-      name: this.name,
-      description: this.description,
-      category: this.category,
-      image: this.image,
-      logo: this.logo,
-      location: this.location,
-      phone: this.phone,
-      email: this.email,
-      website: this.website,
-      socialMedia: this.socialMedia,
-      rating: this.rating,
-      reviewCount: this.reviewCount,
-      businessDays: this.businessDays,
-      facadeImage: this.facadeImage,
-      facadeImageMobile: this.facadeImageMobile,
+      nombre_tienda: this.nombre_tienda,
+      descripcion: this.descripcion,
+      id_propietario: this.id_propietario,
+      organizacion_id: this.organizacion_id,
+      redes_sociales: this.redes_sociales,
+      email_contacto: this.email_contacto,
+      telefono_contacto: this.telefono_contacto,
+      direccion: this.direccion,
     };
   }
 }
@@ -156,8 +131,8 @@ export async function getAllStores(filters = {}) {
       query = query.eq(STORE_COLUMNS.ID_PROPIETARIO, filters.id_propietario);
     }
 
-    if (filters.id_ubicacion) {
-      query = query.eq(STORE_COLUMNS.ID_UBICACION, filters.id_ubicacion);
+    if (filters.organizacion_id) {
+      query = query.eq(STORE_COLUMNS.ORGANIZACION_ID, filters.organizacion_id);
     }
 
     // Ordenar
@@ -296,6 +271,47 @@ export async function searchStores(searchTerm) {
   }
 }
 
+/**
+ * Obtener tiendas por ID de propietario
+ * @param {number} propietarioId - ID del propietario (usuario)
+ * @returns {Promise<Array>} Tiendas del propietario
+ */
+export async function getStoresByPropietario(propietarioId) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from(TABLE_NAME)
+      .select('*')
+      .eq(STORE_COLUMNS.ID_PROPIETARIO, propietarioId)
+      .order(STORE_COLUMNS.FECHA_CREACION, { ascending: false });
+
+    if (error) throw error;
+    return data || [];
+  } catch (error) {
+    console.error(`❌ Error al obtener tiendas del propietario ${propietarioId}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Contar tiendas por propietario
+ * @param {number} propietarioId - ID del propietario (usuario)
+ * @returns {Promise<number>} Cantidad de tiendas
+ */
+export async function countStoresByPropietario(propietarioId) {
+  try {
+    const { count, error } = await supabaseAdmin
+      .from(TABLE_NAME)
+      .select('*', { count: 'exact', head: true })
+      .eq(STORE_COLUMNS.ID_PROPIETARIO, propietarioId);
+
+    if (error) throw error;
+    return count || 0;
+  } catch (error) {
+    console.error(`❌ Error al contar tiendas del propietario ${propietarioId}:`, error);
+    throw error;
+  }
+}
+
 // =========================================
 // EXPORTACIONES
 // =========================================
@@ -303,10 +319,11 @@ export async function searchStores(searchTerm) {
 export default {
   TABLE_NAME,
   COLUMNS: STORE_COLUMNS,
-  CATEGORIES: STORE_CATEGORIES,
   Model: StoreModel,
   getAll: getAllStores,
   getById: getStoreById,
+  getByPropietario: getStoresByPropietario,
+  countByPropietario: countStoresByPropietario,
   create: createStore,
   update: updateStore,
   delete: deleteStore,

@@ -1,4 +1,5 @@
 import { IconChevronDown, IconCheck, IconX } from '@tabler/icons-react';
+import { useState, useEffect, useRef } from 'react';
 import { AVAILABLE_COLORS, DEFAULT_TAG_COLOR } from '../constants/colors';
 import styles from './_tags.module.css'; 
 
@@ -9,9 +10,40 @@ export const ColorPicker = ({
   setShowColorPicker,
   colorPickerRef
 }) => {
+  const [popupPosition, setPopupPosition] = useState({ top: 0, left: 0 });
+  const selectorRef = useRef(null);
+  
+  // Calcular posición del popup cuando se abre y actualizar en scroll
+  useEffect(() => {
+    if (!showColorPicker || !selectorRef.current) return;
+    
+    const updatePosition = () => {
+      if (selectorRef.current) {
+        const rect = selectorRef.current.getBoundingClientRect();
+        setPopupPosition({
+          top: rect.bottom + 8,
+          left: rect.left
+        });
+      }
+    };
+    
+    // Calcular posición inicial
+    updatePosition();
+    
+    // Actualizar posición cuando se hace scroll
+    window.addEventListener('scroll', updatePosition, true);
+    window.addEventListener('resize', updatePosition);
+    
+    return () => {
+      window.removeEventListener('scroll', updatePosition, true);
+      window.removeEventListener('resize', updatePosition);
+    };
+  }, [showColorPicker]);
+  
   return (
     <div ref={colorPickerRef} className={styles["tag-color-picker-wrapper"]}>
       <div 
+        ref={selectorRef}
         className={styles["color-selector"]}
         onClick={() => setShowColorPicker(!showColorPicker)}
         title="Cambiar color del icono"
@@ -27,7 +59,13 @@ export const ColorPicker = ({
       </div>
       
       {showColorPicker && (
-        <div className={styles["color-picker-popup"]}>
+        <div 
+          className={styles["color-picker-popup"]}
+          style={{
+            top: `${popupPosition.top}px`,
+            left: `${popupPosition.left}px`
+          }}
+        >
           <button 
             className={styles["close-popup-btn"]}
             onClick={(e) => {
@@ -41,9 +79,9 @@ export const ColorPicker = ({
           <h4>Seleccionar color</h4>
           
           <div className={styles["color-grid"]}>
-            {AVAILABLE_COLORS.map((color) => (
+            {AVAILABLE_COLORS.map((color, index) => (
               <button
-                key={color.value}
+                key={`${index}-${color.value}`}
                 type="button"
                 className={`${styles["color-option"]} ${tagColor === color.value ? styles["selected"] : ''}`}
                 onClick={(e) => {

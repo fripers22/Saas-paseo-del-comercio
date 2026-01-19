@@ -14,7 +14,6 @@ export const CARACTERISTICAS_COLUMNS = {
   PRODUCTO_ID: 'producto_id',
   NOMBRE: 'nombre',
   VALOR: 'valor',
-  UNIDAD: 'unidad',
 };
 
 /**

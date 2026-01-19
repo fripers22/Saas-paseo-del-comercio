@@ -5,6 +5,7 @@ import { useNavigate } from '../../../../lib/navigation';
 import { ConfirmModal } from '../../../../shared/components/Modal/Modal';
 import { IconPackage, IconTrash, IconX, IconCheck } from '@tabler/icons-react';
 import { useTheme } from '../../../../shared/context/ThemeContext';
+import { useUser } from '@clerk/nextjs';
 
 // Hooks
 import { useStoreForm } from './hooks/useStoreForm';
@@ -29,62 +30,125 @@ import {
   initialStoreData, 
   exampleStoreData, 
   exampleSimpleTags, 
-  exampleAdvancedTags, 
   exampleBusinessDays,
-  initialBusinessDays // Asegúrate de que esta constante exista
+  initialBusinessDays,
+  getUserStores,
+  deleteUserStore,
+  createTiendaWithRelations,
+  AVAILABLE_ICONS
 } from '../../../../shared/data/CreateStore/storeData';
-import { AVAILABLE_ICONS } from './constants/icons';
 
 export function CreateStorePage() {
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
+  const { user, isLoaded } = useUser();
 
   // Estados
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showReplaceModal, setShowReplaceModal] = useState(false);
   const [showSecurityModal, setShowSecurityModal] = useState(false);
-  const [newStoreId, setNewStoreId] = useState('');
+  const [showDuplicateModal, setShowDuplicateModal] = useState(false);
+  const [showLimitModal, setShowLimitModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [addressInput, setAddressInput] = useState('');
+  
+  // Estados de errores para cada campo
+  const [fieldErrors, setFieldErrors] = useState({
+    name: '',
+    description: '',
+    logo: '',
+    contactEmail: '',
+    contactPhone: '',
+    address: '',
+    businessDays: ''
+  });
 
   // Hooks personalizados
-  const { storeData, setStoreData, handleChange, handleSocialMediaChange } = useStoreForm(initialStoreData);
+  const { storeData, setStoreData, handleChange: originalHandleChange, handleSocialMediaChange } = useStoreForm(initialStoreData);
   const tagsHook = useTags();
   const businessDaysHook = useBusinessDays();
   const fileUploadHook = useFileUpload();
 
-  // Efecto para detectar iOS
+  // Wrapper para handleChange que limpia errores
+  const handleChange = (e) => {
+    const { name } = e.target;
+    // Limpiar error del campo cuando el usuario empieza a escribir
+    if (fieldErrors[name]) {
+      setFieldErrors(prev => ({ ...prev, [name]: '' }));
+    }
+    originalHandleChange(e);
+  };
+
+  // Helper para actualizar dirección desde el componente hijo
+  useEffect(() => {
+    window.__updateStoreAddress = (address) => {
+      setStoreData(prev => ({
+        ...prev,
+        location: {
+          ...prev.location,
+          address: address
+        }
+      }));
+    };
+    return () => {
+      delete window.__updateStoreAddress;
+    };
+  }, [setStoreData]);
+
+  // Limpiar error de logo cuando se sube uno
+  useEffect(() => {
+    if (fileUploadHook.logoPreview && fieldErrors.logo) {
+      setFieldErrors(prev => ({ ...prev, logo: '' }));
+    }
+  }, [fileUploadHook.logoPreview]);
+
+  // Limpiar error de horarios cuando se selecciona un día
+  useEffect(() => {
+    const selectedDays = businessDaysHook.businessDays.filter(day => day.selected);
+    if (selectedDays.length > 0 && fieldErrors.businessDays) {
+      setFieldErrors(prev => ({ ...prev, businessDays: '' }));
+    }
+  }, [businessDaysHook.businessDays]);
+
+  // Verificar límite de tiendas al cargar
+  useEffect(() => {
+    const checkStoreLimit = async () => {
+      if (!isLoaded || !user) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/tiendas/check-limit?clerkUserId=${user.id}`);
+        const result = await response.json();
+
+        if (result.success && !result.canCreate) {
+          setShowLimitModal(true);
+        }
+      } catch (error) {
+        console.error('Error al verificar límite de tiendas:', error);
+      }
+    };
+
+    checkStoreLimit();
+  }, [isLoaded, user]);
+
+  // Efecto para detectar iOS y ajustar inputs de tiempo
   useEffect(() => {
     if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
       document.documentElement.classList.add('ios-device');
       
-      document.addEventListener('DOMContentLoaded', function() {
-        const timeInputs = document.querySelectorAll('.time-input');
-        timeInputs.forEach(input => {
-          input.closest('.time-input-wrapper')?.classList.add('ios-fix');
-          input.setAttribute('type', 'time');
-          
-          setTimeout(() => {
-            input.style.fontSize = '1rem';
-            input.style.width = '90px';
-          }, 100);
-        });
+      const timeInputs = document.querySelectorAll('.time-input');
+      timeInputs.forEach(input => {
+        input.closest('.time-input-wrapper')?.classList.add('ios-fix');
+        input.setAttribute('type', 'time');
+        
+        setTimeout(() => {
+          input.style.fontSize = '1rem';
+          input.style.width = '90px';
+        }, 100);
       });
     }
   }, []);
-
-  // Efecto para popups
-  useEffect(() => {
-    if (tagsHook.showIconPicker || tagsHook.showColorPicker) {
-      document.body.classList.add('popup-open');
-    } else {
-      document.body.classList.remove('popup-open');
-    }
-    
-    return () => {
-      document.body.classList.remove('popup-open');
-    };
-  }, [tagsHook.showIconPicker, tagsHook.showColorPicker]);
 
   const backgroundStyle = {
     minHeight: '100vh',
@@ -126,35 +190,95 @@ export function CreateStorePage() {
     }));
   };
 
+  const scrollToField = (fieldId) => {
+    const element = document.getElementById(fieldId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      element.focus();
+      // Añadir efecto visual
+      element.style.borderColor = '#f44336';
+      element.style.boxShadow = '0 0 0 2px rgba(244, 67, 54, 0.2)';
+      setTimeout(() => {
+        element.style.borderColor = '';
+        element.style.boxShadow = '';
+      }, 3000);
+    }
+  };
+
   const validateForm = () => {
-    const errors = [];
+    const newErrors = {
+      name: '',
+      description: '',
+      logo: '',
+      contactEmail: '',
+      contactPhone: '',
+      address: '',
+      businessDays: ''
+    };
     
+    let firstErrorField = null;
+    
+    // Validar nombre
     if (!storeData.name.trim()) {
-      errors.push('El nombre de la tienda es requerido');
+      newErrors.name = 'El nombre de la tienda es obligatorio';
+      if (!firstErrorField) firstErrorField = 'name';
     }
     
+    // Validar descripción
     if (!storeData.description.trim()) {
-      errors.push('La descripción es requerida');
+      newErrors.description = 'La descripción es obligatoria';
+      if (!firstErrorField) firstErrorField = 'description';
     }
     
-    if (!storeData.category) {
-      errors.push('La categoría es requerida');
+    // Validar logo
+    if (!fileUploadHook.logoPreview) {
+      newErrors.logo = 'El logo de la tienda es obligatorio';
+      if (!firstErrorField) firstErrorField = 'logo-upload';
     }
     
+    // Validar email
     if (!storeData.contactEmail.trim()) {
-      errors.push('El email de contacto es requerido');
+      newErrors.contactEmail = 'El email de contacto es obligatorio';
+      if (!firstErrorField) firstErrorField = 'contactEmail';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(storeData.contactEmail)) {
-      errors.push('El email no es válido');
+      newErrors.contactEmail = 'El email no es válido';
+      if (!firstErrorField) firstErrorField = 'contactEmail';
     }
     
-    return errors;
+    // Validar teléfono
+    if (!storeData.contactPhone.trim()) {
+      newErrors.contactPhone = 'El teléfono de contacto es obligatorio';
+      if (!firstErrorField) firstErrorField = 'contactPhone';
+    }
+    
+    // Validar dirección (si está habilitada)
+    if (storeData.location.enabled && !storeData.location.address.trim()) {
+      newErrors.address = 'La dirección es obligatoria cuando la ubicación está habilitada';
+      if (!firstErrorField) firstErrorField = 'address-input';
+    }
+    
+    // Validar horarios (al menos un día seleccionado)
+    const selectedDays = businessDaysHook.businessDays.filter(day => day.selected);
+    if (selectedDays.length === 0) {
+      newErrors.businessDays = 'Debes seleccionar al menos un día de apertura';
+      if (!firstErrorField) firstErrorField = 'business-days-section';
+    }
+    
+    setFieldErrors(newErrors);
+    
+    // Si hay errores, hacer scroll al primero
+    if (firstErrorField) {
+      scrollToField(firstErrorField);
+      return false;
+    }
+    
+    return true;
   };
 
   const isExampleData = () => {
     const basicDataMatch = 
       storeData.name === exampleStoreData.name &&
       storeData.description === exampleStoreData.description &&
-      storeData.category === exampleStoreData.category &&
       storeData.contactEmail === exampleStoreData.contactEmail;
     
     let tagsMatch = false;
@@ -179,10 +303,20 @@ export function CreateStorePage() {
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    const errors = validateForm();
-    if (errors.length > 0) {
-      alert(`⚠️ Por favor corrige los siguientes errores:\n\n• ${errors.join('\n• ')}`);
-      return;
+    // Asegurar que la dirección se guarde si hay texto en el input
+    if (storeData.location.enabled && addressInput.trim()) {
+      setStoreData(prev => ({
+        ...prev,
+        location: {
+          ...prev.location,
+          address: addressInput
+        }
+      }));
+    }
+    
+    const isValid = validateForm();
+    if (!isValid) {
+      return; // validateForm ya muestra los errores y hace scroll
     }
     
     const exampleData = isExampleData();
@@ -194,7 +328,7 @@ export function CreateStorePage() {
     
     setLoading(true);
     
-    const existingStores = JSON.parse(localStorage.getItem('userStores')) || [];
+    const existingStores = getUserStores();
     
     if (existingStores.length > 0) {
       setShowReplaceModal(true);
@@ -205,10 +339,14 @@ export function CreateStorePage() {
     createNewStore();
   };
 
-  const createNewStore = () => {
+  const createNewStore = async () => {
     try {
-      const storeId = 'store_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-      
+      // Verificar autenticación
+      if (!isLoaded || !user) {
+        alert('⚠️ Por favor inicia sesión para crear una tienda.');
+        return;
+      }
+
       const businessDaysData = businessDaysHook.businessDays.map(day => ({
         id: day.id,
         label: day.label,
@@ -219,29 +357,30 @@ export function CreateStorePage() {
         closeTime: day.closeTime
       }));
       
-      const newStore = {
-        id: storeId,
+      const storeDataToSave = {
         ...storeData,
         tags: tagsHook.tags,
-        businessDays: businessDaysData,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        businessDays: businessDaysData
       };
       
-      localStorage.setItem(`store_${storeId}`, JSON.stringify(newStore));
+      // Usar la función de creación en Supabase
+      const result = await createTiendaWithRelations(storeDataToSave, user.id);
       
-      const userStores = JSON.parse(localStorage.getItem('userStores')) || [];
-      userStores.push(newStore);
-      localStorage.setItem('userStores', JSON.stringify(userStores));
-      
-      localStorage.setItem(`products_${storeId}`, JSON.stringify([]));
-      
-      setNewStoreId(storeId);
-      setShowSuccessModal(true);
+      if (result.success) {
+        setShowSuccessModal(true);
+      } else if (result.errorType === 'DUPLICATE_STORE') {
+        // Mostrar modal de duplicación en lugar de alert
+        setShowDuplicateModal(true);
+      } else if (result.errorType === 'STORE_LIMIT_REACHED') {
+        // Mostrar modal de límite alcanzado
+        setShowLimitModal(true);
+      } else {
+        alert(`❌ Error al crear la tienda: ${result.error || result.message}`);
+      }
       
     } catch (error) {
       console.error('❌ Error creating store:', error);
-      alert('❌ Error al crear la tienda. Por favor, intenta de nuevo.');
+      alert(`❌ Error al crear la tienda: ${error.message}`);
     } finally {
       setLoading(false);
     }
@@ -249,12 +388,11 @@ export function CreateStorePage() {
 
   const handleReplaceStore = () => {
     try {
-      const existingStores = JSON.parse(localStorage.getItem('userStores')) || [];
+      const existingStores = getUserStores();
       
       if (existingStores.length > 0) {
         const oldStore = existingStores[0];
-        localStorage.removeItem(`store_${oldStore.id}`);
-        localStorage.removeItem(`products_${oldStore.id}`);
+        deleteUserStore(oldStore.id);
       }
       
       createNewStore();
@@ -333,16 +471,32 @@ export function CreateStorePage() {
 
   const handleGoToDashboard = () => {
     setShowSuccessModal(false);
-    navigate('/dashboard');
+    setShowDuplicateModal(false);
+    navigate(`/dashboard`);
   };
 
   const handleAddProducts = () => {
     setShowSuccessModal(false);
-    navigate('/crear-producto');
+    setShowDuplicateModal(false);
+    navigate(`/crear-producto`);
   };
 
   const handleCloseSuccessModal = () => {
     setShowSuccessModal(false);
+  };
+
+  const handleCloseDuplicateModal = () => {
+    setShowDuplicateModal(false);
+  };
+
+  const handleCloseLimitModal = () => {
+    setShowLimitModal(false);
+    navigate('/dashboard');
+  };
+
+  const handleGoToMyStore = () => {
+    setShowLimitModal(false);
+    navigate('/dashboard');
   };
 
   const handleCloseReplaceModal = () => {
@@ -395,11 +549,15 @@ export function CreateStorePage() {
         </div>
 
         <form onSubmit={handleSubmit} className={styles["create-store-form"]}>
-          <BasicInfoSection storeData={storeData} handleChange={handleChange} />
+          <BasicInfoSection 
+            storeData={storeData} 
+            handleChange={handleChange} 
+            fieldErrors={fieldErrors}
+          />
           
           <TagSystem {...tagsHook} />
           
-          <BusinessDaysSection {...businessDaysHook} />
+          <BusinessDaysSection {...businessDaysHook} fieldErrors={fieldErrors} />
           
           <LocationSection 
             storeData={storeData}
@@ -407,9 +565,14 @@ export function CreateStorePage() {
             setAddressInput={setAddressInput}
             toggleLocation={toggleLocation}
             searchLocation={searchLocation}
+            fieldErrors={fieldErrors}
           />
           
-          <ContactInfoSection storeData={storeData} handleChange={handleChange} />
+          <ContactInfoSection 
+            storeData={storeData} 
+            handleChange={handleChange}
+            fieldErrors={fieldErrors}
+          />
           
           <SocialMediaInputs 
             storeData={storeData} 
@@ -424,6 +587,8 @@ export function CreateStorePage() {
             setLogoPreview={fileUploadHook.setLogoPreview}
             setBannerPreview={fileUploadHook.setBannerPreview}
             setStoreData={setStoreData}
+            uploading={fileUploadHook.uploading}
+            fieldErrors={fieldErrors}
           />
           
           <SummarySection 
@@ -445,7 +610,7 @@ export function CreateStorePage() {
             <button 
               type="submit" 
               className={styles["btn-primary"]}
-              disabled={loading || !storeData.name || !storeData.description || !storeData.category || !storeData.contactEmail}
+              disabled={loading || !storeData.name || !storeData.description || !storeData.contactEmail}
             >
               {loading ? (
                 <>
@@ -500,6 +665,26 @@ Estás usando datos de ejemplo para crear tu tienda.
           onConfirm={handleClearAndContinue}
           onCancel={handleCloseSecurityModal}
           type="warning"
+        />
+
+        <ConfirmModal
+          isOpen={showDuplicateModal}
+          onClose={handleCloseDuplicateModal}
+          title="⚠️ Tienda Duplicada"
+          message={`Ya existe una tienda con el nombre "${String(storeData.name || '')}". Por favor, cambia el nombre de tu tienda e intenta nuevamente.`}
+          confirmText="Cerrar"
+          onConfirm={handleCloseDuplicateModal}
+          type="warning"
+        />
+
+        <ConfirmModal
+          isOpen={showLimitModal}
+          onClose={handleCloseLimitModal}
+          title="🏪 Límite de Tiendas Alcanzado"
+          message="Actualmente el límite es de 1 tienda por usuario. Ya tienes una tienda creada. Puedes administrarla desde tu dashboard."
+          confirmText="Ir a Mi Tienda"
+          onConfirm={handleGoToMyStore}
+          type="info"
         />
       </div>
     </div>

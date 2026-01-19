@@ -23,6 +23,7 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange }) => {
             value={storeData.socialMedia.facebook}
             onChange={handleSocialMediaChange}
             placeholder="https://facebook.com/tu-pagina"
+            maxLength={200}
           />
         </div>
         <small className={styles["form-help"]}>URL completa de tu página de Facebook</small>
@@ -41,6 +42,7 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange }) => {
             value={storeData.socialMedia.instagram}
             onChange={handleSocialMediaChange}
             placeholder="https://instagram.com/tu_usuario"
+            maxLength={200}
           />
         </div>
         <small className={styles["form-help"]}>URL completa de tu perfil de Instagram</small>
@@ -59,6 +61,7 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange }) => {
             value={storeData.socialMedia.tiktok}
             onChange={handleSocialMediaChange}
             placeholder="https://tiktok.com/@tu_usuario"
+            maxLength={200}
           />
         </div>
         <small className={styles["form-help"]}>URL completa de tu perfil de TikTok</small>
@@ -77,6 +80,7 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange }) => {
             value={storeData.socialMedia.whatsapp}
             onChange={handleSocialMediaChange}
             placeholder="+34123456789"
+            maxLength={20}
           />
         </div>
         <small className={styles["form-help"]}>Número de WhatsApp con código de país</small>

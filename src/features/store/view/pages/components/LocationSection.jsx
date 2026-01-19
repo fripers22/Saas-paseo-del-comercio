@@ -6,7 +6,8 @@ export const LocationSection = ({
   addressInput,
   setAddressInput,
   toggleLocation,
-  searchLocation
+  searchLocation,
+  fieldErrors = {}
 }) => {
   return (
     <div className={styles["location-section"]}>
@@ -32,10 +33,21 @@ export const LocationSection = ({
             <div className={styles["address-search"]}>
               <input
                 type="text"
-                value={addressInput}
-                onChange={(e) => setAddressInput(e.target.value)}
+                id="address-input"
+                value={storeData.location.address || addressInput}
+                onChange={(e) => {
+                  const newAddress = e.target.value;
+                  setAddressInput(newAddress);
+                  // Actualizar directamente storeData para que se guarde
+                  if (typeof setAddressInput === 'function' && storeData.location.enabled) {
+                    // Buscar setStoreData en el padre
+                    window.__updateStoreAddress?.(newAddress);
+                  }
+                }}
                 placeholder="Ej: Calle Principal 123, Ciudad, País"
                 onKeyPress={(e) => e.key === 'Enter' && searchLocation()}
+                maxLength={200}
+                style={fieldErrors.address ? { borderColor: '#f44336' } : {}}
               />
               <button 
                 type="button" 
@@ -46,7 +58,18 @@ export const LocationSection = ({
                 Buscar
               </button>
             </div>
-            <small className={styles["form-help"]}>Ingresa tu dirección para mostrar en el mapa</small>
+            {fieldErrors.address && (
+              <small style={{ color: '#f44336', fontWeight: 'bold', display: 'block', marginTop: '5px' }}>
+                {fieldErrors.address}
+              </small>
+            )}
+            <small className={styles["form-help"]}>
+              💡 Ingresa tu dirección y presiona <strong>"Buscar"</strong> para mostrar el mapa. 
+              <br />
+              <span style={{ color: '#ff9800' }}>
+                ⚠️ Importante: Presiona "Buscar" antes de guardar para confirmar la ubicación.
+              </span>
+            </small>
           </div>
           
           {storeData.location.address && (

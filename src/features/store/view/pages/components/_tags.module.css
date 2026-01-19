@@ -13,7 +13,7 @@
   border: 2px solid var(--border-color);
   border-radius: 24px;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: var(--shadow-sm);
   animation: sectionAppear 0.6s ease-out;
@@ -22,7 +22,7 @@
 .tags-section:hover {
   box-shadow: var(--shadow-lg);
   border-color: var(--gold-accent-light);
-  transform: translateY(-3px);
+  /* Removido transform para evitar que afecte el posicionamiento de popups */
 }
 
 .tags-section::before {
@@ -97,6 +97,13 @@
   align-items: flex-start;
   width: 100%;
   flex-wrap: wrap;
+  position: relative;
+}
+
+.tag-selectors-container {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
 }
 
 .icon-selector-container,
@@ -104,6 +111,18 @@
   flex: 1;
   min-width: 140px;
   position: relative;
+}
+
+/* Wrapper para el icon picker */
+.tag-icon-picker-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Wrapper para el color picker */
+.tag-color-picker-wrapper {
+  position: relative;
+  flex-shrink: 0;
 }
 
 .icon-selector,
@@ -119,7 +138,105 @@
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   width: 100%;
   min-height: 56px;
+  max-height: 56px; /* Altura fija para evitar cambios */
   box-sizing: border-box;
+}
+
+/* Popup flotante del selector de iconos */
+.icon-picker-popup {
+  position: fixed;
+  z-index: 9999;
+  background: var(--card-bg);
+  border: 2px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  padding: 20px;
+  min-width: 450px;
+  max-width: 450px;
+  animation: popupAppear 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Popup flotante del selector de colores */
+.color-picker-popup {
+  position: fixed;
+  z-index: 9999;
+  background: var(--card-bg);
+  border: 2px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  padding: 20px;
+  min-width: 350px;
+  max-width: 400px;
+  max-height: 550px;
+  overflow-y: auto;
+  animation: popupAppear 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes popupAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scrollbar personalizada para los popups */
+.icon-picker-popup::-webkit-scrollbar,
+.color-picker-popup::-webkit-scrollbar {
+  width: 8px;
+}
+
+.icon-picker-popup::-webkit-scrollbar-track,
+.color-picker-popup::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+  border-radius: 10px;
+}
+
+.icon-picker-popup::-webkit-scrollbar-thumb,
+.color-picker-popup::-webkit-scrollbar-thumb {
+  background: var(--gold-accent);
+  border-radius: 10px;
+}
+
+.icon-picker-popup::-webkit-scrollbar-thumb:hover,
+.color-picker-popup::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-accent-light);
+}
+
+/* Botón para cerrar el popup */
+.close-popup-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--bg-tertiary);
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 20px;
+  color: var(--text-secondary);
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.close-popup-btn:hover {
+  background: var(--color-error);
+  color: white;
+  border-color: var(--color-error);
+  transform: scale(1.1);
+}
+
+/* Contenedor del buscador de iconos */
+.icon-search-container {
+  position: relative;
+  margin-bottom: 15px;
 }
 
 .icon-selector:hover,
@@ -271,19 +388,43 @@
   background: var(--bg-tertiary);
   border-radius: 20px;
   display: inline-block;
+  width: 100%;
 }
 
 .icons-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  max-height: 300px;
+  max-height: 350px;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 15px;
   background: var(--bg-tertiary);
   border-radius: 12px;
   border: 2px solid var(--border-color);
-  margin-top: 10px;
+}
+
+/* Scrollbar personalizada para el grid de iconos */
+.icons-grid::-webkit-scrollbar,
+.color-grid::-webkit-scrollbar {
+  width: 8px;
+}
+
+.icons-grid::-webkit-scrollbar-track,
+.color-grid::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+  border-radius: 10px;
+}
+
+.icons-grid::-webkit-scrollbar-thumb,
+.color-grid::-webkit-scrollbar-thumb {
+  background: var(--gold-accent);
+  border-radius: 10px;
+}
+
+.icons-grid::-webkit-scrollbar-thumb:hover,
+.color-grid::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-accent-light);
 }
 
 .icon-item {
@@ -366,6 +507,8 @@
   background: var(--bg-tertiary);
   border-radius: 12px;
   border: 2px solid var(--border-color);
+  max-height: 300px; /* Altura máxima con scroll */
+  overflow-y: auto;
 }
 
 .color-option {

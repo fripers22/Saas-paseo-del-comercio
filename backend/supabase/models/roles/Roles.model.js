@@ -34,6 +34,7 @@ export const TIPOS_ROL = {
   ADMIN: 'admin',
   PROPIETARIO: 'propietario',
   CLIENTE: 'cliente',
+  EMPRENDEDOR: 'emprendedor',
 };
 
 // =========================================

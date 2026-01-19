@@ -12,7 +12,7 @@
  * @created 2026-01-15
  */
 
-import { supabaseClient } from '../../config/supabase.client.config.js';
+import { supabaseAdmin } from '../../config/supabase.client.config.js';
 
 // =========================================
 // DEFINICIÓN DEL MODELO
@@ -41,7 +41,7 @@ export const HORARIO_COLUMNS = {
  */
 export async function getAllHorarios(filters = {}) {
   try {
-    let query = supabaseClient.from(TABLE_NAME).select('*');
+    let query = supabaseAdmin.from(TABLE_NAME).select('*');
 
     if (filters.tienda_id) {
       query = query.eq(HORARIO_COLUMNS.TIENDA_ID, filters.tienda_id);
@@ -71,7 +71,7 @@ export async function getAllHorarios(filters = {}) {
  */
 export async function getHorariosByTienda(tiendaId) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(HORARIO_COLUMNS.TIENDA_ID, tiendaId)
@@ -90,7 +90,7 @@ export async function getHorariosByTienda(tiendaId) {
  */
 export async function createHorario(horarioData) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .insert(horarioData)
       .select()

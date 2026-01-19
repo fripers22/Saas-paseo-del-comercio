@@ -12,11 +12,12 @@ import FormActions from './components/FormActions';
 import SecurityModal from './components/modals/SecurityModal';
 import SuccessModal from './components/modals/SuccessModal';
 import ClearFormModal from './components/modals/ClearFormModal';
+import ErrorModal from './components/modals/ErrorModal';
 import { useProductForm } from './hooks/useProductForm';
 import styles from './CreateProductPage.module.css';
 
 export function CreateProductPage() {
-  const { theme, isDark } = useTheme();
+  const { isDark } = useTheme();
   const {
     productData,
     simpleTags,
@@ -24,13 +25,30 @@ export function CreateProductPage() {
     imagePreviews,
     loading,
     showSuccessModal,
+    setShowSuccessModal,
     showClearFormModal,
-    setShowClearFormModal, // ← AHORA SÍ ESTÁ DEFINIDO
+    setShowClearFormModal,
     showSecurityModal,
-    newProductId,
-    storeId,
+    showErrorModal,
+    setShowErrorModal,
+    errorMessages,
+    errorSuggestion,
+    categories,
     newSimpleTagContent,
     setNewSimpleTagContent,
+    newSimpleTagColor,
+    setNewSimpleTagColor,
+    tagIcon,
+    setTagIcon,
+    showIconPicker,
+    setShowIconPicker,
+    showColorPicker,
+    setShowColorPicker,
+    searchIcon,
+    setSearchIcon,
+    iconPickerRef,
+    colorPickerRef,
+    selectIcon,
     newDetailTitle,
     setNewDetailTitle,
     newDetailDescription,
@@ -53,7 +71,8 @@ export function CreateProductPage() {
     handleClearAndContinue,
     formatPrice,
     getIconForType,
-    isExampleData
+    LIMITS,
+    fieldErrors
   } = useProductForm();
 
   // Estilo de fondo dinámico (inline styles)
@@ -82,14 +101,31 @@ export function CreateProductPage() {
           <BasicInfoSection 
             productData={productData}
             onChange={handleChange}
+            categories={categories}
+            LIMITS={LIMITS}
+            fieldErrors={fieldErrors}
           />
           
           <SimpleTagsSection
             simpleTags={simpleTags}
             newSimpleTagContent={newSimpleTagContent}
             setNewSimpleTagContent={setNewSimpleTagContent}
+            newSimpleTagColor={newSimpleTagColor}
+            setNewSimpleTagColor={setNewSimpleTagColor}
+            tagIcon={tagIcon}
+            setTagIcon={setTagIcon}
+            showIconPicker={showIconPicker}
+            setShowIconPicker={setShowIconPicker}
+            showColorPicker={showColorPicker}
+            setShowColorPicker={setShowColorPicker}
+            searchIcon={searchIcon}
+            setSearchIcon={setSearchIcon}
+            iconPickerRef={iconPickerRef}
+            colorPickerRef={colorPickerRef}
+            selectIcon={selectIcon}
             addSimpleTag={addSimpleTag}
             removeSimpleTag={removeSimpleTag}
+            LIMITS={LIMITS}
           />
           
           <CustomDetailsSection
@@ -103,12 +139,15 @@ export function CreateProductPage() {
             updateCustomDetailTitle={updateCustomDetailTitle}
             updateCustomDetailDescription={updateCustomDetailDescription}
             getIconForType={getIconForType}
+            LIMITS={LIMITS}
           />
           
           <ImagesSection
             imagePreviews={imagePreviews}
             onImageUpload={handleImageUpload}
             onRemoveImage={removeImage}
+            fieldErrors={fieldErrors}
+            LIMITS={LIMITS}
           />
           
           <SummarySection
@@ -140,6 +179,13 @@ export function CreateProductPage() {
           isOpen={showClearFormModal}
           onClose={() => setShowClearFormModal(false)}
           onConfirm={clearForm}
+        />
+        
+        <ErrorModal
+          isOpen={showErrorModal}
+          onClose={() => setShowErrorModal(false)}
+          errors={errorMessages}
+          suggestion={errorSuggestion}
         />
       </div>
     </div>

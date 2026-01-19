@@ -1,4 +1,4 @@
-import { IconPhoto, IconCheck, IconTrash } from '@tabler/icons-react';
+import { IconPhoto, IconCheck, IconTrash, IconLoader } from '@tabler/icons-react';
 import styles from './_image-upload.module.css';
 
 export const ImageUpload = ({
@@ -8,7 +8,9 @@ export const ImageUpload = ({
   handleBannerUpload,
   setLogoPreview,
   setBannerPreview,
-  setStoreData
+  setStoreData,
+  uploading = false,
+  fieldErrors = {}
 }) => {
   const removeLogo = () => {
     setLogoPreview('');
@@ -26,18 +28,27 @@ export const ImageUpload = ({
         <IconPhoto size={24} style={{ marginRight: '10px' }} />
         Imágenes de la Tienda
       </h2>
-      <p className={styles["section-subtitle"]}>Sube imágenes para personalizar tu tienda (opcional, máximo 5MB cada una)</p>
+      <p className={styles["section-subtitle"]}>Sube el logo de tu tienda (obligatorio) y un banner (opcional)</p>
       
       <div className={styles["image-upload-group"]}>
         <div className={styles["image-upload"]}>
-          <label>Logo de la Tienda</label>
-          <div className={styles["upload-area"]}>
-            {logoPreview ? (
+          <label>Logo de la Tienda *</label>
+          <div 
+            id="logo-upload"
+            className={styles["upload-area"]}
+            style={fieldErrors.logo ? { borderColor: '#f44336', boxShadow: '0 0 0 2px rgba(244, 67, 54, 0.1)' } : {}}
+          >
+            {uploading ? (
+              <>
+                <IconLoader size={48} color="var(--gold-accent)" style={{ marginBottom: '15px', animation: 'spin 1s linear infinite' }} />
+                <p>Subiendo imagen...</p>
+              </>
+            ) : logoPreview ? (
               <>
                 <img src={logoPreview} alt="Logo preview" className={styles["image-preview"]} />
                 <p className={styles["upload-success"]}>
                   <IconCheck size={16} style={{ marginRight: '5px' }} />
-                  Logo subido
+                  Logo subido a Contabo S3
                 </p>
                 <p className={styles["upload-hint"]}>Toca para cambiar</p>
               </>
@@ -53,6 +64,7 @@ export const ImageUpload = ({
               accept="image/*"
               onChange={(e) => handleLogoUpload(e, setStoreData)}
               className={styles["file-input"]}
+              disabled={uploading}
             />
           </div>
           {logoPreview && (
@@ -65,17 +77,27 @@ export const ImageUpload = ({
               Eliminar logo
             </button>
           )}
+          {fieldErrors.logo && (
+            <small style={{ color: '#f44336', fontWeight: 'bold', display: 'block', marginTop: '10px' }}>
+              {fieldErrors.logo}
+            </small>
+          )}
         </div>
 
         <div className={styles["image-upload"]}>
-          <label>Banner de la Tienda</label>
+          <label>Banner de la Tienda (opcional)</label>
           <div className={styles["upload-area"]}>
-            {bannerPreview ? (
+            {uploading ? (
+              <>
+                <IconLoader size={48} color="var(--gold-accent)" style={{ marginBottom: '15px', animation: 'spin 1s linear infinite' }} />
+                <p>Subiendo imagen...</p>
+              </>
+            ) : bannerPreview ? (
               <>
                 <img src={bannerPreview} alt="Banner preview" className={styles["image-preview"]} />
                 <p className={styles["upload-success"]}>
                   <IconCheck size={16} style={{ marginRight: '5px' }} />
-                  Banner subido
+                  Banner subido a Contabo S3
                 </p>
                 <p className={styles["upload-hint"]}>Toca para cambiar</p>
               </>
@@ -91,6 +113,7 @@ export const ImageUpload = ({
               accept="image/*"
               onChange={(e) => handleBannerUpload(e, setStoreData)}
               className={styles["file-input"]}
+              disabled={uploading}
             />
           </div>
           {bannerPreview && (

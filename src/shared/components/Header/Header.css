@@ -302,6 +302,98 @@
   letter-spacing: 0.5px;
 }
 
+/* Botón Crear Tienda */
+.create-store-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  background: linear-gradient(135deg, #ffffff, #f5f5f5, #fbbf24, #ffffff);
+  background-size: 300% 300%;
+  border: 1px solid #e0e0e0;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  animation: shine-effect 8s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes shine-effect {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.create-store-btn::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  transform: rotate(45deg);
+  animation: mirror-shine 8s ease-in-out infinite;
+}
+
+@keyframes mirror-shine {
+  0% {
+    left: -50%;
+  }
+  50% {
+    left: 150%;
+  }
+  100% {
+    left: -50%;
+  }
+}
+
+.create-store-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
+  animation-duration: 4s;
+}
+
+.create-store-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.create-store-btn svg {
+  flex-shrink: 0;
+}
+
+/* En modo oscuro */
+:root[data-theme='dark'] .create-store-btn {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
+  background-size: 300% 300%;
+  border-color: #f59e0b;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+}
+
+:root[data-theme='dark'] .create-store-btn:hover {
+  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
+}
+
 /* Botones de autenticación */
 .header-auth {
   display: flex;
@@ -386,10 +478,23 @@
   .theme-toggle-text {
     display: none;
   }
+
+  .create-store-btn {
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .create-store-btn span {
+    display: none;
+  }
 }
 
 /* ===== RESPONSIVE MÓVILES (768px) ===== */
 @media (max-width: 768px) {
+  .create-store-btn {
+    display: none;
+  }
+
   .site-header {
     position: sticky;
     top: 0;
@@ -629,6 +734,63 @@
     border: 2px solid var(--color-accent-gold);
     color: var(--btn-primary-text);
     font-weight: 700;
+  }
+
+  /* Botón Crear Tienda en menú móvil */
+  .mobile-menu-create-store-btn {
+    width: 90%;
+    max-width: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    margin: 0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 50px;
+    background: linear-gradient(135deg, #ffffff, #f5f5f5, #fbbf24, #ffffff);
+    background-size: 300% 300%;
+    border: 2px solid #e0e0e0;
+    color: #000000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    animation: shine-effect 3s ease-in-out infinite;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mobile-menu-create-store-btn::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      45deg,
+      transparent,
+      rgba(255, 255, 255, 0.3),
+      transparent
+    );
+    transform: rotate(45deg);
+    animation: mirror-shine 3s ease-in-out infinite;
+  }
+
+  .mobile-menu-create-store-btn svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  :root[data-theme='dark'] .mobile-menu-create-store-btn {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
+    background-size: 300% 300%;
+    border-color: #f59e0b;
+    color: #000000;
+    box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
   }
 
   /* Hover desactivado en móviles */

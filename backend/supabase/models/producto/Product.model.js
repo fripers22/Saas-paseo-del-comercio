@@ -42,19 +42,13 @@ export const PRODUCT_COLUMNS = {
 };
 
 /**
- * Categorías válidas para productos
+ * Estados válidos para productos (según enum en BD)
  */
-export const PRODUCT_CATEGORIES = {
-  TECHNOLOGY: 'technology',
-  AUTOMOTIVE: 'automotive',
-  FASHION: 'fashion',
-  FOOD: 'food',
-  TOYS: 'toys',
-  BEAUTY: 'beauty',
-  SPORTS: 'sports',
-  HOME: 'home',
-  HEALTH: 'health',
-  SERVICES: 'services',
+export const PRODUCT_ESTADOS = {
+  PUBLICADO: 'publicado',
+  AGOTADO: 'agotado',
+  ELIMINADO: 'eliminado',
+  INACTIVO: 'inactivo',
 };
 
 // =========================================
@@ -63,6 +57,7 @@ export const PRODUCT_CATEGORIES = {
 
 /**
  * Clase Product - Modelo de datos para productos
+ * Alineado 100% con la estructura de Supabase
  */
 export class ProductModel {
   /**
@@ -70,23 +65,19 @@ export class ProductModel {
    * @param {Object} data - Datos del producto
    */
   constructor(data = {}) {
+    // Campos obligatorios de la BD
     this.id = data.id || null;
-    this.store_id = data.store_id || data.storeId || null;
-    this.name = data.name || '';
-    this.description = data.description || '';
-    this.price = data.price || 0;
-    this.originalPrice = data.originalPrice || data.price || 0;
-    this.discount = data.discount || 0;
-    this.image = data.image || null;
-    this.category = data.category || PRODUCT_CATEGORIES.TECHNOLOGY;
-    this.subcategory = data.subcategory || '';
-    this.rating = data.rating || 5.0;
-    this.reviewCount = data.reviewCount || 0;
-    this.stock = data.stock || 0;
-    this.isFeatured = data.isFeatured || false;
-    this.isNew = data.isNew || false;
-    this.created_at = data.created_at || null;
-    this.updated_at = data.updated_at || null;
+    this.fecha_creacion = data.fecha_creacion || null;
+    this.fecha_actualizacion = data.fecha_actualizacion || null;
+    this.tienda_id = data.tienda_id || data.store_id || null; // Soporta ambos nombres
+    this.categoria_id = data.categoria_id || data.category_id || null;
+    this.nombre = data.nombre || data.name || '';
+    this.descripcion = data.descripcion || data.description || '';
+    this.precio_base = data.precio_base || data.price || 0;
+    this.cantidad = data.cantidad || data.stock || 0;
+    this.calificacion_promedio = data.calificacion_promedio || data.rating || 0;
+    this.total_valoracion = data.total_valoracion || data.reviewCount || 0;
+    this.estado_producto = data.estado_producto || data.status || 'publicado';
   }
 
   /**
@@ -96,32 +87,33 @@ export class ProductModel {
   validate() {
     const errors = [];
 
-    if (!this.name || this.name.trim().length < 3) {
+    if (!this.nombre || this.nombre.trim().length < 3) {
       errors.push('El nombre debe tener al menos 3 caracteres');
     }
 
-    if (!this.store_id) {
-      errors.push('El producto debe pertenecer a una tienda (store_id requerido)');
+    if (!this.tienda_id) {
+      errors.push('El producto debe pertenecer a una tienda (tienda_id requerido)');
     }
 
-    if (this.price < 0) {
+    if (!this.categoria_id) {
+      errors.push('El producto debe tener una categoría (categoria_id requerido)');
+    }
+
+    if (this.precio_base < 0) {
       errors.push('El precio no puede ser negativo');
     }
 
-    if (this.discount < 0 || this.discount > 100) {
-      errors.push('El descuento debe estar entre 0 y 100');
-    }
-
-    if (this.rating < 0 || this.rating > 5) {
+    if (this.calificacion_promedio < 0 || this.calificacion_promedio > 5) {
       errors.push('La calificación debe estar entre 0 y 5');
     }
 
-    if (this.stock < 0) {
-      errors.push('El stock no puede ser negativo');
+    if (this.cantidad < 0) {
+      errors.push('La cantidad no puede ser negativa');
     }
 
-    if (!Object.values(PRODUCT_CATEGORIES).includes(this.category)) {
-      errors.push('Categoría inválida');
+    const estadosValidos = ['publicado', 'agotado', 'eliminado', 'inactivo'];
+    if (!estadosValidos.includes(this.estado_producto)) {
+      errors.push('Estado de producto inválido');
     }
 
     return {
@@ -131,22 +123,11 @@ export class ProductModel {
   }
 
   /**
-   * Calcula el precio final con descuento
-   * @returns {number}
-   */
-  getFinalPrice() {
-    if (this.discount > 0) {
-      return this.price * (1 - this.discount / 100);
-    }
-    return this.price;
-  }
-
-  /**
    * Verifica si el producto está disponible
    * @returns {boolean}
    */
   isAvailable() {
-    return this.stock > 0;
+    return this.cantidad > 0 && this.estado_producto === 'publicado';
   }
 
   /**
@@ -154,22 +135,24 @@ export class ProductModel {
    * @returns {Object}
    */
   toJSON() {
-    return {
-      store_id: this.store_id,
-      name: this.name,
-      description: this.description,
-      price: this.price,
-      originalPrice: this.originalPrice,
-      discount: this.discount,
-      image: this.image,
-      category: this.category,
-      subcategory: this.subcategory,
-      rating: this.rating,
-      reviewCount: this.reviewCount,
-      stock: this.stock,
-      isFeatured: this.isFeatured,
-      isNew: this.isNew,
+    const json = {
+      tienda_id: this.tienda_id,
+      categoria_id: this.categoria_id,
+      nombre: this.nombre,
+      descripcion: this.descripcion,
+      precio_base: this.precio_base,
+      cantidad: this.cantidad,
+      calificacion_promedio: this.calificacion_promedio,
+      total_valoracion: this.total_valoracion,
+      estado_producto: this.estado_producto,
     };
+
+    // Solo incluir id si existe (para updates)
+    if (this.id) {
+      json.id = this.id;
+    }
+
+    return json;
   }
 }
 
@@ -331,7 +314,10 @@ export async function updateProduct(productId, updates) {
   try {
     const { data, error } = await supabaseClient
       .from(TABLE_NAME)
-      .update({ ...updates, updated_at: new Date().toISOString() })
+      .update({ 
+        ...updates, 
+        [PRODUCT_COLUMNS.FECHA_ACTUALIZACION]: new Date().toISOString() 
+      })
       .eq(PRODUCT_COLUMNS.ID, productId)
       .select()
       .single();
@@ -365,16 +351,32 @@ export async function deleteProduct(productId) {
 }
 
 /**
- * Buscar productos por nombre
+ * Buscar productos por nombre o descripción
  * @param {string} searchTerm - Término de búsqueda
+ * @param {Object} filters - Filtros adicionales
  * @returns {Promise<Array>} Productos encontrados
  */
-export async function searchProducts(searchTerm) {
+export async function searchProducts(searchTerm, filters = {}) {
   try {
-    const { data, error } = await supabaseClient
+    let query = supabaseClient
       .from(TABLE_NAME)
       .select('*')
-      .or(`name.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%`);
+      .or(`${PRODUCT_COLUMNS.NOMBRE}.ilike.%${searchTerm}%,${PRODUCT_COLUMNS.DESCRIPCION}.ilike.%${searchTerm}%`);
+
+    // Filtros adicionales
+    if (filters.tienda_id) {
+      query = query.eq(PRODUCT_COLUMNS.TIENDA_ID, filters.tienda_id);
+    }
+
+    if (filters.categoria_id) {
+      query = query.eq(PRODUCT_COLUMNS.CATEGORIA_ID, filters.categoria_id);
+    }
+
+    if (filters.estado_producto) {
+      query = query.eq(PRODUCT_COLUMNS.ESTADO_PRODUCTO, filters.estado_producto);
+    }
+
+    const { data, error } = await query;
 
     if (error) throw error;
     return data || [];
@@ -398,13 +400,15 @@ export async function updateStock(productId, quantity) {
       throw new Error('Producto no encontrado');
     }
 
-    const newStock = product.stock + quantity;
+    const newStock = product[PRODUCT_COLUMNS.CANTIDAD] + quantity;
 
     if (newStock < 0) {
       throw new Error('Stock insuficiente');
     }
 
-    return await updateProduct(productId, { stock: newStock });
+    return await updateProduct(productId, { 
+      [PRODUCT_COLUMNS.CANTIDAD]: newStock 
+    });
   } catch (error) {
     console.error(`❌ Error al actualizar stock:`, error);
     throw error;
@@ -418,7 +422,7 @@ export async function updateStock(productId, quantity) {
 export default {
   TABLE_NAME,
   COLUMNS: PRODUCT_COLUMNS,
-  CATEGORIES: PRODUCT_CATEGORIES,
+  ESTADOS: PRODUCT_ESTADOS,
   Model: ProductModel,
   getAll: getAllProducts,
   getById: getProductById,

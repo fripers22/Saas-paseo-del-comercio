@@ -12,7 +12,7 @@
  * @created 2026-01-15
  */
 
-import { supabaseClient } from '../../config/supabase.client.config.js';
+import { supabaseAdmin } from '../../config/supabase.client.config.js';
 
 // =========================================
 // DEFINICIÓN DEL MODELO
@@ -37,7 +37,7 @@ export const CATEGORIA_COLUMNS = {
  */
 export async function getAllCategorias(filters = {}) {
   try {
-    let query = supabaseClient.from(TABLE_NAME).select('*');
+    let query = supabaseAdmin.from(TABLE_NAME).select('*');
 
     if (filters.activa !== undefined) {
       query = query.eq(CATEGORIA_COLUMNS.ACTIVA, filters.activa);
@@ -59,7 +59,7 @@ export async function getAllCategorias(filters = {}) {
  */
 export async function getCategoriaById(id) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(CATEGORIA_COLUMNS.ID, id)
@@ -78,7 +78,7 @@ export async function getCategoriaById(id) {
  */
 export async function createCategoria(categoriaData) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .insert(categoriaData)
       .select()
@@ -97,7 +97,7 @@ export async function createCategoria(categoriaData) {
  */
 export async function updateCategoria(id, updates) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .update(updates)
       .eq(CATEGORIA_COLUMNS.ID, id)
@@ -117,7 +117,7 @@ export async function updateCategoria(id, updates) {
  */
 export async function deleteCategoria(id) {
   try {
-    const { error } = await supabaseClient
+    const { error } = await supabaseAdmin
       .from(TABLE_NAME)
       .delete()
       .eq(CATEGORIA_COLUMNS.ID, id);
