@@ -1,7 +1,7 @@
 'use client';
 import { useUser, UserButton } from "@clerk/nextjs";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from '../../../lib/navigation';
 import { useTheme } from '../../context/ThemeContext';
 import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
@@ -11,10 +11,40 @@ export function Header({ onNavigate }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { isSignedIn, isLoaded } = useUser();
+  const [hasStore, setHasStore] = useState(null); // null = no verificado, true = tiene tienda, false = no tiene
+  const [checkingStore, setCheckingStore] = useState(true);
+  const { isSignedIn, isLoaded, user } = useUser();
 
   const navigate = useNavigate();
   const { theme, toggleTheme, isDark } = useTheme();
+
+  // Verificar si el usuario tiene tienda registrada
+  useEffect(() => {
+    const checkUserStore = async () => {
+      if (!isLoaded || !isSignedIn || !user) {
+        setCheckingStore(false);
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
+        const result = await response.json();
+
+        if (result.success && result.data && result.data.length > 0) {
+          setHasStore(true);
+        } else {
+          setHasStore(false);
+        }
+      } catch (error) {
+        console.error('Error al verificar tienda del usuario:', error);
+        setHasStore(false);
+      } finally {
+        setCheckingStore(false);
+      }
+    };
+
+    checkUserStore();
+  }, [isLoaded, isSignedIn, user]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -65,6 +95,18 @@ export function Header({ onNavigate }) {
   const handleThemeToggle = () => {
     toggleTheme();
     setMenuOpen(false);
+  };
+
+  const handleCreateStore = () => {
+    setMenuOpen(false);
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = '/crear-tienda';
+      }, 150);
+    } else {
+      navigate('/crear-tienda');
+    }
   };
 
   return (
@@ -139,6 +181,17 @@ export function Header({ onNavigate }) {
 
         {/* Contenedor Derecho: Tema + Auth */}
         <div className="header-right">
+          {/* Botón Crear Tienda - Solo si el usuario está autenticado y NO tiene tienda */}
+          {isSignedIn && hasStore === false && (
+            <button 
+              className="create-store-btn" 
+              onClick={handleCreateStore}
+              title="Crear mi tienda"
+            >
+              <span>Crear Tienda</span>
+            </button>
+          )}
+
           {/* Botón de cambio de tema */}
           <button 
             className="theme-toggle-btn" 
@@ -206,7 +259,24 @@ export function Header({ onNavigate }) {
             },
           },
         }}
-      />
+      >
+        {hasStore === true && (
+          <UserButton.MenuItems>
+            <UserButton.Action
+              label="Panel de Administración (Tienda)"
+              labelIcon={
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="3" width="7" height="7"/>
+                  <rect x="14" y="3" width="7" height="7"/>
+                  <rect x="14" y="14" width="7" height="7"/>
+                  <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+              }
+              onClick={() => window.location.href = '/dashboard'}
+            />
+          </UserButton.MenuItems>
+        )}
+      </UserButton>
     </div>
   )}
 </div>
@@ -225,6 +295,15 @@ export function Header({ onNavigate }) {
         <div className="mobile-menu-item">
           <CategoryDropdown />
         </div>
+
+        {/* Botón Crear Tienda - Solo si está autenticado y no tiene tienda */}
+        {isSignedIn && hasStore === false && (
+          <div className="mobile-menu-item">
+            <button className="mobile-menu-create-store-btn" onClick={handleCreateStore}>
+              <span>Crear Mi Tienda</span>
+            </button>
+          </div>
+        )}
 
         {/* Botones de autenticación */}
         <div className="mobile-menu-item">

@@ -1,8 +1,7 @@
 import { IconPackage } from '@tabler/icons-react';
-import { categories } from '../../../../../shared/data/CreateStore/storeData';
 import styles from './_form-sections.module.css';
 
-export const BasicInfoSection = ({ storeData, handleChange }) => {
+export const BasicInfoSection = ({ storeData, handleChange, fieldErrors = {} }) => {
   return (
     <div className={styles['form-section']}>
       <h2>
@@ -18,13 +17,19 @@ export const BasicInfoSection = ({ storeData, handleChange }) => {
           name="name"
           value={storeData.name}
           onChange={handleChange}
-          placeholder="Ej: Boutique Elegante, Tech Store, Dulces Artesanales..."
+          placeholder="Ej: Tech Store, Boutique..."
           required
-          maxLength={50}
+          maxLength={16}
+          style={fieldErrors.name ? { borderColor: '#f44336' } : {}}
         />
-        <small className={styles['form-help']}>Elige un nombre atractivo y memorable (máx. 50 caracteres)</small>
+        {fieldErrors.name && (
+          <small style={{ color: '#f44336', fontWeight: 'bold', display: 'block', marginTop: '5px' }}>
+            {fieldErrors.name}
+          </small>
+        )}
+        <small className={styles['form-help']}>Elige un nombre corto y memorable (máx. 16 caracteres)</small>
         <div className={styles['char-counter']}>
-          {storeData.name.length}/50
+          {storeData.name.length}/16
         </div>
       </div>
 
@@ -39,28 +44,17 @@ export const BasicInfoSection = ({ storeData, handleChange }) => {
           rows="2"
           required
           maxLength={200}
+          style={fieldErrors.description ? { borderColor: '#f44336' } : {}}
         />
+        {fieldErrors.description && (
+          <small style={{ color: '#f44336', fontWeight: 'bold', display: 'block', marginTop: '5px' }}>
+            {fieldErrors.description}
+          </small>
+        )}
         <small className={styles['form-help']}>Descripción breve que aparecerá en listados y tarjetas</small>
         <div className={styles['char-counter']}>
           {storeData.description.length}/100
         </div>
-      </div>
-
-      <div className={styles['form-group']}>
-        <label htmlFor="category">Categoría *</label>
-        <select
-          id="category"
-          name="category"
-          value={storeData.category}
-          onChange={handleChange}
-          required
-        >
-          <option value="">Selecciona una categoría</option>
-          {categories.map(cat => (
-            <option key={cat} value={cat}>{cat}</option>
-          ))}
-        </select>
-        <small className={styles['form-help']}>Ayuda a los clientes a encontrar tu tienda más fácilmente</small>
       </div>
     </div>
   );

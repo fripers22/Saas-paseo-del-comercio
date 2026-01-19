@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { AVAILABLE_ICONS, DEFAULT_TAG_COLOR } from '../constants/icons';
+import { AVAILABLE_ICONS, DEFAULT_TAG_COLOR } from '../../../../../shared/data/CreateStore/storeData';
 
 export const useTags = () => {
   const [tagIcon, setTagIcon] = useState(AVAILABLE_ICONS[0]);
@@ -29,6 +29,12 @@ export const useTags = () => {
 
   const addTag = () => {
     if (tagText.trim() === '') return;
+    
+    // Límite de 10 etiquetas
+    if (tags.length >= 10) {
+      alert('⚠️ Has alcanzado el límite máximo de 10 etiquetas');
+      return;
+    }
 
     const newTag = {
       id: Date.now(),

@@ -8,7 +8,6 @@ export const AVAILABLE_COLORS = [
   { name: 'Gris', value: '#757575' },
   { name: 'Gris Claro', value: '#BDBDBD' },
   { name: 'Gris Plata', value: '#C0C0C0' },
-  { name: 'Beige', value: '#F5F5DC' },
   { name: 'Caqui', value: '#C3B091' },
   
   // ========== COLORES DEL TEMA (5) ==========
@@ -48,7 +47,7 @@ export const AVAILABLE_COLORS = [
   { name: 'Verde Lima', value: '#32CD32' },
   { name: 'Verde Menta', value: '#98FF98' },
   { name: 'Verde Jade', value: '#00A86B' },
-  { name: 'Verde Turquesa', value: '#40E0D0' },
+  { name: 'Verde Turquesa', value: '#3FE0CF' },
   
   // ========== AZULES Y CELESTES (10) ==========
   { name: 'Azul', value: '#2196F3' },
@@ -56,7 +55,7 @@ export const AVAILABLE_COLORS = [
   { name: 'Azul Marino', value: '#000080' },
   { name: 'Azul Real', value: '#4169E1' },
   { name: 'Azul Acero', value: '#4682B4' },
-  { name: 'Azul Turquesa', value: '#40E0D0' },
+  { name: 'Azul Turquesa', value: '#00CED1' },
   { name: 'Azul Zafiro', value: '#082567' },
   { name: 'Celeste', value: '#03A9F4' },
   { name: 'Cian', value: '#00BCD4' },
@@ -97,16 +96,13 @@ export const AVAILABLE_COLORS = [
   
   // ========== COLORES NATURALES (6) ==========
   { name: 'Turquesa', value: '#40E0D0' },
-  { name: 'Coral', value: '#FF7F50' },
+  { name: 'Coral', value: '#FF6F61' },
   { name: 'Salmón', value: '#FA8072' },
   { name: 'Esmeralda', value: '#50C878' },
   { name: 'Aguamarina', value: '#7FFFD4' },
   { name: 'Perla', value: '#FDEEF4' },
   
-  // ========== COLORES METÁLICOS (4) ==========
-  { name: 'Plata', value: '#C0C0C0' },
-  { name: 'Bronce', value: '#CD7F32' },
-  { name: 'Cobre', value: '#B87333' },
+  // ========== COLORES METÁLICOS (1) ==========
   { name: 'Latón', value: '#B5A642' },
 ];
 

@@ -4,7 +4,7 @@
  * =========================================
  */
 
-import { supabaseClient } from '../../config/supabase.client.config.js';
+import { supabaseAdmin } from '../../config/supabase.client.config.js';
 
 export const TABLE_NAME = 'imagen_tienda';
 
@@ -21,7 +21,7 @@ export const IMAGEN_TIENDA_COLUMNS = {
 
 export async function getImagenesByTienda(tiendaId) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(IMAGEN_TIENDA_COLUMNS.TIENDA_ID, tiendaId)
@@ -35,6 +35,23 @@ export async function getImagenesByTienda(tiendaId) {
   }
 }
 
+export async function createImagenTienda(imagenData) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from(TABLE_NAME)
+      .insert([imagenData])
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('❌ Error al crear imagen de tienda:', error);
+    throw error;
+  }
+}
+
 export default {
   getByTienda: getImagenesByTienda,
+  create: createImagenTienda,
 };

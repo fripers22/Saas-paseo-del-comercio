@@ -183,6 +183,7 @@
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--spacing-md);
   margin-top: var(--spacing-md);
+  overflow-y: hidden; /* Evita el scroll vertical */
 }
 
 .detailCard {

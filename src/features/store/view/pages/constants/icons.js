@@ -412,9 +412,7 @@ export const AVAILABLE_ICONS = [
     name: 'Pincel', 
     component: IconBrush, 
     defaultColor: '#9C27B0' 
-  },
-  ,
-  // ... resto de iconos
+  }
 ];
 
 export const DEFAULT_TAG_COLOR = '#000000';

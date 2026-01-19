@@ -19,7 +19,8 @@ export const BusinessDaysSection = (props) => {
     selectWeekdays,
     selectWeekend,
     deselectAllDays,
-    markAllClosed
+    markAllClosed,
+    fieldErrors = {}
   } = props;
 
   const selectedDaysCount = businessDays.filter(day => day.selected && !day.closed).length;
@@ -33,13 +34,18 @@ export const BusinessDaysSection = (props) => {
   };
 
   return (
-    <div className={styles["business-days-section"]}>
+    <div className={styles["business-days-section"]} id="business-days-section">
       <div className={styles["business-days-header"]}>
         <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
           <IconCalendar size={22} />
-          Horarios de Atención
+          Horarios de Atención *
         </h3>
         <p>Selecciona los días de atención y configura los horarios</p>
+        {fieldErrors.businessDays && (
+          <small style={{ color: '#f44336', fontWeight: 'bold', display: 'block', marginTop: '5px' }}>
+            {fieldErrors.businessDays}
+          </small>
+        )}
       </div>
 
       <DaySelector

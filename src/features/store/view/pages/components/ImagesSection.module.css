@@ -60,6 +60,24 @@
   background: rgba(245, 196, 0, 0.05);
 }
 
+.uploadError {
+  border-color: #dc3545 !important;
+  background: rgba(220, 53, 69, 0.05) !important;
+}
+
+.uploadError:hover {
+  border-color: #c82333 !important;
+  background: rgba(220, 53, 69, 0.08) !important;
+}
+
+.errorText {
+  display: block;
+  color: #dc3545;
+  font-size: 0.875rem;
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
 .imageUploadArea input[type="file"] {
   position: absolute;
   top: 0;

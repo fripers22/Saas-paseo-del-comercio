@@ -352,7 +352,7 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
                       <div className="detail-icon">📄</div>
                       <div className="detail-content">
                         <strong>{caracteristica.nombre}</strong>
-                        <p>{caracteristica.valor} {caracteristica.unidad || ''}</p>
+                        <p>{caracteristica.valor}</p>
                       </div>
                     </div>
                   ))}

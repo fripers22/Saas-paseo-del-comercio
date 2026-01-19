@@ -1,8 +1,7 @@
-// TagCreator.jsx - VERSIÓN CORREGIDA CON CSS MODULES
 import { IconPlus } from '@tabler/icons-react';
 import { IconPicker } from './IconPicker';  
 import { ColorPicker } from './ColorPicker';  
-import { AVAILABLE_ICONS } from '../constants/icons';
+import { AVAILABLE_ICONS } from '../../../../../shared/data/CreateStore/storeData';
 import styles from './_tags.module.css'; 
 
 export const TagCreator = ({
@@ -10,7 +9,7 @@ export const TagCreator = ({
   setTagText = () => {},
   tagIcon = AVAILABLE_ICONS[0],
   tagColor = '#000000',
-  setTagColor,  // ← ¡SIN valor por defecto aquí!
+  setTagColor = () => {},
   showIconPicker = false,
   setShowIconPicker = () => {},
   showColorPicker = false,
@@ -22,16 +21,6 @@ export const TagCreator = ({
   selectIcon = () => {},
   addTag = () => {}
 }) => {
-  
-  // DEBUG: Verifica qué llega
-  console.log('🔍 TagCreator - setTagColor recibida:', typeof setTagColor);
-  console.log('🔍 TagCreator - tagColor actual:', tagColor);
-  
-  // Función SEGURA que maneja si setTagColor no llega
-  const safeSetTagColor = setTagColor || ((newColor) => {
-    console.error('❌ setTagColor no proporcionada. Color intentado:', newColor);
-    // Podrías usar estado local aquí si es necesario
-  });
   
   return (
     <div className={styles["tag-creator"]}>
@@ -49,7 +38,7 @@ export const TagCreator = ({
 
         <ColorPicker
           tagColor={tagColor}
-          setTagColor={safeSetTagColor}  // ← Usa la función SEGURA
+          setTagColor={setTagColor}
           showColorPicker={showColorPicker}
           setShowColorPicker={setShowColorPicker}
           colorPickerRef={colorPickerRef}

@@ -32,10 +32,12 @@
   gap: var(--spacing-sm);
   margin-bottom: var(--spacing-md);
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .tagInput {
   flex: 1;
+  min-width: 250px;
   padding: 12px 16px;
   background: var(--input-bg);
   border: 1px solid var(--border-primary);
@@ -45,6 +47,27 @@
   font-family: var(--font-family);
   transition: var(--transition-fast);
   box-sizing: border-box;
+}
+
+.iconAndColorGroup {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: center;
+}
+
+.colorPicker {
+  width: 50px;
+  height: 42px;
+  border: 2px solid var(--border-primary);
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  background: var(--input-bg);
+}
+
+.colorPicker:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.1);
 }
 
 .tagInput:focus {
@@ -90,12 +113,12 @@
 
 .tagItem {
   background: var(--bg-tertiary);
-  border: 1px solid var(--border-primary);
+  border: 2px solid var(--border-primary);
   border-radius: 20px;
   padding: 8px 16px;
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-xs);
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
   animation: slideIn 0.3s ease-out;
@@ -103,11 +126,16 @@
   word-break: break-word;
 }
 
+.tagIconDisplay {
+  flex-shrink: 0;
+}
+
 .tagContent {
   max-width: 200px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  flex-grow: 1;
 }
 
 .btnRemoveTag {

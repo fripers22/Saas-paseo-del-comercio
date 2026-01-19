@@ -1,26 +1,34 @@
 import React from 'react';
 import styles from './ImagesSection.module.css';
 
-const ImagesSection = ({ imagePreviews, onImageUpload, onRemoveImage }) => {
+const ImagesSection = ({ imagePreviews, onImageUpload, onRemoveImage, LIMITS, fieldErrors = {} }) => {
+  const maxImages = LIMITS?.IMAGES?.max || 5;
+  const maxSizeMB = LIMITS?.IMAGES?.sizeInMB || 5;
+  
   return (
-    <div className={styles.section}>
-      <h2> Imágenes del Producto</h2>
+    <div className={styles.section} id="images-section">
+      <h2> Imágenes del Producto ({imagePreviews.length}/{maxImages}) *</h2>
       
       <div className={styles.imageUpload}>
-        <label>Imágenes (Máximo 5)</label>
-        <div className={styles.imageUploadArea}>
+        <label>Imágenes (Máximo {maxImages}) *</label>
+        <div className={`${styles.imageUploadArea} ${fieldErrors.images ? styles.uploadError : ''}`}>
           {imagePreviews.length === 0 ? (
             <>
               <div className={styles.uploadIcon}>📷</div>
               <p>Arrastra o haz clic para subir imágenes</p>
-              <small>Formatos: JPG, PNG, GIF • Máx. 5MB</small>
+              <small>Formatos: JPG, PNG, GIF • Máx. {maxSizeMB}MB por imagen</small>
             </>
           ) : (
             <div className={styles.uploadPreview}>
               <div className={styles.uploadIcon}>📷</div>
               <div className={styles.uploadText}>
                 <p>{imagePreviews.length} imagen(es) subida(s)</p>
-                <small>Haz clic para cambiar o agregar más (máx. 5)</small>
+                <small>
+                  {imagePreviews.length < maxImages 
+                    ? `Haz clic para agregar más (máx. ${maxImages})` 
+                    : `Límite alcanzado (${maxImages} imágenes)`
+                  }
+                </small>
               </div>
             </div>
           )}
@@ -29,9 +37,12 @@ const ImagesSection = ({ imagePreviews, onImageUpload, onRemoveImage }) => {
             accept="image/*"
             onChange={onImageUpload}
             multiple
-            disabled={imagePreviews.length >= 5}
+            disabled={imagePreviews.length >= maxImages}
           />
         </div>
+        {fieldErrors.images && (
+          <small className={styles.errorText}>{fieldErrors.images}</small>
+        )}
         
         {imagePreviews.length > 0 && (
           <div className={styles.imagePreviewsContainer}>

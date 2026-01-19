@@ -10,6 +10,7 @@ export const TagSystem = (props) => {
     setTagText,
     tagIcon,
     tagColor,
+    setTagColor,
     showIconPicker,
     setShowIconPicker,
     showColorPicker,
@@ -46,6 +47,7 @@ export const TagSystem = (props) => {
         setTagText={setTagText}
         tagIcon={tagIcon}
         tagColor={tagColor}
+        setTagColor={setTagColor}
         showIconPicker={showIconPicker}
         setShowIconPicker={setShowIconPicker}
         showColorPicker={showColorPicker}

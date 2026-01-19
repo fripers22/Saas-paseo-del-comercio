@@ -1,8 +1,8 @@
 import React from 'react';
-import { productCategories, productStatusOptions } from '../../../../../shared/data/CreateProduct/productData';
+import { productStatusOptions } from '../../../../../shared/data/CreateProduct/productData';
 import styles from './BasicInfoSection.module.css';
 
-const BasicInfoSection = ({ productData, onChange }) => {
+const BasicInfoSection = ({ productData, onChange, categories = [], LIMITS, fieldErrors = {} }) => {
   return (
     <div className={styles.section}>
       <h2> Información Básica</h2>
@@ -17,9 +17,17 @@ const BasicInfoSection = ({ productData, onChange }) => {
           onChange={onChange}
           placeholder="Ej: Camiseta de algodón, Zapatos deportivos..."
           required
-          maxLength={50}
+          maxLength={LIMITS?.PRODUCT_NAME?.max || 100}
+          className={fieldErrors.nombre_producto ? styles.inputError : ''}
         />
-        <small className={styles.formHelp}>Nombre descriptivo (máx. 50 caracteres)</small>
+        {fieldErrors.nombre_producto && (
+          <small className={styles.errorText}>{fieldErrors.nombre_producto}</small>
+        )}
+        {!fieldErrors.nombre_producto && (
+          <small className={styles.formHelp}>
+            {productData.nombre_producto.length}/{LIMITS?.PRODUCT_NAME?.max || 100} caracteres
+          </small>
+        )}
       </div>
 
       <div className={styles.formGroup}>
@@ -30,9 +38,19 @@ const BasicInfoSection = ({ productData, onChange }) => {
           value={productData.descripcion}
           onChange={onChange}
           placeholder="Describe las características, beneficios y usos del producto..."
-          rows="3"
+          rows="4"
           required
+          maxLength={LIMITS?.DESCRIPTION?.max || 1000}
+          className={fieldErrors.descripcion ? styles.inputError : ''}
         />
+        {fieldErrors.descripcion && (
+          <small className={styles.errorText}>{fieldErrors.descripcion}</small>
+        )}
+        {!fieldErrors.descripcion && (
+          <small className={styles.formHelp}>
+            {productData.descripcion.length}/{LIMITS?.DESCRIPTION?.max || 1000} caracteres (mín. {LIMITS?.DESCRIPTION?.min || 10})
+          </small>
+        )}
       </div>
 
       <div className={styles.formGroupGrid}>
@@ -48,10 +66,16 @@ const BasicInfoSection = ({ productData, onChange }) => {
             required
             min="0"
             step="1"
+            className={fieldErrors.precio_base ? styles.inputError : ''}
           />
-          <small className={styles.formHelp}>
-            {productData.precio_base && `$${parseInt(productData.precio_base).toLocaleString('es-CO')}`}
-          </small>
+          {fieldErrors.precio_base && (
+            <small className={styles.errorText}>{fieldErrors.precio_base}</small>
+          )}
+          {!fieldErrors.precio_base && productData.precio_base && (
+            <small className={styles.formHelp}>
+              ${parseInt(productData.precio_base).toLocaleString('es-CO')}
+            </small>
+          )}
         </div>
 
         <div className={styles.formGroup}>
@@ -65,7 +89,11 @@ const BasicInfoSection = ({ productData, onChange }) => {
             placeholder="50"
             required
             min="0"
+            className={fieldErrors.cantidad ? styles.inputError : ''}
           />
+          {fieldErrors.cantidad && (
+            <small className={styles.errorText}>{fieldErrors.cantidad}</small>
+          )}
         </div>
 
         <div className={styles.formGroup}>
@@ -76,30 +104,41 @@ const BasicInfoSection = ({ productData, onChange }) => {
             value={productData.categoria}
             onChange={onChange}
             required
+            className={fieldErrors.categoria ? styles.inputError : ''}
           >
             <option value="">Selecciona una categoría</option>
-            {productCategories.map(cat => (
-              <option key={cat.id} value={cat.name}>{cat.name}</option>
+            {categories.map(cat => (
+              <option key={cat.id} value={cat.nombre}>{cat.nombre}</option>
             ))}
           </select>
+          {fieldErrors.categoria && (
+            <small className={styles.errorText}>{fieldErrors.categoria}</small>
+          )}
         </div>
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="estado">Estado del Producto</label>
+        <label htmlFor="estado">Estado del Producto *</label>
         <select
           id="estado"
           name="estado"
           value={productData.estado}
           onChange={onChange}
+          required
+          className={fieldErrors.estado ? styles.inputError : ''}
         >
           {productStatusOptions.map(status => (
             <option key={status.value} value={status.value}>{status.label}</option>
           ))}
         </select>
-        <small className={styles.formHelp}>
-          PUBLICADO: Visible para clientes | BORRADOR: Solo visible para ti
-        </small>
+        {fieldErrors.estado && (
+          <small className={styles.errorText}>{fieldErrors.estado}</small>
+        )}
+        {!fieldErrors.estado && (
+          <small className={styles.formHelp}>
+            PUBLICADO: Visible para clientes | BORRADOR: Solo visible para ti
+          </small>
+        )}
       </div>
     </div>
   );

@@ -11,22 +11,20 @@ const CustomDetailsSection = ({
   removeCustomDetail,
   updateCustomDetailTitle,
   updateCustomDetailDescription,
-  getIconForType
+  getIconForType,
+  LIMITS
 }) => {
+  const maxDetails = LIMITS?.DETAILS?.max || 15;
+  const titleMax = LIMITS?.DETAILS?.titleMax || 100;
+  const descMax = LIMITS?.DETAILS?.descMax || 500;
+  
   return (
     <div className={styles.section}>
       <div className={styles.header}>
         <div className={styles.headerContent}>
-          <h3>ℹ️ Información Extra</h3>
+          <h3>ℹ️ Información Extra ({customDetails.length}/{maxDetails})</h3>
           <p>Crea cajitas con título y descripción para agregar información adicional</p>
         </div>
-        <button 
-          type="button" 
-          onClick={addCustomDetail}
-          className={styles.btnAddDetailMain}
-        >
-          ➕ Agregar Detalle
-        </button>
       </div>
       
       <div className={styles.detailFormCard}>
@@ -38,9 +36,9 @@ const CustomDetailsSection = ({
               value={newDetailTitle}
               onChange={(e) => setNewDetailTitle(e.target.value)}
               placeholder="Ej: Material, Garantía, Tallas..."
-              maxLength={50}
+              maxLength={titleMax}
             />
-            <small className={styles.charCounter}>{newDetailTitle.length}/30</small>
+            <small className={styles.charCounter}>{newDetailTitle.length}/{titleMax}</small>
           </div>
           
           <div className={styles.detailFormGroup}>
@@ -50,8 +48,9 @@ const CustomDetailsSection = ({
               onChange={(e) => setNewDetailDescription(e.target.value)}
               placeholder="Describe este detalle específico..."
               rows="2"
+              maxLength={descMax}
             />
-            <small className={styles.charCounter}>{newDetailDescription.length}/80</small>
+            <small className={styles.charCounter}>{newDetailDescription.length}/{descMax}</small>
           </div>
           
           <button 
@@ -86,7 +85,7 @@ const CustomDetailsSection = ({
                   value={detail.title}
                   onChange={(e) => updateCustomDetailTitle(detail.id, e.target.value)}
                   className={styles.detailCardTitle}
-                  maxLength={50}
+                  maxLength={titleMax}
                 />
               </div>
               
@@ -96,12 +95,12 @@ const CustomDetailsSection = ({
                   onChange={(e) => updateCustomDetailDescription(detail.id, e.target.value)}
                   className={styles.detailCardDescription}
                   rows="3"
-                  maxLength={200}
+                  maxLength={descMax}
                 />
               </div>
               
               <div className={styles.charCounter}>
-                {detail.description.length}/80 caracteres
+                {detail.description.length}/{descMax} caracteres
               </div>
               <div className={styles.editHint}>
                 Haz clic para editar
