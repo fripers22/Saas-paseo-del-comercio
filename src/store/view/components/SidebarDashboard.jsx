@@ -63,7 +63,8 @@ const SidebarDashboard = ({
   const sections = [
     { id: 'productos', name: 'Productos', icon: '📦', description: 'Gestionar productos' },
     { id: 'estadisticas', name: 'Estadísticas', icon: '📊', description: 'Ver rendimiento' },
-    { id: 'suscripcion', name: 'Suscripción', icon: '💳', description: 'Plan actual' }
+    { id: 'suscripcion', name: 'Suscripción', icon: '💳', description: 'Plan actual' },
+    { id: 'organizacion', name: 'Organización', icon: '🏢', description: 'Gestionar equipo' }
   ];
 
   const handleSectionChange = (sectionId) => {
