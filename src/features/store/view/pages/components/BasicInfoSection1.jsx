@@ -43,7 +43,7 @@ export const BasicInfoSection = ({ storeData, handleChange, fieldErrors = {} }) 
           placeholder="Describe brevemente tu tienda en 1-2 líneas..."
           rows="2"
           required
-          maxLength={200}
+          maxLength={1000}
           style={fieldErrors.description ? { borderColor: '#f44336' } : {}}
         />
         {fieldErrors.description && (
@@ -53,7 +53,7 @@ export const BasicInfoSection = ({ storeData, handleChange, fieldErrors = {} }) 
         )}
         <small className={styles['form-help']}>Descripción breve que aparecerá en listados y tarjetas</small>
         <div className={styles['char-counter']}>
-          {storeData.description.length}/100
+          {storeData.description.length}/1000
         </div>
       </div>
     </div>

@@ -60,11 +60,12 @@ export function CreateStorePage() {
     contactEmail: '',
     contactPhone: '',
     address: '',
-    businessDays: ''
+    businessDays: '',
+    whatsapp: ''
   });
 
   // Hooks personalizados
-  const { storeData, setStoreData, handleChange: originalHandleChange, handleSocialMediaChange } = useStoreForm(initialStoreData);
+  const { storeData, setStoreData, handleChange: originalHandleChange, handleSocialMediaChange: originalHandleSocialMediaChange } = useStoreForm(initialStoreData);
   const tagsHook = useTags();
   const businessDaysHook = useBusinessDays();
   const fileUploadHook = useFileUpload();
@@ -77,6 +78,15 @@ export function CreateStorePage() {
       setFieldErrors(prev => ({ ...prev, [name]: '' }));
     }
     originalHandleChange(e);
+  };
+  
+  // Wrapper para handleSocialMediaChange que limpia error de WhatsApp
+  const handleSocialMediaChange = (e) => {
+    const { name } = e.target;
+    if (name === 'whatsapp' && fieldErrors.whatsapp) {
+      setFieldErrors(prev => ({ ...prev, whatsapp: '' }));
+    }
+    originalHandleSocialMediaChange(e);
   };
 
   // Helper para actualizar dirección desde el componente hijo
@@ -213,7 +223,8 @@ export function CreateStorePage() {
       contactEmail: '',
       contactPhone: '',
       address: '',
-      businessDays: ''
+      businessDays: '',
+      whatsapp: ''
     };
     
     let firstErrorField = null;
@@ -262,6 +273,12 @@ export function CreateStorePage() {
     if (selectedDays.length === 0) {
       newErrors.businessDays = 'Debes seleccionar al menos un día de apertura';
       if (!firstErrorField) firstErrorField = 'business-days-section';
+    }
+    
+    // Validar WhatsApp (obligatorio)
+    if (!storeData.socialMedia.whatsapp.trim()) {
+      newErrors.whatsapp = 'El número de WhatsApp es obligatorio';
+      if (!firstErrorField) firstErrorField = 'whatsapp';
     }
     
     setFieldErrors(newErrors);
@@ -576,7 +593,8 @@ export function CreateStorePage() {
           
           <SocialMediaInputs 
             storeData={storeData} 
-            handleSocialMediaChange={handleSocialMediaChange} 
+            handleSocialMediaChange={handleSocialMediaChange}
+            fieldErrors={fieldErrors}
           />
           
           <ImageUpload 

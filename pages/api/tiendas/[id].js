@@ -36,6 +36,9 @@ export default async function handler(req, res) {
         id,
         nombre_tienda,
         descripcion,
+        direccion,
+        email_contacto,
+        telefono_contacto,
         redes_sociales,
         fecha_creacion,
         id_propietario,
@@ -66,6 +69,40 @@ export default async function handler(req, res) {
       .eq('tienda_id', id)
       .eq('estado_producto', 'publicado');
 
+    // Obtener horarios de la tienda
+    const { data: horariosData } = await supabaseAdmin
+      .from('horario')
+      .select('dia_semana, apertura, cierre, cerrado')
+      .eq('tienda_id', id)
+      .order('dia_semana', { ascending: true });
+
+    // Obtener etiquetas de la tienda
+    const { data: etiquetasData } = await supabaseAdmin
+      .from('etiqueta_tienda')
+      .select('id, nombre, icono, color')
+      .eq('tienda_id', id);
+
+    // Mapear horarios: dia_semana (1-7) a índice (0-6) donde 0 es Lunes
+    const businessDays = Array(7).fill(null).map((_, index) => {
+      const diaNumero = index + 1; // 1 = Lunes, 7 = Domingo
+      const horario = horariosData?.find(h => h.dia_semana === diaNumero);
+      
+      if (horario) {
+        return {
+          isOpen: !horario.cerrado,
+          openTime: horario.apertura || '08:00',
+          closeTime: horario.cierre || '22:00'
+        };
+      }
+      
+      // Si no hay horario definido, asumir cerrado
+      return {
+        isOpen: false,
+        openTime: '00:00',
+        closeTime: '00:00'
+      };
+    });
+
     // Obtener la primera imagen activa de tipo logo
     const logoImage = Array.isArray(data.imagen_tienda) 
       ? data.imagen_tienda.find(img => img.activa && img.tipo_imagen === 'logo')
@@ -77,12 +114,17 @@ export default async function handler(req, res) {
       name: data.nombre_tienda,
       descripcion: data.descripcion,
       description: data.descripcion,
+      direccion: data.direccion,
+      email: data.email_contacto,
+      phone: data.telefono_contacto,
       redesSociales: data.redes_sociales,
       fechaCreacion: data.fecha_creacion,
       idPropietario: data.id_propietario,
       productCount: productCount || 0,
       logo: logoImage?.url_imagen || null,
-      image: logoImage?.url_imagen || null
+      image: logoImage?.url_imagen || null,
+      businessDays: businessDays,
+      tags: etiquetasData || []
     };
 
     return res.status(200).json({ 
