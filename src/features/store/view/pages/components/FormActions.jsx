@@ -2,18 +2,26 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './FormActions.module.css';
 
-const FormActions = ({ loading, productData }) => {
+const FormActions = ({ loading, productData, isModal = false, onCancel = null }) => {
   const router = useRouter();
+
+  const handleBack = () => {
+    if (isModal && onCancel) {
+      onCancel();
+    } else {
+      router.push('/');
+    }
+  };
 
   return (
     <div className={styles.formActions}>
       <button 
         type="button" 
-        onClick={() => router.push('/')}
+        onClick={handleBack}
         className={styles.btnBack}
         disabled={loading}
       >
-        ← Volver 
+        {isModal ? '✕ Cerrar' : '← Volver'}
       </button>
       <button 
         type="submit" 

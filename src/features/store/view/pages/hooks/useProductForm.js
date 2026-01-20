@@ -18,7 +18,7 @@ const LIMITS = {
   DESCRIPTION: { min: 10, max: 1000 },
   PRICE: { min: 100, max: 100000000 },
   QUANTITY: { min: 0, max: 10000 },
-  IMAGES: { min: 1, max: 5, sizeInMB: 5 },
+  IMAGES: { min: 0, max: 5, sizeInMB: 5 },
   TAGS: { min: 0, max: 10, contentMax: 100 },
   DETAILS: { min: 0, max: 15, titleMax: 100, descMax: 500 }
 };
@@ -26,6 +26,8 @@ const LIMITS = {
 export const useProductForm = () => {
   const router = useRouter();
   const { user } = useUser();
+  
+  console.log('👤 Hook inicializado. Usuario Clerk:', user?.id || 'NO HAY USUARIO');
   
   // Estados principales
   const [productData, setProductData] = useState(initialProductData);
@@ -62,20 +64,27 @@ export const useProductForm = () => {
   useEffect(() => {
     const fetchUserStore = async () => {
       if (!user?.id) {
+        console.log('⏳ Sin usuario, no se puede obtener tienda');
         return;
       }
 
       try {
+        console.log('🏪 Buscando tienda para usuario:', user.id);
         const response = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
         const result = await response.json();
         
+        console.log('📦 Respuesta de tiendas:', result);
+        
         if (result.success && result.data.length > 0) {
+          console.log('✅ Tienda encontrada:', result.data[0].id);
           setStoreId(result.data[0].id);
           // Actualizar localStorage para compatibilidad
           localStorage.setItem('userStores', JSON.stringify(result.data));
+        } else {
+          console.log('❌ No se encontraron tiendas para este usuario');
         }
       } catch (error) {
-        console.error('Error al obtener tiendas:', error);
+        console.error('❌ Error al obtener tiendas:', error);
       }
     };
 
@@ -331,6 +340,16 @@ export const useProductForm = () => {
     const errors = [];
     const newFieldErrors = {};
     
+    console.log('📋 Validando formulario con datos:', {
+      nombre: productData.nombre_producto,
+      descripcion: productData.descripcion?.substring(0, 50) + '...',
+      precio: productData.precio_base,
+      cantidad: productData.cantidad,
+      categoria: productData.categoria,
+      estado: productData.estado,
+      imagesCount: productData.images?.length || 0
+    });
+    
     // Validar nombre
     if (!productData.nombre_producto.trim()) {
       errors.push('El nombre del producto es requerido');
@@ -398,12 +417,18 @@ export const useProductForm = () => {
     }
     
     // Validar imágenes
-    if (productData.images.length < LIMITS.IMAGES.min) {
-      errors.push(`Debes subir al menos ${LIMITS.IMAGES.min} imagen del producto`);
-      newFieldErrors.images = `Debes subir al menos ${LIMITS.IMAGES.min} imagen`;
+    if (productData.images.length > LIMITS.IMAGES.max) {
+      errors.push(`No puedes subir más de ${LIMITS.IMAGES.max} imágenes`);
+      newFieldErrors.images = `Máximo ${LIMITS.IMAGES.max} imágenes`;
     }
     
     setFieldErrors(newFieldErrors);
+    
+    console.log('🔍 Resultado de validación:', {
+      hasErrors: Object.keys(newFieldErrors).length > 0,
+      fieldErrors: newFieldErrors,
+      allErrors: errors
+    });
     
     // Scroll al primer campo con error
     if (Object.keys(newFieldErrors).length > 0) {
@@ -465,6 +490,8 @@ export const useProductForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
+    console.log('🚀 HandleSubmit iniciado, storeId actual:', storeId);
+    
     // Verificar si hay datos de ejemplo
     if (isExampleData()) {
       setShowSecurityModal(true);
@@ -475,10 +502,14 @@ export const useProductForm = () => {
     const isValid = validateForm();
     if (!isValid) {
       // Los errores ya se muestran inline, no mostrar modal
+      console.log('❌ Validación fallida. Errores encontrados.');
       return;
     }
     
+    console.log('🏢 Verificando storeId:', storeId, '| Vacío?', !storeId);
+    
     if (!storeId) {
+      console.log('❌ storeId vacío - Usuario no tiene tienda');
       setErrorMessages(['No tienes una tienda creada']);
       setErrorSuggestion('Primero debes crear una tienda antes de poder agregar productos.');
       setShowErrorModal(true);
@@ -487,6 +518,7 @@ export const useProductForm = () => {
     }
     
     setLoading(true);
+    console.log('✅ Iniciando creación de producto...');
     
     try {
       // 1. Obtener categoria_id desde el nombre
@@ -554,6 +586,12 @@ export const useProductForm = () => {
         // Errores específicos del backend
         const backendError = result.error || result.message || 'Error desconocido al crear el producto';
         
+        console.error('❌ Error en respuesta del API:', {
+          status: response.status,
+          error: backendError,
+          result
+        });
+        
         if (response.status === 400) {
           setErrorMessages([backendError]);
           setErrorSuggestion('Verifica que todos los datos sean correctos y vuelve a intentarlo.');
@@ -579,6 +617,7 @@ export const useProductForm = () => {
       }
 
       // 7. Éxito!
+      console.log('✅ Producto creado exitosamente:', result.data);
       setShowSuccessModal(true);
       
     } catch (error) {
