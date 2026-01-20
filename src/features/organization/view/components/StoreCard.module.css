@@ -1,0 +1,130 @@
+/* Store Card Component - Uses global theme variables from theme-variables.css */
+
+.card {
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.imageContainer {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px var(--color-shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Store background - ONLY the facade image, full height (no cropping) */
+.storeBackground {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url('/assets/facades/fachada_tienda_mobile.png');
+  background-size: cover;
+  background-position: center;
+}
+
+/* Store footer with name - AT BOTTOM, centered over wooden floor */
+.storeFooter {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 12px;
+  z-index: 2;
+  text-align: center;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.nameText {
+  color: #f5deb3;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(180deg, rgba(101, 67, 33, 0.9) 0%, rgba(70, 45, 20, 0.95) 100%);
+  padding: 8px 60px;
+  border-radius: 4px;
+  display: inline-block;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+  max-width: 90%;
+}
+
+.infoOverlay {
+  display: none;
+}
+
+/* Brand Icon - Always visible in center */
+.brandIconCenter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 260px;
+  height: 260px;
+  color: var(--color-accent-gold);
+  filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.5));
+}
+
+.brandIconCenter svg {
+  width: 100%;
+  height: 100%;
+  padding: 15px;
+}
+
+@media (max-width: 768px) {
+  .imageContainer {
+    height: 260px;
+  }
+
+  .storeFooter {
+    padding: 14px 10px;
+    min-height: 48px;
+  }
+
+  .nameText {
+    font-size: 1rem;
+    padding: 8px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .imageContainer {
+    height: 240px;
+  }
+
+  .storeFooter {
+    padding: 12px 8px;
+    min-height: 45px;
+  }
+
+  .nameText {
+    font-size: 0.9rem;
+    padding: 8px 12px;
+  }
+}
+
+

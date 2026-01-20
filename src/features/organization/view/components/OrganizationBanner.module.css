@@ -1,0 +1,57 @@
+/* Organization Banner Component - Uses global theme variables */
+
+.container {
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.banner {
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  height: 400px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-overlay);
+  z-index: 1;
+}
+
+/* Logo overlay positioned absolutely at bottom-center */
+.logoOverlay {
+  position: absolute;
+  bottom: -90px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+@media (max-width: 768px) {
+  .banner {
+    height: 320px;
+  }
+
+  .logoOverlay {
+    bottom: -75px;
+  }
+}
+
+@media (max-width: 480px) {
+  .banner {
+    height: 260px;
+  }
+
+  .logoOverlay {
+    bottom: -60px;
+  }
+}
