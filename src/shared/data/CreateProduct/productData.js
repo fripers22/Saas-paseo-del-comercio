@@ -23,8 +23,7 @@ export const productCategories = [
 export const productStatusOptions = [
   { value: 'publicado', label: 'Publicado' },
   { value: 'inactivo', label: 'Inactivo' },
-  { value: 'agotado', label: 'Agotado' },
-  { value: 'eliminado', label: 'Eliminado' }
+  { value: 'agotado', label: 'Agotado' }
 ];
 
 // ==========================================
