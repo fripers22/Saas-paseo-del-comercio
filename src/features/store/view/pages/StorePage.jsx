@@ -15,7 +15,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from '../../../../lib/navigation';
 import { useRouter } from 'next/router';
 import Header from '../../../../shared/components/Header';
-import ProductModal from '../components/ProductModal';
+import { ProductDetailModal } from '../../../products';
+import { ProductCard } from '../../../category/view/components/ProductCard/ProductCard';
 import useStoreViewModel from '../../viewmodel/useStoreViewModel';
 // CSS importado en _app.jsx
 
@@ -157,8 +158,8 @@ const StorePage = () => {
         <div className="error-icon">🏪</div>
         <h2>Tienda no encontrada</h2>
         <p>Lo sentimos, no pudimos encontrar esta tienda.</p>
-        <button onClick={() => navigate(`/category/${categoryType}`)} className="back-button">
-          Volver
+        <button onClick={() => navigate(`/category/${categoryType}`)} className="category-back-btn">
+          ←
         </button>
       </div>
     );
@@ -168,20 +169,22 @@ const StorePage = () => {
   return (
     <div className="store-page-clean">
       <Header />
-      <button onClick={() => navigate(`/category/${categoryType}`)} className="store-back-btn" aria-label="Volver">
-        <span>←</span>
+      <button onClick={() => navigate(`/category/${categoryType}`)} className="store-back-button" aria-label="Volver">
+        ←
       </button>
       {/* HEADER: Estructura de Empuje - Identidad de marca separada y fachada debajo */}
       <section className="store-header">
-        {/* Logo fuera del contenedor para posicionamiento absoluto independiente */}
-        <div className="store-logo-wrapper" style={{ backgroundImage: (store.image || store.logo) ? `url(${store.image || store.logo})` : 'none' }}>
-          {!store.image && !store.logo && <span>🏪</span>}
-        </div>
         <div className="store-header-container">
-          <div className="store-brand-identity">
+          {/* Contenedor agrupado para logo y banner - mantiene relación con zoom */}
+          <div className="store-brand-group">
+            <div className="store-logo-wrapper" style={{ backgroundImage: (store.image || store.logo) ? `url(${store.image || store.logo})` : 'none' }}>
+              {!store.image && !store.logo && <span>🏪</span>}
+            </div>
             <div className="store-name-banner">
               <h1>{store.name}</h1>
             </div>
+          </div>
+          <div className="store-brand-identity">
           </div>
           <div className="store-facade" style={{ backgroundImage: `url(${facadeImage})` }}>
             <div className="showcase-container">
@@ -195,27 +198,15 @@ const StorePage = () => {
                 className="showcase-grid showcase-grid--scroll"
               >
                 {showcaseProducts.map((product, index) => (
-                  <div 
-                    key={`${product.id || index}-${index}`} 
-                    className="showcase-product" 
-                    onClick={() => setIsModalOpen(true) || setSelectedProduct(product)}
-                  >
-                    <div className="showcase-product-image" style={{ backgroundImage: product.image ? `url(${product.image})` : 'none' }}>
-                      {!product.image && <span className="showcase-placeholder">+</span>}
-                    </div>
-                    <div className="showcase-product-info">
-                      <p className="showcase-product-name">{product.name}</p>
-                      <p className="showcase-product-price">{formatPrice(product.price)}</p>
-                      <div className="showcase-product-rating">
-                        <div className="stars-container">
-                          {[...Array(5)].map((_, i) => (
-                            <span key={i} className={`star ${i < Math.round(product.rating || 5) ? 'filled' : ''}`}>★</span>
-                          ))}
-                        </div>
-                        <span className="review-count">({product.reviewCount || 245})</span>
-                      </div>
-                    </div>
-                  </div>
+                  <ProductCard
+                    key={`${product.id || index}-${index}`}
+                    product={product}
+                    formatPrice={formatPrice}
+                    onClick={(prod) => {
+                      setSelectedProduct(prod);
+                      setIsModalOpen(true);
+                    }}
+                  />
                 ))}
               </div>
               <button 
@@ -314,27 +305,15 @@ const StorePage = () => {
               className="featured-products-grid featured-products-grid--scroll"
             >
               {displayProducts.map((product, index) => (
-                <div 
-                  key={`${product.id || index}-${index}`} 
-                  className="featured-product" 
-                  onClick={() => setIsModalOpen(true) || setSelectedProduct(product)}
-                >
-                  <div className="featured-product-image" style={{ backgroundImage: product.image ? `url(${product.image})` : "none" }}>
-                    {!product.image && <span className="showcase-placeholder">+</span>}
-                  </div>
-                  <div className="featured-product-info">
-                    <p className="featured-product-name">{product.name}</p>
-                    <p className="featured-product-price">{formatPrice(product.price)}</p>
-                    <div className="featured-product-rating">
-                      <div className="stars-container">
-                        {[...Array(5)].map((_, i) => (
-                          <span key={i} className={`star ${i < Math.round(product.rating || 5) ? "filled" : ""}`}>★</span>
-                        ))}
-                      </div>
-                      <span className="review-count">({product.reviewCount || 245})</span>
-                    </div>
-                  </div>
-                </div>
+                  <ProductCard
+                    key={`${product.id || index}-${index}`}
+                    product={product}
+                    formatPrice={formatPrice}
+                    onClick={(prod) => {
+                      setSelectedProduct(prod);
+                      setIsModalOpen(true);
+                    }}
+                  />
               ))}
             </div>
             <button 
@@ -363,7 +342,7 @@ const StorePage = () => {
           </svg>
         </a>
       </div>
-      <ProductModal product={selectedProduct} store={store} isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setTimeout(() => setSelectedProduct(null), 200); }} />
+      <ProductDetailModal product={selectedProduct} store={store} isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setTimeout(() => setSelectedProduct(null), 200); }} />
     </div>
   );
 };

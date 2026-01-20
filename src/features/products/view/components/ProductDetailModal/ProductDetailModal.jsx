@@ -39,6 +39,25 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
   const lastScrollY = useRef(0);
   const scrollPositionRef = useRef(0);
 
+  // Adaptador: Normalizar el producto para que funcione con ambos formatos
+  const normalizedProduct = product ? {
+    ...product,
+    // Normalizar imágenes: convertir image (string) a images (array)
+    images: product.images || (product.image ? [product.image] : []),
+    // Normalizar nombre
+    nombre_producto: product.nombre_producto || product.name,
+    // Normalizar precio
+    precio_base: product.precio_base || product.price || 0,
+    precio_original: product.precio_original || product.originalPrice,
+    // Normalizar rating
+    calificacion_promedio: product.calificacion_promedio || product.rating || 0,
+    total_valoraciones: product.total_valoraciones || product.reviewCount || 0,
+    // Normalizar categoría
+    categoria: product.categoria || product.category,
+    // Normalizar descripción
+    descripcion: product.descripcion || product.description
+  } : null;
+
   // Wrapper para onClose con logging
   const handleClose = () => {
     onClose();
@@ -59,10 +78,10 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
   
   // Obtener productos sugeridos de la misma categoría
   const suggestedProducts = (() => {
-    const productCategory = product?.categoria || product?.category;
+    const productCategory = normalizedProduct?.categoria || normalizedProduct?.category;
     if (productCategory && categoryProductsMap[productCategory]) {
       return categoryProductsMap[productCategory]
-        .filter(p => p.id !== product?.id)
+        .filter(p => p.id !== normalizedProduct?.id)
         .slice(0, 4)
         .map(p => ({
           ...p,
@@ -77,7 +96,7 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
     }
     // Fallback a productos de modalProducts si no hay categoría
     return modalProducts
-      .filter(p => p.id !== product?.id)
+      .filter(p => p.id !== normalizedProduct?.id)
       .slice(0, 4);
   })();
 
@@ -305,9 +324,9 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
               }}
             >
               <ProductGallery 
-                images={product?.images || []}
-                productName={product?.nombre_producto || 'Producto'}
-                category={product?.categoria || ''}
+                images={normalizedProduct?.images || []}
+                productName={normalizedProduct?.nombre_producto || 'Producto'}
+                category={normalizedProduct?.categoria || ''}
               />
             </div>
 
@@ -326,7 +345,7 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
                 flexDirection: 'column'
               }}
             >
-              <ProductInfo product={product} showOnlyBasicInfo={true} />
+              <ProductInfo product={normalizedProduct} showOnlyBasicInfo={true} />
             </div>
           </div>
 
@@ -345,7 +364,7 @@ export function ProductDetailModal({ product, store, isOpen, onClose }) {
               maxWidth: '1400px',
               margin: '0 auto'
             }}>
-              <ProductInfo product={product} showOnlyTabs={true} />
+              <ProductInfo product={normalizedProduct} showOnlyTabs={true} />
             </div>
           </div>
 
