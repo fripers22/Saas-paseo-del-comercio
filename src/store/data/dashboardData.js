@@ -4,7 +4,7 @@ export const dashboardMetrics = {
   mainStats: [
     {
       id: 'total_sales',
-      label: 'Ventas Totales',
+      label: 'Ventas Totalesss',
       value: 847,
       previousValue: 634,
       change: 33.6,
@@ -13,7 +13,7 @@ export const dashboardMetrics = {
     },
     {
       id: 'total_revenue',
-      label: 'Ingresos',
+      label: 'Ingresosss',
       value: 125840,
       previousValue: 89560,
       change: 40.5,
@@ -22,7 +22,7 @@ export const dashboardMetrics = {
     },
     {
       id: 'store_visits',
-      label: 'Visitas a la tienda',
+      label: 'Visitas a la tiendasss',
       value: 8947,
       previousValue: 7234,
       change: 23.7,
@@ -31,7 +31,7 @@ export const dashboardMetrics = {
     },
     {
       id: 'conversion_rate',
-      label: 'Tasa de Conversión',
+      label: 'Tasa de Conversiónsss',
       value: 9.46,
       previousValue: 8.77,
       change: 7.9,
@@ -262,8 +262,12 @@ export const dashboardProducts = [
   {
     id: 1,
     name: 'MacBook Pro 14"',
+    description: 'Potencia profesional con chip M3, perfecta para creadores de contenido y desarrolladores',
     image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=300&fit=crop&q=80&auto=format',
     price: 8999000,
+    originalPrice: 9999000,
+    discount: 10,
+    category: 'Tecnología',
     rating: 4.9,
     reviewCount: 245,
     clicks: 156
@@ -271,8 +275,12 @@ export const dashboardProducts = [
   {
     id: 2,
     name: 'iPhone 15 Pro Max',
+    description: 'El iPhone más avanzado con cámara de 48MP y titanio premium',
     image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop&q=80&auto=format',
     price: 5499000,
+    originalPrice: 5999000,
+    discount: 8,
+    category: 'Tecnología',
     rating: 4.8,
     reviewCount: 532,
     clicks: 89
@@ -280,8 +288,10 @@ export const dashboardProducts = [
   {
     id: 3,
     name: 'Samsung Galaxy S24',
+    description: 'Inteligencia artificial integrada, fotografía nocturna mejorada',
     image: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400&h=300&fit=crop&q=80&auto=format',
     price: 3899000,
+    category: 'Tecnología',
     rating: 4.7,
     reviewCount: 428,
     clicks: 203
@@ -289,8 +299,12 @@ export const dashboardProducts = [
   {
     id: 4,
     name: 'AirPods Pro 2',
+    description: 'Cancelación de ruido adaptativa, audio espacial personalizado',
     image: 'https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?w=400&h=300&fit=crop&q=80&auto=format',
     price: 899000,
+    originalPrice: 1099000,
+    discount: 18,
+    category: 'Audio',
     rating: 4.6,
     reviewCount: 315,
     clicks: 78
@@ -298,8 +312,10 @@ export const dashboardProducts = [
   {
     id: 5,
     name: 'iPad Pro 12.9"',
+    description: 'Chip M2, pantalla Liquid Retina XDR, ideal para diseñadores',
     image: 'https://images.unsplash.com/photo-1561154464-82e9adf32764?w=400&h=300&fit=crop&q=80&auto=format',
     price: 4599000,
+    category: 'Tecnología',
     rating: 4.8,
     reviewCount: 189,
     clicks: 134
@@ -307,8 +323,12 @@ export const dashboardProducts = [
   {
     id: 6,
     name: 'PlayStation 5',
+    description: 'Consola de nueva generación, gráficos 4K, experiencia inmersiva',
     image: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop&q=80&auto=format',
     price: 2299000,
+    originalPrice: 2599000,
+    discount: 12,
+    category: 'Gaming',
     rating: 4.9,
     reviewCount: 672,
     clicks: 298
@@ -417,7 +437,7 @@ export const dashboardProducts = [
     name: 'Razer DeathAdder V3',
     image: 'https://images.unsplash.com/photo-1580910051074-3eb694886505?w=400&h=300&fit=crop&q=80&auto=format',
     price: 299000,
-    rating: 4.7,
+    rating: 4.72,
     reviewCount: 412,
     clicks: 143
   },

@@ -16,26 +16,68 @@ import { useParams, useNavigate } from '../../../../lib/navigation';
 import { useRouter } from 'next/router';
 import Header from '../../../../shared/components/Header';
 import { ProductDetailModal } from '../../../products';
-import { ProductCard } from '../../../category/view/components/ProductCard/ProductCard';
 import useStoreViewModel from '../../viewmodel/useStoreViewModel';
+// Importar iconos de Tabler para las etiquetas
+import * as TablerIcons from '@tabler/icons-react';
 // CSS importado en _app.jsx
 
 // Imágenes de fachada predeterminadas para todas las tiendas
 const DEFAULT_FACADE_IMAGE = '/assets/facades/fachada_tienda.png';
 const DEFAULT_FACADE_IMAGE_MOBILE = '/assets/facades/fachada_tienda_mobile.png';
 
-// Mapeo de categorías a imágenes de fondo
-const CATEGORY_BACKGROUNDS = {
-  'technology': '/assets/categories/tecnologia.png',
-  'automotive': '/assets/categories/automotriz.png',
-  'fashion': '/assets/categories/moda.png',
-  'food': '/assets/categories/comidas.png',
-  'toys': '/assets/categories/juguetes.png',
-  'beauty': '/assets/categories/belleza.jpeg',
-  'sports': '/assets/categories/deportes.jpeg',
-  'home': '/assets/categories/hogar.jpeg',
-  'health': '/assets/categories/salud.jpeg',
-  'services': '/assets/categories/servicios.jpeg',
+// Mapeo de IDs de iconos a componentes de Tabler Icons
+const ICON_MAP = {
+  'truck-delivery': TablerIcons.IconTruckDelivery,
+  'truck': TablerIcons.IconTruck,
+  'car': TablerIcons.IconCar,
+  'bike': TablerIcons.IconBike,
+  'plane': TablerIcons.IconPlane,
+  'ship': TablerIcons.IconShip,
+  'bus': TablerIcons.IconBus,
+  'clock': TablerIcons.IconClock,
+  'calendar': TablerIcons.IconCalendar,
+  'calendar-time': TablerIcons.IconCalendarTime,
+  'calendar-event': TablerIcons.IconCalendarEvent,
+  'history': TablerIcons.IconHistory,
+  'hourglass': TablerIcons.IconHourglass,
+  'alarm': TablerIcons.IconAlarm,
+  'bell': TablerIcons.IconBell,
+  'tag': TablerIcons.IconTag,
+  'tags': TablerIcons.IconTags,
+  'discount': TablerIcons.IconDiscount,
+  'percentage': TablerIcons.IconPercentage,
+  'gift': TablerIcons.IconGift,
+  'shopping-cart': TablerIcons.IconShoppingCart,
+  'basket': TablerIcons.IconBasket,
+  'shield': TablerIcons.IconShield,
+  'shield-check': TablerIcons.IconShieldCheck,
+  'lock': TablerIcons.IconLock,
+  'lock-open': TablerIcons.IconLockOpen,
+  'key': TablerIcons.IconKey,
+  'check': TablerIcons.IconCheck,
+  'circle-check': TablerIcons.IconCircleCheck,
+  'thumb-up': TablerIcons.IconThumbUp,
+  'star': TablerIcons.IconStar,
+  'heart': TablerIcons.IconHeart,
+  'phone': TablerIcons.IconPhone,
+  'mail': TablerIcons.IconMail,
+  'user': TablerIcons.IconUser,
+  'users': TablerIcons.IconUsers,
+  'home': TablerIcons.IconHome,
+  'device-mobile': TablerIcons.IconDeviceMobile,
+  'search': TablerIcons.IconSearch,
+  'settings': TablerIcons.IconSettings,
+  'x': TablerIcons.IconX,
+  'plus': TablerIcons.IconPlus,
+  'alert-circle': TablerIcons.IconAlertCircle,
+  'brush': TablerIcons.IconBrush,
+  'info-circle': TablerIcons.IconInfoCircle,
+  'map-pin': TablerIcons.IconMapPin,
+  'whatsapp': TablerIcons.IconBrandWhatsapp,
+  'photo': TablerIcons.IconPhoto,
+  'receipt': TablerIcons.IconReceipt,
+  'map': TablerIcons.IconMap,
+  'box': TablerIcons.IconBox,
 };
 
 const StorePage = () => {
@@ -45,16 +87,9 @@ const StorePage = () => {
   
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [showcaseStartIndex, setShowcaseStartIndex] = useState(0);
-  const [featuredStartIndex, setFeaturedStartIndex] = useState(0);
   const [featuredItemsPerPage, setFeaturedItemsPerPage] = useState(4);
   const [showcaseItemsPerPage, setShowcaseItemsPerPage] = useState(4);
-  
-  // Estados para touch/swipe en showcase
-  const [showcaseTouchStart, setShowcaseTouchStart] = useState(0);
-  const [showcaseTouchEnd, setShowcaseTouchEnd] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
-  const [isTouchSlider, setIsTouchSlider] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
   
   // Referencias para scroll
@@ -62,6 +97,36 @@ const StorePage = () => {
   const featuredScrollRef = useRef(null);
   // Definir categoryType antes de usarlo
   const categoryType = router.query.category || 'technology';
+
+  /**
+   * Registra visualización de producto de forma silenciosa
+   * No afecta la UI, se ejecuta en background
+   */
+  const trackProductView = async (productId) => {
+    if (!productId) return;
+    
+    try {
+      // Fire and forget - no esperamos respuesta
+      fetch('/api/products/increment-view', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId }),
+      }).catch(() => {}); // Ignorar errores silenciosamente
+    } catch (error) {
+      // Tracking falla silenciosamente, no afecta UX
+    }
+  };
+
+  /**
+   * Maneja el click en un producto
+   * Abre el modal y registra la visualización
+   */
+  const handleProductClick = (product) => {
+    setSelectedProduct(product);
+    setIsModalOpen(true);
+    // Tracking invisible en background
+    trackProductView(product.id);
+  };
   const {
     store,
     products,
@@ -75,23 +140,20 @@ const StorePage = () => {
     const handleResize = () => {
       const width = window.innerWidth;
       if (width <= 767) {
-        // Móvil: 2 productos, touch slider activado
+        // Móvil: 2 productos
         setShowcaseItemsPerPage(2);
         setIsMobile(true);
         setIsTablet(false);
-        setIsTouchSlider(true);
       } else if (width >= 768 && width <= 1024) {
-        // Tablet: 3 productos, touch slider activado
+        // Tablet: 3 productos
         setShowcaseItemsPerPage(3);
         setIsMobile(false);
         setIsTablet(true);
-        setIsTouchSlider(true);
       } else {
-        // PC: 4 productos, slider con flechas
+        // PC: 4 productos
         setShowcaseItemsPerPage(4);
         setIsMobile(false);
         setIsTablet(false);
-        setIsTouchSlider(false);
       }
     };
 
@@ -109,12 +171,16 @@ const StorePage = () => {
     : (store?.facadeImage || DEFAULT_FACADE_IMAGE);
   const allShowcaseProducts = products || [];
   
-  // Lógica para productos del showcase - Siempre endless scroll
-  const showcaseProducts = [...allShowcaseProducts, ...allShowcaseProducts, ...allShowcaseProducts];
+  // Lógica para productos del showcase - Solo duplicar si hay suficientes productos
+  const showcaseProducts = allShowcaseProducts.length >= showcaseItemsPerPage 
+    ? [...allShowcaseProducts, ...allShowcaseProducts, ...allShowcaseProducts]
+    : allShowcaseProducts;
   
-  // Lógica para productos destacados - Siempre endless scroll
+  // Lógica para productos destacados - Solo duplicar si hay suficientes productos
   const originalFeaturedProducts = featuredProducts || [];
-  const displayProducts = [...originalFeaturedProducts, ...originalFeaturedProducts, ...originalFeaturedProducts];
+  const displayProducts = originalFeaturedProducts.length >= featuredItemsPerPage
+    ? [...originalFeaturedProducts, ...originalFeaturedProducts, ...originalFeaturedProducts]
+    : originalFeaturedProducts;
   
   // Funciones para scroll con flechas
   const handleShowcaseScroll = (direction) => {
@@ -158,8 +224,8 @@ const StorePage = () => {
         <div className="error-icon">🏪</div>
         <h2>Tienda no encontrada</h2>
         <p>Lo sentimos, no pudimos encontrar esta tienda.</p>
-        <button onClick={() => navigate(`/category/${categoryType}`)} className="category-back-btn">
-          ←
+        <button onClick={() => navigate(`/plazoleta/${categoryType}`)} className="back-button">
+          Volver
         </button>
       </div>
     );
@@ -169,8 +235,8 @@ const StorePage = () => {
   return (
     <div className="store-page-clean">
       <Header />
-      <button onClick={() => navigate(`/category/${categoryType}`)} className="store-back-button" aria-label="Volver">
-        ←
+      <button onClick={() => navigate(`/plazoleta/${categoryType}`)} className="store-back-btn" aria-label="Volver">
+        <span>←</span>
       </button>
       {/* HEADER: Estructura de Empuje - Identidad de marca separada y fachada debajo */}
       <section className="store-header">
@@ -198,15 +264,27 @@ const StorePage = () => {
                 className="showcase-grid showcase-grid--scroll"
               >
                 {showcaseProducts.map((product, index) => (
-                  <ProductCard
-                    key={`${product.id || index}-${index}`}
-                    product={product}
-                    formatPrice={formatPrice}
-                    onClick={(prod) => {
-                      setSelectedProduct(prod);
-                      setIsModalOpen(true);
-                    }}
-                  />
+                  <div 
+                    key={`${product.id || index}-${index}`} 
+                    className="showcase-product" 
+                    onClick={() => handleProductClick(product)}
+                  >
+                    <div className="showcase-product-image" style={{ backgroundImage: product.image ? `url(${product.image})` : 'none' }}>
+                      {!product.image && <span className="showcase-placeholder">+</span>}
+                    </div>
+                    <div className="showcase-product-info">
+                      <p className="showcase-product-name">{product.name}</p>
+                      <p className="showcase-product-price">{formatPrice(product.price)}</p>
+                      <div className="showcase-product-rating">
+                        <div className="stars-container">
+                          {[...Array(5)].map((_, i) => (
+                            <span key={i} className={`star ${i < Math.round(product.rating || 5) ? 'filled' : ''}`}>★</span>
+                          ))}
+                        </div>
+                        <span className="review-count">({product.reviewCount || 245})</span>
+                      </div>
+                    </div>
+                  </div>
                 ))}
               </div>
               <button 
@@ -227,9 +305,9 @@ const StorePage = () => {
             </div>
             <div className="hours-grid">
               {["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"].map((day, idx) => {
-                const dayData = store.businessDays?.[idx] || { isOpen: true, openTime: "08:00", closeTime: "22:00" };
+                const dayData = store.businessDays?.[idx] || { isOpen: false, openTime: "00:00", closeTime: "00:00" };
                 const formatTime = (time) => {
-                  if (!time) return "";
+                  if (!time || time === "00:00") return "";
                   const [hours, minutes] = time.split(":");
                   const hour = parseInt(hours);
                   const ampm = hour >= 12 ? "PM" : "AM";
@@ -259,9 +337,59 @@ const StorePage = () => {
             <p className="store-description-text">
               {store.description || "Esta tienda aún no tiene una descripción disponible."}
             </p>
+            {/* Información de contacto */}
+            {(store.email || store.phone) && (
+              <div className="store-contact-info">
+                {store.email && (
+                  <div className="contact-item">
+                    <span className="contact-icon">✉️</span>
+                    <a href={`mailto:${store.email}`} className="contact-link">{store.email}</a>
+                  </div>
+                )}
+                {store.phone && (
+                  <div className="contact-item">
+                    <span className="contact-icon">📞</span>
+                    <a href={`tel:${store.phone}`} className="contact-link">{store.phone}</a>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </section>
+      {/* Sección de etiquetas */}
+      {store.tags && store.tags.length > 0 && (
+        <section className="store-tags-section">
+          <div className="store-header-container">
+            <div className="store-tags-content">
+              <h2 className="store-tags-title">Características</h2>
+              <div className="tags-grid">
+                {store.tags.map((tag) => {
+                  // Obtener el componente de icono desde el mapeo
+                  const IconComponent = ICON_MAP[tag.icono] || TablerIcons.IconTag;
+                  
+                  return (
+                    <div 
+                      key={tag.id} 
+                      className="tag-item"
+                    >
+                      <IconComponent 
+                        size={18} 
+                        className="tag-icon" 
+                        style={{ 
+                          flexShrink: 0,
+                          color: tag.color || '#c9a227'  // Color fijo del icono desde BD
+                        }} 
+                      />
+                      <span className="tag-name">{tag.nombre}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
       {/* Sección de ubicación */}
       <section className="store-location-section">
         <div className="store-header-container">
@@ -269,24 +397,40 @@ const StorePage = () => {
             <h2 className="store-location-title">Ubicación</h2>
             <div className="store-location-address">
               <span className="location-icon">📍</span>
-              <p className="address-text">
-                {store.location?.address || "Calle 123, Centro Comercial, Piso 2, Local 45"}
-              </p>
+              <input
+                type="text"
+                className="address-input"
+                value={store?.direccion || ""}
+                readOnly
+                placeholder="Calle 123, Centro Comercial, Piso 2, Local 45"
+              />
             </div>
-            <div className="store-map-container">
-              <div className="map-placeholder">
-                <div className="map-icon">🗺️</div>
-                <p className="map-text">Ver en mapa</p>
-                <a
-                  href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(store.location?.address || store.name)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="map-link-button"
+            {store?.direccion ? (
+              <div className="store-map-container">
+                <iframe
+                  width="100%"
+                  height="300"
+                  style={{ border: 0, borderRadius: '10px' }}
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(store.direccion)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                  title="Ubicación de la tienda"
                 >
-                  Abrir en OpenStreetMap
-                </a>
+                </iframe>
+                <small className="map-credit">
+                  Mapa proporcionado por <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps</a>
+                </small>
               </div>
-            </div>
+            ) : (
+              <div className="store-map-container">
+                <div className="map-placeholder">
+                  <div className="map-icon">🗺️</div>
+                  <p className="map-text">Ver en mapa</p>
+                  <p className="no-address-text">No hay dirección registrada</p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -305,15 +449,27 @@ const StorePage = () => {
               className="featured-products-grid featured-products-grid--scroll"
             >
               {displayProducts.map((product, index) => (
-                  <ProductCard
-                    key={`${product.id || index}-${index}`}
-                    product={product}
-                    formatPrice={formatPrice}
-                    onClick={(prod) => {
-                      setSelectedProduct(prod);
-                      setIsModalOpen(true);
-                    }}
-                  />
+                <div 
+                  key={`${product.id || index}-${index}`} 
+                  className="featured-product" 
+                  onClick={() => handleProductClick(product)}
+                >
+                  <div className="featured-product-image" style={{ backgroundImage: product.image ? `url(${product.image})` : "none" }}>
+                    {!product.image && <span className="showcase-placeholder">+</span>}
+                  </div>
+                  <div className="featured-product-info">
+                    <p className="featured-product-name">{product.name}</p>
+                    <p className="featured-product-price">{formatPrice(product.price)}</p>
+                    <div className="featured-product-rating">
+                      <div className="stars-container">
+                        {[...Array(5)].map((_, i) => (
+                          <span key={i} className={`star ${i < Math.round(product.rating || 5) ? "filled" : ""}`}>★</span>
+                        ))}
+                      </div>
+                      <span className="review-count">({product.reviewCount || 245})</span>
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
             <button 
@@ -326,21 +482,47 @@ const StorePage = () => {
       </section>
       {/* Botones flotantes de redes sociales */}
       <div className="store-social-buttons">
-        <a href={`https://wa.me/${store.phone || "573001234567"}`} target="_blank" rel="noopener noreferrer" className="social-btn social-btn--whatsapp" aria-label="WhatsApp">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-          </svg>
-        </a>
-        <a href={store.socialMedia?.instagram || "#"} target="_blank" rel="noopener noreferrer" className="social-btn social-btn--instagram" aria-label="Instagram">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-          </svg>
-        </a>
-        <a href={store.socialMedia?.facebook || "#"} target="_blank" rel="noopener noreferrer" className="social-btn social-btn--facebook" aria-label="Facebook">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-          </svg>
-        </a>
+        {/* WhatsApp - usa el teléfono o whatsapp del JSON */}
+        {(store.phone || store.redesSociales?.whatsapp) && (
+          <a 
+            href={store.redesSociales?.whatsapp || `https://wa.me/${store.phone}`} 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            className="social-btn social-btn--whatsapp" 
+            aria-label="WhatsApp"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+            </svg>
+          </a>
+        )}
+        
+        {/* Instagram */}
+        {store.redesSociales?.instagram && (
+          <a href={store.redesSociales.instagram} target="_blank" rel="noopener noreferrer" className="social-btn social-btn--instagram" aria-label="Instagram">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+            </svg>
+          </a>
+        )}
+        
+        {/* Facebook */}
+        {store.redesSociales?.facebook && (
+          <a href={store.redesSociales.facebook} target="_blank" rel="noopener noreferrer" className="social-btn social-btn--facebook" aria-label="Facebook">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+            </svg>
+          </a>
+        )}
+        
+        {/* TikTok */}
+        {store.redesSociales?.tiktok && (
+          <a href={store.redesSociales.tiktok} target="_blank" rel="noopener noreferrer" className="social-btn social-btn--tiktok" aria-label="TikTok">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+            </svg>
+          </a>
+        )}
       </div>
       <ProductDetailModal product={selectedProduct} store={store} isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setTimeout(() => setSelectedProduct(null), 200); }} />
     </div>

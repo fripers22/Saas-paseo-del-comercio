@@ -2,6 +2,9 @@ import dynamic from 'next/dynamic';
 import React, { useState, useEffect } from 'react';
 import { dashboardProducts } from '../../src/store/data/dashboardData';
 import dynamicStats, { registerProductClick, getProductStats, getAvailableProducts, getChartData, loadStatsFromDB } from '../../src/store/data/dynamicStats';
+import CreateProductModal from '../../src/store/view/components/CreateProductModal';
+import { ProductCard } from '../../src/features/category/view/components/ProductCard/ProductCard';
+import OrganizationSection from './components/OrganizationSection';
 
 const SellerDashboard = dynamic(() => import('../../src/store/view/pages/SellerDashboard'), {
   ssr: false,
@@ -43,84 +46,35 @@ function DashboardStarRating({ rating = 0, maxStars = 5, showCount = false, coun
     </div>
   );
 }
-function DashboardNavigation({ activeSection, onSectionChange }) {
-  const sections = [
-    { id: 'productos', label: 'Productos', icon: '📦' },
-    { id: 'estadisticas', label: 'Estadísticas', icon: '📊' },
-    { id: 'suscripcion', label: 'Suscripción', icon: '💳' }
-  ];
 
-  return (
-    <div style={{
-      display: 'flex',
-      gap: '8px',
-      marginBottom: '24px',
-      borderBottom: '1px solid #e5e7eb',
-      paddingBottom: '16px'
-    }}>
-      {sections.map(section => (
-        <button
-          key={section.id}
-          onClick={() => onSectionChange(section.id)}
-          style={{
-            padding: '8px 16px',
-            border: 'none',
-            borderRadius: '6px',
-            background: activeSection === section.id ? '#3b82f6' : '#f8f9fa',
-            color: activeSection === section.id ? 'white' : '#6b7280',
-            cursor: 'pointer',
-            fontSize: '14px',
-            fontWeight: '500',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            transition: 'all 0.2s'
-          }}
-        >
-          <span>{section.icon}</span>
-          {section.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-// Componente de productos con diseño inspirado en category/technology y paginación
+// Componente de productos con ProductCard reutilizado
 function ProductsSection({ products, onProductClick }) {
-  const mockProducts = dashboardProducts; // Usar productos mock
+  const mockProducts = dashboardProducts;
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
-  
-  // Detectar si es móvil/tablet
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
     };
-    
     checkMobile();
     window.addEventListener('resize', checkMobile);
-    
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
-  
-  const PRODUCTS_PER_PAGE_DESKTOP = 12; // 4x3 grid - igual que category/food
-  const PRODUCTS_PER_PAGE_MOBILE = 6;   // 2x3 grid
-  
+
+  const PRODUCTS_PER_PAGE_DESKTOP = 12;
+  const PRODUCTS_PER_PAGE_MOBILE = 6;
   const productsPerPage = isMobile ? PRODUCTS_PER_PAGE_MOBILE : PRODUCTS_PER_PAGE_DESKTOP;
   const totalPages = Math.ceil(mockProducts.length / productsPerPage);
   const startIndex = (currentPage - 1) * productsPerPage;
   const endIndex = startIndex + productsPerPage;
   const currentProducts = mockProducts.slice(startIndex, endIndex);
-  
-  const handleCreateProduct = () => {
-    // Navegar a la página de crear producto
-    if (typeof window !== 'undefined') {
-      window.location.href = '/dashboard/crear-producto';
-    }
-  };
-  
+
+  const handleCreateProduct = () => setShowCreateModal(true);
+  const handleProductCreated = () => alert('✅ Producto creado exitosamente');
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
-    // Scroll suave hacia el inicio de la sección de productos
     const productsSection = document.querySelector('.dashboard-products-section');
     if (productsSection) {
       productsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -128,119 +82,80 @@ function ProductsSection({ products, onProductClick }) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
-  
-  // Generar números de página para la paginación
-  const getPageNumbers = () => {
-    const pages = [];
-    for (let i = 1; i <= totalPages; i++) {
-      pages.push(i);
-    }
-    return pages;
-  };
-  
+
+  const getPageNumbers = () => Array.from({ length: totalPages }, (_, i) => i + 1);
+  const formatPrice = (price) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(price);
+  const handleEditProduct = (e, product) => { e.stopPropagation(); };
+  const handleDeleteProduct = (e, product) => { e.stopPropagation(); if (confirm(`¿Estás seguro de que deseas eliminar "${product.name}"?`)) {} };
+
   return (
     <div className="dashboard-products-section">
-      {/* Header con título y botón de crear */}
       <div className="dashboard-products-header">
-        <h2 className="dashboard-products-title">
-          Gestión de Productos
-        </h2>
-        <button
-          onClick={handleCreateProduct}
-          className="dashboard-create-btn"
-        >
+        <h2 className="dashboard-products-title">Gestión de Productos</h2>
+        <button onClick={handleCreateProduct} className="dashboard-create-btn">
           <span style={{ fontSize: '16px', fontWeight: 'bold' }}>+</span>
           Crear Producto
         </button>
       </div>
-      
-      {/* Grid de productos */}
       <div className="dashboard-products-grid">
         {currentProducts.map(product => (
-          <article 
-            key={product.id} 
-            onClick={() => onProductClick && onProductClick(product)}
-            className="dashboard-product-card"
-          >
-            {/* Imagen del producto */}
-            <div className="dashboard-product-image">
-              <img 
-                src={product.image} 
-                alt={product.name}
-              />
+          <div key={product.id} style={{ position: 'relative' }}>
+            <ProductCard
+              product={{
+                ...product,
+                rating: product.rating || 0,
+                reviewCount: product.reviewCount || 0,
+                price: product.price,
+                originalPrice: product.originalPrice,
+                discount: product.discount || 0,
+                name: product.name,
+                image: product.image
+              }}
+              formatPrice={formatPrice}
+              onClick={() => onProductClick && onProductClick(product)}
+            />
+            <div style={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+              background: 'rgba(255,255,255,0.85)',
+              borderRadius: 8,
+              padding: '2px 8px',
+              fontSize: 12,
+              color: '#374151',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              zIndex: 2
+            }}>
+              <span title="Vistas">👁️ {product.clicks || 0}</span>
             </div>
-            
-            {/* Contenido del producto */}
-            <div className="dashboard-product-content">
-              {/* Nombre del producto */}
-              <h3 className="dashboard-product-name">
-                {product.name}
-              </h3>
-              
-              {/* Precio del producto */}
-              <div className="dashboard-product-price">
-                ${product.price?.toLocaleString('es-CO') || 'N/A'}
-              </div>
-              
-              {/* Calificación */}
-              <div className="dashboard-product-rating">
-                <DashboardStarRating 
-                  rating={product.rating} 
-                  showCount={true} 
-                  count={product.reviewCount} 
-                />
-              </div>
-              
-              {/* Estadísticas adicionales */}
-              <div className="dashboard-product-footer">
-                <span className="dashboard-product-views">
-                  {product.clicks} vistas
-                </span>
-                <button 
-                  className="dashboard-product-edit-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    // Lógica de edición
-                  }}
-                >
-                  Editar
-                </button>
-              </div>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'center',
+              gap: 8,
+              marginTop: 8
+            }}>
+              <button className="dashboard-action-btn dashboard-edit-btn" onClick={e => handleEditProduct(e, product)} title="Editar producto">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Editar
+              </button>
+              <button className="dashboard-action-btn dashboard-delete-btn" onClick={e => handleDeleteProduct(e, product)} title="Eliminar producto">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                Eliminar
+              </button>
             </div>
-          </article>
+          </div>
         ))}
       </div>
-      
-      {/* Paginación - igual que category/food */}
+      <CreateProductModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} onProductCreated={handleProductCreated} />
       {totalPages > 1 && (
         <div className="pagination-container">
-          <button
-            className="pagination-btn pagination-btn-prev"
-            disabled={currentPage === 1}
-            onClick={() => handlePageChange(currentPage - 1)}
-          >
-            ‹ Anterior
-          </button>
-          
-          <div className="pagination-numbers">
-            {getPageNumbers().map(pageNum => (
-              <button
-                key={pageNum}
-                className={`pagination-number ${currentPage === pageNum ? 'active' : ''}`}
-                onClick={() => handlePageChange(pageNum)}
-              >
-                {pageNum}
-              </button>
-            ))}
-          </div>
-          
-          <button
-            className="pagination-btn pagination-btn-next"
-            disabled={currentPage === totalPages}
-            onClick={() => handlePageChange(currentPage + 1)}
-          >
-            Siguiente ›
-          </button>
+          <button className="pagination-btn pagination-btn-prev" disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}>Anterior</button>
+          {getPageNumbers().map((page) => (
+            <button key={page} className={`pagination-btn${page === currentPage ? ' active' : ''}`} onClick={() => handlePageChange(page)}>{page}</button>
+          ))}
+          <button className="pagination-btn pagination-btn-next" disabled={currentPage === totalPages} onClick={() => handlePageChange(currentPage + 1)}>Siguiente</button>
         </div>
       )}
     </div>
@@ -254,6 +169,8 @@ function StatsSection() {
   const [isLoading, setIsLoading] = useState(false);
   const [statsData, setStatsData] = useState({});
   const [availableProducts, setAvailableProducts] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 5;
   
   // 🚀 Cargar datos al inicializar
   useEffect(() => {
@@ -265,6 +182,7 @@ function StatsSection() {
   // 🔄 Actualizar cuando cambien los filtros
   useEffect(() => {
     updateStatsData();
+    setCurrentPage(1); // Resetear paginación al cambiar filtros
   }, [selectedProduct, selectedTimeRange]);
 
   // 📊 Función para actualizar estadísticas
@@ -316,64 +234,83 @@ function StatsSection() {
   
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   
+  // Paginación
+  const totalPages = Math.ceil(mockProducts.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const currentProducts = mockProducts.sort((a, b) => b.clicks - a.clicks).slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  
+  const renderStars = (rating) => {
+    const stars = [];
+    for (let i = 1; i <= 5; i++) {
+      if (i <= Math.floor(rating)) {
+        stars.push(<span key={i} style={{ color: isDark ? '#f4d03f' : '#f59e0b' }}>★</span>);
+      } else if (i === Math.ceil(rating) && rating % 1 >= 0.5) {
+        stars.push(<span key={i} style={{ color: isDark ? '#f4d03f' : '#f59e0b', opacity: 0.6 }}>★</span>);
+      } else {
+        stars.push(<span key={i} style={{ color: isDark ? '#4b5563' : '#e5e7eb' }}>★</span>);
+      }
+    }
+    return stars;
+  };
+  
   return (
-    <div>
-      <h2 style={{ margin: '0 0 8px 0', fontSize: '20px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
-        📊 Estadísticas de tu Tienda
+    <div style={{ padding: '0.5rem' }}>
+      <h2 style={{ margin: '0 0 12px 0', fontSize: '24px', fontWeight: '700', color: isDark ? '#ffffff' : '#1f2937' }}>
+        📊 Estadísticas del Dashboard
       </h2>
       
       {/* Filtros */}
       <div style={{
         display: 'flex',
         gap: '12px',
-        marginBottom: '12px',
-        padding: '8px',
-        background: isDark ? '#2d2d2d' : '#f8f9fa',
-        borderRadius: '8px',
+        marginBottom: '16px',
+        padding: '12px',
+        background: isDark ? 'linear-gradient(135deg, rgba(201, 162, 39, 0.1), rgba(0, 0, 0, 0.3))' : 'linear-gradient(135deg, rgba(201, 162, 39, 0.05), rgba(0, 0, 0, 0.02))',
+        borderRadius: '12px',
+        border: isDark ? '1px solid rgba(201, 162, 39, 0.3)' : '1px solid rgba(201, 162, 39, 0.2)',
         flexWrap: 'wrap'
       }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: '1', minWidth: '150px' }}>
-          <label style={{ fontSize: '12px', fontWeight: '500', color: isDark ? '#a0a0a0' : '#6b7280' }}>
-            Período de tiempo:
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1', minWidth: '180px' }}>
+          <label style={{ fontSize: '13px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280' }}>
+            Período:
           </label>
           <select
             value={selectedTimeRange}
-            onChange={(e) => handleTimeRangeChange(e.target.value)}
+            onChange={(e) => setSelectedTimeRange(e.target.value)}
             style={{
-              padding: '8px 12px',
+              padding: '10px 14px',
               border: isDark ? '1px solid #374151' : '1px solid #d1d5db',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '14px',
               background: isDark ? '#1a1a1a' : 'white',
               color: isDark ? '#ffffff' : '#1f2937',
               cursor: 'pointer',
-              width: '100%'
+              transition: 'all 0.3s ease'
             }}
           >
-            {filters.timeRanges.map((range) => (
-              <option key={range.value} value={range.value}>
-                {range.label}
-              </option>
-            ))}
+            <option value="lastweek">Últimos 7 días</option>
+            <option value="lastmonth">Últimos 30 días</option>
+            <option value="last3months">Últimos 90 días</option>
+            <option value="lastyear">Último año</option>
           </select>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: '1', minWidth: '150px' }}>
-          <label style={{ fontSize: '12px', fontWeight: '500', color: isDark ? '#a0a0a0' : '#6b7280' }}>
-            Producto específico:
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1', minWidth: '180px' }}>
+          <label style={{ fontSize: '13px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280' }}>
+            Producto:
           </label>
           <select
             value={selectedProduct}
-            onChange={(e) => handleProductChange(e.target.value)}
+            onChange={(e) => setSelectedProduct(e.target.value)}
             style={{
-              padding: '8px 12px',
+              padding: '10px 14px',
               border: isDark ? '1px solid #374151' : '1px solid #d1d5db',
-              borderRadius: '6px',
+              borderRadius: '8px',
               fontSize: '14px',
               background: isDark ? '#1a1a1a' : 'white',
               color: isDark ? '#ffffff' : '#1f2937',
               cursor: 'pointer',
-              width: '100%'
+              transition: 'all 0.3s ease'
             }}
           >
             {availableProducts.map((product) => (
@@ -383,124 +320,180 @@ function StatsSection() {
             ))}
           </select>
         </div>
-        
-        {isLoading && (
+      </div>
+      
+      {/* KPIs Rediseñados */}
+      <div className="stats-kpi-grid" style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+        gap: '16px',
+        marginBottom: '24px'
+      }}>
+        <div style={{
+          background: isDark ? 'linear-gradient(135deg, rgba(201, 162, 39, 0.12), rgba(0, 0, 0, 0.4))' : 'linear-gradient(135deg, rgba(201, 162, 39, 0.08), rgba(0, 0, 0, 0.02))',
+          border: isDark ? '1px solid rgba(201, 162, 39, 0.4)' : '1px solid rgba(201, 162, 39, 0.3)',
+          borderLeft: '4px solid #c9a227',
+          borderRadius: '16px',
+          padding: '20px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '16px',
+          boxShadow: isDark ? '0 4px 12px rgba(0, 0, 0, 0.3)' : '0 4px 12px rgba(0, 0, 0, 0.05)',
+          transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+          cursor: 'default'
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = 'translateY(-3px)';
+          e.currentTarget.style.boxShadow = '0 8px 20px rgba(201, 162, 39, 0.2)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = 'translateY(0)';
+          e.currentTarget.style.boxShadow = isDark ? '0 4px 12px rgba(0, 0, 0, 0.3)' : '0 4px 12px rgba(0, 0, 0, 0.05)';
+        }}>
           <div style={{
+            width: '60px',
+            height: '60px',
             display: 'flex',
             alignItems: 'center',
-            gap: '8px',
-            fontSize: '12px',
-            color: '#6b7280'
-          }}>
-            <div style={{
-              width: '16px',
-              height: '16px',
-              border: '2px solid #e5e7eb',
-              borderTop: '2px solid #3b82f6',
-              borderRadius: '50%',
-              animation: 'spin 1s linear infinite'
-            }}></div>
-            Actualizando...
-          </div>
-        )}
-      </div>
-      
-      {/* Cards principales de estadísticas */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(2, 1fr)',
-        gap: '8px',
-        marginBottom: '12px'
-      }} className="stats-kpi-cards">
-        {/* Visitas a la tienda */}
-        <div style={{
-          background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #3b82f6, #1e40af)',
-          color: 'white',
-          padding: '10px 8px',
-          borderRadius: '8px',
-          border: isDark ? '1px solid #374151' : 'none',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-        }}>
-          <div style={{ fontSize: '16px', marginBottom: '2px' }}>👁️</div>
-          <div style={{ fontSize: '20px', fontWeight: '700', marginBottom: '1px' }}>
-            {statsData.totalViews?.toLocaleString('es-CO') || '0'}
-          </div>
-          <div style={{ fontSize: '11px', opacity: 0.9 }}>Total Clicks</div>
-          <div style={{ fontSize: '9px', marginTop: '2px', opacity: 0.8 }}>
-            {selectedProduct === 'all' ? 'Todos' : 'Seleccionado'}
+            justifyContent: 'center',
+            background: isDark ? 'linear-gradient(135deg, rgba(201, 162, 39, 0.25), rgba(244, 208, 63, 0.15))' : 'linear-gradient(135deg, rgba(201, 162, 39, 0.15), rgba(244, 208, 63, 0.1))',
+            borderRadius: '50%',
+            fontSize: '32px'
+          }}>👁️</div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: '28px', fontWeight: '700', color: isDark ? '#ffffff' : '#1f2937', lineHeight: 1 }}>
+              {statsData.totalViews?.toLocaleString('es-CO') || '0'}
+            </div>
+            <div style={{ fontSize: '13px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px', marginTop: '4px' }}>
+              Total Clicks
+            </div>
+            <div style={{ fontSize: '11px', color: isDark ? '#6b7280' : '#9ca3af', fontWeight: '500', marginTop: '2px' }}>
+              {selectedProduct === 'all' ? 'Todos' : 'Seleccionado'}
+            </div>
           </div>
         </div>
         
-        {/* Total visitas productos */}
         <div style={{
-          background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #10b981, #047857)',
-          color: 'white',
-          padding: '10px 8px',
-          borderRadius: '8px',
-          border: isDark ? '1px solid #374151' : 'none',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-        }}>
-          <div style={{ fontSize: '16px', marginBottom: '2px' }}>📈</div>
-          <div style={{ fontSize: '20px', fontWeight: '700', marginBottom: '1px' }}>
-            {statsData.averageDaily || '0'}
-          </div>
-          <div style={{ fontSize: '11px', opacity: 0.9 }}>Promedio Diario</div>
-          <div style={{ fontSize: '9px', marginTop: '2px', opacity: 0.8 }}>Clicks/día</div>
-        </div>
-        
-        {/* Producto más visto */}
-        <div style={{
-          background: isDark ? '#2d2d2d' : 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
-          color: 'white',
-          padding: '10px 8px',
-          borderRadius: '8px',
-          border: isDark ? '1px solid #374151' : 'none',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-          gridColumn: '1 / -1',
-          maxWidth: '300px',
-          margin: '0 auto',
-          width: '100%'
-        }}>
-          <div style={{ fontSize: '16px', marginBottom: '2px' }}>🔥</div>
-          <div style={{ fontSize: '20px', fontWeight: '700', marginBottom: '1px' }}>
-            {statsData.growthRate > 0 ? '+' : ''}{statsData.growthRate || 0}%
-          </div>
-          <div style={{ fontSize: '11px', opacity: 0.9 }}>Crecimiento</div>
-          <div style={{ fontSize: '9px', marginTop: '2px', opacity: 0.8 }}>
-            vs anterior
-          </div>
-        </div>
-      </div>
-      
-      {/* Gráficas */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-        gap: '12px',
-        marginBottom: '16px'
-      }}>
-        {/* Gráfica de área - Visitas por meses */}
-        <div style={{
-          background: isDark ? '#1a1a1a' : 'white',
-          borderRadius: '12px',
-          border: isDark ? '1px solid #374151' : 'none',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-          overflow: 'hidden'
+          background: isDark ? 'linear-gradient(135deg, rgba(201, 162, 39, 0.12), rgba(0, 0, 0, 0.4))' : 'linear-gradient(135deg, rgba(201, 162, 39, 0.08), rgba(0, 0, 0, 0.02))',
+          border: isDark ? '1px solid rgba(201, 162, 39, 0.4)' : '1px solid rgba(201, 162, 39, 0.3)',
+          borderLeft: '4px solid #c9a227',
+          borderRadius: '16px',
+          padding: '20px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '16px',
+          boxShadow: isDark ? '0 4px 12px rgba(0, 0, 0, 0.3)' : '0 4px 12px rgba(0, 0, 0, 0.05)',
+          transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+          cursor: 'default'
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = 'translateY(-3px)';
+          e.currentTarget.style.boxShadow = '0 8px 20px rgba(201, 162, 39, 0.2)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = 'translateY(0)';
+          e.currentTarget.style.boxShadow = isDark ? '0 4px 12px rgba(0, 0, 0, 0.3)' : '0 4px 12px rgba(0, 0, 0, 0.05)';
         }}>
           <div style={{
-            padding: '20px 24px',
-            borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
-            background: isDark ? '#2d2d2d' : '#f8f9fa'
-          }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
-              📈 Visitas por Mes
-            </h3>
-            <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: isDark ? '#a0a0a0' : '#6b7280' }}>
-              Evolución de visitas en el {selectedTimeRange === 'lastyear' ? 'último año' : 'período seleccionado'}
-            </p>
+            width: '60px',
+            height: '60px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: isDark ? 'linear-gradient(135deg, rgba(201, 162, 39, 0.25), rgba(244, 208, 63, 0.15))' : 'linear-gradient(135deg, rgba(201, 162, 39, 0.15), rgba(244, 208, 63, 0.1))',
+            borderRadius: '50%',
+            fontSize: '32px'
+          }}>📈</div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: '28px', fontWeight: '700', color: isDark ? '#ffffff' : '#1f2937', lineHeight: 1 }}>
+              {statsData.averageDaily || '0'}
+            </div>
+            <div style={{ fontSize: '13px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px', marginTop: '4px' }}>
+              Promedio Diario
+            </div>
+            <div style={{ fontSize: '11px', color: isDark ? '#6b7280' : '#9ca3af', fontWeight: '500', marginTop: '2px' }}>
+              Clicks/día
+            </div>
           </div>
-          <div style={{ padding: '8px 4px', overflowX: 'auto' }}>
-            <svg width="100%" height="160" viewBox="0 0 350 160" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
+        </div>
+        
+        <div style={{
+          background: isDark ? 'linear-gradient(135deg, rgba(201, 162, 39, 0.12), rgba(0, 0, 0, 0.4))' : 'linear-gradient(135deg, rgba(201, 162, 39, 0.08), rgba(0, 0, 0, 0.02))',
+          border: isDark ? '1px solid rgba(201, 162, 39, 0.4)' : '1px solid rgba(201, 162, 39, 0.3)',
+          borderLeft: '4px solid #c9a227',
+          borderRadius: '16px',
+          padding: '20px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '16px',
+          boxShadow: isDark ? '0 4px 12px rgba(0, 0, 0, 0.3)' : '0 4px 12px rgba(0, 0, 0, 0.05)',
+          transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+          cursor: 'default'
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = 'translateY(-3px)';
+          e.currentTarget.style.boxShadow = '0 8px 20px rgba(201, 162, 39, 0.2)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = 'translateY(0)';
+          e.currentTarget.style.boxShadow = isDark ? '0 4px 12px rgba(0, 0, 0, 0.3)' : '0 4px 12px rgba(0, 0, 0, 0.05)';
+        }}>
+          <div style={{
+            width: '60px',
+            height: '60px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: isDark ? 'linear-gradient(135deg, rgba(201, 162, 39, 0.25), rgba(244, 208, 63, 0.15))' : 'linear-gradient(135deg, rgba(201, 162, 39, 0.15), rgba(244, 208, 63, 0.1))',
+            borderRadius: '50%',
+            fontSize: '32px'
+          }}>🔥</div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: '28px', fontWeight: '700', color: isDark ? '#ffffff' : '#1f2937', lineHeight: 1 }}>
+              {statsData.growthRate > 0 ? '+' : ''}{statsData.growthRate || 0}%
+            </div>
+            <div style={{ fontSize: '13px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px', marginTop: '4px' }}>
+              Crecimiento
+            </div>
+            <div style={{ fontSize: '11px', color: isDark ? '#6b7280' : '#9ca3af', fontWeight: '500', marginTop: '2px' }}>
+              vs anterior
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      {/* Grid Principal: 2 columnas */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: '1fr 1fr',
+        gap: '24px',
+        marginBottom: '16px'
+      }}
+      className="stats-main-grid">
+        {/* Columna Izquierda: Gráfica + Top Productos */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {/* Gráfica */}
+          <div style={{
+            background: isDark ? '#1a1a1a' : 'white',
+            borderRadius: '12px',
+            border: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
+            boxShadow: isDark ? '0 2px 8px rgba(0, 0, 0, 0.3)' : '0 2px 8px rgba(0, 0, 0, 0.05)',
+            overflow: 'hidden'
+          }}>
+            <div style={{
+              padding: '16px 20px',
+              borderBottom: isDark ? '2px solid rgba(201, 162, 39, 0.4)' : '2px solid rgba(201, 162, 39, 0.3)',
+              background: isDark ? '#2d2d2d' : '#f8f9fa'
+            }}>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
+                📈 Rendimiento en el Tiempo
+              </h3>
+              <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: isDark ? '#a0a0a0' : '#6b7280' }}>
+                Evolución de visitas en el {selectedTimeRange === 'lastyear' ? 'último año' : 'período seleccionado'}
+              </p>
+            </div>
+          <div style={{ padding: '20px 24px', overflowX: 'auto' }}>
+            <svg width="100%" height="200" viewBox="0 0 380 200" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
               {/* Ejes y cuadrícula */}
               <defs>
                 <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -578,237 +571,368 @@ function StatsSection() {
             </svg>
           </div>
         </div>
-        
-        {/* Gráfica de barras - Top productos */}
-        <div style={{
-          background: isDark ? '#1a1a1a' : 'white',
-          borderRadius: '12px',
-          border: isDark ? '1px solid #374151' : 'none',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-          overflow: 'hidden'
-        }}>
+          
+          {/* Top Productos */}
           <div style={{
-            padding: '10px 8px',
-            borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
-            background: isDark ? '#2d2d2d' : '#f8f9fa'
+            background: isDark ? '#1a1a1a' : 'white',
+            borderRadius: '12px',
+            border: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
+            boxShadow: isDark ? '0 2px 8px rgba(0, 0, 0, 0.3)' : '0 2px 8px rgba(0, 0, 0, 0.05)',
+            overflow: 'hidden'
           }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
-              📊 Top Productos
-            </h3>
-          </div>
-          <div style={{ padding: '12px 8px' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {chartData.productViews.slice(0, 5).map((product, index) => (
-                <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <div style={{ 
-                    width: '6px', 
-                    height: '6px', 
-                    borderRadius: '50%', 
-                    background: product.color 
-                  }}></div>
-                  <div style={{ fontSize: '11px', width: '70px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {product.name}
-                  </div>
-                  <div style={{ 
-                    flex: 1, 
-                    height: '6px', 
-                    background: isDark ? '#374151' : '#f1f5f9', 
-                    borderRadius: '3px',
-                    overflow: 'hidden'
-                  }}>
-                    <div style={{
-                      width: `${(product.views / Math.max(...chartData.productViews.map(p => p.views))) * 100}%`,
-                      height: '100%',
-                      background: product.color,
-                      borderRadius: '3px'
-                    }}></div>
-                  </div>
-                  <div style={{ fontSize: '11px', fontWeight: '500', color: isDark ? '#e0e0e0' : '#374151', minWidth: '25px', textAlign: 'right' }}>
-                    {product.views}
-                  </div>
-                </div>
-              ))}
+            <div style={{
+              padding: '16px 20px',
+              borderBottom: isDark ? '2px solid rgba(201, 162, 39, 0.4)' : '2px solid rgba(201, 162, 39, 0.3)',
+              background: isDark ? '#2d2d2d' : '#f8f9fa'
+            }}>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
+                📊 Top 5 Productos
+              </h3>
+            </div>
+            <div style={{ padding: '0', overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ background: isDark ? 'rgba(201, 162, 39, 0.12)' : 'rgba(201, 162, 39, 0.08)', borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb' }}>
+                    <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Producto</th>
+                    <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Clics</th>
+                    <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Calificación</th>
+                    <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Reseñas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {chartData.productViews && chartData.productViews.slice(0, 5).map((product, index) => (
+                    <tr key={index} style={{ borderBottom: isDark ? '1px solid #374151' : '1px solid #f3f4f6', transition: 'background 0.2s' }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = isDark ? 'rgba(201, 162, 39, 0.08)' : 'rgba(201, 162, 39, 0.05)'}
+                      onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+                      <td style={{ padding: '12px 16px' }}>
+                        {index === 0 && <span style={{
+                          background: 'linear-gradient(135deg, #c9a227, #f4d03f)',
+                          color: '#1a1a1a',
+                          fontSize: '10px',
+                          fontWeight: '700',
+                          padding: '3px 6px',
+                          borderRadius: '4px',
+                          marginRight: '8px',
+                          textTransform: 'uppercase'
+                        }}>TOP</span>}
+                        <span style={{ fontSize: '14px', fontWeight: '500', color: isDark ? '#ffffff' : '#1f2937' }}>{product.name}</span>
+                      </td>
+                      <td style={{ padding: '12px 16px', textAlign: 'center', fontSize: '14px', fontWeight: '600', color: isDark ? '#e0e0e0' : '#374151' }}>{product.views}</td>
+                      <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                        <div style={{ display: 'flex', justifyContent: 'center', gap: '2px', fontSize: '14px' }}>
+                          {[1,2,3,4,5].map(star => (
+                            <span key={star} style={{ color: star <= 4 ? (isDark ? '#f4d03f' : '#f59e0b') : (isDark ? '#4b5563' : '#e5e7eb') }}>★</span>
+                          ))}
+                        </div>
+                      </td>
+                      <td style={{ padding: '12px 16px', textAlign: 'center', fontSize: '13px', color: isDark ? '#d1d5db' : '#6b7280' }}>0</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
-      </div>
-      
-      {/* Tabla de visitas por producto */}
-      <div style={{
-        background: isDark ? '#1a1a1a' : 'white',
-        borderRadius: '12px',
-        border: isDark ? '1px solid #374151' : 'none',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-        overflow: 'hidden'
-      }}>
-        <div style={{
-          padding: '12px 16px',
-          borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
-          background: isDark ? '#2d2d2d' : '#f8f9fa'
-        }}>
-          <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
-            📈 Estadísticas de Visitas por Producto
-          </h3>
-        </div>
         
-        <div style={{ padding: '0', overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '400px' }}>
-            <thead>
-              <tr style={{ background: isDark ? '#2d2d2d' : '#f9fafb', borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb' }}>
-                <th style={{ padding: '8px 6px', textAlign: 'left', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Producto</th>
-                <th style={{ padding: '8px 6px', textAlign: 'center', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Clicks</th>
-                <th style={{ padding: '8px 6px', textAlign: 'center', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Rating</th>
-                <th style={{ padding: '8px 6px', textAlign: 'center', fontSize: '11px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Reviews</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mockProducts
-                .sort((a, b) => b.clicks - a.clicks)
-                .map((product, index) => (
-                <tr key={product.id} style={{ 
-                  borderBottom: index < mockProducts.length - 1 ? '1px solid #f3f4f6' : 'none',
-                  transition: 'background-color 0.2s'
+        {/* Columna Derecha: Estadísticas por Producto con Paginación */}
+        <div style={{
+          background: isDark ? '#1a1a1a' : 'white',
+          borderRadius: '12px',
+          border: isDark ? '1px solid #374151' : '1px solid #e5e7eb',
+          boxShadow: isDark ? '0 2px 8px rgba(0, 0, 0, 0.3)' : '0 2px 8px rgba(0, 0, 0, 0.05)',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          height: 'fit-content'
+        }}>
+          <div style={{
+            padding: '16px 20px',
+            borderBottom: isDark ? '2px solid rgba(201, 162, 39, 0.4)' : '2px solid rgba(201, 162, 39, 0.3)',
+            background: isDark ? '#2d2d2d' : '#f8f9fa'
+          }}>
+            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: isDark ? '#ffffff' : '#1f2937' }}>
+              📈 Estadísticas por Producto
+            </h3>
+          </div>
+          
+          <div style={{ padding: '0', overflowX: 'auto', flex: 1 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ background: isDark ? 'rgba(201, 162, 39, 0.12)' : 'rgba(201, 162, 39, 0.08)', borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb' }}>
+                  <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Producto</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Ventas</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Estrellas</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: '600', color: isDark ? '#a0a0a0' : '#6b7280', textTransform: 'uppercase' }}>Reseñas</th>
+                </tr>
+              </thead>
+              <tbody>
+                {currentProducts.map((product, index) => (
+                  <tr key={product.id} style={{ borderBottom: isDark ? '1px solid #374151' : '1px solid #f3f4f6', transition: 'background 0.2s' }}
+                    onMouseEnter={(e) => e.currentTarget.style.background = isDark ? 'rgba(201, 162, 39, 0.08)' : 'rgba(201, 162, 39, 0.05)'}
+                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+                    <td style={{ padding: '14px 16px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <img 
+                          src={product.image} 
+                          alt={product.name}
+                          style={{
+                            width: '40px',
+                            height: '40px',
+                            borderRadius: '8px',
+                            objectFit: 'cover',
+                            border: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+                          }}
+                        />
+                        <span style={{ fontSize: '14px', fontWeight: '500', color: isDark ? '#ffffff' : '#1f2937' }}>
+                          {product.name}
+                        </span>
+                      </div>
+                    </td>
+                    <td style={{ padding: '14px 16px', textAlign: 'center', fontSize: '14px', fontWeight: '600', color: isDark ? '#e0e0e0' : '#374151' }}>
+                      {product.clicks}
+                    </td>
+                    <td style={{ padding: '14px 16px', textAlign: 'center' }}>
+                      <div style={{ display: 'flex', justifyContent: 'center', gap: '2px', fontSize: '14px' }}>
+                        {renderStars(product.rating)}
+                      </div>
+                    </td>
+                    <td style={{ padding: '14px 16px', textAlign: 'center', fontSize: '13px', color: isDark ? '#d1d5db' : '#6b7280' }}>
+                      {product.reviewCount}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          
+          {/* Paginación */}
+          {totalPages > 1 && (
+            <div style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '16px',
+              borderTop: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+            }}>
+              <button
+                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                disabled={currentPage === 1}
+                style={{
+                  padding: '8px 16px',
+                  background: isDark ? 'linear-gradient(135deg, #1a1a1a, #2d2d2d)' : 'linear-gradient(135deg, #ffffff, #f8f9fa)',
+                  color: isDark ? '#c9a227' : '#1f2937',
+                  border: isDark ? '1px solid rgba(201, 162, 39, 0.3)' : '1px solid #d1d5db',
+                  borderRadius: '8px',
+                  fontSize: '13px',
+                  fontWeight: '600',
+                  cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                  opacity: currentPage === 1 ? 0.5 : 1,
+                  transition: 'all 0.3s ease'
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = isDark ? '#2d2d2d' : '#f9fafb';
+                  if (currentPage !== 1) {
+                    e.currentTarget.style.background = 'linear-gradient(135deg, #c9a227, #f4d03f)';
+                    e.currentTarget.style.color = '#1a1a1a';
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.boxShadow = '0 4px 8px rgba(201, 162, 39, 0.3)';
+                  }
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                }}>
-                  <td style={{ padding: '10px 6px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <img 
-                        src={product.image} 
-                        alt={product.name}
-                        style={{
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '6px',
-                          objectFit: 'cover'
-                        }}
-                      />
-                      <div>
-                        <div style={{ fontSize: '13px', fontWeight: '500', color: isDark ? '#ffffff' : '#1f2937' }}>
-                          {product.name}
-                        </div>
-                        {index === 0 && (
-                          <span style={{
-                            fontSize: '9px',
-                            background: '#10b981',
-                            color: 'white',
-                            padding: '2px 4px',
-                            borderRadius: '8px',
-                            fontWeight: '500'
-                          }}>TOP</span>
-                        )}
-                      </div>
-                    </div>
-                  </td>
-                  <td style={{ padding: '10px 6px', textAlign: 'center' }}>
-                    <span style={{
-                      fontSize: '13px',
-                      fontWeight: '600',
-                      color: '#1f2937',
-                      background: '#f0f9ff',
-                      padding: '3px 6px',
-                      borderRadius: '4px'
-                    }}>
-                      {product.clicks}
-                    </span>
-                  </td>
-                  <td style={{ padding: '10px 6px', textAlign: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px' }}>
-                      <span style={{ color: '#fbbf24', fontSize: '11px' }}>★</span>
-                      <span style={{ fontSize: '12px', fontWeight: '500', color: '#1f2937' }}>
-                        {product.rating}
-                      </span>
-                    </div>
-                  </td>
-                  <td style={{ padding: '10px 6px', textAlign: 'center' }}>
-                    <span style={{ fontSize: '12px', color: '#6b7280' }}>
-                      {product.reviewCount}
-                    </span>
-                  </td>
-                </tr>
+                  if (currentPage !== 1) {
+                    e.currentTarget.style.background = isDark ? 'linear-gradient(135deg, #1a1a1a, #2d2d2d)' : 'linear-gradient(135deg, #ffffff, #f8f9fa)';
+                    e.currentTarget.style.color = isDark ? '#c9a227' : '#1f2937';
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = 'none';
+                  }
+                }}
+              >
+                Anterior
+              </button>
+              
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                <button
+                  key={page}
+                  onClick={() => setCurrentPage(page)}
+                  style={{
+                    padding: '8px 12px',
+                    background: page === currentPage ? 'linear-gradient(135deg, #c9a227, #f4d03f)' : (isDark ? 'linear-gradient(135deg, #1a1a1a, #2d2d2d)' : 'linear-gradient(135deg, #ffffff, #f8f9fa)'),
+                    color: page === currentPage ? '#1a1a1a' : (isDark ? '#c9a227' : '#1f2937'),
+                    border: page === currentPage ? '1px solid #c9a227' : (isDark ? '1px solid rgba(201, 162, 39, 0.3)' : '1px solid #d1d5db'),
+                    borderRadius: '8px',
+                    fontSize: '13px',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease',
+                    boxShadow: page === currentPage ? '0 4px 8px rgba(201, 162, 39, 0.3)' : 'none'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (page !== currentPage) {
+                      e.currentTarget.style.background = 'linear-gradient(135deg, #c9a227, #f4d03f)';
+                      e.currentTarget.style.color = '#1a1a1a';
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                      e.currentTarget.style.boxShadow = '0 4px 8px rgba(201, 162, 39, 0.3)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (page !== currentPage) {
+                      e.currentTarget.style.background = isDark ? 'linear-gradient(135deg, #1a1a1a, #2d2d2d)' : 'linear-gradient(135deg, #ffffff, #f8f9fa)';
+                      e.currentTarget.style.color = isDark ? '#c9a227' : '#1f2937';
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.boxShadow = 'none';
+                    }
+                  }}
+                >
+                  {page}
+                </button>
               ))}
-            </tbody>
-          </table>
+              
+              <button
+                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                disabled={currentPage === totalPages}
+                style={{
+                  padding: '8px 16px',
+                  background: isDark ? 'linear-gradient(135deg, #1a1a1a, #2d2d2d)' : 'linear-gradient(135deg, #ffffff, #f8f9fa)',
+                  color: isDark ? '#c9a227' : '#1f2937',
+                  border: isDark ? '1px solid rgba(201, 162, 39, 0.3)' : '1px solid #d1d5db',
+                  borderRadius: '8px',
+                  fontSize: '13px',
+                  fontWeight: '600',
+                  cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                  opacity: currentPage === totalPages ? 0.5 : 1,
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  if (currentPage !== totalPages) {
+                    e.currentTarget.style.background = 'linear-gradient(135deg, #c9a227, #f4d03f)';
+                    e.currentTarget.style.color = '#1a1a1a';
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.boxShadow = '0 4px 8px rgba(201, 162, 39, 0.3)';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (currentPage !== totalPages) {
+                    e.currentTarget.style.background = isDark ? 'linear-gradient(135deg, #1a1a1a, #2d2d2d)' : 'linear-gradient(135deg, #ffffff, #f8f9fa)';
+                    e.currentTarget.style.color = isDark ? '#c9a227' : '#1f2937';
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = 'none';
+                  }
+                }}
+              >
+                Siguiente
+              </button>
+            </div>
+          )}
         </div>
       </div>
-      
-      {/* Estilos para animación y responsive */}
+      {/* Estilos responsive */}
       <style jsx>{`
-        @keyframes spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
+        .stats-section-container {
+          padding: 0.5rem;
         }
         
-        .stats-kpi-cards {
-          width: 100%;
-          overflow-x: hidden;
+        .stats-kpi-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 16px;
+          margin-bottom: 24px;
+        }
+        
+        @media (max-width: 1024px) {
+          .stats-main-grid {
+            grid-template-columns: 1fr !important;
+            gap: 16px !important;
+          }
         }
         
         @media (max-width: 768px) {
-          svg {
-            height: 180px !important;
+          .stats-section-container {
+            padding: 0.25rem !important;
+          }
+          
+          .stats-kpi-grid {
+            grid-template-columns: 1fr !important;
+            gap: 12px !important;
+          }
+          
+          .stats-filters {
+            padding: 10px !important;
+            gap: 10px !important;
+          }
+          
+          .filter-item {
+            min-width: 100% !important;
           }
           
           h2 {
             font-size: 20px !important;
+            margin-bottom: 10px !important;
           }
           
           h3 {
-            font-size: 16px !important;
+            font-size: 14px !important;
             padding: 12px 16px !important;
-          }
-        }
-        
-        @media (max-width: 768px) {
-          .stats-kpi-cards {
-            grid-template-columns: repeat(2, 1fr) !important;
-            gap: 8px !important;
-          }
-        }
-        
-        @media (max-width: 480px) {
-          .stats-kpi-cards {
-            grid-template-columns: repeat(2, 1fr) !important;
-            gap: 6px !important;
-          }
-          
-          .stats-kpi-cards > div:nth-child(3) {
-            grid-column: 1 / -1 !important;
-            max-width: 250px !important;
-          }
-        }
-        
-        @media (max-width: 480px) {
-          svg {
-            height: 160px !important;
-            width: 100% !important;
-          }
-          
-          h2 {
-            font-size: 16px !important;
-            margin-bottom: 8px !important;
-          }
-          
-          .stats-kpi-cards > div {
-            padding: 8px 6px !important;
           }
           
           table {
-            font-size: 11px !important;
-            min-width: 100% !important;
+            font-size: 12px !important;
           }
           
           table th {
-            padding: 6px 4px !important;
+            padding: 8px 10px !important;
             font-size: 10px !important;
           }
           
           table td {
-            padding: 8px 4px !important;
+            padding: 10px !important;
+          }
+          
+          table img {
+            width: 32px !important;
+            height: 32px !important;
+          }
+        }
+        
+        @media (max-width: 600px) {
+          .stats-kpi-grid > div {
+            padding: 16px !important;
+          }
+          
+          .stats-kpi-grid > div > div:first-child {
+            width: 50px !important;
+            height: 50px !important;
+            font-size: 28px !important;
+          }
+          
+          .stats-kpi-grid > div > div:last-child > div:first-child {
+            font-size: 24px !important;
+          }
+          
+          .stats-kpi-grid > div > div:last-child > div:nth-child(2) {
+            font-size: 12px !important;
+          }
+          
+          h2 {
+            font-size: 18px !important;
+          }
+          
+          h3 {
+            font-size: 13px !important;
+            padding: 10px 12px !important;
+          }
+          
+          table th {
+            padding: 6px 8px !important;
+            font-size: 9px !important;
+          }
+          
+          table td {
+            padding: 8px !important;
+            font-size: 11px !important;
+          }
+          
+          table td span {
+            font-size: 11px !important;
           }
           
           table img {
@@ -816,31 +940,113 @@ function StatsSection() {
             height: 28px !important;
           }
           
-          div[style*="padding: '12px'"] {
-            padding: 8px 4px !important;
+          svg {
+            height: 160px !important;
           }
           
-          div[style*="borderRadius: '12px'"] {
-            border-radius: 8px !important;
-          }
+          button {
+            padding: 6px 10px !important;
+            font-size: 11px !important;
           }
         }
         
-        @media (max-width: 380px) {
-          svg {
-            height: 120px !important;
+        @media (max-width: 480px) {
+          .stats-section-container {
+            padding: 0.125rem !important;
+          }
+          
+          .stats-kpi-grid {
+            gap: 10px !important;
+          }
+          
+          .stats-kpi-grid > div {
+            padding: 12px !important;
+            gap: 12px !important;
+          }
+          
+          .stats-kpi-grid > div > div:first-child {
+            width: 45px !important;
+            height: 45px !important;
+            font-size: 24px !important;
+          }
+          
+          .stats-kpi-grid > div > div:last-child > div:first-child {
+            font-size: 20px !important;
+          }
+          
+          .stats-kpi-grid > div > div:last-child > div:nth-child(2) {
+            font-size: 11px !important;
+          }
+          
+          .stats-kpi-grid > div > div:last-child > div:nth-child(3) {
+            font-size: 10px !important;
           }
           
           h2 {
             font-size: 16px !important;
           }
           
-          div[style*="fontSize: '28px'"] {
-            font-size: 20px !important;
+          h3 {
+            font-size: 12px !important;
+            padding: 8px 10px !important;
           }
           
-          div[style*="fontSize: '24px'"] {
+          table th,
+          table td {
+            padding: 6px 4px !important;
+            font-size: 10px !important;
+          }
+          
+          table td span {
+            font-size: 10px !important;
+          }
+          
+          table img {
+            width: 24px !important;
+            height: 24px !important;
+          }
+          
+          svg {
+            height: 140px !important;
+          }
+          
+          button {
+            padding: 5px 8px !important;
+            font-size: 10px !important;
+          }
+          
+          .stats-main-grid {
+            gap: 12px !important;
+          }
+        }
+        
+        @media (max-width: 380px) {
+          .stats-kpi-grid > div > div:last-child > div:first-child {
             font-size: 18px !important;
+          }
+          
+          h2 {
+            font-size: 14px !important;
+          }
+          
+          h3 {
+            font-size: 11px !important;
+          }
+          
+          table th,
+          table td {
+            padding: 4px 2px !important;
+            font-size: 9px !important;
+          }
+          
+          table img {
+            width: 20px !important;
+            height: 20px !important;
+          }
+          
+          button {
+            padding: 4px 6px !important;
+            font-size: 9px !important;
           }
         }
       `}</style>
@@ -1006,6 +1212,8 @@ function FunctionalDashboard({ stats, products, activeSection, onSectionChange }
         return <StatsSection />;
       case 'suscripcion':
         return <SubscriptionSection />;
+      case 'organizacion':
+        return <OrganizationSection />;
       default:
         return <ProductsSection products={products} onProductClick={handleProductClick} />;
     }

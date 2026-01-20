@@ -9,7 +9,7 @@ let STATS_DATABASE = {
   // Clicks por producto con timestamps
   productClicks: {
     1: { // MacBook Pro 14"
-      total: 156,
+      total: 15666,
       daily: {
         '2025-12-16': 5, '2025-12-15': 12, '2025-12-14': 8, '2025-12-13': 15,
         '2025-12-12': 3, '2025-12-11': 18, '2025-12-10': 7
@@ -19,7 +19,7 @@ let STATS_DATABASE = {
       yearly: { 2025: 156 }
     },
     2: { // iPhone 15 Pro Max
-      total: 89,
+      total: 9,
       daily: {
         '2025-12-16': 3, '2025-12-15': 8, '2025-12-14': 5, '2025-12-13': 9,
         '2025-12-12': 2, '2025-12-11': 12, '2025-12-10': 4

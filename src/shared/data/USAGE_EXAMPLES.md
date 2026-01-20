@@ -1,8 +1,17 @@
-# Guía de Uso del Diccionario de Categorías
+# Guía de Uso de Datos Centralizados
 
-Este documento muestra cómo usar el diccionario centralizado de categorías en tu aplicación.
+Este documento muestra cómo usar los módulos centralizados de datos en tu aplicación.
 
-## Importación Básica
+## 📋 Tabla de Contenidos
+
+1. [Categorías y Plazoletas](#categorías-y-plazoletas)
+2. [Sistema de Login con Clerk](#sistema-de-login-con-clerk)
+
+---
+
+## 🏪 Categorías y Plazoletas
+
+### Importación Básica
 
 ```javascript
 // Importar funciones helper desde shared/data
@@ -20,9 +29,9 @@ import {
 } from '@/shared/data/categories';
 ```
 
-## Ejemplos de Uso
+### Ejemplos de Uso
 
-### 1. Obtener una categoría completa por ID
+#### 1. Obtener una categoría completa por ID
 
 ```javascript
 import { getCategoryById } from '@/shared/data';
@@ -47,25 +56,71 @@ const CategoryPage = ({ categoryId }) => {
 };
 ```
 
-### 2. Obtener solo las tiendas de una categoría
+---
+
+## 🔐 Sistema de Login con Clerk
+
+### Importación Básica
 
 ```javascript
-import { getCategoryStores } from '@/shared/data';
+// Hook personalizado (recomendado)
+import { useAuthUser } from '@/shared/data';
 
-const StoreList = ({ categoryId }) => {
-  const stores = getCategoryStores('fashion');
-  
-  return (
-    <div>
-      {stores.map(store => (
-        <StoreCard key={store.id} store={store} />
-      ))}
-    </div>
-  );
-};
+// O funciones individuales
+import { 
+  syncUserWithDatabase,
+  getAuthenticatedUserData,
+  hasRole,
+  getAuthProvider
+} from '@/shared/data';
 ```
 
-### 3. Obtener productos de una categoría
+### Ejemplo 1: Componente de Perfil
+
+```javascript
+import { useAuthUser } from '@/shared/data';
+
+function PerfilUsuario() {
+  const { clerkUser, dbUser, isLoading, isAuthenticated } = useAuthUser();
+
+  if (isLoading) return <div>Cargando...</div>;
+  if (!isAuthenticated) return <div>No autenticado</div>;
+
+  return (
+    <div>
+      <img src={clerkUser.imageUrl} alt="Avatar" />
+      <h2>{dbUser.nombre_completo}</h2>
+      <p>Email: {dbUser.email}</p>
+      <p>Rol: {dbUser.rol}</p>
+    </div>
+  );
+}
+```
+
+### Ejemplo 2: Verificar Rol
+
+```javascript
+import { useAuthUser } from '@/shared/data';
+
+function PanelAdmin() {
+  const { isAdmin, isPropietario } = useAuthUser();
+
+  return (
+    <div>
+      {isAdmin && <button>Panel de Admin</button>}
+      {isPropietario && <button>Gestionar Tienda</button>}
+    </div>
+  );
+}
+```
+
+Para más ejemplos, consulta: [Login/README.md](./Login/README.md)
+
+---
+
+## 🏪 Categorías (continuación)
+
+#### 2. Obtener solo las tiendas de una categoría
 
 ```javascript
 import { getCategoryProducts } from '@/shared/data';

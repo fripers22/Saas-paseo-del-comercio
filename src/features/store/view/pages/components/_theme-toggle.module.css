@@ -1,0 +1,98 @@
+/* _theme-toggle.css - Botón de cambio de tema */
+
+@import '../../../../../shared/styles/variable.css';
+@import '../../../../../shared/styles/animationes.css';
+
+@import '../../../../../shared/styles/containers.css';
+@import '../../../../../shared/styles/reset.css';
+@import '../../../../../shared/styles/responsive.css';
+.theme-toggle-container {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 1000;
+}
+
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  background: linear-gradient(135deg, var(--gold-accent-light), var(--gold-accent));
+  border: 2px solid rgba(212, 175, 55, 0.3);
+  border-radius: 50%;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-sm);
+}
+
+.theme-toggle-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: var(--shadow-md);
+  border-color: var(--gold-accent);
+}
+
+.theme-icon {
+  width: 24px;
+  height: 24px;
+  transition: all 0.3s ease;
+}
+
+.light-icon {
+  color: #FFD700;
+  display: var(--light-display, block);
+}
+
+.dark-icon {
+  color: #F0E68C;
+  display: var(--dark-display, none);
+}
+
+[data-theme="dark"] .light-icon {
+  display: none;
+}
+
+[data-theme="dark"] .dark-icon {
+  display: block;
+}
+
+.theme-text {
+  display: none;
+}
+
+.theme-toggle-btn:active .theme-icon {
+  animation: themeSwitch 0.5s ease;
+}
+
+.theme-toggle-btn::after {
+  content: 'Cambiar tema';
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  z-index: 1000;
+  box-shadow: var(--shadow-sm);
+}
+
+.theme-toggle-btn:hover::after {
+  opacity: 1;
+  visibility: visible;
+  top: calc(100% + 8px);
+}

@@ -9,16 +9,27 @@
     "start": "next start",
     "preview": "next start",
     "lint": "next lint",
-    "perf:test": "node scripts/perf-test.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage",
     "images:optimize": "node scripts/optimize-images.cjs",
-    "images:fallbacks": "node scripts/generate-fallbacks.cjs"
+    "images:fallbacks": "node scripts/generate-fallbacks.cjs",
+    "db:validate": "node backend/supabase/test-models-validation.js",
+    "s3:test": "node backend/contabo_images/test-connection.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.969.0",
+    "@aws-sdk/s3-request-presigner": "^3.969.0",
+    "@clerk/localizations": "^3.34.0",
     "@clerk/nextjs": "^6.36.3",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^7.3.6",
+    "@supabase/supabase-js": "^2.90.1",
     "@tabler/icons-react": "^3.36.0",
+    "dotenv": "^17.2.3",
+    "formidable": "^3.5.4",
     "lucide-react": "^0.560.0",
     "next": "^16.0.10",
     "react": "^19.2.3",
@@ -28,13 +39,19 @@
     "recharts": "^3.5.1"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.1",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
     "@vitejs/plugin-react": "^4.2.1",
+    "@vitest/ui": "^4.0.17",
     "chrome-launcher": "^1.2.1",
+    "happy-dom": "^20.3.1",
+    "jsdom": "^27.4.0",
     "lighthouse": "^12.8.2",
     "nodemon": "^3.1.11",
     "sharp": "^0.33.5",
-    "vite": "^5.0.8"
+    "vite": "^5.0.8",
+    "vitest": "^4.0.17"
   }
 }

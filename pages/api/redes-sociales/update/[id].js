@@ -1,0 +1,82 @@
+/**
+ * =========================================
+ * API ROUTE: UPDATE RED SOCIAL
+ * =========================================
+ * 
+ * Endpoint para actualizar una red social existente.
+ * 
+ * @route PUT /api/redes-sociales/update/[id]
+ * @body {nombre, linkRed, urlIcono}
+ * @returns {Object} Red social actualizada
+ * @author Comercio en Santander
+ * @created 2026-01-16
+ */
+
+import redesSocialesService from '../../../../backend/supabase/services/redes-sociales.service.js';
+
+/**
+ * Handler principal de la API
+ * @param {Object} req - Request de Next.js
+ * @param {Object} res - Response de Next.js
+ */
+export default async function handler(req, res) {
+  // Solo permitir método PUT
+  if (req.method !== 'PUT') {
+    return res.status(405).json({ 
+      success: false, 
+      error: 'Método no permitido',
+      message: 'Solo se permite PUT'
+    });
+  }
+
+  try {
+    const { id } = req.query;
+    const { nombre, linkRed, urlIcono } = req.body;
+
+    // Validar ID
+    if (!id || isNaN(parseInt(id))) {
+      return res.status(400).json({
+        success: false,
+        error: 'ID inválido',
+        message: 'Debe proporcionar un ID válido'
+      });
+    }
+
+    // Preparar datos a actualizar
+    const updates = {};
+    if (nombre !== undefined) updates.nombre = nombre;
+    if (linkRed !== undefined) updates.linkRed = linkRed;
+    if (urlIcono !== undefined) updates.urlIcono = urlIcono;
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Sin datos para actualizar',
+        message: 'Debe proporcionar al menos un campo para actualizar'
+      });
+    }
+
+    // Actualizar red social
+    const redSocialActualizada = await redesSocialesService.updateRedSocial(
+      parseInt(id),
+      updates
+    );
+
+    // Respuesta exitosa
+    return res.status(200).json({
+      success: true,
+      data: redSocialActualizada,
+      message: 'Red social actualizada exitosamente'
+    });
+
+  } catch (error) {
+    console.error('❌ Error en /api/redes-sociales/update:', error);
+    
+    return res.status(500).json({
+      success: false,
+      error: error.message || 'Error al actualizar red social',
+      message: 'No fue posible actualizar la red social en la base de datos',
+      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+    });
+  }
+}

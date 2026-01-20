@@ -38,6 +38,12 @@ const PlazaCard = ({ id, onClick, className = '', image, name, backgroundImage }
               alt="" 
               className="plaza-card-image"
               loading="lazy"
+              onError={(e) => {
+                console.error(`❌ [PLAZA CARD IMG ERROR] ${name}:`, {
+                  src: e.target.src,
+                  error: 'Failed to load'
+                });
+              }}
             />
           </div>
         )}

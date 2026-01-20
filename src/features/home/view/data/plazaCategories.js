@@ -1,3 +1,21 @@
+/**
+ * ⚠️⚠️⚠️ DEPRECATED - ARCHIVO OBSOLETO ⚠️⚠️⚠️
+ * 
+ * Este archivo YA NO SE USA en ninguna vista:
+ * ✅ HomePage → usa shared/data/categories.js
+ * ✅ CategoryPage → usa shared/data/categories.js  
+ * ✅ CategoryDropdown → usa shared/data/categories.js + mapCategoriesToDropdown()
+ * 
+ * MIGRACIÓN COMPLETADA: 2026-01-15
+ * 
+ * TODO: Este archivo puede eliminarse de forma segura.
+ * 
+ * IMPORTANTE: Si necesitas datos de categorías:
+ * - Importar desde: shared/data/categories.js (CATEGORIES_ARRAY)
+ * - Helper para plazas: shared/data/categoryIcons.js (mapCategoriesToPlazas)
+ * - Helper para dropdown: shared/data/categoryIcons.js (mapCategoriesToDropdown)
+ */
+
 // Estructura de categorías para el desplegable del header
 // Cada categoría puede tener subcategorías anidadas
 
@@ -5,7 +23,7 @@ export const categoryTree = [
   {
     id: 'technology',
     label: 'Tecnología',
-    path: '/category/technology',
+    path: '/plazoleta/technology',
     icon: '/assets/IconsButtonsHome/computadora.avif',
     description: 'Electrónica y gadgets',
     subcategories: []

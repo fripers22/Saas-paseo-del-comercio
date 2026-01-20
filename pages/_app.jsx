@@ -1,8 +1,13 @@
 // Importar todos los estilos globales aquí (requerido por Next.js)
 import '../styles/globals.css';
+import '../styles/theme-variables.css';
 import '../src/index.css';
+import '../src/shared/styles/Pagination.css';
 import { ClerkProvider } from "@clerk/nextjs";
-
+import { PlazoletasProvider } from '../src/shared/context/PlazoletasContext';
+import { ContactosEmpresaProvider } from '../src/shared/context/ContactosEmpresaContext';
+import { RedesSocialesProvider } from '../src/shared/context/RedesSocialesContext';
+import { esES } from "@clerk/localizations";
 
 // Estilos de componentes Home
 import '../src/features/home/view/pages/HomePage.css';
@@ -13,11 +18,11 @@ import '../src/features/home/view/components/PlazaGrid/PlazaGrid.css';
 
 // Estilos de Auth (Login/Registro)
 import '../src/features/auth/view/pages/LoginPage.css';
+import '../src/features/auth/view/pages/RegisterPage.css';
 
 // Estilos de Category
 import '../src/features/category/view/pages/CategoryPage.css';
 import '../src/features/category/view/components/CategoryHeader/CategoryHeader.css';
-import '../src/features/category/view/components/CategoryNavigation/CategoryNavigation.css';
 // StoresCatalog y StoreShowcase ahora usan CSS Modules (no importar aquí)
 import '../src/features/category/view/components/StoreCard/StoreCard.css';
 import '../src/features/category/view/components/ProductsSlider/ProductsSlider.css';
@@ -27,10 +32,10 @@ import '../src/features/category/view/components/StarRating/StarRating.css';
 
 // Estilos de Store
 import '../src/features/store/view/pages/StorePage.css';
-import '../src/features/store/view/pages/CreateStorePage.css';
-import '../src/features/store/view/components/ProductModal/ProductModal.css';
-import '../src/features/store/view/components/StoreStand/StoreStand.css';
-import '../src/features/store/view/components/StoreProducts/StoreProducts.css';
+import '../src/features/store/view/pages/CreateStorePage.module.css';
+import '../src/features/store/view/pages/components/ProductModal/ProductModal.css';
+import '../src/features/store/view/pages/components/StoreStand/StoreStand.css';
+import '../src/features/store/view/pages/components/StoreProducts/StoreProducts.css';
 
 // Estilos de Dashboard (store/view/components) - INTEGRACIÓN COMPLETA
 import '../src/store/view/components/SidebarDashboard.css';
@@ -49,11 +54,16 @@ import '../src/store/view/components/dashboard/CategoryFilter/CategoryFilter.css
 import '../src/store/view/components/DashboardResponsiveHeader.css';
 
 // 🔥 NUEVO: Estilos de CreateProduct - IMPORTARLOS AQUÍ
-import '../src/features/store/view/pages/CreateProductPage.css';
+import '../src/features/store/view/pages/CreateProductPage.module.css';
 
 // Estilos de Dashboard - Productos y Paginación
 import '../src/store/view/components/DashboardProducts.css';
 import '../src/shared/styles/Pagination.css';
+// 🆕 DASHBOARD STATS PAGE
+import '../src/store/view/pages/DashboardStatsPage.css';
+
+// 🆕 Modal de Crear Producto
+import '../src/store/view/components/CreateProductModal.css';
 
 // 🆕 ESTILOS DE PRODUCTS MODAL (NUEVO FEATURE)
 import '../src/features/products/view/components/ProductDetailModal/ProductDetailModal.css';
@@ -73,6 +83,9 @@ import '../src/shared/components/Header/CategoryDropdown/CategoryDropdown.css';
 // Importar ThemeProvider
 import { ThemeProvider } from '../src/shared/context/ThemeContext';
 
+// Importar UserSyncProvider para sincronización automática con Clerk
+import { UserSyncProvider } from '../src/shared/data/Login/UserSyncProvider';
+
 function MyApp({ Component, pageProps }) {
   
   // Capturar errores de renderizado
@@ -88,10 +101,18 @@ function MyApp({ Component, pageProps }) {
   }
   
 return (
-  <ClerkProvider {...pageProps}>
-    <ThemeProvider>
-      <Component {...pageProps} />
-    </ThemeProvider>
+  <ClerkProvider localization={esES} {...pageProps}>
+    <UserSyncProvider>
+      <PlazoletasProvider>
+        <ContactosEmpresaProvider>
+          <RedesSocialesProvider>
+            <ThemeProvider>
+              <Component {...pageProps} />
+            </ThemeProvider>
+          </RedesSocialesProvider>
+        </ContactosEmpresaProvider>
+      </PlazoletasProvider>
+    </UserSyncProvider>
   </ClerkProvider>
 );
 

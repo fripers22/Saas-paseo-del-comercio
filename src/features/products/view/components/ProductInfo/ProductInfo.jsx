@@ -35,24 +35,55 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
     );
   }
 
+  // Soportar ambas nomenclaturas (camelCase y snake_case)
   const {
     nombre_producto,
+    name,
     descripcion,
+    description,
     precio_base,
+    price,
     precio_original,
+    originalPrice,
     descuento,
-    cantidad = 0,
+    discount,
+    cantidad,
+    stock,
     estado,
     categoria,
+    categoryId,
     detalles_adicionales,
-    calificacion_promedio = 0,
-    total_valoraciones = 0,
+    calificacion_promedio,
+    rating,
+    total_valoraciones,
+    reviewCount,
     simpleTags = [],
-    customDetails = []
+    customDetails = [],
+    etiquetas = [],
+    tienda
   } = product;
+  
+  // Usar la nomenclatura disponible (prioridad a snake_case)
+  const productName = nombre_producto || name || 'Producto sin nombre';
+  const productDescription = descripcion || description || '';
+  const productPrice = precio_base || price || 0;
+  const productOriginalPrice = precio_original || originalPrice || null;
+  const productDiscount = descuento || discount || 0;
+  const productStock = cantidad !== undefined ? cantidad : (stock !== undefined ? stock : 0);
+  const productStatus = estado || 'PUBLICADO';
+  const productRating = calificacion_promedio || rating || 0;
+  const productReviewCount = total_valoraciones || reviewCount || 0;
+  
+  // Información de la tienda
+  const storeName = tienda?.nombre || tienda?.nombre_tienda || 'Tienda';
+  const storeLogo = tienda?.logo || null;
 
   // Estado para tabs
   const [activeTab, setActiveTab] = React.useState('informacion');
+  
+  // Estado para reseñas
+  const [reviews, setReviews] = React.useState([]);
+  const [loadingReviews, setLoadingReviews] = React.useState(false);
   
   // Estado para formulario de reseña
   const [hasReviewed, setHasReviewed] = React.useState(false);
@@ -64,6 +95,31 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   });
   const [hoverRating, setHoverRating] = React.useState(0);
   const [imagePreview, setImagePreview] = React.useState([]);
+
+  // Cargar reseñas al montar el componente
+  React.useEffect(() => {
+    if (product?.id) {
+      loadReviews();
+    }
+  }, [product?.id]);
+
+  // Función para cargar reseñas
+  const loadReviews = async () => {
+    if (!product?.id) return;
+    
+    setLoadingReviews(true);
+    try {
+      const response = await fetch(`/api/products/${product.id}/reviews`);
+      if (response.ok) {
+        const data = await response.json();
+        setReviews(data.reviews || []);
+      }
+    } catch (error) {
+      console.error('Error cargando reseñas:', error);
+    } finally {
+      setLoadingReviews(false);
+    }
+  };
 
   // Formatear precio en pesos colombianos
   const formatPrice = (price) => {
@@ -77,9 +133,9 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   };
 
   // Determinar disponibilidad
-  const isAvailable = cantidad > 0 && estado === 'PUBLICADO';
-  const isLowStock = cantidad > 0 && cantidad <= 5;
-  const isOutOfStock = cantidad === 0 || estado === 'AGOTADO';
+  const isAvailable = productStock > 0 && productStatus === 'PUBLICADO';
+  const isLowStock = productStock > 0 && productStock <= 5;
+  const isOutOfStock = productStock === 0 || productStatus === 'AGOTADO';
 
   // Renderizar estrellas de calificación
   const renderStars = (rating) => {
@@ -110,24 +166,49 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   };
 
   // Manejar envío de reseña
-  const handleSubmitReview = (e) => {
+  const handleSubmitReview = async (e) => {
     e.preventDefault();
     
     if (!reviewForm.name.trim() || reviewForm.rating === 0 || !reviewForm.comment.trim()) {
       alert('Por favor completa todos los campos de la reseña');
       return;
     }
+
+    if (reviewForm.comment.trim().length < 10) {
+      alert('El comentario debe tener al menos 10 caracteres');
+      return;
+    }
     
-    // Aquí se enviaría la reseña al backend
-    console.log('Reseña enviada:', reviewForm);
-    
-    // Marcar como reseñado y resetear formulario
-    setHasReviewed(true);
-    setReviewForm({ name: '', rating: 0, comment: '', images: [] });
-    setImagePreview([]);
-    
-    // Opcional: Mostrar mensaje de éxito
-    alert('¡Gracias por tu reseña! Ha sido enviada correctamente.');
+    try {
+      const response = await fetch(`/api/products/${product.id}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre_usuario: reviewForm.name,
+          calificacion: reviewForm.rating,
+          comentario: reviewForm.comment
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // Marcar como reseñado y resetear formulario
+        setHasReviewed(true);
+        setReviewForm({ name: '', rating: 0, comment: '', images: [] });
+        setImagePreview([]);
+        
+        alert('¡Gracias por tu reseña! Ha sido enviada correctamente.');
+        
+        // Recargar reseñas sin recargar toda la página
+        loadReviews();
+      } else {
+        alert(data.error || 'Error al enviar la reseña. Intenta nuevamente.');
+      }
+    } catch (error) {
+      console.error('Error al enviar reseña:', error);
+      alert('Error al conectar con el servidor. Intenta nuevamente.');
+    }
   };
 
   // Manejar selección de imágenes
@@ -214,20 +295,20 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
               lineHeight: '1.3',
               wordBreak: 'break-word'
             }}>
-              {nombre_producto}
+              {productName}
             </h2>
             
-            {estado && estado !== 'PUBLICADO' && (
+            {productStatus && productStatus !== 'PUBLICADO' && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
                 <span style={{ 
                   fontSize: '15px', 
                   fontWeight: 700, 
-                  color: estado === 'AGOTADO' ? '#e53935' : '#6b7280',
-                  backgroundColor: estado === 'AGOTADO' ? '#ffecec' : '#f3f4f6',
+                  color: productStatus === 'AGOTADO' ? '#e53935' : '#6b7280',
+                  backgroundColor: productStatus === 'AGOTADO' ? '#ffecec' : '#f3f4f6',
                   padding: '8px 16px',
                   borderRadius: '6px'
                 }}>
-                  {estado}
+                  {productStatus}
                 </span>
               </div>
             )}
@@ -245,14 +326,14 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
             gap: '6px'
           }}>
             {/* Precio Anterior */}
-            {precio_original && precio_original > precio_base && (
+            {productOriginalPrice && productOriginalPrice > productPrice && (
               <div style={{ 
                 fontSize: '18px', 
                 color: '#9ca3af',
                 textDecoration: 'line-through',
                 fontWeight: 500
               }}>
-                {formatPrice(precio_original)}
+                {formatPrice(productOriginalPrice)}
               </div>
             )}
             
@@ -271,11 +352,11 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                 color: isDark ? '#25D366' : '#10b981',
                 letterSpacing: '-1px'
               }}>
-                {formatPrice(precio_base)}
+                {formatPrice(productPrice)}
               </div>
               
               {/* Badge de Descuento */}
-              {descuento && precio_original && precio_original > precio_base && (
+              {productDiscount && productOriginalPrice && productOriginalPrice > productPrice && (
                 <span style={{
                   fontSize: '14px',
                   fontWeight: 700,
@@ -284,7 +365,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                   padding: '6px 12px',
                   borderRadius: '6px'
                 }}>
-                  -{descuento}%
+                  -{productDiscount}%
                 </span>
               )}
             </div>
@@ -336,14 +417,14 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                 whiteSpace: 'nowrap'
               }}>
                 {isOutOfStock ? '❌ Producto agotado' : 
-                 isLowStock ? `⚠️ Solo quedan ${cantidad} unidades` : 
-                 `✅ Disponible (${cantidad} en stock)`}
+                 isLowStock ? `⚠️ Solo quedan ${productStock} unidades` : 
+                 `✅ Disponible (${productStock} en stock)`}
               </span>
             </div>
           </div>
 
           {/* Rating */}
-          {calificacion_promedio > 0 && (
+          {productRating > 0 && (
             <div className="product-info-rating" style={{ 
               marginTop: '16px', 
               marginBottom: '0px',
@@ -355,22 +436,22 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
               border: 'none'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {renderStars(calificacion_promedio)}
+                {renderStars(productRating)}
                 <span style={{ 
                   fontSize: '17px', 
                   fontWeight: 700, 
                   marginLeft: '5px',
                   color: isDark ? '#ffffff' : '#1f2937'
                 }}>
-                  {calificacion_promedio.toFixed(1)}
+                  {productRating.toFixed(1)}
                 </span>
-                {total_valoraciones > 0 && (
+                {productReviewCount > 0 && (
                   <span style={{ 
                     fontSize: '14px', 
                     color: isDark ? '#9ca3af' : '#6b7280',
                     fontWeight: 500
                   }}>
-                    ({total_valoraciones} {total_valoraciones === 1 ? 'valoración' : 'valoraciones'})
+                    ({productReviewCount} {productReviewCount === 1 ? 'valoración' : 'valoraciones'})
                   </span>
                 )}
               </div>
@@ -437,16 +518,31 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                   overflow: 'hidden',
                   padding: '4px'
                 }}>
-                  {/* Logo de Apple */}
-                  <img 
-                    src="/assets/StoreLogos/apple.svg" 
-                    alt="Apple"
-                    style={{
+                  {/* Logo de la Tienda */}
+                  {storeLogo ? (
+                    <img 
+                      src={storeLogo} 
+                      alt={storeName}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'contain'
+                      }}
+                    />
+                  ) : (
+                    <div style={{
                       width: '100%',
                       height: '100%',
-                      objectFit: 'contain'
-                    }}
-                  />
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '20px',
+                      fontWeight: 'bold',
+                      color: '#8b5cf6'
+                    }}>
+                      {storeName.charAt(0).toUpperCase()}
+                    </div>
+                  )}
                 </div>
               </div>
               
@@ -460,7 +556,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                   fontFamily: '"Poppins", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
                   letterSpacing: '-0.02em'
                 }}>
-                  Apple
+                  {storeName}
                 </h3>
               </div>
               
@@ -510,7 +606,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
               }}
               onClick={() => {
                 const phoneNumber = '573001234567';
-                const message = encodeURIComponent(`Hola, quiero comprar: ${nombre_producto}`);
+                const message = encodeURIComponent(`Hola, quiero comprar: ${productName}`);
                 window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
               }}
             >
@@ -744,7 +840,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                     color: isDark ? '#e5e7eb' : '#374151',
                     margin: 0
                   }}>
-                    {descripcion}
+                    {productDescription}
                   </p>
                 </div>
               )}
@@ -804,22 +900,31 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                     gap: '16px',
                     marginTop: '10px'
                   }}>
-                    {simpleTags.map((tag) => (
-                      <div 
-                        key={tag.id}
-                        style={{
-                          backgroundColor: 'transparent',
-                          color: isDark ? '#e5e7eb' : '#374151',
-                          padding: '16px 20px',
-                          borderRadius: '8px',
-                          fontSize: '16px',
-                          fontWeight: 500,
-                          border: isDark ? '1px solid #4b5563' : '1px solid #d1d5db'
-                        }}
-                      >
-                        {tag.content}
-                      </div>
-                    ))}
+                    {simpleTags.map((tag) => {
+                      // Buscar la etiqueta completa con color
+                      const etiquetaCompleta = product.etiquetas?.find(e => e.id === tag.id);
+                      const backgroundColor = etiquetaCompleta?.color 
+                        ? `${etiquetaCompleta.color}15` 
+                        : 'transparent';
+                      const borderColor = etiquetaCompleta?.color || (isDark ? '#4b5563' : '#d1d5db');
+                      
+                      return (
+                        <div 
+                          key={tag.id}
+                          style={{
+                            backgroundColor: backgroundColor,
+                            color: isDark ? '#e5e7eb' : '#374151',
+                            padding: '16px 20px',
+                            borderRadius: '8px',
+                            fontSize: '16px',
+                            fontWeight: 500,
+                            border: `2px solid ${borderColor}`
+                          }}
+                        >
+                          {tag.content}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -860,7 +965,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                           marginBottom: '14px' 
                         }}>
                           <span style={{ fontSize: '28px' }}>
-                            {getIconForType(detail.iconType)}
+                            {getIconForType(detail.iconType || 'default')}
                           </span>
                           <h4 style={{ 
                             margin: 0, 
@@ -868,7 +973,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                             fontWeight: 600,
                             color: isDark ? '#ffffff' : '#1f2937'
                           }}>
-                            {detail.title}
+                            {detail.title || detail.label || 'Característica'}
                           </h4>
                         </div>
                         <p style={{ 
@@ -878,7 +983,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                           color: isDark ? '#9ca3af' : '#6b7280',
                           paddingLeft: '40px'
                         }}>
-                          {detail.description}
+                          {detail.description || detail.value || ''}
                         </p>
                       </div>
                     ))}
@@ -1266,7 +1371,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                 margin: 0,
                 marginBottom: '20px'
               }}>
-                Reseñas de clientes
+                Reseñas de clientes ({reviews.length})
               </h3>
 
               <div style={{
@@ -1274,74 +1379,57 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                 flexDirection: 'column',
                 gap: '24px'
               }}>
-                <div style={{
-                  paddingBottom: '24px',
-                  borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                    <div>
-                      <div style={{ fontWeight: 600, color: isDark ? '#ffffff' : '#1f2937', fontSize: '15px', marginBottom: '4px' }}>
-                        María González
-                      </div>
-                      <div style={{ display: 'flex', gap: '3px' }}>
-                        {[1,2,3,4,5].map(i => (
-                          <span key={i} style={{ fontSize: '16px', color: '#f59e0b' }}>★</span>
-                        ))}
-                      </div>
-                    </div>
-                    <div style={{ fontSize: '13px', color: isDark ? '#6b7280' : '#9ca3af' }}>Hace 2 días</div>
-                  </div>
-                  <p style={{ fontSize: '14px', lineHeight: '1.6', color: isDark ? '#d1d5db' : '#4b5563', margin: 0 }}>
-                    Excelente producto, justo lo que esperaba. La entrega fue rápida y el producto llegó en perfectas condiciones.
+                {loadingReviews ? (
+                  <p style={{ 
+                    textAlign: 'center', 
+                    padding: '40px',
+                    color: isDark ? '#9ca3af' : '#6b7280',
+                    fontSize: '15px',
+                    fontStyle: 'italic'
+                  }}>
+                    Cargando reseñas...
                   </p>
-                </div>
-
-                {/* Reseña 2 */}
-                <div style={{
-                  paddingBottom: '24px',
-                  borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                    <div>
-                      <div style={{ fontWeight: 600, color: isDark ? '#ffffff' : '#1f2937', fontSize: '15px', marginBottom: '4px' }}>
-                        Carlos Ramírez
-                      </div>
-                      <div style={{ display: 'flex', gap: '3px' }}>
-                        {[1,2,3,4].map(i => (
-                          <span key={i} style={{ fontSize: '16px', color: '#f59e0b' }}>★</span>
-                        ))}
-                        <span style={{ fontSize: '16px', color: isDark ? '#374151' : '#d1d5db' }}>★</span>
-                      </div>
-                    </div>
-                    <div style={{ fontSize: '13px', color: isDark ? '#6b7280' : '#9ca3af' }}>Hace 1 semana</div>
-                  </div>
-                  <p style={{ fontSize: '14px', lineHeight: '1.6', color: isDark ? '#d1d5db' : '#4b5563', margin: 0 }}>
-                    Muy buena calidad, aunque el tiempo de entrega fue un poco más largo de lo esperado. En general recomendado.
+                ) : reviews.length === 0 ? (
+                  <p style={{ 
+                    textAlign: 'center', 
+                    padding: '40px',
+                    color: isDark ? '#9ca3af' : '#6b7280',
+                    fontSize: '15px',
+                    fontStyle: 'italic'
+                  }}>
+                    Aún no hay reseñas. ¡Sé el primero en opinar!
                   </p>
-                </div>
-
-                {/* Reseña 3 */}
-                <div style={{
-                  paddingBottom: '24px',
-                  borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                    <div>
-                      <div style={{ fontWeight: 600, color: isDark ? '#ffffff' : '#1f2937', fontSize: '15px', marginBottom: '4px' }}>
-                        Ana Martínez
+                ) : (
+                  reviews.map((review) => (
+                    <div key={review.id} style={{
+                      paddingBottom: '24px',
+                      borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+                    }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+                        <div>
+                          <div style={{ fontWeight: 600, color: isDark ? '#ffffff' : '#1f2937', fontSize: '15px', marginBottom: '4px' }}>
+                            {review.usuario?.nombre_completo || 'Usuario'}
+                          </div>
+                          <div style={{ display: 'flex', gap: '3px' }}>
+                            {[1,2,3,4,5].map(i => (
+                              <span key={i} style={{ fontSize: '16px', color: i <= review.calificacion ? '#f59e0b' : (isDark ? '#374151' : '#d1d5db') }}>★</span>
+                            ))}
+                          </div>
+                        </div>
+                        <div style={{ fontSize: '13px', color: isDark ? '#6b7280' : '#9ca3af' }}>
+                          {new Date(review.fecha_creacion).toLocaleDateString('es-ES', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                          })}
+                        </div>
                       </div>
-                      <div style={{ display: 'flex', gap: '3px' }}>
-                        {[1,2,3,4,5].map(i => (
-                          <span key={i} style={{ fontSize: '16px', color: '#f59e0b' }}>★</span>
-                        ))}
-                      </div>
+                      <p style={{ fontSize: '14px', lineHeight: '1.6', color: isDark ? '#d1d5db' : '#4b5563', margin: 0 }}>
+                        {review.comentario}
+                      </p>
                     </div>
-                    <div style={{ fontSize: '13px', color: isDark ? '#6b7280' : '#9ca3af' }}>Hace 2 semanas</div>
-                  </div>
-                  <p style={{ fontSize: '14px', lineHeight: '1.6', color: isDark ? '#d1d5db' : '#4b5563', margin: 0 }}>
-                    ¡Increíble! Superó mis expectativas. La atención al cliente fue excelente y el producto es de primera calidad.
-                  </p>
-                </div>
+                  ))
+                )}
               </div>
             </div>
           </div>

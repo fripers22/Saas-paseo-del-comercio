@@ -21,95 +21,35 @@ import CategoryHeader from '../components/CategoryHeader';
 import StoresCatalog from '../components/StoresCatalog';
 import ProductsGrid from '../components/ProductsGrid';
 import CategoryPlazaSlider from '../components/CategoryPlazaSlider';
-import { plazasData } from '../../../home/view/data/plazaButtons';
+// Importar Context de Plazoletas para datos dinámicos
+import { usePlazoletas } from '../../../../shared/context/PlazoletasContext';
+import { mapCategoriesToPlazas } from '../../../../shared/data/Plazoletas/categoryIcons';
 import { ProductDetailModal, useProductModal } from '../../../products';
 import Footer from '../../../../shared/components/Footer';
 // CSS importado en _app.jsx
-
-// Mapeo de IDs de categoría a nombres, iconos e imágenes de fondo para HEADER
-const CATEGORY_CONFIG = {
-  technology: { 
-    name: 'Tecnología', 
-    icon: '/assets/IconsButtonsHome/computadora.avif',
-    backgroundImage: '/assets/fondocards/ftecnologia.avif'
-  },
-  food: { 
-    name: 'Comida', 
-    icon: '/assets/IconsButtonsHome/pizza.svg',
-    backgroundImage: '/assets/fondocards/fcomidas.avif'
-  },
-  fashion: { 
-    name: 'Moda', 
-    icon: '/assets/IconsButtonsHome/ropa.avif',
-    backgroundImage: '/assets/fondocards/fropa.avif'
-  },
-  home: { 
-    name: 'Hogar', 
-    icon: '/assets/IconsButtonsHome/muebles.avif',
-    backgroundImage: '/assets/fondocards/fhogar.avif'
-  },
-  health: { 
-    name: 'Salud', 
-    icon: '/assets/IconsButtonsHome/medicina.avif',
-    backgroundImage: '/assets/fondocards/fsalud.avif'
-  },
-  services: { 
-    name: 'Servicios', 
-    icon: '/assets/IconsButtonsHome/llave.avif',
-    backgroundImage: '/assets/fondocards/fservicios.avif'
-  },
-  automotive: { 
-    name: 'Automóviles', 
-    icon: '/assets/IconsButtonsHome/concesionario.avif',
-    backgroundImage: '/assets/fondocards/fautos.avif'
-  },
-  toys: { 
-    name: 'Juguetes', 
-    icon: '/assets/IconsButtonsHome/juguetes.avif',
-    backgroundImage: '/assets/fondocards/fjuguetes.avif'
-  },
-  professional: { 
-    name: 'Profesionales', 
-    icon: '💼',
-    backgroundImage: '/assets/fondocards/fservicios.avif'
-  },
-  sports: { 
-    name: 'Deportes', 
-    icon: '/assets/IconsButtonsHome/deportes.avif',
-    backgroundImage: '/assets/fondocards/fdeportes.avif'
-  },
-  beauty: { 
-    name: 'Belleza', 
-    icon: '/assets/IconsButtonsHome/esmalte.avif',
-    backgroundImage: '/assets/fondocards/fbelleza.avif'
-  },
-};
-
-// Mapeo de categorías a imágenes de fondo para SECCIÓN DE PRODUCTOS
-const CATEGORY_PRODUCTS_BACKGROUNDS = {
-  'technology': '/assets/categories/tecnologia.png',
-  'automotive': '/assets/categories/automotriz.png',
-  'fashion': '/assets/categories/moda.png',
-  'food': '/assets/categories/comidas.png',
-  'toys': '/assets/categories/juguetes.png',
-  'beauty': '/assets/categories/belleza.jpeg',
-  'sports': '/assets/categories/deportes.jpeg',
-  'home': '/assets/categories/hogar.jpeg',
-  'health': '/assets/categories/salud.jpeg',
-  'services': '/assets/categories/servicios.jpeg',
-};
 
 const PRODUCTS_PER_PAGE_DESKTOP = 12; // 4x3 grid
 const PRODUCTS_PER_PAGE_MOBILE = 6;   // 2x3 grid
 
 export function CategoryPage({ categoryName: propCategoryName, categoryIcon: propCategoryIcon, onBack }) {
-  const { categoryId } = useParams();
+  const params = useParams();
+  const categoryId = params.plazoletaId || params.categoryId; // Soportar ambos nombres
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
   
   // Hook del modal de productos avanzado
   const { isModalOpen, selectedProduct, openProductModal, closeProductModal } = useProductModal();
+  
+  // Obtener plazoletas dinámicamente desde Context
+  const { plazoletas, loading: plazoletasLoading, refetch: refetchPlazoletas, hasLoaded } = usePlazoletas();
+  
+  // ✅ Cargar plazoletas si no están cargadas (necesario para vista directa)
+  useEffect(() => {
+    if (!hasLoaded) {
+      refetchPlazoletas();
+    }
+  }, [hasLoaded, refetchPlazoletas]);
   
   // Detectar si es móvil/tablet
   useEffect(() => {
@@ -135,11 +75,12 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     return () => clearTimeout(timer);
   }, [categoryId]);
   
-  // Usar props o obtener de la URL
-  const categoryConfig = CATEGORY_CONFIG[categoryId] || { name: propCategoryName, icon: propCategoryIcon };
-  const categoryName = categoryConfig.name || propCategoryName || 'Categoría';
-  const categoryIcon = categoryConfig.icon || propCategoryIcon || '🛒';
-  const categoryBackgroundImage = categoryConfig.backgroundImage || '';
+  // Buscar configuración dinámica de la plazoleta desde Context
+  const currentPlazoleta = plazoletas.find(p => p.slug === categoryId);
+  const categoryName = currentPlazoleta?.name || propCategoryName || 'Categoría';
+  const categoryIcon = currentPlazoleta?.iconoPlaza || propCategoryIcon || '🛒';
+  const categoryBackgroundImage = currentPlazoleta?.imagenFondo || '';
+  const categoryProductsBackground = currentPlazoleta?.productsBackgroundImage || '';
   
   const {
     stores,
@@ -151,6 +92,12 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     handleProductClick,
     formatPrice,
   } = useCategoryViewModel(categoryId || categoryName, categoryIcon);
+  
+  // Modificar handleProductClick para pasar solo el ID del producto
+  const handleProductClickWithId = (product) => {
+    // Pasar solo el ID al modal para que haga su propia consulta
+    openProductModal(product.id);
+  };
 
   // Volver al home
   const onBackClick = () => {
@@ -171,38 +118,10 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     }
   };
 
-  // Adaptador: Convertir producto de categoría al formato del ProductDetailModal
-  const adaptProductForModal = (product) => {
-    if (!product) return null;
-    
-    return {
-      id: product.id,
-      nombre_producto: product.name,
-      descripcion: product.description || 'Sin descripción disponible',
-      precio_base: product.price,
-      precio_original: product.price,
-      descuento: 0,
-      cantidad: product.stock || 1,
-      categoria: categoryName,
-      images: product.images || (product.image ? [product.image] : []),
-      calificacion_promedio: product.rating || 0,
-      total_valoraciones: product.reviewCount || 0,
-      storeId: product.storeId,
-      estado: product.estado || 'PUBLICADO',
-      detalles_adicionales: product.detalles_adicionales || '',
-      simpleTags: product.simpleTags || [
-        { id: 1, content: '🚚 Envío disponible' },
-        { id: 2, content: '✅ Producto verificado' }
-      ],
-      customDetails: product.customDetails || []
-    };
-  };
+  // Ya no necesitamos el adaptador porque el modal hace su propia consulta
 
-  // Producto adaptado para el modal
-  const adaptedProduct = adaptProductForModal(selectedProduct);
-
-  // Encontrar la tienda del producto seleccionado y adaptarla
-  const selectedProductStore = selectedProduct 
+  // Encontrar la tienda del producto seleccionado (si selectedProduct es un ID)
+  const selectedProductStore = selectedProduct && typeof selectedProduct === 'object'
     ? stores.find(store => store.id === selectedProduct.storeId)
     : null;
   
@@ -280,9 +199,9 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
           <ProductsGrid 
             products={displayedProducts}
             formatPrice={formatPrice}
-            onProductClick={openProductModal}
+            onProductClick={handleProductClickWithId}
             title={`Productos de ${categoryName}`}
-            backgroundImage={CATEGORY_PRODUCTS_BACKGROUNDS[categoryType] || CATEGORY_PRODUCTS_BACKGROUNDS['food']}
+            backgroundImage={categoryProductsBackground}
           />
           
           {/* Paginación */}
@@ -326,20 +245,18 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
               →
             </button>
           </div>
-
-          {/* Slider de plazas para explorar otros pisos */}
-          <CategoryPlazaSlider 
-            plazas={plazasData.map((plaza) => ({
-              ...plaza,
-              onClick: () => navigate(plaza.path),
-            }))}
-          />
         </>
       )}
 
-      {/* Modal de producto avanzado */}
+      {/* Slider de plazas para explorar otros pisos */}
+      {/* Siempre visible, usa datos dinámicos desde Context */}
+      <CategoryPlazaSlider 
+        plazas={mapCategoriesToPlazas(plazoletas, navigate)}
+      />
+
+      {/* Modal de producto avanzado - Ahora recibe solo el ID */}
       <ProductDetailModal
-        product={adaptedProduct}
+        product={selectedProduct}
         store={adaptedStore}
         isOpen={isModalOpen}
         onClose={closeProductModal}
