@@ -101,9 +101,6 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
     onClose();
   };
   
-  // Producto actual (del estado o del prop)
-  const product = productData || productProp;
-  
   // Obtener productos sugeridos de la misma categoría
   // Nota: Por ahora usamos modalProducts como fallback hasta tener Supabase completamente integrado
   const suggestedProducts = (() => {
