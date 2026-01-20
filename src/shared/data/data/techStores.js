@@ -24,7 +24,7 @@
 export const techStores = [
   {
     id: 1,
-    name: 'La jugada de leo',
+    name: 'Apple',
     banner: null, // Sin banner personalizado
     logo: '/assets/StoreLogos/apple.svg',
     image: 'https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?w=800&h=600&fit=crop&q=80',
