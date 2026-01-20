@@ -15,7 +15,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from '../../../../lib/navigation';
 import { useRouter } from 'next/router';
 import Header from '../../../../shared/components/Header';
-import ProductModal from './components/ProductModal';
+import { ProductDetailModal } from '../../../products';
 import useStoreViewModel from '../../viewmodel/useStoreViewModel';
 // Importar iconos de Tabler para las etiquetas
 import * as TablerIcons from '@tabler/icons-react';
@@ -240,15 +240,17 @@ const StorePage = () => {
       </button>
       {/* HEADER: Estructura de Empuje - Identidad de marca separada y fachada debajo */}
       <section className="store-header">
-        {/* Logo fuera del contenedor para posicionamiento absoluto independiente */}
-        <div className="store-logo-wrapper" style={{ backgroundImage: (store.image || store.logo) ? `url(${store.image || store.logo})` : 'none' }}>
-          {!store.image && !store.logo && <span>🏪</span>}
-        </div>
         <div className="store-header-container">
-          <div className="store-brand-identity">
+          {/* Contenedor agrupado para logo y banner - mantiene relación con zoom */}
+          <div className="store-brand-group">
+            <div className="store-logo-wrapper" style={{ backgroundImage: (store.image || store.logo) ? `url(${store.image || store.logo})` : 'none' }}>
+              {!store.image && !store.logo && <span>🏪</span>}
+            </div>
             <div className="store-name-banner">
               <h1>{store.name}</h1>
             </div>
+          </div>
+          <div className="store-brand-identity">
           </div>
           <div className="store-facade" style={{ backgroundImage: `url(${facadeImage})` }}>
             <div className="showcase-container">
@@ -522,7 +524,7 @@ const StorePage = () => {
           </a>
         )}
       </div>
-      <ProductModal product={selectedProduct} store={store} isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setTimeout(() => setSelectedProduct(null), 200); }} />
+      <ProductDetailModal product={selectedProduct} store={store} isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setTimeout(() => setSelectedProduct(null), 200); }} />
     </div>
   );
 };
