@@ -1,7 +1,5 @@
 export const AVAILABLE_COLORS = [
-  // ========== COLORES NEUTROS (10) ==========
-  { name: 'Negro', value: '#000000' },
-  { name: 'Blanco', value: '#FFFFFF' },
+  // ========== COLORES NEUTROS (8) ==========
   { name: 'Blanco Hueso', value: '#F5F5DC' },
   { name: 'Gris Carbón', value: '#212121' },
   { name: 'Gris Oscuro', value: '#424242' },
@@ -106,4 +104,4 @@ export const AVAILABLE_COLORS = [
   { name: 'Latón', value: '#B5A642' },
 ];
 
-export const DEFAULT_TAG_COLOR = '#000000';
+export const DEFAULT_TAG_COLOR = '#757575';

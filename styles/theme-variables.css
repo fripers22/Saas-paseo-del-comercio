@@ -1,0 +1,44 @@
+/* Global Theme Variables */
+/* This file is imported globally and is NOT a CSS Module */
+
+:root {
+  /* Light Mode - Predominantemente BLANCO */
+  --color-bg-primary: #ffffff;
+  --color-bg-secondary: #f5f5f5;
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #666666;
+  --color-accent-gold: #d4af37;
+  --color-border: #e0e0e0;
+  --color-shadow: rgba(0, 0, 0, 0.1);
+  --color-overlay: rgba(0, 0, 0, 0.5);
+  
+  /* Aliases para compatibilidad */
+  --color-primary-light: #ffffff;
+  --color-primary-dark: #1a1a1a;
+  --color-text-light: #ffffff;
+  --color-text-dark: #1a1a1a;
+  --color-text-muted: #666666;
+  --color-bg-light: #f5f5f5;
+  --color-border-light: #e0e0e0;
+}
+
+/* Dark Mode - Predominantemente NEGRO */
+[data-theme="dark"] {
+  --color-bg-primary: #0f0f0f;
+  --color-bg-secondary: #1a1a1a;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #cccccc;
+  --color-accent-gold: #d4af37;
+  --color-border: #2a2a2a;
+  --color-shadow: rgba(0, 0, 0, 0.3);
+  --color-overlay: rgba(0, 0, 0, 0.7);
+  
+  /* Aliases para compatibilidad */
+  --color-primary-light: #1a1a1a;
+  --color-primary-dark: #0f0f0f;
+  --color-text-light: #ffffff;
+  --color-text-dark: #ffffff;
+  --color-text-muted: #999999;
+  --color-bg-light: #1a1a1a;
+  --color-border-light: #2a2a2a;
+}
