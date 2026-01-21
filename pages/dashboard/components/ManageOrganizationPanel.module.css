@@ -408,14 +408,14 @@
 
 /* === DARK MODE === */
 [data-theme="dark"] .manage-panel {
-  background: var(--shein-dark-bg, #111827);
+  background: var(--shein-dark-bg, #1a1a1a);
 }
 
 [data-theme="dark"] .org-header,
 [data-theme="dark"] .members-section,
 [data-theme="dark"] .stores-section {
-  background: var(--shein-dark-card, #1f2937);
-  border-color: var(--shein-dark-border, #374151);
+  background: var(--shein-dark-card, #2d2d2d);
+  border-color: var(--shein-dark-border, #333333);
 }
 
 [data-theme="dark"] .org-name,
@@ -432,22 +432,22 @@
 
 [data-theme="dark"] .search-input,
 [data-theme="dark"] .filter-select {
-  background: var(--shein-dark-input, #374151);
-  border-color: var(--shein-dark-border, #4b5563);
+  background: var(--shein-dark-input, #2d2d2d);
+  border-color: var(--shein-dark-border, #3d3d3d);
   color: var(--shein-dark-text, #f9fafb);
 }
 
 [data-theme="dark"] .members-table thead {
-  background: var(--shein-dark-hover, #374151);
+  background: var(--shein-dark-hover, #2d2d2d);
 }
 
 [data-theme="dark"] .members-table tbody tr:hover {
-  background: var(--shein-dark-hover, #374151);
+  background: var(--shein-dark-hover, #2d2d2d);
 }
 
 [data-theme="dark"] .empty-stores {
-  background: var(--shein-dark-input, #374151);
-  border-color: var(--shein-dark-border, #4b5563);
+  background: var(--shein-dark-input, #2d2d2d);
+  border-color: var(--shein-dark-border, #3d3d3d);
 }
 
 /* === RESPONSIVE === */
