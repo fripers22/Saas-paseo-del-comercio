@@ -639,22 +639,41 @@
 
 .product-modal-error p {
   color: var(--text-color);
-  font-size: 18px;
-  margin-bottom: 20px;
+  font-size: 16px;
+  margin: 8px 0;
+  line-height: 1.5;
 }
 
-.product-modal-error button {
+.product-modal-error h3 {
+  color: var(--text-color);
+  font-size: 22px;
+  margin: 16px 0 8px 0;
+  font-weight: 600;
+}
+
+.product-modal-error .error-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.product-modal-error button,
+.product-modal-error .error-close-btn {
   background-color: var(--primary-color);
   color: white;
   border: none;
-  padding: 12px 24px;
+  padding: 12px 32px;
   border-radius: 8px;
   font-size: 16px;
+  font-weight: 500;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: all 0.2s ease;
+  margin-top: 20px;
 }
 
-.product-modal-error button:hover {
+.product-modal-error button:hover,
+.product-modal-error .error-close-btn:hover {
   opacity: 0.9;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 

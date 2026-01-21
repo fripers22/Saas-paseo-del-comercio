@@ -120,12 +120,31 @@ const StorePage = () => {
   /**
    * Maneja el click en un producto
    * Abre el modal y registra la visualización
+   * Actualiza SOLO la URL (sin navegar)
    */
   const handleProductClick = (product) => {
     setSelectedProduct(product);
     setIsModalOpen(true);
+    
+    // Actualizar SOLO la URL sin navegar (usando History API)
+    window.history.pushState(null, '', `/producto/${product.id}`);
+    
     // Tracking invisible en background
     trackProductView(product.id);
+  };
+
+  /**
+   * Maneja el cierre del modal
+   * Restaura la URL a la tienda
+   */
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    
+    // Restaurar URL a la tienda sin navegar
+    window.history.pushState(null, '', `/tienda/${storeId}`);
+    
+    // Limpiar producto seleccionado después de la animación
+    setTimeout(() => setSelectedProduct(null), 200);
   };
   const {
     store,
@@ -522,7 +541,7 @@ const StorePage = () => {
           </a>
         )}
       </div>
-      <ProductModal product={selectedProduct} store={store} isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setTimeout(() => setSelectedProduct(null), 200); }} />
+      <ProductModal product={selectedProduct} store={store} isOpen={isModalOpen} onClose={handleCloseModal} />
     </div>
   );
 };

@@ -16,16 +16,21 @@ export default async function handler(req, res) {
   }
 
   const { id } = req.query;
+  console.log('[API /products/[id]] Petición recibida para producto ID:', id);
 
   if (!id) {
+    console.error('[API /products/[id]] Error: ID no proporcionado');
     return res.status(400).json({ error: 'ID de producto requerido' });
   }
 
   try {
+    console.log('[API /products/[id]] Llamando a productsService.fetchComplete...');
     // ✅ Usar servicio backend con todas las relaciones
     const product = await productsService.fetchComplete(parseInt(id));
+    console.log('[API /products/[id]] Producto obtenido exitosamente:', product?.id);
 
     if (!product) {
+      console.error('[API /products/[id]] Error: Producto no encontrado');
       return res.status(404).json({ 
         error: 'Producto no encontrado'
       });
@@ -37,7 +42,8 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('Error en /api/products/[id]:', error);
+    console.error('[API /products/[id]] ❌ Error capturado:', error);
+    console.error('[API /products/[id]] Stack trace:', error.stack);
     return res.status(500).json({ 
       error: 'Error interno del servidor',
       details: error.message 

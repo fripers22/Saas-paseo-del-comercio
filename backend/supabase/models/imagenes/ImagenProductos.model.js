@@ -6,7 +6,7 @@
 
 import { supabaseAdmin } from '../../config/supabase.client.config.js';
 
-export const TABLE_NAME = 'imagenes_productos';
+export const TABLE_NAME = 'imagen_productos';
 
 export const IMAGEN_PRODUCTOS_COLUMNS = {
   ID: 'id',

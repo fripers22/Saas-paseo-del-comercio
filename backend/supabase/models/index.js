@@ -30,6 +30,7 @@ export { default as EtiquetaProductoModel } from './etiquetas/EtiquetaProducto.m
 export { default as ImagenTiendaModel } from './imagenes/ImagenTienda.model.js';
 export { default as ImagenProductosModel } from './imagenes/ImagenProductos.model.js';
 export { default as ImagenPlazoletaModel } from './imagenes/ImagenPlazoleta.model.js';
+export { default as ImagenValoracionProductoModel } from './imagenes/ImagenValoracionProducto.model.js';
 
 // Modelos de valoraciones
 export { default as ValoracionProductoModel } from './valoraciones/ValoracionProducto.model.js';

@@ -17,8 +17,8 @@ import { supabaseAdmin } from '../config/supabase.client.config.js';
 import { getImagenesByProducto } from '../models/imagenes/ImagenProductos.model.js';
 import { getCaracteristicasByProducto } from '../models/producto/Caracteristicas.model.js';
 import { getEtiquetasByProducto } from '../models/etiquetas/EtiquetaProducto.model.js';
-import { getValoracionesByProducto } from '../models/valoraciones/ValoracionProducto.model.js';
-import { getStoreById } from '../models/tienda/Store.model.js';
+import { getValoracionesByProducto, ESTADO_VALORACION } from '../models/valoraciones/ValoracionProducto.model.js';
+import { getStoreBasicInfo } from './store.service.js';
 import { 
   VALIDATION_LIMITS, 
   validateStringLength, 
@@ -48,18 +48,38 @@ export async function fetchProductComplete(productId) {
       .eq('id', productId)
       .single();
 
-    if (error || !producto) {
+    if (error) {
+      console.error(`[productsService] ❌ Error en query de producto:`, error);
+      throw new Error(`Error al consultar producto: ${error.message}`);
+    }
+
+    if (!producto) {
+      console.error(`[productsService] ❌ Producto con ID ${productId} no encontrado`);
       throw new Error(`Producto con ID ${productId} no encontrado`);
     }
 
-    // 2. Obtener todas las relaciones en paralelo (incluyendo tienda)
-    const [imagenes, caracteristicas, etiquetas, valoraciones, tienda] = await Promise.all([
-      getImagenesByProducto(productId),
-      getCaracteristicasByProducto(productId),
-      getEtiquetasByProducto(productId),
-      getValoracionesByProducto(productId),
-      producto.tienda_id ? getStoreById(producto.tienda_id) : Promise.resolve(null)
+    // 2. Obtener todas las relaciones necesarias para el modal
+    const [imagenes, tienda, caracteristicas, etiquetas] = await Promise.all([
+      getImagenesByProducto(productId).catch(err => {
+        console.error('[productsService] Error en getImagenesByProducto:', err);
+        return [];
+      }),
+      producto.tienda_id ? getStoreBasicInfo(producto.tienda_id).catch(err => {
+        console.error('[productsService] Error en getStoreBasicInfo:', err);
+        return null;
+      }) : Promise.resolve(null),
+      getCaracteristicasByProducto(productId).catch(err => {
+        console.error('[productsService] Error en getCaracteristicasByProducto:', err);
+        return [];
+      }),
+      getEtiquetasByProducto(productId).catch(err => {
+        console.error('[productsService] Error en getEtiquetasByProducto:', err);
+        return [];
+      })
     ]);
+    
+    // ⚠️ Valoraciones se consultan bajo demanda en tabs específicos
+    const valoraciones = [];
 
     // 3. Mapear a formato camelCase para frontend (con compatibilidad snake_case)
     const productComplete = {
@@ -138,7 +158,7 @@ export async function fetchProductComplete(productId) {
       
       // RELACIONES - Valoraciones/Reviews
       valoraciones: valoraciones
-        .filter(val => val.estado_valoracion === 'publicado')
+        .filter(val => val.estado_valoracion === ESTADO_VALORACION.PUBLICADO)
         .map(val => ({
           id: val.id,
           usuarioId: val.usuario_id,
@@ -147,15 +167,8 @@ export async function fetchProductComplete(productId) {
           fecha: val.fecha_creacion
         })),
       
-      // RELACIÓN - Tienda
-      tienda: tienda ? {
-        id: tienda.id,
-        nombre: tienda.nombre_tienda,
-        nombre_tienda: tienda.nombre_tienda,
-        descripcion: tienda.descripcion,
-        logo: null, // TODO: Obtener del modelo de imágenes de tienda cuando esté disponible
-        redes_sociales: tienda.redes_sociales
-      } : null
+      // RELACIÓN - Tienda (solo ID, nombre, logo y redes sociales)
+      tienda: tienda || null
     };
 
     return productComplete;
@@ -180,21 +193,7 @@ export async function fetchProductComplete(productId) {
  * @returns {Promise<Object>} Producto creado con su ID
  */
 export async function createProductComplete(productData, imagenes = [], etiquetas = [], caracteristicas = []) {
-  console.log('\n🔵 ========== INICIO createProductComplete ========== ');
-  console.log('📦 productData recibido:', JSON.stringify(productData, null, 2));
-  console.log('🖼️  imagenes recibidas:', imagenes.length, 'items');
-  console.log('🏷️  etiquetas recibidas:', etiquetas.length, 'items');
-  console.log('⚙️  caracteristicas recibidas:', caracteristicas.length, 'items');
-  
-  if (imagenes.length > 0) {
-    console.log('📸 Detalle imágenes:', JSON.stringify(imagenes, null, 2));
-  }
-  if (etiquetas.length > 0) {
-    console.log('🏷️  Detalle etiquetas:', JSON.stringify(etiquetas, null, 2));
-  }
-  if (caracteristicas.length > 0) {
-    console.log('⚙️  Detalle características:', JSON.stringify(caracteristicas, null, 2));
-  }
+  console.log('🔵 Creando producto completo...');
   
   try {
     // 1. Validar datos requeridos básicos
@@ -376,21 +375,14 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
         .select();
 
       if (errorImagenes) {
-        console.error('❌ Error al insertar imágenes:', JSON.stringify(errorImagenes, null, 2));
-        console.error('❌ Detalles del error:', errorImagenes.message || errorImagenes);
+        console.error('❌ Error al insertar imágenes:', errorImagenes.message);
         console.warn('⚠️ Algunas imágenes no se pudieron insertar');
-      } else {
-        console.log(`✅ ${imagenesInsert.length} imágenes insertadas exitosamente`);
-        console.log('✅ Datos insertados:', JSON.stringify(imagenesData, null, 2));
       }
-    } else {
-      console.log('ℹ️  No hay imágenes para insertar');
     }
 
     // 14. Insertar etiquetas (si existen)
     if (etiquetas && etiquetas.length > 0) {
-      console.log('\n🏷️  Preparando inserción de etiquetas...');
-      const etiquetasInsert = etiquetas.map((etq, index) => {
+      const etiquetasInsert = etiquetas.map((etq) => {
         const etiquetaData = {
           producto_id: productoId,
           nombre: sanitizeString(etq.nombre || etq.content).substring(0, VALIDATION_LIMITS.TAGS.nameMax),
@@ -398,32 +390,23 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
           color: sanitizeString(etq.color || '#4CAF50').substring(0, VALIDATION_LIMITS.TAGS.colorMax),
           fecha_creacion: fechaCreacion
         };
-        console.log(`  🏷️  Etiqueta ${index + 1}:`, JSON.stringify(etiquetaData, null, 2));
         return etiquetaData;
       });
 
-      console.log('🔄 Insertando en etiquetas_producto...');
       const { data: etiquetasData, error: errorEtiquetas } = await supabaseAdmin
         .from('etiqueta_producto')
         .insert(etiquetasInsert)
         .select();
 
       if (errorEtiquetas) {
-        console.error('❌ Error al insertar etiquetas:', JSON.stringify(errorEtiquetas, null, 2));
-        console.error('❌ Detalles del error:', errorEtiquetas.message || errorEtiquetas);
+        console.error('❌ Error al insertar etiquetas:', errorEtiquetas.message);
         console.warn('⚠️ Algunas etiquetas no se pudieron insertar');
-      } else {
-        console.log(`✅ ${etiquetasInsert.length} etiquetas insertadas exitosamente`);
-        console.log('✅ Datos insertados:', JSON.stringify(etiquetasData, null, 2));
       }
-    } else {
-      console.log('ℹ️  No hay etiquetas para insertar');
     }
 
     // 15. Insertar características (si existen)
     if (caracteristicas && caracteristicas.length > 0) {
-      console.log('\n⚙️  Preparando inserción de características...');
-      const caracteristicasInsert = caracteristicas.map((car, index) => {
+      const caracteristicasInsert = caracteristicas.map((car) => {
         const caracteristicaData = {
           producto_id: productoId,
           nombre: sanitizeString(car.nombre || car.title).substring(0, VALIDATION_LIMITS.DETAILS.nameMax),

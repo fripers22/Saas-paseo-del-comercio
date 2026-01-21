@@ -4,6 +4,17 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
+import formidable from 'formidable';
+import imageStorageService from '../../../../backend/contabo_images/service.js';
+import { createMultipleImagenesValoracion } from '../../../../backend/supabase/models/imagenes/ImagenValoracionProducto.model.js';
+import fs from 'fs';
+
+// Estados válidos para valoraciones
+const ESTADO_VALORACION = {
+  PUBLICADO: 'publicado',
+  REPORTADO: 'reportado',
+  ELIMINADO: 'eliminado'
+};
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -16,8 +27,15 @@ const supabaseAdmin = createClient(
   }
 );
 
+// Desactivar el parser de body de Next.js para manejar multipart/form-data
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
+
 export default async function handler(req, res) {
-  const { id: productId } = req.query;
+  const { id: productId, user_clerk_id } = req.query;
 
   if (!productId) {
     return res.status(400).json({ error: 'ID de producto requerido' });
@@ -25,6 +43,53 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
+      // Si se pasa user_clerk_id, retornar solo la reseña de ese usuario
+      if (user_clerk_id) {
+        // Obtener usuario por clerk_user_id
+        const { data: usuarios } = await supabaseAdmin
+          .from('usuario')
+          .select('id')
+          .eq('clerk_user_id', user_clerk_id)
+          .single();
+
+        if (!usuarios) {
+          return res.status(200).json({ review: null });
+        }
+
+        // Buscar reseña del usuario para este producto
+        const { data: userReview, error: reviewError } = await supabaseAdmin
+          .from('valoracion_producto')
+          .select(`
+            id,
+            calificacion,
+            comentario,
+            fecha_creacion,
+            usuario_id
+          `)
+          .eq('producto_id', productId)
+          .eq('usuario_id', usuarios.id)
+          .single();
+
+        if (reviewError || !userReview) {
+          return res.status(200).json({ review: null });
+        }
+
+        // Obtener imágenes de esta reseña
+        const { data: imagenes } = await supabaseAdmin
+          .from('imagen_valoracion_producto')
+          .select('url_imagen')
+          .eq('valoracion_id', userReview.id)
+          .eq('activa', true)
+          .order('orden', { ascending: true });
+
+        return res.status(200).json({ 
+          review: { 
+            ...userReview, 
+            imagenes: (imagenes || []).map(img => img.url_imagen) 
+          } 
+        });
+      }
+
       // Obtener reseñas aprobadas del producto
       const { data: reviews, error } = await supabaseAdmin
         .from('valoracion_producto')
@@ -40,16 +105,83 @@ export default async function handler(req, res) {
           )
         `)
         .eq('producto_id', productId)
-        .eq('estado_valoracion', 'publicado')
+        .eq('estado_valoracion', ESTADO_VALORACION.PUBLICADO)
         .order('fecha_creacion', { ascending: false });
 
       if (error) throw error;
 
-      return res.status(200).json({ reviews: reviews || [] });
+      // Obtener imágenes de todas las valoraciones
+      const reviewIds = (reviews || []).map(r => r.id);
+      let imagenesMap = {};
+      
+      if (reviewIds.length > 0) {
+        const { data: imagenes, error: imgError } = await supabaseAdmin
+          .from('imagen_valoracion_producto')
+          .select('*')
+          .in('valoracion_id', reviewIds)
+          .eq('activa', true)
+          .order('orden', { ascending: true });
+
+        if (!imgError && imagenes) {
+          // Agrupar imágenes por valoracion_id
+          imagenes.forEach(img => {
+            if (!imagenesMap[img.valoracion_id]) {
+              imagenesMap[img.valoracion_id] = [];
+            }
+            imagenesMap[img.valoracion_id].push(img.url_imagen);
+          });
+        }
+      }
+
+      // Agregar imágenes a cada review
+      const reviewsWithImages = (reviews || []).map(review => ({
+        ...review,
+        imagenes: imagenesMap[review.id] || []
+      }));
+
+      // Ordenar: primero las que tienen imágenes, luego las demás
+      reviewsWithImages.sort((a, b) => {
+        const aHasImages = a.imagenes.length > 0 ? 1 : 0;
+        const bHasImages = b.imagenes.length > 0 ? 1 : 0;
+        return bHasImages - aHasImages;
+      });
+
+      return res.status(200).json({ reviews: reviewsWithImages });
     }
 
     if (req.method === 'POST') {
-      const { usuario_id, calificacion, comentario, nombre_usuario } = req.body;
+      // Parse form data con formidable
+      const form = formidable({
+        multiples: true,
+        maxFileSize: 5 * 1024 * 1024, // 5MB por imagen
+        maxFiles: 4,
+        keepExtensions: true,
+      });
+
+      const [fields, files] = await new Promise((resolve, reject) => {
+        form.parse(req, (err, fields, files) => {
+          if (err) reject(err);
+          resolve([fields, files]);
+        });
+      });
+
+      const clerk_user_id = fields.clerk_user_id?.[0] || fields.clerk_user_id;
+      const calificacion = parseInt(fields.calificacion?.[0] || fields.calificacion);
+      const comentario = fields.comentario?.[0] || fields.comentario;
+      const nombre_usuario = fields.nombre_usuario?.[0] || fields.nombre_usuario;
+
+      console.log('📝 POST Review - Datos recibidos:', { 
+        producto_id: productId, 
+        clerk_user_id, 
+        calificacion, 
+        nombre_usuario,
+        comentario_length: comentario?.length 
+      });
+
+      // Validar autenticación
+      if (!clerk_user_id) {
+        return res.status(401).json({ error: 'Debes estar logueado para agregar una reseña' });
+      }
 
       // Validaciones
       if (!calificacion || calificacion < 1 || calificacion > 5) {
@@ -60,72 +192,156 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'El comentario debe tener al menos 10 caracteres' });
       }
 
-      if (!nombre_usuario || nombre_usuario.trim().length < 2) {
-        return res.status(400).json({ error: 'Ingresa tu nombre' });
+      // Obtener usuario de la BD usando clerk_user_id
+      console.log('🔍 Buscando usuario con clerk_user_id:', clerk_user_id);
+      
+      const { data: usuarios, error: userError } = await supabaseAdmin
+        .from('usuario')
+        .select('id, nombre_completo')
+        .eq('clerk_user_id', clerk_user_id);
+
+      if (userError) {
+        console.error('❌ Error buscando usuario:', userError);
+        return res.status(500).json({ error: 'Error buscando usuario', details: userError.message });
       }
 
-      // Obtener o crear usuario anónimo
-      let finalUserId = usuario_id;
-      
-      if (!finalUserId) {
-        // Buscar usuario anónimo o crear uno
-        const { data: anonUser, error: anonError } = await supabaseAdmin
-          .from('usuario')
-          .select('id')
-          .eq('email', 'anonimo@reviews.local')
-          .single();
+      if (!usuarios || usuarios.length === 0) {
+        console.error('❌ Usuario no encontrado en BD');
+        return res.status(404).json({ error: 'Usuario no encontrado. Por favor, completa tu registro.' });
+      }
 
-        if (anonUser) {
-          finalUserId = anonUser.id;
-        } else {
-          // Crear usuario anónimo
-          const { data: newAnon, error: createError } = await supabaseAdmin
-            .from('usuario')
-            .insert([{
-              nombre_completo: 'Usuario Anónimo',
-              email: 'anonimo@reviews.local',
-              contrasena: 'N/A'
-            }])
-            .select('id')
-            .single();
+      const usuario = usuarios[0];
+      console.log('✅ Usuario encontrado:', { id: usuario.id, nombre: usuario.nombre_completo });
 
-          if (createError) {
-            console.error('Error creando usuario anónimo:', createError);
-            return res.status(500).json({ error: 'Error al procesar usuario' });
+      // Verificar si el usuario ya tiene una reseña para este producto
+      const { data: existingReview } = await supabaseAdmin
+        .from('valoracion_producto')
+        .select('id')
+        .eq('producto_id', parseInt(productId))
+        .eq('usuario_id', usuario.id)
+        .single();
+
+      let reviewId;
+      let isUpdate = false;
+
+      if (existingReview) {
+        // Actualizar reseña existente
+        console.log('🔄 Actualizando reseña existente:', existingReview.id);
+        isUpdate = true;
+        reviewId = existingReview.id;
+
+        const { error: updateError } = await supabaseAdmin
+          .from('valoracion_producto')
+          .update({
+            calificacion: parseInt(calificacion),
+            comentario: comentario.trim(),
+            fecha_creacion: new Date().toISOString() // Actualizar fecha
+          })
+          .eq('id', reviewId);
+
+        if (updateError) {
+          console.error('❌ Error actualizando reseña:', updateError);
+          throw updateError;
+        }
+
+        console.log('✅ Reseña actualizada');
+
+        // Desactivar imágenes anteriores
+        await supabaseAdmin
+          .from('imagen_valoracion_producto')
+          .update({ activa: false })
+          .eq('valoracion_id', reviewId);
+
+      } else {
+        // Insertar nueva reseña
+        console.log('💾 Insertando nueva reseña...');
+
+        const { data: newReview, error: insertError } = await supabaseAdmin
+          .from('valoracion_producto')
+          .insert([{
+            producto_id: parseInt(productId),
+            usuario_id: usuario.id,
+            calificacion: parseInt(calificacion),
+            comentario: comentario.trim(),
+            estado_valoracion: ESTADO_VALORACION.PUBLICADO
+          }])
+          .select();
+
+        if (insertError) {
+          console.error('❌ Error insertando reseña:', insertError);
+          throw insertError;
+        }
+
+        console.log('✅ Reseña insertada:', newReview);
+        reviewId = newReview[0].id;
+      }
+
+      // 2. Subir imágenes a Contabo si existen
+      const imageUrls = [];
+      if (files.images) {
+        const imageFiles = Array.isArray(files.images) ? files.images : [files.images];
+        console.log(`📸 Subiendo ${imageFiles.length} imágenes a Contabo...`);
+
+        for (const imageFile of imageFiles) {
+          try {
+            // Leer el archivo
+            const fileBuffer = fs.readFileSync(imageFile.filepath);
+            
+            // Subir usando el servicio de Contabo
+            const result = await imageStorageService.uploadImage(
+              fileBuffer,
+              'reviews', // Carpeta para reviews
+              {
+                fileName: `review_${reviewId}_${Date.now()}`,
+                mimeType: imageFile.mimetype,
+                makePublic: true
+              }
+            );
+            
+            if (result.success && result.url) {
+              imageUrls.push(result.url);
+              console.log('✅ Imagen subida:', result.url);
+            } else {
+              console.error('❌ Error en resultado:', result.error);
+            }
+            
+            // Limpiar archivo temporal
+            fs.unlinkSync(imageFile.filepath);
+          } catch (imgError) {
+            console.error('❌ Error subiendo imagen:', imgError);
+            // Continuar con las demás imágenes
           }
-          
-          finalUserId = newAnon.id;
+        }
+
+        // Guardar URLs en la BD
+        if (imageUrls.length > 0) {
+          try {
+            await createMultipleImagenesValoracion(reviewId, imageUrls);
+            console.log(`✅ ${imageUrls.length} imágenes guardadas en BD`);
+          } catch (imgError) {
+            console.error('❌ Error guardando imágenes en BD:', imgError);
+          }
         }
       }
 
-      // 1. Insertar reseña
-      const { data: newReview, error: insertError } = await supabaseAdmin
-        .from('valoracion_producto')
-        .insert([{
-          producto_id: parseInt(productId),
-          usuario_id: finalUserId,
-          calificacion: parseInt(calificacion),
-          comentario: comentario.trim(),
-          estado_valoracion: 'publicado' // Publicar automáticamente
-        }])
-        .select()
-        .single();
-
-      if (insertError) throw insertError;
-
-      // 2. Calcular nuevo promedio y total
+      // 3. Calcular nuevo promedio y total
       const { data: stats, error: statsError } = await supabaseAdmin
         .from('valoracion_producto')
         .select('calificacion')
         .eq('producto_id', productId)
-        .eq('estado_valoracion', 'publicado');
+        .eq('estado_valoracion', ESTADO_VALORACION.PUBLICADO);
 
-      if (statsError) throw statsError;
+      if (statsError) {
+        console.error('❌ Error obteniendo estadísticas:', statsError);
+        throw statsError;
+      }
 
       const totalReviews = stats.length;
-      const avgRating = stats.reduce((sum, r) => sum + r.calificacion, 0) / totalReviews;
+      const avgRating = totalReviews > 0 ? stats.reduce((sum, r) => sum + r.calificacion, 0) / totalReviews : 0;
 
-      // 3. Actualizar producto
+      console.log('📊 Estadísticas calculadas:', { totalReviews, avgRating });
+
+      // 4. Actualizar producto
       const { error: updateError } = await supabaseAdmin
         .from('producto')
         .update({
@@ -134,11 +350,23 @@ export default async function handler(req, res) {
         })
         .eq('id', productId);
 
-      if (updateError) throw updateError;
+      if (updateError) {
+        console.error('❌ Error actualizando producto:', updateError);
+        throw updateError;
+      }
+
+      console.log('✅ Producto actualizado correctamente');
+
+      // Obtener la reseña completa para retornar
+      const { data: finalReview } = await supabaseAdmin
+        .from('valoracion_producto')
+        .select('*')
+        .eq('id', reviewId)
+        .single();
 
       return res.status(201).json({
         success: true,
-        review: newReview,
+        review: { ...finalReview, imagenes: imageUrls },
         stats: {
           totalReviews,
           avgRating: parseFloat(avgRating.toFixed(1))
