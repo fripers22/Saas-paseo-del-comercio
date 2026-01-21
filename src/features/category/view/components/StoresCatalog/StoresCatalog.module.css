@@ -7,60 +7,6 @@
   overflow: hidden;
 }
 
-/* Eliminar espacio en PC */
-@media (min-width: 1025px) {
-  .storesCatalog {
-    margin-top: 0;
-    padding-top: 0;
-  }
-}
-
-/* ===== TÍTULO DENTRO DE LA FACHADA (SOLO DESKTOP) ===== */
-.facadeTitleDesktop {
-  display: none; /* Oculto por defecto (móvil/tablet) */
-}
-
-@media (min-width: 1025px) {
-  .facadeTitleDesktop {
-    display: block;
-    position: absolute;
-    top: 5%;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 5;
-    text-align: center;
-    width: auto;
-    max-width: 90%;
-  }
-  
-  .facadeTitle {
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: var(--color-accent-gold);
-    margin: 0 0 0.5rem 0;
-    text-transform: uppercase;
-    letter-spacing: 4px;
-    font-family: 'Playfair Display', 'Georgia', serif;
-    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8),
-                 0 0 20px rgba(201, 162, 39, 0.4);
-    background: rgba(43, 43, 43, 0.85);
-    padding: 1rem 3rem;
-    border-radius: 12px;
-    display: inline-block;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(10px);
-    border: 2px solid rgba(212, 175, 55, 0.4);
-  }
-  
-  .facadeSubtitle {
-    color: rgba(255, 255, 255, 0.95);
-    font-size: 1.1rem;
-    margin: 0;
-    font-style: italic;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
-  }
-}
-
 /* ===== FONDO FACHADA PARA MÓVILES Y TABLETS ===== */
 @media (max-width: 1024px) {
   .storesCatalog {
@@ -105,21 +51,6 @@
   padding: 2rem 2rem 1.5rem;
   background: var(--color-bg-secondary);
   transition: var(--theme-transition);
-}
-
-/* Aumentar margen superior en tablet */
-@media (min-width: 768px) and (max-width: 1024px) {
-  .catalogHeader {
-    padding-top: 3.5rem;
-    margin-bottom: 2rem;
-  }
-}
-
-/* Ocultar catalogHeader en desktop */
-@media (min-width: 1025px) {
-  .catalogHeader {
-    display: none;
-  }
 }
 
 .storesCatalogTitle {

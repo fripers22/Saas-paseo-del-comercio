@@ -96,10 +96,10 @@
   flex-shrink: 0;
   width: 90px;
   height: 90px;
-  background: transparent; /* Fondo transparente en lugar de blanco */
+  background: white;
   border-radius: 8px;
   padding: 10px;
-  box-shadow: none; /* Sin sombra para mantener la transparencia */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -109,7 +109,6 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2)); /* Sombra suave para que el logo resalte */
 }
 
 .storeLogoPlaceholder {
@@ -136,21 +135,15 @@
 
 .storeName {
   margin: 0;
-  font-size: 2rem;  /* ⬅️ AQUÍ: Ajusta el tamaño de la fuente (1rem - 3rem) */
+  font-size: 2.5rem;
   font-weight: 700;
   color: #1a1a1a;
   line-height: 1.3;
   text-align: center;
-  
-  /* Permitir 2 líneas de texto */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;  /* Máximo 2 líneas */
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  word-break: break-word;
   width: 100%;
-  padding: 0 0.5rem;  /* Espaciado lateral */
 }
 
 /* ===== BOTONES DE NAVEGACION ===== */
@@ -304,7 +297,6 @@
     width: 50px;
     height: 50px;
     font-size: 1.75rem;
-    top: 255%; /* ← Ajusta esta posición vertical para tablets/móviles */
   }
 }
 

@@ -164,33 +164,19 @@
 /* Barra con nombre de la tienda */
 .store-name-bar {
   background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
-  padding: 0.8rem 1rem;
+  padding: 1rem 1rem;
   text-align: center;
   border-top: 1px solid rgba(201, 162, 39, 0.4);
-  min-height: 3.5rem;  /* Altura mínima para 2 líneas */
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .store-name {
-  font-size: 10.9em !important;  /* ⬅️ AQUÍ: Ajusta el tamaño (0.7rem - 1.2rem) */
+  font-size: 0.9rem;
   font-weight: 600;
   color: #c9a227;
   text-transform: uppercase;
   letter-spacing: 3px;
   font-family: 'Playfair Display', 'Georgia', serif;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-  
-  /* Permitir 2 líneas de texto */
-  display: -webkit-box !important;
-  -webkit-line-clamp: 2 !important;  /* Máximo 2 líneas */
-  -webkit-box-orient: vertical !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  line-height: 1.4 !important;  /* Espaciado entre líneas */
-  word-break: break-word;  /* Romper palabras largas si es necesario */
-  max-width: 100%;
 }
 
 /* Placeholder cuando no hay logo */
