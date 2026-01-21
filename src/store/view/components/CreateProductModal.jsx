@@ -480,3 +480,5 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
 }
 
 export default CreateProductModal;
+
+/*Arreglado jovenes*/
