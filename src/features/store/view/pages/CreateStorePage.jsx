@@ -495,7 +495,7 @@ export function CreateStorePage() {
   const handleAddProducts = () => {
     setShowSuccessModal(false);
     setShowDuplicateModal(false);
-    navigate(`/crear-producto`);
+    navigate(`/dashboard`);
   };
 
   const handleCloseSuccessModal = () => {

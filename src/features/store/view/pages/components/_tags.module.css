@@ -100,6 +100,42 @@
   position: relative;
 }
 
+/* Responsive para móviles - tag creator */
+@media (max-width: 768px) {
+  .tag-creator {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .tag-selectors-container {
+    width: 100%;
+    flex-direction: row;
+    gap: 10px;
+  }
+  
+  .tag-text-input {
+    width: 100%;
+    min-width: 100%;
+  }
+  
+  .btn-add-tag {
+    width: 100%;
+    min-width: 100%;
+  }
+  
+  .icon-selector,
+  .color-selector {
+    min-height: 50px;
+    max-height: 50px;
+    padding: 12px 16px;
+  }
+  
+  .tag-input {
+    min-height: 50px;
+    padding: 12px 16px;
+  }
+}
+
 .tag-selectors-container {
   display: flex;
   gap: 15px;
@@ -154,6 +190,32 @@
   min-width: 450px;
   max-width: 450px;
   animation: popupAppear 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+/* Responsive para móviles */
+@media (max-width: 768px) {
+  .icon-picker-popup {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    min-width: 90vw;
+    max-width: 90vw;
+    max-height: 85vh;
+    padding: 15px;
+  }
+  
+  .color-picker-popup {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    min-width: 90vw;
+    max-width: 90vw;
+    max-height: 85vh;
+  }
 }
 
 /* Popup flotante del selector de colores */
@@ -402,6 +464,15 @@
   background: var(--bg-tertiary);
   border-radius: 12px;
   border: 2px solid var(--border-color);
+}
+
+/* Responsive para móviles - grid de iconos */
+@media (max-width: 768px) {
+  .icons-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    max-height: 50vh;
+  }
 }
 
 /* Scrollbar personalizada para el grid de iconos */

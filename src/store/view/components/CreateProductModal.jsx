@@ -1,42 +1,74 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
+import { IconTag } from '@tabler/icons-react';
 import { useTheme } from '../../../shared/context/ThemeContext';
+import { useProductForm } from '../../../features/store/view/pages/hooks/useProductForm';
+import { TagCreator } from '../../../features/store/view/pages/components/TagCreator';
+import SecurityModal from '../../../features/store/view/pages/components/modals/SecurityModal';
+import SuccessModal from '../../../features/store/view/pages/components/modals/SuccessModal';
+import ClearFormModal from '../../../features/store/view/pages/components/modals/ClearFormModal';
+import ErrorModal from '../../../features/store/view/pages/components/modals/ErrorModal';
 import {
   productCategories,
-  productStatusOptions,
-  initialProductData,
-  exampleProductData,
-  exampleSimpleTags,
-  exampleCustomDetails
+  productStatusOptions
   } from '../../../shared/data/CreateProduct/productData';
 
 export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
   const { isDark } = useTheme();
   
-  // Estados principales
-  const [productData, setProductData] = useState(initialProductData);
-  const [imagePreviews, setImagePreviews] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [storeId, setStoreId] = useState('');
-  
-  // Sistema de etiquetas simples
-  const [simpleTags, setSimpleTags] = useState([]);
-  const [newSimpleTagContent, setNewSimpleTagContent] = useState('');
-  const tagIdCounter = useRef(1);
-  
-  // Sistema de detalles personalizados
-  const [customDetails, setCustomDetails] = useState([]);
-  const [newDetailTitle, setNewDetailTitle] = useState('');
-  const [newDetailDescription, setNewDetailDescription] = useState('');
-  const [nextDetailId, setNextDetailId] = useState(1);
+  const {
+    productData,
+    simpleTags,
+    customDetails,
+    imagePreviews,
+    loading,
+    showSuccessModal,
+    setShowSuccessModal,
+    showClearFormModal,
+    setShowClearFormModal,
+    showSecurityModal,
+    showErrorModal,
+    setShowErrorModal,
+    errorMessages,
+    errorSuggestion,
+    categories,
+    newSimpleTagContent,
+    setNewSimpleTagContent,
+    newSimpleTagColor,
+    setNewSimpleTagColor,
+    tagIcon,
+    setTagIcon,
+    showIconPicker,
+    setShowIconPicker,
+    showColorPicker,
+    setShowColorPicker,
+    searchIcon,
+    setSearchIcon,
+    iconPickerRef,
+    colorPickerRef,
+    selectIcon,
+    newDetailTitle,
+    setNewDetailTitle,
+    newDetailDescription,
+    setNewDetailDescription,
+    handleChange,
+    handleImageUpload,
+    removeImage,
+    addSimpleTag,
+    removeSimpleTag,
+    addCustomDetail,
+    removeCustomDetail,
+    handleSubmit,
+    fillExampleData,
+    clearForm,
+    handleCloseSecurityModal,
+    handleClearAndContinue,
+    LIMITS
+  } = useProductForm();
 
   useEffect(() => {
     if (isOpen) {
-      const userStores = JSON.parse(localStorage.getItem('userStores')) || [];
-      if (userStores.length > 0) {
-        setStoreId(userStores[0].id);
-      }
       // Bloquear scroll del body cuando el modal está abierto
       document.body.style.overflow = 'hidden';
     } else {
@@ -60,116 +92,14 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
     return () => window.removeEventListener('keydown', handleEscape);
   }, [isOpen, onClose]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setProductData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  const handleImageUpload = (e) => {
-    const files = Array.from(e.target.files);
-    const newPreviews = [];
-    
-    files.forEach(file => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        newPreviews.push(reader.result);
-        if (newPreviews.length === files.length) {
-          setImagePreviews(prev => [...prev, ...newPreviews].slice(0, 5));
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-  };
-
-  const removeImage = (index) => {
-    setImagePreviews(prev => prev.filter((_, i) => i !== index));
-  };
-
-  // Etiquetas simples
-  const addSimpleTag = () => {
-    if (newSimpleTagContent.trim() === '') return;
-    
-    const newTag = {
-      id: tagIdCounter.current++,
-      content: newSimpleTagContent.trim()
-    };
-    
-    setSimpleTags(prev => [...prev, newTag]);
-    setNewSimpleTagContent('');
-  };
-
-  const removeSimpleTag = (id) => {
-    setSimpleTags(prev => prev.filter(tag => tag.id !== id));
-  };
-
-  // Detalles personalizados
-  const addCustomDetail = () => {
-    if (newDetailTitle.trim() === '' || newDetailDescription.trim() === '') return;
-    
-    const newDetail = {
-      id: nextDetailId,
-      title: newDetailTitle.trim(),
-      description: newDetailDescription.trim(),
-      iconType: 'default'
-    };
-    
-    setCustomDetails(prev => [...prev, newDetail]);
-    setNextDetailId(prev => prev + 1);
-    setNewDetailTitle('');
-    setNewDetailDescription('');
-  };
-
-  const removeCustomDetail = (id) => {
-    setCustomDetails(prev => prev.filter(detail => detail.id !== id));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setLoading(true);
-    
-    setTimeout(() => {
-      const newProduct = {
-        id: `prod-${Date.now()}`,
-        id_tienda: storeId,
-        ...productData,
-        precio_base: Number(productData.precio_base),
-        precio_original: Number(productData.precio_original),
-        descuento: Number(productData.descuento),
-        cantidad: Number(productData.cantidad),
-        images: imagePreviews,
-        simpleTags: simpleTags,
-        customDetails: customDetails,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      };
-      
-      console.log('Producto creado:', newProduct);
-      setLoading(false);
-      
-      // Resetear formulario
-      setProductData(initialProductData);
-      setImagePreviews([]);
-      setSimpleTags([]);
-      setCustomDetails([]);
-      
-      // Notificar al componente padre
-      if (onProductCreated) {
-        onProductCreated(newProduct);
-      }
-      
-      // Cerrar modal
+  // Manejar cuando el producto se crea exitosamente
+  useEffect(() => {
+    if (showSuccessModal && onProductCreated) {
+      onProductCreated();
+      setShowSuccessModal(false);
       onClose();
-    }, 1000);
-  };
-
-  const loadExampleData = () => {
-    setProductData(exampleProductData);
-    setSimpleTags(exampleSimpleTags);
-    setCustomDetails(exampleCustomDetails);
-  };
+    }
+  }, [showSuccessModal, onProductCreated, onClose, setShowSuccessModal]);
 
   if (!isOpen) return null;
 
@@ -365,31 +295,74 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
               )}
             </div>
 
-            {/* Etiquetas Simples */}
+            {/* Etiquetas Informativas */}
             <div className="form-section">
-              <h3 className="form-section-title">Etiquetas Rápidas</h3>
+              <h3 className="form-section-title">
+                <IconTag size={22} style={{ marginRight: '8px' }} />
+                Etiquetas Informativas ({simpleTags.length}/{LIMITS?.TAGS?.max || 10})
+              </h3>
               
-              <div className="tag-input-group">
-                <input
-                  type="text"
-                  value={newSimpleTagContent}
-                  onChange={(e) => setNewSimpleTagContent(e.target.value)}
-                  placeholder="🚚 Envío GRATIS"
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSimpleTag())}
+              {(showIconPicker || showColorPicker) && (
+                <div 
+                  className="popup-overlay"
+                  onClick={() => {
+                    setShowIconPicker(false);
+                    setShowColorPicker(false);
+                  }}
+                  style={{
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                    zIndex: 999
+                  }}
                 />
-                <button type="button" onClick={addSimpleTag}>
-                  Agregar
-                </button>
-              </div>
+              )}
+              
+              <TagCreator
+                tagText={newSimpleTagContent}
+                setTagText={setNewSimpleTagContent}
+                tagIcon={tagIcon}
+                tagColor={newSimpleTagColor}
+                setTagColor={setNewSimpleTagColor}
+                showIconPicker={showIconPicker}
+                setShowIconPicker={setShowIconPicker}
+                showColorPicker={showColorPicker}
+                setShowColorPicker={setShowColorPicker}
+                searchIcon={searchIcon}
+                setSearchIcon={setSearchIcon}
+                iconPickerRef={iconPickerRef}
+                colorPickerRef={colorPickerRef}
+                selectIcon={selectIcon}
+                addTag={() => addSimpleTag(tagIcon)}
+              />
+              
+              <small style={{ display: 'block', marginTop: '8px', color: '#666', fontSize: '13px' }}>
+                {newSimpleTagContent.length}/{LIMITS?.TAGS?.contentMax || 100} caracteres • Crea etiquetas informativas con iconos. Puedes cambiar el color del icono.
+              </small>
 
               {simpleTags.length > 0 && (
-                <div className="tags-list">
-                  {simpleTags.map(tag => (
-                    <div key={tag.id} className="tag-item">
-                      <span>{tag.content}</span>
-                      <button type="button" onClick={() => removeSimpleTag(tag.id)}>✕</button>
-                    </div>
-                  ))}
+                <div className="tags-list" style={{ marginTop: '16px' }}>
+                  {simpleTags.map(tag => {
+                    const IconComponent = tag.icon?.component;
+                    return (
+                      <div key={tag.id} className="tag-item" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', backgroundColor: '#f5f5f5', borderRadius: '6px', marginBottom: '8px' }}>
+                        {IconComponent && (
+                          <IconComponent size={18} color={tag.color} />
+                        )}
+                        <span style={{ flex: 1 }}>{tag.content}</span>
+                        <button 
+                          type="button" 
+                          onClick={() => removeSimpleTag(tag.id)}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '20px', color: '#999' }}
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -452,7 +425,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
             <div className="form-actions">
               <button 
                 type="button" 
-                onClick={loadExampleData}
+                onClick={fillExampleData}
                 className="btn-secondary"
               >
                 Cargar Ejemplo
@@ -474,11 +447,37 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
             </div>
           </form>
         </div>
+
+        {/* Modales */}
+        <SecurityModal
+          isOpen={showSecurityModal}
+          onClose={handleCloseSecurityModal}
+          onConfirm={handleClearAndContinue}
+        />
+        
+        <SuccessModal
+          isOpen={showSuccessModal}
+          onClose={() => setShowSuccessModal(false)}
+          onConfirm={onClose}
+          onCancel={onClose}
+          productName={productData.nombre_producto}
+        />
+        
+        <ClearFormModal
+          isOpen={showClearFormModal}
+          onClose={() => setShowClearFormModal(false)}
+          onConfirm={clearForm}
+        />
+        
+        <ErrorModal
+          isOpen={showErrorModal}
+          onClose={() => setShowErrorModal(false)}
+          errors={errorMessages}
+          suggestion={errorSuggestion}
+        />
       </div>
     </div>
   );
 }
 
 export default CreateProductModal;
-
-/*Arreglado jovenes*/
