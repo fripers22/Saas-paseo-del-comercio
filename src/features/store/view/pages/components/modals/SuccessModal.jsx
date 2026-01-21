@@ -2,7 +2,7 @@ import React from 'react';
 import { ConfirmModal } from '../../../../../../shared/components/Modal/Modal';
 
 
-const SuccessModal = ({ isOpen, onClose, onConfirm, onCancel, productName }) => {
+const SuccessModal = ({ isOpen, onClose, onConfirm, onCancel, productName, isModal = false }) => {
   return (
     <ConfirmModal
       isOpen={isOpen}
@@ -11,9 +11,10 @@ const SuccessModal = ({ isOpen, onClose, onConfirm, onCancel, productName }) => 
       onCancel={onCancel}
       title="¡Producto Creado con Éxito!"
       type="success"
-      confirmText="Ver mi producto"
-      cancelText="Agregar otro"
+      confirmText={isModal ? "✓ Crear otro" : "Ver mi producto"}
+      cancelText={isModal ? "✕ Cerrar" : "Agregar otro"}
       message={`"${productName}" ha sido agregado a tu tienda.`}
+      closableOnOverlay={!isModal}
     />
   );
 };

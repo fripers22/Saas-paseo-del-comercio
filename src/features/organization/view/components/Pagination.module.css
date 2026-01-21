@@ -1,0 +1,30 @@
+/* Pagination styles - Using global pagination styles from shared */
+/* Import styles are handled by the global CSS imports */
+
+/* This file is kept for future customizations specific to organization pagination */
+
+@media (max-width: 640px) {
+  .container {
+    padding: 30px 15px;
+    gap: 15px;
+  }
+
+  .button {
+    width: 40px;
+    height: 40px;
+    font-size: 1.3rem;
+  }
+
+  .pageInfo {
+    font-size: 0.95rem;
+  }
+
+  .dot {
+    width: 32px;
+    height: 32px;
+    font-size: 0.85rem;
+  }
+}  .controls {
+    gap: 15px;
+  }
+

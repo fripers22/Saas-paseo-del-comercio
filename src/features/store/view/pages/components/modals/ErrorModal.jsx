@@ -8,6 +8,7 @@ const ErrorModal = ({ isOpen, onClose, title = '❌ Error', errors = [], suggest
       onClose={onClose}
       title={title}
       type="error"
+      closableOnOverlay={false}
     >
       <div style={{ padding: '20px' }}>
         {errors.length > 0 && (

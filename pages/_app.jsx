@@ -1,6 +1,8 @@
 // Importar todos los estilos globales aquí (requerido por Next.js)
 import '../styles/globals.css';
+import '../styles/theme-variables.css';
 import '../src/index.css';
+import '../src/shared/styles/Pagination.css';
 import { ClerkProvider } from "@clerk/nextjs";
 import { PlazoletasProvider } from '../src/shared/context/PlazoletasContext';
 import { ContactosEmpresaProvider } from '../src/shared/context/ContactosEmpresaContext';

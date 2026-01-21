@@ -1,20 +1,20 @@
 import React, { useEffect } from 'react'; // <-- Añade React aquí
 // CSS importado en _app.jsx
 
-export function Modal({ isOpen, onClose, title, children, type = 'info', showCloseButton = true }) {
+export function Modal({ isOpen, onClose, title, children, type = 'info', showCloseButton = true, closableOnOverlay = true }) {
   // Cerrar con ESC
   useEffect(() => {
     if (typeof document === 'undefined') return;
     
     const handleEscape = (e) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape' && isOpen && closableOnOverlay) {
         onClose();
       }
     };
 
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, closableOnOverlay]);
 
   // Prevenir scroll del body cuando el modal está abierto
   useEffect(() => {
@@ -56,7 +56,7 @@ export function Modal({ isOpen, onClose, title, children, type = 'info', showClo
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" onClick={() => closableOnOverlay && onClose()}>
       <div className="modal-container" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header" style={{ borderBottomColor: getColor() }}>
           <div className="modal-icon">{getIcon()}</div>
@@ -85,25 +85,26 @@ export function ConfirmModal({
   message,  // SOLO STRINGS
   confirmText = "Aceptar", 
   cancelText = "Cancelar",
-  type = "question"
+  type = "question",
+  closableOnOverlay = true
 }) {
   // Fuerza a string NO IMPORTA QUÉ
   const displayMessage = String(message || '');
 
   const handleConfirm = () => {
-    onConfirm();
-    onClose();
+    if (onConfirm) {
+      onConfirm();
+    }
   };
 
   const handleCancel = () => {
     if (onCancel) {
       onCancel();
     }
-    onClose();
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title} type={type} showCloseButton={false}>
+    <Modal isOpen={isOpen} onClose={onClose} title={title} type={type} showCloseButton={false} closableOnOverlay={closableOnOverlay}>
       <div className="confirm-modal-content">
         <div className="confirm-message">
           {displayMessage}

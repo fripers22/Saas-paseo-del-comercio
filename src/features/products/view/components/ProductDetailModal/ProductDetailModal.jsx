@@ -79,6 +79,26 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
     fetchProductDetails();
   }, [productProp, isOpen]);
   
+  // Adaptador: Normalizar el producto para que funcione con ambos formatos
+  const product = productData || productProp;
+  const normalizedProduct = product ? {
+    ...product,
+    // Normalizar imágenes: convertir image (string) a images (array)
+    images: product.images || (product.image ? [product.image] : []),
+    // Normalizar nombre
+    nombre_producto: product.nombre_producto || product.name,
+    // Normalizar precio
+    precio_base: product.precio_base || product.price || 0,
+    precio_original: product.precio_original || product.originalPrice,
+    // Normalizar rating
+    calificacion_promedio: product.calificacion_promedio || product.rating || 0,
+    total_valoraciones: product.total_valoraciones || product.reviewCount || 0,
+    // Normalizar categoría
+    categoria: product.categoria || product.category,
+    // Normalizar descripción
+    descripcion: product.descripcion || product.description
+  } : null;
+
   // Wrapper para onClose con logging
   const handleClose = () => {
     setProductData(null);
@@ -345,9 +365,9 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
               }}
             >
               <ProductGallery 
-                images={product?.images || []}
-                productName={product?.nombre_producto || 'Producto'}
-                category={product?.categoria || ''}
+                images={normalizedProduct?.images || []}
+                productName={normalizedProduct?.nombre_producto || 'Producto'}
+                category={normalizedProduct?.categoria || ''}
               />
             </div>
 
@@ -366,7 +386,7 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
                 flexDirection: 'column'
               }}
             >
-              <ProductInfo product={product} showOnlyBasicInfo={true} />
+              <ProductInfo product={normalizedProduct} showOnlyBasicInfo={true} />
             </div>
           </div>
 
@@ -385,7 +405,7 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
               maxWidth: '1400px',
               margin: '0 auto'
             }}>
-              <ProductInfo product={product} showOnlyTabs={true} />
+              <ProductInfo product={normalizedProduct} showOnlyTabs={true} />
             </div>
           </div>
 

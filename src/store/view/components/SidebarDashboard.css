@@ -60,8 +60,9 @@
   transition: color 0.3s ease;
 }
 
-.store-name {
-  font-size: 1.4rem;
+.sidebar-dashboard .store-name,
+.sidebar-dashboard h2.store-name {
+  font-size: 1.4rem !important;
   font-weight: 700;
   margin: 0 0 0.5rem 0;
   color: var(--shein-black);
@@ -71,9 +72,13 @@
   border-radius: 6px;
   transition: var(--shein-transition-normal);
   position: relative;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  text-shadow: none !important;
+  line-height: 1.4 !important;
 }
 
-.store-name::after {
+.sidebar-dashboard .store-name::after {
   content: "✎";
   position: absolute;
   right: -20px;
@@ -85,34 +90,36 @@
   color: #6b7280;
 }
 
-.store-name:hover::after {
+.sidebar-dashboard .store-name:hover::after {
   opacity: 1;
 }
 
-.store-name[contenteditable="true"] {
+.sidebar-dashboard .store-name[contenteditable="true"] {
   background: rgba(59, 130, 246, 0.1);
   border-color: #3b82f6;
   outline: none;
 }
 
-.store-name[contenteditable="true"]::after {
+.sidebar-dashboard .store-name[contenteditable="true"]::after {
   display: none;
 }
 
 /* Modo oscuro para nombre de tienda */
-[data-theme="dark"] .store-name {
+[data-theme="dark"] .sidebar-dashboard .store-name,
+[data-theme="dark"] .sidebar-dashboard h2.store-name {
   color: #f9fafb;
 }
 
-.store-name:hover,
-.store-name:focus {
+.sidebar-dashboard .store-name:hover,
+.sidebar-dashboard .store-name:focus {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.3);
   outline: none;
 }
 
-.store-tagline {
-  font-size: 0.85rem;
+.sidebar-dashboard .store-tagline,
+.sidebar-dashboard p.store-tagline {
+  font-size: 0.85rem !important;
   margin: 0 0 0.75rem 0;
   color: black;
   cursor: pointer;
@@ -121,9 +128,12 @@
   transition: var(--shein-transition-normal);
   border: 2px solid transparent;
   position: relative;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  line-height: 1.4 !important;
 }
 
-.store-tagline::after {
+.sidebar-dashboard .store-tagline::after {
   content: "✎";
   position: absolute;
   right: -20px;
@@ -135,17 +145,17 @@
   color: #6b7280;
 }
 
-.store-tagline:hover::after {
+.sidebar-dashboard .store-tagline:hover::after {
   opacity: 1;
 }
 
-.store-tagline[contenteditable="true"] {
+.sidebar-dashboard .store-tagline[contenteditable="true"] {
   background: rgba(59, 130, 246, 0.1);
   border-color: #3b82f6;
   outline: none;
 }
 
-.store-tagline[contenteditable="true"]::after {
+.sidebar-dashboard .store-tagline[contenteditable="true"]::after {
   display: none;
 }
 
