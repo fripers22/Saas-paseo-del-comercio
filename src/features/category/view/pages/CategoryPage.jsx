@@ -93,17 +93,10 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     formatPrice,
   } = useCategoryViewModel(categoryId || categoryName, categoryIcon);
   
-  // Modificar handleProductClick para pasar solo el ID del producto
+  // Modificar handleProductClick para pasar el objeto completo
   const handleProductClickWithId = (product) => {
-    
-    // Validar que el producto tenga ID
-    if (!product || !product.id) {
-      console.error('[CategoryPage] Producto sin ID válido:', product);
-      return;
-    }
-    
-    // Pasar solo el ID al modal para que haga su propia consulta
-    openProductModal(product.id);
+    // ✅ Pasar objeto completo en lugar de solo el ID para evitar llamada adicional a API
+    openProductModal(product);
   };
 
   // Volver al home
