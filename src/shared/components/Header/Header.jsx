@@ -3,7 +3,7 @@ import { useUser, UserButton } from "@clerk/nextjs";
 
 import { useState, useEffect } from 'react';
 import { useNavigate } from '../../../lib/navigation';
-import { useTheme } from '../../context/ThemeContext';
+import { useFlexibleTheme } from '../../context/useFlexibleTheme';
 import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
 import filtrosData from '../../data/Filtro/index.js';
 
@@ -16,7 +16,7 @@ export function Header({ onNavigate }) {
   const { isSignedIn, isLoaded, user } = useUser();
 
   const navigate = useNavigate();
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { theme, toggleTheme, isDark } = useFlexibleTheme();
 
   // Verificar si el usuario tiene tienda registrada
   useEffect(() => {
@@ -67,6 +67,11 @@ const handleSearch = (e) => {
 };
 
   const handleLogoClick = () => {
+    // No navegar si ya estamos en home
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      return;
+    }
+    
     if (onNavigate) {
       onNavigate();
       setTimeout(() => {
@@ -136,7 +141,7 @@ const handleSearch = (e) => {
   };
 
   return (
-    <header className="site-header">
+    <header className="site-header" data-header-theme={theme}>
       <div className="header-container">
         {/* Contenedor Izquierdo: Logo + Categorías */}
         <div className="header-left">
