@@ -13,6 +13,7 @@ export const ETIQUETA_PRODUCTO_COLUMNS = {
   FECHA_CREACION: 'fecha_creacion',
   PRODUCTO_ID: 'producto_id',
   NOMBRE: 'nombre',
+  ICONO: 'icono',
   COLOR: 'color',
 };
 

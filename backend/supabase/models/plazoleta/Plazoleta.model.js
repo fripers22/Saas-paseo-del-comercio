@@ -80,6 +80,44 @@ export async function getPlazoletaById(id) {
 }
 
 /**
+ * Obtener plazoleta por SLUG
+ */
+export async function getPlazoletaBySlug(slug) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from(TABLE_NAME)
+      .select('*')
+      .eq(PLAZOLETA_COLUMNS.SLUG, slug)
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('❌ Error al obtener plazoleta por slug:', error);
+    throw error;
+  }
+}
+
+/**
+ * Obtener plazoleta por CATEGORIA_ID (categoria_principal_id)
+ */
+export async function getPlazoletaByCategoriaId(categoriaId) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from(TABLE_NAME)
+      .select('*')
+      .eq(PLAZOLETA_COLUMNS.CATEGORIA_PRINCIPAL_ID, categoriaId)
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('❌ Error al obtener plazoleta por categoria_id:', error);
+    throw error;
+  }
+}
+
+/**
  * Crear nueva plazoleta
  */
 export async function createPlazoleta(plazoletaData) {
@@ -140,6 +178,8 @@ export async function deletePlazoleta(id) {
 export default {
   getAll: getAllPlazoletas,
   getById: getPlazoletaById,
+  getBySlug: getPlazoletaBySlug,
+  getByCategoriaId: getPlazoletaByCategoriaId,
   create: createPlazoleta,
   update: updatePlazoleta,
   delete: deletePlazoleta,

@@ -95,6 +95,13 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
   
   // Modificar handleProductClick para pasar solo el ID del producto
   const handleProductClickWithId = (product) => {
+    
+    // Validar que el producto tenga ID
+    if (!product || !product.id) {
+      console.error('[CategoryPage] Producto sin ID válido:', product);
+      return;
+    }
+    
     // Pasar solo el ID al modal para que haga su propia consulta
     openProductModal(product.id);
   };

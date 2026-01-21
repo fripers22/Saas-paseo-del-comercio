@@ -55,6 +55,7 @@ export const bucketConfig = {
     plazoletas: 'plazoletas',
     usuarios: 'usuarios',
     categorias: 'categorias',
+    reviews: 'reviews', // Para imágenes de reseñas
     uploads: 'uploads' // Para archivos temporales o sin categorizar
   },
   
