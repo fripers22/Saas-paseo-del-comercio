@@ -18,14 +18,16 @@ import styles from './StoresCatalog.module.css';
 export function StoresCatalog({ stores, categoryType = 'technology' }) {
   return (
     <>
+      {/* Título solo visible en móvil/tablet */}
       <div className={styles.catalogHeader}>
         <h2 className={styles.storesCatalogTitle}>Catálogo de Tiendas</h2>
-        <p className={styles.storesCatalogSubtitle}>
-          Explora nuestras tiendas y descubre productos únicos
-        </p>
       </div>
 
       <section className={styles.storesCatalog}>
+        {/* Título dentro de la fachada (solo PC) */}
+        <div className={styles.facadeTitleDesktop}>
+          <h2 className={styles.facadeTitle}>CATÁLOGO DE TIENDAS</h2>
+        </div>
         <StoreShowcase stores={stores} categoryId={categoryType} />
       </section>
     </>
