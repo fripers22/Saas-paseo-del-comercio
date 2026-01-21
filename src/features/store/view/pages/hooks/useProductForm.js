@@ -23,11 +23,12 @@ const LIMITS = {
   DETAILS: { min: 0, max: 15, titleMax: 100, descMax: 500 }
 };
 
-export const useProductForm = () => {
+export const useProductForm = (initialProduct = null) => {
   const router = useRouter();
   const { user } = useUser();
   
   console.log('👤 Hook inicializado. Usuario Clerk:', user?.id || 'NO HAY USUARIO');
+  console.log('📝 Modo edición:', initialProduct ? 'SÍ' : 'NO', initialProduct);
   
   // Estados principales
   const [productData, setProductData] = useState(initialProductData);
@@ -59,6 +60,58 @@ export const useProductForm = () => {
   const [searchIcon, setSearchIcon] = useState('');
   const iconPickerRef = useRef(null);
   const colorPickerRef = useRef(null);
+
+  // Pre-poblar datos en modo edición
+  useEffect(() => {
+    if (initialProduct) {
+      console.log('📝 Pre-poblando producto para edición:', initialProduct);
+      
+      // Datos básicos
+      setProductData({
+        nombre_producto: initialProduct.name || '',
+        descripcion: initialProduct.description || '',
+        precio_base: initialProduct.price || 0,
+        precio_original: initialProduct.originalPrice || 0,
+        descuento: initialProduct.discount || 0,
+        cantidad: initialProduct.stock || 0,
+        categoria_principal: initialProduct.category || '',
+        estado: initialProduct.status || 'disponible',
+        detalles_adicionales: initialProduct.additionalDetails || ''
+      });
+
+      // Pre-poblar imágenes
+      if (initialProduct.images && initialProduct.images.length > 0) {
+        setImagePreviews(initialProduct.images);
+      }
+
+      // Pre-poblar tags
+      if (initialProduct.tags && initialProduct.tags.length > 0) {
+        const mappedTags = initialProduct.tags.map((tag, idx) => ({
+          id: `tag_${idx}_${Date.now()}`,
+          content: typeof tag === 'string' ? tag : (tag.content || tag.text || ''),
+          color: tag.color || DEFAULT_TAG_COLOR,
+          icon: tag.icon || AVAILABLE_ICONS[0]
+        }));
+        setSimpleTags(mappedTags);
+      }
+
+      // Pre-poblar detalles personalizados
+      if (initialProduct.customDetails && initialProduct.customDetails.length > 0) {
+        const mappedDetails = initialProduct.customDetails.map((detail, idx) => ({
+          id: `detail_${idx}_${Date.now()}`,
+          title: detail.title || detail.nombre || '',
+          description: detail.description || detail.valor || '',
+          iconType: detail.iconType || 'default'
+        }));
+        setCustomDetails(mappedDetails);
+      }
+
+      // Store ID si está disponible
+      if (initialProduct.storeId) {
+        setStoreId(initialProduct.storeId);
+      }
+    }
+  }, [initialProduct]);
 
   // Efectos
   useEffect(() => {
@@ -571,9 +624,15 @@ export const useProductForm = () => {
         caracteristicas: caracteristicasData
       };
 
-      // 6. Llamar al API para crear producto
-      const response = await fetch('/api/products/create', {
-        method: 'POST',
+      // 6. Llamar al API (crear o actualizar según el modo)
+      const isEditMode = initialProduct && initialProduct.id;
+      const apiUrl = isEditMode ? `/api/products/${initialProduct.id}` : '/api/products/create';
+      const method = isEditMode ? 'PUT' : 'POST';
+      
+      console.log(`${isEditMode ? '📝 Actualizando' : '🆕 Creando'} producto en:`, apiUrl);
+      
+      const response = await fetch(apiUrl, {
+        method,
         headers: {
           'Content-Type': 'application/json',
         },
@@ -584,7 +643,7 @@ export const useProductForm = () => {
 
       if (!response.ok || !result.success) {
         // Errores específicos del backend
-        const backendError = result.error || result.message || 'Error desconocido al crear el producto';
+        const backendError = result.error || result.message || `Error desconocido al ${isEditMode ? 'actualizar' : 'crear'} el producto`;
         
         console.error('❌ Error en respuesta del API:', {
           status: response.status,
@@ -617,7 +676,7 @@ export const useProductForm = () => {
       }
 
       // 7. Éxito!
-      console.log('✅ Producto creado exitosamente:', result.data);
+      console.log(`✅ Producto ${isEditMode ? 'actualizado' : 'creado'} exitosamente:`, result.data);
       setShowSuccessModal(true);
       
     } catch (error) {
@@ -635,7 +694,7 @@ export const useProductForm = () => {
         setErrorSuggestion('Verifica que las imágenes sean válidas y no superen el tamaño máximo.');
       } else {
         setErrorMessages([
-          'Error inesperado al crear el producto',
+          `Error inesperado al ${isEditMode ? 'actualizar' : 'crear'} el producto`,
           error.message || 'Por favor intenta de nuevo'
         ]);
         setErrorSuggestion('Si el problema persiste, contacta con soporte técnico.');
