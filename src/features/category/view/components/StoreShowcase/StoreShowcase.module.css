@@ -238,7 +238,7 @@
 /* ===== ESTADO VACIO ===== */
 .storeShowcaseEmpty {
   text-align: center;
-  padding: 5rem 2rem;
+  padding: 8rem 2rem 5rem;
   color: var(--color-text-muted);
   font-size: 1.25rem;
   font-style: italic;

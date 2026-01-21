@@ -118,6 +118,11 @@
   position: relative;
   animation: modalIn 0.25s cubic-bezier(.4,0,.2,1);
 }
+
+[data-theme="dark"] .product-modal {
+  background: #1a1a1a;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
 .product-modal-close {
   position: absolute;
   top: 1rem;

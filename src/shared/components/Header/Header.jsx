@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from '../../../lib/navigation';
 import { useTheme } from '../../context/ThemeContext';
 import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
-import filtrosData from '../../../shared/data/Filtro/index';
+import filtrosData from '../../data/Filtro/index.js';
 
 export function Header({ onNavigate }) {
   const [searchQuery, setSearchQuery] = useState('');

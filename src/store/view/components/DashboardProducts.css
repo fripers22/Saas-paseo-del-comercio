@@ -109,16 +109,16 @@
   flex-direction: column;
 }
 
-.dashboard-product-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-  border-color: var(--color-accent-gold);
-}
-
 [data-theme="dark"] .dashboard-product-card {
   background: #1a1a1a;
   border-color: #374151;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dashboard-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  border-color: var(--color-accent-gold);
 }
 
 [data-theme="dark"] .dashboard-product-card:hover {
