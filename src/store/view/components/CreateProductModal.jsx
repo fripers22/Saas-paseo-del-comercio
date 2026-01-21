@@ -14,7 +14,7 @@ import {
   productStatusOptions
   } from '../../../shared/data/CreateProduct/productData';
 
-export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
+export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode = false, initialProduct = null }) {
   const { isDark } = useTheme();
   
   const {
@@ -65,7 +65,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
     handleCloseSecurityModal,
     handleClearAndContinue,
     LIMITS
-  } = useProductForm();
+  } = useProductForm(editMode ? initialProduct : null);
 
   useEffect(() => {
     if (isOpen) {
@@ -112,8 +112,8 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
         {/* Header del Modal */}
         <div className="create-product-modal-header">
           <h2 className="create-product-modal-title">
-            <span>📦</span>
-            Crear Nuevo Producto
+            <span>{editMode ? '✏️' : '📦'}</span>
+            {editMode ? 'Editar Producto' : 'Crear Nuevo Producto'}
           </h2>
           <button 
             onClick={onClose} 
@@ -423,13 +423,15 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
 
             {/* Botones de acción */}
             <div className="form-actions">
-              <button 
-                type="button" 
-                onClick={fillExampleData}
-                className="btn-secondary"
-              >
-                Cargar Ejemplo
-              </button>
+              {!editMode && (
+                <button 
+                  type="button" 
+                  onClick={fillExampleData}
+                  className="btn-secondary"
+                >
+                  Cargar Ejemplo
+                </button>
+              )}
               <button 
                 type="button" 
                 onClick={onClose}
@@ -442,7 +444,10 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
                 disabled={loading}
                 className="btn-submit"
               >
-                {loading ? 'Creando...' : 'Crear Producto'}
+                {loading 
+                  ? (editMode ? 'Actualizando...' : 'Creando...') 
+                  : (editMode ? '💾 Guardar Cambios' : '✨ Crear Producto')
+                }
               </button>
             </div>
           </form>
@@ -461,6 +466,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
           onConfirm={onClose}
           onCancel={onClose}
           productName={productData.nombre_producto}
+          editMode={editMode}
         />
         
         <ClearFormModal

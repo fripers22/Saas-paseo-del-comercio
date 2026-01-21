@@ -2,12 +2,16 @@ import React, { useState, useEffect } from 'react';
 import CreateProductModal from '../../src/store/view/components/CreateProductModal';
 import ProductCard from '../../src/features/category/view/components/ProductCard/ProductCard';
 import { dashboardProducts } from '../../src/store/data/dashboardData';
+import { useToast } from '../../src/shared/components/Toast';
 
 export default function ProductsSection({ onProductClick }) {
   const mockProducts = dashboardProducts;
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const toast = useToast();
 
   useEffect(() => {
     const checkMobile = () => {
@@ -26,8 +30,6 @@ export default function ProductsSection({ onProductClick }) {
   const endIndex = startIndex + productsPerPage;
   const currentProducts = mockProducts.slice(startIndex, endIndex);
 
-  const handleCreateProduct = () => setShowCreateModal(true);
-  const handleProductCreated = () => alert('✅ Producto creado exitosamente');
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
     const productsSection = document.querySelector('.dashboard-products-section');
@@ -40,8 +42,39 @@ export default function ProductsSection({ onProductClick }) {
 
   const getPageNumbers = () => Array.from({ length: totalPages }, (_, i) => i + 1);
   const formatPrice = (price) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(price);
-  const handleEditProduct = (e, product) => { e.stopPropagation(); };
-  const handleDeleteProduct = (e, product) => { e.stopPropagation(); if (confirm(`¿Estás seguro de que deseas eliminar "${product.name}"?`)) {} };
+  
+  const handleCreateProduct = () => {
+    setSelectedProduct(null);
+    setShowCreateModal(true);
+  };
+
+  const handleEditProduct = (e, product) => {
+    e.stopPropagation();
+    console.log('✏️ Editando producto:', product);
+    setSelectedProduct(product);
+    setShowEditModal(true);
+  };
+
+  const handleProductCreated = () => {
+    toast.success('✅ Producto creado exitosamente');
+    setShowCreateModal(false);
+    // Aquí podrías recargar los productos desde el backend
+  };
+
+  const handleProductUpdated = () => {
+    toast.success('✅ Producto actualizado exitosamente');
+    setShowEditModal(false);
+    setSelectedProduct(null);
+    // Aquí podrías recargar los productos desde el backend
+  };
+  
+  const handleDeleteProduct = (e, product) => {
+    e.stopPropagation();
+    if (confirm(`¿Estás seguro de eliminar "${product.name}"?`)) {
+      // Lógica de eliminación aquí
+      toast.success(`🗑️ Producto "${product.name}" eliminado`);
+    }
+  };
 
   return (
     <div className="dashboard-products-section">
@@ -103,7 +136,28 @@ export default function ProductsSection({ onProductClick }) {
           </div>
         ))}
       </div>
-      <CreateProductModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} onProductCreated={handleProductCreated} />
+      
+      {/* Modal de Crear Producto */}
+      <CreateProductModal 
+        isOpen={showCreateModal} 
+        onClose={() => setShowCreateModal(false)} 
+        onProductCreated={handleProductCreated}
+        editMode={false}
+        initialProduct={null}
+      />
+
+      {/* Modal de Editar Producto */}
+      <CreateProductModal 
+        isOpen={showEditModal} 
+        onClose={() => {
+          setShowEditModal(false);
+          setSelectedProduct(null);
+        }} 
+        onProductCreated={handleProductUpdated}
+        editMode={true}
+        initialProduct={selectedProduct}
+      />
+      
       {totalPages > 1 && (
         <div className="pagination-container">
           <button className="pagination-btn pagination-btn-prev" disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}>Anterior</button>

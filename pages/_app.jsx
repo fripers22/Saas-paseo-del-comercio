@@ -82,6 +82,9 @@ import { ThemeProvider } from '../src/shared/context/ThemeContext';
 // Importar UserSyncProvider para sincronización automática con Clerk
 import { UserSyncProvider } from '../src/shared/data/Login/UserSyncProvider';
 
+// Importar ToastProvider para notificaciones
+import { ToastProvider } from '../src/shared/components/Toast';
+
 function MyApp({ Component, pageProps }) {
   
   // Capturar errores de renderizado
@@ -103,7 +106,9 @@ return (
         <ContactosEmpresaProvider>
           <RedesSocialesProvider>
             <ThemeProvider>
-              <Component {...pageProps} />
+              <ToastProvider>
+                <Component {...pageProps} />
+              </ToastProvider>
             </ThemeProvider>
           </RedesSocialesProvider>
         </ContactosEmpresaProvider>
