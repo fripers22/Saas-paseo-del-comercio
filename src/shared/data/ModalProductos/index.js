@@ -81,6 +81,12 @@ const saveToCache = (cacheKey, data) => {
  * @returns {Promise<Object|null>} Producto con todos sus detalles o null
  */
 export const getProductDetails = async (productId) => {
+  // Validar que el ID sea válido
+  if (!productId || productId === 'undefined' || productId === 'null') {
+    console.error('[getProductDetails] ID de producto inválido:', productId);
+    return null;
+  }
+  
   // ✅ Intentar obtener del cache primero
   const cacheKey = getCacheKey('product', productId);
   const cachedData = getFromCache(cacheKey);
@@ -91,7 +97,8 @@ export const getProductDetails = async (productId) => {
   
   // Si no hay cache válido, hacer la petición
   try {
-    const response = await fetch(`/api/products/${productId}`);
+    const url = `/api/products/${productId}`;
+    const response = await fetch(url);
     
     if (!response.ok) {
       const errorText = await response.text();
@@ -102,16 +109,20 @@ export const getProductDetails = async (productId) => {
     }
     
     const data = await response.json();
+    
     const product = data.product || null;
     
-    // ✅ Guardar en cache
-    if (product) {
-      saveToCache(cacheKey, product);
+    if (!product) {
+      console.error('[getProductDetails] La respuesta no contiene un producto válido');
+      return null;
     }
+    
+    // ✅ Guardar en cache
+    saveToCache(cacheKey, product);
     
     return product;
   } catch (error) {
-    console.error(`Error al obtener detalles del producto ${productId}:`, error);
+    console.error(`[getProductDetails] Error al obtener detalles del producto ${productId}:`, error);
     return null;
   }
 };

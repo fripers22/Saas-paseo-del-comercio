@@ -10,7 +10,7 @@ html, body {
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
+
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--color-bg-primary);
@@ -127,4 +127,328 @@ body:has(.category-page) #__next {
     touch-action: pan-y !important;
     -webkit-overflow-scrolling: touch !important;
   }
+}
+
+/* ==========================================================================
+   🚫 OCULTAR "DISPOSITIVOS ACTIVOS" DE CLERK
+   ========================================================================== */
+/* Esto funciona para la versión actual de Clerk */
+.cl-userProfileSecurityPage__activeDevices,
+[class*="activeDevices"],
+[class*="ActiveDevices"] {
+  display: none !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+/* Oculta cada dispositivo individual */
+.cl-deviceListItem,
+[class*="deviceListItem"],
+[class*="device-item"] {
+  display: none !important;
+}
+
+/* Oculta elementos por atributo data-* si Clerk los usa */
+[data-testid*="device"],
+[data-testid*="Device"],
+[aria-label*="device"],
+[aria-label*="Device"] {
+  display: none !important;
+}
+
+/* Selector para el título "Dispositivos activos" */
+.cl-userProfileSecurityPage h3,
+.cl-securityPage h3,
+.cl-pageScrollBox h3 {
+  /* Oculta si es el título de dispositivos */
+  display: none !important;
+}
+
+/* Opcional: Oculta toda la sección de seguridad si quieres */
+.cl-userProfileSecurityPage {
+  /* Mantiene visible solo cambiar contraseña */
+}
+
+/* Selector universal para cualquier elemento con clase relacionada a dispositivos */
+[class*="cl"][class*="device"],
+[class*="cl"][class*="Device"] {
+  display: none !important;
+}
+/* ==========================================================================
+   🚫 OCULTAR "API keys" DE CLERK
+   ========================================================================== */
+/* Versión MÁS SEGURA - solo oculta por clases */
+.cl-userProfileApiKeysPage,          /* Página de API keys */
+[class*="ApiKeys"],                  /* Cualquier clase con ApiKeys */
+[class*="apiKeys"],                  /* Cualquier clase con apiKeys */
+.cl-navbarItem[aria-label*="API"],   /* Item del navbar */
+.cl-tabButton[aria-label*="API"] {   /* Botón de pestaña */
+  display: none !important;
+}
+
+/* También oculta por atributos de accesibilidad */
+[aria-label*="API keys"],
+[title*="API keys"],
+[data-testid*="api-keys"] {
+  display: none !important;
+}
+/* ==========================================================================
+   🎯 SOLUCIÓN MÍNIMA Y SEGURA
+   ========================================================================== */
+/* Solo para páginas que NO son login */
+body:not(:has(.login-container)) .cl-userButtonPopoverCard {
+  z-index: 9999 !important;
+}
+
+body:not(:has(.login-container)) .cl-userButtonTrigger {
+  z-index: 10000 !important;
+}
+
+/* Header general (excepto login) */
+body:not(:has(.login-container)) header {
+  z-index: 100 !important;
+}
+
+/* HEADER DE LOGIN - SIEMPRE visible */
+.site-header {
+  z-index: 10500 !important;
+  position: sticky !important;
+  top: 0 !important;
+}
+/* ==========================================================================
+   🎯 SOLO EL PANEL DEL USUARIO - MODO OSCURO
+   ========================================================================== */
+
+/* 1. EL PANEL ENTERO - SIN RAYAS */
+[data-theme="dark"] .cl-userButtonPopoverCard {
+  background: #000000 !important;
+  border: 1px solid #333333 !important;
+  border-radius: 12px !important;
+}
+
+/* 2. MATAR LOS PSEUDO-ELEMENTOS (ESTO CAUSA LAS RAYAS) */
+[data-theme="dark"] .cl-userButtonPopoverCard::before,
+[data-theme="dark"] .cl-userButtonPopoverCard::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 3. CABECERA CON EMAIL */
+[data-theme="dark"] .cl-userPreview {
+  background: #000000 !important;
+  border-bottom: 1px solid #333333 !important;
+}
+
+[data-theme="dark"] .cl-userPreviewMainIdentifier {
+  color: white !important;
+}
+
+[data-theme="dark"] .cl-userPreviewSecondaryIdentifier {
+  color: #999999 !important;
+}
+
+/* 4. LOS 2 BOTONES (Administrar cuenta, Cerrar sesión) */
+[data-theme="dark"] .cl-userButtonPopoverActionButton {
+  background: #000000 !important;
+  color: white !important;
+}
+
+[data-theme="dark"] .cl-userButtonPopoverActionButton:hover {
+  background: #111111 !important;
+}
+
+/* 5. ICONOS DE LOS BOTONES */
+[data-theme="dark"] .cl-userButtonPopoverActionButtonIcon svg {
+  color: white !important;
+}
+
+[data-theme="dark"] .cl-userButtonPopoverActionButton:hover svg {
+  color: #a855f7 !important;
+}
+
+/* 6. TEXTO DE LOS BOTONES */
+[data-theme="dark"] .cl-userButtonPopoverActionButtonText {
+  color: white !important;
+}
+
+/* 7. FOOTER ("Secured by Clerk") */
+[data-theme="dark"] .cl-userButtonPopoverFooter {
+  background: #000000 !important;
+  border-top: 1px solid #333333 !important;
+  color: #666666 !important;
+}
+
+/* 8. ASEGURAR QUE NO HAY GRADIENTES */
+[data-theme="dark"] .cl-userButtonPopoverCard {
+  background-image: none !important;
+}
+
+/* ==========================================================================
+   🎯 PÁGINA DE CUENTA DE CLERK - TEXTO BLANCO VISIBLE
+   ========================================================================== */
+
+/* 1. PÁGINA COMPLETA - TEXTO BLANCO */
+[data-theme="dark"] .cl-userProfilePage,
+[data-theme="dark"] .cl-pageScrollBox,
+[data-theme="dark"] .cl-userProfile-content {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* 2. TODO EL TEXTO DENTRO DE LA PÁGINA SEA BLANCO */
+[data-theme="dark"] .cl-userProfilePage *:not(button):not(a):not(input) {
+  color: #ffffff !important;
+}
+
+/* 3. ENCABEZADO */
+[data-theme="dark"] .cl-userProfile-headerTitle,
+[data-theme="dark"] .cl-userProfile-headerSubtitle {
+  color: #ffffff !important;
+}
+
+/* 4. NOMBRE Y EMAIL */
+[data-theme="dark"] .cl-userPreviewMainIdentifier,
+[data-theme="dark"] .cl-userPreviewSecondaryIdentifier {
+  color: #ffffff !important;
+}
+
+/* 5. TODAS LAS SECCIONES - TEXTO BLANCO */
+[data-theme="dark"] .cl-userProfileSection,
+[data-theme="dark"] .cl-userProfileSection * {
+  color: #ffffff !important;
+}
+
+/* 6. TÍTULOS DE SECCIÓN */
+[data-theme="dark"] .cl-userProfileSectionTitle {
+  color: #ffffff !important;
+  font-weight: bold !important;
+}
+
+/* 7. TEXTOS DESCRIPTIVOS (como "Contraseña", "Eliminar cuenta") */
+[data-theme="dark"] .cl-profileSectionItem,
+[data-theme="dark"] .cl-profileSectionDescription {
+  color: #ffffff !important;
+}
+
+/* 8. BOTONES (los botones SÍ pueden tener otro color) */
+[data-theme="dark"] .cl-profileSectionPrimaryButton,
+[data-theme="dark"] .cl-profileSectionSecondaryButton {
+  background: #222222 !important;
+  color: #ffffff !important;
+  border: 1px solid #444444 !important;
+}
+
+/* 9. ETIQUETAS */
+[data-theme="dark"] .cl-badge {
+  background: #333333 !important;
+  color: #ffffff !important;
+}
+
+/* 10. MENÚ LATERAL - TEXTO BLANCO */
+[data-theme="dark"] .cl-navbarItem {
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .cl-navbarItem.active {
+  background: #222222 !important;
+  font-weight: bold !important;
+}
+
+/* 11. FOOTER */
+[data-theme="dark"] .cl-userProfile-footer {
+  color: #ffffff !important;
+}
+/* ==========================================================================
+   🔥 FORZAR TODO EL TEXTO A BLANCO - PÁGINA DE CLERK
+   ========================================================================== */
+
+/* 1. FORZAR TODOS LOS ELEMENTOS DE TEXTO A BLANCO */
+[data-theme="dark"] .cl-userProfilePage p,
+[data-theme="dark"] .cl-userProfilePage span,
+[data-theme="dark"] .cl-userProfilePage div,
+[data-theme="dark"] .cl-userProfilePage h1,
+[data-theme="dark"] .cl-userProfilePage h2,
+[data-theme="dark"] .cl-userProfilePage h3,
+[data-theme="dark"] .cl-userProfilePage h4,
+[data-theme="dark"] .cl-userProfilePage li,
+[data-theme="dark"] .cl-userProfilePage td {
+  color: #ffffff !important;
+}
+
+/* 2. ESPECÍFICAMENTE LAS CLASES DE CLERK */
+[data-theme="dark"] [class*="cl-"]:not(button):not(input) {
+  color: #ffffff !important;
+}
+
+/* 3. CONTENEDORES PRINCIPALES */
+[data-theme="dark"] .cl-userProfilePage,
+[data-theme="dark"] .cl-pageScrollBox,
+[data-theme="dark"] .cl-userProfile-content {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* 4. TEXTO DE EMAIL ESPECÍFICO */
+[data-theme="dark"] .cl-identificationListItem,
+[data-theme="dark"] .cl-connectedAccountText {
+  color: #ffffff !important;
+}
+
+/* 5. PARA EL TEXTO "Primario" */
+[data-theme="dark"] .cl-badge {
+  background: transparent !important;
+  color: #ffffff !important;
+  border: 1px solid #ffffff !important;
+}
+
+/* 6. BOTONES VISIBLES */
+[data-theme="dark"] .cl-profileSectionPrimaryButton,
+[data-theme="dark"] .cl-profileSectionSecondaryButton {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+}
+
+/* 7. FOOTER */
+[data-theme="dark"] .cl-userProfile-footer {
+  color: #ffffff !important;
+}
+/* ==========================================================================
+   🎯 CORREGIR PANEL IZQUIERDO - NEGRO CON TEXTO BLANCO
+   ========================================================================== */
+
+/* 1. PANEL IZQUIERDO COMPLETO (menú de navegación) */
+[data-theme="dark"] .cl-userProfile-navbar,
+[data-theme="dark"] .cl-navbar {
+  background: #000000 !important;
+  border-right: 1px solid #333333 !important;
+}
+
+/* 2. ITEMS DEL MENÚ */
+[data-theme="dark"] .cl-navbarItem {
+  background: transparent !important;
+  color: #ffffff !important;
+}
+
+/* 3. ITEM ACTIVO (Perfil o Seguridad) */
+[data-theme="dark"] .cl-navbarItem.active {
+  background: #222222 !important;
+  color: #ffffff !important;
+  font-weight: bold !important;
+}
+
+/* 4. HOVER EN ITEMS */
+[data-theme="dark"] .cl-navbarItem:hover {
+  background: #111111 !important;
+}
+
+/* 5. QUITAR CUALQUIER EFECTO BLANCO DEL CÓDIGO ANTERIOR */
+/* Si usaste el código nuclear, agrega esto para excluir el panel izquierdo */
+[data-theme="dark"] .cl-userProfile-navbar * {
+  background: #000000 !important;
 }
