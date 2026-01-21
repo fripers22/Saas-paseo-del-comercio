@@ -141,7 +141,7 @@ const StoreShowcase = ({ stores, categoryId }) => {
   if (!stores || stores.length === 0) {
     return (
       <div className={styles.storeShowcaseEmpty}>
-        <p>No hay tiendas disponibles en esta categoría</p>
+        <p style={{ marginTop: '3rem', marginBottom: '2rem' }}>No hay tiendas disponibles en esta categoría</p>
       </div>
     );
   }

@@ -18,12 +18,71 @@
 
 import React from 'react';
 import { useRouter } from 'next/router';
+import { useUser } from '@clerk/nextjs';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
+import * as TablerIcons from '@tabler/icons-react';
 // CSS importado en _app.jsx
+
+// Mapeo de IDs de iconos a componentes de Tabler Icons
+const ICON_MAP = {
+  'truck-delivery': TablerIcons.IconTruckDelivery,
+  'truck': TablerIcons.IconTruck,
+  'car': TablerIcons.IconCar,
+  'bike': TablerIcons.IconBike,
+  'plane': TablerIcons.IconPlane,
+  'ship': TablerIcons.IconShip,
+  'bus': TablerIcons.IconBus,
+  'clock': TablerIcons.IconClock,
+  'calendar': TablerIcons.IconCalendar,
+  'calendar-time': TablerIcons.IconCalendarTime,
+  'calendar-event': TablerIcons.IconCalendarEvent,
+  'history': TablerIcons.IconHistory,
+  'hourglass': TablerIcons.IconHourglass,
+  'alarm': TablerIcons.IconAlarm,
+  'bell': TablerIcons.IconBell,
+  'tag': TablerIcons.IconTag,
+  'tags': TablerIcons.IconTags,
+  'discount': TablerIcons.IconDiscount,
+  'percentage': TablerIcons.IconPercentage,
+  'gift': TablerIcons.IconGift,
+  'shopping-cart': TablerIcons.IconShoppingCart,
+  'basket': TablerIcons.IconBasket,
+  'shield': TablerIcons.IconShield,
+  'shield-check': TablerIcons.IconShieldCheck,
+  'lock': TablerIcons.IconLock,
+  'lock-open': TablerIcons.IconLockOpen,
+  'key': TablerIcons.IconKey,
+  'check': TablerIcons.IconCheck,
+  'circle-check': TablerIcons.IconCircleCheck,
+  'thumb-up': TablerIcons.IconThumbUp,
+  'star': TablerIcons.IconStar,
+  'heart': TablerIcons.IconHeart,
+  'phone': TablerIcons.IconPhone,
+  'mail': TablerIcons.IconMail,
+  'user': TablerIcons.IconUser,
+  'users': TablerIcons.IconUsers,
+  'home': TablerIcons.IconHome,
+  'device-mobile': TablerIcons.IconDeviceMobile,
+  'search': TablerIcons.IconSearch,
+  'settings': TablerIcons.IconSettings,
+  'x': TablerIcons.IconX,
+  'plus': TablerIcons.IconPlus,
+  'alert-circle': TablerIcons.IconAlertCircle,
+  'brush': TablerIcons.IconBrush,
+  'info-circle': TablerIcons.IconInfoCircle,
+  'map-pin': TablerIcons.IconMapPin,
+  'whatsapp': TablerIcons.IconBrandWhatsapp,
+  'photo': TablerIcons.IconPhoto,
+  'receipt': TablerIcons.IconReceipt,
+  'map': TablerIcons.IconMap,
+  'box': TablerIcons.IconBox,
+};
 
 export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs = false }) {
   const { isDark } = useTheme();
   const router = useRouter();
+  const { user, isSignedIn, isLoaded } = useUser();
+  
   if (!product) {
     return (
       <div className="product-info">
@@ -77,6 +136,8 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   // Información de la tienda
   const storeName = tienda?.nombre || tienda?.nombre_tienda || 'Tienda';
   const storeLogo = tienda?.logo || null;
+  const storeId = tienda?.id || null;
+  const storeRedesSociales = tienda?.redesSociales || {};
 
   // Estado para tabs
   const [activeTab, setActiveTab] = React.useState('informacion');
@@ -84,9 +145,14 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   // Estado para reseñas
   const [reviews, setReviews] = React.useState([]);
   const [loadingReviews, setLoadingReviews] = React.useState(false);
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const reviewsPerPage = 6;
   
   // Estado para formulario de reseña
   const [hasReviewed, setHasReviewed] = React.useState(false);
+  const [existingReviewId, setExistingReviewId] = React.useState(null);
+  const [showLoginModal, setShowLoginModal] = React.useState(false);
+  const [submittingReview, setSubmittingReview] = React.useState(false);
   const [reviewForm, setReviewForm] = React.useState({
     name: '',
     rating: 0,
@@ -95,6 +161,11 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   });
   const [hoverRating, setHoverRating] = React.useState(0);
   const [imagePreview, setImagePreview] = React.useState([]);
+  
+  // Estado para modal de imágenes
+  const [showImageModal, setShowImageModal] = React.useState(false);
+  const [currentImageGallery, setCurrentImageGallery] = React.useState([]);
+  const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
 
   // Cargar reseñas al montar el componente
   React.useEffect(() => {
@@ -102,6 +173,43 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
       loadReviews();
     }
   }, [product?.id]);
+
+  // Cargar reseña existente del usuario cuando Clerk termine de cargar
+  React.useEffect(() => {
+    if (product?.id && isLoaded && isSignedIn && user?.id) {
+      loadUserExistingReview();
+    }
+  }, [product?.id, isLoaded, isSignedIn, user?.id]);
+
+  // Función para cargar la reseña existente del usuario
+  const loadUserExistingReview = async () => {
+    if (!product?.id || !user?.id) return;
+    
+    try {
+      const response = await fetch(`/api/products/${product.id}/reviews?user_clerk_id=${user.id}`);
+      if (response.ok) {
+        const data = await response.json();
+        if (data.review) {
+          // Prellenar el formulario con la reseña existente
+          setReviewForm({
+            name: user.fullName || user.firstName || '',
+            rating: data.review.calificacion,
+            comment: data.review.comentario,
+            images: [] // No podemos prellenar con archivos, solo mostrar URLs
+          });
+          setExistingReviewId(data.review.id);
+          setHasReviewed(true);
+          
+          // Si hay imágenes existentes, mostrarlas como preview (URLs)
+          if (data.review.imagenes && data.review.imagenes.length > 0) {
+            setImagePreview(data.review.imagenes);
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error cargando reseña del usuario:', error);
+    }
+  };
 
   // Función para cargar reseñas
   const loadReviews = async () => {
@@ -169,7 +277,18 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   const handleSubmitReview = async (e) => {
     e.preventDefault();
     
-    if (!reviewForm.name.trim() || reviewForm.rating === 0 || !reviewForm.comment.trim()) {
+    // Prevenir múltiples envíos
+    if (submittingReview) {
+      return;
+    }
+    
+    // Verificar si el usuario está logueado
+    if (!isSignedIn) {
+      setShowLoginModal(true);
+      return;
+    }
+    
+    if (reviewForm.rating === 0 || !reviewForm.comment.trim()) {
       alert('Por favor completa todos los campos de la reseña');
       return;
     }
@@ -179,35 +298,48 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
       return;
     }
     
+    setSubmittingReview(true);
+    
     try {
+      // Crear FormData para enviar imágenes
+      const formData = new FormData();
+      formData.append('clerk_user_id', user.id);
+      formData.append('nombre_usuario', user.fullName || user.firstName || 'Usuario');
+      formData.append('calificacion', reviewForm.rating);
+      formData.append('comentario', reviewForm.comment);
+
+      // Agregar imágenes si existen
+      reviewForm.images.forEach((image, index) => {
+        formData.append('images', image);
+      });
+
       const response = await fetch(`/api/products/${product.id}/reviews`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nombre_usuario: reviewForm.name,
-          calificacion: reviewForm.rating,
-          comentario: reviewForm.comment
-        })
+        body: formData, // Enviar FormData sin headers (el navegador los establece automáticamente)
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        // Marcar como reseñado y resetear formulario
-        setHasReviewed(true);
-        setReviewForm({ name: '', rating: 0, comment: '', images: [] });
-        setImagePreview([]);
+        const successMessage = existingReviewId 
+          ? '¡Reseña actualizada correctamente!' 
+          : '¡Gracias por tu reseña! Ha sido enviada correctamente.';
         
-        alert('¡Gracias por tu reseña! Ha sido enviada correctamente.');
+        alert(successMessage);
         
-        // Recargar reseñas sin recargar toda la página
-        loadReviews();
+        // Recargar reseñas y reseña del usuario
+        await loadReviews();
+        if (user?.id) {
+          await loadUserExistingReview();
+        }
       } else {
         alert(data.error || 'Error al enviar la reseña. Intenta nuevamente.');
       }
     } catch (error) {
       console.error('Error al enviar reseña:', error);
       alert('Error al conectar con el servidor. Intenta nuevamente.');
+    } finally {
+      setSubmittingReview(false);
     }
   };
 
@@ -239,6 +371,54 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
     setReviewForm({ ...reviewForm, images: newImages });
     setImagePreview(newPreviews);
   };
+
+  // Funciones para modal de imágenes
+  const openImageModal = (images, startIndex = 0) => {
+    setCurrentImageGallery(images);
+    setCurrentImageIndex(startIndex);
+    setShowImageModal(true);
+  };
+
+  const closeImageModal = () => {
+    setShowImageModal(false);
+    setCurrentImageGallery([]);
+    setCurrentImageIndex(0);
+  };
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % currentImageGallery.length);
+  };
+
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + currentImageGallery.length) % currentImageGallery.length);
+  };
+
+  // Calcular paginación
+  const indexOfLastReview = currentPage * reviewsPerPage;
+  const indexOfFirstReview = indexOfLastReview - reviewsPerPage;
+  const currentReviews = reviews.slice(indexOfFirstReview, indexOfLastReview);
+  const totalPages = Math.ceil(reviews.length / reviewsPerPage);
+
+  // Calcular estadísticas de calificación
+  const calculateRatingStats = () => {
+    const stats = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    
+    reviews.forEach(review => {
+      if (review.calificacion >= 1 && review.calificacion <= 5) {
+        stats[review.calificacion]++;
+      }
+    });
+
+    const total = reviews.length || 1; // Evitar división por cero
+    
+    return [5, 4, 3, 2, 1].map(stars => ({
+      stars,
+      count: stats[stars],
+      percentage: Math.round((stats[stars] / total) * 100)
+    }));
+  };
+
+  const ratingStats = calculateRatingStats();
 
   // Filtrar tags importantes para el contenedor rápido (envío, garantía, devoluciones)
   const quickTags = simpleTags.filter(tag => {
@@ -371,35 +551,13 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
             </div>
           </div>
 
-          {/* Etiquetas destacadas: Envío gratis y Disponibilidad */}
+          {/* Etiqueta de Disponibilidad de stock */}
           <div style={{
             display: 'flex',
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            gap: '8px',
-            justifyContent: 'center',
-            alignItems: 'center'
+            flexDirection: 'column',
+            gap: '12px',
+            marginBottom: '20px'
           }}>
-            {/* Etiqueta Envío Gratis */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '12px 18px',
-              borderRadius: '8px',
-              backgroundColor: 'transparent',
-              border: isDark ? '1px solid #ffffff' : '1px solid #000000'
-            }}>
-              <span style={{
-                fontSize: '15px',
-                fontWeight: 600,
-                color: isDark ? '#ffffff' : '#0c4a6e',
-                whiteSpace: 'nowrap'
-              }}>
-                🚚 Envío GRATIS a todo el país
-              </span>
-            </div>
-
             {/* Etiqueta Disponibilidad */}
             <div style={{
               display: 'flex',
@@ -417,8 +575,8 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                 whiteSpace: 'nowrap'
               }}>
                 {isOutOfStock ? '❌ Producto agotado' : 
-                 isLowStock ? `⚠️ Solo quedan ${productStock} unidades` : 
-                 `✅ Disponible (${productStock} en stock)`}
+                 isLowStock ? `⚠️ Solo quedan ${productStock} unidades disponibles` : 
+                 `✅ ${productStock} unidades disponibles`}
               </span>
             </div>
           </div>
@@ -472,7 +630,13 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
           >
             {/* Header con Logo y Nombre de Tienda - Clickeable */}
             <div 
-              onClick={() => router.push('/tienda/1')}
+              onClick={() => {
+                if (storeId) {
+                  router.push(`/tienda/${storeId}`);
+                } else {
+                  console.error('[ProductInfo] ❌ No hay ID de tienda disponible');
+                }
+              }}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -528,18 +692,43 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                         height: '100%',
                         objectFit: 'contain'
                       }}
+                      onError={(e) => {
+                        console.error('[ProductInfo] Error al cargar logo de tienda:', storeLogo);
+                        // Ocultar imagen y mostrar fallback
+                        e.target.style.display = 'none';
+                        const parent = e.target.parentElement;
+                        if (parent && !parent.querySelector('.store-logo-fallback')) {
+                          const fallback = document.createElement('div');
+                          fallback.className = 'store-logo-fallback';
+                          fallback.style.cssText = `
+                            width: 100%;
+                            height: 100%;
+                            display: flex;
+                            align-items: center;
+                            justifyContent: center;
+                            fontSize: 20px;
+                            fontWeight: bold;
+                            color: #8b5cf6;
+                          `;
+                          fallback.textContent = storeName.charAt(0).toUpperCase();
+                          parent.appendChild(fallback);
+                        }
+                      }}
                     />
                   ) : (
-                    <div style={{
-                      width: '100%',
-                      height: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '20px',
-                      fontWeight: 'bold',
-                      color: '#8b5cf6'
-                    }}>
+                    <div 
+                      className="store-logo-fallback"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '20px',
+                        fontWeight: 'bold',
+                        color: '#8b5cf6'
+                      }}
+                    >
                       {storeName.charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -634,6 +823,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
               gap: '10px'
             }}>
               {/* Botón Instagram */}
+              {storeRedesSociales?.instagram && (
               <button
                 style={{
                   padding: '12px',
@@ -661,7 +851,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                   e.currentTarget.style.boxShadow = '0 2px 8px rgba(221, 42, 123, 0.3)';
                 }}
                 onClick={() => {
-                  window.open('https://www.instagram.com/tutienda', '_blank');
+                  window.open(storeRedesSociales.instagram, '_blank');
                 }}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -669,8 +859,10 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                 </svg>
                 <span>Instagram</span>
               </button>
+              )}
 
               {/* Botón Facebook */}
+              {storeRedesSociales?.facebook && (
               <button
                 style={{
                   padding: '12px',
@@ -700,7 +892,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                   e.currentTarget.style.boxShadow = '0 2px 8px rgba(24, 119, 242, 0.3)';
                 }}
                 onClick={() => {
-                  window.open('https://www.facebook.com/tutienda', '_blank');
+                  window.open(storeRedesSociales.facebook, '_blank');
                 }}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -708,8 +900,10 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                 </svg>
                 <span>Facebook</span>
               </button>
+              )}
 
               {/* Botón TikTok */}
+              {storeRedesSociales?.tiktok && (
               <button
                 style={{
                   padding: '12px',
@@ -739,7 +933,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                   e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.3)';
                 }}
                 onClick={() => {
-                  window.open('https://www.tiktok.com/@tutienda', '_blank');
+                  window.open(storeRedesSociales.tiktok, '_blank');
                 }}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -747,6 +941,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                 </svg>
                 <span>TikTok</span>
               </button>
+              )}
             </div>
           </div>
         </div>
@@ -892,37 +1087,58 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                     margin: 0,
                     marginBottom: '20px'
                   }}>
-                    Características Destacadas
+                    🏷️ Etiquetas
                   </h3>
                   <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                    gap: '16px',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '12px',
                     marginTop: '10px'
                   }}>
                     {simpleTags.map((tag) => {
-                      // Buscar la etiqueta completa con color
+                      // Buscar la etiqueta completa con color e icono
                       const etiquetaCompleta = product.etiquetas?.find(e => e.id === tag.id);
-                      const backgroundColor = etiquetaCompleta?.color 
-                        ? `${etiquetaCompleta.color}15` 
-                        : 'transparent';
-                      const borderColor = etiquetaCompleta?.color || (isDark ? '#4b5563' : '#d1d5db');
+                      const tagColor = etiquetaCompleta?.color || '#8b5cf6';
+                      const tagIconName = etiquetaCompleta?.icono || tag.icono;
+                      
+                      // Obtener el componente de icono desde el mapeo
+                      const IconComponent = ICON_MAP[tagIconName] || TablerIcons.IconTag;
                       
                       return (
-                        <div 
+                        <span 
                           key={tag.id}
                           style={{
-                            backgroundColor: backgroundColor,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.5rem',
+                            backgroundColor: isDark ? '#374151' : '#f3f4f6',
                             color: isDark ? '#e5e7eb' : '#374151',
-                            padding: '16px 20px',
-                            borderRadius: '8px',
-                            fontSize: '16px',
-                            fontWeight: 500,
-                            border: `2px solid ${borderColor}`
+                            padding: '0.5rem 1rem',
+                            borderRadius: '20px',
+                            fontSize: '0.9rem',
+                            fontWeight: 600,
+                            border: `2px solid ${isDark ? '#4b5563' : '#e5e7eb'}`,
+                            transition: 'all 0.2s ease',
+                            cursor: 'default'
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.transform = 'translateY(-2px)';
+                            e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.transform = 'translateY(0)';
+                            e.currentTarget.style.boxShadow = 'none';
                           }}
                         >
-                          {tag.content}
-                        </div>
+                          <IconComponent 
+                            size={18} 
+                            style={{ 
+                              flexShrink: 0,
+                              color: tagColor
+                            }} 
+                          />
+                          <span style={{ lineHeight: 1 }}>{tag.content}</span>
+                        </span>
                       );
                     })}
                   </div>
@@ -942,7 +1158,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                     margin: 0,
                     marginBottom: '20px'
                   }}>
-                    Detalles Adicionales
+                    📋 Características
                   </h3>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     {customDetails.map((detail) => (
@@ -1041,91 +1257,66 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                       flex: 1,
                       overflow: 'auto'
                     }}>
-                    {[5, 4, 3, 2, 1].map((stars) => {
-                      const percentage = Math.floor(Math.random() * 60) + 10;
-                      return (
-                        <div key={stars} style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-                          <span style={{ fontSize: '13px', color: isDark ? '#9ca3af' : '#6b7280', width: '25px' }}>{stars} ★</span>
+                    {ratingStats.map(({ stars, count, percentage }) => (
+                      <div key={stars} style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                        <span style={{ fontSize: '13px', color: isDark ? '#9ca3af' : '#6b7280', width: '25px' }}>{stars} ★</span>
+                        <div style={{ 
+                          flex: 1, 
+                          height: '8px', 
+                          backgroundColor: isDark ? '#374151' : '#e5e7eb', 
+                          borderRadius: '4px',
+                          overflow: 'hidden'
+                        }}>
                           <div style={{ 
-                            flex: 1, 
-                            height: '8px', 
-                            backgroundColor: isDark ? '#374151' : '#e5e7eb', 
-                            borderRadius: '4px',
-                            overflow: 'hidden'
-                          }}>
-                            <div style={{ 
-                              width: `${percentage}%`, 
-                              height: '100%', 
-                              backgroundColor: '#f59e0b',
-                              transition: 'width 0.5s ease'
-                            }} />
-                          </div>
-                          <span style={{ fontSize: '13px', color: isDark ? '#6b7280' : '#9ca3af', width: '40px', textAlign: 'right' }}>
-                            {percentage}%
-                          </span>
+                            width: `${percentage}%`, 
+                            height: '100%', 
+                            backgroundColor: '#f59e0b',
+                            transition: 'width 0.5s ease'
+                          }} />
                         </div>
-                      );
-                    })}
+                        <span style={{ fontSize: '13px', color: isDark ? '#6b7280' : '#9ca3af', width: '40px', textAlign: 'right' }}>
+                          {percentage}%
+                        </span>
+                      </div>
+                    ))}
                     </div>
                   </div>
                 </div>
 
-              {/* Subcontenedor 2: Formulario para agregar reseña */}
+              {/* Subcontenedor 2: Formulario para agregar/editar reseña */}
               <div>
-                {!hasReviewed ? (
-                  <div style={{
-                    backgroundColor: isDark ? '#1f2937' : '#f0fdf4',
-                    border: isDark ? '2px solid #374151' : '2px solid #86efac',
-                    borderRadius: '12px',
-                    padding: '20px',
-                    height: 'auto',
-                    maxHeight: '530px'
+                <div style={{
+                  backgroundColor: isDark ? '#1f2937' : '#f0fdf4',
+                  border: isDark ? '2px solid #374151' : '2px solid #86efac',
+                  borderRadius: '12px',
+                  padding: '20px',
+                  height: 'auto',
+                  maxHeight: '530px'
+                }}>
+                  <h4 style={{
+                    fontSize: '18px',
+                    fontWeight: 700,
+                    color: isDark ? '#25D366' : '#166534',
+                    marginBottom: '16px',
+                    margin: 0,
+                    marginBottom: '16px'
                   }}>
-                    <h4 style={{
-                      fontSize: '18px',
-                      fontWeight: 700,
-                      color: isDark ? '#25D366' : '#166534',
-                      marginBottom: '16px',
-                      margin: 0,
-                      marginBottom: '16px'
+                    {existingReviewId ? '✏️ Edita tu reseña' : '✍️ Escribe tu reseña'}
+                  </h4>
+                  
+                  {existingReviewId && (
+                    <p style={{
+                      fontSize: '13px',
+                      color: isDark ? '#9ca3af' : '#6b7280',
+                      marginBottom: '12px',
+                      fontStyle: 'italic'
                     }}>
-                      ✍️ Escribe tu reseña
-                    </h4>
+                      Ya has reseñado este producto. Puedes modificar tu reseña aquí.
+                    </p>
+                  )}
                     
                     <form onSubmit={handleSubmitReview} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                      {/* Nombre */}
-                      <div>
-                        <label style={{
-                          display: 'block',
-                          fontSize: '14px',
-                          fontWeight: 600,
-                          color: isDark ? '#e5e7eb' : '#1f2937',
-                          marginBottom: '6px'
-                        }}>
-                          Tu nombre
-                        </label>
-                        <input
-                          type="text"
-                          value={reviewForm.name}
-                          onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
-                          placeholder="Ingresa tu nombre"
-                          style={{
-                            width: '100%',
-                            padding: '10px 14px',
-                            fontSize: '14px',
-                            border: isDark ? '1px solid #374151' : '1px solid #d1d5db',
-                            borderRadius: '8px',
-                            outline: 'none',
-                            transition: 'border-color 0.2s',
-                            boxSizing: 'border-box',
-                            color: isDark ? '#ffffff' : '#1f2937',
-                            backgroundColor: isDark ? '#1f2937' : '#ffffff'
-                          }}
-                          onFocus={(e) => e.target.style.borderColor = '#10b981'}
-                          onBlur={(e) => e.target.style.borderColor = isDark ? '#374151' : '#d1d5db'}
-                        />
-                      </div>
-
+                      
                       {/* Calificación */}
                       <div>
                         <label style={{
@@ -1195,7 +1386,12 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                             transition: 'border-color 0.2s',
                             boxSizing: 'border-box',
                             color: isDark ? '#ffffff' : '#1f2937',
-                            backgroundColor: isDark ? '#1f2937' : '#ffffff'
+                            backgroundColor: isDark ? '#1f2937' : '#ffffff',
+                            pointerEvents: 'auto',
+                            userSelect: 'text',
+                            cursor: 'text',
+                            position: 'relative',
+                            zIndex: 1
                           }}
                           onFocus={(e) => e.target.style.borderColor = '#10b981'}
                           onBlur={(e) => e.target.style.borderColor = isDark ? '#374151' : '#d1d5db'}
@@ -1314,48 +1510,39 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                       {/* Botón enviar */}
                       <button
                         type="submit"
+                        disabled={submittingReview}
                         style={{
-                          backgroundColor: isDark ? '#25D366' : '#10b981',
+                          backgroundColor: submittingReview 
+                            ? (isDark ? '#4b5563' : '#9ca3af')
+                            : (isDark ? '#25D366' : '#10b981'),
                           color: 'white',
                           fontSize: '15px',
                           fontWeight: 600,
                           padding: '12px 24px',
                           borderRadius: '8px',
                           border: 'none',
-                          cursor: 'pointer',
-                          transition: 'background-color 0.2s'
+                          cursor: submittingReview ? 'not-allowed' : 'pointer',
+                          transition: 'background-color 0.2s',
+                          opacity: submittingReview ? 0.6 : 1
                         }}
-                        onMouseEnter={(e) => e.target.style.backgroundColor = isDark ? '#20BA5A' : '#059669'}
-                        onMouseLeave={(e) => e.target.style.backgroundColor = isDark ? '#25D366' : '#10b981'}
+                        onMouseEnter={(e) => {
+                          if (!submittingReview) {
+                            e.target.style.backgroundColor = isDark ? '#20BA5A' : '#059669';
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          if (!submittingReview) {
+                            e.target.style.backgroundColor = isDark ? '#25D366' : '#10b981';
+                          }
+                        }}
                       >
-                        Publicar reseña
+                        {submittingReview 
+                          ? '⏳ Enviando...' 
+                          : (existingReviewId ? 'Actualizar reseña' : 'Publicar reseña')
+                        }
                       </button>
                     </form>
                   </div>
-                ) : (
-                  <div style={{
-                    backgroundColor: isDark ? '#1f2937' : '#f0fdf4',
-                    border: isDark ? '2px solid #374151' : '2px solid #86efac',
-                    borderRadius: '12px',
-                    padding: '24px',
-                    textAlign: 'center',
-                    height: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
-                    <div style={{ fontSize: '48px', marginBottom: '12px' }}>✅</div>
-                    <p style={{
-                      fontSize: '15px',
-                      fontWeight: 600,
-                      color: isDark ? '#25D366' : '#166534',
-                      margin: 0
-                    }}>
-                      ¡Gracias por tu reseña! Ya has calificado este producto.
-                    </p>
-                  </div>
-                )}
               </div>
             </div>
 
@@ -1400,35 +1587,139 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                     Aún no hay reseñas. ¡Sé el primero en opinar!
                   </p>
                 ) : (
-                  reviews.map((review) => (
-                    <div key={review.id} style={{
-                      paddingBottom: '24px',
-                      borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
-                    }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                        <div>
-                          <div style={{ fontWeight: 600, color: isDark ? '#ffffff' : '#1f2937', fontSize: '15px', marginBottom: '4px' }}>
-                            {review.usuario?.nombre_completo || 'Usuario'}
+                  <>
+                    {currentReviews.map((review) => (
+                      <div key={review.id} style={{
+                        paddingBottom: '24px',
+                        borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+                      }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+                          <div>
+                            <div style={{ fontWeight: 600, color: isDark ? '#ffffff' : '#1f2937', fontSize: '15px', marginBottom: '4px' }}>
+                              {review.usuario?.nombre_completo || 'Usuario'}
+                            </div>
+                            <div style={{ display: 'flex', gap: '3px' }}>
+                              {[1,2,3,4,5].map(i => (
+                                <span key={i} style={{ fontSize: '16px', color: i <= review.calificacion ? '#f59e0b' : (isDark ? '#374151' : '#d1d5db') }}>★</span>
+                              ))}
+                            </div>
                           </div>
-                          <div style={{ display: 'flex', gap: '3px' }}>
-                            {[1,2,3,4,5].map(i => (
-                              <span key={i} style={{ fontSize: '16px', color: i <= review.calificacion ? '#f59e0b' : (isDark ? '#374151' : '#d1d5db') }}>★</span>
+                          <div style={{ fontSize: '13px', color: isDark ? '#6b7280' : '#9ca3af' }}>
+                            {new Date(review.fecha_creacion).toLocaleDateString('es-ES', {
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric'
+                            })}
+                          </div>
+                        </div>
+                        <p style={{ fontSize: '14px', lineHeight: '1.6', color: isDark ? '#d1d5db' : '#4b5563', margin: 0, marginBottom: '12px' }}>
+                          {review.comentario}
+                        </p>
+                        
+                        {/* Imágenes de la reseña */}
+                        {review.imagenes && review.imagenes.length > 0 && (
+                          <div style={{
+                            display: 'flex',
+                            gap: '8px',
+                            marginTop: '12px',
+                            flexWrap: 'wrap'
+                          }}>
+                            {review.imagenes.map((imagen, imgIndex) => (
+                              <div
+                                key={imgIndex}
+                                onClick={() => openImageModal(review.imagenes, imgIndex)}
+                                style={{
+                                  width: '80px',
+                                  height: '80px',
+                                  borderRadius: '8px',
+                                  overflow: 'hidden',
+                                  cursor: 'pointer',
+                                  border: isDark ? '2px solid #374151' : '2px solid #e5e7eb',
+                                  transition: 'all 0.2s',
+                                  position: 'relative'
+                                }}
+                                onMouseEnter={(e) => {
+                                  e.currentTarget.style.transform = 'scale(1.05)';
+                                  e.currentTarget.style.borderColor = '#3b82f6';
+                                }}
+                                onMouseLeave={(e) => {
+                                  e.currentTarget.style.transform = 'scale(1)';
+                                  e.currentTarget.style.borderColor = isDark ? '#374151' : '#e5e7eb';
+                                }}
+                              >
+                                <img
+                                  src={imagen}
+                                  alt={`Imagen ${imgIndex + 1} de reseña`}
+                                  style={{
+                                    width: '100%',
+                                    height: '100%',
+                                    objectFit: 'cover'
+                                  }}
+                                />
+                              </div>
                             ))}
                           </div>
-                        </div>
-                        <div style={{ fontSize: '13px', color: isDark ? '#6b7280' : '#9ca3af' }}>
-                          {new Date(review.fecha_creacion).toLocaleDateString('es-ES', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                          })}
-                        </div>
+                        )}
                       </div>
-                      <p style={{ fontSize: '14px', lineHeight: '1.6', color: isDark ? '#d1d5db' : '#4b5563', margin: 0 }}>
-                        {review.comentario}
-                      </p>
-                    </div>
-                  ))
+                    ))}
+                    
+                    {/* Paginación */}
+                    {totalPages > 1 && (
+                      <div style={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        gap: '12px',
+                        marginTop: '24px',
+                        paddingTop: '24px',
+                        borderTop: isDark ? '1px solid #374151' : '1px solid #e5e7eb'
+                      }}>
+                        <button
+                          onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                          disabled={currentPage === 1}
+                          style={{
+                            padding: '8px 16px',
+                            fontSize: '14px',
+                            fontWeight: 600,
+                            border: isDark ? '2px solid #374151' : '2px solid #d1d5db',
+                            borderRadius: '8px',
+                            backgroundColor: isDark ? '#1f2937' : '#ffffff',
+                            color: currentPage === 1 ? (isDark ? '#4b5563' : '#9ca3af') : (isDark ? '#e5e7eb' : '#374151'),
+                            cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                            transition: 'all 0.2s'
+                          }}
+                        >
+                          ← Anterior
+                        </button>
+                        
+                        <span style={{
+                          fontSize: '14px',
+                          fontWeight: 600,
+                          color: isDark ? '#e5e7eb' : '#374151'
+                        }}>
+                          Página {currentPage} de {totalPages}
+                        </span>
+                        
+                        <button
+                          onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                          disabled={currentPage === totalPages}
+                          style={{
+                            padding: '8px 16px',
+                            fontSize: '14px',
+                            fontWeight: 600,
+                            border: isDark ? '2px solid #374151' : '2px solid #d1d5db',
+                            borderRadius: '8px',
+                            backgroundColor: isDark ? '#1f2937' : '#ffffff',
+                            color: currentPage === totalPages ? (isDark ? '#4b5563' : '#9ca3af') : (isDark ? '#e5e7eb' : '#374151'),
+                            cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                            transition: 'all 0.2s'
+                          }}
+                        >
+                          Siguiente →
+                        </button>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -1436,6 +1727,253 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
           )}
         </div>
       </div>
+      
+      {/* Modal de Login */}
+      {showLoginModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.7)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 10000
+        }}
+        onClick={() => setShowLoginModal(false)}
+        >
+          <div style={{
+            backgroundColor: isDark ? '#1f2937' : '#ffffff',
+            borderRadius: '16px',
+            padding: '32px',
+            maxWidth: '400px',
+            width: '90%',
+            boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
+            textAlign: 'center'
+          }}
+          onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{
+              fontSize: '48px',
+              marginBottom: '16px'
+            }}>
+              🔒
+            </div>
+            <h3 style={{
+              fontSize: '24px',
+              fontWeight: 700,
+              color: isDark ? '#ffffff' : '#1f2937',
+              marginBottom: '12px'
+            }}>
+              Inicia sesión para continuar
+            </h3>
+            <p style={{
+              fontSize: '16px',
+              color: isDark ? '#9ca3af' : '#6b7280',
+              marginBottom: '24px',
+              lineHeight: '1.5'
+            }}>
+              Debes estar logueado para poder agregar una reseña a este producto.
+            </p>
+            <div style={{
+              display: 'flex',
+              gap: '12px',
+              justifyContent: 'center'
+            }}>
+              <button
+                onClick={() => setShowLoginModal(false)}
+                style={{
+                  padding: '12px 24px',
+                  fontSize: '15px',
+                  fontWeight: 600,
+                  border: isDark ? '2px solid #374151' : '2px solid #d1d5db',
+                  borderRadius: '8px',
+                  backgroundColor: 'transparent',
+                  color: isDark ? '#e5e7eb' : '#374151',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.borderColor = '#ef4444';
+                  e.target.style.color = '#ef4444';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.borderColor = isDark ? '#374151' : '#d1d5db';
+                  e.target.style.color = isDark ? '#e5e7eb' : '#374151';
+                }}
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={() => router.push('/login')}
+                style={{
+                  padding: '12px 24px',
+                  fontSize: '15px',
+                  fontWeight: 600,
+                  border: 'none',
+                  borderRadius: '8px',
+                  backgroundColor: '#10b981',
+                  color: '#ffffff',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.backgroundColor = '#059669';
+                  e.target.style.transform = 'translateY(-2px)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.backgroundColor = '#10b981';
+                  e.target.style.transform = 'translateY(0)';
+                }}
+              >
+                Iniciar Sesión
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {/* Modal de Visualización de Imágenes */}
+      {showImageModal && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.95)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 10001
+          }}
+          onClick={closeImageModal}
+        >
+          {/* Botón cerrar */}
+          <button
+            onClick={closeImageModal}
+            style={{
+              position: 'absolute',
+              top: '20px',
+              right: '20px',
+              width: '48px',
+              height: '48px',
+              borderRadius: '50%',
+              border: 'none',
+              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              color: '#ffffff',
+              fontSize: '24px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transition: 'all 0.2s',
+              zIndex: 10002
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.2)';
+              e.target.style.transform = 'scale(1.1)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+              e.target.style.transform = 'scale(1)';
+            }}
+          >
+            ✕
+          </button>
+
+          {/* Contenedor de imagen */}
+          <div
+            style={{
+              maxWidth: '90vw',
+              maxHeight: '90vh',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '20px'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Imagen */}
+            <img
+              src={currentImageGallery[currentImageIndex]}
+              alt={`Imagen ${currentImageIndex + 1}`}
+              style={{
+                maxWidth: '100%',
+                maxHeight: '80vh',
+                objectFit: 'contain',
+                borderRadius: '8px'
+              }}
+            />
+
+            {/* Controles de navegación */}
+            {currentImageGallery.length > 1 && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '16px'
+              }}>
+                <button
+                  onClick={prevImage}
+                  style={{
+                    padding: '12px 20px',
+                    fontSize: '16px',
+                    fontWeight: 600,
+                    border: 'none',
+                    borderRadius: '8px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                    color: '#ffffff',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.3)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.2)';
+                  }}
+                >
+                  ← Anterior
+                </button>
+
+                <span style={{
+                  color: '#ffffff',
+                  fontSize: '16px',
+                  fontWeight: 600
+                }}>
+                  {currentImageIndex + 1} / {currentImageGallery.length}
+                </span>
+
+                <button
+                  onClick={nextImage}
+                  style={{
+                    padding: '12px 20px',
+                    fontSize: '16px',
+                    fontWeight: 600,
+                    border: 'none',
+                    borderRadius: '8px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                    color: '#ffffff',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.3)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.2)';
+                  }}
+                >
+                  Siguiente →
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
   }

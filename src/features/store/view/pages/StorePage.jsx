@@ -120,12 +120,31 @@ const StorePage = () => {
   /**
    * Maneja el click en un producto
    * Abre el modal y registra la visualización
+   * Actualiza SOLO la URL (sin navegar)
    */
   const handleProductClick = (product) => {
     setSelectedProduct(product);
     setIsModalOpen(true);
+    
+    // Actualizar SOLO la URL sin navegar (usando History API)
+    window.history.pushState(null, '', `/producto/${product.id}`);
+    
     // Tracking invisible en background
     trackProductView(product.id);
+  };
+
+  /**
+   * Maneja el cierre del modal
+   * Restaura la URL a la tienda
+   */
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    
+    // Restaurar URL a la tienda sin navegar
+    window.history.pushState(null, '', `/tienda/${storeId}`);
+    
+    // Limpiar producto seleccionado después de la animación
+    setTimeout(() => setSelectedProduct(null), 200);
   };
   const {
     store,
@@ -296,6 +315,39 @@ const StorePage = () => {
           </div>
         </div>
       </section>
+      {/* Sección de etiquetas - MOVIDA AQUÍ PRIMERO */}
+      {store.tags && store.tags.length > 0 && (
+        <section className="store-tags-section">
+          <div className="store-header-container">
+            <div className="store-tags-content">
+              <h2 className="store-tags-title">Características</h2>
+              <div className="tags-grid">
+                {store.tags.map((tag) => {
+                  // Obtener el componente de icono desde el mapeo
+                  const IconComponent = ICON_MAP[tag.icono] || TablerIcons.IconTag;
+                  
+                  return (
+                    <div 
+                      key={tag.id} 
+                      className="tag-item"
+                    >
+                      <IconComponent 
+                        size={18} 
+                        className="tag-icon" 
+                        style={{ 
+                          flexShrink: 0,
+                          color: tag.color || '#c9a227'  // Color fijo del icono desde BD
+                        }} 
+                      />
+                      <span className="tag-name">{tag.nombre}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
       {/* Sección de horarios de atención */}
       <section className="store-hours-section">
         <div className="store-header-container">
@@ -329,67 +381,34 @@ const StorePage = () => {
           </div>
         </div>
       </section>
-      {/* Sección de descripción */}
+      {/* Sección de descripción con contactos primero */}
       <section className="store-description-section">
         <div className="store-header-container">
           <div className="store-description-content">
             <h2 className="store-description-title">Acerca de {store.name}</h2>
-            <p className="store-description-text">
-              {store.description || "Esta tienda aún no tiene una descripción disponible."}
-            </p>
-            {/* Información de contacto */}
+            {/* Información de contacto - MOVIDA ARRIBA DEL TEXTO */}
             {(store.email || store.phone) && (
-              <div className="store-contact-info">
-                {store.email && (
-                  <div className="contact-item">
-                    <span className="contact-icon">✉️</span>
-                    <a href={`mailto:${store.email}`} className="contact-link">{store.email}</a>
-                  </div>
-                )}
+              <div className="store-contact-info store-contact-info--top">
                 {store.phone && (
                   <div className="contact-item">
                     <span className="contact-icon">📞</span>
                     <a href={`tel:${store.phone}`} className="contact-link">{store.phone}</a>
                   </div>
                 )}
+                {store.email && (
+                  <div className="contact-item">
+                    <span className="contact-icon">✉️</span>
+                    <a href={`mailto:${store.email}`} className="contact-link">{store.email}</a>
+                  </div>
+                )}
               </div>
             )}
+            <p className="store-description-text">
+              {store.description || "Esta tienda aún no tiene una descripción disponible."}
+            </p>
           </div>
         </div>
       </section>
-      {/* Sección de etiquetas */}
-      {store.tags && store.tags.length > 0 && (
-        <section className="store-tags-section">
-          <div className="store-header-container">
-            <div className="store-tags-content">
-              <h2 className="store-tags-title">Características</h2>
-              <div className="tags-grid">
-                {store.tags.map((tag) => {
-                  // Obtener el componente de icono desde el mapeo
-                  const IconComponent = ICON_MAP[tag.icono] || TablerIcons.IconTag;
-                  
-                  return (
-                    <div 
-                      key={tag.id} 
-                      className="tag-item"
-                    >
-                      <IconComponent 
-                        size={18} 
-                        className="tag-icon" 
-                        style={{ 
-                          flexShrink: 0,
-                          color: tag.color || '#c9a227'  // Color fijo del icono desde BD
-                        }} 
-                      />
-                      <span className="tag-name">{tag.nombre}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
       {/* Sección de ubicación */}
       <section className="store-location-section">
         <div className="store-header-container">
@@ -524,7 +543,7 @@ const StorePage = () => {
           </a>
         )}
       </div>
-      <ProductDetailModal product={selectedProduct} store={store} isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setTimeout(() => setSelectedProduct(null), 200); }} />
+      <ProductDetailModal product={selectedProduct} store={store} isOpen={isModalOpen} onClose={handleCloseModal} />
     </div>
   );
 };

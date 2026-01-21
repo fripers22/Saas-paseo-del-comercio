@@ -18,6 +18,13 @@ export const VALORACION_PRODUCTO_COLUMNS = {
   ESTADO_VALORACION: 'estado_valoracion',
 };
 
+// Estados válidos para valoraciones
+export const ESTADO_VALORACION = {
+  PUBLICADO: 'publicado',
+  REPORTADO: 'reportado',
+  ELIMINADO: 'eliminado'
+};
+
 export async function getValoracionesByProducto(productoId) {
   try {
     const { data, error } = await supabaseAdmin

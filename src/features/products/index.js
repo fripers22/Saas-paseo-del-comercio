@@ -9,7 +9,6 @@
 export { ProductDetailModal } from './view/components/ProductDetailModal/ProductDetailModal';
 export { ProductGallery } from './view/components/ProductGallery/ProductGallery';
 export { ProductInfo } from './view/components/ProductInfo/ProductInfo';
-export { ProductActions } from './view/components/ProductActions/ProductActions';
 
 // ViewModels (Hooks)
 export { useProductModal } from './viewmodel/useProductModal';

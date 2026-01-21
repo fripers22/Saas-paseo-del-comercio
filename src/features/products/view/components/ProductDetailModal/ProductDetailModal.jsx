@@ -14,9 +14,9 @@
 import React, { useEffect, useState, useRef } from 'react';
 import ProductGallery from '../ProductGallery/ProductGallery';
 import ProductInfo from '../ProductInfo/ProductInfo';
-import { getProductDetails, getRelatedProducts, modalProducts } from '../../../../../shared/data/ModalProductos';
+import { getProductDetails } from '../../../../../shared/data/ModalProductos';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
-import Header from '../../../../../shared/components/Header';
+import { Header } from '../../../../../shared/components/Header/Header';
 // CSS importado en _app.jsx
 
 export function ProductDetailModal({ product: productProp, store, isOpen, onClose }) {
@@ -32,13 +32,19 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
   const [productData, setProductData] = useState(null);
   const [isLoadingProduct, setIsLoadingProduct] = useState(false);
   const [productError, setProductError] = useState(null);
+  
+  // Estado para productos sugeridos
+  const [suggestedProducts, setSuggestedProducts] = useState([]);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
 
   // Efecto para cargar datos completos del producto si solo se recibe ID
   useEffect(() => {
-    // Si product es un objeto completo, usarlo directamente
-    if (productProp && typeof productProp === 'object' && productProp.name) {
+    // Si product es un objeto completo con todos los datos necesarios, usarlo directamente
+    if (productProp && typeof productProp === 'object' && (productProp.nombre_producto || productProp.name)) {
+      console.log('✅ Usando producto completo recibido como prop:', productProp);
       setProductData(productProp);
       setIsLoadingProduct(false);
+      setProductError(null);
       return;
     }
     
@@ -51,6 +57,7 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
     }
     
     const fetchProductDetails = async () => {
+      console.log('🔍 Intentando cargar producto con ID:', productId);
       setIsLoadingProduct(true);
       setProductError(null);
       
@@ -59,13 +66,29 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
         const product = await getProductDetails(productId);
         
         if (!product) {
-          throw new Error('No se pudo cargar el producto');
+          console.warn('⚠️ No se encontró producto con ID:', productId, '- Usando datos del prop como fallback');
+          // Si no se encuentra en API pero tenemos el objeto original, usarlo
+          if (productProp && typeof productProp === 'object') {
+            setProductData(productProp);
+            setProductError(null);
+          } else {
+            setProductError('No se pudo cargar el producto');
+          }
+          return;
         }
         
+        console.log('✅ Producto cargado desde API:', product);
         setProductData(product);
       } catch (error) {
-        console.error('Error al cargar detalles del producto:', error);
-        setProductError(error.message);
+        console.error('❌ Error al cargar detalles del producto:', error);
+        // Si hay error pero tenemos el objeto original, usarlo como fallback
+        if (productProp && typeof productProp === 'object') {
+          console.log('🔄 Usando producto del prop como fallback después de error');
+          setProductData(productProp);
+          setProductError(null);
+        } else {
+          setProductError(error.message);
+        }
       } finally {
         setIsLoadingProduct(false);
       }
@@ -101,17 +124,34 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
     onClose();
   };
   
-  // Obtener productos sugeridos de la misma categoría
-  // Nota: Por ahora usamos modalProducts como fallback hasta tener Supabase completamente integrado
-  const suggestedProducts = (() => {
-    // TODO: Cuando Supabase esté integrado, llamar a getProductsByCategory aquí
-    // const categoryProducts = await getProductsByCategory(product?.categoria);
-    
-    // Fallback a productos de modalProducts
-    return modalProducts
-      .filter(p => p.id !== normalizedProduct?.id)
-      .slice(0, 4);
-  })();
+  // Cargar productos sugeridos cuando el producto cambia
+  useEffect(() => {
+    if (!product?.id || !isOpen) {
+      setSuggestedProducts([]);
+      return;
+    }
+
+    const fetchSuggestions = async () => {
+      setLoadingSuggestions(true);
+      try {
+        const response = await fetch(`/api/products/${product.id}/suggestions`);
+        if (response.ok) {
+          const data = await response.json();
+          setSuggestedProducts(data.suggestions || []);
+        } else {
+          console.error('❌ Error cargando sugerencias');
+          setSuggestedProducts([]);
+        }
+      } catch (error) {
+        console.error('Error fetching suggestions:', error);
+        setSuggestedProducts([]);
+      } finally {
+        setLoadingSuggestions(false);
+      }
+    };
+
+    fetchSuggestions();
+  }, [product?.id, isOpen]);
 
   // Formatear precio
   const formatPrice = (price) => {
@@ -219,26 +259,6 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
     e.stopPropagation();
   };
 
-  // Handler para detectar eventos de mouse en toda el área
-  const handleMouseEvent = (e, eventType, elementName) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const contentWidth = rect.width;
-    const distanceFromRight = contentWidth - mouseX;
-    
-    console.log(`========== ${eventType} EN ${elementName} ==========`);
-    console.log('Mouse X:', mouseX);
-    console.log('Content Width:', contentWidth);
-    console.log('Distance from right:', distanceFromRight);
-    console.log('Target class:', e.target.className || e.target.tagName);
-    console.log('Target computed style width:', window.getComputedStyle(e.target).width);
-    console.log('CurrentTarget class:', e.currentTarget.className);
-    console.log('Z-index del target:', window.getComputedStyle(e.target).zIndex);
-    console.log('Position del target:', window.getComputedStyle(e.target).position);
-    console.log('Pointer-events del target:', window.getComputedStyle(e.target).pointerEvents);
-    console.log('===================================\n');
-  };
-
   // No renderizar si el modal está cerrado
   if (!isOpen) return null;
   
@@ -262,8 +282,13 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
       <div className="product-modal-overlay" onClick={handleClose}>
         <div className="product-modal-container" onClick={handleContainerClick}>
           <div className="product-modal-error">
-            <p>⚠️ No se pudo cargar el producto</p>
-            <button onClick={handleClose}>Cerrar</button>
+            <div className="error-icon">⚠️</div>
+            <h3>Producto no disponible</h3>
+            <p>{productError || 'No se encontró el producto solicitado'}</p>
+            <p style={{ fontSize: '0.9rem', color: '#666', marginTop: '0.5rem' }}>
+              Es posible que el producto haya sido eliminado o no esté disponible en este momento.
+            </p>
+            <button className="error-close-btn" onClick={handleClose}>Cerrar</button>
           </div>
         </div>
       </div>
@@ -279,15 +304,6 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
       <div 
         className="product-modal-container" 
         onClick={handleContainerClick}
-        onMouseDown={(e) => handleMouseEvent(e, 'MOUSEDOWN', 'CONTAINER')}
-        onMouseMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const mouseX = e.clientX - rect.left;
-          const distanceFromRight = rect.width - mouseX;
-          if (distanceFromRight < 20) {
-            console.log('🔴 Mouse cerca del scrollbar - Distance:', distanceFromRight);
-          }
-        }}
         style={{ margin: 0, padding: 0 }}
       >
         {/* Botón de cerrar */}
@@ -309,8 +325,6 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
         <div 
           ref={contentRef}
           className="product-modal-content"
-          onMouseDown={(e) => handleMouseEvent(e, 'MOUSEDOWN', 'CONTENT')}
-          onClick={(e) => handleMouseEvent(e, 'CLICK', 'CONTENT')}
           style={{
             display: 'flex',
             flexDirection: 'column',
@@ -322,7 +336,6 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
         >
           {/* Header del Home - con transición suave */}
           <div 
-            onMouseDown={(e) => handleMouseEvent(e, 'MOUSEDOWN', 'HEADER-WRAPPER')}
             style={{
               position: 'sticky',
               top: 0,
@@ -415,53 +428,93 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
               {isMobile ? 'Sugerencias' : 'Productos que también te pueden interesar'}
             </h3>
 
-            <div className="product-suggestions-grid">
-              {suggestedProducts.map((suggestedProduct) => (
-                <div
-                  key={suggestedProduct.id}
-                  style={{
-                    backgroundColor: 'var(--card-bg)',
-                    border: '1px solid var(--card-border)',
-                    borderRadius: '12px',
-                    overflow: 'hidden',
-                    cursor: 'pointer',
-                    transition: 'all 0.3s ease',
-                    boxShadow: 'var(--card-shadow)',
-                    display: 'flex',
-                    flexDirection: 'column'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'translateY(-4px)';
-                    e.currentTarget.style.boxShadow = 'var(--card-hover-shadow)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.boxShadow = 'var(--card-shadow)';
-                  }}
-                  onClick={() => {
-                    // Aquí se podría abrir el modal del producto sugerido
-                  }}
-                >
-                  {/* Imagen del producto */}
-                  <div 
-                    className="suggested-product-image"
-                    style={{
-                      width: '100%',
-                      height: '200px',
-                      backgroundColor: 'var(--color-bg-tertiary)',
-                      overflow: 'hidden'
-                    }}>
-                    <img
-                      src={suggestedProduct.images?.[0] || suggestedProduct.image || '/placeholder.png'}
-                      alt={suggestedProduct.nombre_producto || 'Producto'}
-                      onError={(e) => {
-                        e.target.src = '/placeholder.png';
-                      }}
+            {loadingSuggestions ? (
+              <div style={{ 
+                textAlign: 'center', 
+                padding: '60px 20px',
+                color: 'var(--color-text-secondary)'
+              }}>
+                <p style={{ fontSize: '16px', fontStyle: 'italic' }}>Cargando recomendaciones...</p>
+              </div>
+            ) : suggestedProducts.length === 0 ? (
+              <div style={{ 
+                textAlign: 'center', 
+                padding: '60px 20px',
+                color: 'var(--color-text-secondary)'
+              }}>
+                <p style={{ fontSize: '16px', fontStyle: 'italic' }}>No hay productos sugeridos disponibles</p>
+              </div>
+            ) : (
+              <div className="product-suggestions-grid">
+                {suggestedProducts.map((suggestedProduct) => {
+                  // Calcular descuento si hay precio original
+                  const hasDiscount = suggestedProduct.originalPrice && 
+                                     suggestedProduct.originalPrice > suggestedProduct.price;
+                  const discountPercentage = hasDiscount 
+                    ? Math.round(((suggestedProduct.originalPrice - suggestedProduct.price) / 
+                                  suggestedProduct.originalPrice) * 100)
+                    : 0;
+
+                  return (
+                    <div
+                      key={suggestedProduct.id}
                       style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover'
+                        backgroundColor: 'var(--card-bg)',
+                        border: '1px solid var(--card-border)',
+                        borderRadius: '12px',
+                        overflow: 'hidden',
+                        cursor: 'pointer',
+                        transition: 'all 0.3s ease',
+                        boxShadow: 'var(--card-shadow)',
+                        display: 'flex',
+                        flexDirection: 'column'
                       }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.transform = 'translateY(-4px)';
+                        e.currentTarget.style.boxShadow = 'var(--card-hover-shadow)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.transform = 'translateY(0)';
+                        e.currentTarget.style.boxShadow = 'var(--card-shadow)';
+                      }}
+                      onClick={() => {
+                        // Recargar modal con el nuevo producto
+                        setProductData(null);
+                        const fetchNewProduct = async () => {
+                          setIsLoadingProduct(true);
+                          try {
+                            const newProduct = await getProductDetails(suggestedProduct.id);
+                            setProductData(newProduct);
+                          } catch (error) {
+                            console.error('Error cargando producto sugerido:', error);
+                          } finally {
+                            setIsLoadingProduct(false);
+                          }
+                        };
+                        fetchNewProduct();
+                      }}
+                    >
+                      {/* Imagen del producto */}
+                      <div 
+                        className="suggested-product-image"
+                        style={{
+                          width: '100%',
+                          height: '200px',
+                          backgroundColor: 'var(--color-bg-tertiary)',
+                          overflow: 'hidden',
+                          position: 'relative'
+                        }}>
+                        <img
+                          src={suggestedProduct.image || '/placeholder.png'}
+                          alt={suggestedProduct.name || 'Producto'}
+                          onError={(e) => {
+                            e.target.src = '/placeholder.png';
+                          }}
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover'
+                          }}
                     />
                   </div>
 
@@ -493,7 +546,7 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
                         WebkitLineClamp: 2,
                         WebkitBoxOrient: 'vertical'
                       }}>
-                      {suggestedProduct.nombre_producto}
+                      {suggestedProduct.name}
                     </h4>
 
                     {/* Precio */}
@@ -506,7 +559,7 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
                         alignItems: 'center',
                         justifyContent: 'center'
                       }}>
-                      {suggestedProduct.precio_original && suggestedProduct.precio_original > suggestedProduct.precio_base && (
+                      {suggestedProduct.originalPrice && suggestedProduct.originalPrice > suggestedProduct.price && (
                         <div 
                           className="suggested-product-original-price"
                           style={{
@@ -515,7 +568,7 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
                             textDecoration: 'line-through',
                             marginBottom: '4px'
                           }}>
-                          {formatPrice(suggestedProduct.precio_original)}
+                          {formatPrice(suggestedProduct.originalPrice)}
                         </div>
                       )}
                       
@@ -529,14 +582,14 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
                         <span 
                           className="suggested-product-price"
                           style={{
-                            fontSize: suggestedProduct.precio_original && suggestedProduct.precio_original > suggestedProduct.precio_base ? '26px' : '26px',
+                            fontSize: '26px',
                             fontWeight: 700,
                             color: isDark ? '#25D366' : '#10b981'
                           }}>
-                          {formatPrice(suggestedProduct.precio_base)}
+                          {formatPrice(suggestedProduct.price)}
                         </span>
                         
-                        {suggestedProduct.descuento > 0 && (
+                        {hasDiscount && discountPercentage > 0 && (
                           <span 
                             className="suggested-product-discount"
                             style={{
@@ -547,7 +600,7 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
                               padding: '4px 10px',
                               borderRadius: '4px'
                             }}>
-                            -{suggestedProduct.descuento}%
+                            -{discountPercentage}%
                           </span>
                         )}
                       </div>
@@ -562,44 +615,45 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
                         justifyContent: 'center',
                         alignItems: 'center',
                         paddingTop: '12px',
-                        borderTop: '1px solid var(--color-border-primary)'
+                        gap: '4px'
                       }}>
-                      {suggestedProduct.calificacion_promedio > 0 ? (
-                        <div 
-                          className="suggested-product-rating"
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px'
+                      {suggestedProduct.rating > 0 ? (
+                        <>
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <span
+                              key={star}
+                              style={{
+                                fontSize: '16px',
+                                color: star <= suggestedProduct.rating ? '#f59e0b' : '#d1d5db'
+                              }}
+                            >
+                              ★
+                            </span>
+                          ))}
+                          <span style={{ 
+                            fontSize: '13px', 
+                            color: 'var(--color-text-secondary)', 
+                            marginLeft: '4px' 
                           }}>
-                          <div style={{ display: 'flex', gap: '3px' }}>
-                            {[1, 2, 3, 4, 5].map((star) => (
-                              <span 
-                                key={star}
-                                style={{ 
-                                  color: star <= Math.round(suggestedProduct.calificacion_promedio) ? '#f59e0b' : '#d1d5db',
-                                  fontSize: '18px'
-                                }}
-                              >
-                                ★
-                              </span>
-                            ))}
-                          </div>
-                          <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
-                            {suggestedProduct.calificacion_promedio.toFixed(1)}
+                            ({suggestedProduct.reviewCount})
                           </span>
-                          <span style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
-                            ({suggestedProduct.total_valoraciones})
-                          </span>
-                        </div>
+                        </>
                       ) : (
-                        <div style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>Sin reseñas</div>
+                        <span style={{ 
+                          fontSize: '13px', 
+                          color: 'var(--color-text-secondary)',
+                          fontStyle: 'italic'
+                        }}>
+                          Sin reseñas
+                        </span>
                       )}
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
+          </div>
+        )}
           </div>
         </div>
       </div>

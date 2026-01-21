@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTheme } from '../../../../../shared/context/ThemeContext';
 // CSS importado en _app.jsx
 
 /**
@@ -6,6 +7,7 @@ import React from 'react';
  * Muestra imagen de fondo representativa de la categoría
  */
 const PlazaCard = ({ id, onClick, className = '', image, name, backgroundImage }) => {
+  const { isDark } = useTheme();
   const isClickable = onClick !== undefined;
   
   return (
@@ -23,6 +25,9 @@ const PlazaCard = ({ id, onClick, className = '', image, name, backgroundImage }
       } : undefined}
       style={{
         cursor: isClickable ? 'pointer' : 'default',
+        background: isDark 
+          ? 'rgba(26, 26, 26, 0.92)'
+          : 'rgba(255, 255, 255, 0.85)',
         backgroundImage: backgroundImage 
           ? `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url(${backgroundImage})` 
           : 'none',

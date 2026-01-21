@@ -64,6 +64,7 @@ export default async function handler(req, res) {
     // Filtro por categoría: tiendas que tengan al menos un producto de esa categoría
     if (categoria) {
       const nombreCategoria = CATEGORY_MAPPING[categoria.toLowerCase()] || categoria;
+      console.log('🔍 Buscando tiendas para categoría:', categoria, '→ nombre:', nombreCategoria);
       
       // Obtener ID de la categoría
       const { data: categoriaData, error: catError } = await supabaseAdmin
@@ -72,17 +73,23 @@ export default async function handler(req, res) {
         .eq('nombre', nombreCategoria)
         .single();
 
+      console.log('📌 Categoría encontrada:', categoriaData);
+      if (catError) console.log('❌ Error al obtener categoría:', catError);
+
       if (catError || !categoriaData) {
         console.error('Error al obtener categoría:', catError);
         return res.status(200).json({ stores: [] });
       }
 
       // Subconsulta para obtener tiendas con productos de esa categoría
+      // ✅ CAMBIO: Incluir productos en cualquier estado, no solo 'publicado'
       const { data: tiendasConProductos, error: tiendasError } = await supabaseAdmin
         .from('producto')
-        .select('tienda_id')
-        .eq('categoria_id', categoriaData.id)
-        .eq('estado_producto', 'publicado');
+        .select('tienda_id, estado_producto')
+        .eq('categoria_id', categoriaData.id);
+
+      console.log('🏪 Tiendas con productos en categoría:', tiendasConProductos?.length, 'productos:', tiendasConProductos);
+      if (tiendasError) console.log('❌ Error:', tiendasError);
 
       if (tiendasError) {
         console.error('Error al obtener tiendas con productos:', tiendasError);

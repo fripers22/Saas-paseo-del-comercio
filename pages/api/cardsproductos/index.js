@@ -43,7 +43,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { category, storeId, status = 'publicado', limit = 500, offset = 0 } = req.body;
+    const { category, storeId, status, limit = 500, offset = 0 } = req.body;
 
     // Si se proporciona una categoría como string, buscar su ID numérico
     let categoriaId = null;
@@ -73,7 +73,7 @@ export default async function handler(req, res) {
     }
 
     // Construir query base - SOLO campos MÍNIMOS para las cards
-    // Cards muestran: imagen, nombre, precio, rating, reviewCount
+    // Cards muestran: imagen, nombre, precio, rating, reviewCount, CATEGORÍA
     let query = supabaseAdmin
       .from('producto')
       .select(`
@@ -83,13 +83,22 @@ export default async function handler(req, res) {
         calificacion_promedio,
         total_valoracion,
         tienda_id,
+        categoria_id,
+        categoria!inner (
+          id,
+          nombre
+        ),
         imagen_productos!left (
           url_imagen,
-          orden
+          orden,
+          activa
         )
-      `)
-      .eq('estado_producto', status)
-      .eq('imagen_productos.activa', true);
+      `);
+
+    // Aplicar filtro de estado solo si se especifica
+    if (status) {
+      query = query.eq('estado_producto', status);
+    }
 
     // Aplicar filtros opcionales
     if (categoriaId) {
@@ -116,8 +125,9 @@ export default async function handler(req, res) {
 
     // Mapear datos al formato camelCase para frontend
     const products = data.map(product => {
-      // Ordenar imágenes por 'orden' y tomar la primera
+      // Filtrar imágenes activas, ordenar por 'orden' y tomar la primera
       const imagenes = (product.imagen_productos || [])
+        .filter(img => img.activa !== false)
         .sort((a, b) => (a.orden || 999) - (b.orden || 999));
       
       const primeraImagen = imagenes[0]?.url_imagen || '/assets/placeholder-product.jpg';
@@ -130,6 +140,7 @@ export default async function handler(req, res) {
         reviewCount: product.total_valoracion || 0,
         image: primeraImagen,
         storeId: product.tienda_id,
+        categoria: product.categoria?.nombre || 'sin-categoria',
         // Campos de descuento en null para uso futuro
         originalPrice: null,
         discount: 0

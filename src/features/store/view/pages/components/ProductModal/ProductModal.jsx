@@ -238,7 +238,8 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
    * Muestra el ícono de confirmación (✓) por 2 segundos
    */
   const handleShare = async () => {
-    const productUrl = window.location.href;
+    // Generar URL única del producto para compartir
+    const productUrl = `${window.location.origin}/producto/${product.id}`;
     try {
       // Método moderno usando Clipboard API
       await navigator.clipboard.writeText(productUrl);

@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from '../../../lib/navigation';
 import { useTheme } from '../../context/ThemeContext';
 import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
-// CSS importado en _app.jsx
+import filtrosData from '../../data/Filtro/index.js';
 
 export function Header({ onNavigate }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -46,13 +46,25 @@ export function Header({ onNavigate }) {
     checkUserStore();
   }, [isLoaded, isSignedIn, user]);
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      // Implementar lógica de búsqueda
-      console.log('Buscando:', searchQuery);
+const handleSearch = (e) => {
+  e.preventDefault();
+  if (searchQuery.trim()) {
+    // Codificar el texto para URL
+    const queryCodificado = encodeURIComponent(searchQuery.trim());
+    
+    // Redirigir a la nueva vista de filtros con el query de búsqueda
+    // Usa el mismo patrón de navegación que usas en otras funciones
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = `/filtros?q=${queryCodificado}`;
+      }, 150);
+    } else {
+      // Si estás usando React Router o Next.js navigation
+      navigate(`/filtros?q=${queryCodificado}`);
     }
-  };
+  }
+};
 
   const handleLogoClick = () => {
     if (onNavigate) {
@@ -106,6 +118,20 @@ export function Header({ onNavigate }) {
       }, 150);
     } else {
       navigate('/crear-tienda');
+    }
+  };
+    // Función para manejar el clic en Filtros
+  const handleFiltrosClick = () => {
+    setMenuOpen(false); // Cierra el menú móvil si está abierto
+    
+    // Usa el mismo patrón de navegación que las otras funciones
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = '/filtros'; // O la ruta que quieras usar
+      }, 150);
+    } else {
+      navigate('/filtros'); // O la ruta que quieras usar
     }
   };
 
@@ -181,6 +207,7 @@ export function Header({ onNavigate }) {
 
         {/* Contenedor Derecho: Tema + Auth */}
         <div className="header-right">
+                    
           {/* Botón Crear Tienda - Solo si el usuario está autenticado y NO tiene tienda */}
           {isSignedIn && hasStore === false && (
             <button 
