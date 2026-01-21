@@ -94,7 +94,11 @@ export const getProductDetails = async (productId) => {
     const response = await fetch(`/api/products/${productId}`);
     
     if (!response.ok) {
-      throw new Error('Producto no encontrado');
+      const errorText = await response.text();
+      console.warn(`API /api/products/${productId} respondió con error:`, response.status, errorText);
+      
+      // No lanzar error, simplemente retornar null para que use fallback
+      return null;
     }
     
     const data = await response.json();

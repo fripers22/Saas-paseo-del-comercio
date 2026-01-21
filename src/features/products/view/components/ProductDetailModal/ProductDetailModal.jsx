@@ -35,10 +35,12 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
 
   // Efecto para cargar datos completos del producto si solo se recibe ID
   useEffect(() => {
-    // Si product es un objeto completo, usarlo directamente
-    if (productProp && typeof productProp === 'object' && productProp.name) {
+    // Si product es un objeto completo con todos los datos necesarios, usarlo directamente
+    if (productProp && typeof productProp === 'object' && (productProp.nombre_producto || productProp.name)) {
+      console.log('✅ Usando producto completo recibido como prop:', productProp);
       setProductData(productProp);
       setIsLoadingProduct(false);
+      setProductError(null);
       return;
     }
     
@@ -51,6 +53,7 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
     }
     
     const fetchProductDetails = async () => {
+      console.log('🔍 Intentando cargar producto con ID:', productId);
       setIsLoadingProduct(true);
       setProductError(null);
       
@@ -59,13 +62,29 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
         const product = await getProductDetails(productId);
         
         if (!product) {
-          throw new Error('No se pudo cargar el producto');
+          console.warn('⚠️ No se encontró producto con ID:', productId, '- Usando datos del prop como fallback');
+          // Si no se encuentra en API pero tenemos el objeto original, usarlo
+          if (productProp && typeof productProp === 'object') {
+            setProductData(productProp);
+            setProductError(null);
+          } else {
+            setProductError('No se pudo cargar el producto');
+          }
+          return;
         }
         
+        console.log('✅ Producto cargado desde API:', product);
         setProductData(product);
       } catch (error) {
-        console.error('Error al cargar detalles del producto:', error);
-        setProductError(error.message);
+        console.error('❌ Error al cargar detalles del producto:', error);
+        // Si hay error pero tenemos el objeto original, usarlo como fallback
+        if (productProp && typeof productProp === 'object') {
+          console.log('🔄 Usando producto del prop como fallback después de error');
+          setProductData(productProp);
+          setProductError(null);
+        } else {
+          setProductError(error.message);
+        }
       } finally {
         setIsLoadingProduct(false);
       }
