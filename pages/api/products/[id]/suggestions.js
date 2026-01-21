@@ -19,8 +19,6 @@ const supabaseAdmin = createClient(
 export default async function handler(req, res) {
   const { id: productId } = req.query;
 
-  console.log('🎯 API Suggestions llamada - productId:', productId);
-
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Método no permitido' });
   }
@@ -30,8 +28,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    console.log('📦 Obteniendo producto actual:', productId);
-    
     // 1. Obtener producto actual con todas sus relaciones
     const { data: currentProduct, error: productError } = await supabaseAdmin
       .from('producto')
@@ -57,8 +53,6 @@ export default async function handler(req, res) {
       console.error('❌ Error obteniendo producto:', productError);
       return res.status(404).json({ error: 'Producto no encontrado' });
     }
-
-    console.log('✅ Producto encontrado:', currentProduct.nombre);
 
     // Extraer nombres de etiquetas del producto actual
     const currentProductTags = (currentProduct.etiqueta_producto || []).map(et => et.nombre.toLowerCase());
@@ -95,8 +89,6 @@ export default async function handler(req, res) {
       .eq('imagen_productos.activa', true)
       .limit(20);
 
-    console.log('📊 Productos misma categoría:', sameCategoryProducts?.length || 0);
-
     // 3. NIVEL 2: Productos de la misma tienda (20%)
     const { data: sameStoreProducts } = await supabaseAdmin
       .from('producto')
@@ -128,8 +120,6 @@ export default async function handler(req, res) {
       .gt('cantidad', 0)
       .eq('imagen_productos.activa', true)
       .limit(10);
-
-    console.log('🏪 Productos misma tienda:', sameStoreProducts?.length || 0);
 
     // 4. NIVEL 3: Productos trending de otras categorías (10%)
     const { data: trendingProducts } = await supabaseAdmin
@@ -164,8 +154,6 @@ export default async function handler(req, res) {
       .gte('calificacion_promedio', 4.0)
       .order('total_valoracion', { ascending: false })
       .limit(10);
-
-    console.log('🔥 Productos trending:', trendingProducts?.length || 0);
 
     // 5. Función de scoring para rankear productos
     const scoreProduct = (product, level) => {
@@ -229,14 +217,10 @@ export default async function handler(req, res) {
       }
     });
 
-    console.log('📈 Total productos candidatos:', allProducts.length);
-
     // 7. Ordenar por score y tomar los mejores 8
     const rankedProducts = allProducts
       .sort((a, b) => b.score - a.score)
       .slice(0, 8);
-
-    console.log('✅ Productos sugeridos:', rankedProducts.length);
 
     // 8. Formatear respuesta (formato compatible con cardsproductos)
     const suggestions = rankedProducts.map(product => {

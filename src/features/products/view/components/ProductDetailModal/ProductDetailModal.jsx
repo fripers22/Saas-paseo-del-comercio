@@ -106,9 +106,6 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
     onClose();
   };
   
-  // Producto actual (del estado o del prop)
-  const product = productData;
-  
   // Cargar productos sugeridos cuando el producto cambia
   useEffect(() => {
     if (!product?.id || !isOpen) {
@@ -122,8 +119,6 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
         const response = await fetch(`/api/products/${product.id}/suggestions`);
         if (response.ok) {
           const data = await response.json();
-          console.log('✅ Productos sugeridos cargados:', data.suggestions.length);
-          console.log('📊 Distribución:', data.metadata?.distribution);
           setSuggestedProducts(data.suggestions || []);
         } else {
           console.error('❌ Error cargando sugerencias');

@@ -95,8 +95,6 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
   
   // Modificar handleProductClick para pasar solo el ID del producto
   const handleProductClickWithId = (product) => {
-    console.log('[CategoryPage] handleProductClickWithId llamado con:', product);
-    console.log('[CategoryPage] product.id:', product.id, 'Tipo:', typeof product.id);
     
     // Validar que el producto tenga ID
     if (!product || !product.id) {

@@ -19,6 +19,7 @@ import { getCaracteristicasByProducto } from '../models/producto/Caracteristicas
 import { getEtiquetasByProducto } from '../models/etiquetas/EtiquetaProducto.model.js';
 import { getValoracionesByProducto, ESTADO_VALORACION } from '../models/valoraciones/ValoracionProducto.model.js';
 import { getStoreBasicInfo } from './store.service.js';
+import { getPlazoletaByCategoriaId } from '../models/plazoleta/Plazoleta.model.js';
 import { 
   VALIDATION_LIMITS, 
   validateStringLength, 
@@ -59,7 +60,7 @@ export async function fetchProductComplete(productId) {
     }
 
     // 2. Obtener todas las relaciones necesarias para el modal
-    const [imagenes, tienda, caracteristicas, etiquetas] = await Promise.all([
+    const [imagenes, tienda, caracteristicas, etiquetas, plazoleta] = await Promise.all([
       getImagenesByProducto(productId).catch(err => {
         console.error('[productsService] Error en getImagenesByProducto:', err);
         return [];
@@ -75,7 +76,11 @@ export async function fetchProductComplete(productId) {
       getEtiquetasByProducto(productId).catch(err => {
         console.error('[productsService] Error en getEtiquetasByProducto:', err);
         return [];
-      })
+      }),
+      producto.categoria_id ? getPlazoletaByCategoriaId(producto.categoria_id).catch(err => {
+        console.error('[productsService] Error en getPlazoletaByCategoriaId:', err);
+        return null;
+      }) : Promise.resolve(null)
     ]);
     
     // ⚠️ Valoraciones se consultan bajo demanda en tabs específicos
@@ -168,7 +173,14 @@ export async function fetchProductComplete(productId) {
         })),
       
       // RELACIÓN - Tienda (solo ID, nombre, logo y redes sociales)
-      tienda: tienda || null
+      tienda: tienda || null,
+      
+      // RELACIÓN - Plazoleta (slug para redirección correcta)
+      plazoleta: plazoleta ? {
+        id: plazoleta.id,
+        slug: plazoleta.slug,
+        nombre: plazoleta.nombre
+      } : null
     };
 
     return productComplete;
@@ -193,8 +205,6 @@ export async function fetchProductComplete(productId) {
  * @returns {Promise<Object>} Producto creado con su ID
  */
 export async function createProductComplete(productData, imagenes = [], etiquetas = [], caracteristicas = []) {
-  console.log('🔵 Creando producto completo...');
-  
   try {
     // 1. Validar datos requeridos básicos
     if (!productData.tienda_id) {

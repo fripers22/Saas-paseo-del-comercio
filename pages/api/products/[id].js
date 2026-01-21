@@ -16,7 +16,6 @@ export default async function handler(req, res) {
   }
 
   const { id } = req.query;
-  console.log('[API /products/[id]] Petición recibida para producto ID:', id);
 
   if (!id) {
     console.error('[API /products/[id]] Error: ID no proporcionado');
@@ -24,10 +23,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    console.log('[API /products/[id]] Llamando a productsService.fetchComplete...');
     // ✅ Usar servicio backend con todas las relaciones
     const product = await productsService.fetchComplete(parseInt(id));
-    console.log('[API /products/[id]] Producto obtenido exitosamente:', product?.id);
 
     if (!product) {
       console.error('[API /products/[id]] Error: Producto no encontrado');

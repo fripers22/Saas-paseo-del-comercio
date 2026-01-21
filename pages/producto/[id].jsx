@@ -60,14 +60,19 @@ export default function ProductPage({ product, store }) {
     setIsModalOpen(false);
     setIsLoading(true);
     
-    // Redirigir a la plazoleta/categoría del producto
-    const categoria = product.categoryId || product.categoria_id;
-    if (categoria) {
-      // Si tiene categoría, ir a la plazoleta
-      router.push(`/plazoleta/${categoria}`);
-    } else if (store?.id) {
-      // Fallback: ir a la tienda
-      router.push(`/tienda/${store.id}`);
+    // ✅ PRIORIDAD 1: Redirigir a la plazoleta usando el SLUG (soluciona problema de URLs compartidas)
+    const plazoletaSlug = product.plazoleta?.slug;
+    
+    if (plazoletaSlug) {
+      router.push(`/plazoleta/${plazoletaSlug}`);
+      return;
+    }
+    
+    // PRIORIDAD 2: Redirigir a la tienda del producto (más confiable que categoryId)
+    const storeId = store?.id || product.storeId || product.tienda_id;
+    
+    if (storeId) {
+      router.push(`/tienda/${storeId}`);
     } else {
       // Último fallback: ir al inicio
       router.push('/');

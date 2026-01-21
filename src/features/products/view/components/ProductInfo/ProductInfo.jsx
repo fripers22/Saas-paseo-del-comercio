@@ -177,10 +177,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   // Cargar reseña existente del usuario cuando Clerk termine de cargar
   React.useEffect(() => {
     if (product?.id && isLoaded && isSignedIn && user?.id) {
-      console.log('🔍 Verificando reseña existente para usuario:', user.id);
       loadUserExistingReview();
-    } else if (product?.id && isLoaded && !isSignedIn) {
-      console.log('ℹ️ Usuario no autenticado, no se cargará reseña previa');
     }
   }, [product?.id, isLoaded, isSignedIn, user?.id]);
 
@@ -193,8 +190,6 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
       if (response.ok) {
         const data = await response.json();
         if (data.review) {
-          console.log('🔄 Cargando reseña existente del usuario:', data.review);
-          
           // Prellenar el formulario con la reseña existente
           setReviewForm({
             name: user.fullName || user.firstName || '',
@@ -208,10 +203,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
           // Si hay imágenes existentes, mostrarlas como preview (URLs)
           if (data.review.imagenes && data.review.imagenes.length > 0) {
             setImagePreview(data.review.imagenes);
-            console.log('🖼️ Imágenes existentes cargadas:', data.review.imagenes.length);
           }
-        } else {
-          console.log('ℹ️ El usuario no tiene reseña previa');
         }
       }
     } catch (error) {
@@ -287,7 +279,6 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
     
     // Prevenir múltiples envíos
     if (submittingReview) {
-      console.log('⏳ Ya se está enviando una reseña...');
       return;
     }
     
@@ -640,16 +631,10 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
             {/* Header con Logo y Nombre de Tienda - Clickeable */}
             <div 
               onClick={() => {
-                console.log('[ProductInfo] Click en botón de tienda. Datos:', { 
-                  storeId, 
-                  storeName,
-                  tienda 
-                });
                 if (storeId) {
-                  console.log('[ProductInfo] ✅ Redirigiendo a tienda:', storeId);
                   router.push(`/tienda/${storeId}`);
                 } else {
-                  console.error('[ProductInfo] ❌ No hay ID de tienda disponible. Tienda completa:', tienda);
+                  console.error('[ProductInfo] ❌ No hay ID de tienda disponible');
                 }
               }}
               style={{
