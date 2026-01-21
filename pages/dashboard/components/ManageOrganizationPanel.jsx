@@ -4,9 +4,15 @@ import {
   getOrganization, 
   getOrganizationMembers, 
   getOrganizationLogo,
+  updateMemberRole,
+  removeMember,
   ROLES,
   MEMBER_STATUS 
 } from '@/store/data/organizationData';
+import InviteMemberModal from './InviteMemberModal';
+import EditOrganizationModal from './EditOrganizationModal';
+import { useToast } from '@/shared/components/Toast';
+import { ConfirmModal } from '@/shared/components/Modal';
 
 /**
  * ManageOrganizationPanel - Panel de gestión de organización
@@ -20,7 +26,11 @@ const ManageOrganizationPanel = () => {
   const [filterStatus, setFilterStatus] = useState('all');
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showConfirmRemove, setShowConfirmRemove] = useState(false);
+  const [showConfirmChangeRole, setShowConfirmChangeRole] = useState(false);
+  const [selectedMember, setSelectedMember] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const toast = useToast();
 
   // Cargar datos de la organización
   useEffect(() => {
@@ -82,6 +92,68 @@ const ManageOrganizationPanel = () => {
       month: 'short', 
       day: 'numeric' 
     });
+  };
+
+  // Handlers de modales
+  const handleInviteSuccess = (newMember) => {
+    setMembers(prev => [...prev, newMember]);
+    toast.success(`✅ Invitación enviada a ${newMember.email}`);
+  };
+
+  const handleEditSuccess = (updatedOrg) => {
+    setOrganization(updatedOrg);
+    toast.success('✅ Organización actualizada correctamente');
+  };
+
+  // Cambiar rol de miembro
+  const handleChangeRole = (member) => {
+    setSelectedMember(member);
+    setShowConfirmChangeRole(true);
+  };
+
+  const confirmChangeRole = () => {
+    if (!selectedMember) return;
+
+    const newRoleId = selectedMember.rol_id === ROLES.CLIENTE 
+      ? ROLES.EMPRENDEDOR 
+      : ROLES.CLIENTE;
+    
+    const result = updateMemberRole(selectedMember.id, newRoleId);
+    
+    if (result.success) {
+      setMembers(prev => prev.map(m => 
+        m.id === selectedMember.id ? { ...m, rol_id: newRoleId } : m
+      ));
+      const newRoleName = newRoleId === ROLES.EMPRENDEDOR ? 'Emprendedor' : 'Cliente';
+      toast.success(`🔄 Rol cambiado a ${newRoleName} para ${selectedMember.nombre}`);
+    } else {
+      toast.error(`❌ ${result.error || 'Error al cambiar el rol'}`);
+    }
+    
+    setShowConfirmChangeRole(false);
+    setSelectedMember(null);
+  };
+
+  // Expulsar miembro
+  const handleRemoveMember = (member) => {
+    setSelectedMember(member);
+    setShowConfirmRemove(true);
+  };
+
+  const confirmRemoveMember = () => {
+    if (!selectedMember) return;
+
+    const result = removeMember(selectedMember.id);
+    
+    if (result.success) {
+      setMembers(prev => prev.filter(m => m.id !== selectedMember.id));
+      toast.success(`🚫 ${selectedMember.nombre} ha sido removido de la organización`);
+    } else {
+      toast.error(`❌ ${result.error || 'Error al expulsar al miembro'}`);
+    }
+    
+    setShowConfirmRemove(false);
+    setSelectedMember(null);
   };
 
   if (isLoading) {
@@ -232,12 +304,14 @@ const ManageOrganizationPanel = () => {
                               <>
                                 <button
                                   className={styles['btn-action']}
+                                  onClick={() => handleChangeRole(member)}
                                   title="Cambiar rol"
                                 >
                                   🔄
                                 </button>
                                 <button
                                   className={`${styles['btn-action']} ${styles['btn-danger']}`}
+                                  onClick={() => handleRemoveMember(member)}
                                   title="Expulsar miembro"
                                 >
                                   🚫
@@ -293,12 +367,14 @@ const ManageOrganizationPanel = () => {
                     <div className={styles['action-buttons']}>
                       <button
                         className={styles['btn-action']}
+                        onClick={() => handleChangeRole(member)}
                         title="Cambiar rol"
                       >
                         🔄 Cambiar Rol
                       </button>
                       <button
                         className={`${styles['btn-action']} ${styles['btn-danger']}`}
+                        onClick={() => handleRemoveMember(member)}
                         title="Expulsar miembro"
                       >
                         🚫 Expulsar
@@ -333,19 +409,52 @@ const ManageOrganizationPanel = () => {
         </div>
       </div>
 
-      {/* Modales (se implementarán después) */}
-      {showInviteModal && (
-        <div className={styles['modal-placeholder']}>
-          <p>InviteMemberModal - Por implementar</p>
-          <button onClick={() => setShowInviteModal(false)}>Cerrar</button>
-        </div>
+      {/* Modales */}
+      <InviteMemberModal
+        isOpen={showInviteModal}
+        onClose={() => setShowInviteModal(false)}
+        onSuccess={handleInviteSuccess}
+        currentMembersCount={members.length}
+      />
+
+      <EditOrganizationModal
+        isOpen={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        onSuccess={handleEditSuccess}
+      />
+
+      {/* Modal de confirmación - Cambiar rol */}
+      {showConfirmChangeRole && selectedMember && (
+        <ConfirmModal
+          isOpen={showConfirmChangeRole}
+          onClose={() => {
+            setShowConfirmChangeRole(false);
+            setSelectedMember(null);
+          }}
+          onConfirm={confirmChangeRole}
+          title="Cambiar Rol de Miembro"
+          message={`¿Estás seguro de cambiar el rol de ${selectedMember.nombre} de ${getRoleName(selectedMember.rol_id)} a ${selectedMember.rol_id === ROLES.CLIENTE ? 'Emprendedor' : 'Cliente'}?`}
+          type="question"
+          confirmText="Cambiar Rol"
+          cancelText="Cancelar"
+        />
       )}
 
-      {showEditModal && (
-        <div className={styles['modal-placeholder']}>
-          <p>EditOrganizationModal - Por implementar</p>
-          <button onClick={() => setShowEditModal(false)}>Cerrar</button>
-        </div>
+      {/* Modal de confirmación - Expulsar miembro */}
+      {showConfirmRemove && selectedMember && (
+        <ConfirmModal
+          isOpen={showConfirmRemove}
+          onClose={() => {
+            setShowConfirmRemove(false);
+            setSelectedMember(null);
+          }}
+          onConfirm={confirmRemoveMember}
+          title="Expulsar Miembro"
+          message={`¿Estás seguro de expulsar a ${selectedMember.nombre} (${selectedMember.email}) de la organización? Esta acción no se puede deshacer.`}
+          type="warning"
+          confirmText="Sí, Expulsar"
+          cancelText="Cancelar"
+        />
       )}
     </div>
   );
