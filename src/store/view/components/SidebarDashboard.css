@@ -23,6 +23,31 @@
   left: 0;
   z-index: 100;
   transition: all 0.3s ease;
+  scrollbar-width: thin; /* Para Firefox */
+  scrollbar-color: transparent transparent; /* Ocultar scrollbar en Firefox cuando no está en hover */
+}
+
+/* Ocultar scrollbar en Chrome/Safari/Edge */
+.sidebar-dashboard::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-dashboard::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-dashboard::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
+}
+
+/* Mostrar scrollbar solo en hover (desktop) */
+.sidebar-dashboard:hover::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .sidebar-dashboard:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 /* Modo oscuro para sidebar - Consistente con category/food */
@@ -479,20 +504,43 @@
   .sidebar-dashboard {
     position: fixed;
     top: 0;
-    left: -10px;
+    left: 0;
     width: 280px;
     height: 100vh;
     z-index: 2050;
-    transform: translateX(-110%);
+    transform: translateX(-100%);
     transition: transform 0.3s ease;
     flex-direction: column;
     padding: 1rem;
     overflow-y: auto;
     overflow-x: hidden;
+    margin: 0;
+    border-radius: 0;
+    visibility: hidden; /* Ocultar completamente cuando está cerrado */
   }
   
   .sidebar-dashboard.open {
     transform: translateX(0);
+    visibility: visible; /* Mostrar cuando está abierto */
+  }
+  
+  /* Ocultar scrollbar completamente en móvil cuando está cerrado */
+  .sidebar-dashboard::-webkit-scrollbar {
+    width: 0;
+    display: none;
+  }
+  
+  .sidebar-dashboard.open::-webkit-scrollbar {
+    width: 6px;
+    display: block;
+  }
+  
+  .sidebar-dashboard.open::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.3);
+  }
+  
+  [data-theme="dark"] .sidebar-dashboard.open::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
   }
   
   .sidebar-section {
