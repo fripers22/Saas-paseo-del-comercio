@@ -27,14 +27,14 @@
 }
 
 /* Modo claro */
-[data-theme="light"] .background::before {
+:global([data-theme="light"]) .background::before {
   background-image: 
     linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.9)),
     url('/assets/ImagesBackgroundHome/difuminada2.png');
 }
 
 /* Modo oscuro */
-[data-theme="dark"] .background::before {
+:global([data-theme="dark"]) .background::before {
   background-image: 
     linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)),
     url('/assets/ImagesBackgroundHome/difuminada2.png');
