@@ -33,6 +33,29 @@ body {
   background: var(--color-bg-primary);
 }
 
+/* ========================================================================
+   🔄 SCROLL GENERAL – PÁGINAS DE CATEGORÍA (todos los dispositivos)
+   ======================================================================== */
+body:has(.category-page) {
+  position: relative !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 100vh !important;
+}
+
+body:has(.category-page) #__next {
+  height: auto !important;
+  overflow: visible !important;
+  min-height: 100vh !important;
+}
+
+.category-page {
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  min-height: 100vh !important;
+}
+
 /* ==========================================================================
    📱 SCROLL MÓVILES (por defecto habilitado)
    ========================================================================== */
@@ -90,11 +113,18 @@ body {
     height: auto !important;
     min-height: 100vh !important;
     -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
   }
 
   body:has(.category-page) #__next {
     height: auto !important;
     overflow: visible !important;
     min-height: 100vh !important;
+  }
+
+  /* Asegurar que .category-page también tenga touch habilitado */
+  .category-page {
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch !important;
   }
 }
