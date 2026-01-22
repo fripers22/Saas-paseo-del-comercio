@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export default function ProductGrid({ productos, isDark, cargando, error }) {
+export default function ProductGrid({ productos, isDark, cargando, error, onProductClick }) {
   const [isMobile, setIsMobile] = useState(false);
   const [paginaActual, setPaginaActual] = useState(0);
 
@@ -96,6 +96,7 @@ export default function ProductGrid({ productos, isDark, cargando, error }) {
           return (
             <article
               key={producto.id}
+              onClick={() => onProductClick && onProductClick(producto)}
               style={{
                 background: isDark ? '#1a1a1a' : '#ffffff',
                 border: `1px solid ${isDark ? '#2d2d2d' : '#e5e5e5'}`,

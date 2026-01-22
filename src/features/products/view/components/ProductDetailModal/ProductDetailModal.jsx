@@ -14,6 +14,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import ProductGallery from '../ProductGallery/ProductGallery';
 import ProductInfo from '../ProductInfo/ProductInfo';
+import LoadingTransition from '../../../../shared/components/LoadingTransition';
 import { getProductDetails } from '../../../../../shared/data/ModalProductos';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { Header } from '../../../../../shared/components/Header/Header';
@@ -42,10 +43,17 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
     // Si product es un objeto completo con todos los datos necesarios, usarlo directamente
     if (productProp && typeof productProp === 'object' && (productProp.nombre_producto || productProp.name)) {
       console.log('✅ Usando producto completo recibido como prop:', productProp);
-      setProductData(productProp);
-      setIsLoadingProduct(false);
+      // Mostrar LoadingTransition aunque ya tenga los datos, para mejor UX
+      setIsLoadingProduct(true);
       setProductError(null);
-      return;
+      
+      // Simular un pequeño delay para mostrar la transición
+      const timer = setTimeout(() => {
+        setProductData(productProp);
+        setIsLoadingProduct(false);
+      }, 300);
+      
+      return () => clearTimeout(timer);
     }
     
     // Si product es solo un ID (número o string), hacer fetch
@@ -262,22 +270,15 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
   // No renderizar si el modal está cerrado
   if (!isOpen) return null;
   
-  // Mostrar estado de carga
-  if (isLoadingProduct) {
-    return (
-      <div className="product-modal-overlay" onClick={handleClose}>
-        <div className="product-modal-container" onClick={handleContainerClick}>
-          <div className="product-modal-loading">
-            <div className="spinner"></div>
-            <p>Cargando producto...</p>
-          </div>
-        </div>
-      </div>
-    );
+  // Mostrar estado de carga SOLO SI:
+  // - Está cargando Y no tiene datos previos
+  // - O no tiene ningún producto
+  if ((isLoadingProduct && !product) || !product) {
+    return <LoadingTransition isVisible={true} isDark={isDark} />;
   }
   
   // Mostrar error si hubo problema al cargar
-  if (productError || !product) {
+  if (productError) {
     return (
       <div className="product-modal-overlay" onClick={handleClose}>
         <div className="product-modal-container" onClick={handleContainerClick}>
