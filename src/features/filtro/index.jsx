@@ -27,7 +27,8 @@ export default function FiltrosPage() {
     precioMax: 10000000,
     orden: '',
     marca: '',
-    tienda: ''
+    tienda: '',
+    ratingMin: 0
   });
   const [rangoPrecio, setRangoPrecio] = useState([0, 10000000]);
 
@@ -192,6 +193,26 @@ export default function FiltrosPage() {
       producto.precio <= filtrosActivos.precioMax)
     );
 
+    // Filtro por valoración (rating exacto por categoría de estrellas)
+    if (filtrosActivos.ratingMin && filtrosActivos.ratingMin > 0) {
+      console.log('Filtrando por rating:', filtrosActivos.ratingMin);
+      const rating = filtrosActivos.ratingMin;
+      
+      if (rating === 5) {
+        resultados = resultados.filter(p => (p.rating || 0) >= 4.5);
+      } else if (rating === 4) {
+        resultados = resultados.filter(p => (p.rating || 0) >= 3.5 && (p.rating || 0) < 4.5);
+      } else if (rating === 3) {
+        resultados = resultados.filter(p => (p.rating || 0) >= 2.5 && (p.rating || 0) < 3.5);
+      } else if (rating === 2) {
+        resultados = resultados.filter(p => (p.rating || 0) >= 1.5 && (p.rating || 0) < 2.5);
+      } else if (rating === 1) {
+        resultados = resultados.filter(p => (p.rating || 0) < 1.5);
+      }
+      
+      console.log('Productos después de filtrar rating:', resultados.length);
+    }
+
     // Ordenamiento
     if (filtrosActivos.orden) {
       resultados = filtrosData.ordenarProductos(resultados, filtrosActivos.orden);
@@ -229,7 +250,8 @@ export default function FiltrosPage() {
       precioMax: 10000000, 
       orden: '', 
       marca: '',
-      tienda: ''
+      tienda: '',
+      ratingMin: 0
     });
     setRangoPrecio([0, 10000000]);
     // Limpiar la URL eliminando el parámetro q

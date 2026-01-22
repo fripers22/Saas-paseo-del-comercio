@@ -9,8 +9,8 @@
   bottom: 0;
   background-color: rgba(0, 0, 0, 0.65);
   display: flex;
-  align-items: stretch;
-  justify-content: stretch;
+  align-items: center;
+  justify-content: center;
   z-index: 9999;
   padding: 0;
   margin: 0;
@@ -37,7 +37,7 @@
   border-radius: 16px;
   max-width: 75%;
   width: 75%;
-  max-height: 85vh;
+  max-height: 90vh;
   height: auto;
   overflow: hidden;
   position: relative;
@@ -102,7 +102,7 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  max-height: 85vh;
+  max-height: 90vh;
   height: auto;
   overflow-y: auto;
   overflow-x: hidden;
@@ -240,13 +240,13 @@
   .product-modal-container {
     max-width: 95%;
     width: 95%;
-    max-height: 90vh;
+    max-height: 92vh;
     height: auto;
     border-radius: 12px;
   }
 
   .product-modal-content {
-    max-height: 90vh;
+    max-height: 92vh;
     height: auto;
   }
 
