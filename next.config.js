@@ -1,7 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone'
   reactStrictMode: true,
-  
+
   // Configuración de imágenes optimizadas
   images: {
     formats: ['image/avif', 'image/webp'],
