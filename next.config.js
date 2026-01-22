@@ -19,6 +19,12 @@ const nextConfig = {
         port: "",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "usc1.contabostorage.com",
+        port: "",
+        pathname: "/**",
+      },
     ],
   },
 

@@ -1,5 +1,43 @@
-import { useState, useEffect } from 'react';
-import { MOCK_ORGANIZATIONS, MOCK_STORES } from '../../../shared/data/organizaciones';
+import { useState, useEffect } from "react";
+import {
+  fetchOrganization,
+  fetchOrganizationStores,
+} from "../../../services/organizationService";
+
+/**
+ * Transforma los datos de la API al formato esperado por el frontend
+ * @param {Object} apiData - Datos de la organización desde la API
+ * @returns {Object} Datos transformados al formato frontend
+ */
+function transformOrganizationData(apiData) {
+  if (!apiData) return null;
+
+  console.log("🔄 Transformando datos de API a formato frontend:", {
+    datosEntrada: apiData,
+    banner: apiData.banner,
+    logo: apiData.logo,
+    tieneSocialMedia: !!apiData.socialMedia,
+  });
+
+  const transformed = {
+    id: apiData.id?.toString() || "",
+    name: apiData.name || "Organización sin nombre",
+    description: apiData.description || "Descripción no disponible",
+    bannerImage: apiData.banner || "/assets/backgrounds/default-banner.jpg",
+    logoImage: apiData.logo || "/assets/StoreLogos/default-logo.svg",
+    socialMedia: apiData.socialMedia || [],
+    // Mantener propiedades adicionales de la API por compatibilidad
+    ...apiData,
+  };
+
+  console.log("✅ Datos transformados:", {
+    bannerImage: transformed.bannerImage,
+    logoImage: transformed.logoImage,
+    socialMediaCount: transformed.socialMedia?.length,
+  });
+
+  return transformed;
+}
 
 /**
  * Detecta el breakpoint actual y retorna items por página
@@ -8,80 +46,147 @@ import { MOCK_ORGANIZATIONS, MOCK_STORES } from '../../../shared/data/organizaci
  * Mobile (<768px): 4 items (2x2)
  */
 function getItemsPerPage() {
-  if (typeof window === 'undefined') return 9; // SSR fallback
-  
+  if (typeof window === "undefined") return 9; // SSR fallback
+
   const width = window.innerWidth;
-  if (width >= 1200) return 9;   // 3x3 grid
-  if (width >= 768) return 8;    // 2x4 grid
-  return 4;                       // 2x2 grid
+  if (width >= 1200) return 9; // 3x3 grid
+  if (width >= 768) return 8; // 2x4 grid
+  return 4; // 2x2 grid
 }
 
 /**
  * Hook custom para la lógica de la vista de Organización
- * @param {string} organizationId - ID de la organización
+ * @param {string} organizationId - ID o slug de la organización
  * @returns {Object} - Datos y funciones de la organización
  */
 export function useOrganizationViewModel(organizationId) {
   const [organization, setOrganization] = useState(null);
   const [stores, setStores] = useState([]);
+  const [allStores, setAllStores] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [itemsPerPage, setItemsPerPage] = useState(9);
+  const [totalPages, setTotalPages] = useState(1);
 
   useEffect(() => {
-    // Simular delay de carga
-    const timer = setTimeout(() => {
+    let isMounted = true;
+
+    async function loadData() {
+      if (!organizationId) {
+        if (isMounted) {
+          setError("ID de organización no proporcionado");
+          setLoading(false);
+        }
+        return;
+      }
+
       try {
-        // Obtener organización
-        const org = MOCK_ORGANIZATIONS[organizationId];
-        if (!org) {
-          throw new Error(`Organización ${organizationId} no encontrada`);
+        if (isMounted) {
+          setLoading(true);
+          setError(null);
         }
 
-        // Obtener tiendas
-        const allStores = MOCK_STORES[organizationId] || [];
+        // 1. Obtener organización desde la API
+        const orgData = await fetchOrganization(organizationId);
 
-        setOrganization(org);
-        setStores(allStores);
-        setError(null);
-        
-        // Detectar items por página según breakpoint
-        setItemsPerPage(getItemsPerPage());
+        console.log("📥 Datos de organización desde API:", {
+          organizationId,
+          orgData,
+          tieneBanner: !!orgData?.banner,
+          tieneLogo: !!orgData?.logo,
+          bannerUrl: orgData?.banner,
+          logoUrl: orgData?.logo,
+        });
+
+        // 2. Obtener todas las tiendas de la organización
+        const storesResponse = await fetchOrganizationStores(organizationId, {
+          page: 1,
+          limit: 100, // Obtener todas para paginación en el frontend
+        });
+
+        const storesData = storesResponse.stores;
+
+        if (isMounted) {
+          // Transformar datos de la API al formato frontend
+          const transformedOrgData = transformOrganizationData(orgData);
+          console.log(
+            "🎯 Organización lista para frontend:",
+            transformedOrgData,
+          );
+          setOrganization(transformedOrgData);
+          setAllStores(storesData);
+          setStores(storesData); // Inicialmente mostrar todas
+          setError(null);
+
+          // Calcular paginación inicial
+          const calculatedItemsPerPage = getItemsPerPage();
+          setItemsPerPage(calculatedItemsPerPage);
+          setTotalPages(Math.ceil(storesData.length / calculatedItemsPerPage));
+
+          // Establecer página 1
+          updateStoresForPage(1, storesData, calculatedItemsPerPage);
+        }
       } catch (err) {
-        setError(err.message);
-        setOrganization(null);
-        setStores([]);
+        if (isMounted) {
+          setError(err.message || "Error al cargar la organización");
+          setOrganization(null);
+          setStores([]);
+          setAllStores([]);
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
-    }, 500); // Simular latencia de red
+    }
 
-    return () => clearTimeout(timer);
+    loadData();
+
+    return () => {
+      isMounted = false;
+    };
   }, [organizationId]);
 
   // Listener para cambios de ventana (responsive)
   useEffect(() => {
     const handleResize = () => {
-      setItemsPerPage(getItemsPerPage());
-      // Reset a página 1 si el cambio de breakpoint afecta la paginación
-      setCurrentPage(1);
+      const newItemsPerPage = getItemsPerPage();
+      setItemsPerPage(newItemsPerPage);
+
+      // Recalcular paginación
+      const newTotalPages = Math.ceil(allStores.length / newItemsPerPage);
+      setTotalPages(newTotalPages);
+
+      // Ajustar página actual si es necesario
+      let newPage = currentPage;
+      if (currentPage > newTotalPages && newTotalPages > 0) {
+        newPage = newTotalPages;
+        setCurrentPage(newPage);
+      }
+
+      // Actualizar tiendas visibles
+      updateStoresForPage(newPage, allStores, newItemsPerPage);
     };
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [allStores, currentPage]);
+
+  // Función para actualizar tiendas según página
+  const updateStoresForPage = (page, storesArray, perPage) => {
+    const startIndex = (page - 1) * perPage;
+    const endIndex = startIndex + perPage;
+    const pageStores = storesArray.slice(startIndex, endIndex);
+    setStores(pageStores);
+  };
 
   // Calcular tiendas para la página actual
-  const totalPages = Math.ceil(stores.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentStores = stores.slice(startIndex, endIndex);
-
   const goToPage = (page) => {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateStoresForPage(page, allStores, itemsPerPage);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -93,16 +198,71 @@ export function useOrganizationViewModel(organizationId) {
     goToPage(currentPage - 1);
   };
 
+  // Función para recargar datos
+  const reloadData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const orgData = await fetchOrganization(organizationId);
+      console.log("🔄 reloadData - Datos de organización desde API:", {
+        organizationId,
+        orgData,
+        bannerUrl: orgData?.banner,
+        logoUrl: orgData?.logo,
+      });
+
+      const storesResponse = await fetchOrganizationStores(organizationId, {
+        page: 1,
+        limit: 100,
+      });
+
+      const storesData = storesResponse.stores;
+
+      const transformedOrg = transformOrganizationData(orgData);
+      console.log("🔄 reloadData - Organización transformada:", transformedOrg);
+      setOrganization(transformedOrg);
+      setAllStores(storesData);
+
+      const calculatedItemsPerPage = getItemsPerPage();
+      setItemsPerPage(calculatedItemsPerPage);
+      setTotalPages(Math.ceil(storesData.length / calculatedItemsPerPage));
+
+      // Reset a página 1
+      setCurrentPage(1);
+      updateStoresForPage(1, storesData, calculatedItemsPerPage);
+    } catch (err) {
+      setError(err.message || "Error al recargar datos");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
+    // Datos
     organization,
-    stores: currentStores,
-    allStores: stores,
+    stores,
+    allStores,
+
+    // Paginación
     currentPage,
     totalPages,
+    itemsPerPage,
+
+    // Estados
     loading,
     error,
+
+    // Funciones
     goToPage,
     goToNextPage,
-    goToPreviousPage
+    goToPreviousPage,
+    reloadData,
+
+    // Información adicional
+    hasStores: allStores.length > 0,
+    totalStores: allStores.length,
+    canGoPrevious: currentPage > 1,
+    canGoNext: currentPage < totalPages,
   };
 }
