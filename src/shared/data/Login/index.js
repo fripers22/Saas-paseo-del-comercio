@@ -158,7 +158,7 @@ export async function getAuthenticatedUserData(clerkUserId) {
  * Verifica si el usuario tiene un rol específico
  * 
  * @param {string} clerkUserId - ID de usuario de Clerk
- * @param {string} roleName - Nombre del rol ('admin', 'propietario', 'cliente')
+ * @param {string} roleName - Nombre del rol ('cliente')
  * @returns {Promise<boolean>}
  */
 export async function hasRole(clerkUserId, roleName) {

@@ -91,7 +91,7 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     handleStoreSelect,
     handleProductClick,
     formatPrice,
-  } = useCategoryViewModel(categoryId || categoryName, categoryIcon);
+  } = useCategoryViewModel(categoryName, categoryIcon);
   
   // Modificar handleProductClick para pasar el objeto completo
   const handleProductClickWithId = (product) => {
@@ -135,9 +135,6 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
     instagram: selectedProductStore.instagram,
     facebook: selectedProductStore.facebook
   } : null;
-
-  // Determinar el tipo de categoría para la navegación
-  const categoryType = categoryId || (isFood ? 'food' : 'technology');
 
   // Productos a mostrar según paginación
   const productsPerPage = isMobile ? PRODUCTS_PER_PAGE_MOBILE : PRODUCTS_PER_PAGE_DESKTOP;
@@ -190,7 +187,7 @@ export function CategoryPage({ categoryName: propCategoryName, categoryIcon: pro
         stores={stores}
         selectedStore={selectedStore}
         onStoreSelect={handleStoreSelect}
-        categoryType={categoryType}
+        categoryType={categoryName}
       />
 
       {/* Grid de productos de la categoría */}

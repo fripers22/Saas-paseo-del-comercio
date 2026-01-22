@@ -340,7 +340,7 @@ export async function buscarOrganizaciones(termino) {
 // =========================================
 
 /**
- * Crear nueva organización con imágenes
+ * Crear nueva organización con imágenes y vincular tiendas del usuario
  * @param {Object} organizacionData - Datos de la organización
  * @param {Array} imagenesData - Datos de las imágenes
  * @returns {Promise<Object>} Organización creada en formato frontend
@@ -349,6 +349,8 @@ export async function crearOrganizacionCompleta(organizacionData, imagenesData =
   try {
     // 1. Crear organización en la base de datos
     const organizacionCreada = await OrganizacionModel.createOrganizacion(organizacionData);
+
+    console.log(`✅ Organización creada con ID: ${organizacionCreada.id}`);
 
     // 2. Si hay imágenes, crearlas
     let imagenesCreadas = [];
@@ -362,9 +364,44 @@ export async function crearOrganizacionCompleta(organizacionData, imagenesData =
       imagenesCreadas = await ImagenOrganizacionModel.createImagenesOrganizacion(
         imagenesConOrganizacionId
       );
+      
+      console.log(`✅ ${imagenesCreadas.length} imagen(es) creada(s) para la organización`);
     }
 
-    // 3. Transformar al formato del frontend
+    // 3. Vincular automáticamente las tiendas del anfitrión con la organización
+    if (organizacionCreada.anfitrion_id) {
+      try {
+        // Buscar todas las tiendas del anfitrión que NO tienen organización asignada
+        const tiendasDelUsuario = await StoreModel.getAllStores({
+          id_propietario: organizacionCreada.anfitrion_id,
+        });
+
+        // Filtrar solo las que no tienen organización
+        const tiendasSinOrganizacion = tiendasDelUsuario.filter(
+          tienda => !tienda.organizacion_id
+        );
+
+        if (tiendasSinOrganizacion.length > 0) {
+          // Actualizar cada tienda para vincularla con la organización
+          const vinculacionPromises = tiendasSinOrganizacion.map(tienda =>
+            StoreModel.updateStore(tienda.id, {
+              organizacion_id: organizacionCreada.id
+            })
+          );
+
+          await Promise.all(vinculacionPromises);
+          
+          console.log(`✅ ${tiendasSinOrganizacion.length} tienda(s) vinculada(s) automáticamente a la organización`);
+        } else {
+          console.log('ℹ️ No hay tiendas sin organización para vincular');
+        }
+      } catch (errorVinculacion) {
+        // No fallar la creación de la organización si falla la vinculación
+        console.warn('⚠️ Error al vincular tiendas automáticamente:', errorVinculacion);
+      }
+    }
+
+    // 4. Transformar al formato del frontend
     const organizacionFrontend = transformarOrganizacionParaFrontend(
       organizacionCreada,
       imagenesCreadas

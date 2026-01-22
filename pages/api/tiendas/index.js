@@ -22,21 +22,8 @@ const supabaseAdmin = createClient(
   }
 );
 
-// Mapeo de categorías (inglés → español)
-const CATEGORY_MAPPING = {
-  'technology': 'Tecnología',
-  'tech': 'Tecnología',
-  'automotive': 'Automotriz',
-  'fashion': 'Moda',
-  'food': 'Alimentos',
-  'toys': 'Juguetería',
-  'beauty': 'Belleza',
-  'sports': 'Deportes',
-  'home': 'Hogar',
-  'health': 'Salud',
-  'services': 'Servicios',
-  'professional': 'Profesionales'
-};
+// Ya no usamos mapeo hardcodeado, las plazoletas crean categorías con su propio nombre
+// El trigger de la BD sincroniza automáticamente plazoleta.nombre → categoria.nombre
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -63,14 +50,14 @@ export default async function handler(req, res) {
 
     // Filtro por categoría: tiendas que tengan al menos un producto de esa categoría
     if (categoria) {
-      const nombreCategoria = CATEGORY_MAPPING[categoria.toLowerCase()] || categoria;
-      console.log('🔍 Buscando tiendas para categoría:', categoria, '→ nombre:', nombreCategoria);
+      // Usar el nombre de categoría directamente (sin mapeo)
+      console.log('🔍 Buscando tiendas para categoría:', categoria);
       
-      // Obtener ID de la categoría
+      // Obtener ID de la categoría usando el nombre exacto
       const { data: categoriaData, error: catError } = await supabaseAdmin
         .from('categoria')
         .select('id')
-        .eq('nombre', nombreCategoria)
+        .ilike('nombre', categoria)
         .single();
 
       console.log('📌 Categoría encontrada:', categoriaData);
@@ -82,13 +69,14 @@ export default async function handler(req, res) {
       }
 
       // Subconsulta para obtener tiendas con productos de esa categoría
-      // ✅ CAMBIO: Incluir productos en cualquier estado, no solo 'publicado'
+      // ✅ Solo incluir productos publicados para mostrar tiendas activas
       const { data: tiendasConProductos, error: tiendasError } = await supabaseAdmin
         .from('producto')
         .select('tienda_id, estado_producto')
-        .eq('categoria_id', categoriaData.id);
+        .eq('categoria_id', categoriaData.id)
+        .eq('estado_producto', 'publicado');
 
-      console.log('🏪 Tiendas con productos en categoría:', tiendasConProductos?.length, 'productos:', tiendasConProductos);
+      console.log('🏪 Tiendas con productos publicados en categoría:', tiendasConProductos?.length, 'productos:', tiendasConProductos);
       if (tiendasError) console.log('❌ Error:', tiendasError);
 
       if (tiendasError) {

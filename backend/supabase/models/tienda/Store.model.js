@@ -218,7 +218,7 @@ export async function updateStore(storeId, updates) {
   try {
     const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
-      .update({ ...updates, updated_at: new Date().toISOString() })
+      .update(updates)
       .eq(STORE_COLUMNS.ID, storeId)
       .select()
       .single();
