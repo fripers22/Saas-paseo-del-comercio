@@ -12,6 +12,7 @@
 import { useEffect } from 'react';
 import styles from './OrganizationPage.module.css';
 import { Header } from '../../../../shared/components/Header';
+import { useFlexibleTheme } from '../../../../shared/context/useFlexibleTheme';
 import { useOrganizationViewModel } from '../../viewmodel/useOrganizationViewModel';
 import OrganizationBanner from '../components/OrganizationBanner';
 import OrganizationLogo from '../components/OrganizationLogo';
@@ -20,6 +21,7 @@ import StoresGrid from '../components/StoresGrid';
 import Pagination from '../components/Pagination';
 
 export default function OrganizationPage({ organizationId = 'paseo-del-comercio' }) {
+  const { isDark } = useFlexibleTheme();
   const {
     organization,
     stores,

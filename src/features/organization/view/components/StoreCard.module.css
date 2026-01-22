@@ -115,7 +115,7 @@
 
 @media (max-width: 768px) {
   .imageContainer {
-    height: 260px;
+    height: 300px;
   }
 
   .storeFooter {
@@ -131,7 +131,7 @@
 
 @media (max-width: 480px) {
   .imageContainer {
-    height: 240px;
+    height: 280px;
   }
 
   .storeFooter {
