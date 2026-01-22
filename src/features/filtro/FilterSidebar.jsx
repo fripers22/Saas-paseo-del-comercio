@@ -9,12 +9,14 @@ export default function FilterSidebar({
   onFiltroChange,
   onRangoPrecioChange,
   onBusquedaChange,
-  onLimpiarFiltros
+  onLimpiarFiltros,
+  productos = []
 }) {
   const [expandedSections, setExpandedSections] = useState({
-    busqueda: true,
-    precio: true,
-    categorias: true
+    busqueda: false,
+    precio: false,
+    categorias: false,
+    rating: false
   });
   const [isMobile, setIsMobile] = useState(false);
 
@@ -389,6 +391,110 @@ export default function FilterSidebar({
                 {categoria.nombre}
               </button>
             ))}
+          </div>
+        )}
+      </div>
+      
+      {/* Valoraciones */}
+      <div style={{ marginBottom: '2rem' }}>
+        <div 
+          onClick={() => toggleSection('rating')}
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            cursor: 'pointer',
+            marginBottom: '1rem',
+            padding: '0.75rem',
+            background: isDark ? '#0f0f0f' : '#f9f9f9',
+            borderRadius: '10px',
+            transition: 'all 0.2s ease',
+            border: `1px solid ${isDark ? '#2d2d2d' : '#e8e8e8'}`
+          }}
+        >
+          <h3 style={{ 
+            color: isDark ? '#f3f4f6' : '#222', 
+            fontSize: '0.95rem', 
+            fontWeight: '600',
+            margin: 0
+          }}>
+            ★ Valoración
+          </h3>
+          <span style={{
+            color: '#d4af37',
+            fontSize: '1.2rem',
+            transform: expandedSections.rating ? 'rotate(0deg)' : 'rotate(-90deg)',
+            transition: 'transform 0.3s ease'
+          }}>
+            ▼
+          </span>
+        </div>
+
+        {expandedSections.rating && (
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: '1fr',
+            gap: '0.6rem'
+          }}>
+            {[5, 4, 3, 2, 1].map((rating) => {
+              const productsWithRating = productos.filter(p => (p.rating || 0) >= rating).length;
+              return (
+                <button
+                  key={rating}
+                  onClick={() => {
+                    const ratingMinActual = filtrosActivos.ratingMin || 0;
+                    const nuevoRating = ratingMinActual === rating ? 0 : rating;
+                    onFiltroChange('ratingMin', nuevoRating);
+                  }}
+                  style={{ 
+                    padding: '0.75rem 1rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    background: (filtrosActivos.ratingMin || 0) === rating 
+                      ? '#d4af37' 
+                      : isDark ? '#2d2d2d' : '#f5f5f5',
+                    color: (filtrosActivos.ratingMin || 0) === rating 
+                      ? '#000000' 
+                      : isDark ? '#e5e7eb' : '#333',
+                    border: `2px solid ${(filtrosActivos.ratingMin || 0) === rating ? '#d4af37' : isDark ? '#3a3a3a' : '#e8e8e8'}`,
+                    borderRadius: '10px',
+                    cursor: 'pointer',
+                    transition: 'all 0.25s ease',
+                    fontSize: '0.9rem',
+                    fontWeight: (filtrosActivos.ratingMin || 0) === rating ? '700' : '600',
+                    textAlign: 'left',
+                    boxShadow: (filtrosActivos.ratingMin || 0) === rating 
+                      ? '0 4px 12px rgba(212,175,55,0.3)' 
+                      : 'none',
+                    transform: (filtrosActivos.ratingMin || 0) === rating ? 'scale(1.02)' : 'scale(1)',
+                  }}
+                  onMouseOver={(e) => {
+                    if ((filtrosActivos.ratingMin || 0) !== rating) {
+                      e.target.style.background = isDark ? '#3a3a3a' : '#efefef';
+                      e.target.style.transform = 'scale(1.05)';
+                      e.target.style.borderColor = isDark ? '#4a4a4a' : '#ddd';
+                      e.target.style.boxShadow = isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 2px 8px rgba(0,0,0,0.1)';
+                    }
+                  }}
+                  onMouseOut={(e) => {
+                    if ((filtrosActivos.ratingMin || 0) !== rating) {
+                      e.target.style.background = isDark ? '#2d2d2d' : '#f5f5f5';
+                      e.target.style.transform = 'scale(1)';
+                      e.target.style.borderColor = isDark ? '#3a3a3a' : '#e8e8e8';
+                      e.target.style.boxShadow = 'none';
+                    }
+                  }}
+                >
+                  <span>
+                    {'★'.repeat(rating)}{'☆'.repeat(5-rating)}
+                  </span>
+                  <span style={{ fontSize: '0.8rem', opacity: 0.7 }}>
+                    ({productsWithRating})
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

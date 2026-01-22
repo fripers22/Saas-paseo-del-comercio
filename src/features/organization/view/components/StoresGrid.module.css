@@ -35,17 +35,32 @@
 /* Mobile: 2 columnas, más compacto (< 768px) */
 @media (max-width: 767px) {
   .container {
-    padding: 30px 15px;
+    padding: 30px 12px;
+    overflow-x: hidden;
   }
 
   .grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
+    padding: 0 4px;
   }
 
   .loadingMessage,
   .emptyMessage {
     padding: 40px 20px;
     font-size: 1rem;
+  }
+}
+
+/* Extra small: 1 columna (< 480px) */
+@media (max-width: 479px) {
+  .container {
+    padding: 20px 10px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 0;
   }
 }

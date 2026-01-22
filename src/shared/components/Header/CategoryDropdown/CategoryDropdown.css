@@ -83,6 +83,8 @@
   pointer-events: auto;
   box-sizing: border-box;
   border-bottom: 2px solid #000000;
+  will-change: transform;
+  transform: translateZ(0);
 }
 
 [data-theme="dark"] .category-dropdown-mega-menu {

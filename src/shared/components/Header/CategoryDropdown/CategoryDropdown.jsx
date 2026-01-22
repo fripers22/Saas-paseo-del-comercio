@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from '../../../../lib/navigation';
 import { mapCategoriesToDropdown } from '../../../data/Plazoletas/categoryIcons';
 import { useFlexibleTheme } from '../../../context/useFlexibleTheme';
@@ -99,6 +100,21 @@ const CategoryDropdown = ({ onNavigate }) => {
     };
   }, [isOpen]);
 
+  // Bloquear el scroll cuando el mega menú está abierto en desktop
+  useEffect(() => {
+    if (isOpen && window.innerWidth > 768) {
+      document.body.style.overflow = 'hidden';
+    } else if (isOpen && window.innerWidth <= 768) {
+      document.body.style.overflow = 'hidden';
+    }
+
+    return () => {
+      if (!isOpen) {
+        document.body.style.overflow = '';
+      }
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     return () => {
       if (timeoutRef.current) {
@@ -150,7 +166,8 @@ const CategoryDropdown = ({ onNavigate }) => {
         </svg>
       </button>
 
-      {isOpen && (
+      {/* Portal para renderizar mega-menu FUERA del header (escapa del stacking context) */}
+      {isOpen && createPortal(
         <>
           <div 
             className="category-dropdown-backdrop" 
@@ -202,7 +219,8 @@ const CategoryDropdown = ({ onNavigate }) => {
               </div>
             </div>
           </div>
-        </>
+        </>,
+        document.body
       )}
     </div>
   );

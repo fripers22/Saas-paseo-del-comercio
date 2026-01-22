@@ -16,7 +16,7 @@
 
 import { useNavigate, useLocation } from '../../../../lib/navigation';
 import Header from '../../../../shared/components/Header';
-import { HeaderThemeProvider } from '../../../../shared/context/HeaderThemeContext';
+import { useFlexibleTheme } from '../../../../shared/context/useFlexibleTheme';
 import FacadeFullScreen from '../components/FacadeFullScreenHome/FacadeFullScreen';
 import { useHomeViewModel } from '../../viewmodel/useHomeViewModel';
 import PlazaGrid from '../components/PlazaGrid';
@@ -29,6 +29,7 @@ import { mapCategoriesToPlazas } from '../../../../shared/data/Plazoletas/catego
 const HomePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { isDark } = useFlexibleTheme();
 
   const skipIntro = location.state?.skipIntro || false;
   const { showNext, onIntroComplete } = useHomeViewModel(skipIntro);
@@ -64,10 +65,8 @@ const HomePage = () => {
   if (showNext) {
     return (
       <div>
-        {/* Header global con su propio tema independiente */}
-        <HeaderThemeProvider>
-          <Header />
-        </HeaderThemeProvider>
+        {/* Header global sincronizado con ThemeContext */}
+        <Header />
         
         <FacadeFullScreen
           key="interior"
