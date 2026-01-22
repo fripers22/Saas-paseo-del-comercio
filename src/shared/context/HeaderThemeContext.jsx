@@ -29,11 +29,13 @@ export const HeaderThemeProvider = ({ children }) => {
     }
   }, []);
 
-  // Guardar en localStorage cuando cambia el tema
+  // Guardar en localStorage cuando cambia el tema y aplicar al documento
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (mounted) {
       localStorage.setItem('header-theme', theme);
+      // Aplicar data-theme al documento para que funcionen los selectores CSS [data-theme="dark"]
+      document.documentElement.setAttribute('data-theme', theme);
     }
   }, [theme, mounted]);
 

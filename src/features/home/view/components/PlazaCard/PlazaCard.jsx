@@ -25,7 +25,7 @@ const PlazaCard = ({ id, onClick, className = '', image, name, backgroundImage }
       } : undefined}
       style={{
         cursor: isClickable ? 'pointer' : 'default',
-        background: isDark 
+        backgroundColor: isDark 
           ? 'rgba(26, 26, 26, 0.92)'
           : 'rgba(255, 255, 255, 0.85)',
         backgroundImage: backgroundImage 
