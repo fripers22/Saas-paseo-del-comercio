@@ -7,6 +7,7 @@ import Header from '../../shared/components/Header/Header';
 import StoresCarousel from './StoresCarousel';
 import FilterSidebar from './FilterSidebar';
 import ProductGrid from './ProductGrid';
+import { ProductDetailModal } from '../../features/products/view/components/ProductDetailModal/ProductDetailModal';
 import filtrosData from '../../shared/data/Filtro/index';
 
 export default function FiltrosPage() {
@@ -21,6 +22,9 @@ export default function FiltrosPage() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [windowSize, setWindowSize] = useState({ width: 0 });
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
   const [filtrosActivos, setFiltrosActivos] = useState({
     categoria: '',
     precioMin: 0,
@@ -31,6 +35,34 @@ export default function FiltrosPage() {
     ratingMin: 0
   });
   const [rangoPrecio, setRangoPrecio] = useState([0, 10000000]);
+
+  // Marcar que el componente está montado en el cliente
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Cambiar estilo del body cuando el modal se abre/cierra
+  useEffect(() => {
+    if (isMounted) {
+      if (isModalOpen) {
+        // Cuando el modal se abre
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.background = isDark ? '#0a0a0a' : '#f5f5f5';
+      } else {
+        // Cuando el modal se cierra
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+        document.body.style.background = '';
+      }
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      document.body.style.background = '';
+    };
+  }, [isModalOpen, isMounted, isDark]);
 
   // Detectar cambios de tamaño de ventana
   useEffect(() => {
@@ -286,8 +318,11 @@ export default function FiltrosPage() {
         maxWidth: '100%', 
         margin: '2rem 0', 
         padding: windowSize.width > 1200 ? '0' : '0 1rem',
-        alignItems: 'start'
+        alignItems: 'start',
+        position: 'relative',
+        transition: 'filter 0.3s ease'
       }}>
+
         {/* Sidebar - Hidden on mobile, normal on tablet/desktop */}
         {windowSize.width > 768 && (
           <div style={{ padding: windowSize.width > 1200 ? '0 0 0 1rem' : '0' }}>
@@ -326,9 +361,25 @@ export default function FiltrosPage() {
             isDark={isDark}
             cargando={cargando}
             error={error}
+            onProductClick={(product) => {
+              setSelectedProduct(product);
+              setIsModalOpen(true);
+            }}
           />
         </section>
       </div>
+
+      {/* Modal de Detalle del Producto */}
+      {selectedProduct && isModalOpen && (
+        <ProductDetailModal 
+          product={selectedProduct}
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setSelectedProduct(null);
+          }}
+        />
+      )}
     </div>
   );
 }

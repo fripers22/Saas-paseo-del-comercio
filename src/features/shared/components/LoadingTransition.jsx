@@ -25,18 +25,21 @@ export default function LoadingTransition({ isVisible, isDark }) {
             position: 'fixed',
             top: 0,
             left: 0,
-            right: 0,
-            bottom: 0,
+            width: '100vw',
+            height: '100vh',
             background: isDark
               ? 'linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%)'
               : 'linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            zIndex: 9999,
+            zIndex: 99999,
             opacity: opacity,
             transition: 'opacity 0.6s ease',
-            backdropFilter: 'blur(8px)'
+            backdropFilter: 'blur(8px)',
+            margin: 0,
+            padding: 0,
+            border: 'none'
           }}
         >
           {/* Elementos decorativos de fondo */}

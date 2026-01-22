@@ -42,18 +42,16 @@
   overflow: hidden;
   position: relative;
   box-shadow: none;
-  animation: slideUp 0.3s ease-out;
+  animation: fadeIn 0.3s ease-out;
   margin: 0;
   padding: 0;
 }
 
-@keyframes slideUp {
+@keyframes fadeIn {
   from {
-    transform: translateY(50px);
     opacity: 0;
   }
   to {
-    transform: translateY(0);
     opacity: 1;
   }
 }
