@@ -87,31 +87,27 @@ const CategoryDropdown = ({ onNavigate }) => {
     setIsOpen(!isOpen);
   };
 
-  // Bloquear scroll de la página principal cuando el menú está abierto en móviles
+  // Bloquear scroll de la página principal cuando el menú está abierto
   useEffect(() => {
-    if (isOpen && window.innerWidth <= 768) {
+    if (isOpen) {
+      // Bloquear scroll en body y html
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.width = '100%';
     } else {
+      // Restaurar scroll
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
     }
 
     return () => {
       document.body.style.overflow = '';
-    };
-  }, [isOpen]);
-
-  // Bloquear el scroll cuando el mega menú está abierto en desktop
-  useEffect(() => {
-    if (isOpen && window.innerWidth > 768) {
-      document.body.style.overflow = 'hidden';
-    } else if (isOpen && window.innerWidth <= 768) {
-      document.body.style.overflow = 'hidden';
-    }
-
-    return () => {
-      if (!isOpen) {
-        document.body.style.overflow = '';
-      }
+      document.documentElement.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
     };
   }, [isOpen]);
 
@@ -130,8 +126,9 @@ const CategoryDropdown = ({ onNavigate }) => {
       onNavigate();
     }
     
+    // Usar navigate en lugar de window.location.href para transición suave
     setTimeout(() => {
-      window.location.href = path;
+      navigate(path);
     }, onNavigate ? 150 : 0);
   };
 
