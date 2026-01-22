@@ -1,0 +1,31 @@
+.mini-info-card{position:absolute;min-width:180px;max-width:220px;background:#fff;color:#111;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.22);border:1px solid rgba(0,0,0,.06);z-index:25;opacity:0;transform:translateX(8px) translateY(0) scale(.98);pointer-events:none;transition:opacity .18s ease, transform .18s ease;}
+.mini-info-card.visible{opacity:1;transform:translateX(0) translateY(0) scale(1);} 
+.mini-info-card__title{font-weight:700;font-size:16px;margin:0 0 8px 0;color:#111;text-align:center;}
+.mini-info-card__row{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;color:#222;font-size:15px;line-height:1.35;}
+.mini-info-card__row span,.mini-info-card__row strong{margin:0 2px;}
+.mini-info-card__muted{color:#666;}
+
+/* Encabezado/badge centrado */
+.mini-info-card__badge{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 0 8px;color:#111;font-weight:600;font-size:14px;}
+.mini-info-card__badgeText{letter-spacing:.2px;}
+
+/* Colocación por lado */
+.mini-info-right{left:100%;top:-98px;transform:translate(4px,0) scale(.98);} 
+.mini-info-right.visible{transform:translate(0,0) scale(1);} 
+.mini-info-left{right:100%;top:-98px;transform:translate(-6px,0) scale(.98);} 
+.mini-info-left.visible{transform:translate(0,0) scale(1);} 
+.mini-info-top{left:50%;bottom:100%;transform:translate(-50%,-8px) scale(.98);} 
+.mini-info-top.visible{transform:translate(-50%,0) scale(1);} 
+.mini-info-bottom{left:50%;top:100%;transform:translate(-50%,8px) scale(.98);} 
+.mini-info-bottom.visible{transform:translate(-50%,0) scale(1);} 
+
+/* Flecha */
+.mini-info-card::after{content:"";position:absolute;width:10px;height:10px;background:#fff;border:1px solid rgba(0,0,0,.06);box-shadow:0 2px 6px rgba(0,0,0,.12);transform:rotate(45deg);} 
+.mini-info-right::after{left:-5px;top:50%;transform:translateY(-50%) rotate(45deg);} 
+.mini-info-left::after{right:-5px;top:50%;transform:translateY(-50%) rotate(45deg);} 
+.mini-info-top::after{left:50%;bottom:-5px;transform:translateX(-50%) rotate(45deg);} 
+.mini-info-bottom::after{left:50%;top:-5px;transform:translateX(-50%) rotate(45deg);} 
+
+@media (prefers-reduced-motion: reduce){
+  .mini-info-card{transition:none}
+}

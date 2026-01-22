@@ -1,0 +1,200 @@
+import React, { useState, useEffect } from 'react';
+import { getCurrentUser, getOrganization, ROLES } from '@/store/data/organizationData';
+import CreateOrganizationModal from './CreateOrganizationModal';
+import ManageOrganizationPanel from './ManageOrganizationPanel';
+
+/**
+ * OrganizationSection - Sección principal de gestión de organizaciones
+ * Renderiza diferentes vistas según el estado:
+ * 1. No es emprendedor: Mensaje de acceso denegado
+ * 2. Es emprendedor sin organización: Estado vacío con botón crear
+ * 3. Es emprendedor con organización: Panel de administración
+ */
+const OrganizationSection = () => {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [organization, setOrganization] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Detectar tema oscuro
+  useEffect(() => {
+    const checkTheme = () => {
+      const theme = document.documentElement.getAttribute('data-theme');
+      setIsDarkMode(theme === 'dark');
+    };
+    
+    checkTheme();
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+    
+    return () => observer.disconnect();
+  }, []);
+
+  // Cargar datos iniciales
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = () => {
+    const user = getCurrentUser();
+    const org = getOrganization();
+    setCurrentUser(user);
+    setOrganization(org);
+  };
+
+  const handleOrganizationCreated = () => {
+    loadData();
+    setShowCreateModal(false);
+  };
+
+  // ========================================
+  // RENDERIZADO: No es emprendedor
+  // ========================================
+  if (!currentUser || currentUser.rols_id !== ROLES.EMPRENDEDOR) {
+    return (
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '400px',
+        padding: '2rem',
+        textAlign: 'center'
+      }}>
+        <div style={{
+          fontSize: '80px',
+          marginBottom: '1rem',
+          opacity: 0.5
+        }}>
+          🔒
+        </div>
+        <h2 style={{
+          fontSize: '24px',
+          fontWeight: '700',
+          color: isDarkMode ? '#ffffff' : '#1f2937',
+          marginBottom: '0.5rem'
+        }}>
+          Acceso Restringido
+        </h2>
+        <p style={{
+          fontSize: '16px',
+          color: isDarkMode ? '#a0a0a0' : '#6b7280',
+          maxWidth: '500px',
+          lineHeight: '1.6'
+        }}>
+          Solo los usuarios con rol de <strong>Emprendedor</strong> pueden gestionar organizaciones.
+        </p>
+      </div>
+    );
+  }
+
+  // ========================================
+  // RENDERIZADO: No tiene organización
+  // ========================================
+  if (!organization) {
+    return (
+      <>
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '400px',
+          padding: '2rem',
+          textAlign: 'center'
+        }}>
+          <div style={{
+            fontSize: '100px',
+            marginBottom: '1.5rem',
+            background: isDarkMode 
+              ? 'linear-gradient(135deg, rgba(201, 162, 39, 0.2), rgba(244, 208, 63, 0.1))'
+              : 'linear-gradient(135deg, rgba(201, 162, 39, 0.1), rgba(244, 208, 63, 0.05))',
+            borderRadius: '50%',
+            width: '160px',
+            height: '160px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            border: isDarkMode ? '2px solid rgba(201, 162, 39, 0.3)' : '2px solid rgba(201, 162, 39, 0.2)'
+          }}>
+            🏢
+          </div>
+          
+          <h2 style={{
+            fontSize: '28px',
+            fontWeight: '700',
+            color: isDarkMode ? '#ffffff' : '#1f2937',
+            marginBottom: '0.75rem'
+          }}>
+            No tienes una organización creada
+          </h2>
+          
+          <p style={{
+            fontSize: '16px',
+            color: isDarkMode ? '#a0a0a0' : '#6b7280',
+            maxWidth: '500px',
+            lineHeight: '1.6',
+            marginBottom: '2rem'
+          }}>
+            Crea una organización para invitar miembros, gestionar tu equipo y colaborar en tus tiendas y productos.
+          </p>
+          
+          <button
+            onClick={() => setShowCreateModal(true)}
+            style={{
+              padding: '14px 32px',
+              background: 'linear-gradient(135deg, #c9a227, #f4d03f)',
+              color: '#1a1a1a',
+              border: 'none',
+              borderRadius: '12px',
+              fontSize: '16px',
+              fontWeight: '700',
+              cursor: 'pointer',
+              boxShadow: '0 4px 12px rgba(201, 162, 39, 0.3)',
+              transition: 'all 0.3s ease',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.boxShadow = '0 6px 16px rgba(201, 162, 39, 0.4)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 4px 12px rgba(201, 162, 39, 0.3)';
+            }}
+          >
+            <span style={{ fontSize: '20px' }}>+</span>
+            Crear Organización
+          </button>
+        </div>
+
+        {/* Modal de creación */}
+        {showCreateModal && (
+          <CreateOrganizationModal
+            isOpen={showCreateModal}
+            onClose={() => setShowCreateModal(false)}
+            onSuccess={handleOrganizationCreated}
+          />
+        )}
+      </>
+    );
+  }
+
+  // ========================================
+  // RENDERIZADO: Tiene organización
+  // ========================================
+  return (
+    <ManageOrganizationPanel
+      organization={organization}
+      currentUser={currentUser}
+      onUpdate={loadData}
+    />
+  );
+};
+
+export default OrganizationSection;

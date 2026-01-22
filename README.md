@@ -493,3 +493,7 @@ git stash pop
 git stash list
 git stash apply stash@{0}
 ```
+<<<<<<< HEAD
+=======
+
+>>>>>>> 07ab936fdff418375892d456525386f18c228692

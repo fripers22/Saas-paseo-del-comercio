@@ -1,0 +1,940 @@
+.site-header {
+  background: var(--header-bg);
+  border-bottom: 2px solid var(--color-border-accent);
+  position: sticky;
+  top: 0;
+  z-index: 10500;
+  box-shadow: var(--header-shadow);
+  transition: background-color 0.3s ease,
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+/* Modo claro - Header blanco con bordes negros */
+.site-header[data-header-theme='light'] {
+  background: #ffffff;
+  border-bottom-color: #000000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Modo oscuro - Header oscuro con bordes dorados */
+.site-header[data-header-theme='dark'] {
+  background: #1a1a1a;
+  border-bottom-color: #d4af37;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.header-container {
+  max-width: 100%;
+  margin: 0;
+  padding: 0.75rem 20px 0.75rem 40px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.5rem;
+  position: relative;
+}
+
+/* Logo */
+.header-logo {
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.header-logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-accent-black);
+  margin: 0;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: color 0.3s ease;
+}
+
+.header-logo:hover .header-logo-text {
+  color: var(--color-accent-black-light);
+}
+
+/* Logo en modo claro */
+.site-header[data-header-theme='light'] .header-logo-text {
+  color: #000000;
+}
+
+.site-header[data-header-theme='light'] .header-logo:hover .header-logo-text {
+  color: #333333;
+}
+
+/* Logo en modo oscuro - Dorado */
+.site-header[data-header-theme='dark'] .header-logo-text {
+  color: #d4af37;
+}
+
+.site-header[data-header-theme='dark'] .header-logo:hover .header-logo-text {
+  color: #ffd700;
+}
+
+/* Contenedor izquierdo: Logo + Categorías */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Contenedor central: Búsqueda */
+.header-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Contenedor derecho: Tema + Auth */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Barra de búsqueda - Centrada */
+.header-search {
+  position: relative;
+  max-width: 750px;
+  min-width: 500px;
+  width: 100%;
+  margin: 0 auto;
+  z-index: 1;
+}
+
+.search-form {
+  position: relative;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  z-index: 1;
+}
+
+.search-input {
+  width: 100%;
+  height: 45px;
+  padding: 0.75rem 2.5rem 0.75rem 1.25rem;
+  background: #ffffff;
+  border: 2px solid #d0d0d0;
+  border-radius: 25px;
+  color: #000000;
+  font-size: 1rem;
+  font-weight: 400;
+  transition: background-color 0.3s ease,
+              border-color 0.3s ease,
+              color 0.3s ease,
+              box-shadow 0.3s ease;
+  outline: none;
+  box-sizing: border-box;
+  min-height: 45px;
+  max-height: 45px;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Input en modo claro */
+.site-header[data-header-theme='light'] .search-input {
+  background: #ffffff;
+  color: #000000;
+  border-color: #d0d0d0;
+}
+
+/* Input en modo oscuro */
+.site-header[data-header-theme='dark'] .search-input {
+  background: #2d2d2d;
+  color: #ffffff;
+  border-color: #444444;
+  border-width: 2px;
+  border-style: solid;
+  padding: 0.75rem 2.5rem 0.75rem 1.25rem;
+  height: 45px;
+  min-height: 45px;
+  max-height: 45px;
+  box-sizing: border-box;
+}
+
+.search-input::placeholder {
+  color: #888888;
+  font-weight: 400;
+  transition: color 0.3s ease;
+}
+
+.site-header[data-header-theme='light'] .search-input::placeholder {
+  color: #888888;
+}
+
+.site-header[data-header-theme='dark'] .search-input::placeholder {
+  color: #999999;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #ffd700;
+  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.2);
+}
+
+.search-btn {
+  position: absolute;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none;
+  color: #000000 !important;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: auto;
+  height: 24px;
+  width: 24px;
+  margin: 0;
+  outline: none;
+  box-shadow: none !important;
+}
+
+.search-btn:hover,
+.search-btn:focus,
+.search-btn:active {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #000000 !important;
+  transform: translateY(-50%) !important;
+}
+
+.search-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.5;
+  display: block;
+  color: inherit;
+  stroke: currentColor;
+  transform: none !important;
+}
+
+/* Botón búsqueda en modo claro */
+.site-header[data-header-theme='light'] .search-btn {
+  color: #000000 !important;
+}
+
+/* Botón búsqueda en modo oscuro */
+.site-header[data-header-theme='dark'] .search-btn {
+  color: #ffd700 !important;
+}
+
+.site-header[data-header-theme='dark'] .search-btn:hover,
+.site-header[data-header-theme='dark'] .search-btn:focus,
+.site-header[data-header-theme='dark'] .search-btn:active {
+  color: #ffd700 !important;
+  transform: translateY(-50%) !important;
+}
+
+/* Categorías dropdown */
+.header-categories {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1000;
+}
+
+/* Botón de cambio de tema - CORREGIDO */
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  background: linear-gradient(135deg, #1a1a1a, #000000);
+  border: 2px solid #333333;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 15px rgba(0, 0, 0, 0.2);
+  width: 40px;
+  height: 40px;
+  position: relative;
+  z-index: 2;
+  /* Eliminada la transformación que causaba el desalineamiento */
+}
+
+.theme-toggle-btn:hover {
+  background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+  border-color: #444444;
+  transform: scale(1.05); /* Solo escala, sin traslación vertical */
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* En modo oscuro, el botón tiene fondo blanco con icono negro */
+.site-header[data-header-theme='dark'] .theme-toggle-btn {
+  color: #000000;
+  background: linear-gradient(135deg, #ffffff, #f0f0f0);
+  border-color: #e0e0e0;
+  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.3), 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.site-header[data-header-theme='dark'] .theme-toggle-btn:hover {
+  border-color: #d0d0d0;
+  background: linear-gradient(135deg, #ffffff, #fafafa);
+  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.4), 0 0 25px rgba(255, 255, 255, 0.3);
+  transform: scale(1.05); /* Solo escala, sin traslación vertical */
+}
+
+.theme-toggle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  transition: transform 0.3s ease;
+}
+
+.theme-toggle-btn:hover .theme-toggle-icon {
+  transform: rotate(20deg) scale(1.1);
+}
+
+/* Ocultar el texto del botón de tema en el header (solo mostrar icono) */
+.theme-toggle-btn > span {
+  display: none;
+}
+
+.theme-toggle-icon svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));
+  color: inherit;
+}
+
+/* Animación del icono en modo oscuro - icono negro sin sombra */
+.site-header[data-header-theme='dark'] .theme-toggle-icon svg {
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.2));
+}
+
+.theme-toggle-text {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Botón Crear Tienda */
+.create-store-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  background: #f4c542;
+  border: 1px solid #f4c542;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(244, 197, 66, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Crear Tienda en modo claro - Dorado */
+.site-header[data-header-theme='light'] .create-store-btn {
+  background: #f4c542;
+  border-color: #f4c542;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(244, 197, 66, 0.2);
+}
+
+.site-header[data-header-theme='light'] .create-store-btn:hover {
+  background: #ffd700;
+  border-color: #ffd700;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(244, 197, 66, 0.4);
+}
+
+.create-store-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.create-store-btn svg {
+  flex-shrink: 0;
+}
+
+/* En modo oscuro */
+.site-header[data-header-theme='dark'] .create-store-btn {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
+  background-size: 300% 300%;
+  border-color: #f59e0b;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+}
+
+.site-header[data-header-theme='dark'] .create-store-btn:hover {
+  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
+}
+
+/* Botones de autenticación */
+.header-auth {
+  display: flex;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.auth-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+}
+
+.auth-btn svg {
+  flex-shrink: 0;
+}
+
+.auth-btn--login {
+  background: transparent;
+  border: 1px solid var(--color-border-accent);
+  color: var(--color-accent-black);
+}
+
+/* Login en modo claro - Dorado como Soy Emprendedor */
+.site-header[data-header-theme='light'] .auth-btn--login {
+  background: #f4c542;
+  border: 1px solid #f4c542;
+  color: #000000;
+  font-weight: 700;
+}
+
+.site-header[data-header-theme='light'] .auth-btn--login:hover {
+  background: #ffd700;
+  border-color: #ffd700;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(244, 197, 66, 0.3);
+}
+
+.auth-btn--login:hover {
+  background: var(--overlay-light);
+  border-color: var(--color-accent-black-light);
+  transform: translateY(-1px);
+}
+
+/* En modo oscuro, el botón de login es dorado */
+.site-header[data-header-theme='dark'] .auth-btn--login {
+  color: var(--color-accent-gold);
+  border-color: var(--color-border-accent);
+}
+
+.site-header[data-header-theme='dark'] .auth-btn--login:hover {
+  border-color: var(--color-accent-gold);
+}
+
+.auth-btn--register {
+  background: var(--btn-primary-bg);
+  border: 1px solid var(--color-accent-gold);
+  color: var(--btn-primary-text);
+  font-weight: 700;
+}
+
+.auth-btn--register:hover {
+  background: var(--btn-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--overlay-medium);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .header-container {
+    gap: 1rem;
+  }
+
+  .header-logo-text {
+    font-size: 1.1rem;
+  }
+
+  .auth-btn {
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .auth-btn-text {
+    display: none;
+  }
+
+  .theme-toggle-text {
+    display: none;
+  }
+
+  .create-store-btn {
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .create-store-btn span {
+    display: none;
+  }
+}
+
+/* ===== RESPONSIVE MÓVILES (768px) ===== */
+@media (max-width: 768px) {
+  .create-store-btn {
+    display: none;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+
+  .header-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    position: relative;
+  }
+
+  /* Contenedor izquierdo: Logo ocupa todo el ancho en la parte superior */
+  .header-left {
+    order: 1;
+    width: 100%;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Logo centrado */
+  .header-logo {
+    width: 100%;
+    text-align: center;
+    margin: 0.5rem 0 0.75rem 0;
+  }
+
+  .header-logo-text {
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+  }
+
+  /* Ocultar categorías en móvil */
+  .header-categories {
+    display: none !important;
+  }
+
+  /* Contenedor central: Segunda fila con búsqueda (85%) + botón menú (15%) */
+  .header-center {
+    order: 2;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  /* Fila 2: Wrapper de búsqueda + botón menú */
+  .header-search-wrapper {
+    width: 100%;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .header-search {
+    flex: 0 0 85%;
+    width: 85%;
+    max-width: 85%;
+    min-width: 0;
+    position: relative;
+    left: auto;
+    transform: none;
+    z-index: 10;
+  }
+
+  .search-input {
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    font-size: 0.95rem;
+    pointer-events: auto;
+  }
+
+  .search-input::placeholder {
+    font-size: 0.9rem;
+  }
+
+  .site-header[data-header-theme='dark'] .search-input {
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+  }
+
+  /* Botón de menú hamburguesa (solo móviles) - 15% del ancho */
+  .mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 calc(15% - 0.75rem);
+    width: auto;
+    height: 44px;
+    min-width: 44px;
+    background: var(--btn-primary-bg);
+    border: 2px solid var(--color-accent-gold);
+    border-radius: 8px;
+    color: var(--btn-primary-text);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  /* Ocultar elementos de escritorio en móviles */
+  .header-right {
+    display: none !important;
+  }
+
+  /* Hover desactivado en móviles */
+
+  .mobile-menu-btn svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Backdrop para menú móvil */
+  .mobile-menu-backdrop {
+    position: fixed;
+    top: var(--header-height, 130px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+    z-index: 998;
+    animation: backdropFadeIn 0.3s ease;
+  }
+
+  @keyframes backdropFadeIn {
+    from {
+      opacity: 0;
+      backdrop-filter: blur(0px);
+    }
+    to {
+      opacity: 1;
+      backdrop-filter: blur(8px);
+    }
+  }
+
+  /* Menú desplegable móvil */
+  .mobile-menu {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    width: 100vw;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.4s ease, opacity 0.3s ease;
+    background: var(--header-bg);
+    border-radius: 0;
+    z-index: 999;
+  }
+
+  .mobile-menu--open {
+    max-height: 600px;
+    opacity: 1;
+    margin-top: 0;
+    padding: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .mobile-menu-item {
+    margin-bottom: 0.85rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+
+  .mobile-menu-item:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Dropdown de categorías dentro del menú móvil - ancho completo */
+  .mobile-menu .category-dropdown {
+    width: 90%;
+    max-width: 350px;
+    display: flex;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .mobile-menu .category-dropdown-trigger {
+    width: 100%;
+    justify-content: center;
+    margin: 0;
+  }
+
+  /* Botones dentro del menú móvil */
+  .mobile-menu-auth-btn {
+    width: 90%;
+    max-width: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    margin: 0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 50px;
+  }
+
+  .mobile-menu-auth-btn svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .mobile-menu-auth-btn--login {
+    background: transparent;
+    border: 2px solid var(--color-border-accent);
+    color: var(--color-accent-black);
+  }
+
+  /* Mobile Login en modo claro - Dorado */
+  .site-header[data-header-theme='light'] .mobile-menu-auth-btn--login {
+    background: #f4c542;
+    border: 2px solid #f4c542;
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .site-header[data-header-theme='light'] .mobile-menu-auth-btn--login:hover {
+    background: #ffd700;
+    border-color: #ffd700;
+  }
+
+  .mobile-menu-auth-btn--login:hover {
+    background: var(--overlay-light);
+    border-color: var(--color-accent-black-light);
+  }
+
+  .site-header[data-header-theme='dark'] .mobile-menu-auth-btn--login {
+    color: var(--color-accent-gold);
+    border-color: var(--color-border-accent);
+  }
+
+  .site-header[data-header-theme='dark'] .mobile-menu-auth-btn--login:hover {
+    border-color: var(--color-accent-gold);
+  }
+
+  .mobile-menu-auth-btn--register {
+    background: var(--btn-primary-bg);
+    border: 2px solid var(--color-accent-gold);
+    color: var(--btn-primary-text);
+    font-weight: 700;
+  }
+
+  /* Botón Crear Tienda en menú móvil */
+  .mobile-menu-create-store-btn {
+    width: 90%;
+    max-width: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    margin: 0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 50px;
+    background: #f4c542;
+    border: 2px solid #f4c542;
+    color: #000000;
+    box-shadow: 0 2px 8px rgba(244, 197, 66, 0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Mobile Crear Tienda en modo claro - Dorado */
+  .site-header[data-header-theme='light'] .mobile-menu-create-store-btn {
+    background: #f4c542;
+    border-color: #f4c542;
+    color: #000000;
+  }
+
+  .site-header[data-header-theme='light'] .mobile-menu-create-store-btn:hover {
+    background: #ffd700;
+    border-color: #ffd700;
+  }
+
+  .mobile-menu-create-store-btn svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .site-header[data-header-theme='dark'] .mobile-menu-create-store-btn {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
+    background-size: 300% 300%;
+    border-color: #f59e0b;
+    color: #000000;
+    box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+  }
+
+  /* Hover desactivado en móviles */
+
+  .mobile-menu-theme-btn {
+    width: 90%;
+    max-width: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    margin: 0;
+    background: var(--overlay-light);
+    border: 2px solid var(--color-border-accent);
+    border-radius: 8px;
+    color: var(--color-accent-black);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 50px;
+  }
+
+  /* Hover desactivado en móviles */
+
+  .site-header[data-header-theme='dark'] .mobile-menu-theme-btn {
+    color: var(--color-accent-gold);
+  }
+
+  /* Ocultar elementos de escritorio en móviles */
+  .header-categories,
+  .theme-toggle-btn,
+  .header-auth {
+    display: none !important;
+  }
+}
+
+/* ===== RESPONSIVE MÓVILES (480px) ===== */
+@media (max-width: 480px) {
+  .header-container {
+    padding: 0.8rem 0.85rem;
+    gap: 0.75rem;
+  }
+
+  .header-logo-text {
+    font-size: 1.35rem;
+    letter-spacing: 2.5px;
+  }
+
+  .header-search-wrapper {
+    gap: 0.6rem;
+  }
+
+  .search-input {
+    font-size: 0.9rem;
+    padding: 0.7rem 2.5rem 0.7rem 1rem;
+    height: 42px;
+    min-height: 42px;
+    max-height: 42px;
+  }
+
+  .search-input::placeholder {
+    font-size: 0.85rem;
+  }
+
+  :root[data-theme='dark'] .search-input {
+    height: 42px;
+    min-height: 42px;
+    max-height: 42px;
+    padding: 0.7rem 2.5rem 0.7rem 1rem;
+  }
+
+  .search-btn {
+    right: 0.6rem;
+    height: 20px;
+    width: 20px;
+  }
+
+  .search-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .mobile-menu-btn {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+  }
+
+  .mobile-menu-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .mobile-menu-auth-btn,
+  .mobile-menu-theme-btn {
+    padding: 0.75rem 1rem;
+    min-height: 48px;
+    font-size: 0.9rem;
+  }
+
+  .mobile-menu-auth-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Estilos adicionales para botón de menú en desktop (oculto) */
+@media (min-width: 769px) {
+  .mobile-menu-btn {
+    display: none;
+  }
+
+  .header-search-wrapper {
+    display: contents;
+  }
+
+  .mobile-menu {
+    display: none !important;
+  }
+}
+
+
+

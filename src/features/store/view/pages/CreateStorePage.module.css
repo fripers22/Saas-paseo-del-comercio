@@ -1,0 +1,607 @@
+@import '../../../../shared/styles/variable.css';
+@import '../../../../shared/styles/animationes.css';
+@import '../../../../shared/styles/containers.css';
+@import '../../../../shared/styles/reset.css';
+@import '../../../../shared/styles/responsive.css';
+
+/* =========================================== */
+/* ESTILOS ESPECÍFICOS PARA CREATE STORE PAGE */
+/* =========================================== */
+
+/* Estilos base del contenedor principal */
+.create-store-page-background {
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  position: relative;
+  transition: background-image 0.5s ease-in-out;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 15px;
+}
+
+.create-store-container {
+  width: 100%;
+  max-width: 1100px; /* Reducido de 1200px */
+  margin: 0 auto;
+  padding: 15px;
+}
+
+/* Header */
+.create-store-header {
+  text-align: center;
+  margin-bottom: 30px; /* Reducido de 40px */
+  padding: 25px; /* Reducido de 30px */
+  background: var(--bg-primary);
+  backdrop-filter: blur(10px);
+  border-radius: 20px; /* Reducido de 24px */
+  border: 2px solid rgba(212, 175, 55, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.create-store-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--gold-accent), var(--gold-accent-light));
+}
+
+.create-store-header h1 {
+  font-size: 2rem; /* Reducido de 2.5rem */
+  color: var(--text-primary);
+  margin-bottom: 12px; /* Reducido de 15px */
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--gold-accent), var(--gold-accent-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.create-store-header p {
+  font-size: 1rem; /* Reducido de 1.1rem */
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 0 auto 20px; /* Reducido de 25px */
+  line-height: 1.5;
+}
+
+.theme-toggle-container {
+  position: absolute;
+  top: 15px; /* Reducido de 20px */
+  right: 15px; /* Reducido de 20px */
+}
+
+.header-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px; /* Reducido de 15px */
+  margin-top: 20px; /* Reducido de 25px */
+  flex-wrap: wrap;
+}
+
+/* Botones del header */
+.btn-example, .btn-clear {
+  padding: 10px 20px; /* Reducido de 12px 24px */
+  border-radius: 10px; /* Reducido de 12px */
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px; /* Reducido de 8px */
+  border: 2px solid;
+  font-size: 0.95rem; /* Reducido de 1rem */
+}
+
+.btn-example {
+  background: linear-gradient(135deg, var(--gold-accent), var(--gold-accent-light));
+  border-color: var(--gold-accent);
+  color: var(--text-primary);
+}
+
+.btn-example:hover {
+  transform: translateY(-2px); /* Reducido de -3px */
+  box-shadow: var(--shadow-md);
+}
+
+.btn-clear {
+  background: transparent;
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+}
+
+.btn-clear:hover {
+  border-color: #dc3545;
+  color: #dc3545;
+  background: rgba(220, 53, 69, 0.1);
+  transform: translateY(-2px); /* Reducido de -3px */
+}
+
+/* Formulario */
+.create-store-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px; /* Reducido de 30px */
+  margin-bottom: 40px; /* Reducido de 50px */
+}
+
+/* Acciones del formulario */
+.form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 20px; /* Reducido de 25px */
+  margin-top: 40px; /* Reducido de 50px */
+  flex-wrap: wrap;
+}
+
+.btn-secondary, .btn-primary {
+  padding: 16px 35px; /* Reducido de 18px 40px */
+  border-radius: 12px; /* Reducido de 14px */
+  font-size: 1rem; /* Reducido de 1.1rem */
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px; /* Reducido de 10px */
+  min-width: 180px; /* Reducido de 200px */
+  box-sizing: border-box;
+  border: none;
+  flex: 1;
+  max-width: 280px; /* Reducido de 300px */
+  min-height: 55px; /* Reducido de 60px */
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold-accent), var(--gold-accent-light));
+  color: var(--text-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--gold-accent-light), var(--gold-accent));
+  transform: translateY(-2px); /* Reducido de -3px */
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-secondary {
+  background: var(--bg-tertiary);
+  border: 2px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-secondary);
+  border-color: var(--gold-accent);
+  color: var(--gold-accent-dark);
+  transform: translateY(-2px); /* Reducido de -3px */
+}
+
+/* Spinner */
+.spinner {
+  display: inline-block;
+  width: 18px; /* Reducido de 20px */
+  height: 18px; /* Reducido de 20px */
+  border: 2px solid rgba(255, 255, 255, 0.3); /* Reducido de 3px */
+  border-radius: 50%;
+  border-top-color: var(--text-primary);
+  animation: spin 1s ease-in-out infinite;
+  margin-right: 6px; /* Reducido de 8px */
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* =========================================== */
+/* REDUCCIÓN DE ESPACIOS EN TODAS LAS SECCIONES */
+/* =========================================== */
+
+/* Sobrescribir los estilos de las secciones para hacerlas más compactas */
+.form-section,
+.tags-section,
+.business-days-section,
+.location-section,
+.form-summary {
+  border-radius: 20px !important; /* Reducido de 24px */
+  padding: 30px !important; /* Reducido de 40px */
+  margin: 30px 0 !important; /* Reducido de 45px */
+}
+
+/* Reducir márgenes internos de las secciones */
+.form-section h2,
+.business-days-header h3,
+.location-header h3,
+.form-summary h3 {
+  font-size: 1.6rem !important; /* Reducido de 1.9rem */
+  margin-bottom: 20px !important; /* Reducido de 25px */
+  padding-bottom: 12px !important; /* Reducido de 15px */
+}
+
+/* Reducir subtítulos */
+.section-subtitle {
+  font-size: 1rem !important; /* Reducido de 1.15rem */
+  margin-bottom: 25px !important; /* Reducido de 35px */
+}
+
+/* Reducir grupos de formulario */
+.form-group {
+  margin-bottom: 20px !important; /* Reducido de 30px */
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  padding: 14px 18px !important; /* Reducido de 16px 20px */
+  border-radius: 10px !important; /* Reducido de 12px */
+}
+
+/* Reducir altura de elementos de formulario */
+.form-group input,
+.form-group textarea,
+.form-group select,
+.tag-input,
+.icon-selector,
+.color-selector,
+.btn-add-tag,
+.btn-search-location,
+.apply-hours-btn {
+  min-height: 52px !important; /* Reducido de 56px */
+}
+
+/* Reducir contenedores internos */
+.days-selection-container,
+.hours-config-container,
+.hours-summary-container,
+.map-search-container {
+  padding: 20px !important; /* Reducido de 30px/25px */
+  margin-bottom: 20px !important; /* Reducido de 30px */
+  border-radius: 12px !important; /* Reducido de 16px */
+}
+
+/* Reducir items de días */
+.day-item {
+  padding: 12px 8px !important; /* Reducido de 15px 10px */
+  min-height: 80px !important; /* Reducido de 90px */
+  border-radius: 10px !important; /* Reducido de 12px */
+}
+
+/* Reducir items del resumen */
+.summary-item {
+  padding: 16px !important; /* Reducido de 20px */
+  border-radius: 10px !important; /* Reducido de 12px */
+}
+
+/* Reducir grid gaps */
+.days-grid,
+.summary-grid {
+  gap: 10px !important; /* Reducido de 12px/15px */
+}
+
+/* Reducir botones de días */
+.day-close-btn {
+  width: 18px !important; /* Reducido de 20px */
+  height: 18px !important; /* Reducido de 20px */
+  top: 4px !important; /* Reducido de 5px */
+  right: 4px !important; /* Reducido de 5px */
+}
+
+/* Reducir contenedores de upload */
+.image-upload-group {
+  gap: 20px !important; /* Reducido de 30px */
+  margin-top: 15px !important; /* Reducido de 20px */
+}
+
+.upload-area {
+  padding: 30px 20px !important; /* Reducido de 40px 30px */
+  min-height: 220px !important; /* Reducido de 250px */
+}
+
+/* Reducir contenedor de mapa */
+.map-container {
+  margin-top: 15px !important; /* Reducido de 20px */
+}
+
+/* Reducir contenedor de resumen */
+.summary-content {
+  gap: 15px !important; /* Reducido de 20px */
+  margin-top: 15px !important; /* Reducido de 20px */
+}
+
+/* Responsive para el header */
+@media (max-width: 768px) {
+  .create-store-page-background {
+    padding: 10px;
+  }
+  
+  .create-store-container {
+    padding: 10px;
+  }
+  
+  .create-store-header {
+    padding: 20px 15px;
+    margin-bottom: 25px; /* Reducido de 30px */
+  }
+  
+  .create-store-header h1 {
+    font-size: 1.8rem; /* Ajustado para móvil */
+    padding-right: 60px;
+  }
+  
+  .theme-toggle-container {
+    position: relative;
+    top: 0;
+    right: 0;
+    margin-bottom: 12px; /* Reducido de 15px */
+    text-align: right;
+  }
+  
+  .header-actions {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 15px; /* Reducido de 15px */
+    gap: 10px; /* Reducido de 15px */
+  }
+  
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 30px; /* Reducido de 40px */
+    gap: 15px; /* Reducido de 20px */
+  }
+  
+  /* En móvil, hacer las secciones aún más compactas */
+  .form-section,
+  .tags-section,
+  .business-days-section,
+  .location-section,
+  .form-summary {
+    padding: 20px !important; /* Reducido de 25px */
+    margin: 20px 0 !important; /* Reducido de 25px */
+    border-radius: 16px !important; /* Reducido de 18px */
+  }
+  
+  .form-section h2,
+  .business-days-header h3,
+  .location-header h3,
+  .form-summary h3 {
+    font-size: 1.4rem !important; /* Reducido de 1.6rem */
+    margin-bottom: 15px !important; /* Reducido de 20px */
+  }
+  
+  .form-group {
+    margin-bottom: 15px !important; /* Reducido de 20px */
+  }
+}
+
+@media (max-width: 480px) {
+  .create-store-header h1 {
+    font-size: 1.6rem; /* Reducido de 1.8rem */
+  }
+  
+  .create-store-header p {
+    font-size: 0.95rem; /* Reducido de 1rem */
+  }
+  
+  .btn-example, .btn-clear, .btn-secondary, .btn-primary {
+    padding: 12px 16px; /* Ajustado para móvil */
+    font-size: 0.9rem; /* Reducido de 0.95rem */
+  }
+}
+
+/* =========================================== */
+/* FIXES EXISTENTES (MANTENER ESTOS) */
+/* =========================================== */
+
+/* FIX DE EMERGENCIA */
+@media (min-width: 375px) and (max-width: 391px) {
+  .hours-config-container {
+    overflow: visible !important;
+  }
+  
+  .hours-form {
+    min-width: 100% !important;
+    overflow: visible !important;
+  }
+  
+  .hours-input-group {
+    min-width: 100% !important;
+    overflow: visible !important;
+  }
+  
+  .time-field {
+    flex: 1 0 0% !important;
+    min-width: 0 !important;
+  }
+  
+  .time-input-wrapper {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: visible !important;
+  }
+  
+  /* AJUSTES PARA ICON-PICKER Y COLOR-PICKER */
+  .tag-icon-picker-wrapper,
+  .tag-color-picker-wrapper {
+    overflow: hidden !important;
+  }
+  
+  .icons-grid,
+  .color-grid {
+    overflow: visible !important;
+  }
+}
+
+/* FIX PARA PICKERS EN DESKTOP */
+@media (min-width: 1024px) {
+  /* Contenedores de pickers - Restaurar posición fija centrada */
+  .icon-picker-container,
+  .color-picker-container {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 9999 !important;
+    display: none !important;
+    width: 90vw !important;
+    max-width: 400px !important;
+  }
+  
+  .icon-picker-container.active,
+  .color-picker-container.active {
+    display: block !important;
+  }
+  
+  /* Popups - Restaurar estilos de desktop */
+  .icon-picker-popup,
+  .color-picker-popup {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 80vh !important;
+    transform: none !important;
+    background: var(--card-bg-solid) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--shadow-lg) !important;
+    border: 2px solid var(--border-color) !important;
+    padding: 20px !important;
+    overflow-y: auto !important;
+    z-index: 1 !important;
+  }
+  
+  /* Overlay - Restaurar para desktop */
+  .popup-overlay {
+    display: none !important;
+  }
+  
+  .icon-picker-overlay,
+  .color-picker-overlay {
+    display: none !important;
+  }
+  
+  .icon-picker-overlay.active,
+  .color-picker-overlay.active {
+    display: block !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    background: rgba(0, 0, 0, 0.5) !important;
+    z-index: 9998 !important;
+  }
+  
+  /* Picker de iconos específico para desktop */
+  .icon-picker {
+    background: var(--card-bg-solid) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--shadow-lg) !important;
+    border: 2px solid var(--border-color) !important;
+    padding: 20px !important;
+    max-height: 80vh !important;
+    overflow-y: auto !important;
+    width: 100% !important;
+  }
+  
+  /* Grid de iconos para desktop */
+  .icons-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 12px !important;
+    max-height: 300px !important;
+    overflow-y: auto !important;
+    padding-right: 5px !important;
+  }
+  
+  /* Picker de colores específico para desktop */
+  .color-picker {
+    background: var(--card-bg-solid) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--shadow-lg) !important;
+    border: 2px solid var(--border-color) !important;
+    padding: 20px !important;
+    max-height: 80vh !important;
+    overflow-y: auto !important;
+    width: 100% !important;
+  }
+  
+  .color-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 15px !important;
+  }
+}
+
+/* FIX ADICIONAL PARA SAFARI iOS EN DESKTOP */
+@media (min-width: 1024px) {
+  .ios-device .icon-picker-popup,
+  .ios-device .color-picker-popup {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}
+
+/* PREVENIR QUE ESTILOS DE MÓVIL AFECTEN DESKTOP */
+@media (min-width: 480px) {
+  /* Desactivar las posiciones fijas de móvil para pickers */
+  .icon-picker-popup,
+  .color-picker-popup {
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
+  }
+  
+  /* Asegurar que los contenedores de pickers se muestren correctamente */
+  .icon-picker-container.active,
+  .color-picker-container.active {
+    display: block !important;
+  }
+}
+
+/* FIX DE EMERGENCIA PARA PICKERS EN CUALQUIER TAMAÑO */
+.icon-picker-container.active,
+.color-picker-container.active {
+  z-index: 999999 !important;
+}
+
+.icon-picker-overlay.active,
+.color-picker-overlay.active {
+  z-index: 999998 !important;
+}
+
+/* Solución para los pickers que se superponen */
+.form-section,
+.tags-section,
+.business-days-section,
+.location-section,
+.form-summary {
+  position: relative;
+  z-index: 1;
+}
+
+.icon-picker-container,
+.color-picker-container {
+  z-index: 10000 !important;
+}

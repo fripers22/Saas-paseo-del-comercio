@@ -1,0 +1,158 @@
+.searchbar-center-wrapper {
+	position: fixed;
+	top: 70%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 1000;
+}
+
+/* Overlay semioscuro al abrir la barra de búsqueda */
+.searchbar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 900; /* por debajo de la barra */
+}
+
+.searchbar-container {
+	width: 90vw;
+	max-width: 640px;
+	background: #ffffff; /* Cambiar el color de fondo */
+	border-radius: 12px;
+	box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+	border: 1px solid rgba(0,0,0,0.08);
+	overflow: hidden;
+}
+.searchbar-container {
+	width: 96vw; /* ampliar un poco más para evitar desbordes */
+	max-width: 880px; /* más espacio para icono y flecha visibles */
+}
+/* fin bloque duplicado corregido */
+
+.searchbar-container.collapsed {
+	width: 84px; /* más espacio para iconos grandes */
+	max-width: 84px;
+	padding: 0;
+	transition: width 220ms ease;
+}
+
+.searchbar-header {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px 18px;
+}
+
+.searchbar-container.collapsed .searchbar-header {
+	justify-content: space-between;
+	padding: 14px 16px;
+	gap: 12px;
+}
+
+
+.searchbar-icon {
+	width: 44px;
+	height: 44px;
+	flex: 0 0 44px;
+	display: block;
+	object-fit: contain;
+}
+
+.searchbar-input {
+	flex: 1;
+	width: 100%;
+	max-width: none;
+	font-size: 16px;
+	line-height: 24px;
+	color: #111827;
+	background: transparent;
+	border: none !important;
+	outline: none !important;
+	box-shadow: none !important;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.searchbar-input::placeholder {
+	color: #6b7280;
+}
+
+/* Quitar cualquier borde/halo en foco del input */
+.searchbar-input:focus,
+.searchbar-input:focus-visible,
+.searchbar-input:active {
+	border: none !important;
+	outline: none !important;
+	box-shadow: none !important;
+}
+
+.searchbar-dropdown {
+	max-height: 0;
+	overflow: hidden;
+	transition: max-height 220ms ease;
+	border-top: 1px solid rgba(0,0,0,0.06);
+}
+
+.searchbar-header {
+	display: flex;
+	align-items: center;
+	gap: 18px; /* incrementar separación para respiración visual */
+	padding: 14px 26px; /* más padding lateral para evitar recortes del toggle */
+	padding-right: 30px; /* asegurar espacio extra hacia la flecha */
+}
+
+.searchbar-container.collapsed {
+	width: 110px; /* más ancho en colapsado para lupa + flecha */
+	max-width: 110px;
+	padding: 0;
+	transition: width 220ms ease;
+}
+
+.searchbar-suggestions {
+	padding: 8px 12px;
+}
+
+.searchbar-suggestion {
+	padding: 8px 10px;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.searchbar-suggestion:hover {
+	background: #f3f4f6;
+}
+
+/* Botón toggle flecha */
+.searchbar-toggle {
+	width: 40px; /* aumentar tamaño de la flecha */
+	height: 40px;
+	flex: 0 0 40px;
+	border: none;
+	background: linear-gradient(135deg, #0057ff 0%, #00d4ff 100%);
+	border-radius: 8px;
+	cursor: pointer;
+	padding: 0;
+	display: inline-block;
+	-webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23ffffff" d="M10 6l6 6-6 6"/></svg>') center/26px 26px no-repeat;
+	mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23ffffff" d="M10 6l6 6-6 6"/></svg>') center/26px 26px no-repeat;
+	transition: background 180ms ease, transform 180ms ease;
+}
+
+.searchbar-toggle.direction-left {
+	-webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23ffffff" d="M14 6l-6 6 6 6"/></svg>') center/26px 26px no-repeat;
+	mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23ffffff" d="M14 6l-6 6 6 6"/></svg>') center/26px 26px no-repeat;
+}
+
+.searchbar-toggle:focus-visible {
+	outline: 2px solid #2563eb;
+	outline-offset: 2px;
+}
+
+/* Hover y active para mejor feedback */
+.searchbar-toggle:hover {
+	background: linear-gradient(135deg, #1d6dff 0%, #1ae0ff 100%);
+}
+.searchbar-toggle:active {
+	transform: scale(0.92);
+}
