@@ -42,7 +42,7 @@ const nextConfig = {
   poweredByHeader: false,
 
   // Turbopack config (Next.js 16+)
-  turbopack: {},
+  experimental: { turbo: false },
 
   // Headers de seguridad
   async headers() {

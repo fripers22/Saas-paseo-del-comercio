@@ -4,7 +4,7 @@
 const HomePage = dynamic(
   () => import('../src/features/home/view/pages/HomePage'),
   { 
-    ssr: false,
+    ssr: true,
     loading: () => (
       <div style={{
         minHeight: '100vh',
