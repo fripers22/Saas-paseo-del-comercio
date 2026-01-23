@@ -16,7 +16,18 @@
     "images:optimize": "node scripts/optimize-images.cjs",
     "images:fallbacks": "node scripts/generate-fallbacks.cjs",
     "db:validate": "node backend/supabase/test-models-validation.js",
-    "s3:test": "node backend/contabo_images/test-connection.js"
+    "s3:test": "node backend/contabo_images/test-connection.js",
+    "docker:dev": "docker-compose -f docker-compose.dev.yml up",
+    "docker:dev:build": "docker-compose -f docker-compose.dev.yml build",
+    "docker:dev:down": "docker-compose -f docker-compose.dev.yml down",
+    "docker:prod": "docker-compose -f docker-compose.prod.yml up -d",
+    "docker:prod:build": "docker-compose -f docker-compose.prod.yml build",
+    "docker:prod:down": "docker-compose -f docker-compose.prod.yml down",
+    "docker:logs": "docker-compose logs",
+    "docker:logsf": "docker-compose logs -f",
+    "docker:shell": "docker exec -it paseo-del-comercio-dev /bin/sh",
+    "docker:clean": "docker system prune -f",
+    "docker:setup": "cp .env.docker .env.local && echo 'Please edit .env.local with your credentials'"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.969.0",
