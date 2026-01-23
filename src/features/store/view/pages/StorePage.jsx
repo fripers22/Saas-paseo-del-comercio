@@ -91,6 +91,7 @@ const StorePage = () => {
   const [showcaseItemsPerPage, setShowcaseItemsPerPage] = useState(4);
   const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
+  const [showContent, setShowContent] = useState(false); // Retrasar renderización
   
   // Referencias para scroll
   const showcaseScrollRef = useRef(null);
@@ -153,6 +154,17 @@ const StorePage = () => {
     isLoading,
     error
   } = useStoreViewModel(parseInt(storeId), categoryType);
+
+  // Retrasar la renderización del contenido para crear transición más suave
+  useEffect(() => {
+    setShowContent(false);
+    if (!isLoading && store) {
+      const timer = setTimeout(() => {
+        setShowContent(true);
+      }, 800); // 800ms de transición
+      return () => clearTimeout(timer);
+    }
+  }, [isLoading, store]);
 
   // useEffect para detectar viewport y ajustar items por página
   useEffect(() => {
@@ -227,15 +239,9 @@ const StorePage = () => {
       maximumFractionDigits: 0,
     }).format(price);
   };
-
   // Loading y error
-  if (isLoading) {
-    return (
-      <div className="store-page store-page--loading">
-        <div className="loading-spinner"></div>
-        <p>Cargando tienda...</p>
-      </div>
-    );
+  if (isLoading || !showContent) {
+    return null;
   }
   if (error || !store) {
     return (
