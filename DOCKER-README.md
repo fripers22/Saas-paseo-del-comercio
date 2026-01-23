@@ -44,6 +44,7 @@ docker-compose -f docker-compose.dev.yml up
 - **URL**: http://localhost:3000
 - **Hot reload**: Los cambios en el código se reflejan automáticamente
 
+
 ## 📁 Estructura de Archivos Docker
 
 ```
