@@ -46,6 +46,44 @@ export {
 export { useAuthUser } from './Login/useAuthUser';
 export { UserSyncProvider } from './Login/UserSyncProvider';
 
+// =========================================
+// CREAR ORGANIZACIÓN
+// =========================================
+// Exportar datos centralizados del formulario de organización
+export {
+  // Datos iniciales
+  initialOrganizationData,
+  exampleOrganizationData,
+  
+  // Configuración
+  organizationTypes,
+  organizationConfig,
+  
+  // Textos
+  placeholders as organizationPlaceholders,
+  helpTexts as organizationHelpTexts,
+  validationMessages as organizationValidationMessages,
+  labels as organizationLabels,
+  icons as organizationIcons,
+  
+  // Validaciones
+  validateNombre,
+  validateTipo,
+  validateDescripcion,
+  validateEmail,
+  validateLogoFile,
+  validateOrganizationForm,
+  
+  // Mapeo
+  mapFormDataToDatabase as mapOrganizationToDatabase,
+  mapDatabaseToFormData as mapDatabaseToOrganization,
+  
+  // Utilidades
+  getCharCount as getOrganizationCharCount,
+  hasUnsavedChanges as hasOrganizationUnsavedChanges,
+  resetForm as resetOrganizationForm
+} from './CrearOrganizacion/organizationFormData';
+
 // TODO: Exportar datos de productos y tiendas cuando estén listos
 // export * from './products';
 // export * from './stores';

@@ -1,7 +1,7 @@
 /**
  * organizationData.js
- * Sistema de gestión de organizaciones (MOCK)
- * Preparado para integración con Supabase
+ * Sistema de gestión de organizaciones con API real de Supabase
+ * Conectado a endpoints en /api/organizaciones
  * 
  * Estructura de tablas:
  * - organizacion: { id, created_at, anfitrion_id, nombre, descripcion, email_anfitrion, tipo }
@@ -11,8 +11,13 @@
  */
 
 // ========================================
-// CONSTANTES
+// CONFIGURACIÓN DE API
 // ========================================
+
+const API_BASE_URL = '/api/organizaciones';
+
+// ========================================
+// CONSTANTES (mantenidas para compatibilidad con MOCK)
 
 const STORAGE_KEYS = {
   ORGANIZATION: 'mock_organization',
@@ -101,7 +106,7 @@ export const setCurrentUser = (userData) => {
 // ========================================
 
 /**
- * Obtiene la organización del usuario actual
+ * Obtiene la organización del usuario actual desde localStorage
  * @returns {Object|null} Organización o null si no existe
  */
 export const getOrganization = () => {
@@ -110,64 +115,202 @@ export const getOrganization = () => {
 };
 
 /**
- * Crea una nueva organización
- * @param {Object} data - Datos de la organización
- * @returns {Object} Organización creada
+ * Obtiene y valida la organización del usuario desde la API
+ * Primero verifica si las tiendas del usuario tienen organizacion_id
+ * Solo si la tienda tiene organizacion_id, busca la organización
+ * @param {string} anfitrionId - ID del anfitrión (usuario_id en Supabase)
+ * @param {string} clerkUserId - Clerk User ID del usuario
+ * @returns {Promise<Object|null>} Organización validada o null
  */
-export const createOrganization = (data) => {
-  const currentUser = getCurrentUser();
-  
-  const organization = {
-    id: generateUUID(),
-    created_at: getCurrentTimestamp(),
-    anfitrion_id: currentUser.id,
-    nombre: data.nombre,
-    descripcion: data.descripcion,
-    email_anfitrion: data.email_anfitrion || currentUser.email,
-    tipo: data.tipo
-  };
-  
-  localStorage.setItem(STORAGE_KEYS.ORGANIZATION, JSON.stringify(organization));
-  
-  // Crear miembro inicial (el anfitrión)
-  const initialMember = {
-    id: generateUUID(),
-    organizacion_id: organization.id,
-    usuario_id: currentUser.id,
-    email: currentUser.email,
-    nombre: currentUser.nombre_completo,
-    rol_id: ROLES.EMPRENDEDOR,
-    estado: MEMBER_STATUS.ACTIVO,
-    fecha_invitacion: getCurrentTimestamp()
-  };
-  
-  localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify([initialMember]));
-  
-  return organization;
+export const fetchOrganizationFromAPI = async (anfitrionId, clerkUserId) => {
+  try {
+    // Siempre limpiar cache primero para evitar datos obsoletos
+    localStorage.removeItem(STORAGE_KEYS.ORGANIZATION);
+    
+    // Validar que venga clerkUserId para buscar tiendas
+    if (!clerkUserId) {
+      console.info('ℹ️ No hay clerkUserId, no se pueden consultar tiendas');
+      return null;
+    }
+    
+    // PASO 1: Obtener las tiendas del usuario
+    const tiendasResponse = await fetch(`/api/tiendas/by-user?clerkUserId=${clerkUserId}`);
+    
+    if (!tiendasResponse.ok) {
+      console.warn('⚠️ Error al consultar tiendas del usuario:', tiendasResponse.status);
+      return null;
+    }
+    
+    // Validar Content-Type
+    const tiendasContentType = tiendasResponse.headers.get('content-type');
+    if (!tiendasContentType || !tiendasContentType.includes('application/json')) {
+      console.error('❌ El endpoint de tiendas no devolvió JSON');
+      return null;
+    }
+    
+    const tiendasResult = await tiendasResponse.json();
+    
+    if (!tiendasResult.success || !tiendasResult.data || tiendasResult.data.length === 0) {
+      console.info('ℹ️ Usuario sin tiendas registradas');
+      return null;
+    }
+    
+    // PASO 2: Buscar si alguna tienda tiene organizacion_id
+    const tiendaConOrganizacion = tiendasResult.data.find(tienda => tienda.organizacion_id != null);
+    
+    if (!tiendaConOrganizacion) {
+      console.info('ℹ️ Las tiendas del usuario no tienen organización asignada');
+      return null;
+    }
+    
+    // PASO 3: Obtener la organización asociada a la tienda
+    const organizacionId = tiendaConOrganizacion.organizacion_id;
+    console.log('🔍 Tienda con organización encontrada, ID:', organizacionId);
+    
+    const orgResponse = await fetch(`${API_BASE_URL}/${organizacionId}`);
+    
+    if (!orgResponse.ok) {
+      console.warn('⚠️ Organización no encontrada en BD (ID:', organizacionId, ')');
+      return null;
+    }
+    
+    // Validar Content-Type
+    const orgContentType = orgResponse.headers.get('content-type');
+    if (!orgContentType || !orgContentType.includes('application/json')) {
+      console.error('❌ El endpoint de organización no devolvió JSON');
+      return null;
+    }
+    
+    const orgResult = await orgResponse.json();
+    
+    if (orgResult.success && orgResult.data) {
+      // Organización válida, guardar en cache
+      localStorage.setItem(STORAGE_KEYS.ORGANIZATION, JSON.stringify(orgResult.data));
+      console.log('✅ Organización encontrada y validada:', orgResult.data.nombre);
+      return orgResult.data;
+    }
+    
+    return null;
+  } catch (error) {
+    console.error('❌ Error al obtener organización desde API:', error);
+    // Asegurar que el cache esté limpio en caso de error
+    localStorage.removeItem(STORAGE_KEYS.ORGANIZATION);
+    return null;
+  }
 };
 
 /**
- * Actualiza una organización existente
- * @param {Object} data - Datos actualizados
- * @returns {Object} Organización actualizada
+ * Crea una nueva organización en la base de datos
+ * @param {Object} data - Datos de la organización (debe incluir anfitrion_id)
+ * @returns {Promise<Object>} Organización creada
  */
-export const updateOrganization = (data) => {
-  const organization = getOrganization();
-  
-  if (!organization) {
-    throw new Error('No hay organización para actualizar');
+export const createOrganization = async (data) => {
+  try {
+    // Validar que vengan todos los datos requeridos
+    if (!data.anfitrion_id) {
+      throw new Error('Se requiere el ID del anfitrión para crear la organización');
+    }
+
+    const organizationData = {
+      nombre: data.nombre,
+      tipo: data.tipo,
+      descripcion: data.descripcion,
+      email_anfitrion: data.email_anfitrion,
+      anfitrion_id: data.anfitrion_id
+    };
+
+    const response = await fetch(API_BASE_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(organizationData)
+    });
+
+    // Verificar que la respuesta sea JSON
+    const contentType = response.headers.get('content-type');
+    if (!contentType || !contentType.includes('application/json')) {
+      throw new Error('El servidor no respondió con JSON. Verifica que la API esté funcionando correctamente.');
+    }
+
+    if (!response.ok) {
+      let errorMessage = 'Error al crear organización';
+      try {
+        const error = await response.json();
+        errorMessage = error.message || errorMessage;
+      } catch {
+        errorMessage = `Error ${response.status}: ${response.statusText}`;
+      }
+      throw new Error(errorMessage);
+    }
+
+    const result = await response.json();
+    
+    // Guardar localmente para acceso rápido
+    localStorage.setItem(STORAGE_KEYS.ORGANIZATION, JSON.stringify(result.data));
+    
+    return result.data;
+  } catch (error) {
+    console.error('❌ Error al crear organización:', error);
+    throw error;
   }
-  
-  const updated = {
-    ...organization,
-    nombre: data.nombre || organization.nombre,
-    descripcion: data.descripcion || organization.descripcion,
-    email_anfitrion: data.email_anfitrion || organization.email_anfitrion,
-    tipo: data.tipo || organization.tipo
-  };
-  
-  localStorage.setItem(STORAGE_KEYS.ORGANIZATION, JSON.stringify(updated));
-  return updated;
+};
+
+/**
+ * Actualiza una organización existente en la base de datos
+ * @param {Object} data - Datos actualizados
+ * @returns {Promise<Object>} Organización actualizada
+ */
+export const updateOrganization = async (data) => {
+  try {
+    const organization = getOrganization();
+    
+    if (!organization) {
+      throw new Error('No hay organización para actualizar');
+    }
+
+    const updateData = {
+      nombre: data.nombre,
+      tipo: data.tipo,
+      descripcion: data.descripcion,
+      email_anfitrion: data.email_anfitrion
+    };
+
+    const response = await fetch(`${API_BASE_URL}/${organization.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(updateData)
+    });
+
+    // Verificar que la respuesta sea JSON
+    const contentType = response.headers.get('content-type');
+    if (!contentType || !contentType.includes('application/json')) {
+      throw new Error('El servidor no respondió con JSON. Verifica que la API esté funcionando correctamente.');
+    }
+
+    if (!response.ok) {
+      let errorMessage = 'Error al actualizar organización';
+      try {
+        const error = await response.json();
+        errorMessage = error.message || errorMessage;
+      } catch {
+        errorMessage = `Error ${response.status}: ${response.statusText}`;
+      }
+      throw new Error(errorMessage);
+    }
+
+    const result = await response.json();
+    
+    // Actualizar localStorage
+    localStorage.setItem(STORAGE_KEYS.ORGANIZATION, JSON.stringify(result.data));
+    
+    return result.data;
+  } catch (error) {
+    console.error('❌ Error al actualizar organización:', error);
+    throw error;
+  }
 };
 
 /**
@@ -201,38 +344,67 @@ export const getOrganizationLogo = () => {
 };
 
 /**
- * Sube/actualiza el logo de la organización
- * @param {string} url - URL de la imagen
+ * Sube/actualiza el logo de la organización a Contabo S3
+ * @param {File|string} file - Archivo de imagen o URL base64
  * @param {string} alt - Texto alternativo
- * @returns {Object} Imagen guardada
+ * @returns {Promise<Object>} Imagen guardada con URL de Contabo
  */
-export const uploadOrganizationLogo = (url, alt = 'Logo de organización') => {
-  const organization = getOrganization();
-  if (!organization) {
-    throw new Error('No hay organización para agregar logo');
+export const uploadOrganizationLogo = async (file, alt = 'Logo de organización') => {
+  try {
+    const organization = getOrganization();
+    if (!organization) {
+      throw new Error('No hay organización para agregar logo');
+    }
+
+    // Crear FormData para enviar el archivo
+    const formData = new FormData();
+    
+    // Si es base64, convertir a Blob
+    if (typeof file === 'string' && file.startsWith('data:image')) {
+      const blob = await fetch(file).then(r => r.blob());
+      formData.append('imagen', blob, 'logo.png');
+    } else {
+      formData.append('imagen', file);
+    }
+    
+    formData.append('tipo_imagen', 'logo');
+    formData.append('alt', alt);
+
+    const response = await fetch(`${API_BASE_URL}/${organization.id}/imagenes`, {
+      method: 'POST',
+      body: formData
+    });
+
+    // Verificar que la respuesta sea JSON
+    const contentType = response.headers.get('content-type');
+    if (!contentType || !contentType.includes('application/json')) {
+      throw new Error('El servidor no respondió con JSON al subir la imagen. Verifica que la API esté funcionando correctamente.');
+    }
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Error al subir logo');
+    }
+
+    const result = await response.json();
+    
+    // Actualizar cache local
+    const stored = localStorage.getItem(STORAGE_KEYS.ORGANIZATION_IMAGES);
+    let images = stored ? JSON.parse(stored) : [];
+    
+    // Eliminar logo anterior
+    images = images.filter(img => 
+      !(img.organizacion_id === organization.id && img.tipo_imagen === 'logo')
+    );
+    
+    images.push(result.data);
+    localStorage.setItem(STORAGE_KEYS.ORGANIZATION_IMAGES, JSON.stringify(images));
+    
+    return result.data;
+  } catch (error) {
+    console.error('❌ Error al subir logo:', error);
+    throw error;
   }
-  
-  const stored = localStorage.getItem(STORAGE_KEYS.ORGANIZATION_IMAGES);
-  let images = stored ? JSON.parse(stored) : [];
-  
-  // Eliminar logo anterior si existe
-  images = images.filter(img => 
-    !(img.organizacion_id === organization.id && img.tipo_imagen === 'logo')
-  );
-  
-  const newImage = {
-    id: generateUUID(),
-    created_at: getCurrentTimestamp(),
-    url_imagen: url,
-    tipo_imagen: 'logo',
-    alt: alt,
-    organizacion_id: organization.id
-  };
-  
-  images.push(newImage);
-  localStorage.setItem(STORAGE_KEYS.ORGANIZATION_IMAGES, JSON.stringify(images));
-  
-  return newImage;
 };
 
 // ========================================
@@ -485,6 +657,7 @@ export default {
   
   // Organización
   getOrganization,
+  fetchOrganizationFromAPI,
   createOrganization,
   updateOrganization,
   deleteOrganization,

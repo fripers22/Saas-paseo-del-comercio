@@ -1,0 +1,195 @@
+/**
+ * =========================================
+ * API ROUTE: SUBIR IMÁGENES DE ORGANIZACIÓN
+ * =========================================
+ *
+ * Endpoint para subir imágenes (logo/banner) de una organización a Contabo S3
+ * y registrarlas en la tabla imagen_organizacion
+ *
+ * @route POST /api/organizaciones/[id]/imagenes
+ * @param {string} id - ID numérico de la organización
+ * @returns {Object} Imagen subida con su URL de Contabo
+ */
+
+import { IncomingForm } from 'formidable';
+import fs from 'fs';
+import imageStorageService from '../../../../backend/contabo_images/service.js';
+import ImagenOrganizacionModel from '../../../../backend/supabase/models/organizacion/ImagenOrganizacion.model.js';
+import OrganizacionModel from '../../../../backend/supabase/models/organizacion/Organizacion.model.js';
+
+// Configuración para desactivar bodyParser (necesario para formidable)
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
+
+/**
+ * Parsear form-data con formidable
+ */
+function parseForm(req) {
+  return new Promise((resolve, reject) => {
+    const form = new IncomingForm({
+      maxFileSize: 5 * 1024 * 1024, // 5MB
+      keepExtensions: true,
+    });
+
+    form.parse(req, (err, fields, files) => {
+      if (err) reject(err);
+      resolve({ fields, files });
+    });
+  });
+}
+
+/**
+ * Handler principal de la API
+ */
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({
+      success: false,
+      error: 'Método no permitido',
+      message: 'Solo se permite POST'
+    });
+  }
+
+  try {
+    const { id } = req.query;
+
+    // Validar ID
+    if (!id) {
+      return res.status(400).json({
+        success: false,
+        error: 'ID requerido',
+        message: 'Se requiere el ID de la organización'
+      });
+    }
+
+    const organizacionId = parseInt(id, 10);
+    if (isNaN(organizacionId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'ID inválido',
+        message: 'El ID debe ser un número'
+      });
+    }
+
+    // Verificar que la organización existe
+    const organizacionExiste = await OrganizacionModel.exists(organizacionId);
+    if (!organizacionExiste) {
+      return res.status(404).json({
+        success: false,
+        error: 'Organización no encontrada',
+        message: `No existe una organización con ID: ${organizacionId}`
+      });
+    }
+
+    // Parsear formulario
+    const { fields, files } = await parseForm(req);
+    
+    const file = files.imagen?.[0] || files.imagen || files.logo?.[0] || files.logo;
+    const tipoImagen = fields.tipo_imagen?.[0] || fields.tipo_imagen || 'logo';
+    const alt = fields.alt?.[0] || fields.alt || `${tipoImagen} de organización`;
+
+    if (!file) {
+      return res.status(400).json({
+        success: false,
+        error: 'Archivo requerido',
+        message: 'No se encontró ningún archivo para subir'
+      });
+    }
+
+    // Validar tipo de imagen
+    const tiposValidos = ['logo', 'banner', 'fachada', 'interior', 'otro'];
+    if (!tiposValidos.includes(tipoImagen)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Tipo de imagen inválido',
+        message: `El tipo debe ser uno de: ${tiposValidos.join(', ')}`
+      });
+    }
+
+    // Validar formato de archivo
+    const formatosPermitidos = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    if (!formatosPermitidos.includes(file.mimetype)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Formato no permitido',
+        message: `Solo se permiten formatos: JPG, PNG, WEBP`
+      });
+    }
+
+    // Leer archivo
+    const fileBuffer = fs.readFileSync(file.filepath);
+
+    // Subir a Contabo S3 en carpeta 'organizaciones'
+    const uploadResult = await imageStorageService.uploadImage(fileBuffer, 'organizaciones', {
+      fileName: file.originalFilename || file.newFilename,
+      mimeType: file.mimetype
+    });
+
+    // Limpiar archivo temporal
+    fs.unlinkSync(file.filepath);
+
+    if (!uploadResult.success) {
+      return res.status(500).json({
+        success: false,
+        error: 'Error al subir imagen',
+        message: uploadResult.error
+      });
+    }
+
+    // Si es logo, eliminar logo anterior (solo puede haber uno)
+    if (tipoImagen === 'logo') {
+      const logoAnterior = await ImagenOrganizacionModel.getLogo(organizacionId);
+      if (logoAnterior) {
+        // Eliminar del bucket S3
+        await imageStorageService.deleteImageByUrl(logoAnterior.url_imagen);
+        // Eliminar de la base de datos
+        await ImagenOrganizacionModel.delete(logoAnterior.id);
+      }
+    }
+
+    // Guardar referencia en la base de datos
+    const imagenData = {
+      url_imagen: uploadResult.url,
+      tipo_imagen: tipoImagen,
+      alt: alt,
+      organizacion_id: organizacionId
+    };
+
+    const imagenCreada = await ImagenOrganizacionModel.create(imagenData);
+
+    // Respuesta exitosa
+    return res.status(201).json({
+      success: true,
+      data: {
+        id: imagenCreada.id,
+        url: imagenCreada.url_imagen,
+        tipo: imagenCreada.tipo_imagen,
+        alt: imagenCreada.alt,
+        organizacion_id: imagenCreada.organizacion_id,
+        created_at: imagenCreada.created_at,
+        // Info adicional del upload
+        key: uploadResult.key,
+        size: uploadResult.size,
+        fileName: uploadResult.fileName
+      },
+      message: `Imagen de tipo '${tipoImagen}' subida exitosamente`,
+      metadata: {
+        organizacionId: organizacionId,
+        timestamp: new Date().toISOString()
+      }
+    });
+
+  } catch (error) {
+    console.error('❌ Error al subir imagen de organización:', error);
+
+    return res.status(500).json({
+      success: false,
+      error: error.message || 'Error al subir imagen',
+      message: 'No fue posible subir la imagen',
+      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+    });
+  }
+}

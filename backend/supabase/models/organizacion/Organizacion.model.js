@@ -41,7 +41,7 @@ export const ORGANIZACION_COLUMNS = {
  */
 export const TIPO_ORGANIZACION = {
   FUNDACION: 'fundacion',
-  ASOCIACION: 'asociacion',
+  ASOCIASION: 'asociasion',
   COOPERATIVA: 'cooperativa',
   EMPRESA: 'empresa',
   COMUNIDAD: 'comunidad',
@@ -251,6 +251,27 @@ export async function existsOrganizacion(id) {
   }
 }
 
+/**
+ * Verificar si un usuario (anfitrión) ya tiene una organización
+ * @param {string} anfitrionId - ID del anfitrión
+ * @returns {Promise<boolean>} True si ya tiene organización
+ */
+export async function hasOrganizacion(anfitrionId) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from(TABLE_NAME)
+      .select('id')
+      .eq(ORGANIZACION_COLUMNS.ANFITRION_ID, anfitrionId)
+      .limit(1);
+
+    if (error) throw error;
+    return data && data.length > 0;
+  } catch (error) {
+    console.error('❌ Error al verificar si usuario tiene organización:', error);
+    return false;
+  }
+}
+
 // =========================================
 // EXPORTACIÓN
 // =========================================
@@ -265,6 +286,7 @@ export default {
   update: updateOrganizacion,
   delete: deleteOrganizacion,
   exists: existsOrganizacion,
+  hasOrganizacion: hasOrganizacion,
   TABLE_NAME,
   COLUMNS: ORGANIZACION_COLUMNS,
   TIPOS: TIPO_ORGANIZACION,

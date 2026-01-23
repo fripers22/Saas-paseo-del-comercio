@@ -16,21 +16,7 @@ const supabaseAdmin = createClient(
   }
 );
 
-const CATEGORY_MAPPING = {
-  'technology': 'Tecnología',
-  'tech': 'Tecnología',
-  'automotive': 'Automotriz',
-  'fashion': 'Moda',
-  'food': 'Alimentos',
-  'comida': 'Alimentos',
-  'toys': 'Juguetería',
-  'beauty': 'Belleza',
-  'sports': 'Deportes',
-  'home': 'Hogar',
-  'health': 'Salud',
-  'services': 'Servicios',
-  'professional': 'Profesionales'
-};
+// Archivo de debug - Ya no se usa mapeo hardcodeado
 
 export default async function handler(req, res) {
   const { categoria = 'food', tienda = 'alrock' } = req.query;
@@ -85,22 +71,20 @@ export default async function handler(req, res) {
       }
     }
 
-    // QUINTO: Ahora hacer la búsqueda normal de categoría
-    const nombreCategoria = CATEGORY_MAPPING[categoria.toLowerCase()] || categoria;
-    
-    console.log(`\n\n🔍 DEBUG: Buscando categoría "${nombreCategoria}" (input: "${categoria}")`);
+    // QUINTO: Ahora hacer la búsqueda normal de categoría (sin mapeo)
+    console.log(`\n\n🔍 DEBUG: Buscando categoría "${categoria}"`);
 
-    // Obtener la categoría
+    // Obtener la categoría usando el nombre exacto (case-insensitive)
     const { data: categoriaData, error: catError } = await supabaseAdmin
       .from('categoria')
       .select('*')
-      .eq('nombre', nombreCategoria)
+      .ilike('nombre', categoria)
       .single();
 
     if (catError || !categoriaData) {
       return res.status(200).json({
         error: 'Categoría no encontrada',
-        nombreBuscado: nombreCategoria,
+        nombreBuscado: categoria,
         inputOriginal: categoria,
         allCategorias: allCategorias?.map(c => c.nombre),
         catError,
