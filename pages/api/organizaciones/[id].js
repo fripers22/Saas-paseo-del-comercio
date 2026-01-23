@@ -14,6 +14,9 @@
 
 import { supabaseAdmin } from "../../../backend/supabase/config/supabase.client.config.js";
 import organizacionService from "../../../backend/supabase/services/organizacion/organizacion.service.js";
+import * as MiembroOrganizacionModel from '../../../backend/supabase/models/organizacion/MiembroOrganizacion.model.js';
+import * as NotificacionModel from '../../../backend/supabase/models/notificacion/Notificacion.model.js';
+import * as UsuarioModel from '../../../backend/supabase/models/usuario/Usuario.model.js';
 
 /**
  * Handler principal de la API
@@ -27,11 +30,13 @@ export default async function handler(req, res) {
       return handleGet(req, res);
     case "PUT":
       return handlePut(req, res);
+    case 'DELETE':
+      return handleDelete(req, res);
     default:
       return res.status(405).json({
         success: false,
         error: "Método no permitido",
-        message: "Solo se permiten GET y PUT",
+        message: "Solo se permiten GET, PUT y DELETE"
       });
   }
 }
@@ -41,7 +46,7 @@ export default async function handler(req, res) {
  */
 async function handleGet(req, res) {
   try {
-    const { id } = req.query;
+    const { id, id_propietario } = req.query;
 
     if (!id) {
       return res.status(400).json({
@@ -61,9 +66,7 @@ async function handleGet(req, res) {
       });
     }
 
-    console.log(`🔍 Buscando organización ID: ${organizacionId}`);
-
-    // 1. Obtener organización básica
+    // 1. Obtener organización
     const { data: organizacion, error: orgError } = await supabaseAdmin
       .from("organizacion")
       .select("*")
@@ -71,7 +74,6 @@ async function handleGet(req, res) {
       .single();
 
     if (orgError || !organizacion) {
-      console.error("❌ Error al obtener organización:", orgError);
       return res.status(404).json({
         success: false,
         error: "Organización no encontrada",
@@ -79,27 +81,33 @@ async function handleGet(req, res) {
       });
     }
 
-    // 2. Obtener imágenes de la organización
+    // 2. Obtener usuario anfitrión usando id_propietario de la tienda
+    let nombreAnfitrion = 'No especificado';
+    const usuarioId = id_propietario || organizacion.anfitrion_id;
+    
+    if (usuarioId) {
+      const { data: usuario, error: userError } = await supabaseAdmin
+        .from("usuario")
+        .select("id, nombre_completo, email")
+        .eq("id", usuarioId)
+        .single();
+      
+      if (usuario) {
+        nombreAnfitrion = usuario.nombre_completo || 'Usuario sin nombre';
+      }
+    }
+
+    // 3. Obtener imágenes
     const { data: imagenes, error: imgError } = await supabaseAdmin
       .from("imagen_organizacion")
       .select("*")
       .eq("organizacion_id", organizacionId);
 
-    if (imgError) {
-      console.error("❌ Error al obtener imágenes:", imgError);
-    }
-
-    console.log("📸 Imágenes obtenidas de la BD:", {
-      organizacionId,
-      totalImagenes: imagenes ? imagenes.length : 0,
-      imagenes: imagenes || [],
-      tieneError: !!imgError,
-    });
-
-    // 3. Transformar al formato del frontend
+    // 4. Transformar al formato del frontend
     const organizacionTransformada = transformarParaFrontend(
       organizacion,
       imagenes || [],
+      nombreAnfitrion
     );
 
     // 4. Respuesta exitosa
@@ -113,8 +121,6 @@ async function handleGet(req, res) {
       },
     });
   } catch (error) {
-    console.error("❌ Error en /api/organizaciones/[id]:", error);
-
     return res.status(500).json({
       success: false,
       error: error.message || "Error interno del servidor",
@@ -127,9 +133,10 @@ async function handleGet(req, res) {
  * Transforma los datos de la base de datos al formato esperado por el frontend
  * @param {Object} organizacion - Datos de la organización desde DB
  * @param {Array} imagenes - Lista de imágenes desde DB
+ * @param {string} nombreAnfitrion - Nombre completo del anfitrión
  * @returns {Object} Organización en formato frontend
  */
-function transformarParaFrontend(organizacion, imagenes) {
+function transformarParaFrontend(organizacion, imagenes, nombreAnfitrion = 'No especificado') {
   // Separar imágenes por tipo
   const banner = imagenes.find((img) => img.tipo_imagen === "banner");
   const logo = imagenes.find((img) => img.tipo_imagen === "logo");
@@ -138,6 +145,7 @@ function transformarParaFrontend(organizacion, imagenes) {
   const tipoMap = {
     fundacion: "Fundación",
     asociacion: "Asociación",
+    asociasion: "Asociación", // Typo en BD - mapear a Asociación
     cooperativa: "Cooperativa",
     empresa: "Empresa",
     comunidad: "Comunidad",
@@ -183,13 +191,19 @@ function transformarParaFrontend(organizacion, imagenes) {
 
   return {
     id: organizacion.id.toString(),
+    nombre: organizacion.nombre || "Organización sin nombre",
     name: organizacion.nombre || "Organización sin nombre",
+    descripcion: organizacion.descripcion || "Descripción no disponible",
     description: organizacion.descripcion || "Descripción no disponible",
+    tipo: tipoMap[organizacion.tipo] || organizacion.tipo || "Otro",
     type: tipoMap[organizacion.tipo] || organizacion.tipo || "Otro",
+    tipo_original: organizacion.tipo, // Valor original de la BD para edición
     banner: banner?.url_imagen || "/assets/backgrounds/default-banner.jpg",
     logo: logo?.url_imagen || "/assets/StoreLogos/default-logo.svg",
     socialMedia: redesSociales,
-    email: organizacion.email_anfritrion || "contacto@organizacion.com",
+    nombre_anfitrion: nombreAnfitrion,
+    email_anfitrion: organizacion.email_anfitrion || "contacto@organizacion.com",
+    email: organizacion.email_anfitrion || "contacto@organizacion.com",
     hostId: organizacion.anfitrion_id || "1",
     createdAt: organizacion.created_at,
     updatedAt: organizacion.created_at,
@@ -339,6 +353,181 @@ async function handlePut(req, res) {
       error: error.message || "Error al actualizar organización",
       message: "No fue posible actualizar la organización en la base de datos",
       details: process.env.NODE_ENV === "development" ? error.stack : undefined,
+    });
+  }
+}
+
+/**
+ * DELETE - Eliminar organización por ID
+ * Elimina la organización y todos sus datos relacionados:
+ * - Imágenes de la organización
+ * - Miembros de la organización
+ * - Notificaciones relacionadas
+ */
+async function handleDelete(req, res) {
+  const { id } = req.query;
+
+  try {
+    // Validar ID
+    const organizacionId = parseInt(id, 10);
+    if (isNaN(organizacionId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'ID inválido',
+        message: 'El ID debe ser un número válido'
+      });
+    }
+
+    console.log('🗑️ [DELETE] Eliminando organización ID:', organizacionId);
+
+    // 0. Obtener datos de la organización y miembros activos ANTES de eliminar
+    console.log('📋 [DELETE] Obteniendo datos de la organización...');
+    const { data: orgData, error: orgGetError } = await supabaseAdmin
+      .from('organizacion')
+      .select('*')
+      .eq('id', organizacionId)
+      .single();
+
+    if (orgGetError || !orgData) {
+      return res.status(404).json({
+        success: false,
+        error: 'Organización no encontrada',
+        message: `No existe una organización con ID ${organizacionId}`
+      });
+    }
+
+    // Obtener miembros activos de la organización
+    console.log('👥 [DELETE] Obteniendo miembros activos...');
+    const miembrosActivos = await MiembroOrganizacionModel.getMiembrosByOrganizacion(organizacionId);
+    const miembrosFiltrados = miembrosActivos.filter(m => m.estado === 'Activo');
+    console.log(`📊 [DELETE] ${miembrosFiltrados.length} miembros activos encontrados`);
+
+    // Obtener nombre del anfitrión
+    let anfitrionNombre = 'el Administrador';
+    if (orgData.anfitrion_id) {
+      try {
+        const anfitrion = await UsuarioModel.getUsuarioById(orgData.anfitrion_id);
+        if (anfitrion) {
+          anfitrionNombre = anfitrion.nombre_completo || anfitrion.email;
+        }
+      } catch (error) {
+        console.log('⚠️ [DELETE] No se pudo obtener nombre del anfitrión, usando valor por defecto');
+      }
+    }
+
+    // 0.5. Enviar notificaciones a los miembros ANTES de eliminarlos
+    if (miembrosFiltrados.length > 0) {
+      console.log('📧 [DELETE] Enviando notificaciones a miembros...');
+      try {
+        await NotificacionModel.crearNotificacionesEliminacionOrganizacion({
+          anfitrionId: orgData.anfitrion_id,
+          anfitrionNombre: anfitrionNombre,
+          organizacionId: organizacionId,
+          organizacionNombre: orgData.nombre,
+          miembrosActivos: miembrosFiltrados
+        });
+        console.log('✅ [DELETE] Notificaciones enviadas exitosamente');
+      } catch (notifError) {
+        console.error('❌ [DELETE] Error al enviar notificaciones:', notifError);
+        // Continuar con la eliminación aunque fallen las notificaciones
+      }
+    }
+
+    // 1. Eliminar imágenes de la organización
+    console.log('📸 [DELETE] Eliminando imágenes...');
+    const { error: imagenesError } = await supabaseAdmin
+      .from('imagen_organizacion')
+      .delete()
+      .eq('organizacion_id', organizacionId);
+
+    if (imagenesError) {
+      console.error('❌ Error al eliminar imágenes:', imagenesError);
+    } else {
+      console.log('✅ Imágenes eliminadas');
+    }
+
+    // 2. Eliminar miembros de la organización
+    console.log('👥 [DELETE] Eliminando miembros...');
+    const { error: miembrosError } = await supabaseAdmin
+      .from('miembros_organizacion')
+      .delete()
+      .eq('organizacion_id', organizacionId);
+
+    if (miembrosError) {
+      console.error('❌ Error al eliminar miembros:', miembrosError);
+    } else {
+      console.log('✅ Miembros eliminados');
+    }
+
+    // 3. Eliminar notificaciones relacionadas
+    console.log('🔔 [DELETE] Eliminando notificaciones...');
+    const { error: notificacionesError } = await supabaseAdmin
+      .from('notificacion')
+      .delete()
+      .or(`metadata->>organizacion_id.eq.${organizacionId}`);
+
+    if (notificacionesError) {
+      console.error('❌ Error al eliminar notificaciones:', notificacionesError);
+    } else {
+      console.log('✅ Notificaciones eliminadas');
+    }
+
+    // 4. Actualizar tiendas que referencian esta organización (ponerlas en null)
+    console.log('🏪 [DELETE] Actualizando tiendas...');
+    const { error: tiendasError } = await supabaseAdmin
+      .from('tienda')
+      .update({ organizacion_id: null })
+      .eq('organizacion_id', organizacionId);
+
+    if (tiendasError) {
+      console.error('❌ Error al actualizar tiendas:', tiendasError);
+    } else {
+      console.log('✅ Tiendas actualizadas');
+    }
+
+    // 5. Finalmente, eliminar la organización
+    console.log('🏢 [DELETE] Eliminando organización...');
+    const { data, error: orgError } = await supabaseAdmin
+      .from('organizacion')
+      .delete()
+      .eq('id', organizacionId)
+      .select();
+
+    if (orgError) {
+      console.error('❌ Error al eliminar organización:', orgError);
+      throw new Error(orgError.message || 'Error al eliminar organización');
+    }
+
+    if (!data || data.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: 'Organización no encontrada',
+        message: `No existe una organización con ID ${organizacionId}`
+      });
+    }
+
+    console.log('✅ [DELETE] Organización eliminada exitosamente');
+
+    // Respuesta exitosa
+    return res.status(200).json({
+      success: true,
+      message: 'Organización eliminada exitosamente',
+      data: {
+        id: organizacionId,
+        nombre: data[0].nombre
+      },
+      metadata: {
+        timestamp: new Date().toISOString()
+      }
+    });
+
+  } catch (error) {
+    console.error('❌ [DELETE] Error:', error);
+    return res.status(500).json({
+      success: false,
+      error: error.message || 'Error al eliminar organización',
+      message: 'No fue posible eliminar la organización',
+      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
     });
   }
 }

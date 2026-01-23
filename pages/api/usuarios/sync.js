@@ -40,7 +40,6 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error en API de usuarios:', error);
     return res.status(500).json({ 
       error: 'Error del servidor',
       message: error.message
@@ -79,7 +78,6 @@ async function handleGetUser(clerkUserId, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error obteniendo usuario:', error);
     throw error;
   }
 }
@@ -154,7 +152,6 @@ async function handleSyncUser(clerkUserId, userData, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error sincronizando usuario:', error);
     throw error;
   }
 }

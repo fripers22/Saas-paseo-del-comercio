@@ -54,8 +54,6 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error al obtener tipos de organización:', error);
-
     return res.status(500).json({
       success: false,
       error: error.message || 'Error al obtener tipos',

@@ -81,7 +81,6 @@ export async function getAllOrganizaciones(filters = {}) {
     if (error) throw error;
     return data || [];
   } catch (error) {
-    console.error('❌ Error al obtener organizaciones:', error);
     throw error;
   }
 }
@@ -102,7 +101,6 @@ export async function getOrganizacionById(id) {
     if (error) throw error;
     return data;
   } catch (error) {
-    console.error('❌ Error al obtener organización:', error);
     throw error;
   }
 }
@@ -122,7 +120,6 @@ export async function getOrganizacionByNombre(nombre) {
     if (error) throw error;
     return data || [];
   } catch (error) {
-    console.error('❌ Error al buscar organización por nombre:', error);
     throw error;
   }
 }
@@ -142,7 +139,6 @@ export async function getOrganizacionesByTipo(tipo) {
     if (error) throw error;
     return data || [];
   } catch (error) {
-    console.error('❌ Error al obtener organizaciones por tipo:', error);
     throw error;
   }
 }
@@ -162,7 +158,6 @@ export async function getOrganizacionesByAnfitrion(anfitrionId) {
     if (error) throw error;
     return data || [];
   } catch (error) {
-    console.error('❌ Error al obtener organizaciones por anfitrión:', error);
     throw error;
   }
 }
@@ -183,7 +178,6 @@ export async function createOrganizacion(organizacionData) {
     if (error) throw error;
     return data;
   } catch (error) {
-    console.error('❌ Error al crear organización:', error);
     throw error;
   }
 }
@@ -206,7 +200,6 @@ export async function updateOrganizacion(id, updates) {
     if (error) throw error;
     return data;
   } catch (error) {
-    console.error('❌ Error al actualizar organización:', error);
     throw error;
   }
 }
@@ -226,7 +219,6 @@ export async function deleteOrganizacion(id) {
     if (error) throw error;
     return true;
   } catch (error) {
-    console.error('❌ Error al eliminar organización:', error);
     throw error;
   }
 }
@@ -246,7 +238,6 @@ export async function existsOrganizacion(id) {
 
     return !error && data !== null;
   } catch (error) {
-    console.error('❌ Error al verificar existencia de organización:', error);
     return false;
   }
 }
@@ -267,7 +258,6 @@ export async function hasOrganizacion(anfitrionId) {
     if (error) throw error;
     return data && data.length > 0;
   } catch (error) {
-    console.error('❌ Error al verificar si usuario tiene organización:', error);
     return false;
   }
 }

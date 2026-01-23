@@ -15,14 +15,14 @@ import {
   getCharCount,
   mapDatabaseToFormData
 } from '@/shared/data/CrearOrganizacion/organizationFormData';
+import { ConfirmModal } from '@/shared/components/Modal';
 import styles from './EditOrganizationModal.module.css';
 
 /**
  * EditOrganizationModal - Modal para editar organización existente
  * Usa datos centralizados de @/shared/data/CrearOrganizacion/organizationFormData
  */
-const EditOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
-  const [organization, setOrganization] = useState(null);
+const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoUrl }) => {
   const [formData, setFormData] = useState({
     nombre: '',
     tipo: '',
@@ -34,6 +34,8 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [tiposOrganizacion, setTiposOrganizacion] = useState([]);
   const [loadingTipos, setLoadingTipos] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Cargar tipos de organización desde la API
   useEffect(() => {
@@ -42,14 +44,12 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
       try {
         const response = await fetch('/api/organizaciones/tipos');
         
-        // Verificar que la respuesta sea JSON
         const contentType = response.headers.get('content-type');
         if (!contentType || !contentType.includes('application/json')) {
-          console.warn('El endpoint /api/organizaciones/tipos no está disponible, usando tipos por defecto');
-          // Tipos por defecto
           setTiposOrganizacion([
             { value: 'fundacion', label: 'Fundación' },
             { value: 'asociacion', label: 'Asociación' },
+            { value: 'asociasion', label: 'Asociación' },
             { value: 'cooperativa', label: 'Cooperativa' },
             { value: 'empresa', label: 'Empresa' },
             { value: 'comunidad', label: 'Comunidad' },
@@ -62,10 +62,10 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
           const result = await response.json();
           setTiposOrganizacion(result.data || []);
         } else {
-          // Tipos por defecto en caso de error
           setTiposOrganizacion([
             { value: 'fundacion', label: 'Fundación' },
             { value: 'asociacion', label: 'Asociación' },
+            { value: 'asociasion', label: 'Asociación' },
             { value: 'cooperativa', label: 'Cooperativa' },
             { value: 'empresa', label: 'Empresa' },
             { value: 'comunidad', label: 'Comunidad' },
@@ -73,10 +73,10 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
           ]);
         }
       } catch (error) {
-        console.error('Error al cargar tipos:', error);
         setTiposOrganizacion([
           { value: 'fundacion', label: 'Fundación' },
           { value: 'asociacion', label: 'Asociación' },
+          { value: 'asociasion', label: 'Asociación' },
           { value: 'cooperativa', label: 'Cooperativa' },
           { value: 'empresa', label: 'Empresa' },
           { value: 'comunidad', label: 'Comunidad' },
@@ -94,20 +94,18 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
 
   // Cargar datos de la organización cuando el modal se abre
   useEffect(() => {
-    if (isOpen) {
-      const org = getOrganization();
-      const logo = getOrganizationLogo();
-      
-      if (org) {
-        setOrganization(org);
-        setFormData(mapDatabaseToFormData(org));
-        setLogoPreview(logo?.url_imagen || null);
-      }
-      
+    if (isOpen && organization) {
+      setFormData({
+        nombre: organization.nombre || '',
+        tipo: organization.tipo_original || organization.tipo || '',
+        descripcion: organization.descripcion || '',
+        logo: null
+      });
+      setLogoPreview(logoUrl || null);
       setErrors({});
       setIsLoading(false);
     }
-  }, [isOpen]);
+  }, [isOpen, organization, logoUrl]);
 
   // Cerrar con Escape
   useEffect(() => {
@@ -184,41 +182,106 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
+    if (isLoading || isDeleting) return; // 🔒 Prevenir múltiples clicks
+    
     if (!validateForm()) return;
+    if (!organization?.id) {
+      setErrors(prev => ({ ...prev, submit: 'No se encontró ID de organización' }));
+      return;
+    }
     
     setIsLoading(true);
     
     try {
-      // Actualizar datos de organización
-      const updated = await updateOrganization({
-        nombre: formData.nombre.trim(),
-        tipo: formData.tipo.trim(),
-        descripcion: formData.descripcion.trim()
+      // 1. Actualizar datos de organización
+      const response = await fetch(`/api/organizaciones/${organization.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: formData.nombre.trim(),
+          tipo: formData.tipo.trim(), // Ya viene en formato BD correcto
+          descripcion: formData.descripcion.trim()
+        })
       });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(result.message || 'Error al actualizar organización');
+      }
       
-      // Actualizar logo si se cambió
-      if (formData.logo && logoPreview) {
-        await uploadOrganizationLogo(logoPreview, `Logo de ${formData.nombre}`);
+      // 2. Actualizar logo si se cambió
+      if (formData.logo) {
+        const logoFormData = new FormData();
+        logoFormData.append('logo', formData.logo);
+        logoFormData.append('tipo_imagen', 'logo');
+        logoFormData.append('alt', `Logo de ${formData.nombre}`);
+
+        const logoResponse = await fetch(`/api/organizaciones/${organization.id}/imagenes`, {
+          method: 'POST',
+          body: logoFormData
+        });
+
+        const logoResult = await logoResponse.json();
+
+        if (!logoResult.success) {
+          // No fallar la operación completa, solo advertir
+          throw new Error(logoResult.message || logoResult.error || 'Error al subir logo');
+        }
       }
       
       // Notificar éxito
       if (onSuccess) {
-        onSuccess(updated);
+        await onSuccess();
       }
       
       onClose();
     } catch (error) {
-      console.error('Error al actualizar organización:', error);
-      setErrors({ general: 'Error al actualizar la organización. Intenta nuevamente.' });
+      setErrors({ 
+        submit: error.message || 'Error al actualizar la organización. Intenta nuevamente.' 
+      });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // Eliminar organización
+  const handleDeleteOrganization = async () => {
+    if (!organization?.id || isDeleting) return; // 🔒 Prevenir múltiples clicks
+    
+    setIsDeleting(true);
+    
+    try {
+      const response = await fetch(`/api/organizaciones/${organization.id}`, {
+        method: 'DELETE'
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(result.message || 'Error al eliminar organización');
+      }
+      
+      // Cerrar modales y notificar éxito
+      setShowDeleteConfirm(false);
+      onClose();
+      
+      // Redirigir al dashboard después de un breve delay
+      setTimeout(() => {
+        window.location.href = '/dashboard';
+      }, 500);
+      
+    } catch (error) {
+      alert(error.message || 'Error al eliminar la organización. Intenta nuevamente.');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className={styles.modalOverlay} onClick={onClose}>
+    <div className={styles.modalOverlay} onClick={isLoading || isDeleting ? undefined : onClose}>
       <div className={styles.modalContainer} onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className={styles.modalHeader}>
@@ -228,6 +291,11 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
             onClick={onClose}
             type="button"
             aria-label="Cerrar modal"
+            disabled={isLoading || isDeleting}
+            style={{
+              opacity: (isLoading || isDeleting) ? 0.5 : 1,
+              cursor: (isLoading || isDeleting) ? 'not-allowed' : 'pointer'
+            }}
           >
             ✕
           </button>
@@ -362,23 +430,106 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
 
         {/* Footer */}
         <div className={styles.modalFooter}>
-          <button
-            type="button"
-            onClick={onClose}
-            className={styles.cancelButton}
-            disabled={isLoading}
-          >
-            {labels.buttons.cancel}
-          </button>
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className={styles.submitButton}
-            disabled={isLoading}
-          >
-            {isLoading ? labels.states.saving : `💾 ${labels.buttons.update}`}
-          </button>
+          {errors.submit && (
+            <div className={styles.errorMessage}>
+              ❌ {errors.submit}
+            </div>
+          )}
+          
+          <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
+            {/* Botón eliminar a la izquierda */}
+            <button
+              type="button"
+              onClick={() => setShowDeleteConfirm(true)}
+              className={styles.deleteButton}
+              disabled={isLoading || isDeleting}
+              style={{
+                backgroundColor: '#f44336',
+                color: 'white',
+                padding: '12px 24px',
+                border: 'none',
+                borderRadius: '8px',
+                fontSize: '15px',
+                fontWeight: '600',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+                marginRight: 'auto'
+              }}
+              onMouseEnter={(e) => {
+                if (!isLoading && !isDeleting) {
+                  e.target.style.backgroundColor = '#d32f2f';
+                  e.target.style.transform = 'translateY(-2px)';
+                }
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.backgroundColor = '#f44336';
+                e.target.style.transform = 'translateY(0)';
+              }}
+            >
+              🗑️ Eliminar Organización
+            </button>
+            
+            {/* Botones de acción a la derecha */}
+            <button
+              type="button"
+              onClick={onClose}
+              className={styles.cancelButton}
+              disabled={isLoading || isDeleting}
+            >
+              {labels.buttons.cancel}
+            </button>
+            <button
+              type="button"
+              onClick={handleSubmit}
+              className={styles.submitButton}
+              disabled={isLoading || isDeleting}
+            >
+              {isLoading ? labels.states.saving : `💾 ${labels.buttons.update}`}
+            </button>
+          </div>
         </div>
+        
+        {/* Modal de confirmación para eliminar */}
+        <ConfirmModal
+          isOpen={showDeleteConfirm}
+          onClose={() => setShowDeleteConfirm(false)}
+          onConfirm={handleDeleteOrganization}
+          onCancel={() => setShowDeleteConfirm(false)}
+          title="⚠️ Eliminar Organización"
+          message={
+            <>
+              <p style={{ marginBottom: '16px', fontSize: '15px', lineHeight: '1.6' }}>
+                ¿Estás seguro de que deseas eliminar esta organización?
+              </p>
+              <p style={{ marginBottom: '12px', fontSize: '14px', fontWeight: '600' }}>
+                Esta acción es PERMANENTE y eliminará:
+              </p>
+              <ul style={{ 
+                marginLeft: '20px', 
+                marginBottom: '16px', 
+                fontSize: '14px',
+                lineHeight: '1.8'
+              }}>
+                <li style={{ marginBottom: '6px' }}>Todos los datos de la organización</li>
+                <li style={{ marginBottom: '6px' }}>Logo e imágenes asociadas</li>
+                <li style={{ marginBottom: '6px' }}>Todos los miembros de la organización</li>
+                <li style={{ marginBottom: '6px' }}>Notificaciones relacionadas</li>
+              </ul>
+              <p style={{ 
+                color: '#f44336', 
+                fontWeight: '600', 
+                fontSize: '14px',
+                marginTop: '16px'
+              }}>
+                ⚠️ Esta acción NO se puede deshacer.
+              </p>
+            </>
+          }
+          confirmText={isDeleting ? 'Eliminando...' : 'Sí, Eliminar'}
+          cancelText="Cancelar"
+          type="danger"
+          disabled={isDeleting}
+        />
       </div>
     </div>
   );

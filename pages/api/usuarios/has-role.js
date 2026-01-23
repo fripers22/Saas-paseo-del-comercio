@@ -55,7 +55,7 @@ export default async function handler(req, res) {
       try {
         userRole = await RolesModel.getById(usuario.roles_id);
       } catch (error) {
-        console.warn('⚠️ Error obteniendo rol:', error);
+        // Silenciar error de rol
       }
     }
 
@@ -69,7 +69,6 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error en API /usuarios/has-role:', error);
     return res.status(500).json({ 
       error: 'Error del servidor',
       message: error.message,

@@ -145,11 +145,8 @@ export async function fetchOrganizationStores(organizationId, options = {}) {
       pagination: data.pagination,
     };
   } catch (error) {
-    console.error("❌ Error en fetchOrganizationStores:", error);
-
     // Fallback a datos mockeados si la API falla
     if (process.env.NODE_ENV === "development") {
-      console.warn("⚠️ Usando datos mockeados como fallback");
       return {
         stores: getMockStores(organizationId),
         pagination: {
@@ -201,11 +198,8 @@ export async function fetchAllOrganizations(options = {}) {
 
     return data.data;
   } catch (error) {
-    console.error("❌ Error en fetchAllOrganizations:", error);
-
     // Fallback a datos mockeados si la API falla
     if (process.env.NODE_ENV === "development") {
-      console.warn("⚠️ Usando datos mockeados como fallback");
       return getMockAllOrganizations();
     }
 
@@ -249,7 +243,6 @@ export async function searchOrganizations(term) {
 
     return data.data;
   } catch (error) {
-    console.error("❌ Error en searchOrganizations:", error);
     return [];
   }
 }
@@ -318,7 +311,6 @@ export async function checkApiHealth() {
     const response = await fetch(`${API_BASE_URL}/api/health`);
     return response.ok;
   } catch (error) {
-    console.warn("⚠️ API no disponible:", error);
     return false;
   }
 }
@@ -343,6 +335,187 @@ export function getServiceStats() {
 }
 
 // =========================================
+// FUNCIONES PARA GESTIÓN DE ORGANIZACIONES (DASHBOARD)
+// =========================================
+
+/**
+ * Obtiene la tienda de un usuario específico
+ * @param {string} userId - ID del usuario/propietario
+ * @returns {Promise<Object|null>} Datos de la tienda o null si no existe
+ */
+export async function getUserStore(userId) {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/tiendas?id_propietario=${userId}`
+    );
+    
+    if (!response.ok) {
+      throw new Error(`Error al obtener tienda: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    // El endpoint devuelve: { success: true, stores: [...] }
+    if (data.success && data.stores && data.stores.length > 0) {
+      return data.stores[0];
+    }
+    return null;
+  } catch (error) {
+    throw error;
+  }
+}
+
+/**
+ * Obtiene los miembros de una organización
+ * @param {string} organizacionId - ID de la organización
+ * @returns {Promise<Array>} Lista de miembros
+ */
+export async function getOrganizationMembers(organizacionId) {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/organizaciones/${organizacionId}/miembros`
+    );
+    
+    if (!response.ok) {
+      throw new Error(`Error al obtener miembros: ${response.status}`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+}
+
+/**
+ * Obtiene el logo de una organización
+ * @param {string} organizacionId - ID de la organización
+ * @returns {Promise<Object>} Respuesta con formato {success, data}
+ */
+export async function getOrganizationLogo(organizacionId) {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/organizaciones/${organizacionId}/imagenes`
+    );
+    
+    if (!response.ok) {
+      throw new Error(`Error al obtener logo: ${response.status}`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+}
+
+/**
+ * Obtiene las tiendas de los miembros activos de una organización
+ * @param {string} organizacionId - ID de la organización
+ * @returns {Promise<Array>} Lista de tiendas con información del propietario
+ */
+export async function getMemberStores(organizacionId) {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/organizaciones/${organizacionId}/tiendas-miembros`
+    );
+    
+    if (!response.ok) {
+      throw new Error(`Error al obtener tiendas de miembros: ${response.status}`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+}
+
+/**
+ * Elimina un miembro de la organización
+ * @param {string} organizacionId - ID de la organización
+ * @param {string} memberId - ID del miembro a eliminar
+ * @returns {Promise<Object>} Resultado de la operación
+ */
+export async function removeMemberFromOrganization(organizacionId, memberId) {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/organizaciones/${organizacionId}/miembros/${memberId}`,
+      { method: 'DELETE' }
+    );
+    
+    if (!response.ok) {
+      throw new Error(`Error al eliminar miembro: ${response.status}`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+}
+
+/**
+ * Carga completa de datos de organización para el dashboard
+ * Incluye: organización, miembros, logo y tiendas de miembros
+ * @param {string} userId - ID del usuario propietario
+ * @returns {Promise<Object>} Objeto con {organization, members, logoUrl, stores} o null
+ */
+export async function loadCompleteOrganizationData(userId) {
+  try {
+    // PASO 1: Obtener la tienda del usuario
+    const tienda = await getUserStore(userId);
+    
+    if (!tienda) {
+      return null;
+    }
+
+    const organizacionId = tienda.organizacion_id;
+    const idPropietario = tienda.id_propietario;
+
+    if (!organizacionId) {
+      return null;
+    }
+
+    // PASO 2: Obtener la organización
+    const orgResponse = await fetch(
+      `${API_BASE_URL}/api/organizaciones/${organizacionId}?id_propietario=${idPropietario}`
+    );
+    const orgResult = await orgResponse.json();
+    
+    if (!orgResult.success || !orgResult.data) {
+      return null;
+    }
+
+    const organization = orgResult.data;
+
+    // PASO 3: Cargar miembros, logo y tiendas en paralelo
+    const [membersResult, logoResult, storesResult] = await Promise.all([
+      getOrganizationMembers(organization.id),
+      getOrganizationLogo(organization.id),
+      getMemberStores(organization.id)
+    ]);
+
+    // Procesar resultados
+    const members = (membersResult.success && membersResult.data) ? membersResult.data : [];
+    
+    let logoUrl = null;
+    if (logoResult.success && logoResult.data) {
+      const logo = logoResult.data.find(img => img.tipo_imagen === 'logo');
+      if (logo) {
+        logoUrl = logo.url_imagen;
+      }
+    }
+
+    const stores = (storesResult.success && storesResult.data) ? storesResult.data : [];
+
+    return {
+      organization,
+      members,
+      logoUrl,
+      stores
+    };
+  } catch (error) {
+    throw error;
+  }
+}
+
+// =========================================
 // EXPORTACIÓN
 // =========================================
 
@@ -353,4 +526,10 @@ export default {
   searchOrganizations,
   checkApiHealth,
   getServiceStats,
+  getUserStore,
+  getOrganizationMembers,
+  getOrganizationLogo,
+  getMemberStores,
+  removeMemberFromOrganization,
+  loadCompleteOrganizationData,
 };

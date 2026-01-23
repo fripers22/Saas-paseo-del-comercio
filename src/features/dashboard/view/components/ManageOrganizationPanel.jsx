@@ -1,14 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import styles from './ManageOrganizationPanel.module.css';
+import { useAuthUser } from '@/shared/data/Login/useAuthUser';
+import {
+  MEMBER_STATUS,
+  labels,
+  buttons,
+  messages,
+  statusFilterOptions,
+  getStatusBadge,
+  formatDate,
+  canInviteMoreMembers,
+  canModifyMember,
+  apiEndpoints
+} from '@/shared/data/GestionOrganizacion';
 import { 
-  getOrganization, 
   getOrganizationMembers, 
-  getOrganizationLogo,
-  updateMemberRole,
-  removeMember,
-  ROLES,
-  MEMBER_STATUS 
-} from '@/store/data/organizationData';
+  getOrganizationLogo, 
+  getMemberStores,
+  loadCompleteOrganizationData
+} from '@/services/organizationService';
 import InviteMemberModal from './InviteMemberModal';
 import EditOrganizationModal from './EditOrganizationModal';
 import { useToast } from '@/shared/components/Toast';
@@ -18,172 +28,421 @@ import { ConfirmModal } from '@/shared/components/Modal';
  * ManageOrganizationPanel - Panel de gestión de organización
  * Muestra información, miembros y tiendas asociadas
  */
-const ManageOrganizationPanel = () => {
+const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }) => {
+  const { dbUser } = useAuthUser();
   const [organization, setOrganization] = useState(null);
   const [members, setMembers] = useState([]);
-  const [logo, setLogo] = useState(null);
+  const [stores, setStores] = useState([]);
+  const [logoUrl, setLogoUrl] = useState(null);
+  const [anfitrionName, setAnfitrionName] = useState(null); // Nombre del anfitrión
   const [searchMember, setSearchMember] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showConfirmRemove, setShowConfirmRemove] = useState(false);
-  const [showConfirmChangeRole, setShowConfirmChangeRole] = useState(false);
+  const [showConfirmCancelInvitation, setShowConfirmCancelInvitation] = useState(false);
+  const [showConfirmResend, setShowConfirmResend] = useState(false);
+  const [showConfirmLeave, setShowConfirmLeave] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true); // Mostrar spinner mientras carga
+  
+  // Estados de loading para operaciones individuales
+  const [isRemoving, setIsRemoving] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [isChangingRole, setIsChangingRole] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+  
   const toast = useToast();
+
+  // Verificar si el usuario actual es el anfitrión de la organización
+  const isAnfitrion = useMemo(() => {
+    const anfitrionId = organization?.anfitrion_id || organization?.metadata?.anfitrionId;
+    const result = anfitrionId && dbUser?.id && anfitrionId === dbUser.id;
+    console.log('🔐 [ManageOrganizationPanel] Verificación de anfitrión:', {
+      anfitrionId,
+      dbUserId: dbUser?.id,
+      isAnfitrion: result
+    });
+    return result;
+  }, [organization?.anfitrion_id, organization?.metadata?.anfitrionId, dbUser?.id]);
+
+  console.log('🎯 [ManageOrganizationPanel] Props recibidas:', {
+    organizationProp_id: organizationProp?.id,
+    organizationProp_name: organizationProp?.name,
+    organizationProp_anfitrion: organizationProp?.metadata?.anfitrionId,
+    dbUserId: dbUser?.id,
+    isAnfitrion
+  });
 
   // Cargar datos de la organización
   useEffect(() => {
-    loadOrganizationData();
-  }, []);
-
-  const loadOrganizationData = async () => {
-    setIsLoading(true);
-    try {
-      const org = await getOrganization();
-      setOrganization(org);
-
-      if (org) {
-        const orgMembers = await getOrganizationMembers(org.id);
-        setMembers(orgMembers);
-
-        const orgLogo = await getOrganizationLogo(org.id);
-        setLogo(orgLogo);
+    console.log('🔄 [ManageOrganizationPanel] useEffect - organizationProp cambió:', {
+      id: organizationProp?.id,
+      name: organizationProp?.name,
+      anfitrion_id: organizationProp?.metadata?.anfitrionId
+    });
+    
+    if (organizationProp) {
+      // Transformar la organización al formato que espera el componente
+      const transformedOrg = {
+        id: organizationProp.id,
+        nombre: organizationProp.name,
+        tipo: organizationProp.metadata?.tipo,
+        descripcion: organizationProp.description,
+        email_anfitrion: organizationProp.metadata?.emailAnfitrion,
+        anfitrion_id: organizationProp.metadata?.anfitrionId,
+        created_at: organizationProp.metadata?.fechaCreacion,
+        // Mantener también el formato original por si acaso
+        ...organizationProp
+      };
+      
+      console.log('🔄 [ManageOrganizationPanel] Organización transformada:', transformedOrg);
+      
+      // Usar la organización que viene de las props (ya validada por el padre)
+      setOrganization(transformedOrg);
+      setIsLoading(false);
+      
+      // Cargar miembros y stores para esta organización
+      if (organizationProp.id) {
+        loadMembers(organizationProp.id);
+        loadLogo(organizationProp.id);
+        loadMemberStores(organizationProp.id); // 🔧 CARGAR TIENDAS
+        // Cargar nombre del anfitrión
+        if (transformedOrg.anfitrion_id || transformedOrg.email_anfitrion) {
+          loadAnfitrionName(transformedOrg.anfitrion_id, transformedOrg.email_anfitrion);
+        }
       }
-    } catch (error) {
-      console.error('Error cargando organización:', error);
-    } finally {
+    } else {
+      setOrganization(null);
+      setMembers([]);
+      setLogoUrl(null);
+      setStores([]);
       setIsLoading(false);
     }
+  }, [organizationProp]);
+
+  // Cargar miembros desde la API
+  const loadMembers = async (organizacionId) => {
+    console.log('👥 [ManageOrganizationPanel] Cargando miembros para organizacion:', organizacionId);
+    try {
+      const result = await getOrganizationMembers(organizacionId);
+      console.log('📋 [ManageOrganizationPanel] Resultado de miembros:', result);
+      
+      if (result.success && result.data) {
+        console.log('✅ [ManageOrganizationPanel] Miembros cargados:', result.data.length);
+        setMembers(result.data);
+      } else {
+        console.log('⚠️ [ManageOrganizationPanel] No hay miembros o error en respuesta');
+        setMembers([]);
+      }
+    } catch (error) {
+      console.error('❌ [ManageOrganizationPanel] Error cargando miembros:', error);
+      setMembers([]);
+    }
   };
 
-  // Filtrar miembros
-  const filteredMembers = members.filter(member => {
-    const matchesSearch = 
-      member.nombre.toLowerCase().includes(searchMember.toLowerCase()) ||
-      member.email.toLowerCase().includes(searchMember.toLowerCase());
+  // Cargar logo de la organización
+  const loadLogo = async (organizacionId) => {
+    console.log('🖼️ [ManageOrganizationPanel] Cargando logo para organizacion:', organizacionId);
+    try {
+      const result = await getOrganizationLogo(organizacionId);
+      console.log('📋 [ManageOrganizationPanel] Resultado de logo:', result);
+      
+      if (result.success && result.data) {
+        const logo = result.data.find(img => img.tipo_imagen === 'logo');
+        if (logo) {
+          console.log('✅ [ManageOrganizationPanel] Logo encontrado:', logo.url_imagen);
+          setLogoUrl(logo.url_imagen);
+        } else {
+          console.log('⚠️ [ManageOrganizationPanel] No se encontró logo tipo "logo"');
+        }
+      }
+    } catch (error) {
+      console.error('❌ [ManageOrganizationPanel] Error cargando logo:', error);
+      setLogoUrl(null);
+    }
+  };
+
+  // Cargar nombre del anfitrión desde la tabla de usuarios
+  const loadAnfitrionName = async (anfitrionId, emailAnfitrion) => {
+    console.log('👤 [ManageOrganizationPanel] Cargando nombre del anfitrión:', { anfitrionId, emailAnfitrion });
     
-    const matchesStatus = filterStatus === 'all' || member.estado === filterStatus;
-
-    return matchesSearch && matchesStatus;
-  });
-
-  // Obtener nombre del rol
-  const getRoleName = (rolId) => {
-    return rolId === ROLES.EMPRENDEDOR ? 'Emprendedor' : 'Cliente';
+    try {
+      // Primero intentar por ID
+      let response = await fetch(`/api/usuarios/${anfitrionId}`);
+      let result = await response.json();
+      console.log('📋 [ManageOrganizationPanel] Resultado por ID:', result);
+      
+      if (result.success && result.data) {
+        console.log('✅ [ManageOrganizationPanel] Anfitrión encontrado por ID:', result.data.nombre_completo);
+        setAnfitrionName(result.data.nombre_completo);
+        return;
+      }
+      
+      // Si no se encuentra por ID y tenemos email, buscar por email
+      if (emailAnfitrion) {
+        console.log('🔍 [ManageOrganizationPanel] Buscando por email:', emailAnfitrion);
+        response = await fetch(`/api/usuarios/buscar?query=${encodeURIComponent(emailAnfitrion)}`);
+        result = await response.json();
+        console.log('📋 [ManageOrganizationPanel] Resultado por email:', result);
+        
+        if (result.success && result.data && result.data.length > 0) {
+          // Buscar coincidencia exacta de email
+          const usuario = result.data.find(u => u.email === emailAnfitrion);
+          if (usuario) {
+            console.log('✅ [ManageOrganizationPanel] Anfitrión encontrado por email:', usuario.nombre_completo);
+            setAnfitrionName(usuario.nombre_completo);
+            return;
+          }
+        }
+      }
+      
+      console.log('⚠️ [ManageOrganizationPanel] No se encontró anfitrión, usando email como fallback');
+      setAnfitrionName(emailAnfitrion || null);
+      
+    } catch (error) {
+      console.error('❌ [ManageOrganizationPanel] Error cargando anfitrión:', error);
+      setAnfitrionName(emailAnfitrion || null);
+    }
   };
 
-  // Obtener estado visual
-  const getStatusBadge = (estado) => {
-    const badges = {
-      [MEMBER_STATUS.ACCEPTED]: { text: 'Activo', class: 'active' },
-      [MEMBER_STATUS.PENDING]: { text: 'Pendiente', class: 'pending' },
-      [MEMBER_STATUS.REJECTED]: { text: 'Rechazado', class: 'rejected' }
-    };
-    return badges[estado] || { text: 'Desconocido', class: 'unknown' };
+  // Cargar tiendas de miembros activos
+  const loadMemberStores = async (organizacionId) => {
+    try {
+      const result = await getMemberStores(organizacionId);
+      
+      if (result.success && result.data) {
+        setStores(result.data);
+      } else {
+        setStores([]);
+      }
+    } catch (error) {
+      setStores([]);
+    }
   };
 
-  // Formatear fecha
-  const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('es-CO', { 
-      year: 'numeric', 
-      month: 'short', 
-      day: 'numeric' 
+  // Filtrar miembros (memoizado para mejor performance)
+  const filteredMembers = useMemo(() => {
+    return members.filter(member => {
+      const matchesSearch = 
+        member.nombre.toLowerCase().includes(searchMember.toLowerCase()) ||
+        member.email.toLowerCase().includes(searchMember.toLowerCase());
+      
+      const matchesStatus = filterStatus === 'all' || member.estado === filterStatus;
+
+      return matchesSearch && matchesStatus;
     });
-  };
+  }, [members, searchMember, filterStatus]);
 
   // Handlers de modales
-  const handleInviteSuccess = (newMember) => {
-    setMembers(prev => [...prev, newMember]);
-    toast.success(`✅ Invitación enviada a ${newMember.email}`);
-  };
-
-  const handleEditSuccess = (updatedOrg) => {
-    setOrganization(updatedOrg);
-    toast.success('✅ Organización actualizada correctamente');
-  };
-
-  // Cambiar rol de miembro
-  const handleChangeRole = (member) => {
-    setSelectedMember(member);
-    setShowConfirmChangeRole(true);
-  };
-
-  const confirmChangeRole = () => {
-    if (!selectedMember) return;
-
-    const newRoleId = selectedMember.rol_id === ROLES.CLIENTE 
-      ? ROLES.EMPRENDEDOR 
-      : ROLES.CLIENTE;
-    
-    const result = updateMemberRole(selectedMember.id, newRoleId);
-    
-    if (result.success) {
-      setMembers(prev => prev.map(m => 
-        m.id === selectedMember.id ? { ...m, rol_id: newRoleId } : m
-      ));
-      const newRoleName = newRoleId === ROLES.EMPRENDEDOR ? 'Emprendedor' : 'Cliente';
-      toast.success(`🔄 Rol cambiado a ${newRoleName} para ${selectedMember.nombre}`);
-    } else {
-      toast.error(`❌ ${result.error || 'Error al cambiar el rol'}`);
+  const handleInviteSuccess = async (result) => {
+    // Recargar lista de miembros desde la API
+    if (organization?.id) {
+      await loadMembers(organization.id);
+      await loadMemberStores(organization.id); // Recargar tiendas
     }
     
-    setShowConfirmChangeRole(false);
-    setSelectedMember(null);
+    // Mostrar mensaje de éxito
+    if (result.total === 1) {
+      toast.success(`Invitación enviada a ${result.exitosos[0].email}`, 5000);
+    } else {
+      toast.success(`${result.total} invitaciones enviadas exitosamente`, 5000);
+      
+      // Si hay fallidos, mostrar advertencia
+      if (result.fallidos && result.fallidos.length > 0) {
+        setTimeout(() => {
+          toast.warning(`${result.fallidos.length} invitaciones no pudieron ser enviadas`, 5000);
+        }, 1000);
+      }
+    }
   };
 
+  const handleEditSuccess = async () => {
+    // Los datos se actualizan automáticamente cuando el padre recarga
+    // La organización se pasará por props con los datos actualizados
+    toast.success(messages.organizationUpdated, 5000);
+  };
   // Expulsar miembro
   const handleRemoveMember = (member) => {
+    if (isRemoving || isCancelling || isResending) return; // Prevenir si hay operación en curso
     setSelectedMember(member);
     setShowConfirmRemove(true);
   };
 
-  const confirmRemoveMember = () => {
-    if (!selectedMember) return;
+  const confirmRemoveMember = async () => {
+    if (!selectedMember || !organization || isRemoving) return;
 
-    const result = removeMember(selectedMember.id);
-    
-    if (result.success) {
-      setMembers(prev => prev.filter(m => m.id !== selectedMember.id));
-      toast.success(`🚫 ${selectedMember.nombre} ha sido removido de la organización`);
-    } else {
-      toast.error(`❌ ${result.error || 'Error al expulsar al miembro'}`);
+    setIsRemoving(true);
+    try {
+      const response = await fetch(apiEndpoints.removeMember(organization.id, selectedMember.id), {
+        method: 'DELETE'
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        setMembers(prev => prev.filter(m => m.id !== selectedMember.id));
+        await loadMemberStores(organization.id); // Recargar tiendas
+        toast.error(messages.memberRemoved(selectedMember.nombre), 5000);
+      } else {
+        toast.error(result.message || messages.errorRemoving);
+      }
+    } catch (error) {
+      toast.error(messages.errorRemoving);
+    } finally {
+      setIsRemoving(false);
+      setShowConfirmRemove(false);
+      setSelectedMember(null);
     }
-    
-    setShowConfirmRemove(false);
-    setSelectedMember(null);
   };
 
+  // Cancelar invitación pendiente
+  const handleCancelInvitation = (member) => {
+    if (isRemoving || isCancelling || isResending) return; // Prevenir si hay operación en curso
+    setSelectedMember(member);
+    setShowConfirmCancelInvitation(true);
+  };
+
+  const confirmCancelInvitation = async () => {
+    if (!selectedMember || !organization || isCancelling) return;
+
+    setIsCancelling(true);
+    try {
+      const response = await fetch(apiEndpoints.removeMember(organization.id, selectedMember.id), {
+        method: 'DELETE'
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        setMembers(prev => prev.filter(m => m.id !== selectedMember.id));
+        await loadMemberStores(organization.id); // Recargar tiendas
+        toast.error(messages.invitationCancelled(selectedMember.nombre), 5000);
+      } else {
+        toast.error(result.message || messages.errorCancellingInvitation);
+      }
+    } catch (error) {
+      toast.error(messages.errorCancellingInvitation);
+    } finally {
+      setIsCancelling(false);
+      setShowConfirmCancelInvitation(false);
+      setSelectedMember(null);
+    }
+  };
+
+  // Reenviar invitación
+  const handleResendInvitation = (member) => {
+    if (isRemoving || isCancelling || isResending) return; // Prevenir si hay operación en curso
+    setSelectedMember(member);
+    setShowConfirmResend(true);
+  };
+
+  const confirmResendInvitation = async () => {
+    if (!selectedMember || !organization || isResending) return;
+
+    setIsResending(true);
+    try {
+      const response = await fetch(apiEndpoints.resendInvitation(organization.id, selectedMember.id), {
+        method: 'POST'
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || messages.errors.resendFailed);
+      }
+
+      toast.success(messages.success.invitationResent);
+      await loadMembers(organization.id);
+      setShowConfirmResend(false);
+      setSelectedMember(null);
+    } catch (error) {
+      console.error('Error al reenviar invitación:', error);
+      toast.error(error.message || messages.errors.resendFailed);
+    } finally {
+      setIsResending(false);
+    }
+  };
+
+  // Abandonar organización (para miembros)
+  const handleLeaveOrganization = () => {
+    if (isLeaving) return; // Prevenir si hay operación en curso
+    setShowConfirmLeave(true);
+  };
+
+  const confirmLeaveOrganization = async () => {
+    if (isLeaving) return;
+
+    setIsLeaving(true);
+    
+    try {
+      // Obtener el miembro actual del usuario en esta organización
+      const currentUserMember = members.find(m => m.usuario_id === dbUser?.id);
+      
+      if (!currentUserMember) {
+        throw new Error('No se encontró tu membresía en la organización');
+      }
+
+      const response = await fetch(
+        `${apiEndpoints.removeMember(organization.id, currentUserMember.id)}?voluntary=true`,
+        { method: 'DELETE' }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Error al abandonar la organización');
+      }
+
+      toast.success('Has abandonado la organización exitosamente');
+      
+      // Limpiar cache y recargar página para mostrar estado sin organización
+      localStorage.removeItem('mock_organization');
+      window.location.reload();
+      
+    } catch (error) {
+      console.error('Error al abandonar organización:', error);
+      toast.error(error.message || 'No se pudo abandonar la organización');
+    } finally {
+      setIsLeaving(false);
+      setShowConfirmLeave(false);
+    }
+  };
+
+  // Mientras está cargando, mostrar spinner
   if (isLoading) {
     return (
-      <div className={styles['loading-container']}>
-        <div className={styles.spinner}></div>
-        <p>Cargando organización...</p>
+      <div className={styles['manage-panel']}>
+        <div className={styles['loading-container']}>
+          <div className={styles['spinner']}></div>
+        </div>
       </div>
     );
   }
 
+  // Si no hay organización después de cargar, mostrar mensaje
   if (!organization) {
     return (
-      <div className={styles['empty-state']}>
-        <p>No se encontró información de la organización.</p>
+      <div className={styles['manage-panel']}>
+        <div className={styles['no-organization']}>
+          {messages.noOrganization}
+        </div>
       </div>
     );
   }
 
-  const canInvite = members.length < 5;
+  const { canInvite, reason } = canInviteMoreMembers(members.length);
 
   return (
     <div className={styles['manage-panel']}>
       {/* Cabecera de Organización */}
       <div className={styles['org-header']}>
         <div className={styles['org-logo-container']}>
-          {logo ? (
+          {logoUrl ? (
             <img 
-              src={logo.url_imagen} 
-              alt={logo.alt || organization.nombre} 
+              src={logoUrl} 
+              alt={labels.logoAlt(organization.nombre)} 
               className={styles['org-logo']}
             />
           ) : (
@@ -195,37 +454,59 @@ const ManageOrganizationPanel = () => {
 
         <div className={styles['org-info']}>
           <h2 className={styles['org-name']}>{organization.nombre}</h2>
-          <p className={styles['org-type']}>{organization.tipo}</p>
-          <p className={styles['org-description']}>{organization.descripcion}</p>
+          <p className={styles['org-type']}>
+            {organization.tipo ? organization.tipo.charAt(0).toUpperCase() + organization.tipo.slice(1) : labels.noType}
+          </p>
+          <p className={styles['org-description']}>{organization.descripcion || labels.noDescription}</p>
           <p className={styles['org-email']}>
-            <strong>Anfitrión:</strong> {organization.email_anfitrion}
+            <strong>{labels.host}:</strong> {anfitrionName || organization.email_anfitrion || labels.notSpecified}
           </p>
         </div>
 
+        {/* Botones de acción */}
         <div className={styles['org-actions']}>
-          <button
-            className={styles['btn-edit']}
-            onClick={() => setShowEditModal(true)}
-            title="Editar organización"
-          >
-            ✏️ Editar
-          </button>
+          {/* Botón Editar - Solo para anfitrión */}
+          {isAnfitrion && (
+            <button
+              className={styles['btn-edit']}
+              onClick={() => setShowEditModal(true)}
+              title={buttons.editOrganization}
+              aria-label={buttons.editOrganization}
+            >
+              ✏️ {buttons.edit}
+            </button>
+          )}
+          
+          {/* Botón Abandonar - Solo para miembros (no anfitriones) */}
+          {!isAnfitrion && (
+            <button
+              className={`${styles['btn-action']} ${styles['btn-leave']}`}
+              onClick={handleLeaveOrganization}
+              title="Abandonar organización"
+              aria-label="Abandonar organización"
+              disabled={isLeaving}
+            >
+              🚪 Abandonar
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Sección de Miembros */}
+      {/* Sección de Miembros - Solo visible para el anfitrión */}
+      {isAnfitrion && (
       <div className={styles['members-section']}>
         <div className={styles['members-header']}>
           <h3 className={styles['section-title']}>
-            👥 Miembros ({members.length}/5)
+            {labels.members} ({members.length}/5)
           </h3>
           <button
             className={styles['btn-invite']}
             onClick={() => setShowInviteModal(true)}
             disabled={!canInvite}
-            title={canInvite ? 'Invitar nuevo miembro' : 'Límite de 5 miembros alcanzado'}
+            title={canInvite ? buttons.inviteMember : reason}
+            aria-label={buttons.inviteMember}
           >
-            ➕ Invitar Miembro
+            ➕ {buttons.inviteMember}
           </button>
         </div>
 
@@ -233,28 +514,31 @@ const ManageOrganizationPanel = () => {
         <div className={styles['members-filters']}>
           <input
             type="text"
-            placeholder="🔍 Buscar por nombre o email..."
+            placeholder={labels.searchPlaceholder}
             value={searchMember}
             onChange={(e) => setSearchMember(e.target.value)}
             className={styles['search-input']}
+            aria-label="Buscar miembros por nombre o email"
           />
 
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className={styles['filter-select']}
+            aria-label="Filtrar miembros por estado"
           >
-            <option value="all">Todos los estados</option>
-            <option value={MEMBER_STATUS.ACCEPTED}>Activos</option>
-            <option value={MEMBER_STATUS.PENDING}>Pendientes</option>
-            <option value={MEMBER_STATUS.REJECTED}>Rechazados</option>
+            {statusFilterOptions.map(opt => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
           </select>
         </div>
 
         {/* Tabla de Miembros - Desktop */}
         {filteredMembers.length === 0 ? (
           <div className={styles['empty-members']}>
-            <p>No se encontraron miembros con esos criterios.</p>
+            <p>{messages.noMembers}</p>
           </div>
         ) : (
           <>
@@ -263,35 +547,30 @@ const ManageOrganizationPanel = () => {
               <table className={styles['members-table']}>
                 <thead>
                   <tr>
-                    <th>Nombre</th>
-                    <th>Email</th>
-                    <th>Rol</th>
-                    <th>Estado</th>
-                    <th>Fecha Invitación</th>
-                    <th>Acciones</th>
+                    <th>{labels.memberName}</th>
+                    <th>{labels.memberEmail}</th>
+                    <th>{labels.memberStatus}</th>
+                    <th>{labels.invitationDate}</th>
+                    <th>{labels.actions}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredMembers.map((member) => {
                     const status = getStatusBadge(member.estado);
                     const isAnfitrion = member.email === organization.email_anfitrion;
+                    const { canModify } = canModifyMember(member, organization.email_anfitrion);
 
                     return (
                       <tr key={member.id}>
                         <td>
                           {member.nombre}
                           {isAnfitrion && (
-                            <span className={styles['host-badge']} title="Anfitrión de la organización">
+                            <span className={styles['host-badge']} title={messages.hostBadgeTooltip}>
                               👑
                             </span>
                           )}
                         </td>
                         <td>{member.email}</td>
-                        <td>
-                          <span className={styles['role-badge']}>
-                            {getRoleName(member.rol_id)}
-                          </span>
-                        </td>
                         <td>
                           <span className={`${styles.badge} ${styles[status.class]}`}>
                             {status.text}
@@ -300,26 +579,38 @@ const ManageOrganizationPanel = () => {
                         <td>{formatDate(member.fecha_invitacion)}</td>
                         <td>
                           <div className={styles['action-buttons']}>
-                            {!isAnfitrion && member.estado === MEMBER_STATUS.ACCEPTED && (
-                              <>
-                                <button
-                                  className={styles['btn-action']}
-                                  onClick={() => handleChangeRole(member)}
-                                  title="Cambiar rol"
-                                >
-                                  🔄
-                                </button>
-                                <button
-                                  className={`${styles['btn-action']} ${styles['btn-danger']}`}
-                                  onClick={() => handleRemoveMember(member)}
-                                  title="Expulsar miembro"
-                                >
-                                  🚫
-                                </button>
-                              </>
+                            {canModify && member.estado === MEMBER_STATUS.ACCEPTED && (
+                              <button
+                                className={`${styles['btn-action']} ${styles['btn-danger']}`}
+                                onClick={() => handleRemoveMember(member)}
+                                title={buttons.removeMember}
+                                aria-label={`${buttons.removeMember} - ${member.nombre}`}
+                              >
+                                🚫
+                              </button>
                             )}
                             {member.estado === MEMBER_STATUS.PENDING && (
-                              <span className={styles['pending-text']}>Esperando aceptación</span>
+                              <>
+                                <button
+                                  className={`${styles['btn-action']} ${styles['btn-cancel']}`}
+                                  onClick={() => handleCancelInvitation(member)}
+                                  title={buttons.cancelInvitation}
+                                  aria-label={`${buttons.cancelInvitation} - ${member.nombre}`}
+                                >
+                                  ❌
+                                </button>
+                                <span className={styles['pending-text']}>{messages.awaitingAcceptance}</span>
+                              </>
+                            )}
+                            {member.estado === MEMBER_STATUS.REJECTED && (
+                              <button
+                                className={`${styles['btn-action']} ${styles['btn-resend']}`}
+                                onClick={() => handleResendInvitation(member)}
+                                title={buttons.resendInvitation}
+                                aria-label={`${buttons.resendInvitation} - ${member.nombre}`}
+                              >
+                                📧
+                              </button>
                             )}
                           </div>
                         </td>
@@ -335,6 +626,7 @@ const ManageOrganizationPanel = () => {
             {filteredMembers.map((member) => {
               const status = getStatusBadge(member.estado);
               const isAnfitrion = member.email === organization.email_anfitrion;
+              const { canModify } = canModifyMember(member, organization.email_anfitrion);
 
               return (
                 <div key={member.id} className={styles['member-card']}>
@@ -342,13 +634,10 @@ const ManageOrganizationPanel = () => {
                     <span className={styles['member-name']}>
                       {member.nombre}
                       {isAnfitrion && (
-                        <span className={styles['host-badge']} title="Anfitrión">
+                        <span className={styles['host-badge']} title={messages.hostBadgeTooltipShort}>
                           👑
                         </span>
                       )}
-                    </span>
-                    <span className={styles['role-badge']}>
-                      {getRoleName(member.rol_id)}
                     </span>
                   </div>
                   
@@ -363,27 +652,39 @@ const ManageOrganizationPanel = () => {
                     </span>
                   </div>
 
-                  {!isAnfitrion && member.estado === MEMBER_STATUS.ACCEPTED && (
+                  {canModify && member.estado === MEMBER_STATUS.ACCEPTED && (
                     <div className={styles['action-buttons']}>
                       <button
                         className={styles['btn-action']}
                         onClick={() => handleChangeRole(member)}
-                        title="Cambiar rol"
+                        title={buttons.changeRole}
+                        aria-label={`${buttons.changeRole} - ${member.nombre}`}
                       >
-                        🔄 Cambiar Rol
+                        🔄 {buttons.changeRole}
                       </button>
                       <button
                         className={`${styles['btn-action']} ${styles['btn-danger']}`}
                         onClick={() => handleRemoveMember(member)}
-                        title="Expulsar miembro"
+                        title={buttons.removeMember}
+                        aria-label={`${buttons.removeMember} - ${member.nombre}`}
                       >
-                        🚫 Expulsar
+                        🚫 {buttons.removeMember}
                       </button>
                     </div>
                   )}
                   
                   {member.estado === MEMBER_STATUS.PENDING && (
-                    <span className={styles['pending-text']}>⏳ Esperando aceptación</span>
+                    <div className={styles['pending-actions']}>
+                      <button
+                        className={`${styles['btn-action']} ${styles['btn-cancel']}`}
+                        onClick={() => handleCancelInvitation(member)}
+                        title={buttons.cancelInvitation}
+                        aria-label={`${buttons.cancelInvitation} - ${member.nombre}`}
+                      >
+                        ❌ {buttons.cancelInvitation}
+                      </button>
+                      <span className={styles['pending-text']}>⏳ {messages.awaitingAcceptance}</span>
+                    </div>
                   )}
                 </div>
               );
@@ -392,68 +693,203 @@ const ManageOrganizationPanel = () => {
         </>
         )}
       </div>
+      )}
 
       {/* Sección de Tiendas Asociadas */}
       <div className={styles['stores-section']}>
         <div className={styles['stores-header']}>
           <h3 className={styles['section-title']}>
-            🏪 Tiendas Asociadas
+            🏪 {labels.stores || 'Tiendas Asociadas'}
           </h3>
+          <span className={styles['stores-count']}>
+            {stores.length} {stores.length === 1 ? 'tienda' : 'tiendas'}
+          </span>
         </div>
 
         <div className={styles['stores-grid']}>
-          <div className={styles['empty-stores']}>
-            <p>Las tiendas asociadas se mostrarán aquí próximamente.</p>
-            <small>Esta funcionalidad estará disponible cuando se integre con el backend.</small>
-          </div>
+          {(() => {
+            // Crear array de 5 posiciones vacías
+            const positions = new Array(5).fill(null);
+            
+            if (stores.length > 0) {
+              // Mapeo: store[0]->col3, store[1]->col2, store[2]->col4, store[3]->col1, store[4]->col5
+              // Índices de columnas: 0,1,2,3,4 representan col1,col2,col3,col4,col5
+              const positionMap = {
+                0: 2, // primera tienda -> columna 3 (índice 2)
+                1: 1, // segunda tienda -> columna 2 (índice 1)
+                2: 3, // tercera tienda -> columna 4 (índice 3)
+                3: 0, // cuarta tienda -> columna 1 (índice 0)
+                4: 4  // quinta tienda -> columna 5 (índice 4)
+              };
+              
+              // Colocar cada tienda en su posición correspondiente
+              stores.forEach((store, index) => {
+                const targetPosition = positionMap[index];
+                if (targetPosition !== undefined) {
+                  positions[targetPosition] = store;
+                }
+              });
+            }
+            
+            // Renderizar TODAS las 5 posiciones (con o sin tienda)
+            return positions.map((store, columnIndex) => {
+              const columnClass = columnIndex + 1; // 1 a 5 para col1-col5
+              
+              return (
+                <div 
+                  key={columnIndex}
+                  className={`${styles['store-card']} ${styles[`store-card-${columnClass}`]}`}
+                >
+                  {store ? (
+                    <a 
+                      href={`/tienda/${store.id}`}
+                      className={styles['store-link']}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <div className={styles['store-logo']}>
+                        {store.logo ? (
+                          <img 
+                            src={store.logo} 
+                            alt={store.nombre}
+                            onError={(e) => {
+                              e.target.src = 'https://via.placeholder.com/120?text=Sin+Logo';
+                            }}
+                          />
+                        ) : (
+                          <div className={styles['store-logo-placeholder']}>
+                            🏪
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className={styles['store-info']}>
+                        <h4 className={styles['store-name']}>{store.nombre}</h4>
+                        <p className={styles['store-owner']}>
+                          {store.propietario.nombre}
+                        </p>
+                      </div>
+                    </a>
+                  ) : (
+                    <div className={styles['store-empty']}>
+                      {/* Espacio vacío sin texto */}
+                    </div>
+                  )}
+                </div>
+              );
+            });
+          })()}
         </div>
       </div>
 
-      {/* Modales */}
-      <InviteMemberModal
-        isOpen={showInviteModal}
-        onClose={() => setShowInviteModal(false)}
-        onSuccess={handleInviteSuccess}
-        currentMembersCount={members.length}
-      />
-
-      <EditOrganizationModal
-        isOpen={showEditModal}
-        onClose={() => setShowEditModal(false)}
-        onSuccess={handleEditSuccess}
-      />
-
-      {/* Modal de confirmación - Cambiar rol */}
-      {showConfirmChangeRole && selectedMember && (
-        <ConfirmModal
-          isOpen={showConfirmChangeRole}
-          onClose={() => {
-            setShowConfirmChangeRole(false);
-            setSelectedMember(null);
-          }}
-          onConfirm={confirmChangeRole}
-          title="Cambiar Rol de Miembro"
-          message={`¿Estás seguro de cambiar el rol de ${selectedMember.nombre} de ${getRoleName(selectedMember.rol_id)} a ${selectedMember.rol_id === ROLES.CLIENTE ? 'Emprendedor' : 'Cliente'}?`}
-          type="question"
-          confirmText="Cambiar Rol"
-          cancelText="Cancelar"
+      {/* Modales - Solo para anfitriones */}
+      {isAnfitrion && (
+      <>
+        <InviteMemberModal
+          isOpen={showInviteModal}
+          onClose={() => setShowInviteModal(false)}
+          onSuccess={handleInviteSuccess}
+          currentMembersCount={members.length}
+          organizacionId={organization?.id}
         />
+
+        <EditOrganizationModal
+          isOpen={showEditModal}
+          onClose={() => setShowEditModal(false)}
+          onSuccess={handleEditSuccess}
+          organization={organization}
+          logoUrl={logoUrl}
+        />
+
+        {/* Modal de confirmación - Expulsar miembro */}
+        {showConfirmRemove && selectedMember && (
+          <ConfirmModal
+            isOpen={showConfirmRemove}
+            onClose={() => {
+              if (!isRemoving) {
+                setShowConfirmRemove(false);
+                setSelectedMember(null);
+              }
+            }}
+            onConfirm={confirmRemoveMember}
+            title="Expulsar Miembro"
+            message={messages.confirmRemoveMember(selectedMember.nombre, selectedMember.email)}
+            type="warning"
+            confirmText={isRemoving ? 'Expulsando...' : 'Sí, Expulsar'}
+            cancelText={buttons.cancel}
+            disabled={isRemoving}
+            closableOnOverlay={!isRemoving}
+          />
+        )}
+
+        {/* Modal de confirmación - Cancelar invitación */}
+        {showConfirmCancelInvitation && selectedMember && (
+          <ConfirmModal
+            isOpen={showConfirmCancelInvitation}
+            onClose={() => {
+              if (!isCancelling) {
+                setShowConfirmCancelInvitation(false);
+                setSelectedMember(null);
+              }
+            }}
+            onConfirm={confirmCancelInvitation}
+            title="Cancelar Invitación"
+            message={messages.confirmCancelInvitation(selectedMember.nombre, selectedMember.email)}
+            type="warning"
+            confirmText={isCancelling ? 'Cancelando...' : 'Sí, Cancelar'}
+            cancelText={buttons.cancel}
+            disabled={isCancelling}
+            closableOnOverlay={!isCancelling}
+          />
+        )}
+
+        {/* Modal de confirmación - Reenviar invitación */}
+        {showConfirmResend && selectedMember && (
+          <ConfirmModal
+            isOpen={showConfirmResend}
+            onClose={() => {
+              if (!isResending) {
+                setShowConfirmResend(false);
+                setSelectedMember(null);
+              }
+            }}
+            onConfirm={confirmResendInvitation}
+            title="Reenviar Invitación"
+            message={messages.confirmResendInvitation(selectedMember.nombre, selectedMember.email)}
+            type="question"
+            confirmText={isResending ? 'Reenviando...' : 'Sí, Reenviar'}
+            cancelText={buttons.cancel}
+            disabled={isResending}
+            closableOnOverlay={!isResending}
+          />
+        )}
+      </>
       )}
 
-      {/* Modal de confirmación - Expulsar miembro */}
-      {showConfirmRemove && selectedMember && (
+      {/* Modal de confirmación - Abandonar organización (para miembros) */}
+      {!isAnfitrion && showConfirmLeave && (
         <ConfirmModal
-          isOpen={showConfirmRemove}
+          isOpen={showConfirmLeave}
           onClose={() => {
-            setShowConfirmRemove(false);
-            setSelectedMember(null);
+            if (!isLeaving) {
+              setShowConfirmLeave(false);
+            }
           }}
-          onConfirm={confirmRemoveMember}
-          title="Expulsar Miembro"
-          message={`¿Estás seguro de expulsar a ${selectedMember.nombre} (${selectedMember.email}) de la organización? Esta acción no se puede deshacer.`}
-          type="warning"
-          confirmText="Sí, Expulsar"
+          onConfirm={confirmLeaveOrganization}
+          title="Abandonar Organización"
+          message={
+            <>
+              <p>¿Estás seguro de que deseas abandonar <strong>{organization.nombre}</strong>?</p>
+              <p style={{ marginTop: '1rem', color: '#d97706' }}>
+                ⚠️ Esta acción no se puede deshacer. Perderás el acceso a la organización y sus recursos.
+              </p>
+            </>
+          }
+          type="danger"
+          confirmText={isLeaving ? 'Abandonando...' : 'Sí, Abandonar'}
           cancelText="Cancelar"
+          disabled={isLeaving}
+          closableOnOverlay={!isLeaving}
         />
       )}
     </div>
