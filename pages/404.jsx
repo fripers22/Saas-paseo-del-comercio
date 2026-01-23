@@ -82,32 +82,6 @@ export default function Custom404() {
               flexWrap: "wrap",
             }}
           >
-            <button
-              onClick={() => router.back()}
-              style={{
-                padding: "0.8rem 2rem",
-                fontSize: "1rem",
-                fontWeight: "600",
-                color: "#fff",
-                background: "#4a90e2",
-                border: "none",
-                borderRadius: "50px",
-                cursor: "pointer",
-                transition: "all 0.3s ease",
-                boxShadow: "0 4px 15px rgba(74, 144, 226, 0.3)",
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.background = "#357abd";
-                e.target.style.transform = "translateY(-2px)";
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.background = "#4a90e2";
-                e.target.style.transform = "translateY(0)";
-              }}
-            >
-              ← Volver atrás
-            </button>
-
             <Link href="/" passHref>
               <button
                 style={{

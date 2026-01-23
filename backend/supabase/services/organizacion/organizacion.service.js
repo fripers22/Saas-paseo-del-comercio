@@ -13,10 +13,12 @@
  * @created 2026-01-15
  */
 
-import * as OrganizacionModel from '../../models/organizacion/Organizacion.model.js';
-import * as ImagenOrganizacionModel from '../../models/organizacion/ImagenOrganizacion.model.js';
-import * as StoreModel from '../../models/tienda/Store.model.js';
+import * as OrganizacionModel from "../../models/organizacion/Organizacion.model.js";
+import * as ImagenOrganizacionModel from "../../models/organizacion/ImagenOrganizacion.model.js";
+import * as StoreModel from "../../models/tienda/Store.model.js";
+import { getImagenesByTienda } from "../../models/imagenes/ImagenTienda.model.js";
 
+// Forzar recompilación de Turbopack - fix export getByTienda
 // =========================================
 // CONSTANTES Y CONFIGURACIÓN
 // =========================================
@@ -25,16 +27,16 @@ import * as StoreModel from '../../models/tienda/Store.model.js';
  * Tipos de imagen que se mapean al frontend
  */
 const IMAGEN_TIPOS_FRONTEND = {
-  BANNER: 'banner',
-  LOGO: 'logo'
+  BANNER: "banner",
+  LOGO: "logo",
 };
 
 /**
  * URLs de imágenes por defecto para fallback
  */
 const DEFAULT_IMAGES = {
-  BANNER: '/assets/backgrounds/default-banner.jpg',
-  LOGO: '/assets/StoreLogos/default-logo.svg'
+  BANNER: "/assets/backgrounds/default-banner.jpg",
+  LOGO: "/assets/StoreLogos/default-logo.svg",
 };
 
 /**
@@ -43,28 +45,28 @@ const DEFAULT_IMAGES = {
 const DEFAULT_SOCIAL_MEDIA = [
   {
     id: 1,
-    name: 'Facebook',
-    url: 'https://facebook.com',
-    icon: 'facebook',
-    color: '#1877F2',
-    handle: '@organizacion'
+    name: "Facebook",
+    url: "https://facebook.com",
+    icon: "facebook",
+    color: "#1877F2",
+    handle: "@organizacion",
   },
   {
     id: 2,
-    name: 'Instagram',
-    url: 'https://instagram.com',
-    icon: 'instagram',
-    color: '#E4405F',
-    handle: '@organizacion'
+    name: "Instagram",
+    url: "https://instagram.com",
+    icon: "instagram",
+    color: "#E4405F",
+    handle: "@organizacion",
   },
   {
     id: 3,
-    name: 'WhatsApp',
-    url: 'https://wa.me',
-    icon: 'whatsapp',
-    color: '#25D366',
-    handle: '+57 XXX XXX XXXX'
-  }
+    name: "WhatsApp",
+    url: "https://wa.me",
+    icon: "whatsapp",
+    color: "#25D366",
+    handle: "+57 XXX XXX XXXX",
+  },
 ];
 
 // =========================================
@@ -82,13 +84,17 @@ function transformarOrganizacionParaFrontend(organizacionDB, imagenesDB) {
 
   // Filtrar y obtener imágenes específicas
   const imagenesFiltradas = imagenesDB || [];
-  const logo = imagenesFiltradas.find(img => img.tipo_imagen === IMAGEN_TIPOS_FRONTEND.LOGO);
-  const banner = imagenesFiltradas.find(img => img.tipo_imagen === IMAGEN_TIPOS_FRONTEND.BANNER);
+  const logo = imagenesFiltradas.find(
+    (img) => img.tipo_imagen === IMAGEN_TIPOS_FRONTEND.LOGO,
+  );
+  const banner = imagenesFiltradas.find(
+    (img) => img.tipo_imagen === IMAGEN_TIPOS_FRONTEND.BANNER,
+  );
 
   return {
     id: organizacionDB.id.toString(), // Convertir bigint a string
-    name: organizacionDB.nombre || 'Organización sin nombre',
-    description: organizacionDB.descripcion || 'Sin descripción disponible',
+    name: organizacionDB.nombre || "Organización sin nombre",
+    description: organizacionDB.descripcion || "Sin descripción disponible",
     bannerImage: banner?.url_imagen || DEFAULT_IMAGES.BANNER,
     logoImage: logo?.url_imagen || DEFAULT_IMAGES.LOGO,
     socialMedia: DEFAULT_SOCIAL_MEDIA, // Mock por ahora
@@ -96,29 +102,71 @@ function transformarOrganizacionParaFrontend(organizacionDB, imagenesDB) {
       tipo: organizacionDB.tipo,
       emailAnfitrion: organizacionDB.email_anfitrion,
       fechaCreacion: organizacionDB.created_at,
-      anfitrionId: organizacionDB.anfitrion_id
-    }
+      anfitrionId: organizacionDB.anfitrion_id,
+    },
   };
 }
 
 /**
  * Transforma una tienda de la base de datos al formato del frontend
  * @param {Object} tiendaDB - Tienda desde la base de datos
- * @returns {Object} Tienda en formato frontend
+ * @returns {Promise<Object>} Tienda en formato frontend
  */
-function transformarTiendaParaFrontend(tiendaDB) {
+async function transformarTiendaParaFrontend(tiendaDB) {
   if (!tiendaDB) return null;
 
-  return {
-    id: tiendaDB.id.toString(),
-    name: tiendaDB.nombre_tienda || 'Tienda sin nombre',
-    farefaImage: '/assets/facades/fachada_tienda_mobile.png', // Mock por ahora
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/1667px-Apple_logo_black.svg.png', // Mock
-    brandIcon: '/assets/brand-icons/default.png', // Mock
-    category: 'General', // Mock - debería venir de categorías
-    description: tiendaDB.descripcion || 'Sin descripción disponible',
-    showBrandIcon: true
-  };
+  try {
+    // Obtener imágenes de la tienda desde la base de datos
+    const imagenes = await getImagenesByTienda(tiendaDB.id);
+
+    // Filtrar imágenes activas
+    const imagenesActivas = imagenes.filter((img) => img.activa === true);
+
+    // Buscar imagen de tipo logo activa
+    const imagenLogo =
+      imagenesActivas.find((img) => img.tipo_imagen === "logo") ||
+      imagenesActivas[0] ||
+      imagenes[0]; // fallback a cualquier imagen
+
+    // URL del logo real o default
+    const logoUrl = imagenLogo?.url_imagen || "/assets/brand-icons/nike.png";
+    const brandIcon = imagenLogo?.url_imagen || "/assets/brand-icons/nike.png";
+
+    console.log(`📸 Tienda ${tiendaDB.id}:`, {
+      totalImagenes: imagenes.length,
+      activas: imagenesActivas.length,
+      logoSeleccionado: imagenLogo?.url_imagen,
+      brandIcon,
+    });
+
+    return {
+      id: tiendaDB.id.toString(),
+      name: tiendaDB.nombre_tienda || "Tienda sin nombre",
+      farefaImage: "/assets/facades/fachada_tienda_mobile.png",
+      logo: logoUrl,
+      brandIcon: brandIcon,
+      category: "General", // TODO: Obtener categoría real
+      description: tiendaDB.descripcion || "Sin descripción disponible",
+      showBrandIcon: true,
+      imagenes: imagenes, // Para debugging
+    };
+  } catch (error) {
+    console.error(
+      `❌ Error al obtener imágenes para tienda ${tiendaDB.id}:`,
+      error,
+    );
+    // Fallback a datos mock
+    return {
+      id: tiendaDB.id.toString(),
+      name: tiendaDB.nombre_tienda || "Tienda sin nombre",
+      farefaImage: "/assets/facades/fachada_tienda_mobile.png",
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/1667px-Apple_logo_black.svg.png",
+      brandIcon: "/assets/brand-icons/nike.png",
+      category: "General",
+      description: tiendaDB.descripcion || "Sin descripción disponible",
+      showBrandIcon: true,
+    };
+  }
 }
 
 // =========================================
@@ -133,7 +181,10 @@ function transformarTiendaParaFrontend(tiendaDB) {
 export async function getOrganizacionCompleta(organizacionId) {
   try {
     // Convertir string a number si es necesario
-    const id = typeof organizacionId === 'string' ? parseInt(organizacionId, 10) : organizacionId;
+    const id =
+      typeof organizacionId === "string"
+        ? parseInt(organizacionId, 10)
+        : organizacionId;
 
     if (isNaN(id)) {
       throw new Error(`ID de organización inválido: ${organizacionId}`);
@@ -147,14 +198,18 @@ export async function getOrganizacionCompleta(organizacionId) {
     }
 
     // 2. Obtener imágenes de la organización
-    const imagenesDB = await ImagenOrganizacionModel.getImagenesByOrganizacion(id);
+    const imagenesDB =
+      await ImagenOrganizacionModel.getImagenesByOrganizacion(id);
 
     // 3. Transformar al formato del frontend
-    const organizacionFrontend = transformarOrganizacionParaFrontend(organizacionDB, imagenesDB);
+    const organizacionFrontend = transformarOrganizacionParaFrontend(
+      organizacionDB,
+      imagenesDB,
+    );
 
     return organizacionFrontend;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en getOrganizacionCompleta:', error);
+    console.error("❌ [SERVICE] Error en getOrganizacionCompleta:", error);
     throw error;
   }
 }
@@ -168,7 +223,10 @@ export async function getOrganizacionCompleta(organizacionId) {
 export async function getTiendasByOrganizacion(organizacionId, options = {}) {
   try {
     // Convertir string a number si es necesario
-    const id = typeof organizacionId === 'string' ? parseInt(organizacionId, 10) : organizacionId;
+    const id =
+      typeof organizacionId === "string"
+        ? parseInt(organizacionId, 10)
+        : organizacionId;
 
     if (isNaN(id)) {
       throw new Error(`ID de organización inválido: ${organizacionId}`);
@@ -181,15 +239,17 @@ export async function getTiendasByOrganizacion(organizacionId, options = {}) {
     const tiendasDB = await StoreModel.getAllStores({
       organizacion_id: id,
       limit: limit,
-      offset: offset
+      offset: offset,
     });
 
     // 2. Transformar cada tienda al formato del frontend
-    const tiendasFrontend = tiendasDB.map(transformarTiendaParaFrontend);
+    const tiendasFrontend = await Promise.all(
+      tiendasDB.map(transformarTiendaParaFrontend),
+    );
 
     return tiendasFrontend;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en getTiendasByOrganizacion:', error);
+    console.error("❌ [SERVICE] Error en getTiendasByOrganizacion:", error);
     throw error;
   }
 }
@@ -206,25 +266,32 @@ export async function getAllOrganizacionesConImagenes(options = {}) {
     // 1. Obtener todas las organizaciones
     const organizacionesDB = await OrganizacionModel.getAllOrganizaciones({
       tipo: tipo,
-      limit: limit
+      limit: limit,
     });
 
     // 2. Para cada organización, obtener sus imágenes
     const organizacionesConImagenes = await Promise.all(
       organizacionesDB.map(async (org) => {
         try {
-          const imagenesDB = await ImagenOrganizacionModel.getImagenesByOrganizacion(org.id);
+          const imagenesDB =
+            await ImagenOrganizacionModel.getImagenesByOrganizacion(org.id);
           return transformarOrganizacionParaFrontend(org, imagenesDB);
         } catch (error) {
-          console.error(`⚠️ Error al obtener imágenes para organización ${org.id}:`, error);
+          console.error(
+            `⚠️ Error al obtener imágenes para organización ${org.id}:`,
+            error,
+          );
           return transformarOrganizacionParaFrontend(org, []);
         }
-      })
+      }),
     );
 
     return organizacionesConImagenes;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en getAllOrganizacionesConImagenes:', error);
+    console.error(
+      "❌ [SERVICE] Error en getAllOrganizacionesConImagenes:",
+      error,
+    );
     throw error;
   }
 }
@@ -237,7 +304,8 @@ export async function getAllOrganizacionesConImagenes(options = {}) {
 export async function getOrganizacionBySlug(slug) {
   try {
     // 1. Buscar organización por nombre (approximación)
-    const organizacionesDB = await OrganizacionModel.getOrganizacionByNombre(slug);
+    const organizacionesDB =
+      await OrganizacionModel.getOrganizacionByNombre(slug);
 
     if (!organizacionesDB || organizacionesDB.length === 0) {
       throw new Error(`Organización con slug "${slug}" no encontrada`);
@@ -247,14 +315,19 @@ export async function getOrganizacionBySlug(slug) {
     const organizacionDB = organizacionesDB[0];
 
     // 2. Obtener imágenes de la organización
-    const imagenesDB = await ImagenOrganizacionModel.getImagenesByOrganizacion(organizacionDB.id);
+    const imagenesDB = await ImagenOrganizacionModel.getImagenesByOrganizacion(
+      organizacionDB.id,
+    );
 
     // 3. Transformar al formato del frontend
-    const organizacionFrontend = transformarOrganizacionParaFrontend(organizacionDB, imagenesDB);
+    const organizacionFrontend = transformarOrganizacionParaFrontend(
+      organizacionDB,
+      imagenesDB,
+    );
 
     return organizacionFrontend;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en getOrganizacionBySlug:', error);
+    console.error("❌ [SERVICE] Error en getOrganizacionBySlug:", error);
     throw error;
   }
 }
@@ -266,7 +339,10 @@ export async function getOrganizacionBySlug(slug) {
  */
 export async function getEstadisticasOrganizacion(organizacionId) {
   try {
-    const id = typeof organizacionId === 'string' ? parseInt(organizacionId, 10) : organizacionId;
+    const id =
+      typeof organizacionId === "string"
+        ? parseInt(organizacionId, 10)
+        : organizacionId;
 
     if (isNaN(id)) {
       throw new Error(`ID de organización inválido: ${organizacionId}`);
@@ -284,7 +360,8 @@ export async function getEstadisticasOrganizacion(organizacionId) {
     const totalTiendas = tiendasDB.length;
 
     // 3. Obtener número de imágenes
-    const imagenesDB = await ImagenOrganizacionModel.getImagenesByOrganizacion(id);
+    const imagenesDB =
+      await ImagenOrganizacionModel.getImagenesByOrganizacion(id);
     const totalImagenes = imagenesDB.length;
 
     return {
@@ -293,10 +370,10 @@ export async function getEstadisticasOrganizacion(organizacionId) {
       totalTiendas: totalTiendas,
       totalImagenes: totalImagenes,
       fechaCreacion: organizacionDB.created_at,
-      tipo: organizacionDB.tipo
+      tipo: organizacionDB.tipo,
     };
   } catch (error) {
-    console.error('❌ [SERVICE] Error en getEstadisticasOrganizacion:', error);
+    console.error("❌ [SERVICE] Error en getEstadisticasOrganizacion:", error);
     throw error;
   }
 }
@@ -313,24 +390,29 @@ export async function buscarOrganizaciones(termino) {
     }
 
     // 1. Buscar por nombre
-    const organizacionesDB = await OrganizacionModel.getOrganizacionByNombre(termino);
+    const organizacionesDB =
+      await OrganizacionModel.getOrganizacionByNombre(termino);
 
     // 2. Para cada organización, obtener imágenes y transformar
     const resultados = await Promise.all(
       organizacionesDB.map(async (org) => {
         try {
-          const imagenesDB = await ImagenOrganizacionModel.getImagenesByOrganizacion(org.id);
+          const imagenesDB =
+            await ImagenOrganizacionModel.getImagenesByOrganizacion(org.id);
           return transformarOrganizacionParaFrontend(org, imagenesDB);
         } catch (error) {
-          console.error(`⚠️ Error al obtener imágenes para organización ${org.id}:`, error);
+          console.error(
+            `⚠️ Error al obtener imágenes para organización ${org.id}:`,
+            error,
+          );
           return transformarOrganizacionParaFrontend(org, []);
         }
-      })
+      }),
     );
 
     return resultados;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en buscarOrganizaciones:', error);
+    console.error("❌ [SERVICE] Error en buscarOrganizaciones:", error);
     throw error;
   }
 }
@@ -345,10 +427,14 @@ export async function buscarOrganizaciones(termino) {
  * @param {Array} imagenesData - Datos de las imágenes
  * @returns {Promise<Object>} Organización creada en formato frontend
  */
-export async function crearOrganizacionCompleta(organizacionData, imagenesData = []) {
+export async function crearOrganizacionCompleta(
+  organizacionData,
+  imagenesData = [],
+) {
   try {
     // 1. Crear organización en la base de datos
-    const organizacionCreada = await OrganizacionModel.createOrganizacion(organizacionData);
+    const organizacionCreada =
+      await OrganizacionModel.createOrganizacion(organizacionData);
 
     console.log(`✅ Organización creada con ID: ${organizacionCreada.id}`);
 
@@ -356,16 +442,19 @@ export async function crearOrganizacionCompleta(organizacionData, imagenesData =
     let imagenesCreadas = [];
     if (imagenesData && imagenesData.length > 0) {
       // Añadir organizacion_id a cada imagen
-      const imagenesConOrganizacionId = imagenesData.map(imagen => ({
+      const imagenesConOrganizacionId = imagenesData.map((imagen) => ({
         ...imagen,
-        organizacion_id: organizacionCreada.id
+        organizacion_id: organizacionCreada.id,
       }));
 
-      imagenesCreadas = await ImagenOrganizacionModel.createImagenesOrganizacion(
-        imagenesConOrganizacionId
+      imagenesCreadas =
+        await ImagenOrganizacionModel.createImagenesOrganizacion(
+          imagenesConOrganizacionId,
+        );
+
+      console.log(
+        `✅ ${imagenesCreadas.length} imagen(es) creada(s) para la organización`,
       );
-      
-      console.log(`✅ ${imagenesCreadas.length} imagen(es) creada(s) para la organización`);
     }
 
     // 3. Vincular automáticamente las tiendas del anfitrión con la organización
@@ -378,38 +467,43 @@ export async function crearOrganizacionCompleta(organizacionData, imagenesData =
 
         // Filtrar solo las que no tienen organización
         const tiendasSinOrganizacion = tiendasDelUsuario.filter(
-          tienda => !tienda.organizacion_id
+          (tienda) => !tienda.organizacion_id,
         );
 
         if (tiendasSinOrganizacion.length > 0) {
           // Actualizar cada tienda para vincularla con la organización
-          const vinculacionPromises = tiendasSinOrganizacion.map(tienda =>
+          const vinculacionPromises = tiendasSinOrganizacion.map((tienda) =>
             StoreModel.updateStore(tienda.id, {
-              organizacion_id: organizacionCreada.id
-            })
+              organizacion_id: organizacionCreada.id,
+            }),
           );
 
           await Promise.all(vinculacionPromises);
-          
-          console.log(`✅ ${tiendasSinOrganizacion.length} tienda(s) vinculada(s) automáticamente a la organización`);
+
+          console.log(
+            `✅ ${tiendasSinOrganizacion.length} tienda(s) vinculada(s) automáticamente a la organización`,
+          );
         } else {
-          console.log('ℹ️ No hay tiendas sin organización para vincular');
+          console.log("ℹ️ No hay tiendas sin organización para vincular");
         }
       } catch (errorVinculacion) {
         // No fallar la creación de la organización si falla la vinculación
-        console.warn('⚠️ Error al vincular tiendas automáticamente:', errorVinculacion);
+        console.warn(
+          "⚠️ Error al vincular tiendas automáticamente:",
+          errorVinculacion,
+        );
       }
     }
 
     // 4. Transformar al formato del frontend
     const organizacionFrontend = transformarOrganizacionParaFrontend(
       organizacionCreada,
-      imagenesCreadas
+      imagenesCreadas,
     );
 
     return organizacionFrontend;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en crearOrganizacionCompleta:', error);
+    console.error("❌ [SERVICE] Error en crearOrganizacionCompleta:", error);
     throw error;
   }
 }
@@ -421,43 +515,53 @@ export async function crearOrganizacionCompleta(organizacionData, imagenesData =
  * @param {Array} nuevasImagenes - Nuevas imágenes a agregar
  * @returns {Promise<Object>} Organización actualizada en formato frontend
  */
-export async function actualizarOrganizacionCompleta(organizacionId, organizacionUpdates, nuevasImagenes = []) {
+export async function actualizarOrganizacionCompleta(
+  organizacionId,
+  organizacionUpdates,
+  nuevasImagenes = [],
+) {
   try {
     // 1. Actualizar organización
     const organizacionActualizada = await OrganizacionModel.updateOrganizacion(
       organizacionId,
-      organizacionUpdates
+      organizacionUpdates,
     );
 
     // 2. Si hay nuevas imágenes, crearlas
     let todasImagenes = [];
     if (nuevasImagenes && nuevasImagenes.length > 0) {
-      const imagenesConOrganizacionId = nuevasImagenes.map(imagen => ({
+      const imagenesConOrganizacionId = nuevasImagenes.map((imagen) => ({
         ...imagen,
-        organizacion_id: organizacionId
+        organizacion_id: organizacionId,
       }));
 
-      const imagenesCreadas = await ImagenOrganizacionModel.createImagenesOrganizacion(
-        imagenesConOrganizacionId
-      );
+      const imagenesCreadas =
+        await ImagenOrganizacionModel.createImagenesOrganizacion(
+          imagenesConOrganizacionId,
+        );
 
       // 3. Obtener todas las imágenes (las nuevas + las existentes)
-      const imagenesExistentes = await ImagenOrganizacionModel.getImagenesByOrganizacion(organizacionId);
+      const imagenesExistentes =
+        await ImagenOrganizacionModel.getImagenesByOrganizacion(organizacionId);
       todasImagenes = [...imagenesExistentes, ...imagenesCreadas];
     } else {
       // Solo obtener imágenes existentes
-      todasImagenes = await ImagenOrganizacionModel.getImagenesByOrganizacion(organizacionId);
+      todasImagenes =
+        await ImagenOrganizacionModel.getImagenesByOrganizacion(organizacionId);
     }
 
     // 4. Transformar al formato del frontend
     const organizacionFrontend = transformarOrganizacionParaFrontend(
       organizacionActualizada,
-      todasImagenes
+      todasImagenes,
     );
 
     return organizacionFrontend;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en actualizarOrganizacionCompleta:', error);
+    console.error(
+      "❌ [SERVICE] Error en actualizarOrganizacionCompleta:",
+      error,
+    );
     throw error;
   }
 }
@@ -482,5 +586,5 @@ export default {
 
   // Constantes
   DEFAULT_IMAGES,
-  DEFAULT_SOCIAL_MEDIA
+  DEFAULT_SOCIAL_MEDIA,
 };

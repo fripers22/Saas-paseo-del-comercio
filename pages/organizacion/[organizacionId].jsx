@@ -60,5 +60,5 @@ export default function OrganizationPage() {
     );
   }
 
-  return <OrganizationPageComponent organizationId={organizacionId || "1"} />;
+  return <OrganizationPageComponent organizationId={organizacionId} />;
 }

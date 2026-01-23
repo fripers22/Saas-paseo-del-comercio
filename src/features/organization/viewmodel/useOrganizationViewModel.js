@@ -66,6 +66,7 @@ export function useOrganizationViewModel(organizationId) {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [notFound, setNotFound] = useState(false);
   const [itemsPerPage, setItemsPerPage] = useState(9);
   const [totalPages, setTotalPages] = useState(1);
 
@@ -85,9 +86,11 @@ export function useOrganizationViewModel(organizationId) {
         if (isMounted) {
           setLoading(true);
           setError(null);
+          setNotFound(false);
         }
 
         // 1. Obtener organización desde la API
+        console.log(`🔍 Fetching organization with ID: ${organizationId}`);
         const orgData = await fetchOrganization(organizationId);
 
         console.log("📥 Datos de organización desde API:", {
@@ -126,17 +129,60 @@ export function useOrganizationViewModel(organizationId) {
 
           // Establecer página 1
           updateStoresForPage(1, storesData, calculatedItemsPerPage);
+          setLoading(false);
         }
       } catch (err) {
+        console.error("❌ Error en loadData del viewmodel:", {
+          message: err.message,
+          statusCode: err.statusCode,
+          organizationId,
+          stack: err.stack,
+          isNotFoundError:
+            err.statusCode === 404 ||
+            err.message?.toLowerCase().includes("no encontrad") ||
+            err.message?.toLowerCase().includes("no se encontr") ||
+            err.message?.toLowerCase().includes("not found") ||
+            err.message?.toLowerCase().includes("404"),
+        });
+
         if (isMounted) {
-          setError(err.message || "Error al cargar la organización");
-          setOrganization(null);
-          setStores([]);
-          setAllStores([]);
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
+          // Enhanced 404 detection with more properties
+          const isNotFound =
+            err.statusCode === 404 ||
+            err.status === 404 ||
+            err.code === 404 ||
+            err.response?.status === 404 ||
+            (typeof err.message === "string" &&
+              (err.message.toLowerCase().includes("no encontrad") ||
+                err.message.toLowerCase().includes("no se encontr") ||
+                err.message.toLowerCase().includes("not found") ||
+                err.message.toLowerCase().includes("404"))) ||
+            (err.apiResponse?.message &&
+              typeof err.apiResponse.message === "string" &&
+              (err.apiResponse.message.toLowerCase().includes("no encontrad") ||
+                err.apiResponse.message
+                  .toLowerCase()
+                  .includes("no se encontr") ||
+                err.apiResponse.message.toLowerCase().includes("not found") ||
+                err.apiResponse.message.toLowerCase().includes("404")));
+
+          // For 404 errors, set notFound immediately but don't set error to prevent flash
+          if (isNotFound) {
+            // Set loading false first to prevent loading flash
+            setLoading(false);
+            setNotFound(true);
+            setError(null); // Don't show error for 404s
+            setOrganization(null);
+            setStores([]);
+            setAllStores([]);
+          } else {
+            // For non-404 errors, show error as usual
+            setLoading(false);
+            setError(err);
+            setOrganization(null);
+            setStores([]);
+            setAllStores([]);
+          }
         }
       }
     }
@@ -232,7 +278,7 @@ export function useOrganizationViewModel(organizationId) {
       setCurrentPage(1);
       updateStoresForPage(1, storesData, calculatedItemsPerPage);
     } catch (err) {
-      setError(err.message || "Error al recargar datos");
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -252,6 +298,7 @@ export function useOrganizationViewModel(organizationId) {
     // Estados
     loading,
     error,
+    notFound,
 
     // Funciones
     goToPage,

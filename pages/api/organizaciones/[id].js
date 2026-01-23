@@ -13,7 +13,7 @@
  */
 
 import { supabaseAdmin } from "../../../backend/supabase/config/supabase.client.config.js";
-import organizacionService from '../../../backend/supabase/services/organizacion/organizacion.service.js';
+import organizacionService from "../../../backend/supabase/services/organizacion/organizacion.service.js";
 
 /**
  * Handler principal de la API
@@ -23,15 +23,15 @@ import organizacionService from '../../../backend/supabase/services/organizacion
 export default async function handler(req, res) {
   // Enrutar según el método HTTP
   switch (req.method) {
-    case 'GET':
+    case "GET":
       return handleGet(req, res);
-    case 'PUT':
+    case "PUT":
       return handlePut(req, res);
     default:
       return res.status(405).json({
         success: false,
-        error: 'Método no permitido',
-        message: 'Solo se permiten GET y PUT'
+        error: "Método no permitido",
+        message: "Solo se permiten GET y PUT",
       });
   }
 }
@@ -40,7 +40,6 @@ export default async function handler(req, res) {
  * GET - Obtener organización por ID
  */
 async function handleGet(req, res) {
-
   try {
     const { id } = req.query;
 
@@ -221,8 +220,8 @@ async function handlePut(req, res) {
     if (!id) {
       return res.status(400).json({
         success: false,
-        error: 'ID requerido',
-        message: 'Se requiere el ID de la organización'
+        error: "ID requerido",
+        message: "Se requiere el ID de la organización",
       });
     }
 
@@ -231,8 +230,8 @@ async function handlePut(req, res) {
     if (isNaN(organizacionId)) {
       return res.status(400).json({
         success: false,
-        error: 'ID inválido',
-        message: 'El ID debe ser un número'
+        error: "ID inválido",
+        message: "El ID debe ser un número",
       });
     }
 
@@ -243,34 +242,41 @@ async function handlePut(req, res) {
       if (!nombre || nombre.trim().length === 0) {
         return res.status(400).json({
           success: false,
-          error: 'Nombre inválido',
-          message: 'El nombre no puede estar vacío'
+          error: "Nombre inválido",
+          message: "El nombre no puede estar vacío",
         });
       }
       if (nombre.length > 100) {
         return res.status(400).json({
           success: false,
-          error: 'Nombre muy largo',
-          message: 'El nombre no puede exceder 100 caracteres'
+          error: "Nombre muy largo",
+          message: "El nombre no puede exceder 100 caracteres",
         });
       }
       updates.nombre = nombre.trim();
     }
 
     if (tipo !== undefined) {
-      const tiposValidos = ['fundacion', 'asociacion', 'cooperativa', 'empresa', 'comunidad', 'otro'];
+      const tiposValidos = [
+        "fundacion",
+        "asociacion",
+        "cooperativa",
+        "empresa",
+        "comunidad",
+        "otro",
+      ];
       if (!tiposValidos.includes(tipo)) {
         return res.status(400).json({
           success: false,
-          error: 'Tipo inválido',
-          message: `El tipo debe ser uno de: ${tiposValidos.join(', ')}`
+          error: "Tipo inválido",
+          message: `El tipo debe ser uno de: ${tiposValidos.join(", ")}`,
         });
       }
       if (tipo.length > 50) {
         return res.status(400).json({
           success: false,
-          error: 'Tipo muy largo',
-          message: 'El tipo no puede exceder 50 caracteres'
+          error: "Tipo muy largo",
+          message: "El tipo no puede exceder 50 caracteres",
         });
       }
       updates.tipo = tipo.trim();
@@ -280,15 +286,15 @@ async function handlePut(req, res) {
       if (!descripcion || descripcion.trim().length === 0) {
         return res.status(400).json({
           success: false,
-          error: 'Descripción inválida',
-          message: 'La descripción no puede estar vacía'
+          error: "Descripción inválida",
+          message: "La descripción no puede estar vacía",
         });
       }
       if (descripcion.length > 500) {
         return res.status(400).json({
           success: false,
-          error: 'Descripción muy larga',
-          message: 'La descripción no puede exceder 500 caracteres'
+          error: "Descripción muy larga",
+          message: "La descripción no puede exceder 500 caracteres",
         });
       }
       updates.descripcion = descripcion.trim();
@@ -302,37 +308,37 @@ async function handlePut(req, res) {
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({
         success: false,
-        error: 'Sin cambios',
-        message: 'No se proporcionaron campos para actualizar'
+        error: "Sin cambios",
+        message: "No se proporcionaron campos para actualizar",
       });
     }
 
     // Actualizar usando el servicio
-    const organizacionActualizada = await organizacionService.actualizarOrganizacionCompleta(
-      organizacionId,
-      updates
-    );
+    const organizacionActualizada =
+      await organizacionService.actualizarOrganizacionCompleta(
+        organizacionId,
+        updates,
+      );
 
     // Respuesta exitosa
     return res.status(200).json({
       success: true,
       data: organizacionActualizada,
-      message: 'Organización actualizada exitosamente',
+      message: "Organización actualizada exitosamente",
       metadata: {
         id: organizacionId,
         updatedFields: Object.keys(updates),
-        timestamp: new Date().toISOString()
-      }
+        timestamp: new Date().toISOString(),
+      },
     });
-
   } catch (error) {
-    console.error('❌ Error al actualizar organización:', error);
+    console.error("❌ Error al actualizar organización:", error);
 
     return res.status(500).json({
       success: false,
-      error: error.message || 'Error al actualizar organización',
-      message: 'No fue posible actualizar la organización en la base de datos',
-      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      error: error.message || "Error al actualizar organización",
+      message: "No fue posible actualizar la organización en la base de datos",
+      details: process.env.NODE_ENV === "development" ? error.stack : undefined,
     });
   }
 }
