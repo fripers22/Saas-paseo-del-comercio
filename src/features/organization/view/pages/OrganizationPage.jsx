@@ -34,7 +34,6 @@ export default function OrganizationPage({ organizationId = "1" }) {
 
   const handleStoreClick = (store) => {
     // Aquí podrías navegar a la página de detalle de la tienda
-    console.log("Clicked store:", store);
     // Ejemplo: router.push(`/tienda/${store.id}`);
   };
 

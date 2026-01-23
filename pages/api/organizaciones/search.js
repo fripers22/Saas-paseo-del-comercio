@@ -96,8 +96,6 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error en /api/organizaciones/search:', error);
-
     // Manejar diferentes tipos de errores
     let statusCode = 500;
     let errorMessage = 'Error al buscar organizaciones';

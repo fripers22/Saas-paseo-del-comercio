@@ -1,10 +1,10 @@
 /**
  * =========================================
- * MIDDLEWARE DE CLERK PARA NEXT.JS
+ * PROXY DE CLERK PARA NEXT.JS 16+
  * =========================================
  * 
- * Este archivo es REQUERIDO para que getAuth() funcione en las APIs
- * Debe estar en la raíz del proyecto o en src/ si usas directorio src
+ * Este archivo reemplaza middleware.js en Next.js 16
+ * Es REQUERIDO para que getAuth() funcione en las APIs
  * 
  * @see https://clerk.com/docs/references/nextjs/clerk-middleware
  */

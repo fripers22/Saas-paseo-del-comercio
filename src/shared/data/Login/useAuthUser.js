@@ -62,15 +62,23 @@ export function useAuthUser() {
       setError(null);
 
       // Sincronizar con base de datos (crear o actualizar)
-      await syncUserWithDatabase(clerkUser);
+      const syncResult = await syncUserWithDatabase(clerkUser);
 
-      // Obtener datos completos de Supabase
-      const userData = await getAuthenticatedUserData(clerkUser.id);
-      setDbUser(userData);
+      // Obtener datos completos de Supabase (si la sincronización funcionó)
+      if (syncResult) {
+        try {
+          const userData = await getAuthenticatedUserData(clerkUser.id);
+          setDbUser(userData);
+        } catch (err) {
+          // Si falla obtener de Supabase, usar datos de Clerk
+          setDbUser(syncResult);
+        }
+      }
 
     } catch (err) {
-      console.error('❌ Error cargando datos de usuario:', err);
+      console.warn('⚠️ Error de sincronización:', err.message);
       setError(err.message);
+      // La app continúa funcionando aunque falle
     } finally {
       setIsLoading(false);
     }

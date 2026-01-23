@@ -12,10 +12,7 @@ export default function FunctionalDashboard({ activeSection }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleProductClick = (product) => {
-    const result = registerProductClick(product.id);
-    if (result.success) {
-      console.log(`🎯 Click registrado en ${product.name}: ${result.productTotal} clicks totales`);
-    }
+    registerProductClick(product.id);
     setSelectedProduct(product);
     setIsModalOpen(true);
   };

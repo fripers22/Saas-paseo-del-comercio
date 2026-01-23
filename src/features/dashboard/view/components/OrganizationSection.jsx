@@ -17,6 +17,7 @@ const OrganizationSection = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isVerifying, setIsVerifying] = useState(true);
   const { dbUser, clerkUser } = useAuthUser();
 
   // Detectar tema oscuro
@@ -36,37 +37,105 @@ const OrganizationSection = () => {
     return () => observer.disconnect();
   }, []);
 
-  // Cargar datos iniciales
+  // Cargar datos iniciales solo cuando dbUser esté disponible
   useEffect(() => {
-    loadData();
-  }, [dbUser]);
+    console.log('🔵 [OrganizationSection] useEffect - Verificando usuarios:', {
+      tieneDbUser: !!dbUser,
+      tieneClerkUser: !!clerkUser,
+      dbUserId: dbUser?.id,
+      clerkUserId: clerkUser?.id
+    });
+    
+    // Solo cargar si tenemos dbUser disponible
+    if (dbUser && clerkUser) {
+      console.log('✅ [OrganizationSection] Usuarios disponibles, llamando loadData...');
+      loadData();
+    } else {
+      console.log('⏳ [OrganizationSection] Esperando usuarios...');
+    }
+  }, [dbUser, clerkUser]);
 
   const loadData = async () => {
+    console.log('🔄 [OrganizationSection] Iniciando loadData...');
     setIsLoading(true);
+    setIsVerifying(true);
     try {
       const user = getCurrentUser();
+      console.log('👤 [OrganizationSection] Usuario actual:', user);
       setCurrentUser(user);
+      
+      console.log('🔍 [OrganizationSection] Buscando organización con:', {
+        dbUserId: dbUser?.id,
+        clerkUserId: clerkUser?.id
+      });
       
       // Verificar organización desde las tiendas del usuario
       const org = await fetchOrganizationFromAPI(dbUser?.id, clerkUser?.id);
-      setOrganization(org);
+      
+      console.log('📊 [OrganizationSection] Resultado de fetchOrganizationFromAPI:', org);
+      
+      if (org) {
+        console.log('✅ [OrganizationSection] Organización encontrada:');
+        console.log('   - ID:', org.id);
+        console.log('   - Nombre:', org.name);
+        console.log('   - anfitrion_id:', org.metadata?.anfitrionId);
+        console.log('   - dbUserId actual:', dbUser?.id);
+        console.log('   - ¿Coinciden?:', org.metadata?.anfitrionId === dbUser?.id);
+        setOrganization(org);
+      } else {
+        console.log('⚠️ [OrganizationSection] No se encontró organización');
+        setOrganization(null);
+      }
     } catch (error) {
-      console.error('Error al cargar datos de organización:', error);
+      console.error('❌ [OrganizationSection] Error en loadData:', error);
       setOrganization(null);
     } finally {
       setIsLoading(false);
+      setIsVerifying(false);
+      console.log('🏁 [OrganizationSection] loadData completado');
     }
   };
 
-  const handleOrganizationCreated = () => {
-    loadData();
+  const handleOrganizationCreated = async (newOrg) => {
+    // Esperar un momento para que la BD se sincronice completamente
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    // Intentar cargar la organización con retry
+    let attempts = 0;
+    const maxAttempts = 3;
+    
+    while (attempts < maxAttempts) {
+      try {
+        const org = await fetchOrganizationFromAPI(dbUser?.id, clerkUser?.id);
+        
+        if (org && org.id === newOrg.id) {
+          // Organización encontrada y validada
+          setOrganization(org);
+          setShowCreateModal(false);
+          return;
+        }
+        
+        // Si no se encontró, esperar antes de reintentar
+        if (attempts < maxAttempts - 1) {
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+      } catch (error) {
+        // Silenciar error y continuar con los reintentos
+      }
+      
+      attempts++;
+    }
+    
+    // Si después de todos los intentos no se pudo cargar, recargar toda la data
+    await loadData();
     setShowCreateModal(false);
   };
 
   // ========================================
-  // RENDERIZADO: Cargando
+  // RENDERIZADO: Cargando o Verificando
   // ========================================
-  if (isLoading) {
+  // Mostrar loading si está cargando, verificando, o si aún no hay dbUser
+  if (isLoading || isVerifying || !dbUser) {
     return (
       <div style={{
         display: 'flex',
@@ -172,7 +241,7 @@ const OrganizationSection = () => {
             color: isDarkMode ? '#ffffff' : '#1f2937',
             marginBottom: '0.75rem'
           }}>
-            No tienes una organización creada
+            No tienes una organización
           </h2>
           
           <p style={{
@@ -182,7 +251,7 @@ const OrganizationSection = () => {
             lineHeight: '1.6',
             marginBottom: '2rem'
           }}>
-            Crea una organización para invitar miembros, gestionar tu equipo y colaborar en tus tiendas y productos.
+            No eres anfitrión ni miembro de ninguna organización actualmente. Crea una organización para invitar miembros y gestionar tu equipo.
           </p>
           
           <button

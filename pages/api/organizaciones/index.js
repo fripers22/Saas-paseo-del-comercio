@@ -98,8 +98,6 @@ async function handleGet(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error en /api/organizaciones:', error);
-
     return res.status(500).json({
       success: false,
       error: error.message || 'Error al obtener organizaciones',
@@ -210,8 +208,6 @@ async function handlePost(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error al crear organización:', error);
-
     return res.status(500).json({
       success: false,
       error: error.message || 'Error al crear organización',

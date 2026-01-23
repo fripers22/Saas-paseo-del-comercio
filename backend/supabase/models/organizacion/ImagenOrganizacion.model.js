@@ -66,7 +66,6 @@ export async function getImagenesByOrganizacion(organizacionId) {
     if (error) throw error;
     return data || [];
   } catch (error) {
-    console.error('❌ Error al obtener imágenes de organización:', error);
     throw error;
   }
 }
@@ -87,7 +86,6 @@ export async function getImagenById(id) {
     if (error) throw error;
     return data;
   } catch (error) {
-    console.error('❌ Error al obtener imagen:', error);
     throw error;
   }
 }
@@ -110,7 +108,6 @@ export async function getImagenesByTipo(organizacionId, tipoImagen) {
     if (error) throw error;
     return data || [];
   } catch (error) {
-    console.error('❌ Error al obtener imágenes por tipo:', error);
     throw error;
   }
 }
@@ -133,7 +130,6 @@ export async function getLogoOrganizacion(organizacionId) {
     if (error && error.code !== 'PGRST116') throw error; // PGRST116 = no rows returned
     return data || null;
   } catch (error) {
-    console.error('❌ Error al obtener logo de organización:', error);
     return null;
   }
 }
@@ -156,7 +152,6 @@ export async function getBannerOrganizacion(organizacionId) {
     if (error && error.code !== 'PGRST116') throw error;
     return data || null;
   } catch (error) {
-    console.error('❌ Error al obtener banner de organización:', error);
     return null;
   }
 }
@@ -177,7 +172,6 @@ export async function createImagenOrganizacion(imagenData) {
     if (error) throw error;
     return data;
   } catch (error) {
-    console.error('❌ Error al crear imagen de organización:', error);
     throw error;
   }
 }
@@ -197,7 +191,6 @@ export async function createImagenesOrganizacion(imagenesData) {
     if (error) throw error;
     return data || [];
   } catch (error) {
-    console.error('❌ Error al crear múltiples imágenes de organización:', error);
     throw error;
   }
 }
@@ -220,7 +213,6 @@ export async function updateImagenOrganizacion(id, updates) {
     if (error) throw error;
     return data;
   } catch (error) {
-    console.error('❌ Error al actualizar imagen de organización:', error);
     throw error;
   }
 }
@@ -240,7 +232,6 @@ export async function deleteImagenOrganizacion(id) {
     if (error) throw error;
     return true;
   } catch (error) {
-    console.error('❌ Error al eliminar imagen de organización:', error);
     throw error;
   }
 }
@@ -260,7 +251,6 @@ export async function deleteAllImagenesByOrganizacion(organizacionId) {
     if (error) throw error;
     return true;
   } catch (error) {
-    console.error('❌ Error al eliminar imágenes de organización:', error);
     throw error;
   }
 }
@@ -280,7 +270,6 @@ export async function existsImagen(id) {
 
     return !error && data !== null;
   } catch (error) {
-    console.error('❌ Error al verificar existencia de imagen:', error);
     return false;
   }
 }

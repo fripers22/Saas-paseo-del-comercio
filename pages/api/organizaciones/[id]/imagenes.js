@@ -42,17 +42,52 @@ function parseForm(req) {
 }
 
 /**
+ * GET - Obtener imágenes de una organización
+ */
+async function handleGet(req, res) {
+  try {
+    const { id } = req.query;
+
+    if (!id || isNaN(Number(id))) {
+      return res.status(400).json({
+        success: false,
+        message: 'ID de organización inválido'
+      });
+    }
+
+    const imagenes = await ImagenOrganizacionModel.getByOrganizacion(Number(id));
+
+    return res.status(200).json({
+      success: true,
+      data: imagenes || []
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: 'Error al obtener las imágenes de la organización',
+      error: error.message
+    });
+  }
+}
+
+/**
  * Handler principal de la API
  */
 export default async function handler(req, res) {
+  // Enrutar según el método HTTP
+  if (req.method === 'GET') {
+    return handleGet(req, res);
+  }
+  
   if (req.method !== 'POST') {
     return res.status(405).json({
       success: false,
       error: 'Método no permitido',
-      message: 'Solo se permite POST'
+      message: 'Solo se permiten GET y POST'
     });
   }
 
+  // Resto del código POST...
   try {
     const { id } = req.query;
 
@@ -76,6 +111,7 @@ export default async function handler(req, res) {
 
     // Verificar que la organización existe
     const organizacionExiste = await OrganizacionModel.exists(organizacionId);
+    
     if (!organizacionExiste) {
       return res.status(404).json({
         success: false,
@@ -87,7 +123,7 @@ export default async function handler(req, res) {
     // Parsear formulario
     const { fields, files } = await parseForm(req);
     
-    const file = files.imagen?.[0] || files.imagen || files.logo?.[0] || files.logo;
+    const file = files.imagen?.[0] || files.imagen || files.logo?.[0] || files.logo || files.file?.[0] || files.file;
     const tipoImagen = fields.tipo_imagen?.[0] || fields.tipo_imagen || 'logo';
     const alt = fields.alt?.[0] || fields.alt || `${tipoImagen} de organización`;
 
@@ -142,6 +178,7 @@ export default async function handler(req, res) {
     // Si es logo, eliminar logo anterior (solo puede haber uno)
     if (tipoImagen === 'logo') {
       const logoAnterior = await ImagenOrganizacionModel.getLogo(organizacionId);
+      
       if (logoAnterior) {
         // Eliminar del bucket S3
         await imageStorageService.deleteImageByUrl(logoAnterior.url_imagen);
@@ -183,8 +220,6 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error al subir imagen de organización:', error);
-
     return res.status(500).json({
       success: false,
       error: error.message || 'Error al subir imagen',

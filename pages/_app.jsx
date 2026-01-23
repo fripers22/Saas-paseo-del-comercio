@@ -87,16 +87,11 @@ import { ToastProvider } from '../src/shared/components/Toast';
 
 function MyApp({ Component, pageProps }) {
   
-  // Capturar errores de renderizado
+  // Capturar errores de renderizado (silencioso en producción)
   if (typeof window !== 'undefined') {
-    window.addEventListener('error', (event) => {
-      console.error('❌ [Error Global]:', event.error?.message || event.message);
-      console.error('📍 Stack:', event.error?.stack);
-    });
+    window.addEventListener('error', () => {});
     
-    window.addEventListener('unhandledrejection', (event) => {
-      console.error('❌ [Promise Rejection]:', event.reason);
-    });
+    window.addEventListener('unhandledrejection', () => {});
   }
   
 return (

@@ -36,11 +36,8 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
       try {
         const response = await fetch('/api/organizaciones/tipos');
         
-        // Verificar que la respuesta sea JSON
         const contentType = response.headers.get('content-type');
         if (!contentType || !contentType.includes('application/json')) {
-          console.warn('El endpoint /api/organizaciones/tipos no está disponible, usando tipos por defecto');
-          // Tipos por defecto
           setTiposOrganizacion([
             { value: 'fundacion', label: 'Fundación' },
             { value: 'asociacion', label: 'Asociación' },
@@ -56,8 +53,6 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
           const result = await response.json();
           setTiposOrganizacion(result.data || []);
         } else {
-          console.error('Error al cargar tipos de organización');
-          // Tipos por defecto en caso de error
           setTiposOrganizacion([
             { value: 'fundacion', label: 'Fundación' },
             { value: 'asociacion', label: 'Asociación' },
@@ -68,8 +63,6 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
           ]);
         }
       } catch (error) {
-        console.error('Error al cargar tipos:', error);
-        // Tipos por defecto en caso de error
         setTiposOrganizacion([
           { value: 'fundacion', label: 'Fundación' },
           { value: 'asociacion', label: 'Asociación' },
@@ -198,7 +191,12 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
       
       // Subir logo si hay
       if (formData.logo && logoPreview) {
-        await uploadOrganizationLogo(logoPreview, `Logo de ${formData.nombre}`);
+        try {
+          await uploadOrganizationLogo(newOrg.id, logoPreview, `Logo de ${formData.nombre}`);
+        } catch (logoError) {
+          // No lanzar el error para que la organización se cree de todos modos
+          alert(`Organización creada, pero hubo un error al subir el logo: ${logoError.message}`);
+        }
       }
       
       // Notificar éxito
@@ -209,7 +207,6 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
       setShowPolicies(false);
       onClose();
     } catch (error) {
-      console.error('Error al crear organización:', error);
       alert(`Error: ${error.message || 'Error al crear la organización. Intenta nuevamente.'}`);
     } finally {
       setIsLoading(false);

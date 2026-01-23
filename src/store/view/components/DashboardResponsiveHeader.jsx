@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useTheme } from '../../../shared/context/ThemeContext';
+import { NotificationBell } from '../../../shared/components/Notifications';
 // CSS importado en _app.jsx
 
 const DashboardResponsiveHeader = ({ 
@@ -57,9 +58,7 @@ const DashboardResponsiveHeader = ({
 
         {/* ⚡ Acciones del header (desktop) */}
         <div className="dashboard-header-actions dashboard-header-actions-desktop">
-          <button className="dashboard-action-btn" title="Notificaciones">
-            <span className="action-icon">🔔</span>
-          </button>
+          <NotificationBell />
           <button 
             className="dashboard-action-btn dashboard-theme-toggle" 
             title={isDark ? "Modo claro" : "Modo oscuro"}
@@ -124,9 +123,7 @@ const DashboardResponsiveHeader = ({
 
         {/* Acciones 25% */}
         <div className="dashboard-header-actions-mobile">
-          <button className="dashboard-action-btn-mobile" title="Notificaciones">
-            <span className="action-icon">🔔</span>
-          </button>
+          <NotificationBell />
           <button 
             className="dashboard-action-btn-mobile dashboard-theme-toggle" 
             title={isDark ? "Modo claro" : "Modo oscuro"}

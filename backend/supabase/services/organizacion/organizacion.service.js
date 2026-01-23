@@ -154,7 +154,6 @@ export async function getOrganizacionCompleta(organizacionId) {
 
     return organizacionFrontend;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en getOrganizacionCompleta:', error);
     throw error;
   }
 }
@@ -189,7 +188,6 @@ export async function getTiendasByOrganizacion(organizacionId, options = {}) {
 
     return tiendasFrontend;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en getTiendasByOrganizacion:', error);
     throw error;
   }
 }
@@ -201,12 +199,30 @@ export async function getTiendasByOrganizacion(organizacionId, options = {}) {
  */
 export async function getAllOrganizacionesConImagenes(options = {}) {
   try {
-    const { tipo, limit = 20 } = options;
+    const { tipo, limit = 20, anfitrion_id } = options;
+
+    console.log('🔍 [organizacion.service] getAllOrganizacionesConImagenes llamado con:', {
+      tipo,
+      limit,
+      anfitrion_id,
+      anfitrion_id_type: typeof anfitrion_id
+    });
 
     // 1. Obtener todas las organizaciones
     const organizacionesDB = await OrganizacionModel.getAllOrganizaciones({
       tipo: tipo,
-      limit: limit
+      limit: limit,
+      anfitrion_id: anfitrion_id
+    });
+
+    console.log('📋 [organizacion.service] Organizaciones obtenidas de BD:', organizacionesDB.length);
+    organizacionesDB.forEach((org, index) => {
+      console.log(`   Org ${index}:`, {
+        id: org.id,
+        nombre: org.nombre,
+        anfitrion_id: org.anfitrion_id,
+        anfitrion_id_type: typeof org.anfitrion_id
+      });
     });
 
     // 2. Para cada organización, obtener sus imágenes
@@ -216,15 +232,16 @@ export async function getAllOrganizacionesConImagenes(options = {}) {
           const imagenesDB = await ImagenOrganizacionModel.getImagenesByOrganizacion(org.id);
           return transformarOrganizacionParaFrontend(org, imagenesDB);
         } catch (error) {
-          console.error(`⚠️ Error al obtener imágenes para organización ${org.id}:`, error);
           return transformarOrganizacionParaFrontend(org, []);
         }
       })
     );
 
+    console.log('✅ [organizacion.service] Organizaciones transformadas:', organizacionesConImagenes.length);
+
     return organizacionesConImagenes;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en getAllOrganizacionesConImagenes:', error);
+    console.error('❌ [organizacion.service] Error:', error);
     throw error;
   }
 }
@@ -254,7 +271,6 @@ export async function getOrganizacionBySlug(slug) {
 
     return organizacionFrontend;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en getOrganizacionBySlug:', error);
     throw error;
   }
 }
@@ -296,7 +312,6 @@ export async function getEstadisticasOrganizacion(organizacionId) {
       tipo: organizacionDB.tipo
     };
   } catch (error) {
-    console.error('❌ [SERVICE] Error en getEstadisticasOrganizacion:', error);
     throw error;
   }
 }
@@ -322,7 +337,6 @@ export async function buscarOrganizaciones(termino) {
           const imagenesDB = await ImagenOrganizacionModel.getImagenesByOrganizacion(org.id);
           return transformarOrganizacionParaFrontend(org, imagenesDB);
         } catch (error) {
-          console.error(`⚠️ Error al obtener imágenes para organización ${org.id}:`, error);
           return transformarOrganizacionParaFrontend(org, []);
         }
       })
@@ -330,7 +344,6 @@ export async function buscarOrganizaciones(termino) {
 
     return resultados;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en buscarOrganizaciones:', error);
     throw error;
   }
 }
@@ -350,8 +363,6 @@ export async function crearOrganizacionCompleta(organizacionData, imagenesData =
     // 1. Crear organización en la base de datos
     const organizacionCreada = await OrganizacionModel.createOrganizacion(organizacionData);
 
-    console.log(`✅ Organización creada con ID: ${organizacionCreada.id}`);
-
     // 2. Si hay imágenes, crearlas
     let imagenesCreadas = [];
     if (imagenesData && imagenesData.length > 0) {
@@ -364,8 +375,6 @@ export async function crearOrganizacionCompleta(organizacionData, imagenesData =
       imagenesCreadas = await ImagenOrganizacionModel.createImagenesOrganizacion(
         imagenesConOrganizacionId
       );
-      
-      console.log(`✅ ${imagenesCreadas.length} imagen(es) creada(s) para la organización`);
     }
 
     // 3. Vincular automáticamente las tiendas del anfitrión con la organización
@@ -390,14 +399,9 @@ export async function crearOrganizacionCompleta(organizacionData, imagenesData =
           );
 
           await Promise.all(vinculacionPromises);
-          
-          console.log(`✅ ${tiendasSinOrganizacion.length} tienda(s) vinculada(s) automáticamente a la organización`);
-        } else {
-          console.log('ℹ️ No hay tiendas sin organización para vincular');
         }
       } catch (errorVinculacion) {
         // No fallar la creación de la organización si falla la vinculación
-        console.warn('⚠️ Error al vincular tiendas automáticamente:', errorVinculacion);
       }
     }
 
@@ -409,7 +413,6 @@ export async function crearOrganizacionCompleta(organizacionData, imagenesData =
 
     return organizacionFrontend;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en crearOrganizacionCompleta:', error);
     throw error;
   }
 }
@@ -457,7 +460,6 @@ export async function actualizarOrganizacionCompleta(organizacionId, organizacio
 
     return organizacionFrontend;
   } catch (error) {
-    console.error('❌ [SERVICE] Error en actualizarOrganizacionCompleta:', error);
     throw error;
   }
 }

@@ -6,6 +6,7 @@ import { useNavigate } from '../../../lib/navigation';
 import { useFlexibleTheme } from '../../context/useFlexibleTheme';
 import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
 import filtrosData from '../../data/Filtro/index.js';
+import { NotificationBell } from '../Notifications';
 
 export function Header({ onNavigate }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -212,6 +213,9 @@ const handleSearch = (e) => {
 
         {/* Contenedor Derecho: Tema + Auth */}
         <div className="header-right">
+          
+          {/* Campana de notificaciones - Solo si está autenticado */}
+          {isSignedIn && <NotificationBell />}
                     
           {/* Botón Crear Tienda - Solo si el usuario está autenticado y NO tiene tienda */}
           {isSignedIn && hasStore === false && (

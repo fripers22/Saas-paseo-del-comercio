@@ -50,7 +50,6 @@ export default function ProductsSection({ onProductClick }) {
 
   const handleEditProduct = (e, product) => {
     e.stopPropagation();
-    console.log('✏️ Editando producto:', product);
     setSelectedProduct(product);
     setShowEditModal(true);
   };

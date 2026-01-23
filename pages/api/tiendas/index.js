@@ -31,7 +31,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { categoria, search, destacadas, limit } = req.query;
+    const { categoria, search, destacadas, limit, id_propietario } = req.query;
 
     let query = supabaseAdmin
       .from('tienda')
@@ -41,12 +41,19 @@ export default async function handler(req, res) {
         descripcion,
         redes_sociales,
         fecha_creacion,
+        organizacion_id,
+        id_propietario,
         imagen_tienda!imagen_tienda_tienda_id_fkey (
           url_imagen,
           tipo_imagen,
           activa
         )
       `);
+
+    // Filtro por propietario
+    if (id_propietario) {
+      query = query.eq('id_propietario', parseInt(id_propietario));
+    }
 
     // Filtro por categoría: tiendas que tengan al menos un producto de esa categoría
     if (categoria) {
@@ -125,7 +132,6 @@ export default async function handler(req, res) {
     const { data, error } = await query;
 
     if (error) {
-      console.error('Error al obtener tiendas:', error);
       return res.status(500).json({ 
         error: 'Error al obtener tiendas',
         details: error.message 
@@ -147,6 +153,8 @@ export default async function handler(req, res) {
         description: t.descripcion, // Alias para compatibilidad
         redesSociales: t.redes_sociales,
         fechaCreacion: t.fecha_creacion,
+        organizacion_id: t.organizacion_id,
+        id_propietario: t.id_propietario,
         logo: logoImage?.url_imagen || null,
         image: logoImage?.url_imagen || null // Alias para compatibilidad
       };
@@ -159,7 +167,6 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('Error en /api/tiendas:', error);
     return res.status(500).json({ 
       error: 'Error interno del servidor',
       details: error.message 

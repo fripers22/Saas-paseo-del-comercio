@@ -71,14 +71,9 @@ export default async function handler(req, res) {
       });
     }
 
-    console.log(
-      `🔍 Buscando tiendas para organización ID: ${organizacionId}, página: ${pageNumber}, límite: ${limitNumber}`,
-    );
-
     // Calcular offset para paginación
     const offset = (pageNumber - 1) * limitNumber;
 
-    // 1. Obtener tiendas de la organización con paginación
     // 1. Obtener tiendas de la organización con paginación
     const {
       data: tiendas,
@@ -91,33 +86,7 @@ export default async function handler(req, res) {
       .range(offset, offset + limitNumber - 1)
       .order("fecha_creacion", { ascending: false });
 
-    console.log("📊 Respuesta de Supabase - Tiendas:", {
-      tieneDatos: !!tiendas,
-      esArray: Array.isArray(tiendas),
-      cantidad: tiendas ? tiendas.length : 0,
-      count,
-      error: tiendasError,
-      organizacionId,
-      timestamp: new Date().toISOString(),
-    });
-
-    // Log columnas disponibles si hay datos
-    if (tiendas && tiendas.length > 0) {
-      console.log(
-        "📋 Columnas disponibles en tienda:",
-        Object.keys(tiendas[0]),
-      );
-    }
-
     if (tiendasError) {
-      console.error("❌ Error detallado al obtener tiendas:", {
-        error: tiendasError,
-        organizacionId,
-        page: pageNumber,
-        limit: limitNumber,
-        offset,
-        timestamp: new Date().toISOString(),
-      });
       return res.status(500).json({
         success: false,
         error: "Error al obtener tiendas",
@@ -128,10 +97,6 @@ export default async function handler(req, res) {
     // 2. Transformar tiendas al formato del frontend
     const tiendasTransformadas = (tiendas || []).map(
       transformarTiendaParaFrontend,
-    );
-
-    console.log(
-      `✅ Tiendas transformadas: ${tiendasTransformadas.length} tiendas`,
     );
 
     // 3. Calcular información de paginación
@@ -157,8 +122,6 @@ export default async function handler(req, res) {
       },
     });
   } catch (error) {
-    console.error("❌ Error en /api/organizaciones/[id]/tiendas:", error);
-
     return res.status(500).json({
       success: false,
       error: error.message || "Error interno del servidor",
@@ -175,7 +138,6 @@ export default async function handler(req, res) {
 function transformarTiendaParaFrontend(tienda) {
   // Validar que tienda no sea null/undefined
   if (!tienda) {
-    console.warn("⚠️ Tienda es null/undefined en transformación");
     return {
       id: "0",
       name: "Tienda no disponible",

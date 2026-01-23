@@ -12,13 +12,6 @@ import {
 function transformOrganizationData(apiData) {
   if (!apiData) return null;
 
-  console.log("🔄 Transformando datos de API a formato frontend:", {
-    datosEntrada: apiData,
-    banner: apiData.banner,
-    logo: apiData.logo,
-    tieneSocialMedia: !!apiData.socialMedia,
-  });
-
   const transformed = {
     id: apiData.id?.toString() || "",
     name: apiData.name || "Organización sin nombre",
@@ -29,12 +22,6 @@ function transformOrganizationData(apiData) {
     // Mantener propiedades adicionales de la API por compatibilidad
     ...apiData,
   };
-
-  console.log("✅ Datos transformados:", {
-    bannerImage: transformed.bannerImage,
-    logoImage: transformed.logoImage,
-    socialMediaCount: transformed.socialMedia?.length,
-  });
 
   return transformed;
 }
@@ -90,15 +77,6 @@ export function useOrganizationViewModel(organizationId) {
         // 1. Obtener organización desde la API
         const orgData = await fetchOrganization(organizationId);
 
-        console.log("📥 Datos de organización desde API:", {
-          organizationId,
-          orgData,
-          tieneBanner: !!orgData?.banner,
-          tieneLogo: !!orgData?.logo,
-          bannerUrl: orgData?.banner,
-          logoUrl: orgData?.logo,
-        });
-
         // 2. Obtener todas las tiendas de la organización
         const storesResponse = await fetchOrganizationStores(organizationId, {
           page: 1,
@@ -110,10 +88,6 @@ export function useOrganizationViewModel(organizationId) {
         if (isMounted) {
           // Transformar datos de la API al formato frontend
           const transformedOrgData = transformOrganizationData(orgData);
-          console.log(
-            "🎯 Organización lista para frontend:",
-            transformedOrgData,
-          );
           setOrganization(transformedOrgData);
           setAllStores(storesData);
           setStores(storesData); // Inicialmente mostrar todas
@@ -205,12 +179,6 @@ export function useOrganizationViewModel(organizationId) {
       setError(null);
 
       const orgData = await fetchOrganization(organizationId);
-      console.log("🔄 reloadData - Datos de organización desde API:", {
-        organizationId,
-        orgData,
-        bannerUrl: orgData?.banner,
-        logoUrl: orgData?.logo,
-      });
 
       const storesResponse = await fetchOrganizationStores(organizationId, {
         page: 1,
@@ -220,7 +188,6 @@ export function useOrganizationViewModel(organizationId) {
       const storesData = storesResponse.stores;
 
       const transformedOrg = transformOrganizationData(orgData);
-      console.log("🔄 reloadData - Organización transformada:", transformedOrg);
       setOrganization(transformedOrg);
       setAllStores(storesData);
 
