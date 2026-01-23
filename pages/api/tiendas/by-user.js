@@ -30,13 +30,9 @@ export default async function handler(req, res) {
       });
     }
 
-    console.log('🔍 [API /api/tiendas/by-user] Buscando usuario con Clerk ID:', clerkUserId);
-
-    // Obtener usuario por Clerk ID
     const usuario = await getUsuarioByClerkId(clerkUserId);
 
     if (!usuario) {
-      console.warn('⚠️ Usuario no encontrado con Clerk ID:', clerkUserId);
       return res.status(200).json({
         success: true,
         data: [],
@@ -44,9 +40,6 @@ export default async function handler(req, res) {
       });
     }
 
-    console.log('✅ Usuario encontrado, ID:', usuario.id);
-
-    // Obtener tiendas del usuario
     const { data: tiendas, error } = await supabaseAdmin
       .from('tienda')
       .select('id, nombre_tienda, descripcion, fecha_creacion')
@@ -56,8 +49,6 @@ export default async function handler(req, res) {
     if (error) {
       throw error;
     }
-
-    console.log('✅ Tiendas encontradas:', tiendas.length);
 
     return res.status(200).json({
       success: true,

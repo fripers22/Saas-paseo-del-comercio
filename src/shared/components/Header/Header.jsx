@@ -7,6 +7,7 @@ import { useNavigate } from '../../../lib/navigation';
 import { useFlexibleTheme } from '../../context/useFlexibleTheme';
 import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
 import filtrosData from '../../data/Filtro/index.js';
+import { NotificationBell } from '../Notifications';
 
 export function Header({ onNavigate }) {
   const [mounted, setMounted] = useState(false);
@@ -240,6 +241,9 @@ const handleSearch = (e) => {
 
         {/* Contenedor Derecho: Tema + Auth */}
         <div className="header-right">
+          
+          {/* Campana de notificaciones - Solo si está autenticado */}
+          {isSignedIn && <NotificationBell />}
                     
           {/* Botón Crear Tienda - Solo si el usuario está autenticado y NO tiene tienda */}
           {isSignedIn && hasStore === false && (
@@ -340,9 +344,7 @@ const handleSearch = (e) => {
           },
         }}
       >
-        {/* TODO: Arreglar sincronización de tema del Panel de Administración */}
-        {/* TEMPORALMENTE DESHABILITADO - Los selectores CSS de Clerk MenuItems aún no están sincronizados */}
-        {/* {hasStore === true && (
+        {hasStore === true && (
           <UserButton.MenuItems>
             <UserButton.Action
               label="Panel de Administración (Tienda)"
@@ -357,7 +359,7 @@ const handleSearch = (e) => {
               onClick={() => window.location.href = '/dashboard'}
             />
           </UserButton.MenuItems>
-        )} */}
+        )}
       </UserButton>
     </div>
   )}

@@ -21,20 +21,8 @@ const supabaseAdmin = createClient(
   }
 );
 
-// Mapeo de categorías (string -> nombre en español)
-const CATEGORY_MAPPING = {
-  'technology': 'Tecnología',
-  'automotive': 'Automotriz',
-  'fashion': 'Moda',
-  'food': 'Alimentos',
-  'toys': 'Juguetería',
-  'beauty': 'Belleza',
-  'sports': 'Deportes',
-  'home': 'Hogar',
-  'health': 'Salud',
-  'services': 'Servicios',
-  'professional': 'Profesionales'
-};
+// Ya no usamos mapeo hardcodeado, las plazoletas crean categorías con su propio nombre
+// El trigger de la BD sincroniza automáticamente plazoleta.nombre → categoria.nombre
 
 export default async function handler(req, res) {
   // Solo permitir POST
@@ -52,13 +40,11 @@ export default async function handler(req, res) {
       if (typeof category === 'number' || !isNaN(parseInt(category))) {
         categoriaId = parseInt(category);
       } else {
-        // Es un string, buscar el ID de la categoría
-        const categoriaNombre = CATEGORY_MAPPING[category] || category;
-        
+        // Es un string, buscar el ID de la categoría usando el nombre exacto
         const { data: categoriaData, error: catError } = await supabaseAdmin
           .from('categoria')
           .select('id')
-          .eq('nombre', categoriaNombre)
+          .ilike('nombre', category)
           .eq('activa', true)
           .limit(1)
           .single();
@@ -95,10 +81,10 @@ export default async function handler(req, res) {
         )
       `);
 
-    // Aplicar filtro de estado solo si se especifica
-    if (status) {
-      query = query.eq('estado_producto', status);
-    }
+    // Aplicar filtro de estado - Por defecto solo mostrar productos publicados
+    // Se puede sobrescribir pasando status en el body
+    const productStatus = status || 'publicado';
+    query = query.eq('estado_producto', productStatus);
 
     // Aplicar filtros opcionales
     if (categoriaId) {

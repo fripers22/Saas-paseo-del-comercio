@@ -47,7 +47,7 @@ export default async function handler(req, res) {
       try {
         rol = await RolesModel.getById(usuario.roles_id);
       } catch (error) {
-        console.warn('⚠️ Error obteniendo rol:', error);
+        // Silenciar error de rol
       }
     }
 

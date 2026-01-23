@@ -45,7 +45,6 @@ const RegisterPage = () => {
 
     try {
       // Aquí iría la lógica de registro (API call, etc.)
-      console.log('Registrando usuario:', formData);
       
       // Simulación de registro exitoso
       setTimeout(() => {

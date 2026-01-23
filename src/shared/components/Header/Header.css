@@ -104,6 +104,31 @@ body:has(.category-page) .site-header {
   gap: 0.75rem;
 }
 
+/* Estilos para el icono de notificaciones en el header */
+.header-right button svg {
+  color: inherit;
+}
+
+/* Icono de notificaciones en modo oscuro - forzar color blanco */
+.site-header[data-header-theme='dark'] .header-right > div:first-child button {
+  color: #ffffff !important;
+}
+
+.site-header[data-header-theme='dark'] .header-right > div:first-child button svg {
+  stroke: #ffffff !important;
+  color: #ffffff !important;
+}
+
+/* Icono de notificaciones en modo claro - negro */
+.site-header[data-header-theme='light'] .header-right > div:first-child button {
+  color: #000000 !important;
+}
+
+.site-header[data-header-theme='light'] .header-right > div:first-child button svg {
+  stroke: #000000 !important;
+  color: #000000 !important;
+}
+
 /* Barra de búsqueda - Centrada */
 .header-search {
   position: relative;
