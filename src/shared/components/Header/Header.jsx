@@ -1,6 +1,6 @@
 'use client';
 import { useUser, UserButton } from "@clerk/nextjs";
-
+import { useRouter, usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from '../../../lib/navigation';
@@ -15,12 +15,20 @@ export function Header({ onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hasStore, setHasStore] = useState(null); // null = no verificado, true = tiene tienda, false = no tiene
   const [checkingStore, setCheckingStore] = useState(true);
+  const [isHome, setIsHome] = useState(false); // Detectar si estamos en el home
   const { isSignedIn, isLoaded, user } = useUser();
+  const pathname = usePathname();
 
   // Montar componente en cliente para evitar SSR issues
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Detectar si estamos en el home - se actualiza con cada cambio de ruta
+  useEffect(() => {
+    // Solo mostrar botón si estamos exactamente en home
+    setIsHome(pathname === '/' || pathname === '');
+  }, [pathname]);
 
   const navigate = useNavigate();
   const { theme, toggleTheme, isDark } = useFlexibleTheme();
@@ -439,6 +447,25 @@ const handleSearch = (e) => {
           </button>
         </div>
         </div>,
+        document.body
+      )}
+
+      {/* BOTÓN FLOTANTE PROFESIONAL DE ORGANIZACIONES - HOME ONLY */}
+      {mounted && isHome && createPortal(
+        <button
+          className="floating-organizations-btn"
+          onClick={handleOrganizacionesClick}
+          title="Ver nuestras organizaciones"
+          aria-label="Ir a organizaciones"
+        >
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Organizaciones</span>
+        </button>,
         document.body
       )}
     </header>
