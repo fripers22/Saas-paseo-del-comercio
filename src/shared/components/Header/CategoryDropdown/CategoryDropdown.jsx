@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from '../../../../lib/navigation';
 import { mapCategoriesToDropdown } from '../../../data/Plazoletas/categoryIcons';
+import { useFlexibleTheme } from '../../../context/useFlexibleTheme';
+import { CATEGORIES_ARRAY } from '../../../data/Plazoletas/categories';
 // CSS importado en _app.jsx
 
 /**
@@ -11,80 +14,37 @@ import { mapCategoriesToDropdown } from '../../../data/Plazoletas/categoryIcons'
  */
 const CategoryDropdown = ({ onNavigate }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [plazoletas, setPlazoletas] = useState(null);
+  const [plazoletas, setPlazoletas] = useState(CATEGORIES_ARRAY);
   const dropdownRef = useRef(null);
+  const megaMenuRef = useRef(null);
   const timeoutRef = useRef(null);
   const navigate = useNavigate();
+  const { isDark } = useFlexibleTheme();
 
-  // Intentar usar context, pero con fallback si no está disponible
-  let contextData = null;
-  try {
-    const { usePlazoletas } = require('../../../context/PlazoletasContext');
-    contextData = usePlazoletas();
-  } catch (err) {
-    // Context no disponible, usaremos datos por defecto
-  }
-
+  // Intentar cargar categorías desde el contexto si está disponible
   useEffect(() => {
-    if (contextData?.plazoletas) {
-      setPlazoletas(contextData.plazoletas);
-    } else {
-      // Usar datos por defecto si no hay context
-      setPlazoletas(null);
-    }
-  }, [contextData?.plazoletas]);
-
-  // Generar categoryTree desde datos del context o usar fallback
-  let categoryTree = [];
-  if (plazoletas) {
-    categoryTree = mapCategoriesToDropdown(plazoletas);
-  } else {
-    // Fallback: categorías básicas
-    categoryTree = [
-      {
-        id: '1',
-        label: 'Electrónica',
-        path: '/categoria/electronica',
-        icon: null,
-        description: 'Gadgets y dispositivos'
-      },
-      {
-        id: '2',
-        label: 'Ropa',
-        path: '/categoria/ropa',
-        icon: null,
-        description: 'Moda y accesorios'
-      },
-      {
-        id: '3',
-        label: 'Alimentos',
-        path: '/categoria/alimentos',
-        icon: null,
-        description: 'Comida y bebidas'
-      },
-      {
-        id: '4',
-        label: 'Hogar',
-        path: '/categoria/hogar',
-        icon: null,
-        description: 'Muebles y decoración'
-      },
-      {
-        id: '5',
-        label: 'Deportes',
-        path: '/categoria/deportes',
-        icon: null,
-        description: 'Equipo deportivo'
-      },
-      {
-        id: '6',
-        label: 'Belleza',
-        path: '/categoria/belleza',
-        icon: null,
-        description: 'Cuidado personal'
+    const loadCategorias = async () => {
+      try {
+        // Intentar usar el contexto si está disponible
+        const { usePlazoletas } = await import('../../../context/PlazoletasContext');
+        // Si llegamos aquí, el hook está disponible pero no podemos llamarlo directamente en useEffect
+        // Intentamos cargar desde la API directamente
+        const { getAllPlazoletas } = await import('../../../data/Plazoletas/service');
+        const categorias = await getAllPlazoletas();
+        if (categorias && categorias.length > 0) {
+          setPlazoletas(categorias);
+        }
+      } catch (err) {
+        // Contexto no disponible o error al cargar, usar valores por defecto (CATEGORIES_ARRAY)
+        console.log('Usando categorías por defecto');
       }
-    ];
-  }
+    };
+    
+    loadCategorias();
+  }, []);
+
+  // Generar categoryTree desde datos del context
+  const categoryTree = mapCategoriesToDropdown(plazoletas);
 
   const handleMouseEnter = () => {
     if (timeoutRef.current) {
@@ -93,26 +53,61 @@ const CategoryDropdown = ({ onNavigate }) => {
     setIsOpen(true);
   };
 
-  const handleMouseLeave = () => {
+  const handleMouseLeave = (e) => {
+    // Verificar si el mouse realmente ha salido del elemento o si pasó a uno relacionado
+    try {
+      if (megaMenuRef.current && e.relatedTarget instanceof Node && megaMenuRef.current.contains(e.relatedTarget)) {
+        return;
+      }
+    } catch (error) {
+      // Ignorar errores de contains() y proceder a cerrar
+    }
+    
     timeoutRef.current = setTimeout(() => {
       setIsOpen(false);
-    }, 200);
+    }, 300);
+  };
+
+  const handleMegaMenuMouseLeave = (e) => {
+    // Verificar si el mouse está pasando al dropdown trigger o a otra parte del dropdown
+    try {
+      if (dropdownRef.current && e.relatedTarget instanceof Node && dropdownRef.current.contains(e.relatedTarget)) {
+        return;
+      }
+    } catch (error) {
+      // Ignorar errores de contains() y proceder a cerrar
+    }
+    
+    timeoutRef.current = setTimeout(() => {
+      setIsOpen(false);
+    }, 300);
   };
 
   const handleButtonClick = () => {
     setIsOpen(!isOpen);
   };
 
-  // Bloquear scroll de la página principal cuando el menú está abierto en móviles
+  // Bloquear scroll de la página principal cuando el menú está abierto
   useEffect(() => {
-    if (isOpen && window.innerWidth <= 768) {
+    if (isOpen) {
+      // Bloquear scroll en body y html
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.width = '100%';
     } else {
+      // Restaurar scroll
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
     }
 
     return () => {
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
     };
   }, [isOpen]);
 
@@ -131,8 +126,9 @@ const CategoryDropdown = ({ onNavigate }) => {
       onNavigate();
     }
     
+    // Usar navigate en lugar de window.location.href para transición suave
     setTimeout(() => {
-      window.location.href = path;
+      navigate(path);
     }, onNavigate ? 150 : 0);
   };
 
@@ -144,11 +140,13 @@ const CategoryDropdown = ({ onNavigate }) => {
     <div 
       className="category-dropdown" 
       ref={dropdownRef}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      data-theme={isDark ? 'dark' : 'light'}
     >
       <button
         className="category-dropdown-trigger"
         onClick={handleButtonClick}
-        onMouseEnter={handleMouseEnter}
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
@@ -165,12 +163,19 @@ const CategoryDropdown = ({ onNavigate }) => {
         </svg>
       </button>
 
-      {isOpen && (
+      {/* Portal para renderizar mega-menu FUERA del header (escapa del stacking context) */}
+      {isOpen && createPortal(
         <>
-          <div className="category-dropdown-backdrop" onClick={handleBackdropClick} />
+          <div 
+            className="category-dropdown-backdrop" 
+            onClick={handleBackdropClick}
+            onMouseEnter={handleMouseEnter}
+          />
           <div 
             className="category-dropdown-mega-menu"
-            onMouseLeave={handleMouseLeave}
+            ref={megaMenuRef}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMegaMenuMouseLeave}
           >
             <div className="mega-menu-container">
               {/* Botón de cerrar para móviles */}
@@ -187,7 +192,7 @@ const CategoryDropdown = ({ onNavigate }) => {
               </button>
 
               <div className="mega-menu-grid">
-                {categoryTree && categoryTree.length > 0 ? (
+                {categoryTree && categoryTree.length > 0 && (
                   categoryTree.map((category) => (
                     <button
                       key={category.id}
@@ -207,15 +212,12 @@ const CategoryDropdown = ({ onNavigate }) => {
                       </div>
                     </button>
                   ))
-                ) : (
-                  <p style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '20px' }}>
-                    Cargando categorías...
-                  </p>
                 )}
               </div>
             </div>
           </div>
-        </>
+        </>,
+        document.body
       )}
     </div>
   );

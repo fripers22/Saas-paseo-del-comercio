@@ -3,11 +3,17 @@
   border-bottom: 2px solid var(--color-border-accent);
   position: sticky;
   top: 0;
-  z-index: 10500;
+  z-index: 10100;
   box-shadow: var(--header-shadow);
   transition: background-color 0.3s ease,
               border-color 0.3s ease,
               box-shadow 0.3s ease;
+}
+
+/* En páginas de plazoleta/categoría, mantener sticky pero con z-index bajo */
+body:has(.category-page) .site-header {
+  position: sticky;
+  z-index: 50;
 }
 
 /* Modo claro - Header blanco con bordes negros */
@@ -395,6 +401,57 @@
   box-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
 }
 
+/* Botón Centro/Organizaciones - Dorado */
+.center-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  background: #f4c542;
+  border: 1px solid #f4c542;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(244, 197, 66, 0.2);
+}
+
+.site-header[data-header-theme='light'] .center-btn {
+  background: #f4c542;
+  border-color: #f4c542;
+  color: #000000;
+}
+
+.site-header[data-header-theme='light'] .center-btn:hover {
+  background: #ffd700;
+  border-color: #ffd700;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(244, 197, 66, 0.4);
+}
+
+.site-header[data-header-theme='dark'] .center-btn {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
+  background-size: 300% 300%;
+  border-color: #f59e0b;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+}
+
+.site-header[data-header-theme='dark'] .center-btn:hover {
+  background: linear-gradient(135deg, #ffd700, #ffed4e, #ffd700, #ffed4e);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.5);
+}
+
+.center-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
 /* Botones de autenticación */
 .header-auth {
   display: flex;
@@ -514,7 +571,13 @@
   .site-header {
     position: sticky;
     top: 0;
-    z-index: 1000;
+    z-index: 50;
+  }
+
+/* En páginas de plazoleta, permitir que el mega-menú aparezca arriba */
+  body:has(.category-page) .site-header {
+    position: sticky;
+    z-index: 50;
   }
 
   .header-container {
@@ -627,13 +690,13 @@
   /* Backdrop para menú móvil */
   .mobile-menu-backdrop {
     position: fixed;
-    top: var(--header-height, 130px);
+    top: 0;
     left: 0;
     right: 0;
     bottom: 0;
     background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(8px);
-    z-index: 998;
+    z-index: 9999;
     animation: backdropFadeIn 0.3s ease;
   }
 
@@ -651,31 +714,32 @@
   /* Menú desplegable móvil */
   .mobile-menu {
     position: fixed;
-    top: auto;
+    top: 0;
     left: 0;
     right: 0;
-    width: 100vw;
+    width: 100%;
     max-height: 0;
     overflow: hidden;
     opacity: 0;
     transition: max-height 0.4s ease, opacity 0.3s ease;
     background: var(--header-bg);
     border-radius: 0;
-    z-index: 999;
+    z-index: 10000;
   }
 
   .mobile-menu--open {
-    max-height: 600px;
+    max-height: 100vh;
     opacity: 1;
     margin-top: 0;
-    padding: 1rem 0;
+    padding: 2rem 0;
     display: flex;
     flex-direction: column;
     align-items: center;
+    overflow-y: auto;
   }
 
   .mobile-menu-item {
-    margin-bottom: 0.85rem;
+    margin-bottom: 1.5rem;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -813,6 +877,51 @@
     border-color: #f59e0b;
     color: #000000;
     box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+  }
+
+  /* Mobile Botón Centro - Dorado */
+  .mobile-menu-center-btn {
+    width: 90%;
+    max-width: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    margin: 0;
+    background: #f4c542;
+    border: 2px solid #f4c542;
+    border-radius: 8px;
+    color: #000000;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 50px;
+  }
+
+  .site-header[data-header-theme='light'] .mobile-menu-center-btn {
+    background: #f4c542;
+    border-color: #f4c542;
+    color: #000000;
+  }
+
+  .site-header[data-header-theme='light'] .mobile-menu-center-btn:hover {
+    background: #ffd700;
+    border-color: #ffd700;
+  }
+
+  .site-header[data-header-theme='dark'] .mobile-menu-center-btn {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
+    background-size: 300% 300%;
+    border-color: #f59e0b;
+    color: #000000;
+    box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+  }
+
+  .site-header[data-header-theme='dark'] .mobile-menu-center-btn:hover {
+    border-color: #ffd700;
+    box-shadow: 0 4px 12px rgba(251, 191, 36, 0.5);
   }
 
   /* Hover desactivado en móviles */

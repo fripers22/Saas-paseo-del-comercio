@@ -20,15 +20,25 @@ export default function FiltrosPage() {
   const [busquedaProducto, setBusquedaProducto] = useState('');
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [isMobile, setIsMobile] = useState(false);
   const [filtrosActivos, setFiltrosActivos] = useState({
     categoria: '',
     precioMin: 0,
     precioMax: 10000000,
     orden: '',
     marca: '',
-    tienda: ''
+    tienda: '',
+    ratingMin: 0
   });
   const [rangoPrecio, setRangoPrecio] = useState([0, 10000000]);
+
+  // Detectar cambios de tamaño de pantalla
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Mapeo de nombres de categoría a valores
   const mapearCategoria = (categoriaNombre) => {
@@ -157,6 +167,13 @@ export default function FiltrosPage() {
       producto.precio <= filtrosActivos.precioMax)
     );
 
+    // Filtro por valoración mínima
+    if (filtrosActivos.ratingMin > 0) {
+      resultados = resultados.filter(producto =>
+        (producto.rating || 0) >= filtrosActivos.ratingMin
+      );
+    }
+
     // Ordenamiento
     if (filtrosActivos.orden) {
       resultados = filtrosData.ordenarProductos(resultados, filtrosActivos.orden);
@@ -170,7 +187,13 @@ export default function FiltrosPage() {
   }, [filtrosActivos, busquedaProducto, productos]);
 
   const handleFiltroChange = (tipo, valor) => {
-    setFiltrosActivos(prev => ({ ...prev, [tipo]: valor }));
+    console.log('🔧🔧🔧 HANDLEFILTROCHANGE CALLED 🔧🔧🔧');
+    console.log('tipo:', tipo, 'valor:', valor);
+    setFiltrosActivos(prev => {
+      const nuevoEstado = { ...prev, [tipo]: valor };
+      console.log('nuevo estado:', nuevoEstado);
+      return nuevoEstado;
+    });
   };
 
   const handleFiltroTienda = (tiendaId) => {
@@ -194,7 +217,8 @@ export default function FiltrosPage() {
       precioMax: 10000000, 
       orden: '', 
       marca: '',
-      tienda: ''
+      tienda: '',
+      ratingMin: 0
     });
     setRangoPrecio([0, 10000000]);
     // Limpiar la URL eliminando el parámetro q
@@ -222,26 +246,30 @@ export default function FiltrosPage() {
       {/* Grid Principal: Sidebar + Productos */}
       <div style={{ 
         display: 'grid', 
-        gridTemplateColumns: '260px minmax(0, 1100px)', 
-        gap: '3.5rem', 
+        gridTemplateColumns: isMobile ? '1fr' : '260px 1fr', 
+        gap: isMobile ? '0' : '3.5rem', 
         maxWidth: '100%', 
-        margin: '2rem 0', 
-        padding: '0',
+        margin: '2rem auto', 
+        padding: isMobile ? '0 0.25rem' : '0 1.5rem',
+        width: '100%',
         alignItems: 'start'
       }}>
-        {/* Sidebar */}
-        <div style={{ padding: '0 0 0 1rem' }}>
-          <FilterSidebar 
-            filtrosActivos={filtrosActivos}
-            rangoPrecio={rangoPrecio}
-            busquedaProducto={busquedaProducto}
-            isDark={isDark}
-            onFiltroChange={handleFiltroChange}
-            onRangoPrecioChange={handleRangoPrecioChange}
-            onBusquedaChange={setBusquedaProducto}
-            onLimpiarFiltros={limpiarFiltros}
-          />
-        </div>
+        {/* Sidebar - Solo en Desktop */}
+        {!isMobile && (
+          <div style={{ padding: '0 0 0 1rem' }}>
+            <FilterSidebar 
+              filtrosActivos={filtrosActivos}
+              rangoPrecio={rangoPrecio}
+              busquedaProducto={busquedaProducto}
+              isDark={isDark}
+              onFiltroChange={handleFiltroChange}
+              onRangoPrecioChange={handleRangoPrecioChange}
+              onBusquedaChange={setBusquedaProducto}
+              onLimpiarFiltros={limpiarFiltros}
+              productos={productos}
+            />
+          </div>
+        )}
         
         {/* Sección de Productos */}
         <section style={{ padding: '0' }}>

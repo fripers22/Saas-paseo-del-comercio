@@ -452,3 +452,70 @@ body:not(:has(.login-container)) header {
 [data-theme="dark"] .cl-userProfile-navbar * {
   background: #000000 !important;
 }
+
+/* ==========================================================================
+   🎯 MENU ITEMS DEL USERBUTTTON - SINCRONIZACIÓN CON THEME
+   ========================================================================== */
+
+/* DARK MODE - UserButton MenuItems - Selectores universales */
+[data-theme="dark"] [role="menu"],
+[data-theme="dark"] [role="menuitem"],
+[data-theme="dark"] .cl-popoverMenu,
+[data-theme="dark"] .cl-popoverMenuItem,
+[data-theme="dark"] .cl-menuItem {
+  background: #1a1a1a !important;
+  color: #ffffff !important;
+  border-color: #333333 !important;
+}
+
+[data-theme="dark"] [role="menuitem"]:hover,
+[data-theme="dark"] .cl-popoverMenuItem:hover,
+[data-theme="dark"] .cl-menuItem:hover {
+  background: #222222 !important;
+  color: #d4af37 !important;
+}
+
+[data-theme="dark"] [role="menuitem"] svg,
+[data-theme="dark"] .cl-popoverMenuItemIcon svg,
+[data-theme="dark"] .cl-menuItem svg {
+  color: #d4af37 !important;
+  stroke: #d4af37 !important;
+}
+
+/* LIGHT MODE - UserButton MenuItems */
+[data-theme="light"] [role="menu"],
+[data-theme="light"] [role="menuitem"],
+[data-theme="light"] .cl-popoverMenu,
+[data-theme="light"] .cl-popoverMenuItem,
+[data-theme="light"] .cl-menuItem {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #e5e7eb !important;
+}
+
+[data-theme="light"] [role="menuitem"]:hover,
+[data-theme="light"] .cl-popoverMenuItem:hover,
+[data-theme="light"] .cl-menuItem:hover {
+  background: #f3f4f6 !important;
+  color: #8b5cf6 !important;
+}
+
+[data-theme="light"] [role="menuitem"] svg,
+[data-theme="light"] .cl-popoverMenuItemIcon svg,
+[data-theme="light"] .cl-menuItem svg {
+  color: #8b5cf6 !important;
+  stroke: #8b5cf6 !important;
+}
+
+/* General popover styling */
+[data-theme="dark"] .cl-popoverContent,
+[data-theme="dark"] .cl-popoverRootBox {
+  background: #1a1a1a !important;
+  border-color: #333333 !important;
+}
+
+[data-theme="light"] .cl-popoverContent,
+[data-theme="light"] .cl-popoverRootBox {
+  background: #ffffff !important;
+  border-color: #e5e7eb !important;
+}
