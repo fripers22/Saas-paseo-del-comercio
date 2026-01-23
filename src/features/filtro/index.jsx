@@ -7,6 +7,7 @@ import Header from '../../shared/components/Header/Header';
 import StoresCarousel from './StoresCarousel';
 import FilterSidebar from './FilterSidebar';
 import ProductGrid from './ProductGrid';
+import { ProductDetailModal } from '../../features/products/view/components/ProductDetailModal/ProductDetailModal';
 import filtrosData from '../../shared/data/Filtro/index';
 
 export default function FiltrosPage() {
@@ -21,15 +22,47 @@ export default function FiltrosPage() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [windowSize, setWindowSize] = useState({ width: 0 });
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
   const [filtrosActivos, setFiltrosActivos] = useState({
     categoria: '',
     precioMin: 0,
     precioMax: 10000000,
     orden: '',
     marca: '',
-    tienda: ''
+    tienda: '',
+    ratingMin: 0
   });
   const [rangoPrecio, setRangoPrecio] = useState([0, 10000000]);
+
+  // Marcar que el componente está montado en el cliente
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Cambiar estilo del body cuando el modal se abre/cierra
+  useEffect(() => {
+    if (isMounted) {
+      if (isModalOpen) {
+        // Cuando el modal se abre
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.background = isDark ? '#0a0a0a' : '#f5f5f5';
+      } else {
+        // Cuando el modal se cierra
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+        document.body.style.background = '';
+      }
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      document.body.style.background = '';
+    };
+  }, [isModalOpen, isMounted, isDark]);
 
   // Detectar cambios de tamaño de ventana
   useEffect(() => {
@@ -192,6 +225,26 @@ export default function FiltrosPage() {
       producto.precio <= filtrosActivos.precioMax)
     );
 
+    // Filtro por valoración (rating exacto por categoría de estrellas)
+    if (filtrosActivos.ratingMin && filtrosActivos.ratingMin > 0) {
+      console.log('Filtrando por rating:', filtrosActivos.ratingMin);
+      const rating = filtrosActivos.ratingMin;
+      
+      if (rating === 5) {
+        resultados = resultados.filter(p => (p.rating || 0) >= 4.5);
+      } else if (rating === 4) {
+        resultados = resultados.filter(p => (p.rating || 0) >= 3.5 && (p.rating || 0) < 4.5);
+      } else if (rating === 3) {
+        resultados = resultados.filter(p => (p.rating || 0) >= 2.5 && (p.rating || 0) < 3.5);
+      } else if (rating === 2) {
+        resultados = resultados.filter(p => (p.rating || 0) >= 1.5 && (p.rating || 0) < 2.5);
+      } else if (rating === 1) {
+        resultados = resultados.filter(p => (p.rating || 0) < 1.5);
+      }
+      
+      console.log('Productos después de filtrar rating:', resultados.length);
+    }
+
     // Ordenamiento
     if (filtrosActivos.orden) {
       resultados = filtrosData.ordenarProductos(resultados, filtrosActivos.orden);
@@ -229,7 +282,8 @@ export default function FiltrosPage() {
       precioMax: 10000000, 
       orden: '', 
       marca: '',
-      tienda: ''
+      tienda: '',
+      ratingMin: 0
     });
     setRangoPrecio([0, 10000000]);
     // Limpiar la URL eliminando el parámetro q
@@ -264,8 +318,11 @@ export default function FiltrosPage() {
         maxWidth: '100%', 
         margin: '2rem 0', 
         padding: windowSize.width > 1200 ? '0' : '0 1rem',
-        alignItems: 'start'
+        alignItems: 'start',
+        position: 'relative',
+        transition: 'filter 0.3s ease'
       }}>
+
         {/* Sidebar - Hidden on mobile, normal on tablet/desktop */}
         {windowSize.width > 768 && (
           <div style={{ padding: windowSize.width > 1200 ? '0 0 0 1rem' : '0' }}>
@@ -304,9 +361,25 @@ export default function FiltrosPage() {
             isDark={isDark}
             cargando={cargando}
             error={error}
+            onProductClick={(product) => {
+              setSelectedProduct(product);
+              setIsModalOpen(true);
+            }}
           />
         </section>
       </div>
+
+      {/* Modal de Detalle del Producto */}
+      {selectedProduct && isModalOpen && (
+        <ProductDetailModal 
+          product={selectedProduct}
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setSelectedProduct(null);
+          }}
+        />
+      )}
     </div>
   );
 }

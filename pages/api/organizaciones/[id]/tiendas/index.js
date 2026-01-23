@@ -14,6 +14,7 @@
  */
 
 import { supabaseAdmin } from "../../../../../backend/supabase/config/supabase.client.config.js";
+import { getImagenesByTienda } from "../../../../../backend/supabase/models/imagenes/ImagenTienda.model.js";
 
 /**
  * Handler principal de la API
@@ -94,9 +95,9 @@ export default async function handler(req, res) {
       });
     }
 
-    // 2. Transformar tiendas al formato del frontend
-    const tiendasTransformadas = (tiendas || []).map(
-      transformarTiendaParaFrontend,
+    // 2. Transformar tiendas al formato del frontend (async)
+    const tiendasTransformadas = await Promise.all(
+      (tiendas || []).map(transformarTiendaParaFrontend),
     );
 
     // 3. Calcular información de paginación
@@ -133,9 +134,9 @@ export default async function handler(req, res) {
 /**
  * Transforma los datos de una tienda de la base de datos al formato esperado por el frontend
  * @param {Object} tienda - Datos de la tienda desde DB
- * @returns {Object} Tienda en formato frontend
+ * @returns {Promise<Object>} Tienda en formato frontend
  */
-function transformarTiendaParaFrontend(tienda) {
+async function transformarTiendaParaFrontend(tienda) {
   // Validar que tienda no sea null/undefined
   if (!tienda) {
     return {
@@ -145,7 +146,7 @@ function transformarTiendaParaFrontend(tienda) {
       category: "General",
       farefaImage: "/assets/facades/fachada_tienda_mobile.png",
       logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/1667px-Apple_logo_black.svg.png",
-      brandIcon: "/assets/brand-icons/default.png",
+      brandIcon: "/assets/brand-icons/nike.png",
       showBrandIcon: true,
       slug: "tienda-no-disponible",
       isActive: false,
@@ -162,51 +163,105 @@ function transformarTiendaParaFrontend(tienda) {
     };
   }
 
-  // Mapear categorías si es necesario
-  const categoriaMap = {
-    ROPA: "Ropa",
-    CALZADO: "Calzado",
-    ACCESORIOS: "Accesorios",
-    TECNOLOGIA: "Tecnología",
-    HOGAR: "Hogar",
-    ALIMENTOS: "Alimentos",
-    BELLEZA: "Belleza",
-    DEPORTES: "Deportes",
-    JUGUETES: "Juguetes",
-    LIBROS: "Libros",
-    OTROS: "Otros",
-    GENERAL: "General",
-  };
+  try {
+    // Obtener imágenes de la tienda desde la base de datos
+    const imagenes = await getImagenesByTienda(tienda.id);
 
-  return {
-    id: tienda.id.toString(),
-    name: tienda.nombre_tienda || "Tienda sin nombre",
-    description: tienda.descripcion || "Descripción no disponible",
-    category: categoriaMap[tienda.categoria] || tienda.categoria || "General",
-    farefaImage:
-      tienda.imagen_fachada || "/assets/facades/fachada_tienda_mobile.png",
-    logo:
-      tienda.logo_url ||
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/1667px-Apple_logo_black.svg.png",
-    brandIcon: "/assets/brand-icons/default.png",
-    showBrandIcon: true,
-    // Campos adicionales para compatibilidad
-    slug:
-      tienda.nombre_tienda?.toLowerCase().replace(/\s+/g, "-") ||
-      `tienda-${tienda.id}`,
-    isActive: tienda.activa !== false,
-    rating: tienda.calificacion || 4.5,
-    createdAt: tienda.fecha_creacion,
-    updatedAt: tienda.fecha_creacion,
-    // Información de contacto
-    email: tienda.email_contacto || "contacto@tienda.com",
-    phone: tienda.telefono_contacto || "",
-    address: tienda.direccion || "",
-    // Estadísticas
-    views: tienda.vistas || 0,
-    followers: tienda.seguidores || 0,
-    // Relaciones
-    organizacionId: tienda.organizacion_id?.toString() || "",
-    anfitrionId: tienda.id_propietario?.toString() || "",
-  };
+    // Filtrar imágenes activas
+    const imagenesActivas = imagenes.filter((img) => img.activa === true);
+
+    // Buscar imagen de tipo logo activa
+    const imagenLogo =
+      imagenesActivas.find((img) => img.tipo_imagen === "logo") ||
+      imagenesActivas[0] ||
+      imagenes[0]; // fallback a cualquier imagen
+
+    // URL del logo real o default
+    const logoUrl = imagenLogo?.url_imagen || "/assets/brand-icons/nike.png";
+    const brandIcon = imagenLogo?.url_imagen || "/assets/brand-icons/nike.png";
+
+    console.log(`📸 Tienda ${tienda.id}:`, {
+      totalImagenes: imagenes.length,
+      activas: imagenesActivas.length,
+      logoSeleccionado: imagenLogo?.url_imagen,
+      brandIcon,
+    });
+
+    // Mapear categorías si es necesario
+    const categoriaMap = {
+      ROPA: "Ropa",
+      CALZADO: "Calzado",
+      ACCESORIOS: "Accesorios",
+      TECNOLOGIA: "Tecnología",
+      HOGAR: "Hogar",
+      ALIMENTOS: "Alimentos",
+      BELLEZA: "Belleza",
+      DEPORTES: "Deportes",
+      JUGUETES: "Juguetes",
+      LIBROS: "Libros",
+      OTROS: "Otros",
+      GENERAL: "General",
+    };
+
+    return {
+      id: tienda.id.toString(),
+      name: tienda.nombre_tienda || "Tienda sin nombre",
+      description: tienda.descripcion || "Descripción no disponible",
+      category: categoriaMap[tienda.categoria] || tienda.categoria || "General",
+      farefaImage:
+        tienda.imagen_fachada || "/assets/facades/fachada_tienda_mobile.png",
+      logo: logoUrl,
+      brandIcon: brandIcon,
+      showBrandIcon: true,
+      // Campos adicionales para compatibilidad
+      slug:
+        tienda.nombre_tienda?.toLowerCase().replace(/\s+/g, "-") ||
+        `tienda-${tienda.id}`,
+      isActive: tienda.activa !== false,
+      rating: tienda.calificacion || 4.5,
+      createdAt: tienda.fecha_creacion,
+      updatedAt: tienda.fecha_creacion,
+      // Información de contacto
+      email: tienda.email_contacto || "contacto@tienda.com",
+      phone: tienda.telefono_contacto || "",
+      address: tienda.direccion || "",
+      // Estadísticas
+      views: tienda.vistas || 0,
+      followers: tienda.seguidores || 0,
+      // Relaciones
+      organizacionId: tienda.organizacion_id?.toString() || "",
+      anfitrionId: tienda.id_propietario?.toString() || "",
+      imagenes: imagenes, // Para debugging
+    };
+  } catch (error) {
+    console.error(
+      `❌ Error al obtener imágenes para tienda ${tienda.id}:`,
+      error,
+    );
+    // Fallback a datos mock
+    return {
+      id: tienda.id.toString(),
+      name: tienda.nombre_tienda || "Tienda sin nombre",
+      description: tienda.descripcion || "Descripción no disponible",
+      category: "General",
+      farefaImage: "/assets/facades/fachada_tienda_mobile.png",
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/1667px-Apple_logo_black.svg.png",
+      brandIcon: "/assets/brand-icons/nike.png",
+      showBrandIcon: true,
+      slug:
+        tienda.nombre_tienda?.toLowerCase().replace(/\s+/g, "-") ||
+        `tienda-${tienda.id}`,
+      isActive: tienda.activa !== false,
+      rating: tienda.calificacion || 4.5,
+      createdAt: tienda.fecha_creacion,
+      updatedAt: tienda.fecha_creacion,
+      email: tienda.email_contacto || "contacto@tienda.com",
+      phone: tienda.telefono_contacto || "",
+      address: tienda.direccion || "",
+      views: tienda.vistas || 0,
+      followers: tienda.seguidores || 0,
+      organizacionId: tienda.organizacion_id?.toString() || "",
+      anfitrionId: tienda.id_propietario?.toString() || "",
+    };
+  }
 }

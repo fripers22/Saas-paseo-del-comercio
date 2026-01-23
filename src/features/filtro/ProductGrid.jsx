@@ -1,15 +1,50 @@
-export default function ProductGrid({ productos, isDark, cargando, error }) {
-  // Calcular columnas responsive
+import { useState, useEffect } from 'react';
+
+export default function ProductGrid({ productos, isDark, cargando, error, onProductClick }) {
+  const [isMobile, setIsMobile] = useState(false);
+  const [paginaActual, setPaginaActual] = useState(0);
+
+  // Detectar si es móvil
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Calcular columnas responsive (solo para desktop)
   const getGridColumns = () => {
     if (typeof window === 'undefined') return 5;
     if (window.innerWidth > 1400) return 5;
     if (window.innerWidth > 1024) return 4;
-    if (window.innerWidth > 768) return 3;
-    if (window.innerWidth > 500) return 2;
-    return 1;
+    if (window.innerWidth > 960) return 4;
+    if (window.innerWidth > 768) return 2;
+    if (window.innerWidth > 640) return 2;
+    if (window.innerWidth > 480) return 2;
+    return 2;
   };
 
-  const columnas = getGridColumns();
+  // Para móvil: dividir productos en páginas de 4 (2x2)
+  const productosPorPagina = isMobile ? 4 : productos.length;
+  const totalPaginas = isMobile ? Math.ceil(productos.length / productosPorPagina) : 1;
+  const productosPaginados = isMobile 
+    ? productos.slice(paginaActual * productosPorPagina, (paginaActual + 1) * productosPorPagina)
+    : productos;
+
+  const irAPagina = (pagina) => {
+    setPaginaActual(Math.max(0, Math.min(pagina, totalPaginas - 1)));
+  };
+
+  const columnas = isMobile ? 2 : getGridColumns();
+
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat('es-ES', {
+      style: 'currency',
+      currency: 'COP',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(price);
+  };
 
   if (cargando) {
     return (
@@ -33,107 +68,324 @@ export default function ProductGrid({ productos, isDark, cargando, error }) {
     );
   }
 
+  const getGap = () => {
+    if (typeof window === 'undefined') return '0.75rem';
+    if (window.innerWidth > 1280) return '1rem';
+    if (window.innerWidth > 960) return '0.85rem';
+    if (window.innerWidth > 768) return '0.75rem';
+    if (window.innerWidth > 640) return '0.5rem';
+    if (window.innerWidth > 480) return '0.5rem';
+    return '0.5rem';
+  };
+
   return (
     <div>
       <div style={{ 
         display: 'grid', 
         gridTemplateColumns: `repeat(${columnas}, 1fr)`,
-        gap: window.innerWidth > 1024 ? '1.5rem' : window.innerWidth > 768 ? '1.2rem' : window.innerWidth > 500 ? '0.8rem' : '0.6rem'
+        gap: getGap(),
+        width: '100%',
+        padding: isMobile ? '0 0.25rem' : '0'
       }}>
-        {productos.map(producto => (
-          <div key={producto.id} style={{ 
-            background: isDark ? '#1a1a1a' : '#ffffff', 
-            borderRadius: '12px', 
-            padding: window.innerWidth > 768 ? '1rem' : window.innerWidth > 500 ? '0.75rem' : '0.6rem',
-            boxShadow: isDark ? '0 2px 8px rgba(0,0,0,0.4)' : '0 2px 8px rgba(0,0,0,0.08)',
-            transition: 'all 0.2s ease',
-            cursor: 'pointer',
-            display: 'flex',
-            flexDirection: 'column'
-          }}
-          onMouseOver={(e) => {
-            e.currentTarget.style.transform = 'translateY(-4px)';
-            e.currentTarget.style.boxShadow = isDark ? '0 8px 20px rgba(0,0,0,0.6)' : '0 8px 20px rgba(0,0,0,0.15)';
-          }}
-          onMouseOut={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = isDark ? '0 4px 12px rgba(0,0,0,0.5)' : '0 4px 12px rgba(0,0,0,0.1)';
-          }}
-          >
-            {producto.imagen && (
-              <img 
-                src={producto.imagen} 
-                alt={producto.nombre}
-                style={{ 
-                  width: '100%', 
-                  height: window.innerWidth > 1024 ? '120px' : window.innerWidth > 768 ? '100px' : window.innerWidth > 500 ? '85px' : '70px',
-                  objectFit: 'cover',
-                  borderRadius: '8px',
-                  marginBottom: window.innerWidth > 768 ? '0.75rem' : window.innerWidth > 500 ? '0.5rem' : '0.4rem'
-                }}
-              />
-            )}
-            <h3 style={{ 
-              marginBottom: '0.5rem', 
-              color: isDark ? '#f3f4f6' : '#111', 
-              fontSize: window.innerWidth > 768 ? '0.95rem' : '0.85rem', 
-              fontWeight: '600', 
-              lineHeight: '1.2' 
-            }}>
-              {producto.nombre}
-            </h3>
-            <p style={{ 
-              color: isDark ? '#9ca3af' : '#666', 
-              fontSize: window.innerWidth > 768 ? '0.8rem' : '0.75rem', 
-              marginBottom: window.innerWidth > 768 ? '0.75rem' : '0.5rem', 
-              minHeight: window.innerWidth > 768 ? '1.8rem' : 'auto', 
-              flex: '1',
-              display: window.innerWidth > 768 ? 'block' : 'none'
-            }}>
-              {producto.descripcion}
-            </p>
-            <div style={{ 
-              display: 'flex', 
-              justifyContent: 'space-between', 
-              alignItems: 'center',
-              gap: window.innerWidth > 768 ? '0.75rem' : '0.5rem',
-              paddingTop: window.innerWidth > 768 ? '0.75rem' : '0.5rem',
-              borderTop: `1px solid ${isDark ? '#2d2d2d' : '#e8e8e8'}`
-            }}>
-              <span style={{ 
-                fontWeight: '700', 
-                color: '#d4af37', 
-                fontSize: window.innerWidth > 1024 ? '1rem' : window.innerWidth > 768 ? '0.95rem' : window.innerWidth > 500 ? '0.85rem' : '0.8rem', 
-                whiteSpace: 'nowrap' 
+        {productosPaginados.map(producto => {
+          const rating = producto.rating || 0;
+          const reviewCount = producto.reviewCount || 0;
+          const hasDiscount = producto.discount && producto.discount > 0;
+          const hasOriginalPrice = producto.originalPrice && producto.originalPrice > producto.precio;
+
+          return (
+            <article
+              key={producto.id}
+              onClick={() => onProductClick && onProductClick(producto)}
+              style={{
+                background: isDark ? '#1a1a1a' : '#ffffff',
+                border: `1px solid ${isDark ? '#2d2d2d' : '#e5e5e5'}`,
+                borderRadius: '12px',
+                overflow: 'hidden',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+                display: 'flex',
+                flexDirection: 'column',
+                height: '100%',
+                boxShadow: isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 2px 8px rgba(0,0,0,0.08)'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-4px)';
+                e.currentTarget.style.boxShadow = isDark ? '0 8px 20px rgba(0,0,0,0.5)' : '0 8px 20px rgba(0,0,0,0.12)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 2px 8px rgba(0,0,0,0.08)';
+              }}
+            >
+              {/* IMAGEN - PROPORCIÓN CUADRADA 1:1 */}
+              <div style={{
+                width: '100%',
+                paddingBottom: '100%',
+                position: 'relative',
+                background: isDark ? '#2a2a2a' : '#f5f5f5',
+                overflow: 'hidden'
               }}>
-                ${producto.precio.toLocaleString('en-US')}
-              </span>
-              <button 
-                onClick={() => alert(`Agregado: ${producto.nombre}`)}
+                {producto.imagen ? (
+                  <img 
+                    src={producto.imagen} 
+                    alt={producto.nombre}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover'
+                    }}
+                  />
+                ) : (
+                  <div style={{ 
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '2.5rem',
+                    opacity: 0.5
+                  }}>
+                    🛍️
+                  </div>
+                )}
+              </div>
+
+              {/* CONTENIDO */}
+              <div style={{
+                padding: isMobile ? '1.25rem 1rem' : '1rem',
+                display: 'flex',
+                flexDirection: 'column',
+                flex: 1,
+                minHeight: 0,
+                justifyContent: 'space-between'
+              }}>
+                {/* SECCIÓN SUPERIOR - TÍTULO */}
+                <div>
+                  <h3 style={{
+                    fontSize: '13px',
+                    fontWeight: '600',
+                    color: isDark ? '#f3f4f6' : '#111111',
+                    margin: 0,
+                    marginBottom: '0.75rem',
+                    lineHeight: '1.3',
+                    height: '38px',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical'
+                  }}>
+                    {producto.nombre}
+                  </h3>
+                </div>
+
+                {/* SECCIÓN MEDIA - PRECIO */}
+                <div style={{
+                  margin: '0.5rem 0',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.35rem'
+                }}>
+                  {hasOriginalPrice && (
+                    <div style={{
+                      fontSize: '12px',
+                      color: '#9ca3af',
+                      textDecoration: 'line-through',
+                      fontWeight: '500'
+                    }}>
+                      {formatPrice(producto.originalPrice)}
+                    </div>
+                  )}
+
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.75rem',
+                    flexWrap: 'wrap'
+                  }}>
+                    <span style={{
+                      fontSize: '24px',
+                      fontWeight: '700',
+                      color: '#10b981',
+                      letterSpacing: '-0.5px'
+                    }}>
+                      {formatPrice(producto.precio)}
+                    </span>
+
+                    {hasDiscount && (
+                      <span style={{
+                        fontSize: '11px',
+                        fontWeight: '700',
+                        color: '#ffffff',
+                        background: '#ef4444',
+                        padding: '4px 8px',
+                        borderRadius: '4px',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        -{producto.discount}%
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* SECCIÓN INFERIOR - RATING */}
+                <div style={{
+                  marginTop: '0.5rem',
+                  paddingTop: '0.75rem',
+                  borderTop: `1px solid ${isDark ? '#2d2d2d' : '#f0f0f0'}`,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  minHeight: '28px'
+                }}>
+                  {rating > 0 ? (
+                    <div style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '4px',
+                      width: '100%'
+                    }}>
+                      <div style={{ 
+                        display: 'flex', 
+                        gap: '1px',
+                        alignItems: 'center'
+                      }}>
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <span
+                            key={star}
+                            style={{
+                              color: star <= Math.round(rating) ? '#f59e0b' : '#d1d5db',
+                              fontSize: '13px',
+                              lineHeight: '1'
+                            }}
+                          >
+                            ★
+                          </span>
+                        ))}
+                      </div>
+                      <span style={{
+                        fontSize: '12px',
+                        fontWeight: '600',
+                        color: isDark ? '#b0b8c1' : '#666666',
+                        marginLeft: '3px'
+                      }}>
+                        {rating.toFixed(1)}
+                      </span>
+                      <span style={{
+                        fontSize: '11px',
+                        color: isDark ? '#8f9299' : '#999999'
+                      }}>
+                        ({reviewCount})
+                      </span>
+                    </div>
+                  ) : (
+                    <div style={{
+                      fontSize: '12px',
+                      color: isDark ? '#8f9299' : '#999999',
+                      fontWeight: '500'
+                    }}>
+                      Sin reseñas
+                    </div>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Paginación en móvil */}
+      {isMobile && totalPaginas > 1 && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: '0.5rem',
+            padding: '1.5rem 0',
+            marginTop: '1rem'
+          }}
+        >
+          {/* Botón anterior */}
+          <button
+            onClick={() => irAPagina(paginaActual - 1)}
+            disabled={paginaActual === 0}
+            style={{
+              background: paginaActual === 0 ? '#cccccc' : '#d4af37',
+              border: 'none',
+              borderRadius: '50%',
+              width: '32px',
+              height: '32px',
+              cursor: paginaActual === 0 ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '1rem',
+              fontWeight: 'bold',
+              color: '#000',
+              transition: 'all 0.2s ease',
+              opacity: paginaActual === 0 ? 0.5 : 1
+            }}
+          >
+            ◀
+          </button>
+
+          {/* Indicadores de página */}
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            {Array.from({ length: totalPaginas }).map((_, i) => (
+              <button
+                key={i}
+                onClick={() => irAPagina(i)}
                 style={{
-                  padding: window.innerWidth > 768 ? '0.5rem 0.75rem' : '0.4rem 0.5rem',
-                  background: '#d4af37',
-                  color: '#000000',
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
                   border: 'none',
-                  borderRadius: '8px',
+                  background: paginaActual === i ? '#d4af37' : isDark ? '#555' : '#ccc',
                   cursor: 'pointer',
                   transition: 'all 0.2s ease',
-                  fontWeight: '600',
-                  fontSize: window.innerWidth > 768 ? '1rem' : '0.9rem',
-                  minWidth: '35px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
+                  transform: paginaActual === i ? 'scale(1.3)' : 'scale(1)'
                 }}
-                onMouseOver={(e) => e.target.style.background = '#c19a1f'}
-                onMouseOut={(e) => e.target.style.background = '#d4af37'}
-              >
-                🛒
-              </button>
-            </div>
+              />
+            ))}
           </div>
-        ))}
-      </div>
+
+          {/* Botón siguiente */}
+          <button
+            onClick={() => irAPagina(paginaActual + 1)}
+            disabled={paginaActual === totalPaginas - 1}
+            style={{
+              background: paginaActual === totalPaginas - 1 ? '#cccccc' : '#d4af37',
+              border: 'none',
+              borderRadius: '50%',
+              width: '32px',
+              height: '32px',
+              cursor: paginaActual === totalPaginas - 1 ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '1rem',
+              fontWeight: 'bold',
+              color: '#000',
+              transition: 'all 0.2s ease',
+              opacity: paginaActual === totalPaginas - 1 ? 0.5 : 1
+            }}
+          >
+            ▶
+          </button>
+        </div>
+      )}
     </div>
   );
 }

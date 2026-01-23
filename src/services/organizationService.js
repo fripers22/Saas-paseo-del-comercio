@@ -35,21 +35,69 @@ export async function fetchOrganization(organizationId) {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(
+      console.error("❌ Error en fetchOrganization - respuesta no OK:", {
+        status: response.status,
+        statusText: response.statusText,
+        errorData,
+        organizationId,
+      });
+      const error = new Error(
         errorData.message || `Error ${response.status}: ${response.statusText}`,
       );
+      error.statusCode = response.status;
+      error.organizationId = organizationId;
+      throw error;
     }
 
     const data = await response.json();
 
     if (!data.success) {
-      throw new Error(data.message || "Error al obtener la organización");
+      console.error("❌ Error en fetchOrganization - success false:", {
+        data,
+        organizationId,
+        statusCode: data.message?.toLowerCase().includes("no encontrad")
+          ? 404
+          : undefined,
+      });
+      const error = new Error(
+        data.message || "Error al obtener la organización",
+      );
+      // Si la API devuelve un mensaje de "no encontrado", asignar código 404
+      // Búsqueda más flexible para errores 404 en español
+      if (
+        data.message &&
+        (data.message.toLowerCase().includes("no encontrad") ||
+          data.message.toLowerCase().includes("no se encontr") ||
+          data.message.toLowerCase().includes("not found") ||
+          data.message.toLowerCase().includes("404"))
+      ) {
+        error.statusCode = 404;
+      }
+      error.organizationId = organizationId;
+      error.apiResponse = data;
+      throw error;
     }
 
     return data.data;
   } catch (error) {
-    // Fallback a datos mockeados si la API falla
+    console.error("❌ Error en fetchOrganization:", {
+      message: error.message,
+      statusCode: error.statusCode,
+      organizationId: error.organizationId || organizationId,
+      stack: error.stack,
+    });
+
+    // Si es un error 404, NO usar datos mockeados - redirigir a página 404
+    if (error.statusCode === 404) {
+      console.warn(
+        `⚠️ Organización ${organizationId} no encontrada (404), no usando datos mockeados - redirigiendo a 404`,
+      );
+      throw error;
+    }
+
+    // Fallback a datos mockeados solo para otros errores en desarrollo
     if (process.env.NODE_ENV === "development") {
+      console.warn("⚠️ Usando datos mockeados como fallback para error no-404");
       return getMockOrganization(organizationId);
     }
 

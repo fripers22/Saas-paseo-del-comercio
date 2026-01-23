@@ -85,6 +85,43 @@ import { UserSyncProvider } from '../src/shared/data/Login/UserSyncProvider';
 // Importar ToastProvider para notificaciones
 import { ToastProvider } from '../src/shared/components/Toast';
 
+// Importar LoadingTransition
+import LoadingTransition from '../src/features/shared/components/LoadingTransition';
+
+// Importar hooks necesarios
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+import { useTheme } from '../src/shared/context/ThemeContext';
+
+// Componente wrapper para envolver la app dentro del ThemeProvider
+function AppContent({ Component, pageProps }) {
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
+  const { isDark } = useTheme();
+
+  useEffect(() => {
+    const handleStart = () => setIsLoading(true);
+    const handleComplete = () => setIsLoading(false);
+
+    router.events.on('routeChangeStart', handleStart);
+    router.events.on('routeChangeComplete', handleComplete);
+    router.events.on('routeChangeError', handleComplete);
+
+    return () => {
+      router.events.off('routeChangeStart', handleStart);
+      router.events.off('routeChangeComplete', handleComplete);
+      router.events.off('routeChangeError', handleComplete);
+    };
+  }, [router.events]);
+
+  return (
+    <>
+      <LoadingTransition isVisible={isLoading} isDark={isDark} />
+      <Component {...pageProps} />
+    </>
+  );
+}
+
 function MyApp({ Component, pageProps }) {
   
   // Capturar errores de renderizado (silencioso en producción)
@@ -94,24 +131,23 @@ function MyApp({ Component, pageProps }) {
     window.addEventListener('unhandledrejection', () => {});
   }
   
-return (
-  <ClerkProvider localization={esES} {...pageProps}>
-    <UserSyncProvider>
-      <PlazoletasProvider>
-        <ContactosEmpresaProvider>
-          <RedesSocialesProvider>
-            <ThemeProvider>
-              <ToastProvider>
-                <Component {...pageProps} />
-              </ToastProvider>
-            </ThemeProvider>
-          </RedesSocialesProvider>
-        </ContactosEmpresaProvider>
-      </PlazoletasProvider>
-    </UserSyncProvider>
-  </ClerkProvider>
-);
-
+  return (
+    <ClerkProvider localization={esES} {...pageProps}>
+      <UserSyncProvider>
+        <PlazoletasProvider>
+          <ContactosEmpresaProvider>
+            <RedesSocialesProvider>
+              <ThemeProvider>
+                <ToastProvider>
+                  <AppContent Component={Component} pageProps={pageProps} />
+                </ToastProvider>
+              </ThemeProvider>
+            </RedesSocialesProvider>
+          </ContactosEmpresaProvider>
+        </PlazoletasProvider>
+      </UserSyncProvider>
+    </ClerkProvider>
+  );
 }
 
 export default MyApp;

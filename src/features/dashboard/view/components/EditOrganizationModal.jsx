@@ -494,6 +494,7 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoU
           isOpen={showDeleteConfirm}
           onClose={() => setShowDeleteConfirm(false)}
           onConfirm={handleDeleteOrganization}
+          onCancel={() => setShowDeleteConfirm(false)}
           title="⚠️ Eliminar Organización"
           message={
             <>
