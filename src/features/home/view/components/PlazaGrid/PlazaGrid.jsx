@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import PlazaCard from '../PlazaCard';
+import React, { useState } from "react";
+import PlazaCard from "../PlazaCard";
 // CSS importado en _app.jsx
 
 /**
  * PlazaGrid - Carrusel 3D tipo rueda para las cards de plazas
  * Efecto de perspectiva donde las cards centrales son más grandes
  */
-const PlazaGrid = ({ plazas = [], className = '' }) => {
+const PlazaGrid = ({ plazas = [], className = "" }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
@@ -25,18 +25,18 @@ const PlazaGrid = ({ plazas = [], className = '' }) => {
 
   // Navegación con teclado
   React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    
+    if (typeof window === "undefined") return;
+
     const handleKeyDown = (e) => {
-      if (e.key === 'ArrowLeft') {
+      if (e.key === "ArrowLeft") {
         handlePrev();
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === "ArrowRight") {
         handleNext();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   // Gestos táctiles
@@ -68,47 +68,40 @@ const PlazaGrid = ({ plazas = [], className = '' }) => {
   const getCardPosition = (index, currentRowIndex) => {
     let position = index - currentRowIndex;
     const rowLength = index < plazasPerRow ? row1.length : row2.length;
-    
+
     // Ajustar para cards que están fuera del rango visible
     if (position < -2) position += rowLength;
     if (position > 2) position -= rowLength;
-    
+
     return position;
   };
 
   // Obtener estilo de transformación según posición
   const getCardStyle = (position, rowIndex) => {
     const absPosition = Math.abs(position);
-    
+
     // Escala: más grande en el centro, más pequeño en los extremos
-    const scale = position === 0 ? 1.15 : 
-                  absPosition === 1 ? 0.88 : 
-                  0.68;
-    
+    const scale = position === 0 ? 1.15 : absPosition === 1 ? 0.88 : 0.68;
+
     // TranslateX ajustado para espaciado más uniforme
-    const translateX = position === 0 ? 0 : 
-                       absPosition === 1 ? position * 110 : 
-                       position * 95;
-    
+    const translateX =
+      position === 0 ? 0 : absPosition === 1 ? position * 110 : position * 95;
+
     // RotateY para efecto 3D de rueda
     const rotateY = position * 12;
-    
+
     // TranslateZ para profundidad
-    const translateZ = position === 0 ? 40 : 
-                       absPosition === 1 ? -25 : 
-                       -70;
-    
+    const translateZ = position === 0 ? 40 : absPosition === 1 ? -25 : -70;
+
     // TranslateY ajustado: más separación para cards centrales, menos para laterales
-    const baseVerticalOffset = position === 0 ? 58 : 
-                                absPosition === 1 ? 48 : 
-                                42;
-    const translateY = rowIndex === 0 ? -baseVerticalOffset : baseVerticalOffset;
-    
+    const baseVerticalOffset =
+      position === 0 ? 58 : absPosition === 1 ? 48 : 42;
+    const translateY =
+      rowIndex === 0 ? -baseVerticalOffset : baseVerticalOffset;
+
     // Opacidad
-    const opacity = position === 0 ? 1 : 
-                    absPosition === 1 ? 0.82 : 
-                    0.55;
-    
+    const opacity = position === 0 ? 1 : absPosition === 1 ? 0.82 : 0.55;
+
     return {
       transform: `translateX(${translateX}%) translateY(${translateY}%) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
       opacity,
@@ -121,9 +114,9 @@ const PlazaGrid = ({ plazas = [], className = '' }) => {
     return rowPlazas.map((plaza, index) => {
       const position = getCardPosition(index, currentRowIndex);
       const isVisible = Math.abs(position) <= 2; // Solo mostrar 5 cards por fila
-      
+
       if (!isVisible) return null;
-      
+
       return (
         <div
           key={plaza.id}
@@ -132,8 +125,25 @@ const PlazaGrid = ({ plazas = [], className = '' }) => {
         >
           <PlazaCard
             id={plaza.id}
-            onClick={position === 0 ? plaza.onClick : undefined}
-            className={position === 0 ? 'plaza-card-active' : ''}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              console.log(
+                `🔄 [PLAZA GRID] Click en plaza: ${plaza.name}, id: ${plaza.id}, position: ${position}`,
+              );
+              plaza.onClick();
+            }}
+            onTouchStart={(e) => {
+              e.stopPropagation();
+              console.log(
+                `📱 [PLAZA GRID] Touch start en plaza: ${plaza.name}`,
+              );
+            }}
+            onTouchEnd={(e) => {
+              e.stopPropagation();
+              console.log(`📱 [PLAZA GRID] Touch end en plaza: ${plaza.name}`);
+            }}
+            className={position === 0 ? "plaza-card-active" : ""}
             image={plaza.image}
             name={plaza.name}
             backgroundImage={plaza.backgroundImage}
@@ -144,7 +154,7 @@ const PlazaGrid = ({ plazas = [], className = '' }) => {
   };
 
   return (
-    <div 
+    <div
       className={`plaza-carousel-wrapper ${className}`}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
@@ -153,7 +163,7 @@ const PlazaGrid = ({ plazas = [], className = '' }) => {
       <div className="plaza-carousel">
         {/* Fila 1 */}
         {renderRow(row1, 0, currentIndex)}
-        
+
         {/* Fila 2 */}
         {renderRow(row2, 1, currentIndex)}
       </div>
@@ -164,31 +174,49 @@ const PlazaGrid = ({ plazas = [], className = '' }) => {
         onClick={handlePrev}
         aria-label="Plaza anterior"
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M15 18l-6-6 6-6"/>
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <path d="M15 18l-6-6 6-6" />
         </svg>
       </button>
-      
+
       <button
         className="carousel-nav carousel-nav-next"
         onClick={handleNext}
         aria-label="Plaza siguiente"
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M9 18l6-6-6-6"/>
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <path d="M9 18l6-6-6-6" />
         </svg>
       </button>
 
       {/* Indicadores - basados en la fila más larga */}
       <div className="carousel-indicators">
-        {Array.from({ length: Math.max(row1.length, row2.length) }).map((_, index) => (
-          <button
-            key={index}
-            className={`carousel-indicator ${index === currentIndex ? 'active' : ''}`}
-            onClick={() => setCurrentIndex(index)}
-            aria-label={`Ir a columna ${index + 1}`}
-          />
-        ))}
+        {Array.from({ length: Math.max(row1.length, row2.length) }).map(
+          (_, index) => (
+            <button
+              key={index}
+              className={`carousel-indicator ${
+                index === currentIndex ? "active" : ""
+              }`}
+              onClick={() => setCurrentIndex(index)}
+              aria-label={`Ir a columna ${index + 1}`}
+            />
+          ),
+        )}
       </div>
     </div>
   );
