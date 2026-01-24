@@ -291,12 +291,12 @@ export default function FiltrosPage() {
   };
 
   return (
-    <div style={{ background: isDark ? '#0f0f0f' : '#ffffff', minHeight: '100vh' }}>
+    <div style={{ background: 'var(--color-bg-primary)', minHeight: '100vh' }}>
       <Header />
       
       {/* Carrusel de Tiendas */}
       {!cargando && tiendas && tiendas.length > 0 && (
-        <div style={{ background: isDark ? '#1a1a1a' : '#f9f9f9', padding: '1rem 0', borderBottom: `1px solid ${isDark ? '#2d2d2d' : '#e0e0e0'}` }}>
+         <div style={{ background: 'var(--color-bg-secondary)', padding: '1rem 0', borderBottom: '1px solid var(--color-border-primary)' }}>
           <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 1rem' }}>
             <StoresCarousel 
           tiendas={tiendas} 

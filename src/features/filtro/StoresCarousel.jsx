@@ -56,39 +56,40 @@ export default function StoresCarousel({ tiendas, isDark, onTiendaClick, tiendaA
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {/* Botón izquierda */}
           {showButtons && (
-            <button
-              onClick={() => scroll('left')}
-              style={{
-                position: 'absolute',
-                left: '10px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                zIndex: 20,
-                background: '#d4af37',
-                border: 'none',
-                borderRadius: '50%',
-                width: '40px',
-                height: '40px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '1.2rem',
-                fontWeight: 'bold',
-                transition: 'all 0.2s ease',
-                boxShadow: '0 4px 12px rgba(212,175,55,0.3)'
-              }}
-              onMouseOver={(e) => {
-                e.target.style.background = '#c19a1f';
-                e.target.style.transform = 'translateY(-50%) scale(1.1)';
-              }}
-              onMouseOut={(e) => {
-                e.target.style.background = '#d4af37';
-                e.target.style.transform = 'translateY(-50%)';
-              }}
-            >
-              ◀
-            </button>
+             <button
+               onClick={() => scroll('left')}
+               style={{
+                 position: 'absolute',
+                 left: '10px',
+                 top: '50%',
+                 transform: 'translateY(-50%)',
+                 zIndex: 20,
+                 background: 'var(--btn-gtk-primary-bg)',
+                 color: 'var(--btn-gtk-primary-text)',
+                 border: 'none',
+                 borderRadius: '50%',
+                 width: '40px',
+                 height: '40px',
+                 cursor: 'pointer',
+                 display: 'flex',
+                 alignItems: 'center',
+                 justifyContent: 'center',
+                 fontSize: '1.2rem',
+                 fontWeight: 'bold',
+                 transition: 'all 0.2s ease',
+                 boxShadow: 'var(--btn-gtk-primary-shadow)'
+               }}
+               onMouseOver={(e) => {
+                 e.target.style.background = 'var(--btn-gtk-primary-hover)';
+                 e.target.style.transform = 'translateY(-50%) scale(1.1)';
+               }}
+               onMouseOut={(e) => {
+                 e.target.style.background = 'var(--btn-gtk-primary-bg)';
+                 e.target.style.transform = 'translateY(-50%)';
+               }}
+             >
+               ◀
+             </button>
           )}
 
           {/* Carrusel */}
@@ -122,42 +123,42 @@ export default function StoresCarousel({ tiendas, isDark, onTiendaClick, tiendaA
                 onMouseEnter={() => setHoveredStoreId(tienda.id)}
                 onMouseLeave={() => setHoveredStoreId(null)}
               >
-                {/* Logo Container - CIRCULAR */}
-                <div
-                  onClick={() => onTiendaClick && onTiendaClick(tienda.id)}
-                  style={{
-                    width: `${logoSize}px`,
-                    height: `${logoSize}px`,
-                    borderRadius: '50%',
-                    overflow: 'hidden',
-                    background: isDark ? '#1a1a1a' : '#ffffff',
-                    border: `2px solid ${
-                      tiendaActiva === tienda.id 
-                        ? '#d4af37' 
-                        : hoveredStoreId === tienda.id 
-                          ? '#d4af37' 
-                          : isDark 
-                            ? '#2d2d2d' 
-                            : '#e0e0e0'
-                    }`,
-                    padding: '8px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: tiendaActiva === tienda.id
-                      ? isDark ? '0 8px 32px rgba(212,175,55,0.4)' : '0 8px 32px rgba(212,175,55,0.25)'
-                      : hoveredStoreId === tienda.id 
-                        ? isDark ? '0 8px 24px rgba(212,175,55,0.25)' : '0 8px 24px rgba(212,175,55,0.15)'
-                        : isDark ? '0 4px 12px rgba(0,0,0,0.5)' : '0 4px 12px rgba(0,0,0,0.1)',
-                    transform: tiendaActiva === tienda.id 
-                      ? 'translateY(-8px) scale(1.08)'
-                      : hoveredStoreId === tienda.id ? 'translateY(-8px) scale(1.05)' : 'translateY(0) scale(1)',
-                    transition: 'all 0.3s ease',
-                    background: tiendaActiva === tienda.id 
-                      ? isDark ? 'linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%)' : 'linear-gradient(135deg, #f9f6f0 0%, #f0ebe0 100%)'
-                      : isDark ? '#1a1a1a' : '#ffffff'
-                  }}
-                >
+                 {/* Logo Container - CIRCULAR */}
+                  <div
+                   onClick={() => onTiendaClick && onTiendaClick(tienda.id)}
+                   style={{
+                     width: `${logoSize}px`,
+                     height: `${logoSize}px`,
+                     borderRadius: '50%',
+                     overflow: 'hidden',
+                     background: isDark ? 'var(--color-bg-primary)' : 'var(--color-bg-primary)',
+                     border: `2px solid ${
+                       tiendaActiva === tienda.id 
+                         ? 'var(--color-border-accent-gtk)' 
+                         : hoveredStoreId === tienda.id 
+                           ? 'var(--color-border-accent-gtk)' 
+                           : isDark 
+                             ? 'var(--color-border-primary)' 
+                             : 'var(--color-border-primary)'
+                     }`,
+                     padding: '8px',
+                     display: 'flex',
+                     alignItems: 'center',
+                     justifyContent: 'center',
+                     boxShadow: tiendaActiva === tienda.id
+                       ? 'var(--glow-gtk-strong)'
+                       : hoveredStoreId === tienda.id 
+                         ? 'var(--glow-gtk-medium)'
+                         : isDark ? 'var(--shadow-gtk-md)' : 'var(--shadow-gtk-sm)',
+                     transform: tiendaActiva === tienda.id 
+                       ? 'translateY(-8px) scale(1.08)'
+                       : hoveredStoreId === tienda.id ? 'translateY(-8px) scale(1.05)' : 'translateY(0) scale(1)',
+                     transition: 'all 0.3s ease',
+                     background: tiendaActiva === tienda.id 
+                       ? isDark ? 'linear-gradient(135deg, var(--color-bg-tertiary) 0%, var(--color-bg-primary) 100%)' : 'linear-gradient(135deg, rgba(249, 246, 240, 0.9) 0%, rgba(240, 235, 224, 0.9) 100%)'
+                       : isDark ? 'var(--color-bg-primary)' : 'var(--color-bg-primary)'
+                   }}
+                 >
                   {tienda.logo || tienda.image || tienda.logo_url ? (
                     <img
                       src={tienda.logo || tienda.image || tienda.logo_url}
@@ -188,10 +189,10 @@ export default function StoresCarousel({ tiendas, isDark, onTiendaClick, tiendaA
                 </div>
 
                 {/* Nombre de la tienda */}
-                <div
+                 <div
                   style={{
                     textAlign: 'center',
-                    color: isDark ? '#ffffff' : '#000000',
+                    color: isDark ? 'var(--color-text-primary)' : 'var(--color-text-primary)',
                     fontSize: '0.85rem',
                     fontWeight: '600',
                     whiteSpace: 'nowrap',
@@ -209,39 +210,40 @@ export default function StoresCarousel({ tiendas, isDark, onTiendaClick, tiendaA
 
           {/* Botón derecha */}
           {showButtons && (
-            <button
-              onClick={() => scroll('right')}
-              style={{
-                position: 'absolute',
-                right: '10px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                zIndex: 20,
-                background: '#d4af37',
-                border: 'none',
-                borderRadius: '50%',
-                width: '40px',
-                height: '40px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '1.2rem',
-                fontWeight: 'bold',
-                transition: 'all 0.2s ease',
-                boxShadow: '0 4px 12px rgba(212,175,55,0.3)'
-              }}
-              onMouseOver={(e) => {
-                e.target.style.background = '#c19a1f';
-                e.target.style.transform = 'translateY(-50%) scale(1.1)';
-              }}
-              onMouseOut={(e) => {
-                e.target.style.background = '#d4af37';
-                e.target.style.transform = 'translateY(-50%)';
-              }}
-            >
-              ▶
-            </button>
+              <button
+               onClick={() => scroll('right')}
+               style={{
+                 position: 'absolute',
+                 right: '10px',
+                 top: '50%',
+                 transform: 'translateY(-50%)',
+                 zIndex: 20,
+                 background: 'var(--btn-gtk-primary-bg)',
+                 color: 'var(--btn-gtk-primary-text)',
+                 border: 'none',
+                 borderRadius: '50%',
+                 width: '40px',
+                 height: '40px',
+                 cursor: 'pointer',
+                 display: 'flex',
+                 alignItems: 'center',
+                 justifyContent: 'center',
+                 fontSize: '1.2rem',
+                 fontWeight: 'bold',
+                 transition: 'all 0.2s ease',
+                 boxShadow: 'var(--btn-gtk-primary-shadow)'
+               }}
+               onMouseOver={(e) => {
+                 e.target.style.background = 'var(--btn-gtk-primary-hover)';
+                 e.target.style.transform = 'translateY(-50%) scale(1.1)';
+               }}
+               onMouseOut={(e) => {
+                 e.target.style.background = 'var(--btn-gtk-primary-bg)';
+                 e.target.style.transform = 'translateY(-50%)';
+               }}
+             >
+               ▶
+             </button>
           )}
         </div>
       )}
@@ -277,42 +279,42 @@ export default function StoresCarousel({ tiendas, isDark, onTiendaClick, tiendaA
                 onMouseEnter={() => setHoveredStoreId(tienda.id)}
                 onMouseLeave={() => setHoveredStoreId(null)}
               >
-                {/* Logo Container - CIRCULAR */}
-                <div
-                  onClick={() => onTiendaClick && onTiendaClick(tienda.id)}
-                  style={{
-                    width: '140px',
-                    height: '140px',
-                    borderRadius: '50%',
-                    overflow: 'hidden',
-                    background: isDark ? '#1a1a1a' : '#ffffff',
-                    border: `2px solid ${
-                      tiendaActiva === tienda.id 
-                        ? '#d4af37' 
-                        : hoveredStoreId === tienda.id 
-                          ? '#d4af37' 
-                          : isDark 
-                            ? '#2d2d2d' 
-                            : '#e0e0e0'
-                    }`,
-                    padding: '8px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: tiendaActiva === tienda.id
-                      ? isDark ? '0 8px 32px rgba(212,175,55,0.4)' : '0 8px 32px rgba(212,175,55,0.25)'
-                      : hoveredStoreId === tienda.id 
-                        ? isDark ? '0 8px 24px rgba(212,175,55,0.25)' : '0 8px 24px rgba(212,175,55,0.15)'
-                        : isDark ? '0 4px 12px rgba(0,0,0,0.5)' : '0 4px 12px rgba(0,0,0,0.1)',
-                    transform: tiendaActiva === tienda.id 
-                      ? 'translateY(-8px) scale(1.08)'
-                      : hoveredStoreId === tienda.id ? 'translateY(-8px) scale(1.05)' : 'translateY(0) scale(1)',
-                    transition: 'all 0.3s ease',
-                    background: tiendaActiva === tienda.id 
-                      ? isDark ? 'linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%)' : 'linear-gradient(135deg, #f9f6f0 0%, #f0ebe0 100%)'
-                      : isDark ? '#1a1a1a' : '#ffffff'
-                  }}
-                >
+                 {/* Logo Container - CIRCULAR */}
+                  <div
+                   onClick={() => onTiendaClick && onTiendaClick(tienda.id)}
+                   style={{
+                     width: '140px',
+                     height: '140px',
+                     borderRadius: '50%',
+                     overflow: 'hidden',
+                     background: isDark ? 'var(--color-bg-primary)' : 'var(--color-bg-primary)',
+                     border: `2px solid ${
+                       tiendaActiva === tienda.id 
+                         ? 'var(--color-border-accent-gtk)' 
+                         : hoveredStoreId === tienda.id 
+                           ? 'var(--color-border-accent-gtk)' 
+                           : isDark 
+                             ? 'var(--color-border-primary)' 
+                             : 'var(--color-border-primary)'
+                     }`,
+                     padding: '8px',
+                     display: 'flex',
+                     alignItems: 'center',
+                     justifyContent: 'center',
+                     boxShadow: tiendaActiva === tienda.id
+                       ? 'var(--glow-gtk-strong)'
+                       : hoveredStoreId === tienda.id 
+                         ? 'var(--glow-gtk-medium)'
+                         : isDark ? 'var(--shadow-gtk-md)' : 'var(--shadow-gtk-sm)',
+                     transform: tiendaActiva === tienda.id 
+                       ? 'translateY(-8px) scale(1.08)'
+                       : hoveredStoreId === tienda.id ? 'translateY(-8px) scale(1.05)' : 'translateY(0) scale(1)',
+                     transition: 'all 0.3s ease',
+                     background: tiendaActiva === tienda.id 
+                       ? isDark ? 'linear-gradient(135deg, var(--color-bg-tertiary) 0%, var(--color-bg-primary) 100%)' : 'linear-gradient(135deg, rgba(249, 246, 240, 0.9) 0%, rgba(240, 235, 224, 0.9) 100%)'
+                       : isDark ? 'var(--color-bg-primary)' : 'var(--color-bg-primary)'
+                   }}
+                 >
                   {tienda.logo || tienda.image || tienda.logo_url ? (
                     <img
                       src={tienda.logo || tienda.image || tienda.logo_url}
@@ -378,22 +380,22 @@ export default function StoresCarousel({ tiendas, isDark, onTiendaClick, tiendaA
               <button
                 onClick={() => irAPagina(paginaActual - 1)}
                 disabled={paginaActual === 0}
-                style={{
-                  background: paginaActual === 0 ? '#cccccc' : '#d4af37',
-                  border: 'none',
-                  borderRadius: '50%',
-                  width: '32px',
-                  height: '32px',
-                  cursor: paginaActual === 0 ? 'not-allowed' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '1rem',
-                  fontWeight: 'bold',
-                  color: '#000',
-                  transition: 'all 0.2s ease',
-                  opacity: paginaActual === 0 ? 0.5 : 1
-                }}
+                 style={{
+                    background: paginaActual === 0 ? 'var(--color-border-primary)' : 'var(--btn-gtk-primary-bg)',
+                   color: paginaActual === 0 ? 'var(--color-text-muted)' : 'var(--btn-gtk-primary-text)',
+                   border: 'none',
+                   borderRadius: '50%',
+                   width: '32px',
+                   height: '32px',
+                   cursor: paginaActual === 0 ? 'not-allowed' : 'pointer',
+                   display: 'flex',
+                   alignItems: 'center',
+                   justifyContent: 'center',
+                   fontSize: '1rem',
+                   fontWeight: 'bold',
+                   transition: 'all 0.2s ease',
+                   opacity: paginaActual === 0 ? 0.5 : 1
+                 }}
               >
                 ◀
               </button>
@@ -404,16 +406,16 @@ export default function StoresCarousel({ tiendas, isDark, onTiendaClick, tiendaA
                   <button
                     key={i}
                     onClick={() => irAPagina(i)}
-                    style={{
-                      width: '8px',
-                      height: '8px',
-                      borderRadius: '50%',
-                      border: 'none',
-                      background: paginaActual === i ? '#d4af37' : isDark ? '#555' : '#ccc',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                      transform: paginaActual === i ? 'scale(1.3)' : 'scale(1)'
-                    }}
+                     style={{
+                       width: '8px',
+                       height: '8px',
+                       borderRadius: '50%',
+                       border: 'none',
+                        background: paginaActual === i ? 'var(--color-accent-primary)' : isDark ? 'var(--color-border-secondary)' : 'var(--color-border-primary)',
+                       cursor: 'pointer',
+                       transition: 'all 0.2s ease',
+                       transform: paginaActual === i ? 'scale(1.3)' : 'scale(1)'
+                     }}
                   />
                 ))}
               </div>
@@ -422,22 +424,22 @@ export default function StoresCarousel({ tiendas, isDark, onTiendaClick, tiendaA
               <button
                 onClick={() => irAPagina(paginaActual + 1)}
                 disabled={paginaActual === totalPaginas - 1}
-                style={{
-                  background: paginaActual === totalPaginas - 1 ? '#cccccc' : '#d4af37',
-                  border: 'none',
-                  borderRadius: '50%',
-                  width: '32px',
-                  height: '32px',
-                  cursor: paginaActual === totalPaginas - 1 ? 'not-allowed' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '1rem',
-                  fontWeight: 'bold',
-                  color: '#000',
-                  transition: 'all 0.2s ease',
-                  opacity: paginaActual === totalPaginas - 1 ? 0.5 : 1
-                }}
+                 style={{
+                    background: paginaActual === totalPaginas - 1 ? 'var(--color-border-primary)' : 'var(--btn-gtk-primary-bg)',
+                   color: paginaActual === totalPaginas - 1 ? 'var(--color-text-muted)' : 'var(--btn-gtk-primary-text)',
+                   border: 'none',
+                   borderRadius: '50%',
+                   width: '32px',
+                   height: '32px',
+                   cursor: paginaActual === totalPaginas - 1 ? 'not-allowed' : 'pointer',
+                   display: 'flex',
+                   alignItems: 'center',
+                   justifyContent: 'center',
+                   fontSize: '1rem',
+                   fontWeight: 'bold',
+                   transition: 'all 0.2s ease',
+                   opacity: paginaActual === totalPaginas - 1 ? 0.5 : 1
+                 }}
               >
                 ▶
               </button>

@@ -49,7 +49,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
   if (cargando) {
     return (
       <div style={{ textAlign: 'center', padding: '2rem' }}>
-        <p style={{ color: isDark ? '#d1d5db' : '#666' }}>Cargando productos...</p>
+        <p style={{ color: isDark ? 'var(--color-text-secondary)' : 'var(--color-text-secondary)' }}>Cargando productos...</p>
       </div>
     );
   }
@@ -57,11 +57,12 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
   if (error) {
     return (
       <div style={{ 
-        background: isDark ? '#7f1d1d' : '#fee2e2', 
-        color: isDark ? '#fecaca' : '#991b1b', 
+        background: isDark ? 'var(--color-error)' : 'rgba(224, 27, 36, 0.1)', 
+        color: isDark ? 'var(--color-text-inverse)' : 'var(--color-error)', 
         padding: '1rem', 
-        borderRadius: '8px',
-        marginBottom: '2rem'
+        borderRadius: 'var(--radius-md)',
+        marginBottom: '2rem',
+        border: `1px solid ${isDark ? 'var(--color-error)' : 'var(--color-error)'}`
       }}>
         ⚠️ {error}
       </div>
@@ -98,24 +99,28 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
               key={producto.id}
               onClick={() => onProductClick && onProductClick(producto)}
               style={{
-                background: isDark ? '#1a1a1a' : '#ffffff',
-                border: `1px solid ${isDark ? '#2d2d2d' : '#e5e5e5'}`,
-                borderRadius: '12px',
+                background: isDark ? 'var(--color-bg-primary)' : 'var(--color-bg-primary)',
+                border: `1px solid ${isDark ? 'var(--color-border-primary)' : 'var(--color-border-primary)'}`,
+                borderRadius: 'var(--radius-lg)',
                 overflow: 'hidden',
                 cursor: 'pointer',
                 transition: 'all 0.3s ease',
                 display: 'flex',
                 flexDirection: 'column',
                 height: '100%',
-                boxShadow: isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 2px 8px rgba(0,0,0,0.08)'
+                boxShadow: 'var(--shadow-gtk-sm)'
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'translateY(-4px)';
-                e.currentTarget.style.boxShadow = isDark ? '0 8px 20px rgba(0,0,0,0.5)' : '0 8px 20px rgba(0,0,0,0.12)';
+                e.currentTarget.style.boxShadow = 'var(--glow-gtk-medium)';
+                e.currentTarget.style.borderColor = 'var(--color-border-accent-gtk-dark)';
+                e.currentTarget.style.borderWidth = '2px';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 2px 8px rgba(0,0,0,0.08)';
+                e.currentTarget.style.boxShadow = 'var(--shadow-gtk-sm)';
+                e.currentTarget.style.borderColor = isDark ? 'var(--color-border-primary)' : 'var(--color-border-primary)';
+                e.currentTarget.style.borderWidth = '1px';
               }}
             >
               {/* IMAGEN - PROPORCIÓN CUADRADA 1:1 */}
@@ -123,7 +128,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
                 width: '100%',
                 paddingBottom: '100%',
                 position: 'relative',
-                background: isDark ? '#2a2a2a' : '#f5f5f5',
+                background: isDark ? 'var(--color-bg-tertiary)' : 'var(--color-bg-tertiary)',
                 overflow: 'hidden'
               }}>
                 {producto.imagen ? (
@@ -171,7 +176,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
                   <h3 style={{
                     fontSize: '13px',
                     fontWeight: '600',
-                    color: isDark ? '#f3f4f6' : '#111111',
+                     color: isDark ? 'var(--color-text-primary)' : 'var(--color-text-primary)',
                     margin: 0,
                     marginBottom: '0.75rem',
                     lineHeight: '1.3',
@@ -216,7 +221,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
                     <span style={{
                       fontSize: '24px',
                       fontWeight: '700',
-                      color: '#10b981',
+                       color: 'var(--color-accent-primary)',
                       letterSpacing: '-0.5px'
                     }}>
                       {formatPrice(producto.precio)}
@@ -242,7 +247,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
                 <div style={{
                   marginTop: '0.5rem',
                   paddingTop: '0.75rem',
-                  borderTop: `1px solid ${isDark ? '#2d2d2d' : '#f0f0f0'}`,
+                   borderTop: `1px solid ${isDark ? 'var(--color-border-primary)' : 'var(--color-border-primary)'}`,
                   display: 'flex',
                   justifyContent: 'center',
                   alignItems: 'center',
@@ -322,7 +327,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
             onClick={() => irAPagina(paginaActual - 1)}
             disabled={paginaActual === 0}
             style={{
-              background: paginaActual === 0 ? '#cccccc' : '#d4af37',
+               background: paginaActual === 0 ? 'var(--color-border-primary)' : 'var(--color-accent-gold)',
               border: 'none',
               borderRadius: '50%',
               width: '32px',
@@ -352,7 +357,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
                   height: '8px',
                   borderRadius: '50%',
                   border: 'none',
-                  background: paginaActual === i ? '#d4af37' : isDark ? '#555' : '#ccc',
+                   background: paginaActual === i ? 'var(--color-accent-gold)' : isDark ? 'var(--color-border-secondary)' : 'var(--color-border-primary)',
                   cursor: 'pointer',
                   transition: 'all 0.2s ease',
                   transform: paginaActual === i ? 'scale(1.3)' : 'scale(1)'
@@ -366,7 +371,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
             onClick={() => irAPagina(paginaActual + 1)}
             disabled={paginaActual === totalPaginas - 1}
             style={{
-              background: paginaActual === totalPaginas - 1 ? '#cccccc' : '#d4af37',
+               background: paginaActual === totalPaginas - 1 ? 'var(--color-border-primary)' : 'var(--color-accent-gold)',
               border: 'none',
               borderRadius: '50%',
               width: '32px',

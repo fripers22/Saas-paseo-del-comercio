@@ -2,6 +2,7 @@
 import '../styles/globals.css';
 import '../styles/theme-variables.css';
 import '../src/index.css';
+import '../src/shared/styles/design-system.css'; // GTK Design System
 import '../src/shared/styles/Pagination.css';
 import { ClerkProvider } from "@clerk/nextjs";
 import { PlazoletasProvider } from '../src/shared/context/PlazoletasContext';
