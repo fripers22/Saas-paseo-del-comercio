@@ -12,6 +12,8 @@
     z-index: 10;
     perspective: 2000px;
     overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: hidden;
 }
 
 /* Carrusel con efecto 3D */
@@ -23,6 +25,7 @@
     align-items: center;
     justify-content: center;
     transform-style: preserve-3d;
+    overflow: hidden;
 }
 
 /* Cada item del carrusel */
@@ -53,30 +56,33 @@
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    background: rgba(255, 255, 255, 0.95);
-    border: none;
-    border-radius: 50%;
-    width: 50px;
-    height: 50px;
+    background: transparent;
+    border: 2px solid rgba(244, 197, 66, 1);
+    border-radius: 12px;
+    width: 70px;
+    height: 70px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     z-index: 100;
-    color: #1a1a1a;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    color: rgba(244, 197, 66, 0.9);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 8px 32px rgba(244, 197, 66, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(8px);
+    opacity: 0.85;
 }
 
 .carousel-nav svg {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
 }
 
 .carousel-nav:hover {
-    background: rgba(255, 255, 255, 1);
-    transform: translateY(-50%) scale(1.1);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    background: transparent;
+    opacity: 1;
+    transform: translateY(-50%) scale(1.05);
+    box-shadow: 0 12px 40px rgba(244, 197, 66, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .carousel-nav-prev {
@@ -222,12 +228,7 @@
 /* Eliminar espacios en blanco y prevenir scroll horizontal */
 .plaza-carousel-wrapper {
     overflow-x: hidden;
-    overflow-y: visible;
-}
-
-/* Asegurar que el carrusel no cause desbordamientos */
-.plaza-carousel {
-    overflow: visible;
+    overflow-y: hidden;
 }
 
 /* Mejorar rendimiento en móviles */
@@ -296,5 +297,5 @@
 
 /* Prevenir desbordamiento vertical en contenedor */
 .plaza-carousel-wrapper {
-    max-height: 100vh;
+    overflow: hidden;
 }
