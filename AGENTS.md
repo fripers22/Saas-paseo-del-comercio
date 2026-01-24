@@ -17,6 +17,7 @@ npm run start        # Iniciar servidor de producción
 npm run docker:prod  # Docker de producción
 ```
 
+
 ### Linting
 ```bash
 npm run lint         # ESLint via Next.js
