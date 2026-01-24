@@ -16,19 +16,16 @@ import { getCategoryIdByName, setCachedCategories } from '../../../utils/categor
 const LIMITS = {
   PRODUCT_NAME: { min: 3, max: 100 },
   DESCRIPTION: { min: 10, max: 1000 },
-  PRICE: { min: 100, max: 100000000 },
-  QUANTITY: { min: 0, max: 10000 },
+  PRICE: { min: 100, max: 100000000, maxDigits: 12 },
+  QUANTITY: { min: 0, max: 10000, maxDigits: 12 },
   IMAGES: { min: 0, max: 5, sizeInMB: 5 },
   TAGS: { min: 0, max: 10, contentMax: 100 },
-  DETAILS: { min: 0, max: 15, titleMax: 100, descMax: 500 }
+  DETAILS: { min: 0, max: 15, titleMax: 50, descMax: 500 }
 };
 
 export const useProductForm = (initialProduct = null) => {
   const router = useRouter();
   const { user } = useUser();
-  
-  console.log('👤 Hook inicializado. Usuario Clerk:', user?.id || 'NO HAY USUARIO');
-  console.log('📝 Modo edición:', initialProduct ? 'SÍ' : 'NO', initialProduct);
   
   // Estados principales
   const [productData, setProductData] = useState(initialProductData);
@@ -64,46 +61,67 @@ export const useProductForm = (initialProduct = null) => {
   // Pre-poblar datos en modo edición
   useEffect(() => {
     if (initialProduct) {
-      console.log('📝 Pre-poblando producto para edición:', initialProduct);
+      const prefilledBasicData = {
+        nombre_producto: initialProduct.name || initialProduct.nombre || initialProduct.nombre_producto || '',
+        descripcion: initialProduct.description || initialProduct.descripcion || '',
+        precio_base: (
+          initialProduct.price !== undefined && initialProduct.price !== null
+            ? String(initialProduct.price)
+            : initialProduct.precio_base !== undefined && initialProduct.precio_base !== null
+              ? String(initialProduct.precio_base)
+              : ''
+        ),
+        precio_original: initialProduct.originalPrice || initialProduct.precio_original || 0,
+        descuento: initialProduct.discount || initialProduct.descuento || 0,
+        cantidad: (
+          initialProduct.stock !== undefined && initialProduct.stock !== null
+            ? String(initialProduct.stock)
+            : initialProduct.cantidad !== undefined && initialProduct.cantidad !== null
+              ? String(initialProduct.cantidad)
+              : ''
+        ),
+        categoria_principal: initialProduct.category || initialProduct.categoria || initialProduct.categoria_principal || '',
+        estado: initialProduct.status || initialProduct.estado || initialProduct.estado_producto || 'disponible'
+      };
       
-      // Datos básicos
-      setProductData({
-        nombre_producto: initialProduct.name || '',
-        descripcion: initialProduct.description || '',
-        precio_base: initialProduct.price || 0,
-        precio_original: initialProduct.originalPrice || 0,
-        descuento: initialProduct.discount || 0,
-        cantidad: initialProduct.stock || 0,
-        categoria_principal: initialProduct.category || '',
-        estado: initialProduct.status || 'disponible',
-        detalles_adicionales: initialProduct.additionalDetails || ''
-      });
+      setProductData(prefilledBasicData);
 
       // Pre-poblar imágenes
-      if (initialProduct.images && initialProduct.images.length > 0) {
-        setImagePreviews(initialProduct.images);
+      const images = initialProduct.images || initialProduct.imagenes || [];
+      const singleImage = initialProduct.image || initialProduct.imagen;
+      const allImages = images.length > 0 ? images : (singleImage ? [singleImage] : []);
+      
+      if (allImages.length > 0) {
+        setImagePreviews(allImages);
+        setProductData(prev => ({
+          ...prev,
+          images: allImages
+        }));
       }
 
       // Pre-poblar tags
-      if (initialProduct.tags && initialProduct.tags.length > 0) {
-        const mappedTags = initialProduct.tags.map((tag, idx) => ({
+      const tags = initialProduct.tags || initialProduct.etiquetas || [];
+      if (tags.length > 0) {
+        const mappedTags = tags.map((tag, idx) => ({
           id: `tag_${idx}_${Date.now()}`,
-          content: typeof tag === 'string' ? tag : (tag.content || tag.text || ''),
+          content: typeof tag === 'string' ? tag : (tag.content || tag.text || tag.nombre || tag.name || ''),
           color: tag.color || DEFAULT_TAG_COLOR,
-          icon: tag.icon || AVAILABLE_ICONS[0]
+          icon: tag.icon || tag.icono || AVAILABLE_ICONS[0]
         }));
         setSimpleTags(mappedTags);
       }
 
       // Pre-poblar detalles personalizados
-      if (initialProduct.customDetails && initialProduct.customDetails.length > 0) {
-        const mappedDetails = initialProduct.customDetails.map((detail, idx) => ({
+      const details = initialProduct.customDetails || initialProduct.caracteristicas || initialProduct.detalles || [];
+      if (details.length > 0) {
+        const mappedDetails = details.map((detail, idx) => ({
           id: `detail_${idx}_${Date.now()}`,
-          title: detail.title || detail.nombre || '',
-          description: detail.description || detail.valor || '',
+          title: detail.title || detail.nombre || detail.name || '',
+          description: detail.description || detail.valor || detail.descripcion || detail.value || '',
           iconType: detail.iconType || 'default'
         }));
         setCustomDetails(mappedDetails);
+        setNextDetailId(details.length + 1);
       }
 
       // Store ID si está disponible
@@ -117,27 +135,19 @@ export const useProductForm = (initialProduct = null) => {
   useEffect(() => {
     const fetchUserStore = async () => {
       if (!user?.id) {
-        console.log('⏳ Sin usuario, no se puede obtener tienda');
         return;
       }
 
       try {
-        console.log('🏪 Buscando tienda para usuario:', user.id);
         const response = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
         const result = await response.json();
         
-        console.log('📦 Respuesta de tiendas:', result);
-        
         if (result.success && result.data.length > 0) {
-          console.log('✅ Tienda encontrada:', result.data[0].id);
           setStoreId(result.data[0].id);
-          // Actualizar localStorage para compatibilidad
           localStorage.setItem('userStores', JSON.stringify(result.data));
-        } else {
-          console.log('❌ No se encontraron tiendas para este usuario');
         }
       } catch (error) {
-        console.error('❌ Error al obtener tiendas:', error);
+        console.error('Error al obtener tiendas:', error);
       }
     };
 
@@ -316,9 +326,19 @@ export const useProductForm = (initialProduct = null) => {
   // Funciones de manejo del formulario
   const handleChange = (e) => {
     const { name, value } = e.target;
+    let sanitizedValue = value;
+
+    if (name === 'precio_base' || name === 'cantidad') {
+      const digitsOnly = (value ?? '').toString().replace(/\D/g, '');
+      const maxDigits = name === 'precio_base'
+        ? LIMITS.PRICE.maxDigits
+        : LIMITS.QUANTITY.maxDigits;
+      sanitizedValue = digitsOnly.slice(0, maxDigits);
+    }
+
     setProductData(prev => ({
       ...prev,
-      [name]: value
+      [name]: sanitizedValue
     }));
     
     // Limpiar error del campo cuando el usuario empieza a escribir
@@ -393,16 +413,6 @@ export const useProductForm = (initialProduct = null) => {
     const errors = [];
     const newFieldErrors = {};
     
-    console.log('📋 Validando formulario con datos:', {
-      nombre: productData.nombre_producto,
-      descripcion: productData.descripcion?.substring(0, 50) + '...',
-      precio: productData.precio_base,
-      cantidad: productData.cantidad,
-      categoria: productData.categoria,
-      estado: productData.estado,
-      imagesCount: productData.images?.length || 0
-    });
-    
     // Validar nombre
     if (!productData.nombre_producto.trim()) {
       errors.push('El nombre del producto es requerido');
@@ -458,7 +468,7 @@ export const useProductForm = (initialProduct = null) => {
     }
     
     // Validar categoría
-    if (!productData.categoria) {
+    if (!productData.categoria_principal) {
       errors.push('La categoría es requerida');
       newFieldErrors.categoria = 'Debes seleccionar una categoría';
     }
@@ -476,12 +486,6 @@ export const useProductForm = (initialProduct = null) => {
     }
     
     setFieldErrors(newFieldErrors);
-    
-    console.log('🔍 Resultado de validación:', {
-      hasErrors: Object.keys(newFieldErrors).length > 0,
-      fieldErrors: newFieldErrors,
-      allErrors: errors
-    });
     
     // Scroll al primer campo con error
     if (Object.keys(newFieldErrors).length > 0) {
@@ -543,8 +547,6 @@ export const useProductForm = (initialProduct = null) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    console.log('🚀 HandleSubmit iniciado, storeId actual:', storeId);
-    
     // Verificar si hay datos de ejemplo
     if (isExampleData()) {
       setShowSecurityModal(true);
@@ -555,14 +557,10 @@ export const useProductForm = (initialProduct = null) => {
     const isValid = validateForm();
     if (!isValid) {
       // Los errores ya se muestran inline, no mostrar modal
-      console.log('❌ Validación fallida. Errores encontrados.');
       return;
     }
     
-    console.log('🏢 Verificando storeId:', storeId, '| Vacío?', !storeId);
-    
     if (!storeId) {
-      console.log('❌ storeId vacío - Usuario no tiene tienda');
       setErrorMessages(['No tienes una tienda creada']);
       setErrorSuggestion('Primero debes crear una tienda antes de poder agregar productos.');
       setShowErrorModal(true);
@@ -571,30 +569,49 @@ export const useProductForm = (initialProduct = null) => {
     }
     
     setLoading(true);
-    console.log('✅ Iniciando creación de producto...');
     
     try {
       // 1. Obtener categoria_id desde el nombre
-      const categoria_id = getCategoryIdByName(productData.categoria);
+      const categoria_id = getCategoryIdByName(productData.categoria_principal);
       
       if (!categoria_id) {
-        throw new Error(`Categoría "${productData.categoria}" no encontrada`);
+        throw new Error(`Categoría "${productData.categoria_principal}" no encontrada`);
       }
 
       // 2. Subir imágenes a Contabo y obtener URLs
+      const isEditMode = initialProduct && initialProduct.id;
+      console.log(`🖼️ [${isEditMode ? 'EDITAR' : 'CREAR'}] Procesando imágenes...`);
+      console.log('📥 Imágenes recibidas del formulario:', productData.images);
+      console.log('🔢 Total de imágenes:', productData.images?.length || 0);
+      
       let imagenesData = [];
       if (productData.images && productData.images.length > 0) {
         try {
           const { uploadMultipleImages } = await import('../../../services/imageUploadService');
+          
+          console.log('⬆️ Llamando a uploadMultipleImages con:', {
+            cantidad: productData.images.length,
+            tipos: productData.images.map(img => 
+              typeof img === 'string' ? 'URL' : 
+              img instanceof File ? 'File' : 
+              img?.url_imagen ? 'Objeto URL' : 'Desconocido'
+            )
+          });
+          
           imagenesData = await uploadMultipleImages(
             productData.images, 
             `temp_${Date.now()}`,
             productData.nombre_producto
           );
+          
+          console.log('✅ uploadMultipleImages retornó:', imagenesData);
+          console.log('🔢 Total de imágenes procesadas:', imagenesData.length);
         } catch (imgError) {
-          console.error('Error al subir imágenes:', imgError);
+          console.error('❌ Error al subir imágenes:', imgError);
           // Continuar sin imágenes
         }
+      } else {
+        console.log('⚠️ No hay imágenes para procesar');
       }
 
       // 3. Preparar etiquetas con color e icono
@@ -624,12 +641,21 @@ export const useProductForm = (initialProduct = null) => {
         caracteristicas: caracteristicasData
       };
 
+      console.log('📦 Payload que se enviará al API:', {
+        ...productPayload,
+        imagenes: `${imagenesData.length} imágenes`,
+        imagenesDetalle: imagenesData.map(img => ({
+          url: img.url_imagen?.substring(0, 50) + '...',
+          tipo: img.tipo_imagen,
+          orden: img.orden
+        }))
+      });
+
       // 6. Llamar al API (crear o actualizar según el modo)
-      const isEditMode = initialProduct && initialProduct.id;
       const apiUrl = isEditMode ? `/api/products/${initialProduct.id}` : '/api/products/create';
       const method = isEditMode ? 'PUT' : 'POST';
       
-      console.log(`${isEditMode ? '📝 Actualizando' : '🆕 Creando'} producto en:`, apiUrl);
+      console.log(`📡 Enviando ${method} a ${apiUrl}`);
       
       const response = await fetch(apiUrl, {
         method,
@@ -676,7 +702,6 @@ export const useProductForm = (initialProduct = null) => {
       }
 
       // 7. Éxito!
-      console.log(`✅ Producto ${isEditMode ? 'actualizado' : 'creado'} exitosamente:`, result.data);
       setShowSuccessModal(true);
       
     } catch (error) {

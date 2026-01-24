@@ -39,10 +39,10 @@ export const IconPicker = ({
             left: '50%'
           });
         } else {
-          // En desktop, calcular posición relativa al selector
+          // En desktop, posicionar en el lado izquierdo del modal
           setPopupPosition({
-            top: rect.bottom + 8,
-            left: rect.left
+            top: 100,
+            left: 40
           });
         }
       }
@@ -72,9 +72,6 @@ export const IconPicker = ({
       >
         <div className={styles["icon-selector-content"]}>
           <IconComponent size={20} color={tagColor} stroke={2} />
-          <span className={styles["icon-selector-text"]}>
-            {tagIcon.name}
-          </span>
         </div>
         <IconChevronDown size={16} className={styles["chevron-icon"]} />
       </div>

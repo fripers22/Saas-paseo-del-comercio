@@ -36,6 +36,12 @@ const base64ToFile = (base64String, filename) => {
  */
 export const uploadImageToContabo = async (base64Image, productId, index) => {
   try {
+    // Si ya es una URL, devolverla directamente
+    if (base64Image.startsWith('http://') || base64Image.startsWith('https://')) {
+      console.log('🔗 Imagen ya es URL, no se requiere subir:', base64Image.substring(0, 50) + '...');
+      return base64Image;
+    }
+    
     // Convertir base64 a File
     const filename = `producto_${productId}_${index}_${Date.now()}.jpg`;
     const file = base64ToFile(base64Image, filename);
@@ -74,11 +80,36 @@ export const uploadImageToContabo = async (base64Image, productId, index) => {
  */
 export const uploadMultipleImages = async (base64Images, productId, productName = 'producto') => {
   try {
-    const uploadPromises = base64Images.map((image, index) => 
+    console.log('🖼️ [uploadMultipleImages] Iniciando con:', {
+      total: base64Images?.length || 0,
+      productId,
+      productName
+    });
+    
+    // Filtrar imágenes nulas o indefinidas
+    const validImages = base64Images.filter(img => img != null && img !== '');
+    
+    console.log('✅ [uploadMultipleImages] Imágenes válidas después de filtrar:', validImages.length);
+    console.log('📋 [uploadMultipleImages] Tipos de imágenes:', validImages.map((img, i) => ({
+      index: i,
+      tipo: typeof img === 'string' && img.startsWith('http') ? 'URL existente' : 
+            typeof img === 'string' && img.startsWith('data:') ? 'Base64' : 
+            img?.url_imagen ? 'Objeto con URL' : 'Desconocido',
+      preview: typeof img === 'string' ? img.substring(0, 50) : img?.url_imagen?.substring(0, 50)
+    })));
+    
+    if (validImages.length === 0) {
+      console.log('⚠️ No hay imágenes válidas para subir');
+      return [];
+    }
+    
+    const uploadPromises = validImages.map((image, index) => 
       uploadImageToContabo(image, productId, index)
     );
     
     const urls = await Promise.all(uploadPromises);
+    
+    console.log('✅ [uploadMultipleImages] URLs obtenidas:', urls);
     
     // Retornar array de objetos con la estructura para la BD
     const imagenesConMetadata = urls.map((url, index) => ({
@@ -88,6 +119,8 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
       alt_text: `Imagen ${index + 1} de ${productName}`,
       activa: true
     }));
+    
+    console.log('📤 [uploadMultipleImages] Retornando metadata:', imagenesConMetadata);
     
     return imagenesConMetadata;
     

@@ -1,11 +1,7 @@
 export const AVAILABLE_COLORS = [
-  // ========== COLORES NEUTROS (8) ==========
-  { name: 'Blanco Hueso', value: '#F5F5DC' },
-  { name: 'Gris Carbón', value: '#212121' },
-  { name: 'Gris Oscuro', value: '#424242' },
+  // ========== COLORES NEUTROS (3) ==========
   { name: 'Gris', value: '#757575' },
   { name: 'Gris Claro', value: '#BDBDBD' },
-  { name: 'Gris Plata', value: '#C0C0C0' },
   { name: 'Caqui', value: '#C3B091' },
   
   // ========== COLORES DEL TEMA (5) ==========
@@ -47,22 +43,19 @@ export const AVAILABLE_COLORS = [
   { name: 'Verde Jade', value: '#00A86B' },
   { name: 'Verde Turquesa', value: '#3FE0CF' },
   
-  // ========== AZULES Y CELESTES (10) ==========
+  // ========== AZULES Y CELESTES (8) ==========
   { name: 'Azul', value: '#2196F3' },
   { name: 'Azul Oscuro', value: '#3F51B5' },
-  { name: 'Azul Marino', value: '#000080' },
   { name: 'Azul Real', value: '#4169E1' },
   { name: 'Azul Acero', value: '#4682B4' },
   { name: 'Azul Turquesa', value: '#00CED1' },
-  { name: 'Azul Zafiro', value: '#082567' },
   { name: 'Celeste', value: '#03A9F4' },
   { name: 'Cian', value: '#00BCD4' },
   { name: 'Azul Baby', value: '#89CFF0' },
   
-  // ========== PÚRPURAS Y VIOLETAS (8) ==========
+  // ========== PÚRPURAS Y VIOLETAS (7) ==========
   { name: 'Púrpura', value: '#9C27B0' },
   { name: 'Violeta', value: '#673AB7' },
-  { name: 'Violeta Oscuro', value: '#4B0082' },
   { name: 'Lavanda', value: '#E6E6FA' },
   { name: 'Lila', value: '#C8A2C8' },
   { name: 'Morado', value: '#800080' },
@@ -77,13 +70,10 @@ export const AVAILABLE_COLORS = [
   { name: 'Marrón Cuero', value: '#8B4513' },
   { name: 'Siena', value: '#A0522D' },
   
-  // ========== COLORES PASTEL (6) ==========
-  { name: 'Rosa Pastel', value: '#FFD1DC' },
+  // ========== COLORES PASTEL (3) ==========
   { name: 'Azul Pastel', value: '#AEC6CF' },
   { name: 'Verde Pastel', value: '#B5EAAA' },
-  { name: 'Lavanda Pastel', value: '#E6CFE6' },
-  { name: 'Melocotón Pastel', value: '#FFDAB9' },
-  { name: 'Amarillo Pastel', value: '#FFFAA0' },
+  { name: 'Melocotón', value: '#FFDAB9' },
   
   // ========== COLORES NEÓN (5) ==========
   { name: 'Verde Neón', value: '#39FF14' },
@@ -92,16 +82,15 @@ export const AVAILABLE_COLORS = [
   { name: 'Naranja Neón', value: '#FF6700' },
   { name: 'Azul Neón', value: '#1F51FF' },
   
-  // ========== COLORES NATURALES (6) ==========
+  // ========== COLORES NATURALES (5) ==========
   { name: 'Turquesa', value: '#40E0D0' },
   { name: 'Coral', value: '#FF6F61' },
   { name: 'Salmón', value: '#FA8072' },
   { name: 'Esmeralda', value: '#50C878' },
   { name: 'Aguamarina', value: '#7FFFD4' },
-  { name: 'Perla', value: '#FDEEF4' },
   
   // ========== COLORES METÁLICOS (1) ==========
   { name: 'Latón', value: '#B5A642' },
 ];
 
-export const DEFAULT_TAG_COLOR = '#757575';
+export const DEFAULT_TAG_COLOR = '#3b82f6'; // Azul - visible en ambos temas
