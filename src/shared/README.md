@@ -7,3 +7,4 @@ Código transversal reutilizable entre features.
 - entities/ : modelos comunes (User, Product, Money).
 - services/ : acceso a APIs externas, clientes HTTP.
 - hooks/ : pequeños hooks genéricos (useWindowSize, useLocalStorage).
+-

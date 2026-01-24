@@ -1,195 +1,300 @@
-/* Contenedor principal del carrusel */
+/* Contenedor principal del carrusel 3D */
 .plaza-carousel-wrapper {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%;
-  height: 70%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-  perspective: 2000px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 70%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    perspective: 2000px;
+    overflow: hidden;
 }
 
 /* Carrusel con efecto 3D */
 .plaza-carousel {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform-style: preserve-3d;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
 }
 
 /* Cada item del carrusel */
 .plaza-carousel-item {
-  position: absolute;
-  width: 220px;
-  height: 220px;
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  transform-style: preserve-3d;
-  cursor: pointer;
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    cursor: pointer;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
 }
 
 .plaza-carousel-item .plaza-card {
-  width: 100%;
-  height: 100%;
-  pointer-events: auto;
+    width: 100%;
+    height: 100%;
+    pointer-events: auto;
 }
 
 .plaza-carousel-item .plaza-card-active {
-  box-shadow: 0 8px 32px rgba(212, 175, 55, 0.4);
-  border: 2px solid rgba(212, 175, 55, 0.6);
+    box-shadow: 0 8px 32px rgba(212, 175, 55, 0.4);
+    border: 2px solid rgba(212, 175, 55, 0.6);
 }
 
 /* Botones de navegación */
 .carousel-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(255, 255, 255, 0.95);
-  border: none;
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 100;
-  color: #1a1a1a;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.95);
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 100;
+    color: #1a1a1a;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .carousel-nav svg {
-  width: 24px;
-  height: 24px;
+    width: 24px;
+    height: 24px;
 }
 
 .carousel-nav:hover {
-  background: rgba(255, 255, 255, 1);
-  transform: translateY(-50%) scale(1.1);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    background: rgba(255, 255, 255, 1);
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 
 .carousel-nav-prev {
-  left: 16%;
+    left: 16%;
 }
 
 .carousel-nav-next {
-  right: 16%;
+    right: 16%;
 }
 
 /* Indicadores */
 .carousel-indicators {
-  position: absolute;
-  bottom: -70px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 8px;
-  z-index: 100;
+    position: absolute;
+    bottom: -70px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 100;
 }
 
 .carousel-indicator {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 2px solid rgba(212, 175, 55, 0.5);
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  padding: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid rgba(212, 175, 55, 0.5);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 0;
 }
 
 .carousel-indicator:hover {
-  border-color: rgba(212, 175, 55, 0.8);
-  transform: scale(1.2);
+    border-color: rgba(212, 175, 55, 0.8);
+    transform: scale(1.2);
 }
 
 .carousel-indicator.active {
-  background: rgba(212, 175, 55, 1);
-  border-color: rgba(212, 175, 55, 1);
-  transform: scale(1.3);
+    background: rgba(212, 175, 55, 1);
+    border-color: rgba(212, 175, 55, 1);
+    transform: scale(1.3);
 }
+
+/* ============================================
+   RESPONSIVE DESIGN - CORRECCIONES PARA MÓVIL
+   ============================================ */
 
 /* Tablet */
 @media (max-width: 1024px) {
-  .plaza-carousel-wrapper {
-    height: 65%;
-  }
+    .plaza-carousel-wrapper {
+        height: 65%;
+    }
 
-  .plaza-carousel-item {
-    width: 190px;
-    height: 190px;
-  }
+    .plaza-carousel-item {
+        width: 190px;
+        height: 190px;
+    }
 
-  .carousel-nav {
-    width: 45px;
-    height: 45px;
-  }
+    .carousel-nav {
+        width: 45px;
+        height: 45px;
+    }
 
-  .carousel-nav-prev {
-    left: 3%;
-  }
+    .carousel-nav-prev {
+        left: 5%;
+    }
 
-  .carousel-nav-next {
-    right: 3%;
-  }
+    .carousel-nav-next {
+        right: 5%;
+    }
 
-  .carousel-indicators {
-    bottom: -65px;
-  }
+    .carousel-indicators {
+        bottom: -65px;
+    }
 }
 
 /* Mobile */
 @media (max-width: 768px) {
-  .plaza-carousel-wrapper {
-    height: 55%;
-  }
+    .plaza-carousel-wrapper {
+        height: 55%;
+        position: relative;
+        top: auto;
+        left: auto;
+        transform: none;
+        padding-top: 80px;
+        overflow: visible;
+    }
 
-  .plaza-carousel-item {
-    width: 240px;
-    height: 240px;
-  }
+    .plaza-carousel-item {
+        width: 160px;
+        height: 160px;
+    }
 
-  /* Ocultar botones de navegación en móviles */
-  .carousel-nav {
-    display: none;
-  }
+    /* Ocultar botones de navegación en móviles */
+    .carousel-nav {
+        display: none;
+    }
 
-  .carousel-indicators {
-    bottom: -55px;
-  }
+    .carousel-indicators {
+        bottom: -55px;
+        gap: 6px;
+    }
+
+    .carousel-indicator {
+        width: 8px;
+        height: 8px;
+    }
 }
 
 /* Small mobile */
 @media (max-width: 480px) {
-  .plaza-carousel-wrapper {
-    height: 50%;
-  }
+    .plaza-carousel-wrapper {
+        height: 50%;
+        padding-top: 70px;
+    }
 
-  .plaza-carousel-item {
-    width: 190px;
-    height: 190px;
-  }
+    .plaza-carousel-item {
+        width: 140px;
+        height: 140px;
+    }
 
-  /* Ocultar botones de navegación en móviles pequeños */
-  .carousel-nav {
-    display: none;
-  }
+    .carousel-indicators {
+        bottom: -45px;
+    }
+}
 
-  .carousel-indicators {
-    bottom: -45px;
-    gap: 6px;
-  }
+/* Mobile muy pequeño */
+@media (max-width: 400px) {
+    .plaza-carousel-item {
+        width: 120px;
+        height: 120px;
+    }
 
-  .carousel-indicator {
-    width: 8px;
-    height: 8px;
-  }
+    .plaza-carousel-wrapper {
+        height: 45%;
+    }
+}
+
+/* ============================================
+   CORRECCIONES ESPECÍFICAS PARA PROBLEMAS REPORTADOS
+   ============================================ */
+
+/* Eliminar espacios en blanco y prevenir scroll horizontal */
+.plaza-carousel-wrapper {
+    overflow-x: hidden;
+    overflow-y: visible;
+}
+
+/* Asegurar que el carrusel no cause desbordamientos */
+.plaza-carousel {
+    overflow: visible;
+}
+
+/* Mejorar rendimiento en móviles */
+@media (max-width: 768px) {
+    .plaza-carousel-item {
+        transition:
+            transform 0.4s ease,
+            opacity 0.4s ease;
+    }
+}
+
+/* Ajuste para Safari iOS */
+@supports (-webkit-touch-callout: none) {
+    .plaza-carousel-wrapper {
+        height: -webkit-fill-available;
+        max-height: 70vh;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .plaza-carousel-item .plaza-card-active {
+        border: 3px solid currentColor;
+    }
+
+    .carousel-indicator.active {
+        background: currentColor;
+        border-color: currentColor;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .plaza-carousel-item {
+        transition: none;
+    }
+
+    .carousel-nav {
+        transition: none;
+    }
+
+    .carousel-indicator {
+        transition: none;
+    }
+}
+
+/* Dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+    .carousel-nav {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+    }
+
+    .carousel-nav:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+}
+
+/* Asegurar que todas las tarjetas sean clickeables en móvil */
+@media (max-width: 768px) {
+    .plaza-carousel-item {
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+}
+
+/* Prevenir desbordamiento vertical en contenedor */
+.plaza-carousel-wrapper {
+    max-height: 100vh;
 }
