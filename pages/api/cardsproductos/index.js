@@ -59,7 +59,7 @@ export default async function handler(req, res) {
     }
 
     // Construir query base - SOLO campos MÍNIMOS para las cards
-    // Cards muestran: imagen, nombre, precio, rating, reviewCount, CATEGORÍA
+    // Cards muestran: imagen, nombre, precio, rating, reviewCount, CATEGORÍA, visualizaciones
     let query = supabaseAdmin
       .from('producto')
       .select(`
@@ -68,8 +68,10 @@ export default async function handler(req, res) {
         precio_base,
         calificacion_promedio,
         total_valoracion,
+        total_visualizaciones,
         tienda_id,
         categoria_id,
+        estado_producto,
         categoria!inner (
           id,
           nombre
@@ -83,8 +85,11 @@ export default async function handler(req, res) {
 
     // Aplicar filtro de estado - Por defecto solo mostrar productos publicados
     // Se puede sobrescribir pasando status en el body
-    const productStatus = status || 'publicado';
-    query = query.eq('estado_producto', productStatus);
+    // Si status es null o undefined explícitamente, no filtrar por estado
+    if (status !== null && status !== undefined) {
+      const productStatus = status || 'publicado';
+      query = query.eq('estado_producto', productStatus);
+    }
 
     // Aplicar filtros opcionales
     if (categoriaId) {
@@ -102,7 +107,7 @@ export default async function handler(req, res) {
     const { data, error } = await query;
 
     if (error) {
-      console.error('Error en query de productos:', error);
+      console.error('❌ [API] Error en query de productos:', error);
       return res.status(500).json({ 
         error: 'Error al obtener productos',
         details: error.message 
@@ -127,6 +132,7 @@ export default async function handler(req, res) {
         image: primeraImagen,
         storeId: product.tienda_id,
         categoria: product.categoria?.nombre || 'sin-categoria',
+        clicks: product.total_visualizaciones || 0, // Vistas del producto
         // Campos de descuento en null para uso futuro
         originalPrice: null,
         discount: 0

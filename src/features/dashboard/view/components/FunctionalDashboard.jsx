@@ -3,9 +3,9 @@ import ProductsSection from './ProductsSection';
 import StatsSection from './StatsSection';
 import SubscriptionSection from './SubscriptionSection';
 import OrganizationSection from './OrganizationSection';
+import StoreInfoSection from './StoreInfoSection';
 import ProductModal from './ProductModal';
 import { registerProductClick } from '../../../../store/data/dynamicStats';
-import { dashboardProducts } from '../../../../store/data/dashboardData';
 
 export default function FunctionalDashboard({ activeSection }) {
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -32,6 +32,8 @@ export default function FunctionalDashboard({ activeSection }) {
         return <SubscriptionSection />;
       case 'organizacion':
         return <OrganizationSection />;
+      case 'informacion':
+        return <StoreInfoSection />;
       default:
         return <ProductsSection onProductClick={handleProductClick} />;
     }

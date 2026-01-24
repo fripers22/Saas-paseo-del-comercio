@@ -257,206 +257,28 @@ export const subscriptionData = {
   ]
 };
 
-// 📦 PRODUCTOS MOCK PARA EL DASHBOARD
-export const dashboardProducts = [
-  {
-    id: 1,
-    name: 'MacBook Pro 14"',
-    description: 'Potencia profesional con chip M3, perfecta para creadores de contenido y desarrolladores',
-    image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 8999000,
-    originalPrice: 9999000,
-    discount: 10,
-    category: 'Tecnología',
-    rating: 4.9,
-    reviewCount: 245,
-    clicks: 156
-  },
-  {
-    id: 2,
-    name: 'iPhone 15 Pro Max',
-    description: 'El iPhone más avanzado con cámara de 48MP y titanio premium',
-    image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 5499000,
-    originalPrice: 5999000,
-    discount: 8,
-    category: 'Tecnología',
-    rating: 4.8,
-    reviewCount: 532,
-    clicks: 89
-  },
-  {
-    id: 3,
-    name: 'Samsung Galaxy S24',
-    description: 'Inteligencia artificial integrada, fotografía nocturna mejorada',
-    image: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 3899000,
-    category: 'Tecnología',
-    rating: 4.7,
-    reviewCount: 428,
-    clicks: 203
-  },
-  {
-    id: 4,
-    name: 'AirPods Pro 2',
-    description: 'Cancelación de ruido adaptativa, audio espacial personalizado',
-    image: 'https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 899000,
-    originalPrice: 1099000,
-    discount: 18,
-    category: 'Audio',
-    rating: 4.6,
-    reviewCount: 315,
-    clicks: 78
-  },
-  {
-    id: 5,
-    name: 'iPad Pro 12.9"',
-    description: 'Chip M2, pantalla Liquid Retina XDR, ideal para diseñadores',
-    image: 'https://images.unsplash.com/photo-1561154464-82e9adf32764?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 4599000,
-    category: 'Tecnología',
-    rating: 4.8,
-    reviewCount: 189,
-    clicks: 134
-  },
-  {
-    id: 6,
-    name: 'PlayStation 5',
-    description: 'Consola de nueva generación, gráficos 4K, experiencia inmersiva',
-    image: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 2299000,
-    originalPrice: 2599000,
-    discount: 12,
-    category: 'Gaming',
-    rating: 4.9,
-    reviewCount: 672,
-    clicks: 298
-  },
-  {
-    id: 7,
-    name: 'Apple Watch Series 9',
-    image: 'https://images.unsplash.com/photo-1434494878577-86c23bcb06b9?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 1899000,
-    rating: 4.7,
-    reviewCount: 284,
-    clicks: 142
-  },
-  {
-    id: 8,
-    name: 'Dell XPS 15',
-    image: 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 6499000,
-    rating: 4.6,
-    reviewCount: 198,
-    clicks: 112
-  },
-  {
-    id: 9,
-    name: 'Sony WH-1000XM5',
-    image: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 1299000,
-    rating: 4.8,
-    reviewCount: 456,
-    clicks: 189
-  },
-  {
-    id: 10,
-    name: 'GoPro HERO 12',
-    image: 'https://images.unsplash.com/photo-1519638399535-1b036603ac77?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 1899000,
-    rating: 4.7,
-    reviewCount: 267,
-    clicks: 98
-  },
-  {
-    id: 11,
-    name: 'Nintendo Switch OLED',
-    image: 'https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 1599000,
-    rating: 4.8,
-    reviewCount: 543,
-    clicks: 234
-  },
-  {
-    id: 12,
-    name: 'DJI Mini 4 Pro',
-    image: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 3299000,
-    rating: 4.9,
-    reviewCount: 167,
-    clicks: 145
-  },
-  {
-    id: 13,
-    name: 'Canon EOS R6',
-    image: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 8999000,
-    rating: 4.9,
-    reviewCount: 312,
-    clicks: 178
-  },
-  {
-    id: 14,
-    name: 'Samsung Galaxy Tab S9',
-    image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 3199000,
-    rating: 4.6,
-    reviewCount: 223,
-    clicks: 156
-  },
-  {
-    id: 15,
-    name: 'Logitech MX Master 3S',
-    image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 399000,
-    rating: 4.8,
-    reviewCount: 489,
-    clicks: 201
-  },
-  {
-    id: 16,
-    name: 'Keychron K8 Pro',
-    image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 549000,
-    rating: 4.7,
-    reviewCount: 334,
-    clicks: 167
-  },
-  {
-    id: 17,
-    name: 'LG UltraWide 34"',
-    image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 2899000,
-    rating: 4.8,
-    reviewCount: 276,
-    clicks: 189
-  },
-  {
-    id: 18,
-    name: 'Razer DeathAdder V3',
-    image: 'https://images.unsplash.com/photo-1580910051074-3eb694886505?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 299000,
-    rating: 4.72,
-    reviewCount: 412,
-    clicks: 143
-  },
-  {
-    id: 19,
-    name: 'Samsung 980 Pro 2TB',
-    image: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 899000,
-    rating: 4.9,
-    reviewCount: 567,
-    clicks: 234
-  },
-  {
-    id: 20,
-    name: 'ASUS ROG Swift PG279Q',
-    image: 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=400&h=300&fit=crop&q=80&auto=format',
-    price: 2199000,
-    rating: 4.8,
-    reviewCount: 298,
-    clicks: 176
-  }
-];
+// ⚠️ DEPRECADO: Productos hardcoded eliminados
+// Los productos ahora se consultan desde la base de datos usando:
+// import { getProductsByStore } from '@/shared/data/CardsProductos';
+// 
+// Para obtener productos de una tienda específica:
+// const products = await getProductsByStore(storeId);
+//
+// Estructura de datos retornada por la BD:
+// {
+//   id: number,
+//   nombre: string,
+//   precio_base: number,
+//   calificacion_promedio: number,
+//   total_valoracion: number,
+//   total_visualizaciones: number,
+//   imagen_productos: [{ url_imagen: string, orden: number }],
+//   tienda_id: number,
+//   categoria_id: number
+// }
+
+export const dashboardProducts = [];
+
+// ⚠️ NOTA: Si necesitas datos mock para desarrollo, usa:
+// import { getAllProducts } from '@/shared/data/CardsProductos';
+// const mockProducts = await getAllProducts({ limit: 20 });

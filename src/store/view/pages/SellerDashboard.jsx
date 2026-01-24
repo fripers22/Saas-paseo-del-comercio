@@ -2,8 +2,6 @@
 // Componentes del Dashboard - COMPONENTES PROFESIONALES INTEGRADOS
 import SidebarDashboard from "../components/SidebarDashboard";
 import ProfileImageUploader from "../components/ProfileImageUploader";
-import DashboardResponsiveHeader from "../components/DashboardResponsiveHeader";
-// DashboardStats se importa dinámicamente donde se usa
 // CSS importado en _app.jsx
 
 import React, { useState, useEffect } from "react";
@@ -86,20 +84,12 @@ const SellerDashboard = ({ children, activeSection, onSectionChange }) => {
     <div style={{ 
       display: "flex", 
       minHeight: "100vh", 
-      background: isDarkMode ? "#1a1a1a" : "#f1f5f9", 
+      background: isDarkMode ? "#1a1a1a" : "#ffffff", 
       transition: "background-color 0.3s ease",
       position: "relative"
     }}>
       
-      {/* 📱 Header responsivo con navegación dashboard */}
-      <DashboardResponsiveHeader
-        onMenuToggle={handleMobileSidebarToggle}
-        activeSection={activeSection}
-        onSectionChange={handleSectionChange}
-        isMobileMenuOpen={isMobileSidebarOpen}
-      />
-
-      {/* 🗂️ Sidebar con control móvil desde header */}
+      {/* ️ Sidebar con control móvil desde header */}
       <SidebarDashboard 
         onLogout={handleLogout} 
         profileImageComponent={<ProfileImageUploader />}
@@ -115,7 +105,7 @@ const SellerDashboard = ({ children, activeSection, onSectionChange }) => {
         <div 
           style={{
             position: 'fixed',
-            top: '80px',
+            top: '0',
             left: 0,
             right: 0,
             bottom: 0,
@@ -133,7 +123,7 @@ const SellerDashboard = ({ children, activeSection, onSectionChange }) => {
         display: "flex", 
         flexDirection: "column",
         marginLeft: "280px", // Desktop sidebar width
-        paddingTop: "80px", // Header height
+        paddingTop: "16px", // Espacio superior mínimo
         transition: "margin-left 0.3s ease",
         // Responsive adjustments
         ...(typeof window !== 'undefined' && window.innerWidth <= 1024 && {
@@ -142,21 +132,19 @@ const SellerDashboard = ({ children, activeSection, onSectionChange }) => {
       }}>
         <div style={{ 
           flex: 1, 
-          padding: "2rem", 
+          padding: "2rem 2rem", 
           background: isDarkMode ? "#1a1a1a" : "#ffffff",
-          margin: "1rem",
-          borderRadius: "16px",
-          boxShadow: isDarkMode 
-            ? "0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2)" 
-            : "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
-          border: isDarkMode ? "1px solid #374151" : "1px solid #e2e8f0",
+          margin: "0",
+          borderRadius: "0",
+          boxShadow: "none",
+          border: "none",
           color: isDarkMode ? "#f9fafb" : "inherit",
           transition: "all 0.3s ease",
           overflow: "auto",
+          minHeight: "100vh",
           // Mobile responsive
           ...(typeof window !== 'undefined' && window.innerWidth <= 768 && {
-            padding: "0.5rem 0.25rem",
-            margin: "0.25rem 0"
+            padding: "1rem 1rem"
           })
         }}>
           {childrenWithProps}

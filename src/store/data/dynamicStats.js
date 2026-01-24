@@ -198,17 +198,12 @@ export const getProductStats = (productId = 'all', timeRange = 'lastyear') => {
 
 /**
  * 🎯 Obtener lista de productos disponibles para filtros
+ * ⚠️ DEPRECADO: Ahora debe obtener productos desde BD
  */
 export const getAvailableProducts = () => {
-  const { dashboardProducts } = require('./dashboardData');
-  
-  return [
-    { value: 'all', label: 'Todos los productos' },
-    ...dashboardProducts.map(product => ({
-      value: product.id.toString(),
-      label: product.name
-    }))
-  ];
+  // TODO: Implementar consulta a BD
+  console.warn('⚠️ getAvailableProducts() deprecado - usar getProductsByStore() de BD');
+  return [{ value: 'all', label: 'Todos los productos' }];
 };
 
 /**
@@ -287,23 +282,12 @@ function getTimeBreakdown(timeRange, now) {
 
 /**
  * Obtener top productos más clickeados
+ * ⚠️ DEPRECADO: Ahora debe obtener productos desde BD
  */
 function getTopProducts(limit = 5) {
-  const { dashboardProducts } = require('./dashboardData');
-  
-  return Object.entries(STATS_DATABASE.productClicks)
-    .map(([productId, stats]) => {
-      const product = dashboardProducts.find(p => p.id.toString() === productId);
-      return product ? {
-        id: productId,
-        name: product.name,
-        clicks: stats.total,
-        image: product.image
-      } : null;
-    })
-    .filter(Boolean)
-    .sort((a, b) => b.clicks - a.clicks)
-    .slice(0, limit);
+  // TODO: Consultar productos reales de BD
+  console.warn('⚠️ getTopProducts() deprecado - productos deben venir de BD');
+  return [];
 }
 
 /**
@@ -517,28 +501,12 @@ function generateTimeBasedData(timeRange, productId = 'all') {
 
 /**
  * Generar datos de vistas por producto
+ * ⚠️ DEPRECADO: Ahora debe obtener productos desde BD
  */
 function generateProductViewsData(productId) {
-  if (productId !== 'all') {
-    const { dashboardProducts } = require('./dashboardData');
-    const product = dashboardProducts.find(p => p.id.toString() === productId);
-    const stats = STATS_DATABASE.productClicks[productId];
-    return product && stats ? [{ 
-      name: product.name.length > 15 ? product.name.substring(0, 15) + '...' : product.name, 
-      views: stats.total, 
-      color: '#3b82f6' 
-    }] : [];
-  }
-
-  const { dashboardProducts } = require('./dashboardData');
-  return dashboardProducts.map((product, index) => {
-    const stats = STATS_DATABASE.productClicks[product.id];
-    return {
-      name: product.name.length > 15 ? product.name.substring(0, 15) + '...' : product.name,
-      views: stats ? stats.total : 0,
-      color: `hsl(${index * 60}, 70%, 60%)`
-    };
-  });
+  // TODO: Consultar productos reales de BD con sus visualizaciones
+  console.warn('⚠️ generateProductViewsData() deprecado - productos deben venir de BD');
+  return [];
 }
 
 /**

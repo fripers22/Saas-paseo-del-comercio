@@ -6,57 +6,36 @@
 
 .sidebar-dashboard {
   width: 280px;
-  background: linear-gradient(135deg, var(--shein-dark) 0%, var(--shein-light) 100%);
+  background: #ffffff;
   color: black;
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 96px); /* 80px header + 16px espacio */
+  height: 100vh; /* Altura completa de la pantalla */
   padding: 0;
-  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
-  border-right: 1px solid var(--shein-primary);
-  border-radius: 16px;
-  margin: 0 0 0 8px;
-  overflow-y: auto;
+  box-shadow: none; /* Sin sombra */
+  border-right: none; /* Sin borde derecho */
+  border-radius: 0; /* Sin bordes redondeados */
+  margin: 0;
+  overflow-y: hidden; /* Sin scroll vertical */
   overflow-x: hidden;
   position: fixed;
-  top: 96px; /* 80px header + 16px espacio visual */
+  top: 0; /* Desde la parte superior */
   left: 0;
   z-index: 100;
-  transition: all 0.3s ease;
-  scrollbar-width: thin; /* Para Firefox */
-  scrollbar-color: transparent transparent; /* Ocultar scrollbar en Firefox cuando no está en hover */
-}
-
-/* Ocultar scrollbar en Chrome/Safari/Edge */
-.sidebar-dashboard::-webkit-scrollbar {
-  width: 6px;
-}
-
-.sidebar-dashboard::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.sidebar-dashboard::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 3px;
-}
-
-/* Mostrar scrollbar solo en hover (desktop) */
-.sidebar-dashboard:hover::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.3);
-}
-
-[data-theme="dark"] .sidebar-dashboard:hover::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
+  transition: background-color var(--theme-transition),
+              color var(--theme-transition),
+              border-color var(--theme-transition);
 }
 
 /* Modo oscuro para sidebar - Consistente con category/food */
 [data-theme="dark"] .sidebar-dashboard {
   background: #1a1a1a;  /* Color sólido consistente */
   color: #ffffff;
-  border-right: 1px solid #374151;
-  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  border-right: none; /* Sin borde derecho */
+  box-shadow: none; /* Sin sombra */
+  transition: background-color var(--theme-transition),
+              color var(--theme-transition),
+              border-color var(--theme-transition);
 }
 
 /* 👤 SECCIÓN DE PERFIL */
@@ -66,13 +45,17 @@
   text-align: center;
   border-bottom: 2px solid rgba(255, 255, 255, 0.1);
   border-radius: 8px;
-  transition: all 0.3s ease;
+  transition: background-color var(--theme-transition),
+              color var(--theme-transition),
+              border-color var(--theme-transition);
 }
 
 /* Modo oscuro para sección de perfil */
 [data-theme="dark"] .sidebar-profile {
   background: #2d2d2d;  /* Fondo terciario consistente */
-  transition: background-color 0.3s ease;
+  transition: background-color var(--theme-transition),
+              color var(--theme-transition),
+              border-color var(--theme-transition);
 }
 
 .store-info {
@@ -82,7 +65,7 @@
 /* Modo oscuro para información de tienda */
 [data-theme="dark"] .store-info {
   color: #ffffff;
-  transition: color 0.3s ease;
+  transition: color var(--theme-transition);
 }
 
 .sidebar-dashboard .store-name,
@@ -214,19 +197,24 @@
 
 /* 📊 SECCIONES DE NAVEGACIÓN */
 .sidebar-section {
-  padding: 1.5rem 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1rem 1rem;
+  border-bottom: none; /* Sin borde inferior */
+}
+
+.sidebar-section--dashboard {
+  padding-top: 0.5rem;
 }
 
 .sidebar-section--social {
   margin-top: auto;
   border-bottom: none;
+  padding: 1rem 1rem;
 }
 
 .sidebar-title {
   font-size: 1rem;
   font-weight: 700;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
   color: black;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -347,12 +335,12 @@
 
 /* 🚪 LOGOUT */
 .sidebar-logout {
-  margin: 1rem;
+  margin: 0.75rem 1rem;
   background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
   color: black;
   border: none;
   border-radius: var(--shein-radius-sm);
-  padding: 0.75rem 1rem;
+  padding: 0.65rem 1rem;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
