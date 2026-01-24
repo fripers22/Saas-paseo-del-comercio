@@ -65,16 +65,20 @@ export const getProductById = async (productId) => {
 /**
  * Obtiene productos de una tienda específica
  * @param {number|string} storeId - ID de la tienda
- * @param {Object} options - Opciones adicionales
+ * @param {Object} options - Opciones adicionales (status: null para mostrar todos)
  * @returns {Promise<Array>} Array de productos de la tienda
  */
 export const getProductsByStore = async (storeId, options = {}) => {
   try {
     const filters = {
       storeId: storeId,
-      status: PRODUCT_STATUS.PUBLISHED,
       ...options,
     };
+    
+    // Solo aplicar filtro de publicado si no se especifica status: null
+    if (!('status' in options)) {
+      filters.status = PRODUCT_STATUS.PUBLISHED;
+    }
     
     return await getAllProducts(filters);
   } catch (error) {

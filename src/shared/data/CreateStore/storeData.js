@@ -153,7 +153,7 @@ import {
 let userStoresData = [];
 
 // ========== CONSTANTES DE ICONOS Y COLORES ==========
-export const DEFAULT_TAG_COLOR = '#000000';
+export const DEFAULT_TAG_COLOR = '#3b82f6'; // Azul - visible en ambos temas
 
 export const AVAILABLE_ICONS = [
   { id: 'truck-delivery', name: 'Envío Rápido', component: IconTruckDelivery, defaultColor: '#4CAF50' },

@@ -29,10 +29,10 @@ export const ColorPicker = ({
             left: '50%'
           });
         } else {
-          // En desktop, calcular posición relativa al selector
+          // En desktop, posicionar en el lado izquierdo del modal
           setPopupPosition({
-            top: rect.bottom + 8,
-            left: rect.left
+            top: 100,
+            left: 40
           });
         }
       }
@@ -64,7 +64,6 @@ export const ColorPicker = ({
             className={styles["color-preview"]} 
             style={{ backgroundColor: tagColor }} 
           />
-          <span className={styles["color-selector-text"]}>Color</span>
         </div>
         <IconChevronDown size={16} className={styles["chevron-icon"]} />
       </div>
@@ -129,18 +128,6 @@ export const ColorPicker = ({
               />
             </div>
           </div>
-          
-          <button
-            type="button"
-            className={styles["reset-color-btn"]}
-            onClick={() => {
-              setTagColor(DEFAULT_TAG_COLOR);
-              setShowColorPicker(false);
-            }}
-          >
-            <IconX size={12} />
-            Restablecer a negro
-          </button>
         </div>
       )}
     </div>

@@ -1,17 +1,68 @@
 import React, { useState, useEffect } from 'react';
 import CreateProductModal from '../../../../store/view/components/CreateProductModal';
 import { ProductCard } from '../../../category/view/components/ProductCard/ProductCard';
-import { dashboardProducts } from '../../../../store/data/dashboardData';
+import { ProductDetailModal, useProductModal } from '../../../products';
+import { getProductsByStore } from '../../../../shared/data/CardsProductos';
 import { useToast } from '../../../../shared/components/Toast';
+import { useUser } from '@clerk/nextjs';
 
 export default function ProductsSection({ onProductClick }) {
-  const mockProducts = dashboardProducts;
+  const { user } = useUser();
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [productToDelete, setProductToDelete] = useState(null);
   const toast = useToast();
+  
+  // Hook del modal de productos avanzado
+  const { isModalOpen, selectedProduct: productToView, openProductModal, closeProductModal } = useProductModal();
+
+  // Cargar productos desde BD
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        
+        if (!user?.id) {
+          setProducts([]);
+          return;
+        }
+        
+        // Consultar tienda del usuario desde la BD usando clerk_user_id
+        const storeResponse = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
+        const storeData = await storeResponse.json();
+
+        if (!storeData.success || !storeData.data || storeData.data.length === 0) {
+          setProducts([]);
+          return;
+        }
+
+        const storeId = storeData.data[0].id;
+        
+        // En dashboard, mostrar TODOS los productos (no filtrar por estado)
+        const productsData = await getProductsByStore(storeId, { 
+          limit: 100,
+          status: null // No filtrar por estado en dashboard
+        });
+        setProducts(productsData || []);
+      } catch (error) {
+        console.error('❌ Error al cargar productos:', error);
+        toast.error('Error al cargar productos');
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (user) {
+      fetchProducts();
+    }
+  }, [user]);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -25,10 +76,10 @@ export default function ProductsSection({ onProductClick }) {
   const PRODUCTS_PER_PAGE_DESKTOP = 12;
   const PRODUCTS_PER_PAGE_MOBILE = 6;
   const productsPerPage = isMobile ? PRODUCTS_PER_PAGE_MOBILE : PRODUCTS_PER_PAGE_DESKTOP;
-  const totalPages = Math.ceil(mockProducts.length / productsPerPage);
+  const totalPages = Math.ceil(products.length / productsPerPage);
   const startIndex = (currentPage - 1) * productsPerPage;
   const endIndex = startIndex + productsPerPage;
-  const currentProducts = mockProducts.slice(startIndex, endIndex);
+  const currentProducts = products.slice(startIndex, endIndex);
 
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
@@ -48,31 +99,138 @@ export default function ProductsSection({ onProductClick }) {
     setShowCreateModal(true);
   };
 
-  const handleEditProduct = (e, product) => {
+  const handleEditProduct = async (e, product) => {
     e.stopPropagation();
-    setSelectedProduct(product);
-    setShowEditModal(true);
+    try {
+      const response = await fetch(`/api/products/${product.id}`);
+      const result = await response.json();
+      
+      if (result.success && result.product) {
+        setSelectedProduct(result.product);
+      } else {
+        setSelectedProduct(product);
+      }
+      setShowEditModal(true);
+    } catch (error) {
+      console.error('❌ [ProductsSection] Error al cargar producto completo:', error);
+      setSelectedProduct(product);
+      setShowEditModal(true);
+    }
+  };
+
+  const reloadProducts = async () => {
+    try {
+      if (!user?.id) {
+        return;
+      }
+
+      // Limpiar cache ANTES de recargar
+      if (typeof window !== 'undefined') {
+        const cacheKeys = Object.keys(localStorage).filter(key => key.startsWith('products_cache_'));
+        cacheKeys.forEach(key => localStorage.removeItem(key));
+      }
+      
+      // Consultar tienda del usuario desde la BD usando clerk_user_id (igual que en useEffect)
+      const storeResponse = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
+      const storeData = await storeResponse.json();
+      
+      if (!storeData.success || !storeData.data || storeData.data.length === 0) {
+        setProducts([]);
+        return;
+      }
+
+      const storeId = storeData.data[0].id;
+      
+      const productsData = await getProductsByStore(storeId, { 
+        limit: 100,
+        status: null, // No filtrar por estado en dashboard
+        _t: Date.now() // Timestamp para evitar cache
+      });
+      setProducts(productsData || []);
+    } catch (error) {
+      console.error('❌ Error recargando productos:', error);
+      toast.error('Error al recargar productos');
+    }
   };
 
   const handleProductCreated = () => {
+    // Limpiar cache de productos
+    if (typeof window !== 'undefined') {
+      const cacheKeys = Object.keys(localStorage).filter(key => key.startsWith('products_cache_'));
+      cacheKeys.forEach(key => localStorage.removeItem(key));
+    }
+    
     toast.success('✅ Producto creado exitosamente');
     setShowCreateModal(false);
-    // Aquí podrías recargar los productos desde el backend
+    
+    // Recargar productos inmediatamente
+    setTimeout(() => {
+      reloadProducts();
+    }, 100);
   };
 
   const handleProductUpdated = () => {
+    // Limpiar cache de productos
+    if (typeof window !== 'undefined') {
+      const cacheKeys = Object.keys(localStorage).filter(key => key.startsWith('products_cache_'));
+      cacheKeys.forEach(key => localStorage.removeItem(key));
+    }
+    
     toast.success('✅ Producto actualizado exitosamente');
     setShowEditModal(false);
     setSelectedProduct(null);
-    // Aquí podrías recargar los productos desde el backend
+    
+    // Recargar productos inmediatamente
+    setTimeout(() => {
+      reloadProducts();
+    }, 100);
   };
   
   const handleDeleteProduct = (e, product) => {
     e.stopPropagation();
-    if (confirm(`¿Estás seguro de eliminar "${product.name}"?`)) {
-      // Lógica de eliminación aquí
-      toast.success(`🗑️ Producto "${product.name}" eliminado`);
+    setProductToDelete(product);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDeleteProduct = async () => {
+    if (!productToDelete) return;
+
+    try {
+      const response = await fetch(`/api/products/${productToDelete.id}`, {
+        method: 'DELETE'
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        toast.error(result.error || 'Error al eliminar el producto');
+        return;
+      }
+
+      toast.success(`🗑️ Producto "${productToDelete.name}" eliminado exitosamente`);
+      
+      // Limpiar cache
+      if (typeof window !== 'undefined') {
+        const cacheKeys = Object.keys(localStorage).filter(key => key.startsWith('products_cache_'));
+        cacheKeys.forEach(key => localStorage.removeItem(key));
+      }
+
+      // Recargar productos
+      await reloadProducts();
+
+      // Cerrar modal
+      setShowDeleteModal(false);
+      setProductToDelete(null);
+
+    } catch (error) {
+      console.error('Error al eliminar producto:', error);
+      toast.error('Error al eliminar el producto');
     }
+  };
+
+  const cancelDelete = () => {
+    setShowDeleteModal(false);
+    setProductToDelete(null);
   };
 
   return (
@@ -84,30 +242,42 @@ export default function ProductsSection({ onProductClick }) {
           Crear Producto
         </button>
       </div>
-      <div className="dashboard-products-grid">
-        {currentProducts.map(product => (
-          <div key={product.id} style={{ position: 'relative' }}>
+      
+      {loading ? (
+        <div style={{ textAlign: 'center', padding: '3rem', color: '#6b7280' }}>
+          <div className="spinner" style={{ margin: '0 auto 1rem' }}></div>
+          <p>Cargando productos...</p>
+        </div>
+      ) : products.length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '3rem', color: '#6b7280' }}>
+          <p>No tienes productos aún. ¡Crea tu primer producto!</p>
+        </div>
+      ) : (
+        <div className="dashboard-products-grid">
+        {currentProducts.map(product => {
+          // Los productos YA vienen con campos camelCase desde el API
+          // No necesitamos mapear, solo asegurarnos de tener todos los campos necesarios
+          const productCard = {
+            ...product, // Ya tiene: id, name, price, rating, reviewCount, image, storeId
+            clicks: product.clicks || 0 // Agregar clicks si no existe
+          };
+          
+          return (
+          <div key={product.id} className="product-card-wrapper" style={{ position: 'relative' }}>
             <ProductCard
-              product={{
-                ...product,
-                rating: product.rating || 0,
-                reviewCount: product.reviewCount || 0,
-                price: product.price,
-                originalPrice: product.originalPrice,
-                discount: product.discount || 0,
-                name: product.name,
-                image: product.image
-              }}
+              product={productCard}
               formatPrice={formatPrice}
-              onClick={() => onProductClick && onProductClick(product)}
+              onClick={() => onProductClick && onProductClick(productCard)}
             />
+            
+            {/* Badge de vistas */}
             <div style={{
               position: 'absolute',
               top: 8,
               right: 8,
               background: 'rgba(255,255,255,0.85)',
               borderRadius: 8,
-              padding: '2px 8px',
+              padding: '4px 8px',
               fontSize: 12,
               color: '#374151',
               display: 'flex',
@@ -115,26 +285,38 @@ export default function ProductsSection({ onProductClick }) {
               gap: 6,
               zIndex: 2
             }}>
-              <span title="Vistas">👁️ {product.clicks || 0}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" title="Vistas">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span>{product.clicks || 0}</span>
             </div>
-            <div style={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: 8,
-              marginTop: 8
-            }}>
-              <button className="dashboard-action-btn dashboard-edit-btn" onClick={e => handleEditProduct(e, product)} title="Editar producto">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                Editar
-              </button>
-              <button className="dashboard-action-btn dashboard-delete-btn" onClick={e => handleDeleteProduct(e, product)} title="Eliminar producto">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                Eliminar
-              </button>
+
+            {/* Overlay con botones de acción (hover effect) */}
+            <div className="product-hover-overlay">
+              <div className="product-hover-actions">
+                <button className="product-hover-btn view-btn" onClick={e => { e.stopPropagation(); openProductModal(productCard); }} title="Ver detalles">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  Ver
+                </button>
+                <button className="product-hover-btn edit-btn" onClick={e => handleEditProduct(e, productCard)} title="Editar producto">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  Editar
+                </button>
+                <button className="product-hover-btn delete-btn" onClick={e => handleDeleteProduct(e, productCard)} title="Eliminar producto">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  Eliminar
+                </button>
+              </div>
             </div>
           </div>
-        ))}
-      </div>
+        );
+        })}
+        </div>
+      )}
       
       {/* Modal de Crear Producto */}
       <CreateProductModal 
@@ -156,6 +338,44 @@ export default function ProductsSection({ onProductClick }) {
         editMode={true}
         initialProduct={selectedProduct}
       />
+      
+      {/* Modal de Ver Detalles del Producto */}
+      <ProductDetailModal 
+        isOpen={isModalOpen}
+        product={productToView}
+        onClose={closeProductModal}
+      />
+
+      {/* Modal de Confirmación de Eliminación */}
+      {showDeleteModal && (
+        <div className="modal-overlay" onClick={cancelDelete}>
+          <div className="delete-confirmation-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="delete-modal-icon">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+            </div>
+            <h2>¿Eliminar producto?</h2>
+            <p>
+              Estás a punto de eliminar permanentemente <strong>"{productToDelete?.name}"</strong>.
+            </p>
+            <p className="delete-warning">
+              Esta acción eliminará todas las imágenes, etiquetas y características asociadas. 
+              <strong> No se puede deshacer.</strong>
+            </p>
+            <div className="delete-modal-actions">
+              <button className="btn-cancel" onClick={cancelDelete}>
+                Cancelar
+              </button>
+              <button className="btn-delete" onClick={confirmDeleteProduct}>
+                Sí, eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       
       {totalPages > 1 && (
         <div className="pagination-container">

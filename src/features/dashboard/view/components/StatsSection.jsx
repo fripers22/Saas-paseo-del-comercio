@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { dashboardProducts } from '../../../../store/data/dashboardData';
-import { getProductStats, getAvailableProducts, getChartData, loadStatsFromDB } from '../../../../store/data/dynamicStats';
+import { getProductsByStore } from '../../../../shared/data/CardsProductos';
+import { getProductStats, getChartData, loadStatsFromDB } from '../../../../store/data/dynamicStats';
+import { useUser } from '@clerk/nextjs';
 
 const DashboardStats = dynamic(() => import('../../../../store/view/components/DashboardStats'), {
   ssr: false,
@@ -9,18 +10,49 @@ const DashboardStats = dynamic(() => import('../../../../store/view/components/D
 });
 
 export default function StatsSection() {
+  const { user } = useUser();
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [selectedTimeRange, setSelectedTimeRange] = useState('lastyear');
   const [selectedProduct, setSelectedProduct] = useState('all');
   const [statsData, setStatsData] = useState({});
-  const [availableProducts, setAvailableProducts] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 5;
 
+  // Cargar productos desde BD
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        const storeId = user?.publicMetadata?.storeId || user?.unsafeMetadata?.storeId;
+        
+        if (!storeId) {
+          console.warn('⚠️ Usuario sin tienda asignada');
+          setProducts([]);
+          return;
+        }
+
+        const productsData = await getProductsByStore(storeId, { limit: 100 });
+        setProducts(productsData || []);
+      } catch (error) {
+        console.error('❌ Error al cargar productos:', error);
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (user) {
+      fetchProducts();
+    }
+  }, [user]);
+
   useEffect(() => {
     loadStatsFromDB();
-    setAvailableProducts(getAvailableProducts());
-    updateStatsData();
-  }, []);
+    if (products.length > 0) {
+      updateStatsData();
+    }
+  }, [products]);
 
   useEffect(() => {
     updateStatsData();
@@ -41,12 +73,22 @@ export default function StatsSection() {
     }, 300);
   };
 
-  const mockProducts = dashboardProducts;
+  // Mapear productos de BD a formato esperado por tabla
+  const mappedProducts = products.map(p => ({
+    id: p.id,
+    name: p.nombre,
+    price: p.precio_base,
+    rating: p.calificacion_promedio || 0,
+    reviewCount: p.total_valoracion || 0,
+    clicks: p.total_visualizaciones || 0,
+    image: p.imagen_productos?.[0]?.url_imagen || '/placeholder-product.jpg'
+  }));
+
   const chartData = statsData.chartData || { timeBased: [], productViews: [] };
   const isDark = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') === 'dark' : false;
-  const totalPages = Math.ceil(mockProducts.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(mappedProducts.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const currentProducts = mockProducts.sort((a, b) => b.clicks - a.clicks).slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  const currentProducts = mappedProducts.sort((a, b) => b.clicks - a.clicks).slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   const renderStars = (rating) => {
     const stars = [];
@@ -89,7 +131,17 @@ export default function StatsSection() {
           </p>
         </div>
 
-        <div style={{ padding: '0', overflowX: 'auto' }}>
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '3rem', color: '#6b7280' }}>
+            <div className="spinner" style={{ margin: '0 auto 1rem' }}></div>
+            <p>Cargando estadísticas...</p>
+          </div>
+        ) : products.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '3rem', color: '#6b7280' }}>
+            <p>No hay productos para mostrar estadísticas</p>
+          </div>
+        ) : (
+          <div style={{ padding: '0', overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: isDark ? 'rgba(201, 162, 39, 0.12)' : 'rgba(201, 162, 39, 0.08)', borderBottom: isDark ? '1px solid #374151' : '1px solid #e5e7eb' }}>
@@ -150,7 +202,6 @@ export default function StatsSection() {
               ))}
             </tbody>
           </table>
-        </div>
 
         {/* Paginación */}
         {totalPages > 1 && (
@@ -220,6 +271,8 @@ export default function StatsSection() {
             >
               Siguiente
             </button>
+          </div>
+        )}
           </div>
         )}
       </div>

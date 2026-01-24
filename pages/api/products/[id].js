@@ -10,11 +10,6 @@
 import productsService from '../../../backend/supabase/services/products.service.js';
 
 export default async function handler(req, res) {
-  // Solo permitir GET
-  if (req.method !== 'GET') {
-    return res.status(405).json({ error: 'Método no permitido' });
-  }
-
   const { id } = req.query;
 
   if (!id) {
@@ -22,28 +17,100 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'ID de producto requerido' });
   }
 
-  try {
-    // ✅ Usar servicio backend con todas las relaciones
-    const product = await productsService.fetchComplete(parseInt(id));
+  // GET - Obtener producto completo
+  if (req.method === 'GET') {
+    try {
+      // ✅ Usar servicio backend con todas las relaciones
+      const product = await productsService.fetchComplete(parseInt(id));
+      
+      if (!product) {
+        console.error('[API /products/[id]] Error: Producto no encontrado');
+        return res.status(404).json({ 
+          error: 'Producto no encontrado'
+        });
+      }
 
-    if (!product) {
-      console.error('[API /products/[id]] Error: Producto no encontrado');
-      return res.status(404).json({ 
-        error: 'Producto no encontrado'
+      const productSummary = {
+        id: product.id,
+        name: product.name || product.nombre || product.nombre_producto,
+        description: product.description || product.descripcion,
+        price: product.price ?? product.precio_base,
+        stock: product.stock ?? product.cantidad,
+        category: product.categoryId || product.categoria,
+        status: product.status || product.estado,
+        images: Array.isArray(product.images) ? product.images.length : 0,
+        etiquetas: Array.isArray(product.etiquetas) ? product.etiquetas.length : 0,
+        caracteristicas: Array.isArray(product.caracteristicas) ? product.caracteristicas.length : 0,
+        customDetails: Array.isArray(product.customDetails) ? product.customDetails.length : 0,
+        storeId: product.storeId || product.tienda_id
+      };
+
+      return res.status(200).json({ 
+        success: true,
+        product 
+      });
+
+    } catch (error) {
+      console.error('[API /products/[id]] ❌ Error capturado:', error);
+      console.error('[API /products/[id]] Stack trace:', error.stack);
+      return res.status(500).json({ 
+        error: 'Error interno del servidor',
+        details: error.message 
       });
     }
-
-    return res.status(200).json({ 
-      success: true,
-      product 
-    });
-
-  } catch (error) {
-    console.error('[API /products/[id]] ❌ Error capturado:', error);
-    console.error('[API /products/[id]] Stack trace:', error.stack);
-    return res.status(500).json({ 
-      error: 'Error interno del servidor',
-      details: error.message 
-    });
   }
+
+  // PUT - Actualizar producto
+  if (req.method === 'PUT') {
+    try {
+      const updatedProduct = await productsService.update(parseInt(id), req.body);
+      
+      if (!updatedProduct) {
+        return res.status(404).json({ 
+          success: false,
+          error: 'Producto no encontrado' 
+        });
+      }
+      
+      return res.status(200).json({ 
+        success: true,
+        product: updatedProduct
+      });
+
+    } catch (error) {
+      console.error('[API /products/[id]] ❌ Error al actualizar:', error);
+      return res.status(500).json({ 
+        success: false,
+        error: 'Error al actualizar el producto',
+        details: error.message 
+      });
+    }
+  }
+
+  // DELETE - Eliminar producto
+  if (req.method === 'DELETE') {
+    try {
+      const result = await productsService.delete(parseInt(id));
+      
+      if (!result.success) {
+        return res.status(404).json({ 
+          success: false,
+          error: 'Producto no encontrado' 
+        });
+      }
+      
+      return res.status(200).json(result);
+
+    } catch (error) {
+      console.error('[API /products/[id]] ❌ Error al eliminar:', error);
+      return res.status(500).json({ 
+        success: false,
+        error: 'Error al eliminar el producto',
+        details: error.message 
+      });
+    }
+  }
+
+  // Método no permitido
+  return res.status(405).json({ error: 'Método no permitido' });
 }
