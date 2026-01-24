@@ -57,28 +57,7 @@ export function ProductDetailModal({
       "isOpen:",
       isOpen,
     );
-    // Si product es un objeto completo con todos los datos necesarios, usarlo directamente
-    if (
-      productProp &&
-      typeof productProp === "object" &&
-      (productProp.nombre_producto || productProp.name)
-    ) {
-      console.log(
-        "✅ Usando producto completo recibido como prop:",
-        productProp,
-      );
-      // Mostrar LoadingTransition aunque ya tenga los datos, para mejor UX
-      setIsLoadingProduct(true);
-      setProductError(null);
 
-      // Simular un pequeño delay para mostrar la transición
-      const timer = setTimeout(() => {
-        setProductData(productProp);
-        setIsLoadingProduct(false);
-      }, 300);
-
-      return () => clearTimeout(timer);
-    }
 
     // Si product es solo un ID (número o string), hacer fetch
     const productId =
@@ -137,7 +116,7 @@ export function ProductDetailModal({
   }, [productProp, isOpen]);
 
   // Adaptador: Normalizar el producto para que funcione con ambos formatos
-  const product = productData || productProp;
+  const product = productData ?? productProp;
   const normalizedProduct = product
     ? {
         ...product,
