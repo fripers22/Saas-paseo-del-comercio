@@ -26,6 +26,13 @@ export function ProductDetailModal({
   isOpen,
   onClose,
 }) {
+  console.log("🔍 [ProductDetailModal] Props received:", {
+    productProp,
+    store,
+    isOpen,
+    onClose: typeof onClose,
+    productId: typeof productProp === "object" ? productProp?.id : productProp,
+  });
   const { isDark } = useTheme();
   const [showHeader, setShowHeader] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
@@ -44,6 +51,12 @@ export function ProductDetailModal({
 
   // Efecto para cargar datos completos del producto si solo se recibe ID
   useEffect(() => {
+    console.log(
+      "🔍 [ProductDetailModal useEffect] productProp:",
+      productProp,
+      "isOpen:",
+      isOpen,
+    );
     // Si product es un objeto completo con todos los datos necesarios, usarlo directamente
     if (
       productProp &&
@@ -144,6 +157,29 @@ export function ProductDetailModal({
         categoria: product.categoria || product.category,
         // Normalizar descripción
         descripcion: product.descripcion || product.description,
+        // Normalizar stock/cantidad
+        cantidad:
+          product.cantidad != null
+            ? product.cantidad
+            : product.stock != null
+              ? product.stock
+              : 0,
+        stock:
+          product.stock != null
+            ? product.stock
+            : product.cantidad != null
+              ? product.cantidad
+              : 0,
+        // Normalizar estado
+        estado: product.estado || product.status || "PUBLICADO",
+        // Normalizar detalles adicionales
+        detalles_adicionales:
+          product.detalles_adicionales || product.additionalDetails || null,
+        // Normalizar etiquetas
+        simpleTags: product.simpleTags || product.tags || [],
+        customDetails: product.customDetails || [],
+        // Normalizar tienda (usar tienda del producto, store del producto, o store de props)
+        tienda: product.tienda || product.store || store,
       }
     : null;
 
@@ -284,6 +320,7 @@ export function ProductDetailModal({
   };
 
   // No renderizar si el modal está cerrado
+  console.log("🔍 [ProductDetailModal] isOpen:", isOpen, "product:", product);
   if (!isOpen) return null;
 
   // Mostrar estado de carga SOLO SI:
