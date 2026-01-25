@@ -1,18 +1,24 @@
 import React from 'react';
-import { ConfirmModal } from '../../../../../../shared/components/Modal/Modal';
-
+import ProfessionalModal from '../../../../../../shared/components/Modal/ProfessionalModal';
+import * as TablerIcons from '@tabler/icons-react';
 
 const SecurityModal = ({ isOpen, onClose, onConfirm }) => {
   return (
-    <ConfirmModal
+    <ProfessionalModal
       isOpen={isOpen}
       onClose={onClose}
-      onConfirm={onConfirm}
-      title="Atención: Datos de Ejemplo"
+      title="Datos de Ejemplo Detectados"
+      description="El formulario contiene información de ejemplo. Debes reemplazarla con tus propios datos antes de continuar."
       type="warning"
-      confirmText="Limpiar formulario"
-      cancelText="Editar datos"
-      message=" Necesitas reemplazar la información de ejemplo con tus propios datos. Elige cómo quieres proceder."
+      primaryButton={{
+        label: 'Limpiar formulario',
+        onClick: onConfirm,
+        icon: TablerIcons.IconTrash
+      }}
+      secondaryButton={{
+        label: 'Editar datos',
+        onClick: onClose
+      }}
     />
   );
 };

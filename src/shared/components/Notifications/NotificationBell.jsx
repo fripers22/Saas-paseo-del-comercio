@@ -11,14 +11,16 @@ import { useAuthUser } from '@/shared/data/Login/useAuthUser';
 import { Modal, ConfirmModal } from '@/shared/components/Modal/Modal';
 import styles from './NotificationBell.module.css';
 
-const NotificationBell = () => {
+const NotificationBell = ({ inSidebar = false }) => {
   const { dbUser } = useAuthUser();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const dropdownRef = useRef(null);
+  const buttonRef = useRef(null);
   const eventSourceRef = useRef(null);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   
   // Estados para el modal estético de invitaciones
   const [modalState, setModalState] = useState({
@@ -162,6 +164,13 @@ const NotificationBell = () => {
   };
 
   const handleToggleDropdown = () => {
+    if (!isOpen && inSidebar && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect();
+      setDropdownPosition({
+        top: rect.bottom + 8,
+        left: rect.left + rect.width / 2 + 140
+      });
+    }
     setIsOpen(!isOpen);
   };
 
@@ -399,6 +408,7 @@ const NotificationBell = () => {
   return (
     <div className={styles.notificationBell} ref={dropdownRef}>
       <button
+        ref={buttonRef}
         className={styles.bellButton}
         onClick={isReady ? handleToggleDropdown : undefined}
         aria-label="Notificaciones"
@@ -428,7 +438,13 @@ const NotificationBell = () => {
       </button>
 
       {isOpen && isReady && (
-        <div className={styles.dropdown}>
+        <div 
+          className={`${styles.dropdown} ${inSidebar ? styles.dropdownSidebar : ''}`}
+          style={inSidebar ? {
+            top: `${dropdownPosition.top}px`,
+            left: `${dropdownPosition.left}px`
+          } : {}}
+        >
           <div className={styles.dropdownHeader}>
             <h3 className={styles.dropdownTitle}>Notificaciones</h3>
             {unreadCount > 0 && (

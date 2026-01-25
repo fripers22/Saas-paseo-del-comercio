@@ -24,10 +24,13 @@ export async function getEtiquetasByTienda(tiendaId) {
       .select('*')
       .eq(ETIQUETA_TIENDA_COLUMNS.TIENDA_ID, tiendaId);
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
+    
     return data || [];
   } catch (error) {
-    console.error('❌ Error:', error);
+    console.error('❌ Error en getEtiquetasByTienda:', error);
     throw error;
   }
 }

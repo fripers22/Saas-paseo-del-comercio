@@ -84,9 +84,55 @@ export {
   resetForm as resetOrganizationForm
 } from './CrearOrganizacion/organizationFormData';
 
-// TODO: Exportar datos de productos y tiendas cuando estén listos
+// =========================================
+// TIENDAS
+// =========================================
+// Exportar todo lo relacionado con tiendas
+export {
+  // Tipos y constantes
+  STORE_FIELDS,
+  ETIQUETA_FIELDS,
+  HORARIO_FIELDS,
+  IMAGEN_FIELDS,
+  DIAS_SEMANA,
+  TIPO_HORARIO,
+  TIPO_IMAGEN,
+  REDES_SOCIALES,
+  SOCIAL_ICONS,
+  initialStoreData,
+  initialEtiquetaData,
+  initialHorarioData,
+  initialImagenData,
+  
+  // Servicios de API
+  getStoresByUser,
+  getStoreById,
+  createStore,
+  updateStore,
+  getEtiquetas,
+  createEtiqueta,
+  getHorarios,
+  createHorario,
+  getImagenes,
+  createImagen,
+  
+  // Helpers y utilidades
+  formatDate,
+  getNombreDia,
+  formatHorario,
+  groupHorarios,
+  getSocialUrl,
+  hasRedesSociales,
+  getActiveRedesSociales,
+  isValidEmail,
+  isValidPhone,
+  isValidTime,
+  mapStoreForFrontend,
+  mapStoreForDatabase
+} from './Tienda';
+
+// TODO: Exportar datos de productos cuando estén listos
 // export * from './products';
-// export * from './stores';
 // export * from './users';
 
 export default {
