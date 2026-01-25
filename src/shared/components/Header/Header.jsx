@@ -158,6 +158,12 @@ const handleSearch = (e) => {
         <div className="header-left">
           {/* Logo */}
           <div className="header-logo" onClick={handleLogoClick}>
+            <img 
+              src="/assets/brand-icons/colo.png" 
+              alt="Logo Paseo del Comercio" 
+              className="header-logo-img"
+              style={{ height: "40px", width: "auto" }}
+            />
             <h1 className="header-logo-text">Paseo del Comercio</h1>
           </div>
 
