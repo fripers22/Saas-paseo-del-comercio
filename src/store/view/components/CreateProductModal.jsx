@@ -121,6 +121,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
     errorSuggestion,
     categories,
     fieldErrors,
+    setFieldErrors,
     newSimpleTagContent,
     setNewSimpleTagContent,
     newSimpleTagColor,
@@ -675,7 +676,15 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
               
               <TagCreator
                 tagText={newSimpleTagContent}
-                setTagText={setNewSimpleTagContent}
+                setTagText={(value) => {
+                  setNewSimpleTagContent(value);
+                  // Limpiar error cuando el usuario escribe
+                  if (fieldErrors.simpleTags && value.trim() !== '') {
+                    const newErrors = { ...fieldErrors };
+                    delete newErrors.simpleTags;
+                    setFieldErrors(newErrors);
+                  }
+                }}
                 tagIcon={tagIcon}
                 tagColor={newSimpleTagColor}
                 setTagColor={setNewSimpleTagColor}
@@ -690,6 +699,12 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                 selectIcon={selectIcon}
                 addTag={() => addSimpleTag(tagIcon)}
               />
+              
+              {fieldErrors.simpleTags && (
+                <small className="error-text" style={{ display: 'block', marginTop: '8px' }}>
+                  {fieldErrors.simpleTags}
+                </small>
+              )}
               
               <small
                 className="form-help form-help-counter"
@@ -761,6 +776,12 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                 {renderInfoButton('customDetails', 'Ayuda para las características del producto')}
               </div>
               
+              {fieldErrors.customDetails && (
+                <small className="error-text" style={{ display: 'block', marginBottom: '12px' }}>
+                  {fieldErrors.customDetails}
+                </small>
+              )}
+              
               <div className="detail-input-group">
                 <div className="detail-field info-wrapper">
                   <div className="form-label-with-info detail-inline-label info-floating">
@@ -771,13 +792,28 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                     id="detail_title_input"
                     type="text"
                     value={newDetailTitle}
-                    onChange={(e) => setNewDetailTitle(e.target.value)}
+                    onChange={(e) => {
+                      setNewDetailTitle(e.target.value);
+                      if (fieldErrors.detailTitle) {
+                        setFieldErrors(prev => {
+                          const newErrors = { ...prev };
+                          delete newErrors.detailTitle;
+                          return newErrors;
+                        });
+                      }
+                    }}
                     placeholder="Título de la característica"
                     maxLength={LIMITS?.DETAILS?.titleMax || 50}
+                    className={fieldErrors.detailTitle ? 'input-error' : ''}
                   />
-                <small className="form-help form-help-counter">
-                  {`${newDetailTitle.length}/${LIMITS?.DETAILS?.titleMax || 50} caracteres`}
-                </small>
+                  {fieldErrors.detailTitle && (
+                    <small className="error-text">{fieldErrors.detailTitle}</small>
+                  )}
+                  {!fieldErrors.detailTitle && (
+                    <small className="form-help form-help-counter">
+                      {`${newDetailTitle.length}/${LIMITS?.DETAILS?.titleMax || 50} caracteres`}
+                    </small>
+                  )}
                 </div>
                 <div className="detail-field info-wrapper">
                   <div className="form-label-with-info detail-inline-label info-floating">
@@ -787,14 +823,29 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                   <textarea
                     id="detail_description_input"
                     value={newDetailDescription}
-                    onChange={(e) => setNewDetailDescription(e.target.value)}
+                    onChange={(e) => {
+                      setNewDetailDescription(e.target.value);
+                      if (fieldErrors.detailDescription) {
+                        setFieldErrors(prev => {
+                          const newErrors = { ...prev };
+                          delete newErrors.detailDescription;
+                          return newErrors;
+                        });
+                      }
+                    }}
                     placeholder="Descripción de la característica"
                     rows="2"
                     maxLength={LIMITS?.DETAILS?.descMax || 500}
+                    className={fieldErrors.detailDescription ? 'input-error' : ''}
                   />
-                <small className="form-help form-help-counter">
-                  {`${newDetailDescription.length}/${LIMITS?.DETAILS?.descMax || 500} caracteres`}
-                </small>
+                  {fieldErrors.detailDescription && (
+                    <small className="error-text">{fieldErrors.detailDescription}</small>
+                  )}
+                  {!fieldErrors.detailDescription && (
+                    <small className="form-help form-help-counter">
+                      {`${newDetailDescription.length}/${LIMITS?.DETAILS?.descMax || 500} caracteres`}
+                    </small>
+                  )}
                 </div>
                 <button type="button" onClick={addCustomDetail}>
                   Agregar Característica
@@ -855,7 +906,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
               >
                 {loading 
                   ? (editMode ? 'Actualizando...' : 'Creando...') 
-                  : (editMode ? '💾 Guardar Cambios' : '✨ Crear Producto')
+                  : (editMode ? '💾 Guardar Cambios' : 'Crear Producto')
                 }
               </button>
             </div>

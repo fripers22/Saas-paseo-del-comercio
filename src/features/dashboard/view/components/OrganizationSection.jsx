@@ -145,16 +145,21 @@ const OrganizationSection = () => {
         minHeight: '400px',
         padding: '2rem'
       }}>
-        <div style={{
-          fontSize: '48px',
-          marginBottom: '1rem',
-          animation: 'spin 1s linear infinite'
-        }}>
-          ⚙️
-        </div>
+        <img 
+          src="/assets/loading/cargando.gif" 
+          alt="Cargando..." 
+          style={{
+            width: '80px',
+            height: '80px',
+            marginBottom: '1.5rem',
+            mixBlendMode: 'multiply',
+            filter: 'contrast(1.2)'
+          }}
+        />
         <p style={{
           fontSize: '16px',
-          color: isDarkMode ? '#a0a0a0' : '#6b7280'
+          color: isDarkMode ? '#a0a0a0' : '#6b7280',
+          fontWeight: '500'
         }}>
           Verificando organización...
         </p>

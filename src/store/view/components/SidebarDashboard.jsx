@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "../../../lib/navigation";
 import { useTheme } from '../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../shared/components/Notifications';
+import { UserButton, useUser } from "@clerk/nextjs";
 
 const SidebarDashboard = ({ 
   onLogout, 
@@ -17,6 +18,7 @@ const SidebarDashboard = ({
   const [isMobile, setIsMobile] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const { theme, toggleTheme, isDark } = useTheme();
+  const { isSignedIn, user } = useUser();
 
   // Detectar tema oscuro
   useEffect(() => {
@@ -147,6 +149,75 @@ const SidebarDashboard = ({
         </h1>
       </div>
 
+      {/* Foto de perfil del usuario */}
+      {isSignedIn && (
+        <div style={{
+          padding: '16px',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          position: 'relative'
+        }}>
+          <UserButton
+            afterSignOutUrl="/"
+            appearance={{
+              baseTheme: isDark ? "dark" : "light",
+              elements: {
+                avatarBox: {
+                  width: "50px",
+                  height: "50px",
+                  borderRadius: "9999px",
+                  border: "2px solid #d4af37",
+                  cursor: "pointer",
+                  transition: "all 0.3s ease",
+                  boxShadow: "0 0 15px rgba(212, 175, 55, 0.3)",
+                },
+                userButtonPopoverCard: {
+                  width: "240px",
+                  minWidth: "240px",
+                  maxWidth: "240px",
+                  left: "60px",
+                  zIndex: 9999,
+                },
+                userButtonPopoverFooter: {
+                  display: "none",
+                },
+                userButtonPopoverContent: {
+                  backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
+                  borderColor: "#d4af37",
+                  padding: "12px",
+                },
+                userButtonPopoverActionButton: {
+                  padding: "10px 12px",
+                  fontSize: "14px",
+                },
+                userButtonPopoverActionButtonText: {
+                  fontSize: "14px",
+                },
+                userButtonPopoverActionButtonIcon: {
+                  width: "16px",
+                  height: "16px",
+                },
+                userMenuAction: {
+                  color: "#d4af37",
+                  padding: "10px 12px",
+                },
+                userPreview: {
+                  padding: "10px",
+                },
+                userPreviewMainIdentifier: {
+                  fontSize: "14px",
+                  fontWeight: "600",
+                },
+                userPreviewSecondaryIdentifier: {
+                  fontSize: "12px",
+                },
+              },
+            }}
+          />
+        </div>
+      )}
+
       {/* Acciones: Notificaciones y Tema */}
       <div style={{
         padding: '12px 16px',
@@ -154,7 +225,7 @@ const SidebarDashboard = ({
         gap: '12px',
         justifyContent: 'center'
       }}>
-        <NotificationBell />
+        <NotificationBell inSidebar={true} />
         <button 
           style={{
             width: '40px',
@@ -200,11 +271,11 @@ const SidebarDashboard = ({
         display: 'flex', 
         flexDirection: 'column',
         justifyContent: 'flex-start',
-        paddingTop: '80px', // antes 40px
-        padding: '80px 16px 0 16px'
+        paddingTop: '20px',
+        padding: '20px 16px 0 16px'
       }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {sections.map(section => (
+          {sections.filter(section => section.id !== 'suscripcion').map(section => (
             <button
               key={section.id}
               onClick={() => handleSectionChange(section.id)}
@@ -246,6 +317,47 @@ const SidebarDashboard = ({
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Botón de Inicio - Parte inferior del sidebar */}
+      <div style={{
+        padding: '16px',
+        borderTop: `1px solid ${isDarkMode ? '#374151' : '#e5e7eb'}`
+      }}>
+        <button
+          onClick={() => navigate('/')}
+          style={{
+            width: '100%',
+            padding: '12px 16px',
+            border: 'none',
+            borderRadius: '10px',
+            background: 'linear-gradient(135deg, #f4c542 0%, #e5b939 100%)',
+            color: '#1a1a1a',
+            fontSize: '14px',
+            fontWeight: '700',
+            cursor: 'pointer',
+            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '10px',
+            boxShadow: '0 2px 8px rgba(244, 197, 66, 0.25)'
+          }}
+          onMouseEnter={e => {
+            e.target.style.transform = 'translateY(-2px)';
+            e.target.style.boxShadow = '0 4px 12px rgba(244, 197, 66, 0.35)';
+          }}
+          onMouseLeave={e => {
+            e.target.style.transform = 'translateY(0)';
+            e.target.style.boxShadow = '0 2px 8px rgba(244, 197, 66, 0.25)';
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+          Ir al Inicio
+        </button>
       </div>
     </aside>
   );

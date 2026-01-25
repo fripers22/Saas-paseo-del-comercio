@@ -5,6 +5,8 @@ import { ProductDetailModal, useProductModal } from '../../../products';
 import { getProductsByStore } from '../../../../shared/data/CardsProductos';
 import { useToast } from '../../../../shared/components/Toast';
 import { useUser } from '@clerk/nextjs';
+import ProfessionalModal from '../../../../shared/components/Modal/ProfessionalModal';
+import * as TablerIcons from '@tabler/icons-react';
 
 export default function ProductsSection({ onProductClick }) {
   const { user } = useUser();
@@ -244,8 +246,25 @@ export default function ProductsSection({ onProductClick }) {
       </div>
       
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '3rem', color: '#6b7280' }}>
-          <div className="spinner" style={{ margin: '0 auto 1rem' }}></div>
+        <div style={{ 
+          textAlign: 'center', 
+          padding: '3rem', 
+          color: '#6b7280',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center'
+        }}>
+          <img 
+            src="/assets/loading/cargando.gif" 
+            alt="Cargando..." 
+            style={{
+              width: '80px',
+              height: '80px',
+              marginBottom: '1.5rem',
+              mixBlendMode: 'multiply',
+              filter: 'contrast(1.2)'
+            }}
+          />
           <p>Cargando productos...</p>
         </div>
       ) : products.length === 0 ? (
@@ -347,35 +366,27 @@ export default function ProductsSection({ onProductClick }) {
       />
 
       {/* Modal de Confirmación de Eliminación */}
-      {showDeleteModal && (
-        <div className="modal-overlay" onClick={cancelDelete}>
-          <div className="delete-confirmation-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="delete-modal-icon">
-              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="15" y1="9" x2="9" y2="15"/>
-                <line x1="9" y1="9" x2="15" y2="15"/>
-              </svg>
-            </div>
-            <h2>¿Eliminar producto?</h2>
-            <p>
-              Estás a punto de eliminar permanentemente <strong>"{productToDelete?.name}"</strong>.
-            </p>
-            <p className="delete-warning">
-              Esta acción eliminará todas las imágenes, etiquetas y características asociadas. 
-              <strong> No se puede deshacer.</strong>
-            </p>
-            <div className="delete-modal-actions">
-              <button className="btn-cancel" onClick={cancelDelete}>
-                Cancelar
-              </button>
-              <button className="btn-delete" onClick={confirmDeleteProduct}>
-                Sí, eliminar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ProfessionalModal
+        isOpen={showDeleteModal}
+        onClose={cancelDelete}
+        title="¿Eliminar producto?"
+        description={`Estás a punto de eliminar permanentemente "${productToDelete?.name}".`}
+        type="confirm"
+        items={[
+          'Se eliminarán todas las imágenes',
+          'Se eliminarán las etiquetas y características',
+          'Esta acción no se puede deshacer'
+        ]}
+        primaryButton={{
+          label: 'Sí, eliminar',
+          onClick: confirmDeleteProduct,
+          icon: TablerIcons.IconTrash
+        }}
+        secondaryButton={{
+          label: 'Cancelar',
+          onClick: cancelDelete
+        }}
+      />
       
       {totalPages > 1 && (
         <div className="pagination-container">

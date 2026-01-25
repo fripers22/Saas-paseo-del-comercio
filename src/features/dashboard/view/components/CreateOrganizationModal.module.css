@@ -1,4 +1,8 @@
 /* CreateOrganizationModal.css */
+/* Importar estilos globales de formularios */
+@import '../../../../../styles/form-styles-global.css';
+/* Importar sistema de guías global */
+@import '../../../../../styles/guide-system-global.css';
 
 /* Modal Overlay */
 .modal-overlay {
@@ -31,7 +35,7 @@
   background: var(--shein-light, #ffffff);
   border-radius: 16px;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  max-width: 600px;
+  max-width: 800px;
   width: 100%;
   max-height: 90vh;
   display: flex;
@@ -62,6 +66,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 [data-theme="dark"] .modal-header {
@@ -136,182 +146,68 @@
   flex: 1;
 }
 
-/* Form Groups */
-.form-group {
-  margin-bottom: 1.5rem;
-  position: relative;
+/* Scrollbar personalizado */
+.modal-content::-webkit-scrollbar {
+  width: 8px;
 }
 
-.form-label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #374151;
-}
-
-[data-theme="dark"] .form-label {
-  color: #e5e7eb;
-}
-
-.required {
-  color: #ef4444;
-}
-
-.form-input,
-.form-textarea {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  color: #1f2937;
-  background: #ffffff;
-  transition: all 0.2s ease;
-}
-
-[data-theme="dark"] .form-input,
-[data-theme="dark"] .form-textarea {
-  background: #0d0d0d;
-  border-color: #374151;
-  color: #ffffff;
-}
-
-.form-input:focus,
-.form-textarea:focus {
-  outline: none;
-  border-color: var(--shein-primary, #c9a227);
-  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.1);
-}
-
-.form-input[readonly] {
+.modal-content::-webkit-scrollbar-track {
   background: #f3f4f6;
-  cursor: not-allowed;
+  border-radius: 4px;
 }
 
-[data-theme="dark"] .form-input[readonly] {
-  background: #111111;
+[data-theme="dark"] .modal-content::-webkit-scrollbar-track {
+  background: #2d2d2d;
 }
 
-.form-input.error,
-.form-textarea.error {
-  border-color: #ef4444;
+.modal-content::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
 }
 
-.form-textarea {
-  resize: vertical;
-  min-height: 100px;
+.modal-content::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
 }
 
-.error-message {
-  display: block;
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
-  color: #ef4444;
+[data-theme="dark"] .modal-content::-webkit-scrollbar-thumb {
+  background: #4b5563;
 }
 
-.char-count {
-  display: block;
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
-  color: #9ca3af;
-  text-align: right;
+/* Scrollbar personalizado */
+.modal-content::-webkit-scrollbar {
+  width: 8px;
 }
 
-.form-hint {
-  display: block;
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
-  color: #6b7280;
-  font-style: italic;
+.modal-content::-webkit-scrollbar-track {
+  background: #f3f4f6;
+  border-radius: 4px;
 }
 
-/* Logo Upload */
-.logo-upload-area {
-  border: 2px dashed #d1d5db;
-  border-radius: 12px;
-  padding: 2rem;
-  text-align: center;
-  transition: all 0.2s ease;
-  background: #f9fafb;
+[data-theme="dark"] .modal-content::-webkit-scrollbar-track {
+  background: #2d2d2d;
 }
 
-[data-theme="dark"] .logo-upload-area {
-  border-color: #374151;
-  background: #0d0d0d;
+.modal-content::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
 }
 
-.logo-upload-area:hover {
-  border-color: var(--shein-primary, #c9a227);
-  background: rgba(201, 162, 39, 0.05);
+.modal-content::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
 }
 
-.file-input {
-  display: none;
+[data-theme="dark"] .modal-content::-webkit-scrollbar-thumb {
+  background: #4b5563;
 }
 
-.upload-label {
-  cursor: pointer;
-  display: block;
-}
+/* Estilos específicos del modal que sobrescriben o complementan los globales */
+/* Los estilos de formulario base ahora vienen de form-styles-global.css */
 
-.upload-icon {
-  font-size: 3rem;
-  margin-bottom: 0.5rem;
-}
+/* ========================================
+   ESTILOS DEPRECADOS - MANTENIDOS TEMPORALMENTE
+   ======================================== */
 
-.upload-text {
-  font-size: 0.875rem;
-  color: #374151;
-  margin-bottom: 0.25rem;
-}
-
-[data-theme="dark"] .upload-text {
-  color: #e5e7eb;
-}
-
-.upload-text strong {
-  color: var(--shein-primary, #c9a227);
-}
-
-.upload-hint {
-  font-size: 0.75rem;
-  color: #6b7280;
-}
-
-.logo-preview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-}
-
-.preview-image {
-  width: 150px;
-  height: 150px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 3px solid var(--shein-primary, #c9a227);
-}
-
-.remove-logo-btn {
-  padding: 0.5rem 1rem;
-  background: #ef4444;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.remove-logo-btn:hover {
-  background: #dc2626;
-  transform: translateY(-1px);
-}
-
-/* Modal Footer */
+/* Modal Footer - mantenido para compatibilidad pero no usado */
 .modal-footer {
   padding: 1.5rem;
   border-top: 1px solid #e5e7eb;
@@ -369,7 +265,6 @@
   background: #4b5563;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .modal-overlay {
     padding: 0;
@@ -390,52 +285,7 @@
     padding: 1rem;
   }
 
-  .modal-footer {
-    padding: 1rem;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
   .modal-title {
     font-size: 1.1rem;
-  }
-
-  .form-label {
-    font-size: 0.95rem;
-  }
-
-  .form-input,
-  .form-textarea {
-    font-size: 1rem;
-    padding: 0.875rem;
-  }
-
-  .btn-primary,
-  .btn-secondary {
-    width: 100%;
-    padding: 1rem 1.5rem;
-    font-size: 1rem;
-    justify-content: center;
-  }
-
-  .logo-upload-area {
-    padding: 1.5rem;
-  }
-
-  .upload-icon {
-    font-size: 2.5rem;
-  }
-
-  .upload-text {
-    font-size: 0.9rem;
-  }
-
-  .upload-hint {
-    font-size: 0.75rem;
-  }
-
-  .preview-image {
-    width: 120px;
-    height: 120px;
   }
 }

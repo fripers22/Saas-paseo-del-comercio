@@ -27,10 +27,13 @@ export async function getImagenesByTienda(tiendaId) {
       .eq(IMAGEN_TIENDA_COLUMNS.TIENDA_ID, tiendaId)
       .order(IMAGEN_TIENDA_COLUMNS.ORDEN, { ascending: true });
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
+    
     return data || [];
   } catch (error) {
-    console.error('❌ Error:', error);
+    console.error('❌ Error en getImagenesByTienda:', error);
     throw error;
   }
 }

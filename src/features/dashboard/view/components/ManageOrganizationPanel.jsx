@@ -22,7 +22,8 @@ import {
 import InviteMemberModal from './InviteMemberModal';
 import EditOrganizationModal from './EditOrganizationModal';
 import { useToast } from '@/shared/components/Toast';
-import { ConfirmModal } from '@/shared/components/Modal';
+import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
+import * as TablerIcons from '@tabler/icons-react';
 
 /**
  * ManageOrganizationPanel - Panel de gestión de organización
@@ -43,6 +44,7 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
   const [showConfirmCancelInvitation, setShowConfirmCancelInvitation] = useState(false);
   const [showConfirmResend, setShowConfirmResend] = useState(false);
   const [showConfirmLeave, setShowConfirmLeave] = useState(false);
+  const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
   const [isLoading, setIsLoading] = useState(true); // Mostrar spinner mientras carga
   
@@ -52,6 +54,8 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
   const [isResending, setIsResending] = useState(false);
   const [isChangingRole, setIsChangingRole] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showCreatedDate, setShowCreatedDate] = useState(true);
   
   const toast = useToast();
 
@@ -121,6 +125,15 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
       setIsLoading(false);
     }
   }, [organizationProp]);
+
+  // Efecto para ocultar fecha de creación después de 5 segundos
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowCreatedDate(false);
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   // Cargar miembros desde la API
   const loadMembers = async (organizacionId) => {
@@ -410,6 +423,45 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
     }
   };
 
+  // Eliminar organización (solo para anfitrión)
+  const handleDeleteOrganization = () => {
+    if (isDeleting) return; // Prevenir si hay operación en curso
+    setShowConfirmDelete(true);
+  };
+
+  const confirmDeleteOrganization = async () => {
+    if (!organization?.id || isDeleting) return; // 🔒 Prevenir múltiples clicks
+    
+    setIsDeleting(true);
+    
+    try {
+      const response = await fetch(`/api/organizaciones/${organization.id}`, {
+        method: 'DELETE'
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(result.message || 'Error al eliminar organización');
+      }
+      
+      toast.success('Organización eliminada exitosamente');
+      
+      // Cerrar modales y redirigir al dashboard
+      setShowConfirmDelete(false);
+      
+      setTimeout(() => {
+        window.location.href = '/dashboard';
+      }, 500);
+      
+    } catch (error) {
+      console.error('Error eliminando organización:', error);
+      toast.error(error.message || 'Error al eliminar la organización. Intenta nuevamente.');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   // Mientras está cargando, mostrar spinner
   if (isLoading) {
     return (
@@ -438,47 +490,35 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
     <div className={styles['manage-panel']}>
       {/* Cabecera de Organización */}
       <div className={styles['org-header']}>
-        <div className={styles['org-logo-container']}>
-          {logoUrl ? (
-            <img 
-              src={logoUrl} 
-              alt={labels.logoAlt(organization.nombre)} 
-              className={styles['org-logo']}
-            />
-          ) : (
-            <div className={styles['org-logo-placeholder']}>
-              🏢
-            </div>
-          )}
-        </div>
-
-        <div className={styles['org-info']}>
-          <h2 className={styles['org-name']}>{organization.nombre}</h2>
-          <p className={styles['org-type']}>
-            {organization.tipo ? organization.tipo.charAt(0).toUpperCase() + organization.tipo.slice(1) : labels.noType}
-          </p>
-          <p className={styles['org-description']}>{organization.descripcion || labels.noDescription}</p>
-          <p className={styles['org-email']}>
-            <strong>{labels.host}:</strong> {anfitrionName || organization.email_anfitrion || labels.notSpecified}
-          </p>
-        </div>
-
         {/* Botones de acción */}
         <div className={styles['org-actions']}>
           {/* Botón Editar - Solo para anfitrión */}
-          {isAnfitrion && (
-            <button
-              className={styles['btn-edit']}
-              onClick={() => setShowEditModal(true)}
-              title={buttons.editOrganization}
-              aria-label={buttons.editOrganization}
-            >
-              ✏️ {buttons.edit}
-            </button>
+          {organization && dbUser && isAnfitrion && (
+            <>
+              <button
+                className={styles['btn-edit']}
+                onClick={() => setShowEditModal(true)}
+                title={buttons.editOrganization}
+                aria-label={buttons.editOrganization}
+              >
+                {buttons.edit}
+              </button>
+              
+              {/* Botón Eliminar - Solo para anfitrión */}
+              <button
+                className={styles['btn-delete']}
+                onClick={handleDeleteOrganization}
+                title="Eliminar organización"
+                aria-label="Eliminar organización"
+                disabled={isDeleting}
+              >
+                Eliminar
+              </button>
+            </>
           )}
           
           {/* Botón Abandonar - Solo para miembros (no anfitriones) */}
-          {!isAnfitrion && (
+          {organization && dbUser && !isAnfitrion && (
             <button
               className={`${styles['btn-action']} ${styles['btn-leave']}`}
               onClick={handleLeaveOrganization}
@@ -489,6 +529,59 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
               🚪 Abandonar
             </button>
           )}
+        </div>
+
+        <div className={styles['org-header-content']}>
+          <div className={styles['org-logo-container']}>
+            {logoUrl ? (
+              <img 
+                src={logoUrl} 
+                alt={labels.logoAlt(organization.nombre)} 
+                className={styles['org-logo']}
+              />
+            ) : (
+              <div className={styles['org-logo-placeholder']}>
+                🏢
+              </div>
+            )}
+          </div>
+
+          <div className={styles['org-info']}>
+            <div className={styles['org-title-section']}>
+              <h2 className={styles['org-name']}>{organization.nombre}</h2>
+              <span className={styles['org-type']}>
+                {organization.tipo ? organization.tipo.charAt(0).toUpperCase() + organization.tipo.slice(1) : labels.noType}
+              </span>
+            </div>
+            
+            {organization.descripcion && (
+              <p className={styles['org-description']}>{organization.descripcion}</p>
+            )}
+            
+            <div className={styles['org-meta']}>
+              <div className={styles['org-meta-item']}>
+                <span className={styles['org-meta-icon']}>👤</span>
+                <span className={styles['org-meta-label']}>Anfitrión:</span>
+                <span className={styles['org-meta-value']}>{anfitrionName || organization.email_anfitrion || labels.notSpecified}</span>
+              </div>
+              
+              {/* Espacio reservado invisible para la fecha */}
+              <div className={styles['org-meta-item']} style={{ visibility: 'hidden', height: '1.4rem' }}>
+                <span className={styles['org-meta-icon']}>📅</span>
+                <span className={styles['org-meta-label']}>Creada:</span>
+                <span className={styles['org-meta-value']}>00 de ene de 0000</span>
+              </div>
+            </div>
+            
+            {/* Fecha de creación flotante superpuesta */}
+            {organization.created_at && showCreatedDate && (
+              <div className={`${styles['org-meta-date-floating']} ${styles['org-meta-item-fade']}`}>
+                <span className={styles['org-meta-icon']}>📅</span>
+                <span className={styles['org-meta-label']}>Creada:</span>
+                <span className={styles['org-meta-value']}>{formatDate(organization.created_at)}</span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -803,7 +896,7 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
 
         {/* Modal de confirmación - Expulsar miembro */}
         {showConfirmRemove && selectedMember && (
-          <ConfirmModal
+          <ProfessionalModal
             isOpen={showConfirmRemove}
             onClose={() => {
               if (!isRemoving) {
@@ -811,20 +904,29 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
                 setSelectedMember(null);
               }
             }}
-            onConfirm={confirmRemoveMember}
             title="Expulsar Miembro"
-            message={messages.confirmRemoveMember(selectedMember.nombre, selectedMember.email)}
+            description={messages.confirmRemoveMember(selectedMember.nombre, selectedMember.email)}
             type="warning"
-            confirmText={isRemoving ? 'Expulsando...' : 'Sí, Expulsar'}
-            cancelText={buttons.cancel}
-            disabled={isRemoving}
-            closableOnOverlay={!isRemoving}
+            primaryButton={{
+              label: 'Sí, Expulsar',
+              onClick: confirmRemoveMember,
+              loading: isRemoving,
+              loadingLabel: 'Expulsando...',
+              icon: TablerIcons.IconUserX
+            }}
+            secondaryButton={{
+              label: buttons.cancel,
+              onClick: () => {
+                setShowConfirmRemove(false);
+                setSelectedMember(null);
+              }
+            }}
           />
         )}
 
         {/* Modal de confirmación - Cancelar invitación */}
         {showConfirmCancelInvitation && selectedMember && (
-          <ConfirmModal
+          <ProfessionalModal
             isOpen={showConfirmCancelInvitation}
             onClose={() => {
               if (!isCancelling) {
@@ -832,20 +934,29 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
                 setSelectedMember(null);
               }
             }}
-            onConfirm={confirmCancelInvitation}
             title="Cancelar Invitación"
-            message={messages.confirmCancelInvitation(selectedMember.nombre, selectedMember.email)}
+            description={messages.confirmCancelInvitation(selectedMember.nombre, selectedMember.email)}
             type="warning"
-            confirmText={isCancelling ? 'Cancelando...' : 'Sí, Cancelar'}
-            cancelText={buttons.cancel}
-            disabled={isCancelling}
-            closableOnOverlay={!isCancelling}
+            primaryButton={{
+              label: 'Sí, Cancelar',
+              onClick: confirmCancelInvitation,
+              loading: isCancelling,
+              loadingLabel: 'Cancelando...',
+              icon: TablerIcons.IconMailX
+            }}
+            secondaryButton={{
+              label: buttons.cancel,
+              onClick: () => {
+                setShowConfirmCancelInvitation(false);
+                setSelectedMember(null);
+              }
+            }}
           />
         )}
 
         {/* Modal de confirmación - Reenviar invitación */}
         {showConfirmResend && selectedMember && (
-          <ConfirmModal
+          <ProfessionalModal
             isOpen={showConfirmResend}
             onClose={() => {
               if (!isResending) {
@@ -853,43 +964,87 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
                 setSelectedMember(null);
               }
             }}
-            onConfirm={confirmResendInvitation}
             title="Reenviar Invitación"
-            message={messages.confirmResendInvitation(selectedMember.nombre, selectedMember.email)}
-            type="question"
-            confirmText={isResending ? 'Reenviando...' : 'Sí, Reenviar'}
-            cancelText={buttons.cancel}
-            disabled={isResending}
-            closableOnOverlay={!isResending}
+            description={messages.confirmResendInvitation(selectedMember.nombre, selectedMember.email)}
+            type="info"
+            primaryButton={{
+              label: 'Sí, Reenviar',
+              onClick: confirmResendInvitation,
+              loading: isResending,
+              loadingLabel: 'Reenviando...',
+              icon: TablerIcons.IconMailForward
+            }}
+            secondaryButton={{
+              label: buttons.cancel,
+              onClick: () => {
+                setShowConfirmResend(false);
+                setSelectedMember(null);
+              }
+            }}
           />
         )}
       </>
       )}
 
+      {/* Modal de confirmación - Eliminar organización (para anfitrión) */}
+      {isAnfitrion && showConfirmDelete && (
+        <ProfessionalModal
+          isOpen={showConfirmDelete}
+          onClose={() => {
+            if (!isDeleting) {
+              setShowConfirmDelete(false);
+            }
+          }}
+          title="¿Eliminar Organización?"
+          description={`¿Estás seguro de que deseas eliminar ${organization.nombre}? Esta acción es PERMANENTE.`}
+          type="error"
+          items={[
+            'Todos los miembros perderán acceso',
+            'Todas las tiendas asociadas se desvincularán',
+            'Esta acción no se puede deshacer'
+          ]}
+          primaryButton={{
+            label: 'Sí, Eliminar',
+            onClick: confirmDeleteOrganization,
+            loading: isDeleting,
+            loadingLabel: 'Eliminando...',
+            icon: TablerIcons.IconTrash
+          }}
+          secondaryButton={{
+            label: 'Cancelar',
+            onClick: () => setShowConfirmDelete(false)
+          }}
+        />
+      )}
+
       {/* Modal de confirmación - Abandonar organización (para miembros) */}
       {!isAnfitrion && showConfirmLeave && (
-        <ConfirmModal
+        <ProfessionalModal
           isOpen={showConfirmLeave}
           onClose={() => {
             if (!isLeaving) {
               setShowConfirmLeave(false);
             }
           }}
-          onConfirm={confirmLeaveOrganization}
           title="Abandonar Organización"
-          message={
-            <>
-              <p>¿Estás seguro de que deseas abandonar <strong>{organization.nombre}</strong>?</p>
-              <p style={{ marginTop: '1rem', color: '#d97706' }}>
-                ⚠️ Esta acción no se puede deshacer. Perderás el acceso a la organización y sus recursos.
-              </p>
-            </>
-          }
-          type="danger"
-          confirmText={isLeaving ? 'Abandonando...' : 'Sí, Abandonar'}
-          cancelText="Cancelar"
-          disabled={isLeaving}
-          closableOnOverlay={!isLeaving}
+          description={`¿Estás seguro de que deseas abandonar ${organization.nombre}?`}
+          type="error"
+          items={[
+            'Esta acción no se puede deshacer',
+            'Perderás el acceso a la organización',
+            'Perderás el acceso a sus recursos'
+          ]}
+          primaryButton={{
+            label: 'Sí, Abandonar',
+            onClick: confirmLeaveOrganization,
+            loading: isLeaving,
+            loadingLabel: 'Abandonando...',
+            icon: TablerIcons.IconLogout
+          }}
+          secondaryButton={{
+            label: 'Cancelar',
+            onClick: () => setShowConfirmLeave(false)
+          }}
         />
       )}
     </div>

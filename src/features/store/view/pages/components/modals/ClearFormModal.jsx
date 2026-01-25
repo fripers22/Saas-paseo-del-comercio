@@ -1,17 +1,24 @@
 import React from 'react';
-import { ConfirmModal } from '../../../../../../shared/components/Modal/Modal';
+import ProfessionalModal from '../../../../../../shared/components/Modal/ProfessionalModal';
+import * as TablerIcons from '@tabler/icons-react';
 
 const ClearFormModal = ({ isOpen, onClose, onConfirm }) => {
   return (
-    <ConfirmModal
+    <ProfessionalModal
       isOpen={isOpen}
       onClose={onClose}
-      onConfirm={onConfirm}
-      title="Confirmar limpieza"
-      type="info"
-      confirmText="Limpiar todo"
-      cancelText="Mantener datos"
-      message="¿Estás seguro de que quieres borrar todos los datos del formulario?"
+      title="¿Limpiar formulario?"
+      description="Esta acción eliminará todos los datos ingresados en el formulario."
+      type="warning"
+      primaryButton={{
+        label: 'Limpiar todo',
+        onClick: onConfirm,
+        icon: TablerIcons.IconTrash
+      }}
+      secondaryButton={{
+        label: 'Cancelar',
+        onClick: onClose
+      }}
     />
   );
 };
