@@ -115,10 +115,10 @@ const HomePage = () => {
       const mobile = window.innerWidth < 768;
       setIsMobile(mobile);
 
-      // En móvil, usar gradiente sólido para mejor rendimiento
+      // En móvil, usar imagen optimizada para móvil
       if (mobile) {
-        setBackgroundImage("");
-        setImageLoaded(true);
+        setBackgroundImage("/assets/ImagesBackgroundHome/interior-mobile.avif");
+        setImageLoaded(false);
       } else {
         // En desktop, intentar cargar imagen de fondo
         setBackgroundImage("/assets/ImagesBackgroundHome/interior.avif");
@@ -134,9 +134,9 @@ const HomePage = () => {
     };
   }, []);
 
-  // Precargar imagen de fondo en desktop
+  // Precargar imagen de fondo (desktop y mobile)
   useEffect(() => {
-    if (!backgroundImage || isMobile) return;
+    if (!backgroundImage) return;
 
     const img = new Image();
     img.onload = () => {
@@ -149,7 +149,7 @@ const HomePage = () => {
       setImageLoaded(true);
     };
     img.src = backgroundImage;
-  }, [backgroundImage, isMobile]);
+  }, [backgroundImage]);
 
   // Preparar datos de plazas con handlers usando datos del context
   const plazasWithHandlers = mapCategoriesToPlazas(plazoletas, navigate);
@@ -235,9 +235,112 @@ const HomePage = () => {
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    padding: 0,
+    paddingTop: isMobile ? "20px" : "20px",
     boxSizing: "border-box",
     overflow: "hidden",
+  };
+
+  // Estilos responsivos para el ascensor
+  const getElevatorContainerStyle = () => {
+    if (isMobile) {
+      return {
+        position: "absolute",
+        bottom: "20px",
+        left: "50%",
+        transform: "translateX(-50%)",
+        zIndex: 90,
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "12px",
+        padding: "12px 16px",
+        borderRadius: "12px",
+        background: "rgba(240, 230, 215, 0.65)",
+        border: "2px solid rgba(244, 197, 66, 1)",
+        backdropFilter: "blur(8px)",
+        boxShadow: "0 8px 32px rgba(244, 197, 66, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3)",
+        opacity: 0.9,
+        transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+      };
+    }
+    return {
+      position: "absolute",
+      left: "0px",
+      top: "calc(50% - 130px)",
+      transform: "translateY(-50%)",
+      zIndex: 90,
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "16px",
+      padding: "24px 16px",
+      borderRadius: "0 12px 12px 0",
+      background: "rgba(240, 230, 215, 0.65)",
+      border: "2px solid rgba(244, 197, 66, 1)",
+      backdropFilter: "blur(8px)",
+      boxShadow: "0 8px 32px rgba(244, 197, 66, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3)",
+      opacity: 0.85,
+      transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+    };
+  };
+
+  // Estilos responsivos para los botones de subir/bajar
+  const getButtonsContainerStyle = () => {
+    if (isMobile) {
+      return {
+        position: "absolute",
+        bottom: "calc(20px + 52px + 16px)",
+        left: "50%",
+        transform: "translateX(-50%)",
+        zIndex: 100,
+        display: "flex",
+        flexDirection: "column",
+        gap: "16px",
+        alignItems: "center",
+        justifyContent: "center",
+      };
+    }
+    return {
+      position: "absolute",
+      top: "calc(50% + 310px)",
+      left: 0,
+      right: 0,
+      zIndex: 100,
+      display: "flex",
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      pointerEvents: "none",
+    };
+  };
+
+  const getArrowButtonStyle = (isDisabled, isMobileLayout, position) => {
+    const baseStyle = {
+      background: "none",
+      border: "none",
+      cursor: isDisabled ? "not-allowed" : "pointer",
+      width: isMobileLayout ? "80px" : "100px",
+      height: isMobileLayout ? "80px" : "100px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      opacity: isDisabled ? 0.4 : 0.8,
+      transition: "opacity 0.3s ease",
+      pointerEvents: isDisabled ? "none" : "auto",
+    };
+
+    if (!isMobileLayout) {
+      return {
+        ...baseStyle,
+        position: "absolute",
+        [position === "left" ? "left" : "right"]: "450px",
+        transform: "translateY(-50%)",
+      };
+    }
+
+    return baseStyle;
   };
 
   return (
@@ -250,203 +353,280 @@ const HomePage = () => {
 
       {/* Contenido principal con carrusel 3D */}
       <div style={contentStyle}>
-        {/* Indicador de Ascensor - Lado Izquierdo */}
+        {/* Indicador de Ascensor - Desktop: Lado Izquierdo / Mobile: Bottom */}
         <div
-          style={{
-            position: "absolute",
-            left: "0px",
-            top: "calc(50% - 130px)",
-            transform: "translateY(-50%)",
-            zIndex: 90,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "16px",
-            padding: "24px 16px",
-            borderRadius: "0 12px 12px 0",
-            background: "rgba(240, 230, 215, 0.65)",
-            border: "2px solid rgba(244, 197, 66, 1)",
-            backdropFilter: "blur(8px)",
-            boxShadow: "0 8px 32px rgba(244, 197, 66, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3)",
-            opacity: 0.85,
-            transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-          }}
+          style={getElevatorContainerStyle()}
           onMouseEnter={(e) => {
-            e.currentTarget.style.opacity = "1";
-            e.currentTarget.style.boxShadow = "0 12px 40px rgba(244, 197, 66, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4)";
+            if (!isMobile) {
+              e.currentTarget.style.opacity = "1";
+              e.currentTarget.style.boxShadow = "0 12px 40px rgba(244, 197, 66, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4)";
+            }
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.opacity = "0.85";
-            e.currentTarget.style.boxShadow = "0 8px 32px rgba(244, 197, 66, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3)";
+            if (!isMobile) {
+              e.currentTarget.style.opacity = "0.85";
+              e.currentTarget.style.boxShadow = "0 8px 32px rgba(244, 197, 66, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3)";
+            }
           }}
         >
           {/* Piso 2 - Organizaciones */}
           <div
             style={{
-              width: "60px",
-              height: "60px",
+              width: isMobile ? "50px" : "60px",
+              height: isMobile ? "50px" : "60px",
               borderRadius: "6px",
               backgroundColor: pisoActual === 2 ? "#f4c542" : "rgba(244, 197, 66, 0.25)",
               border: `2px solid ${pisoActual === 2 ? "#ffd700" : "rgba(244, 197, 66, 0.7)"}`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "22px",
+              fontSize: isMobile ? "18px" : "22px",
               fontWeight: "600",
               color: pisoActual === 2 ? "#1a1a1a" : "rgba(244, 197, 66, 0.85)",
               transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-              cursor: "pointer",
+              cursor: isMobile ? "default" : (pisoActual === 2 ? "not-allowed" : "pointer"),
+              opacity: pisoActual === 2 ? 0.5 : 1,
               boxShadow: pisoActual === 2 ? "0 4px 12px rgba(244, 197, 66, 0.3)" : "none",
               position: "relative",
+              pointerEvents: isMobile ? "none" : (pisoActual === 2 ? "none" : "auto"),
             }}
-            onClick={handleNextClick}
-            title="Piso 2 - Organizaciones"
+            onClick={!isMobile ? handleNextClick : undefined}
+            title="Piso 2"
             onMouseEnter={(e) => {
-              e.currentTarget.style.transform = "scale(1.05)";
+              if (pisoActual !== 2) {
+                e.currentTarget.style.transform = "scale(1.05)";
+              }
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = "scale(1)";
             }}
           >
             2
-            {pisoActual === 2 && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: "-25px",
-                  left: "50%",
-                  transform: "translateX(-50%)",
-                  fontSize: "11px",
-                  fontWeight: "600",
-                  color: "rgba(244, 197, 66, 0.9)",
-                  whiteSpace: "nowrap",
-                  animation: "fadeIn 0.4s ease",
-                }}
-              >
-                Organizaciones
-              </div>
-            )}
           </div>
 
-          {/* Línea Conectora Profesional */}
-          <div
-            style={{
-              width: "2px",
-              height: "30px",
-              background: `linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))`,
-            }}
-          />
+          {/* Línea Conectora - Desktop Solo */}
+          {!isMobile && (
+            <div
+              style={{
+                width: "2px",
+                height: "30px",
+                background: `linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))`,
+              }}
+            />
+          )}
 
           {/* Piso 1 - Plazoletas */}
           <div
             style={{
-              width: "60px",
-              height: "60px",
+              width: isMobile ? "50px" : "60px",
+              height: isMobile ? "50px" : "60px",
               borderRadius: "6px",
               backgroundColor: pisoActual === 1 ? "#f4c542" : "rgba(244, 197, 66, 0.25)",
               border: `2px solid ${pisoActual === 1 ? "#ffd700" : "rgba(244, 197, 66, 0.7)"}`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "22px",
+              fontSize: isMobile ? "18px" : "22px",
               fontWeight: "600",
               color: pisoActual === 1 ? "#1a1a1a" : "rgba(244, 197, 66, 0.85)",
               transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-              cursor: "pointer",
+              cursor: isMobile ? "default" : (pisoActual === 1 ? "not-allowed" : "pointer"),
+              opacity: pisoActual === 1 ? 0.5 : 1,
               boxShadow: pisoActual === 1 ? "0 4px 12px rgba(244, 197, 66, 0.3)" : "none",
               position: "relative",
+              pointerEvents: isMobile ? "none" : (pisoActual === 1 ? "none" : "auto"),
             }}
-            onClick={handlePrevClick}
-            title="Piso 1 - Plazoletas"
+            onClick={!isMobile ? handlePrevClick : undefined}
+            title="Piso 1"
             onMouseEnter={(e) => {
-              e.currentTarget.style.transform = "scale(1.05)";
+              if (pisoActual !== 1) {
+                e.currentTarget.style.transform = "scale(1.05)";
+              }
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = "scale(1)";
             }}
           >
             1
-            {pisoActual === 1 && (
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "-25px",
-                  left: "50%",
-                  transform: "translateX(-50%)",
-                  fontSize: "11px",
-                  fontWeight: "600",
-                  color: "rgba(244, 197, 66, 0.9)",
-                  whiteSpace: "nowrap",
-                  animation: "fadeIn 0.4s ease",
-                }}
-              >
-                Plazoletas
-              </div>
-            )}
           </div>
         </div>
-        {/* Botón izquierdo - Bajar */}
-        <button
-          onClick={handlePrevClick}
-          style={{
-            position: "absolute",
-            left: "450px",
-            top: "calc(50% + 310px)",
-            transform: "translateY(-50%)",
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            zIndex: 100,
-            width: "100px",
-            height: "100px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            opacity: 0.8,
-            transition: "opacity 0.3s ease",
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.opacity = "1")}
-          onMouseLeave={(e) => (e.currentTarget.style.opacity = "0.8")}
-          title="Bajar"
-        >
-          <img
-            src="/assets/brand-icons/bajar.png"
-            alt="Bajar"
-            style={{ width: "100%", height: "100%", objectFit: "contain" }}
-          />
-        </button>
 
-        {/* Botón derecho - Subir */}
-        <button
-          onClick={handleNextClick}
-          style={{
-            position: "absolute",
-            right: "440px",
-            top: "calc(50% + 310px)",
-            transform: "translateY(-50%)",
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            zIndex: 100,
-            width: "100px",
-            height: "100px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            opacity: 0.8,
-            transition: "opacity 0.3s ease",
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.opacity = "1")}
-          onMouseLeave={(e) => (e.currentTarget.style.opacity = "0.8")}
-          title="Subir"
-        >
-          <img
-            src="/assets/brand-icons/subir.png"
-            alt="Subir"
-            style={{ width: "100%", height: "100%", objectFit: "contain" }}
-          />
-        </button>
+        {/* Botones de Subir/Bajar - Responsive */}
+        {!isMobile ? (
+          <>
+            {/* Botón izquierdo - Bajar (Desktop) */}
+            <button
+              onClick={handlePrevClick}
+              disabled={pisoActual === 1}
+              style={{
+                position: "absolute",
+                left: "450px",
+                top: "calc(50% + 310px)",
+                transform: "translateY(-50%)",
+                background: "none",
+                border: "none",
+                cursor: pisoActual === 1 ? "not-allowed" : "pointer",
+                zIndex: 100,
+                width: "100px",
+                height: "100px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: pisoActual === 1 ? 0.4 : 0.8,
+                transition: "opacity 0.3s ease",
+                pointerEvents: pisoActual === 1 ? "none" : "auto",
+              }}
+              onMouseEnter={(e) => {
+                if (pisoActual !== 1) {
+                  e.currentTarget.style.opacity = "1";
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (pisoActual !== 1) {
+                  e.currentTarget.style.opacity = "0.8";
+                }
+              }}
+              title="Bajar"
+            >
+              <img
+                src="/assets/brand-icons/bajar.png"
+                alt="Bajar"
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              />
+            </button>
+
+            {/* Botón derecho - Subir (Desktop) */}
+            <button
+              onClick={handleNextClick}
+              disabled={pisoActual === 2}
+              style={{
+                position: "absolute",
+                right: "440px",
+                top: "calc(50% + 310px)",
+                transform: "translateY(-50%)",
+                background: "none",
+                border: "none",
+                cursor: pisoActual === 2 ? "not-allowed" : "pointer",
+                zIndex: 100,
+                width: "100px",
+                height: "100px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: pisoActual === 2 ? 0.4 : 0.8,
+                transition: "opacity 0.3s ease",
+                pointerEvents: pisoActual === 2 ? "none" : "auto",
+              }}
+              onMouseEnter={(e) => {
+                if (pisoActual !== 2) {
+                  e.currentTarget.style.opacity = "1";
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (pisoActual !== 2) {
+                  e.currentTarget.style.opacity = "0.8";
+                }
+              }}
+              title="Subir"
+            >
+              <img
+                src="/assets/brand-icons/subir.png"
+                alt="Subir"
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              />
+            </button>
+          </>
+        ) : (
+          <>
+            {/* Contenedor de Botones - Mobile (Horizontal, encima del ascensor) */}
+            <div
+              style={{
+                position: "absolute",
+                bottom: "108px",
+                left: "50%",
+                transform: "translateX(-50%)",
+                zIndex: 100,
+                display: "flex",
+                flexDirection: "row",
+                gap: "16px",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {/* Botón Bajar - Mobile (Izquierda) */}
+              <button
+                onClick={handlePrevClick}
+                disabled={pisoActual === 1}
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: pisoActual === 1 ? "not-allowed" : "pointer",
+                  width: "80px",
+                  height: "80px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  opacity: pisoActual === 1 ? 0.4 : 0.8,
+                  transition: "opacity 0.3s ease",
+                  pointerEvents: pisoActual === 1 ? "none" : "auto",
+                }}
+                onMouseEnter={(e) => {
+                  if (pisoActual !== 1) {
+                    e.currentTarget.style.opacity = "1";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (pisoActual !== 1) {
+                    e.currentTarget.style.opacity = "0.8";
+                  }
+                }}
+                title="Bajar"
+              >
+                <img
+                  src="/assets/brand-icons/bajar.png"
+                  alt="Bajar"
+                  style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                />
+              </button>
+
+              {/* Botón Subir - Mobile (Derecha) */}
+              <button
+                onClick={handleNextClick}
+                disabled={pisoActual === 2}
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: pisoActual === 2 ? "not-allowed" : "pointer",
+                  width: "80px",
+                  height: "80px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  opacity: pisoActual === 2 ? 0.4 : 0.8,
+                  transition: "opacity 0.3s ease",
+                  pointerEvents: pisoActual === 2 ? "none" : "auto",
+                }}
+                onMouseEnter={(e) => {
+                  if (pisoActual !== 2) {
+                    e.currentTarget.style.opacity = "1";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (pisoActual !== 2) {
+                    e.currentTarget.style.opacity = "0.8";
+                  }
+                }}
+                title="Subir"
+              >
+                <img
+                  src="/assets/brand-icons/subir.png"
+                  alt="Subir"
+                  style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                />
+              </button>
+            </div>
+          </>
+        )}
 
         <PlazaGrid ref={plazaGridRef} plazas={currentFloorData} />
       </div>
