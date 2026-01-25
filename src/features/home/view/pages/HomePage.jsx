@@ -264,6 +264,7 @@ const HomePage = () => {
         transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
       };
     }
+    // Desktop - Usar clases CSS en lugar de estilos inline
     return {
       position: "absolute",
       left: "0px",
@@ -355,6 +356,7 @@ const HomePage = () => {
       <div style={contentStyle}>
         {/* Indicador de Ascensor - Desktop: Lado Izquierdo / Mobile: Bottom */}
         <div
+          className={!isMobile ? "elevator-container" : ""}
           style={getElevatorContainerStyle()}
           onMouseEnter={(e) => {
             if (!isMobile) {
@@ -371,6 +373,7 @@ const HomePage = () => {
         >
           {/* Piso 2 - Organizaciones */}
           <div
+            className={!isMobile ? "floor-button" : ""}
             style={{
               width: isMobile ? "50px" : "60px",
               height: isMobile ? "50px" : "60px",
@@ -407,6 +410,7 @@ const HomePage = () => {
           {/* Línea Conectora - Desktop Solo */}
           {!isMobile && (
             <div
+              className="floor-connector-line"
               style={{
                 width: "2px",
                 height: "30px",
@@ -417,6 +421,7 @@ const HomePage = () => {
 
           {/* Piso 1 - Plazoletas */}
           <div
+            className={!isMobile ? "floor-button" : ""}
             style={{
               width: isMobile ? "50px" : "60px",
               height: isMobile ? "50px" : "60px",
@@ -456,19 +461,17 @@ const HomePage = () => {
           <>
             {/* Botón izquierdo - Bajar (Desktop) */}
             <button
+              className="elevator-button btn-left"
               onClick={handlePrevClick}
               disabled={pisoActual === 1}
               style={{
                 position: "absolute",
-                left: "450px",
                 top: "calc(50% + 310px)",
                 transform: "translateY(-50%)",
                 background: "none",
                 border: "none",
                 cursor: pisoActual === 1 ? "not-allowed" : "pointer",
                 zIndex: 100,
-                width: "100px",
-                height: "100px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -497,19 +500,17 @@ const HomePage = () => {
 
             {/* Botón derecho - Subir (Desktop) */}
             <button
+              className="elevator-button btn-right"
               onClick={handleNextClick}
               disabled={pisoActual === 2}
               style={{
                 position: "absolute",
-                right: "440px",
                 top: "calc(50% + 310px)",
                 transform: "translateY(-50%)",
                 background: "none",
                 border: "none",
                 cursor: pisoActual === 2 ? "not-allowed" : "pointer",
                 zIndex: 100,
-                width: "100px",
-                height: "100px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
