@@ -126,6 +126,9 @@ export const categoryExists = (categoryId) => {
  */
 export const loadCategoriesFromAPI = async () => {
   try {
+    // Importar iconos estáticos como fallback
+    const { categoryIcons } = await import('./categoryIcons.js');
+    
     // Llamar a la API con parámetros para incluir imágenes
     const response = await fetch('/api/plazoletas/get-all?include_images=true&only_active=true');
     
@@ -142,14 +145,26 @@ export const loadCategoriesFromAPI = async () => {
     // Mapear datos del backend al formato del frontend
     const categoriesDict = {};
     
+    console.log('📦 [CATEGORIES] API Response:', result.data);
+    
     result.data.forEach((plazoleta, idx) => {
       // Construir objeto con estructura del frontend
+      // Fallback chain: BD → categoryIcons static → emoji fallback
+      const iconoFinal = plazoleta.url_imagen || categoryIcons[plazoleta.slug] || '🏬';
+      
+      console.log(`🏬 [PLAZOLETA ${idx}] ${plazoleta.nombre}:`, {
+        slug: plazoleta.slug,
+        url_imagen: plazoleta.url_imagen,
+        categoryIcons_lookup: categoryIcons[plazoleta.slug],
+        iconoFinal: iconoFinal
+      });
+      
       categoriesDict[plazoleta.slug] = {
         id: plazoleta.id,
         name: plazoleta.nombre,
         description: plazoleta.descripcion || '',
         slug: plazoleta.slug,
-        iconoPlaza: plazoleta.url_imagen || '/assets/IconsButtonsHome/default.avif',
+        iconoPlaza: iconoFinal,
         imagenFondo: plazoleta.backgroundImage || '/assets/fondocards/default.avif',
         productsBackgroundImage: plazoleta.productsBackgroundImage || ''
       };

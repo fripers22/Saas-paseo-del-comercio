@@ -127,7 +127,7 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "" }, ref) => {
   const renderRow = (rowPlazas, rowIndex, currentRowIndex) => {
     return rowPlazas.map((plaza, index) => {
       const position = getCardPosition(index, currentRowIndex);
-      const isVisible = Math.abs(position) <= 2; // Solo mostrar 5 cards por fila
+      const isVisible = Math.abs(position) <= 1.5; // Solo mostrar 4 cards por fila
 
       if (!isVisible) return null;
 
