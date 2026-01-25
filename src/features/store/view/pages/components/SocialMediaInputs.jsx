@@ -189,8 +189,8 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErr
         }}>
           <IconAlertTriangle size={20} color="#f5a623" style={{ flexShrink: 0, marginTop: '2px' }} />
           <div>
-            <strong style={{ color: '#856404' }}>Recomendación importante:</strong>
-            <p style={{ margin: '4px 0 0 0', color: '#856404' }}>
+            <strong style={{ color: 'var(--color-text-primary, #1a1a1a)' }}>Recomendación importante:</strong>
+            <p style={{ margin: '4px 0 0 0', color: 'var(--color-text-primary, #1a1a1a)' }}>
               Utiliza <strong>WhatsApp Business</strong> para evitar bloqueos de tu cuenta personal por parte de META. 
               WhatsApp Business está diseñado para uso comercial y ofrece mejores herramientas para atención al cliente.
             </p>
