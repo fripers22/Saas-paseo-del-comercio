@@ -125,10 +125,11 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   // Usar la nomenclatura disponible (prioridad a snake_case)
   const productName = nombre_producto || name || 'Producto sin nombre';
   const productDescription = descripcion || description || '';
-  const productPrice = precio_base || price || 0;
+  const productPrice = Number(precio_base || price || 0);
   const productOriginalPrice = precio_original || originalPrice || null;
   const productDiscount = descuento || discount || 0;
-  const productStock = cantidad !== undefined ? cantidad : (stock !== undefined ? stock : 0);
+const productStock = cantidad ?? stock ?? null;
+
   const productStatus = estado || 'PUBLICADO';
   const productRating = calificacion_promedio || rating || 0;
   const productReviewCount = total_valoraciones || reviewCount || 0;
@@ -506,14 +507,15 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
             gap: '6px'
           }}>
             {/* Precio Anterior */}
-            {productOriginalPrice && productOriginalPrice > productPrice && (
+          {productOriginalPrice > productPrice && (
+
               <div style={{ 
                 fontSize: '18px', 
                 color: '#9ca3af',
                 textDecoration: 'line-through',
                 fontWeight: 500
               }}>
-                {formatPrice(productOriginalPrice)}
+               {Number(productOriginalPrice).toLocaleString('es-CO')}
               </div>
             )}
             
@@ -526,17 +528,18 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
               justifyContent: 'center'
             }}>
               {/* Precio Actual */}
-              <div style={{
-                fontSize: '38px',
-                fontWeight: 800,
-                color: isDark ? '#25D366' : '#10b981',
-                letterSpacing: '-1px'
-              }}>
-                {formatPrice(productPrice)}
-              </div>
-              
+<div style={{
+  fontSize: '38px',
+  fontWeight: 800,
+  color: isDark ? '#25D366' : '#10b981',
+  fontVariantNumeric: 'tabular-nums',
+}}>
+{productPrice.toLocaleString('es-CO')}
+</div>
+
               {/* Badge de Descuento */}
-              {productDiscount && productOriginalPrice && productOriginalPrice > productPrice && (
+              {productDiscount > 0 && productOriginalPrice > productPrice && (
+
                 <span style={{
                   fontSize: '14px',
                   fontWeight: 700,
@@ -568,16 +571,14 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
               backgroundColor: 'transparent',
               border: isDark ? '1px solid #ffffff' : '1px solid #000000'
             }}>
-              <span style={{
-                fontSize: '15px',
-                fontWeight: 600,
-                color: isOutOfStock ? '#e53935' : (isDark ? '#ffffff' : '#000000'),
-                whiteSpace: 'nowrap'
-              }}>
-                {isOutOfStock ? '❌ Producto agotado' : 
-                 isLowStock ? `⚠️ Solo quedan ${productStock} unidades disponibles` : 
-                 `✅ ${productStock} unidades disponibles`}
-              </span>
+{productStock !== null && (
+  <span>
+    {isOutOfStock ? '❌ Producto agotado' : 
+     isLowStock ? `⚠️ Solo quedan ${productStock} unidades disponibles` : 
+     `✅ ${productStock} unidades disponibles`}
+  </span>
+)}
+
             </div>
           </div>
 
@@ -802,7 +803,7 @@ const raw = storeRedesSociales?.whatsapp || '';
   const phoneNumber = match ? match[1] : null;
 
   if (!phoneNumber) {
-    alert('La tienda no tiene WhatsApp configurado correctamente');
+    alert('La tienda no tiene WhatsApp configurado correctamedsadsante');
     return;
   }
 

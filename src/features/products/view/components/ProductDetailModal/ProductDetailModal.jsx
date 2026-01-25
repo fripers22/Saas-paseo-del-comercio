@@ -125,7 +125,8 @@ export function ProductDetailModal({
         // Normalizar nombre
         nombre_producto: product.nombre_producto || product.name,
         // Normalizar precio
-        precio_base: product.precio_base || product.price || 0,
+        precio_base: Math.floor(Number(product.precio_base || product.price || 0)),
+
         precio_original: product.precio_original || product.originalPrice,
         // Normalizar rating
         calificacion_promedio:
