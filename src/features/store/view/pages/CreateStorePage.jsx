@@ -7,6 +7,7 @@ import { ConfirmModal } from '../../../../shared/components/Modal/Modal';
 import { IconPackage, IconTrash, IconX, IconCheck } from '@tabler/icons-react';
 import { useTheme } from '../../../../shared/context/ThemeContext';
 import { useUser } from '@clerk/nextjs';
+import { validateAndFormatWhatsApp } from '../../../../shared/utils/whatsappHelpers';
 
 // Hooks
 import { useStoreForm } from './hooks/useStoreForm';
@@ -382,10 +383,17 @@ export function CreateStorePage({ initialData = null }) {
       if (!firstErrorField) firstErrorField = 'business-days-section';
     }
     
-    // Validar WhatsApp (obligatorio)
+    // Validar WhatsApp (obligatorio y con código de país válido)
     if (!storeData.socialMedia.whatsapp.trim()) {
       newErrors.whatsapp = 'El número de WhatsApp es obligatorio';
       if (!firstErrorField) firstErrorField = 'whatsapp';
+    } else {
+      // Validar formato y código de país
+      const whatsappValidation = validateAndFormatWhatsApp(storeData.socialMedia.whatsapp);
+      if (!whatsappValidation.valid) {
+        newErrors.whatsapp = whatsappValidation.error || 'Formato de WhatsApp inválido';
+        if (!firstErrorField) firstErrorField = 'whatsapp';
+      }
     }
     
     setFieldErrors(newErrors);
