@@ -37,8 +37,8 @@ const PoliciesModal = ({ isOpen, onClose, onAccept, isLoading = false }) => {
   if (!isOpen) return null;
 
   return (
-    <div className={styles['policies-modal-overlay']} onClick={!isLoading ? onClose : undefined}>
-      <div className={styles['policies-modal-container']} onClick={(e) => e.stopPropagation()}>
+    <div className={styles['policies-modal-overlay']}>
+      <div className={styles['policies-modal-container']}>
         {/* Header */}
         <div className={styles['policies-modal-header']}>
           <h2 className={styles['policies-modal-title']}>
@@ -57,81 +57,80 @@ const PoliciesModal = ({ isOpen, onClose, onAccept, isLoading = false }) => {
         {/* Content - Scrollable */}
         <div className={styles['policies-modal-content']}>
           <div className={styles['policies-text']}>
-            <h3>Política de Privacidad - Paseo del Comercio</h3>
+            <h3>Políticas de Creación y Gestión de Organizaciones</h3>
             
             <p>
-              En el Centro Comercial Virtual "Paseo del Comercio", valoramos y respetamos la privacidad de nuestros usuarios, clientes, vendedores y visitantes. Esta Política de Privacidad explica cómo recopilamos, usamos, almacenamos y protegemos la información personal que se obtiene a través de nuestro sitio web.
+              Al crear una organización en "Paseo del Comercio", usted acepta y comprende los siguientes términos relacionados con la administración, gestión y responsabilidades asociadas a su organización.
             </p>
 
-            <h4>1. Información que Recopilamos</h4>
+            <h4>1. Control y Propiedad de la Organización</h4>
             <p>
-              Podemos recopilar los siguientes tipos de información:
+              Como creador de la organización, usted tiene el control total y exclusivo sobre la misma. Nos comprometemos a garantizar que:
             </p>
             <ul>
-              <li><strong>Información de identificación personal:</strong> Nombre completo, dirección de correo electrónico, número de teléfono, dirección física.</li>
-              <li><strong>Información de la cuenta:</strong> Nombre de usuario, contraseña cifrada.</li>
-              <li><strong>Información de la organización:</strong> Nombre de la organización, tipo, descripción, logo y miembros asociados.</li>
-              <li><strong>Información de transacciones:</strong> Historial de compras, productos visualizados.</li>
-              <li><strong>Información técnica:</strong> Dirección IP, tipo de navegador, sistema operativo, cookies.</li>
+              <li><strong>Control exclusivo:</strong> Solo usted, como creador, tendrá permisos de administrador y control total sobre la organización.</li>
+              <li><strong>Gestión de miembros:</strong> Usted decide qué tiendas o usuarios invitar, agregar o remover de su organización.</li>
+              <li><strong>Configuración:</strong> Tiene autoridad completa para modificar la información, descripción, logo y demás configuraciones de su organización.</li>
+              <li><strong>Privacidad:</strong> Nadie más podrá tomar control o modificar su organización sin su autorización expresa.</li>
             </ul>
 
-            <h4>2. Uso de la Información</h4>
+            <h4>2. Seguridad de la Organización</h4>
             <p>
-              Utilizamos la información recopilada para:
+              Implementamos medidas de seguridad para proteger su organización:
             </p>
             <ul>
-              <li>Facilitar la creación y gestión de cuentas de usuario y organizaciones.</li>
-              <li>Procesar transacciones y pedidos.</li>
-              <li>Mejorar la experiencia del usuario en nuestro sitio.</li>
-              <li>Enviar notificaciones importantes sobre cambios en políticas, actualizaciones del servicio o invitaciones a organizaciones.</li>
-              <li>Realizar análisis y estadísticas para mejorar nuestros servicios.</li>
-              <li>Cumplir con obligaciones legales y regulatorias.</li>
+              <li>Protección de datos mediante cifrado y autenticación segura.</li>
+              <li>Sistemas de respaldo para prevenir pérdida de información.</li>
+              <li>Monitoreo de accesos no autorizados.</li>
+              <li>Protocolos de seguridad para garantizar la integridad de su organización.</li>
             </ul>
 
-            <h4>3. Compartir Información</h4>
+            <h4>3. Responsabilidades del Usuario</h4>
             <p>
-              No vendemos, alquilamos ni compartimos su información personal con terceros, excepto en los siguientes casos:
+              Como administrador de su organización, usted es responsable de:
             </p>
             <ul>
-              <li><strong>Con su consentimiento:</strong> Cuando usted autorice expresamente compartir su información.</li>
-              <li><strong>Miembros de la organización:</strong> La información de contacto puede ser visible para otros miembros de su organización.</li>
-              <li><strong>Proveedores de servicios:</strong> Compartimos información con proveedores que nos ayudan a operar nuestro sitio (procesamiento de pagos, hosting, análisis).</li>
-              <li><strong>Cumplimiento legal:</strong> Cuando sea requerido por ley o para proteger nuestros derechos.</li>
+              <li><strong>Gestión de invitaciones:</strong> Verificar y seleccionar cuidadosamente las tiendas que invita a unirse.</li>
+              <li><strong>Contenido publicado:</strong> El contenido, productos y servicios que las tiendas miembro publiquen bajo su organización.</li>
+              <li><strong>Cumplimiento de normativas:</strong> Asegurar que las tiendas asociadas cumplan con las leyes y regulaciones aplicables.</li>
+              <li><strong>Uso apropiado:</strong> Utilizar la organización de manera ética y conforme a los términos de servicio de la plataforma.</li>
             </ul>
 
-            <h4>4. Seguridad de los Datos</h4>
+            <h4>4. Limitación de Responsabilidad de la Plataforma</h4>
             <p>
-              Implementamos medidas de seguridad técnicas, administrativas y físicas para proteger su información personal contra acceso no autorizado, alteración, divulgación o destrucción. Sin embargo, ninguna transmisión por Internet o almacenamiento electrónico es 100% segura.
-            </p>
-
-            <h4>5. Sus Derechos</h4>
-            <p>
-              Usted tiene derecho a:
+              Paseo del Comercio NO se hace responsable de:
             </p>
             <ul>
-              <li>Acceder a su información personal.</li>
-              <li>Corregir información inexacta.</li>
-              <li>Solicitar la eliminación de su información (sujeto a obligaciones legales).</li>
-              <li>Oponerse al procesamiento de su información.</li>
-              <li>Retirar su consentimiento en cualquier momento.</li>
+              <li><strong>Tiendas invitadas:</strong> La calidad, legalidad o contenido de las tiendas que usted invite a su organización.</li>
+              <li><strong>Gestión interna:</strong> Las decisiones administrativas, operativas o comerciales que tome respecto a su organización.</li>
+              <li><strong>Disputas entre miembros:</strong> Conflictos, desacuerdos o problemas entre los miembros de su organización.</li>
+              <li><strong>Contenido de terceros:</strong> Productos, servicios, descripciones o imágenes publicadas por las tiendas miembro.</li>
+              <li><strong>Transacciones comerciales:</strong> Acuerdos, ventas o negociaciones realizadas entre su organización y terceros.</li>
             </ul>
 
-            <h4>6. Cookies</h4>
+            <h4>5. Nuestro Compromiso</h4>
             <p>
-              Utilizamos cookies para mejorar la experiencia del usuario, recordar preferencias y analizar el tráfico del sitio. Puede configurar su navegador para rechazar cookies, aunque esto puede afectar la funcionalidad del sitio.
-            </p>
-
-            <h4>7. Cambios en esta Política</h4>
-            <p>
-              Nos reservamos el derecho de actualizar esta Política de Privacidad en cualquier momento. Los cambios serán publicados en esta página con la fecha de actualización.
-            </p>
-
-            <h4>8. Contacto</h4>
-            <p>
-              Si tiene preguntas sobre esta Política de Privacidad, puede contactarnos en:
+              Nos comprometemos exclusivamente a:
             </p>
             <ul>
-              <li><strong>Email:</strong> privacidad@paseodelcomercio.com</li>
+              <li>Proporcionar una plataforma segura y funcional para la gestión de su organización.</li>
+              <li>Garantizar que usted mantenga el control total como creador y administrador.</li>
+              <li>Proteger la seguridad e integridad de los datos de su organización.</li>
+              <li>Asegurar que ningún tercero pueda acceder o modificar su organización sin su autorización.</li>
+              <li>Brindar herramientas y funcionalidades para administrar eficientemente su organización.</li>
+            </ul>
+
+            <h4>6. Modificación y Eliminación</h4>
+            <p>
+              Usted puede modificar o eliminar su organización en cualquier momento. Al eliminar una organización, se removerán todos los datos asociados conforme a nuestra política de retención de datos.
+            </p>
+
+            <h4>7. Contacto</h4>
+            <p>
+              Si tiene preguntas sobre estas políticas o necesita asistencia con su organización, puede contactarnos en:
+            </p>
+            <ul>
+              <li><strong>Email:</strong> soporte@paseodelcomercio.com</li>
               <li><strong>Teléfono:</strong> +57 300 123 4567</li>
             </ul>
 
@@ -151,7 +150,7 @@ const PoliciesModal = ({ isOpen, onClose, onAccept, isLoading = false }) => {
               disabled={isLoading}
             />
             <span className={styles['checkbox-label']}>
-              ✓ He leído atentamente la política de privacidad
+              He leído atentamente la política de privacidad
             </span>
           </label>
 
@@ -163,20 +162,9 @@ const PoliciesModal = ({ isOpen, onClose, onAccept, isLoading = false }) => {
               disabled={isLoading}
             />
             <span className={styles['checkbox-label']}>
-              ✓ Acepto los términos y condiciones
+              Acepto los términos y condiciones
             </span>
           </label>
-
-          <div className={styles['terms-link']}>
-            <a
-              href="/terminos"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles['link-external']}
-            >
-              Leer términos completos →
-            </a>
-          </div>
         </div>
 
         {/* Footer */}

@@ -1,0 +1,388 @@
+/**
+ * SISTEMA DE GUÍAS GLOBAL
+ * 
+ * Estilos para el sistema de guías interactivas que se puede activar/desactivar
+ * con un switch y muestra paneles de ayuda al lado de los campos.
+ * 
+ * Basado en el sistema del modal de crear producto.
+ * 
+ * USO:
+ * @import '../../../styles/guide-system-global.css';
+ */
+
+/* ========================================
+   SWITCH DE GUÍAS (HEADER)
+   ======================================== */
+
+.guide-switch-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  background: rgba(248, 113, 113, 0.08);
+  border-radius: 999px;
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  position: relative;
+  margin-right: 92px;
+}
+
+.guide-switch {
+  width: 46px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  background: #e5e7eb;
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s ease;
+}
+
+.guide-switch.active {
+  background: #ef4444;
+}
+
+.guide-switch-handle {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s ease;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+}
+
+.guide-switch.active .guide-switch-handle {
+  transform: translateX(22px);
+}
+
+.guide-switch-container.pulse {
+  animation: guidePulse 0.6s ease-in-out infinite;
+}
+
+.guide-switch-tooltip {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  transform: translateY(-50%);
+  background: #ffffff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #b91c1c;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  box-shadow: 0 8px 18px rgba(248, 113, 113, 0.35);
+  white-space: nowrap;
+  z-index: 10;
+}
+
+@keyframes slideDownHint {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes guidePulse {
+  0% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.6); }
+  70% { box-shadow: 0 0 0 12px rgba(248, 113, 113, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0); }
+}
+
+[data-theme="dark"] .guide-switch-container {
+  background: rgba(248, 113, 113, 0.15);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+[data-theme="dark"] .guide-switch {
+  background: #374151;
+}
+
+[data-theme="dark"] .guide-switch.active {
+  background: #ef4444;
+}
+
+[data-theme="dark"] .guide-switch-tooltip {
+  background: #1f2937;
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+/* ========================================
+   BOTÓN DE INFORMACIÓN (?)
+   ======================================== */
+
+.info-wrapper {
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.info-floating {
+  position: relative;
+  padding-right: 48px;
+}
+
+.info-floating .info-badge,
+.info-floating .info-badge:hover,
+.info-floating .info-badge:focus-visible,
+.info-floating .info-badge:active {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%) !important;
+  z-index: 1;
+}
+
+.form-label-with-info {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.form-label-with-info label {
+  margin-bottom: 0;
+}
+
+.info-badge,
+.info-badge:hover,
+.info-badge:focus,
+.info-badge:focus-visible,
+.info-badge:active {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: none;
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(185, 28, 28, 0.2) !important;
+  outline: none;
+  transition: all 0.2s ease;
+  position: absolute;
+  top: -8px;
+  right: 12px;
+}
+
+.info-badge:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 14px rgba(185, 28, 28, 0.3) !important;
+}
+
+[data-theme="dark"] .info-badge,
+[data-theme="dark"] .info-badge:hover,
+[data-theme="dark"] .info-badge:focus,
+[data-theme="dark"] .info-badge:focus-visible,
+[data-theme="dark"] .info-badge:active {
+  background: rgba(248, 113, 113, 0.2) !important;
+  color: #fecaca !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.4) !important;
+}
+
+/* ========================================
+   PANEL DE INFORMACIÓN (LATERAL)
+   ======================================== */
+
+.info-panel {
+  position: fixed;
+  top: 50%;
+  right: calc(50% - 400px - 320px);
+  transform: translateY(-50%);
+  width: 280px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+  border: 1px solid rgba(239, 68, 68, 0.18);
+  animation: slideLeft 0.2s ease-out;
+  z-index: 10000;
+}
+
+.info-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.info-panel-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ef4444;
+  font-weight: 700;
+}
+
+.info-panel-header h4 {
+  margin: 4px 0 0 0;
+  font-size: 18px;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.info-panel-close {
+  background: rgba(239, 68, 68, 0.1);
+  border: none;
+  color: #b91c1c;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.info-panel-close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  transform: scale(1.05);
+}
+
+.info-panel-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.info-panel-example {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px dashed rgba(248, 113, 113, 0.6);
+}
+
+.info-panel-example span {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #b91c1c;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.info-panel-example p {
+  margin: 0;
+  font-size: 13px;
+  color: #b91c1c;
+  line-height: 1.5;
+}
+
+@keyframes slideLeft {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+[data-theme="dark"] .info-panel {
+  background: #1f2937;
+  border-color: rgba(248, 113, 113, 0.4);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .info-panel-header h4,
+[data-theme="dark"] .info-panel-text {
+  color: #f9fafb;
+}
+
+[data-theme="dark"] .info-panel-close {
+  background: rgba(248, 113, 113, 0.2);
+  color: #fecaca;
+}
+
+[data-theme="dark"] .info-panel-close:hover {
+  background: rgba(248, 113, 113, 0.3);
+}
+
+[data-theme="dark"] .info-panel-example {
+  background: rgba(127, 29, 29, 0.4);
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+[data-theme="dark"] .info-panel-example span,
+[data-theme="dark"] .info-panel-example p {
+  color: #ffe4e6;
+}
+
+/* ========================================
+   TOOLTIP INLINE (TOOLTIP EN EL CAMPO)
+   ======================================== */
+
+.info-tooltip {
+  background: #fff5f5;
+  border-left: 4px solid #f87171;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  color: #7f1d1d;
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: 0 10px 18px rgba(248, 113, 113, 0.15);
+}
+
+.info-tooltip p {
+  margin: 0 0 8px 0;
+}
+
+.info-tooltip-close {
+  background: transparent;
+  border: none;
+  color: #b91c1c;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+[data-theme="dark"] .info-tooltip {
+  background: rgba(127, 29, 29, 0.65);
+  color: #ffe4e6;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .info-tooltip-close {
+  color: #fecaca;
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 1200px) {
+  .info-panel {
+    position: static;
+    width: 100%;
+    margin-top: 20px;
+    right: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .guide-switch-container {
+    margin-right: 8px;
+    padding: 4px 8px;
+  }
+
+  .guide-switch-tooltip {
+    display: none;
+  }
+
+  .info-panel {
+    width: 100%;
+    margin-top: 12px;
+  }
+}

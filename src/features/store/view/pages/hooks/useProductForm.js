@@ -16,8 +16,8 @@ import { getCategoryIdByName, setCachedCategories } from '../../../utils/categor
 const LIMITS = {
   PRODUCT_NAME: { min: 3, max: 100 },
   DESCRIPTION: { min: 10, max: 1000 },
-  PRICE: { min: 100, max: 100000000, maxDigits: 12 },
-  QUANTITY: { min: 0, max: 10000, maxDigits: 12 },
+  PRICE: { min: 100, max: 99999999999, maxDigits: 11 },
+  QUANTITY: { min: 0, max: 99999, maxDigits: 5 },
   IMAGES: { min: 0, max: 5, sizeInMB: 5 },
   TAGS: { min: 0, max: 10, contentMax: 100 },
   DETAILS: { min: 0, max: 15, titleMax: 50, descMax: 500 }
@@ -193,25 +193,28 @@ export const useProductForm = (initialProduct = null) => {
   const addSimpleTag = (icon) => {
     // Validar límite de etiquetas
     if (simpleTags.length >= LIMITS.TAGS.max) {
-      setErrorMessages([`Solo puedes agregar un máximo de ${LIMITS.TAGS.max} etiquetas informativas`]);
-      setErrorSuggestion('Elimina alguna etiqueta existente si necesitas agregar una nueva.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        simpleTags: `Solo puedes agregar un máximo de ${LIMITS.TAGS.max} etiquetas informativas`
+      }));
       return;
     }
     
     // Validar contenido
     if (newSimpleTagContent.trim() === '') {
-      setErrorMessages(['El texto de la etiqueta no puede estar vacío']);
-      setErrorSuggestion('Escribe un texto descriptivo para la etiqueta.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        simpleTags: 'El texto de la etiqueta no puede estar vacío'
+      }));
       return;
     }
     
     // Validar longitud
     if (newSimpleTagContent.trim().length > LIMITS.TAGS.contentMax) {
-      setErrorMessages([`El texto de la etiqueta no puede superar ${LIMITS.TAGS.contentMax} caracteres`]);
-      setErrorSuggestion('Intenta resumir el texto de la etiqueta.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        simpleTags: `El texto de la etiqueta no puede superar ${LIMITS.TAGS.contentMax} caracteres`
+      }));
       return;
     }
     
@@ -226,6 +229,15 @@ export const useProductForm = (initialProduct = null) => {
     setNewSimpleTagContent('');
     setNewSimpleTagColor(DEFAULT_TAG_COLOR);
     setTagIcon(AVAILABLE_ICONS[0]);
+    
+    // Limpiar error de etiquetas
+    if (fieldErrors.simpleTags) {
+      setFieldErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors.simpleTags;
+        return newErrors;
+      });
+    }
   };
 
   const removeSimpleTag = (id) => {
@@ -254,39 +266,44 @@ export const useProductForm = (initialProduct = null) => {
   const addCustomDetail = () => {
     // Validar límite de detalles
     if (customDetails.length >= LIMITS.DETAILS.max) {
-      setErrorMessages([`Solo puedes agregar un máximo de ${LIMITS.DETAILS.max} características personalizadas`]);
-      setErrorSuggestion('Elimina alguna característica existente si necesitas agregar una nueva.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        customDetails: `Solo puedes agregar un máximo de ${LIMITS.DETAILS.max} características personalizadas`
+      }));
       return;
     }
     
     // Validar título
     if (newDetailTitle.trim() === '') {
-      setErrorMessages(['El título de la característica no puede estar vacío']);
-      setErrorSuggestion('Escribe un título descriptivo como "Ingredientes", "Material", etc.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        detailTitle: 'El título de la característica no puede estar vacío'
+      }));
       return;
     }
     
     if (newDetailTitle.trim().length > LIMITS.DETAILS.titleMax) {
-      setErrorMessages([`El título no puede superar ${LIMITS.DETAILS.titleMax} caracteres`]);
-      setErrorSuggestion('Intenta resumir el título de la característica.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        detailTitle: `El título no puede superar ${LIMITS.DETAILS.titleMax} caracteres`
+      }));
       return;
     }
     
     // Validar descripción
     if (newDetailDescription.trim() === '') {
-      setErrorMessages(['La descripción de la característica no puede estar vacía']);
-      setErrorSuggestion('Agrega una descripción detallada para esta característica.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        detailDescription: 'La descripción de la característica no puede estar vacía'
+      }));
       return;
     }
     
     if (newDetailDescription.trim().length > LIMITS.DETAILS.descMax) {
-      setErrorMessages([`La descripción no puede superar ${LIMITS.DETAILS.descMax} caracteres`]);
-      setErrorSuggestion('Intenta resumir la descripción de la característica.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        detailDescription: `La descripción no puede superar ${LIMITS.DETAILS.descMax} caracteres`
+      }));
       return;
     }
     
@@ -301,6 +318,17 @@ export const useProductForm = (initialProduct = null) => {
     setNewDetailTitle('');
     setNewDetailDescription('');
     setNextDetailId(prev => prev + 1);
+    
+    // Limpiar errores de detalles
+    if (fieldErrors.customDetails || fieldErrors.detailTitle || fieldErrors.detailDescription) {
+      setFieldErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors.customDetails;
+        delete newErrors.detailTitle;
+        delete newErrors.detailDescription;
+        return newErrors;
+      });
+    }
   };
 
   const removeCustomDetail = (id) => {
@@ -356,25 +384,31 @@ export const useProductForm = (initialProduct = null) => {
     if (file) {
       // Validar límite de imágenes
       if (productData.images.length >= LIMITS.IMAGES.max) {
-        setErrorMessages([`Solo puedes subir un máximo de ${LIMITS.IMAGES.max} imágenes`]);
-        setErrorSuggestion('Elimina alguna imagen existente antes de agregar una nueva.');
-        setShowErrorModal(true);
+        setFieldErrors(prev => ({
+          ...prev,
+          images: `Solo puedes subir un máximo de ${LIMITS.IMAGES.max} imágenes`
+        }));
+        e.target.value = ''; // Limpiar el input
         return;
       }
       
       // Validar tamaño
       if (file.size > LIMITS.IMAGES.sizeInMB * 1024 * 1024) {
-        setErrorMessages([`La imagen es demasiado grande. Máximo ${LIMITS.IMAGES.sizeInMB}MB`]);
-        setErrorSuggestion('Intenta comprimir la imagen antes de subirla o usa una de menor resolución.');
-        setShowErrorModal(true);
+        setFieldErrors(prev => ({
+          ...prev,
+          images: `La imagen es demasiado grande. Máximo ${LIMITS.IMAGES.sizeInMB}MB`
+        }));
+        e.target.value = ''; // Limpiar el input
         return;
       }
       
       // Validar tipo
       if (!file.type.startsWith('image/')) {
-        setErrorMessages(['Solo puedes subir archivos de imagen (JPG, PNG, GIF, WebP)']);
-        setErrorSuggestion('Verifica que el archivo sea una imagen válida.');
-        setShowErrorModal(true);
+        setFieldErrors(prev => ({
+          ...prev,
+          images: 'Solo puedes subir archivos de imagen (JPG, PNG, GIF, WebP)'
+        }));
+        e.target.value = ''; // Limpiar el input
         return;
       }
         
@@ -848,6 +882,7 @@ export const useProductForm = (initialProduct = null) => {
     
     // Otros
     fieldErrors,
+    setFieldErrors,
     handleGoToDashboard,
     handleAddAnotherProduct,
     handleCloseSecurityModal,

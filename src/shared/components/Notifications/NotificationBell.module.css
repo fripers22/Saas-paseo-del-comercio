@@ -98,6 +98,15 @@
   border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
 }
 
+/* Dropdown en sidebar - contenedor flotante independiente */
+.dropdownSidebar {
+  position: fixed !important;
+  right: auto;
+  width: 320px;
+  z-index: 10000;
+  transform: translateX(-50%);
+}
+
 @keyframes slideDown {
   from {
     opacity: 0;

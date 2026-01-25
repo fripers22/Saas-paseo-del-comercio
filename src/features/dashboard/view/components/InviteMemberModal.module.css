@@ -278,8 +278,8 @@
 .formGroup input:focus,
 .formGroup select:focus {
   outline: none;
-  border-color: var(--shein-primary, #c9a227);
-  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.1);
+  border-color: #f4c542;
+  box-shadow: 0 0 0 3px rgba(244, 197, 66, 0.1);
 }
 
 .formGroup input:disabled,
@@ -371,18 +371,18 @@
   padding: 0.75rem 1.5rem;
   border: none;
   border-radius: 8px;
-  background: linear-gradient(135deg, var(--shein-primary, #c9a227) 0%, #b8922a 100%);
-  color: #ffffff;
+  background: #f4c542;
+  color: #1a1a1a;
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 4px rgba(201, 162, 39, 0.2);
+  box-shadow: 0 2px 4px rgba(244, 197, 66, 0.2);
 }
 
 .submitButton:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(201, 162, 39, 0.3);
+  box-shadow: 0 4px 8px rgba(244, 197, 66, 0.3);
 }
 
 .submitButton:active {
@@ -712,8 +712,8 @@
 
 .searchInput:focus {
   outline: none;
-  border-color: var(--shein-primary, #c9a227);
-  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.1);
+  border-color: #f4c542;
+  box-shadow: 0 0 0 3px rgba(244, 197, 66, 0.1);
 }
 
 [data-theme="dark"] .searchInput {
@@ -778,7 +778,7 @@
 
 .userItem:hover {
   background: #f9fafb;
-  border-color: var(--shein-primary, #c9a227);
+  border-color: #f4c542;
   transform: translateX(4px);
 }
 
@@ -789,7 +789,7 @@
 .userItem .userAvatar {
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, var(--shein-primary, #c9a227) 0%, #b8922a 100%);
+  background: #f4c542;
   font-size: 1rem;
   flex-shrink: 0;
 }
@@ -972,8 +972,8 @@
 
 .roleSelect:focus {
   outline: none;
-  border-color: var(--shein-primary, #c9a227);
-  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.1);
+  border-color: #f4c542;
+  box-shadow: 0 0 0 3px rgba(244, 197, 66, 0.1);
 }
 
 [data-theme="dark"] .roleSelect {

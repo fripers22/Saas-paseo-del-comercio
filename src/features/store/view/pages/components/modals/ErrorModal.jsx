@@ -1,63 +1,49 @@
 import React from 'react';
-import { Modal } from '../../../../../../shared/components/Modal/Modal';
+import ProfessionalModal from '../../../../../../shared/components/Modal/ProfessionalModal';
+import { useTheme } from '../../../../../../shared/context/ThemeContext';
 
-const ErrorModal = ({ isOpen, onClose, title = '❌ Error', errors = [], suggestion }) => {
+const ErrorModal = ({ isOpen, onClose, title = 'Error al procesar', errors = [], suggestion }) => {
+  const { isDark } = useTheme();
+  
   return (
-    <Modal
+    <ProfessionalModal
       isOpen={isOpen}
       onClose={onClose}
       title={title}
+      description={errors.length === 1 ? errors[0] : 'Se encontraron los siguientes errores:'}
       type="error"
-      closableOnOverlay={false}
+      items={errors.length > 1 ? errors : []}
     >
-      <div style={{ padding: '20px' }}>
-        {errors.length > 0 && (
-          <ul style={{ 
-            margin: '10px 0', 
-            paddingLeft: '20px',
-            listStyle: 'disc',
-            color: 'var(--text-primary)',
-            textAlign: 'left'
+      {suggestion && (
+        <div style={{ 
+          padding: '16px', 
+          backgroundColor: isDark ? '#374151' : '#f0f9ff',
+          borderLeft: `4px solid #3b82f6`,
+          borderRadius: '8px',
+          marginBottom: '8px'
+        }}>
+          <div style={{
+            fontSize: '14px',
+            fontWeight: '600',
+            color: isDark ? '#f9fafb' : '#1f2937',
+            marginBottom: '8px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
           }}>
-            {errors.map((error, index) => (
-              <li key={index} style={{ marginBottom: '8px' }}>
-                {error}
-              </li>
-            ))}
-          </ul>
-        )}
-        
-        {suggestion && (
-          <div style={{ 
-            marginTop: '20px', 
-            padding: '12px', 
-            backgroundColor: 'var(--background-secondary)',
-            borderLeft: '4px solid var(--primary)',
-            borderRadius: '4px'
-          }}>
-            <strong>💡 Sugerencia:</strong>
-            <p style={{ margin: '8px 0 0 0' }}>{suggestion}</p>
+            💡 Sugerencia
           </div>
-        )}
-        
-        <button
-          onClick={onClose}
-          style={{
-            marginTop: '20px',
-            padding: '10px 24px',
-            backgroundColor: 'var(--primary)',
-            color: 'white',
-            border: 'none',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            fontSize: '16px',
-            fontWeight: '500'
-          }}
-        >
-          Entendido
-        </button>
-      </div>
-    </Modal>
+          <p style={{ 
+            margin: 0, 
+            fontSize: '14px',
+            color: isDark ? '#d1d5db' : '#6b7280',
+            lineHeight: '1.6'
+          }}>
+            {suggestion}
+          </p>
+        </div>
+      )}
+    </ProfessionalModal>
   );
 };
 
