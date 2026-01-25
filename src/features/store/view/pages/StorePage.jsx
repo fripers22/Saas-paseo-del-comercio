@@ -374,11 +374,11 @@ const StorePage = () => {
                 };
                 return (
                   <div key={day} className={`hour-card ${dayData.isOpen ? "open" : "closed"}`}>
-                    <span className="day-name">{day}</span>
+                    <span className="day-name" style={{color: 'white'}}>{day}</span>
                     <span className="day-hours">
                       {dayData.isOpen
                         ? `${formatTime(dayData.openTime)} - ${formatTime(dayData.closeTime)}`
-                        : "Cerrado"}
+                       : <span style={{color: 'white'}}>Cerrado</span>}
                     </span>
                   </div>
                 );

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, forwardRef, useImperativeHandle } from "react";
 import PlazaCard from "../PlazaCard";
 // CSS importado en _app.jsx
 
@@ -6,7 +6,7 @@ import PlazaCard from "../PlazaCard";
  * PlazaGrid - Carrusel 3D tipo rueda para las cards de plazas
  * Efecto de perspectiva donde las cards centrales son más grandes
  */
-const PlazaGrid = ({ plazas = [], className = "" }) => {
+const PlazaGrid = forwardRef(({ plazas = [], className = "" }, ref) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
@@ -15,6 +15,13 @@ const PlazaGrid = ({ plazas = [], className = "" }) => {
   const plazasPerRow = Math.ceil(plazas.length / 2);
   const maxColumns = plazasPerRow;
 
+  console.log("🎠 [PlazaGrid] Renderizando con plazas:", {
+    total: plazas.length,
+    plazasPerRow,
+    maxColumns,
+    plazas: plazas.map(p => ({ id: p.id, name: p.name }))
+  });
+
   const handlePrev = () => {
     setCurrentIndex((prev) => (prev > 0 ? prev - 1 : maxColumns - 1));
   };
@@ -22,6 +29,13 @@ const PlazaGrid = ({ plazas = [], className = "" }) => {
   const handleNext = () => {
     setCurrentIndex((prev) => (prev < maxColumns - 1 ? prev + 1 : 0));
   };
+
+  // Exponer los métodos al componente padre mediante ref
+  useImperativeHandle(ref, () => ({
+    handlePrev,
+    handleNext,
+    resetIndex: () => setCurrentIndex(0),
+  }));
 
   // Navegación con teclado
   React.useEffect(() => {
@@ -220,6 +234,8 @@ const PlazaGrid = ({ plazas = [], className = "" }) => {
       </div>
     </div>
   );
-};
+});
+
+PlazaGrid.displayName = "PlazaGrid";
 
 export default PlazaGrid;

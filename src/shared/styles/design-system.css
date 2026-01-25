@@ -1,0 +1,359 @@
+/* ============================================
+   SISTEMA DE DISEÑO UNIFICADO - GTK INSPIRADO
+   ============================================
+   
+   Este sistema de diseño integra:
+   1. Acento GTK Blue (#3584e4) como color primario para elementos interactivos
+   2. Brand Gold (#f4c542) como color secundario (manteniendo identidad de marca)
+   3. Sistema de variables CSS que se integra con el sistema de temas existente
+   4. Escala de 8px para espaciado consistente
+   
+   Se complementa con el sistema de temas existente en themes.css
+   ============================================ */
+
+/* ============================================
+   VARIABLES DE DISEÑO GTK - AÑADIDAS AL SISTEMA EXISTENTE
+   ============================================ */
+
+ :root,
+:root[data-theme='light'] {
+   /* Acento Dorado - Color primario de marca */
+   --color-accent-primary: #c19a2b;      /* Dorado más oscuro para mejor contraste (AA) */
+   --color-accent-primary-light: #d4af37; /* Dorado intermedio */
+   --color-accent-primary-dark: #a8851a;  /* Dorado más oscuro para hover */
+  
+  /* Brand Gold - Color principal de marca (mantenido) */
+  /* NOTA: --color-accent-gold ya existe en themes.css */
+  
+  /* Estados específicos */
+  --color-success: #26a269;              /* Verde */
+  --color-warning: #f5a623;              /* Naranja */
+  --color-error: #e01b24;                /* Rojo */
+  --color-info: #d4af37;                 /* Dorado (igual que primary) */
+  
+   /* Bordes con acento dorado - más oscuros para mejor contraste */
+   --color-border-accent-gtk: #c19a2b;
+   --color-border-accent-gtk-light: #d4af37;
+   --color-border-accent-gtk-dark: #a8851a;
+  
+   /* Botones con estilo GTK pero color dorado */
+   --btn-gtk-primary-bg: #c19a2b;
+   --btn-gtk-primary-text: #000000;
+   --btn-gtk-primary-hover: #a8851a;
+   --btn-gtk-primary-active: #8f7016;
+  --btn-gtk-primary-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
+  
+   --btn-gtk-secondary-bg: transparent;
+   --btn-gtk-secondary-text: #c19a2b;
+   --btn-gtk-secondary-border: #c19a2b;
+  --btn-gtk-secondary-hover: rgba(212, 175, 55, 0.15);
+  --btn-gtk-secondary-shadow: 0 2px 8px rgba(212, 175, 55, 0.2);
+  
+   /* Inputs con foco dorado - más visible */
+   --input-focus-gtk-border: #c19a2b;
+   --input-focus-gtk-shadow: 0 0 0 3px rgba(193, 154, 43, 0.2);
+  
+   /* Enlaces dorados - más oscuros */
+   --link-color: #a8851a;
+   --link-hover-color: #8f7016;
+  
+   /* Componentes específicos */
+   --slider-track-gtk: #e0e0e0;
+   --slider-thumb-gtk: #c19a2b;
+   --slider-thumb-hover-gtk: #a8851a;
+  
+   /* Tabs y navegación */
+   --tab-active-border: #c19a2b;
+   --nav-active-bg: rgba(193, 154, 43, 0.15);
+  
+   /* Efectos visuales mejorados */
+   --glow-gtk-light: 0 0 12px rgba(193, 154, 43, 0.3);
+   --glow-gtk-medium: 0 0 20px rgba(193, 154, 43, 0.4);
+   --glow-gtk-strong: 0 0 30px rgba(193, 154, 43, 0.5);
+}
+
+:root[data-theme='dark'] {
+  /* Acento Dorado - Ajustado para modo oscuro */
+  --color-accent-primary: #ffd700;      /* Dorado más brillante para modo oscuro */
+  --color-accent-primary-light: #ffe44d; /* Dorado más claro */
+  --color-accent-primary-dark: #f4c542;  /* Dorado original */
+  
+  /* Brand Gold - Ajustado para modo oscuro */
+  /* NOTA: --color-accent-gold ya existe en themes.css */
+  
+  /* Estados específicos */
+  --color-success: #33d17a;              /* Verde (más brillante en oscuro) */
+  --color-warning: #f5a623;              /* Naranja */
+  --color-error: #ed333b;                /* Rojo (más brillante en oscuro) */
+  --color-info: #ffd700;                 /* Dorado (más brillante en oscuro) */
+  
+  /* Bordes con acento dorado */
+  --color-border-accent-gtk: #ffd700;
+  
+  /* Botones con estilo GTK pero color dorado */
+  --btn-gtk-primary-bg: #ffd700;
+  --btn-gtk-primary-text: #0a0a0a;
+  --btn-gtk-primary-hover: #f4c542;
+  --btn-gtk-primary-active: #e6b800;
+  
+  --btn-gtk-secondary-bg: transparent;
+  --btn-gtk-secondary-text: #ffd700;
+  --btn-gtk-secondary-border: #ffd700;
+  --btn-gtk-secondary-hover: rgba(255, 215, 0, 0.1);
+  
+  /* Inputs con foco dorado */
+  --input-focus-gtk-border: #ffd700;
+  --input-focus-gtk-shadow: 0 0 0 3px rgba(255, 215, 0, 0.15);
+  
+  /* Enlaces dorados */
+  --link-color: #ffd700;
+  --link-hover-color: #f4c542;
+  
+  /* Componentes específicos */
+  --slider-track-gtk: #2d2d2d;
+  --slider-thumb-gtk: #ffd700;
+  --slider-thumb-hover-gtk: #f4c542;
+  
+  /* Tabs y navegación */
+  --tab-active-border: #ffd700;
+  --nav-active-bg: rgba(255, 215, 0, 0.1);
+}
+
+/* ============================================
+   SISTEMA DE ESPACIADO - ESCALA DE 8PX
+   ============================================ */
+
+:root {
+  /* Espaciado base: 8px = 0.5rem */
+  --space-0: 0;           /* 0px */
+  --space-1: 0.125rem;    /* 2px */
+  --space-2: 0.25rem;     /* 4px */
+  --space-3: 0.5rem;      /* 8px */
+  --space-4: 1rem;        /* 16px */
+  --space-5: 1.5rem;      /* 24px */
+  --space-6: 2rem;        /* 32px */
+  --space-7: 2.5rem;      /* 40px */
+  --space-8: 3rem;        /* 48px */
+  --space-9: 4rem;        /* 64px */
+  --space-10: 5rem;       /* 80px */
+  
+  /* Border radius (esquinas redondeadas) */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+  
+  /* Sombras específicas para componentes GTK */
+  --shadow-gtk-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-gtk-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --shadow-gtk-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-gtk-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+  --shadow-gtk-inner: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+/* ============================================
+   CLASES DE UTILIDAD - PARA USO DIRECTO EN COMPONENTES
+   ============================================ */
+
+/* Texto */
+.text-gtk-primary { color: var(--color-accent-primary); }
+.text-gtk-secondary { color: var(--color-accent-gold); }
+
+/* Fondo */
+.bg-gtk-primary { background-color: var(--color-accent-primary); }
+.bg-gtk-secondary { background-color: var(--color-accent-gold); }
+
+/* Bordes */
+.border-gtk-primary { border-color: var(--color-accent-primary); }
+.border-gtk-secondary { border-color: var(--color-accent-gold); }
+
+/* Estados */
+.bg-success { background-color: var(--color-success); }
+.bg-warning { background-color: var(--color-warning); }
+.bg-error { background-color: var(--color-error); }
+.bg-info { background-color: var(--color-info); }
+
+/* Espaciado utilitario */
+.m-3 { margin: var(--space-3); }
+.m-4 { margin: var(--space-4); }
+.m-5 { margin: var(--space-5); }
+
+.p-3 { padding: var(--space-3); }
+.p-4 { padding: var(--space-4); }
+.p-5 { padding: var(--space-5); }
+
+.gap-3 { gap: var(--space-3); }
+.gap-4 { gap: var(--space-4); }
+.gap-5 { gap: var(--space-5); }
+
+/* Border radius */
+.rounded-sm { border-radius: var(--radius-sm); }
+.rounded-md { border-radius: var(--radius-md); }
+.rounded-lg { border-radius: var(--radius-lg); }
+
+/* Shadow */
+.shadow-gtk-sm { box-shadow: var(--shadow-gtk-sm); }
+.shadow-gtk-md { box-shadow: var(--shadow-gtk-md); }
+.shadow-gtk-lg { box-shadow: var(--shadow-gtk-lg); }
+
+/* ============================================
+   REGLAS ESPECÍFICAS PARA COMPONENTES DE FILTRO
+   ============================================ */
+
+/* Filtro Sidebar */
+.gtk-filter-sidebar {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-gtk-sm);
+}
+
+/* Botones de categoría de filtro */
+.gtk-filter-category-button {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 2px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.gtk-filter-category-button:hover {
+  background-color: var(--bg-secondary);
+  border-color: var(--color-accent-primary);
+  transform: translateY(-1px);
+}
+
+.gtk-filter-category-button.active {
+  background-color: var(--color-accent-primary);
+  color: var(--text-inverse);
+  border-color: var(--color-accent-primary);
+}
+
+/* Slider de rango de precio */
+.gtk-price-range-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--slider-track-gtk);
+  outline: none;
+}
+
+.gtk-price-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--slider-thumb-gtk);
+  cursor: pointer;
+  border: 2px solid var(--bg-primary);
+  box-shadow: var(--shadow-gtk-sm);
+  transition: all 0.2s ease;
+}
+
+.gtk-price-range-slider::-webkit-slider-thumb:hover {
+  background: var(--slider-thumb-hover-gtk);
+  transform: scale(1.2);
+}
+
+.gtk-price-range-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--slider-thumb-gtk);
+  cursor: pointer;
+  border: 2px solid var(--bg-primary);
+  box-shadow: var(--shadow-gtk-sm);
+  transition: all 0.2s ease;
+}
+
+.gtk-price-range-slider::-moz-range-thumb:hover {
+  background: var(--slider-thumb-hover-gtk);
+  transform: scale(1.2);
+}
+
+/* ============================================
+   RESPONSIVE BREAKPOINTS
+   ============================================ */
+
+/* Los breakpoints ya existen en responsive.css, pero añadimos clases específicas */
+@media (max-width: 768px) {
+  .gtk-filter-sidebar {
+    padding: var(--space-3);
+  }
+  
+  .gtk-filter-category-button {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* ============================================
+   ANIMACIONES Y TRANSICIONES ESPECÍFICAS
+   ============================================ */
+
+@keyframes gtk-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gtk-fade-in {
+  animation: gtk-fade-in 0.3s ease-out;
+}
+
+@keyframes gtk-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.gtk-scale-in {
+  animation: gtk-scale-in 0.2s ease-out;
+}
+
+/* ============================================
+   NOTA DE IMPLEMENTACIÓN
+   ============================================
+
+   Para usar este sistema de diseño:
+   
+   1. Importar este archivo en tu componente principal:
+      import '@/shared/styles/design-system.css';
+      
+   2. Usar variables CSS en Emotion styled components:
+      const StyledButton = styled.button`
+        background-color: var(--color-accent-primary);
+        color: white;
+        padding: var(--space-3) var(--space-5);
+      `;
+      
+   3. Usar clases de utilidad para estilos rápidos:
+      <div className="p-4 bg-gtk-primary rounded-lg">
+        Contenido
+      </div>
+      
+   4. Para mixins reutilizables (botones, inputs, cards), importar:
+      import { gtkButtonPrimary, gtkInput, gtkCard } from '@/shared/styles/design-system-utils';
+      
+      const PrimaryButton = styled.button`
+        ${gtkButtonPrimary}
+      `;
+*/

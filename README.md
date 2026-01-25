@@ -493,4 +493,3 @@ git stash pop
 git stash list
 git stash apply stash@{0}
 ```
-

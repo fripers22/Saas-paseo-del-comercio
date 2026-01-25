@@ -1,5 +1,346 @@
 import filtrosData from '../../shared/data/Filtro/index';
 import { useState, useEffect } from 'react';
+import styled from '@emotion/styled';
+
+/* ============================================
+   COMPONENTES ESTILIZADOS CON EMOTION - GTK DESIGN SYSTEM
+   ============================================ */
+
+const FilterSidebarContainer = styled.aside(({ isMobile }) => ({
+  backgroundColor: 'var(--color-bg-secondary)',
+  border: '1px solid var(--color-border-primary)',
+  borderRadius: 'var(--radius-lg)',
+  padding: isMobile ? 'var(--space-3)' : 'var(--space-5)',
+  boxShadow: 'var(--shadow-gtk-sm)',
+  color: 'var(--color-text-primary)',
+  height: isMobile ? 'auto' : 'fit-content',
+  position: isMobile ? 'relative' : 'sticky',
+  top: isMobile ? 'auto' : '60px',
+  transition: 'all 0.3s ease',
+}));
+
+const FilterHeader = styled.h2(({ isMobile }) => ({
+  color: 'var(--color-text-primary)',
+  marginBottom: isMobile ? 'var(--space-4)' : 'var(--space-5)',
+  fontSize: isMobile ? 'var(--font-size-base)' : 'var(--font-size-lg)',
+  fontWeight: 'var(--font-weight-bold)',
+  display: 'flex',
+  alignItems: 'center',
+  gap: 'var(--space-2)',
+}));
+
+const SectionContainer = styled.div(({ isMobile }) => ({
+  marginBottom: isMobile ? 'var(--space-3)' : 'var(--space-5)',
+}));
+
+const SectionToggle = styled.div(({ isDark }) => ({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  cursor: 'pointer',
+  marginBottom: 'var(--space-4)',
+  padding: 'var(--space-3)',
+  backgroundColor: isDark ? 'rgba(30, 30, 30, 0.8)' : 'rgba(249, 249, 249, 0.9)',
+  borderRadius: 'var(--radius-md)',
+  transition: 'all 0.2s ease',
+  border: `1px solid ${isDark ? 'var(--color-border-secondary)' : 'var(--color-border-primary)'}`,
+  
+  '&:hover': {
+    borderColor: 'var(--color-border-accent-gtk-dark)',
+    backgroundColor: isDark ? 'rgba(212, 175, 55, 0.15)' : 'rgba(212, 175, 55, 0.1)',
+    boxShadow: 'var(--glow-gtk-light)',
+  },
+}));
+
+const SectionTitle = styled.h3(({ isMobile }) => ({
+  color: 'var(--color-text-primary)',
+  fontSize: isMobile ? 'var(--font-size-sm)' : 'var(--font-size-base)',
+  fontWeight: 'var(--font-weight-bold)',
+  margin: 0,
+  display: 'flex',
+  alignItems: 'center',
+  gap: 'var(--space-2)',
+}));
+
+const ToggleIcon = styled.span(({ isExpanded }) => ({
+  color: 'var(--color-accent-primary)',
+  fontSize: '1.2rem',
+  transform: isExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
+  transition: 'transform 0.3s ease',
+}));
+
+const SearchInput = styled.input(({ isDark, isMobile }) => ({
+  width: '100%',
+  padding: isMobile ? 'var(--space-2) var(--space-3)' : 'var(--space-3) var(--space-4)',
+  border: `2px solid ${isDark ? 'var(--color-border-secondary)' : 'var(--color-border-primary)'}`,
+  borderRadius: 'var(--radius-md)',
+  backgroundColor: isDark ? 'var(--color-bg-tertiary)' : 'var(--color-bg-primary)',
+  color: 'var(--color-text-primary)',
+  fontSize: isMobile ? 'var(--font-size-sm)' : 'var(--font-size-base)',
+  transition: 'all 0.2s ease',
+  outline: 'none',
+  boxSizing: 'border-box',
+  
+  '&:focus': {
+    borderColor: 'var(--input-focus-gtk-border)',
+    boxShadow: 'var(--input-focus-gtk-shadow)',
+  },
+  
+  '&::placeholder': {
+    color: 'var(--color-text-muted)',
+  },
+}));
+
+const PriceDisplay = styled.div(({ isDark }) => ({
+  backgroundColor: isDark ? 'var(--color-bg-tertiary)' : 'var(--color-bg-secondary)',
+  padding: 'var(--space-4)',
+  borderRadius: 'var(--radius-md)',
+  marginBottom: 'var(--space-4)',
+  border: `1px solid ${isDark ? 'var(--color-border-secondary)' : 'var(--color-border-primary)'}`,
+}));
+
+const PriceValue = styled.p({
+  color: 'var(--color-accent-primary)',
+  fontWeight: 'var(--font-weight-bold)',
+  marginBottom: 'var(--space-2)',
+  fontSize: 'var(--font-size-base)',
+});
+
+const PriceInputsContainer = styled.div({
+  display: 'flex',
+  gap: 'var(--space-2)',
+  marginBottom: 'var(--space-4)',
+});
+
+const PriceInputWrapper = styled.div({
+  flex: 1,
+});
+
+const PriceLabel = styled.label(({ isDark }) => ({
+  fontSize: 'var(--font-size-xs)',
+  color: isDark ? 'var(--color-text-muted)' : 'var(--color-text-secondary)',
+  display: 'block',
+  marginBottom: 'var(--space-1)',
+  fontWeight: 'var(--font-weight-semibold)',
+}));
+
+const PriceInput = styled.input(({ isDark }) => ({
+  width: '100%',
+  padding: 'var(--space-2)',
+  border: `2px solid ${isDark ? 'var(--color-border-secondary)' : 'var(--color-border-primary)'}`,
+  borderRadius: 'var(--radius-sm)',
+  backgroundColor: isDark ? 'var(--color-bg-tertiary)' : 'var(--color-bg-primary)',
+  color: 'var(--color-text-primary)',
+  fontSize: 'var(--font-size-sm)',
+  transition: 'all 0.2s ease',
+  boxSizing: 'border-box',
+  
+  '&:focus': {
+    borderColor: 'var(--input-focus-gtk-border)',
+    boxShadow: 'var(--input-focus-gtk-shadow)',
+  },
+}));
+
+const SliderContainer = styled.div({
+  position: 'relative',
+  marginBottom: 'var(--space-2)',
+});
+
+const RangeSlider = styled.input(({ isDark }) => ({
+  WebkitAppearance: 'none',
+  appearance: 'none',
+  width: '100%',
+  height: '6px',
+  borderRadius: '3px',
+  background: isDark ? 'var(--slider-track-gtk)' : 'var(--slider-track-gtk)',
+  outline: 'none',
+  position: 'absolute',
+  top: '50%',
+  transform: 'translateY(-50%)',
+  
+  '&::-webkit-slider-thumb': {
+    WebkitAppearance: 'none',
+    appearance: 'none',
+    width: '18px',
+    height: '18px',
+    borderRadius: '50%',
+    background: 'var(--slider-thumb-gtk)',
+    cursor: 'pointer',
+    border: `2px solid var(--bg-primary)`,
+    boxShadow: 'var(--shadow-gtk-sm)',
+    transition: 'all 0.2s ease',
+  },
+  
+  '&::-webkit-slider-thumb:hover': {
+    background: 'var(--slider-thumb-hover-gtk)',
+    transform: 'scale(1.2)',
+  },
+  
+  '&::-moz-range-thumb': {
+    width: '18px',
+    height: '18px',
+    borderRadius: '50%',
+    background: 'var(--slider-thumb-gtk)',
+    cursor: 'pointer',
+    border: `2px solid var(--bg-primary)`,
+    boxShadow: 'var(--shadow-gtk-sm)',
+    transition: 'all 0.2s ease',
+  },
+  
+  '&::-moz-range-thumb:hover': {
+    background: 'var(--slider-thumb-hover-gtk)',
+    transform: 'scale(1.2)',
+  },
+}));
+
+const CategoriesGrid = styled.div(({ isMobile }) => ({
+  display: 'grid',
+  gridTemplateColumns: isMobile ? '1fr 1fr' : '1fr 1fr',
+  gap: isMobile ? 'var(--space-2)' : 'var(--space-3)',
+}));
+
+const CategoryButton = styled.button(({ isSelected, isDark, isMobile }) => ({
+  padding: isMobile ? 'var(--space-1) var(--space-2)' : 'var(--space-2) var(--space-3)',
+  height: isMobile ? '36px' : '44px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: isSelected 
+    ? 'var(--color-accent-primary)' 
+    : isDark ? 'var(--color-bg-tertiary)' : 'var(--color-bg-secondary)',
+  color: isSelected 
+    ? 'var(--color-text-inverse)' 
+    : isDark ? 'var(--color-text-primary)' : 'var(--color-text-primary)',
+  border: `2px solid ${isSelected ? 'var(--color-accent-primary)' : isDark ? 'var(--color-border-secondary)' : 'var(--color-border-primary)'}`,
+  borderRadius: 'var(--radius-md)',
+  cursor: 'pointer',
+  transition: 'all 0.25s ease',
+  fontSize: isMobile ? 'var(--font-size-xs)' : 'var(--font-size-sm)',
+  fontWeight: isSelected ? 'var(--font-weight-bold)' : 'var(--font-weight-semibold)',
+  textAlign: 'center',
+  boxShadow: isSelected 
+    ? 'var(--glow-gtk-medium)' 
+    : isDark ? 'var(--shadow-gtk-sm)' : '0 4px 12px rgba(212, 175, 55, 0.25)',
+  transform: isSelected ? 'scale(1.02)' : 'scale(1)',
+  letterSpacing: '0.3px',
+  whiteSpace: 'nowrap',
+  
+  '&:hover': {
+    backgroundColor: isSelected 
+      ? 'var(--color-accent-primary-dark)' 
+      : isDark ? 'var(--color-bg-secondary)' : 'var(--color-bg-primary)',
+    borderColor: 'var(--color-accent-primary)',
+    transform: 'scale(1.05)',
+    boxShadow: isDark 
+      ? '0 4px 12px rgba(0,0,0,0.4), var(--glow-gtk-light)' 
+      : '0 4px 12px rgba(0,0,0,0.12), var(--glow-gtk-light)',
+  },
+}));
+
+const RatingsGrid = styled.div({
+  display: 'grid',
+  gridTemplateColumns: '1fr',
+  gap: 'var(--space-3)',
+  padding: 'var(--space-2) 0',
+});
+
+const RatingButton = styled.button(({ isSelected, isDark }) => {
+  const bgSelected = isDark 
+    ? 'linear-gradient(135deg, var(--color-accent-primary) 0%, var(--color-accent-primary-dark) 100%)'
+    : 'linear-gradient(135deg, var(--color-accent-primary) 0%, var(--color-accent-primary-dark) 100%)';
+  
+  const bgUnselected = isDark ? 'var(--color-bg-tertiary)' : 'var(--color-bg-primary)';
+  const borderSelected = 'var(--color-accent-primary)';
+  const borderUnselected = isDark ? 'var(--color-border-secondary)' : 'var(--color-border-primary)';
+  const shadowSelected = isDark
+    ? 'var(--glow-gtk-strong), inset 0 -2px 0 rgba(0,0,0,0.3)'
+    : 'var(--glow-gtk-medium), inset 0 -2px 0 rgba(0,0,0,0.1)';
+  const shadowUnselected = isDark ? 'var(--shadow-gtk-sm)' : 'var(--shadow-gtk-sm)';
+  const textColorSelected = 'var(--color-text-inverse)';
+  const textColorUnselected = isDark ? 'var(--color-text-primary)' : 'var(--color-text-primary)';
+  const starColorFilled = isSelected ? 'var(--color-text-inverse)' : 'var(--color-accent-primary)';
+  const starColorEmpty = isDark ? 'var(--color-border-secondary)' : 'var(--color-border-primary)';
+  
+  return {
+    padding: 'var(--space-3) var(--space-4)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    background: isSelected ? bgSelected : bgUnselected,
+    color: isSelected ? textColorSelected : textColorUnselected,
+    border: `2px solid ${isSelected ? borderSelected : borderUnselected}`,
+    borderRadius: 'var(--radius-md)',
+    cursor: 'pointer',
+    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+    fontSize: 'var(--font-size-sm)',
+    fontWeight: isSelected ? 'var(--font-weight-bold)' : 'var(--font-weight-semibold)',
+    textAlign: 'left',
+    boxShadow: isSelected ? shadowSelected : shadowUnselected,
+    transform: isSelected ? 'translateY(-3px)' : 'translateY(0)',
+    position: 'relative',
+    overflow: 'hidden',
+    
+    '&:hover': {
+      backgroundColor: isDark ? 'var(--color-bg-secondary)' : 'var(--color-bg-secondary)',
+      borderColor: 'var(--color-accent-primary)',
+      transform: 'translateY(-2px)',
+      boxShadow: isDark 
+        ? '0 6px 16px rgba(0,0,0,0.4), var(--glow-gtk-medium)'
+        : '0 6px 16px rgba(0,0,0,0.12), var(--glow-gtk-medium)',
+    },
+  };
+});
+
+const StarsContainer = styled.div({
+  display: 'flex',
+  gap: '0.15rem',
+  fontSize: '1.15rem',
+  letterSpacing: '0.02rem',
+});
+
+const StarFull = styled.span(({ isSelected }) => ({
+  color: isSelected ? 'var(--color-text-inverse)' : 'var(--color-accent-primary)',
+  textShadow: isSelected ? 'none' : '0 1px 3px rgba(212, 175, 55, 0.5)',
+  transition: 'all 0.2s ease',
+}));
+
+const StarEmpty = styled.span(({ isDark }) => ({
+  color: isDark ? 'var(--color-border-secondary)' : 'var(--color-border-primary)',
+  opacity: 0.5,
+  transition: 'all 0.2s ease',
+}));
+
+const RatingLabel = styled.span(({ isSelected, isDark }) => ({
+  fontSize: 'var(--font-size-xs)',
+  opacity: isSelected ? 1 : (isDark ? 0.65 : 0.7),
+  fontWeight: 'var(--font-weight-medium)',
+  textTransform: 'uppercase',
+  letterSpacing: '0.5px',
+}));
+
+const ClearButton = styled.button({
+  width: '100%',
+  padding: 'var(--space-3) var(--space-4)',
+  backgroundColor: 'var(--btn-gtk-primary-bg)',
+  color: 'var(--btn-gtk-primary-text)',
+  border: 'none',
+  borderRadius: 'var(--radius-md)',
+  cursor: 'pointer',
+  fontSize: 'var(--font-size-base)',
+  fontWeight: 'var(--font-weight-bold)',
+  transition: 'all 0.2s ease',
+  boxShadow: 'var(--btn-gtk-primary-shadow)',
+  
+  '&:hover': {
+    backgroundColor: 'var(--btn-gtk-primary-hover)',
+    transform: 'translateY(-2px)',
+    boxShadow: 'var(--glow-gtk-medium)',
+  },
+});
+
+/* ============================================
+   COMPONENTE PRINCIPAL - FilterSidebar
+   ============================================ */
 
 export default function FilterSidebar({
   filtrosActivos,
@@ -34,154 +375,83 @@ export default function FilterSidebar({
     }));
   };
 
+  // Función para calcular productos por rating
+  const getProductsWithRating = (rating) => {
+    if (rating === 5) {
+      return productos.filter(p => (p.rating || 0) >= 4.5).length;
+    } else if (rating === 4) {
+      return productos.filter(p => (p.rating || 0) >= 3.5 && (p.rating || 0) < 4.5).length;
+    } else if (rating === 3) {
+      return productos.filter(p => (p.rating || 0) >= 2.5 && (p.rating || 0) < 3.5).length;
+    } else if (rating === 2) {
+      return productos.filter(p => (p.rating || 0) >= 1.5 && (p.rating || 0) < 2.5).length;
+    } else if (rating === 1) {
+      return productos.filter(p => (p.rating || 0) < 1.5).length;
+    }
+    return 0;
+  };
+
   return (
-    <aside style={{ 
-      background: isDark ? '#0f0f0f' : '#ffffff', 
-      padding: isMobile ? '0.6rem' : '1.2rem', 
-      borderRadius: isMobile ? '12px' : '16px', 
-      boxShadow: isDark 
-        ? '0 8px 24px rgba(0,0,0,0.5)' 
-        : '0 4px 12px rgba(0,0,0,0.06)',
-      color: isDark ? '#e5e7eb' : '#1a1a1a',
-      height: isMobile ? 'auto' : 'fit-content',
-      position: isMobile ? 'relative' : 'sticky',
-      top: isMobile ? 'auto' : '60px',
-      border: `1px solid ${isDark ? '#404040' : '#e5e5e5'}`,
-      transition: 'all 0.3s ease'
-    }}>
-      <h2 style={{ 
-        color: isDark ? '#ffffff' : '#000000', 
-        marginBottom: isMobile ? '1rem' : '1.5rem',
-        fontSize: isMobile ? '1rem' : '1.3rem',
-        fontWeight: '700',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '0.5rem'
-      }}>
+    <FilterSidebarContainer isMobile={isMobile}>
+      <FilterHeader isMobile={isMobile}>
         🔍 Filtrar
-      </h2>
+      </FilterHeader>
       
       {/* Búsqueda */}
-      <div style={{ marginBottom: isMobile ? '0.8rem' : '1.5rem' }}>
-        <div 
+      <SectionContainer isMobile={isMobile}>
+        <SectionToggle 
+          isDark={isDark}
           onClick={() => toggleSection('busqueda')}
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            cursor: 'pointer',
-            marginBottom: isMobile ? '0.6rem' : '1rem',
-            padding: isMobile ? '0.6rem 0.5rem' : '0.75rem',
-            background: isDark ? 'rgba(30, 30, 30, 0.8)' : 'rgba(249, 249, 249, 0.9)',
-            borderRadius: '10px',
-            transition: 'all 0.2s ease',
-            border: `1px solid ${isDark ? '#404040' : '#e5e5e5'}`
-          }}
         >
-          <h3 style={{ 
-            color: isDark ? '#ffffff' : '#000000', 
-            fontSize: isMobile ? '0.9rem' : '0.95rem', 
-            fontWeight: '700',
-            margin: 0
-          }}>
+          <SectionTitle isMobile={isMobile}>
             🔎 Producto
-          </h3>
-          <span style={{
-            color: '#d4af37',
-            fontSize: '1.2rem',
-            transform: expandedSections.busqueda ? 'rotate(0deg)' : 'rotate(-90deg)',
-            transition: 'transform 0.3s ease'
-          }}>
+          </SectionTitle>
+          <ToggleIcon isExpanded={expandedSections.busqueda}>
             ▼
-          </span>
-        </div>
+          </ToggleIcon>
+        </SectionToggle>
         
         {expandedSections.busqueda && (
-          <input
+          <SearchInput
             type="text"
             placeholder="Buscar producto..."
             value={busquedaProducto}
             onChange={(e) => onBusquedaChange(e.target.value)}
-            style={{ 
-              width: '100%',
-              padding: isMobile ? '0.5rem 0.6rem' : '0.75rem', 
-              border: `2px solid ${isDark ? '#2d2d2d' : '#e0e0e0'}`,
-              borderRadius: '10px',
-              background: isDark ? '#0f0f0f' : '#f8f8f8',
-              color: isDark ? '#e5e7eb' : '#333',
-              fontSize: isMobile ? '0.85rem' : '0.95rem',
-              transition: 'all 0.2s ease',
-              outline: 'none',
-              boxSizing: 'border-box'
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = '#d4af37';
-              e.target.style.boxShadow = '0 0 0 3px rgba(212,175,55,0.1)';
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = isDark ? '#2d2d2d' : '#e0e0e0';
-              e.target.style.boxShadow = 'none';
-            }}
+            isDark={isDark}
+            isMobile={isMobile}
           />
         )}
-      </div>
+      </SectionContainer>
       
       {/* Rango de Precio */}
-      <div style={{ marginBottom: isMobile ? '0.8rem' : '1.5rem' }}>
-        <div 
+      <SectionContainer isMobile={isMobile}>
+        <SectionToggle 
+          isDark={isDark}
           onClick={() => toggleSection('precio')}
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            cursor: 'pointer',
-            marginBottom: '1rem',
-            padding: '0.75rem',
-            background: isDark ? 'rgba(30, 30, 30, 0.8)' : 'rgba(249, 249, 249, 0.9)',
-            borderRadius: '10px',
-            transition: 'all 0.2s ease',
-            border: `1px solid ${isDark ? '#404040' : '#e5e5e5'}`
-          }}
         >
-          <h3 style={{ 
-            color: isDark ? '#ffffff' : '#000000', 
-            fontSize: '0.95rem', 
-            fontWeight: '700',
-            margin: 0
-          }}>
+          <SectionTitle isMobile={isMobile}>
             💰 Precio
-          </h3>
-          <span style={{
-            color: '#d4af37',
-            fontSize: '1.2rem',
-            transform: expandedSections.precio ? 'rotate(0deg)' : 'rotate(-90deg)',
-            transition: 'transform 0.3s ease'
-          }}>
+          </SectionTitle>
+          <ToggleIcon isExpanded={expandedSections.precio}>
             ▼
-          </span>
-        </div>
+          </ToggleIcon>
+        </SectionToggle>
 
         {expandedSections.precio && (
           <>
-            <div style={{ 
-              background: isDark ? '#0f0f0f' : '#f8f8f8', 
-              padding: '1rem',
-              borderRadius: '10px',
-              marginBottom: '1rem',
-              border: `1px solid ${isDark ? '#2d2d2d' : '#e8e8e8'}`
-            }}>
-              <p style={{ color: '#d4af37', fontWeight: '700', marginBottom: '0.5rem', fontSize: '0.95rem' }}>
+            <PriceDisplay isDark={isDark}>
+              <PriceValue>
                 ${rangoPrecio[0].toLocaleString('en-US')} - ${rangoPrecio[1].toLocaleString('en-US')}
-              </p>
-            </div>
+              </PriceValue>
+            </PriceDisplay>
             
             {/* Inputs numéricos */}
-            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-              <div style={{ flex: 1 }}>
-                <label style={{ fontSize: '0.75rem', color: isDark ? '#9ca3af' : '#666', display: 'block', marginBottom: '0.4rem', fontWeight: '600' }}>
+            <PriceInputsContainer>
+              <PriceInputWrapper>
+                <PriceLabel isDark={isDark}>
                   Mín.
-                </label>
-                <input
+                </PriceLabel>
+                <PriceInput
                   type="number"
                   min="0"
                   max="10000000"
@@ -190,24 +460,14 @@ export default function FilterSidebar({
                     const val = Math.max(0, Math.min(Number(e.target.value), rangoPrecio[1]));
                     onRangoPrecioChange(val, rangoPrecio[1]);
                   }}
-                  style={{
-                    width: '100%',
-                    padding: '0.6rem',
-                    border: `2px solid ${isDark ? '#2d2d2d' : '#e0e0e0'}`,
-                    borderRadius: '8px',
-                    background: isDark ? '#0f0f0f' : '#f8f8f8',
-                    color: isDark ? '#e5e7eb' : '#333',
-                    fontSize: '0.9rem',
-                    transition: 'all 0.2s ease',
-                    boxSizing: 'border-box'
-                  }}
+                  isDark={isDark}
                 />
-              </div>
-              <div style={{ flex: 1 }}>
-                <label style={{ fontSize: '0.75rem', color: isDark ? '#9ca3af' : '#666', display: 'block', marginBottom: '0.4rem', fontWeight: '600' }}>
+              </PriceInputWrapper>
+              <PriceInputWrapper>
+                <PriceLabel isDark={isDark}>
                   Máx.
-                </label>
-                <input
+                </PriceLabel>
+                <PriceInput
                   type="number"
                   min="0"
                   max="10000000"
@@ -216,64 +476,14 @@ export default function FilterSidebar({
                     const val = Math.max(rangoPrecio[0], Math.min(Number(e.target.value), 10000000));
                     onRangoPrecioChange(rangoPrecio[0], val);
                   }}
-                  style={{
-                    width: '100%',
-                    padding: '0.6rem',
-                    border: `2px solid ${isDark ? '#2d2d2d' : '#e0e0e0'}`,
-                    borderRadius: '8px',
-                    background: isDark ? '#0f0f0f' : '#f8f8f8',
-                    color: isDark ? '#e5e7eb' : '#333',
-                    fontSize: '0.9rem',
-                    transition: 'all 0.2s ease',
-                    boxSizing: 'border-box'
-                  }}
+                  isDark={isDark}
                 />
-              </div>
-            </div>
+              </PriceInputWrapper>
+            </PriceInputsContainer>
 
             {/* Range Sliders */}
-            <div style={{ position: 'relative', marginBottom: '0.5rem' }}>
-              <style jsx>{`
-                input[type='range'] {
-                  -webkit-appearance: none;
-                  appearance: none;
-                  width: 100%;
-                  height: 6px;
-                  border-radius: 3px;
-                  background: ${isDark ? '#2d2d2d' : '#e5e7eb'};
-                  outline: none;
-                  position: absolute;
-                  top: 50%;
-                  transform: translateY(-50%);
-                }
-                input[type='range']::-webkit-slider-thumb {
-                  -webkit-appearance: none;
-                  appearance: none;
-                  width: 18px;
-                  height: 18px;
-                  border-radius: 50%;
-                  background: #d4af37;
-                  cursor: pointer;
-                  border: 2px solid ${isDark ? '#1a1a1a' : '#ffffff'};
-                  box-shadow: 0 2px 8px rgba(212,175,55,0.4);
-                  transition: all 0.2s ease;
-                }
-                input[type='range']::-webkit-slider-thumb:hover {
-                  transform: scale(1.2);
-                  box-shadow: 0 4px 12px rgba(212,175,55,0.6);
-                }
-                input[type='range']::-moz-range-thumb {
-                  width: 18px;
-                  height: 18px;
-                  border-radius: 50%;
-                  background: #d4af37;
-                  cursor: pointer;
-                  border: 2px solid ${isDark ? '#1a1a1a' : '#ffffff'};
-                  box-shadow: 0 2px 8px rgba(212,175,55,0.4);
-                  transition: all 0.2s ease;
-                }
-              `}</style>
-              <input
+            <SliderContainer>
+              <RangeSlider
                 type="range"
                 min="0"
                 max="10000000"
@@ -282,8 +492,9 @@ export default function FilterSidebar({
                   const val = Math.min(Number(e.target.value), rangoPrecio[1]);
                   onRangoPrecioChange(val, rangoPrecio[1]);
                 }}
+                isDark={isDark}
               />
-              <input
+              <RangeSlider
                 type="range"
                 min="0"
                 max="10000000"
@@ -292,328 +503,114 @@ export default function FilterSidebar({
                   const val = Math.max(rangoPrecio[0], Number(e.target.value));
                   onRangoPrecioChange(rangoPrecio[0], val);
                 }}
+                isDark={isDark}
               />
-            </div>
+            </SliderContainer>
           </>
         )}
-      </div>
+      </SectionContainer>
       
       {/* Categorías */}
-      <div style={{ marginBottom: '2rem' }}>
-        <div 
+      <SectionContainer isMobile={isMobile}>
+        <SectionToggle 
+          isDark={isDark}
           onClick={() => toggleSection('categorias')}
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            cursor: 'pointer',
-            marginBottom: '1rem',
-            padding: '0.75rem',
-            background: isDark ? 'rgba(30, 30, 30, 0.8)' : 'rgba(249, 249, 249, 0.9)',
-            borderRadius: '10px',
-            transition: 'all 0.2s ease',
-            border: `1px solid ${isDark ? '#404040' : '#e5e5e5'}`
-          }}
         >
-          <h3 style={{ 
-            color: isDark ? '#ffffff' : '#000000', 
-            fontSize: '0.95rem', 
-            fontWeight: '700',
-            margin: 0
-          }}>
+          <SectionTitle isMobile={isMobile}>
             🏷️ Categorías
-          </h3>
-          <span style={{
-            color: '#d4af37',
-            fontSize: '1.2rem',
-            transform: expandedSections.categorias ? 'rotate(0deg)' : 'rotate(-90deg)',
-            transition: 'transform 0.3s ease'
-          }}>
+          </SectionTitle>
+          <ToggleIcon isExpanded={expandedSections.categorias}>
             ▼
-          </span>
-        </div>
+          </ToggleIcon>
+        </SectionToggle>
 
         {expandedSections.categorias && (
-          <div style={{ 
-            display: 'grid', 
-            gridTemplateColumns: isMobile ? '1fr 1fr' : '1fr 1fr',
-            gap: isMobile ? '0.4rem' : '0.75rem'
-          }}>
-            {filtrosData.categorias.map(categoria => (
-              <button
-                key={categoria.id}
-                onClick={() => onFiltroChange('categoria', 
-                  filtrosActivos.categoria === categoria.valor ? '' : categoria.valor
-                )}
-                style={{ 
-                  padding: isMobile ? '0.45rem 0.3rem' : '0.8rem',
-                  height: isMobile ? '36px' : '44px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: filtrosActivos.categoria === categoria.valor 
-                    ? '#d4af37' 
-                    : isDark ? '#2a2a2a' : '#f5f5f5',
-                  color: filtrosActivos.categoria === categoria.valor 
-                    ? '#000000' 
-                    : isDark ? '#ffffff' : '#1a1a1a',
-                  border: `2px solid ${filtrosActivos.categoria === categoria.valor ? '#d4af37' : isDark ? '#505050' : '#d5d5d5'}`,
-                  borderRadius: '10px',
-                  cursor: 'pointer',
-                  transition: 'all 0.25s ease',
-                  fontSize: isMobile ? '0.7rem' : '0.85rem',
-                  fontWeight: filtrosActivos.categoria === categoria.valor ? '700' : '600',
-                  textAlign: 'center',
-                  boxShadow: filtrosActivos.categoria === categoria.valor 
-                    ? '0 4px 12px rgba(212,175,55,0.4)' 
-                    : isDark ? '0 2px 4px rgba(0,0,0,0.3)' : '0 1px 3px rgba(0,0,0,0.1)',
-                  transform: filtrosActivos.categoria === categoria.valor ? 'scale(1.02)' : 'scale(1)',
-                  letterSpacing: '0.3px',
-                  whiteSpace: 'nowrap'
-                }}
-                onMouseOver={(e) => {
-                  if (filtrosActivos.categoria !== categoria.valor) {
-                    e.currentTarget.style.background = isDark ? '#383838' : '#efefef';
-                    e.currentTarget.style.transform = 'scale(1.05)';
-                    e.currentTarget.style.borderColor = '#d4af37';
-                    e.currentTarget.style.boxShadow = isDark 
-                      ? '0 4px 12px rgba(0,0,0,0.4), 0 0 8px rgba(212,175,55,0.2)' 
-                      : '0 4px 12px rgba(0,0,0,0.12), 0 0 8px rgba(212,175,55,0.15)';
-                  }
-                }}
-                onMouseOut={(e) => {
-                  if (filtrosActivos.categoria !== categoria.valor) {
-                    e.currentTarget.style.background = isDark ? '#2a2a2a' : '#f5f5f5';
-                    e.currentTarget.style.transform = 'scale(1)';
-                    e.currentTarget.style.borderColor = isDark ? '#505050' : '#d5d5d5';
-                    e.currentTarget.style.boxShadow = isDark ? '0 2px 4px rgba(0,0,0,0.3)' : '0 1px 3px rgba(0,0,0,0.1)';
-                  }
-                }}
-              >
-                {categoria.nombre}
-              </button>
-            ))}
-          </div>
+          <CategoriesGrid isMobile={isMobile}>
+            {filtrosData.categorias.map(categoria => {
+              const isSelected = filtrosActivos.categoria === categoria.valor;
+              return (
+                <CategoryButton
+                  key={categoria.id}
+                  onClick={() => onFiltroChange('categoria', 
+                    isSelected ? '' : categoria.valor
+                  )}
+                  isSelected={isSelected}
+                  isDark={isDark}
+                  isMobile={isMobile}
+                >
+                  {categoria.nombre}
+                </CategoryButton>
+              );
+            })}
+          </CategoriesGrid>
         )}
-      </div>
+      </SectionContainer>
       
-      {/* Valoraciones - MEJORADO CON TEMAS */}
-      <div style={{ marginBottom: '2rem' }}>
-        <div 
+      {/* Valoraciones */}
+      <SectionContainer isMobile={isMobile}>
+        <SectionToggle 
+          isDark={isDark}
           onClick={() => toggleSection('rating')}
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            cursor: 'pointer',
-            marginBottom: '1rem',
-            padding: '0.75rem',
-            background: isDark ? 'rgba(15, 15, 15, 0.8)' : 'rgba(249, 249, 249, 0.9)',
-            borderRadius: '10px',
-            transition: 'all 0.2s ease',
-            border: `1px solid ${isDark ? '#404040' : '#e0e0e0'}`
-          }}
         >
-          <h3 style={{ 
-            color: isDark ? '#f3f4f6' : '#111111', 
-            fontSize: '0.95rem', 
-            fontWeight: '600',
-            margin: 0,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem'
-          }}>
+          <SectionTitle isMobile={isMobile}>
             ⭐ Valoración
-          </h3>
-          <span style={{
-            color: '#d4af37',
-            fontSize: '1.2rem',
-            transform: expandedSections.rating ? 'rotate(0deg)' : 'rotate(-90deg)',
-            transition: 'transform 0.3s ease'
-          }}>
+          </SectionTitle>
+          <ToggleIcon isExpanded={expandedSections.rating}>
             ▼
-          </span>
-        </div>
+          </ToggleIcon>
+        </SectionToggle>
 
         {expandedSections.rating && (
-          <div style={{ 
-            display: 'grid', 
-            gridTemplateColumns: '1fr',
-            gap: '0.85rem',
-            padding: '0.5rem 0'
-          }}>
+          <RatingsGrid>
             {[5, 4, 3, 2, 1].map((rating) => {
-              // Lógica de rangos reales para ratings
-              let productsWithRating = 0;
-              
-              if (rating === 5) {
-                productsWithRating = productos.filter(p => (p.rating || 0) >= 4.5).length;
-              } else if (rating === 4) {
-                productsWithRating = productos.filter(p => (p.rating || 0) >= 3.5 && (p.rating || 0) < 4.5).length;
-              } else if (rating === 3) {
-                productsWithRating = productos.filter(p => (p.rating || 0) >= 2.5 && (p.rating || 0) < 3.5).length;
-              } else if (rating === 2) {
-                productsWithRating = productos.filter(p => (p.rating || 0) >= 1.5 && (p.rating || 0) < 2.5).length;
-              } else if (rating === 1) {
-                productsWithRating = productos.filter(p => (p.rating || 0) < 1.5).length;
-              }
-              
               const isSelected = (filtrosActivos.ratingMin || 0) === rating;
               
-              // No deshabilitar los botones, solo mostrar información visual
-              
-              // Colores específicos para cada tema
-              const bgSelected = isDark 
-                ? 'linear-gradient(135deg, #d4af37 0%, #c19a1f 100%)'
-                : 'linear-gradient(135deg, #d4af37 0%, #c19a1f 100%)';
-              
-              const bgUnselected = isDark
-                ? '#1a1a1a'
-                : '#ffffff';
-              
-              const borderSelected = '#d4af37';
-              const borderUnselected = isDark ? '#404040' : '#d0d0d0';
-              
-              const shadowSelected = isDark
-                ? '0 8px 24px rgba(212,175,55,0.4), inset 0 -2px 0 rgba(0,0,0,0.3)'
-                : '0 8px 24px rgba(212,175,55,0.3), inset 0 -2px 0 rgba(0,0,0,0.1)';
-              
-              const shadowUnselected = isDark
-                ? '0 2px 6px rgba(0,0,0,0.4)'
-                : '0 2px 6px rgba(0,0,0,0.08)';
-              
-              const textColorSelected = '#000000';
-              const textColorUnselected = isDark ? '#e5e7eb' : '#222222';
-              
-              const starColorFilled = isSelected ? '#000000' : '#d4af37';
-              const starColorEmpty = isDark ? '#3a3a3a' : '#e0e0e0';
-              
               return (
-                <button
+                <RatingButton
                   key={rating}
                   onClick={() => {
                     const ratingMinActual = filtrosActivos.ratingMin || 0;
                     const nuevoRating = ratingMinActual === rating ? 0 : rating;
                     onFiltroChange('ratingMin', nuevoRating);
                   }}
-                  style={{ 
-                    padding: '1.1rem 1.2rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    background: isSelected ? bgSelected : bgUnselected,
-                    color: isSelected ? textColorSelected : textColorUnselected,
-                    border: `2px solid ${isSelected ? borderSelected : borderUnselected}`,
-                    borderRadius: '12px',
-                    cursor: 'pointer',
-                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                    fontSize: '0.95rem',
-                    fontWeight: isSelected ? '700' : '600',
-                    textAlign: 'left',
-                    boxShadow: isSelected ? shadowSelected : shadowUnselected,
-                    transform: isSelected ? 'translateY(-3px)' : 'translateY(0)',
-                    position: 'relative',
-                    overflow: 'hidden'
-                  }}
-                  onMouseOver={(e) => {
-                    if (!isSelected) {
-                      e.currentTarget.style.background = isDark ? '#242424' : '#f9f9f9';
-                      e.currentTarget.style.borderColor = '#d4af37';
-                      e.currentTarget.style.transform = 'translateY(-2px)';
-                      e.currentTarget.style.boxShadow = isDark 
-                        ? '0 6px 16px rgba(0,0,0,0.4), 0 0 16px rgba(212,175,55,0.25)'
-                        : '0 6px 16px rgba(0,0,0,0.12), 0 0 16px rgba(212,175,55,0.2)';
-                    }
-                  }}
-                  onMouseOut={(e) => {
-                    if (!isSelected) {
-                      e.currentTarget.style.background = bgUnselected;
-                      e.currentTarget.style.borderColor = borderUnselected;
-                      e.currentTarget.style.transform = 'translateY(0)';
-                      e.currentTarget.style.boxShadow = shadowUnselected;
-                    }
-                  }}
+                  isSelected={isSelected}
+                  isDark={isDark}
                 >
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: 1 }}>
-                    {/* Estrellas con mejor visual */}
-                    <div style={{
-                      display: 'flex',
-                      gap: '0.15rem',
-                      fontSize: '1.15rem',
-                      letterSpacing: '0.02rem'
-                    }}>
+                    {/* Estrellas */}
+                    <StarsContainer>
                       {[...Array(rating)].map((_, i) => (
-                        <span key={`full-${i}`} style={{
-                          color: starColorFilled,
-                          textShadow: isSelected 
-                            ? 'none' 
-                            : '0 1px 3px rgba(212,175,55,0.4)',
-                          transition: 'all 0.2s ease'
-                        }}>
+                        <StarFull key={`full-${i}`} isSelected={isSelected}>
                           ★
-                        </span>
+                        </StarFull>
                       ))}
                       {[...Array(5 - rating)].map((_, i) => (
-                        <span key={`empty-${i}`} style={{
-                          color: starColorEmpty,
-                          opacity: 0.5,
-                          transition: 'all 0.2s ease'
-                        }}>
+                        <StarEmpty key={`empty-${i}`} isDark={isDark}>
                           ★
-                        </span>
+                        </StarEmpty>
                       ))}
-                    </div>
+                    </StarsContainer>
+                    
                     {/* Etiqueta descriptiva */}
-                    <span style={{
-                      fontSize: '0.75rem',
-                      opacity: isSelected ? 1 : (isDark ? 0.65 : 0.7),
-                      fontWeight: '500',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.5px'
-                    }}>
+                    <RatingLabel isSelected={isSelected} isDark={isDark}>
                       {rating === 5 && 'Excelente'}
                       {rating === 4 && 'Muy Bueno'}
                       {rating === 3 && 'Bueno'}
                       {rating === 2 && 'Aceptable'}
                       {rating === 1 && 'Pobre'}
-                    </span>
+                    </RatingLabel>
                   </div>
-                </button>
+                </RatingButton>
               );
             })}
-          </div>
+          </RatingsGrid>
         )}
-      </div>
+      </SectionContainer>
       
       {/* Botón Limpiar */}
-      <button 
-        onClick={onLimpiarFiltros}
-        style={{
-          width: '100%',
-          padding: '0.85rem',
-          background: '#d4af37',
-          color: '#000000',
-          border: 'none',
-          borderRadius: '10px',
-          cursor: 'pointer',
-          fontSize: '0.95rem',
-          fontWeight: '700',
-          transition: 'all 0.2s ease',
-          boxShadow: '0 4px 12px rgba(212,175,55,0.2)'
-        }}
-        onMouseOver={(e) => {
-          e.target.style.background = '#c19a1f';
-          e.target.style.transform = 'translateY(-2px)';
-          e.target.style.boxShadow = '0 6px 20px rgba(212,175,55,0.3)';
-        }}
-        onMouseOut={(e) => {
-          e.target.style.background = '#d4af37';
-          e.target.style.transform = 'translateY(0)';
-          e.target.style.boxShadow = '0 4px 12px rgba(212,175,55,0.2)';
-        }}
-      >
+      <ClearButton onClick={onLimpiarFiltros}>
         ✨ Limpiar Filtros
-      </button>
-    </aside>
+      </ClearButton>
+    </FilterSidebarContainer>
   );
 }
