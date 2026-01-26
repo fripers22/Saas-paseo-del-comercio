@@ -22,6 +22,7 @@ npm run docker:prod  # Docker de producción
 npm run lint         # ESLint via Next.js
 ```
 
+
 ### Pruebas (Vitest)
 ```bash
 npm run test         # Ejecutar todas las pruebas una vez
