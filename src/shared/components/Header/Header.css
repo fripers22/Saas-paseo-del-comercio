@@ -1086,3 +1086,49 @@ height: auto;
   color: var(--color-text-primary);
   font-weight: 500;
 }
+.search-history-dropdown {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  width: 100%;
+
+  max-height: 65vh;     /* 👈 límite vertical en responsive */
+  overflow-y: auto;     /* 👈 activa scroll interno */
+
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 10px;
+  z-index: 9999;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  padding: 10px;
+}
+.search-history-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+
+.search-history-dropdown::-webkit-scrollbar-thumb {
+  background: #d4af37;
+  border-radius: 10px;
+}
+@media (max-width: 768px) {
+
+  /* Cualquier contenedor de detalle de producto */
+  .product-detail-container,
+  .product-info,
+  .product-details,
+  .details-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    box-sizing: border-box;
+  }
+
+  /* Si usas grid para imagen + detalle */
+  .product-layout,
+  .product-grid {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+}
