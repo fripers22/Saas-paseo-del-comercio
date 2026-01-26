@@ -21,7 +21,9 @@ const isPublicRoute = createRouteMatcher([
   "/plazoleta/(.*)",
   "/tienda/(.*)",
   "/store/(.*)",
-  "/producto/(.*)", // ← Productos compartibles (URLs públicas)
+  "/producto/(.*)",
+  "/filtros(.*)",
+  "/organizacion(.*)", // ← Productos compartibles (URLs públicas) // ← Productos compartibles (URLs públicas)
   "/api/plazoletas(.*)",
   "/api/contactos-empresa(.*)",
   "/api/redes-sociales(.*)",

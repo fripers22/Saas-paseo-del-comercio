@@ -116,7 +116,9 @@ export function ProductDetailModal({
   }, [productProp, isOpen]);
 
   // Adaptador: Normalizar el producto para que funcione con ambos formatos
-  const product = productData ?? productProp;
+const product = productData ?? productProp;
+
+
   const normalizedProduct = product
     ? {
         ...product,
@@ -303,12 +305,11 @@ export function ProductDetailModal({
   console.log("🔍 [ProductDetailModal] isOpen:", isOpen, "product:", product);
   if (!isOpen) return null;
 
-  // Mostrar estado de carga SOLO SI:
-  // - Está cargando Y no tiene datos previos
-  // - O no tiene ningún producto
-  if ((isLoadingProduct && !product) || !product) {
-    return <LoadingTransition isVisible={true} isDark={isDark} />;
-  }
+if (isLoadingProduct && !product) {
+  return <LoadingTransition isVisible={true} isDark={isDark} />;
+}
+
+
 
   // Mostrar error si hubo problema al cargar
   if (productError) {
