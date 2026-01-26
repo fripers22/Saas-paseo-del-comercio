@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useTheme } from "../../../../../shared/context/ThemeContext";
 // CSS importado en _app.jsx
 
@@ -17,6 +17,7 @@ const PlazaCard = ({
 }) => {
   const { isDark } = useTheme();
   const isClickable = onClick !== undefined;
+  const timeoutRef = useRef(null);
 
   const [imageError, setImageError] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -44,7 +45,14 @@ const PlazaCard = ({
     setImageError(false);
     setFallbackAttempt(0);
     setIsLoading(!!image);
-  }, [image]);
+
+    // Limpiar timeout anterior si existe
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [image, name]);
 
   // Generar posibles fallbacks para una imagen
   const getImageFallbacks = (imgUrl) => {
@@ -77,8 +85,10 @@ const PlazaCard = ({
     const failedSrc = e.target.src;
     console.warn(
       `⚠️ [PLAZA CARD] Error cargando imagen para ${name}:`,
-      failedSrc,
+      failedSrc
     );
+
+    setIsLoading(false); // Detener loading inmediatamente
 
     // Generar posibles fallbacks
     const fallbacks = getImageFallbacks(failedSrc);
@@ -87,12 +97,16 @@ const PlazaCard = ({
       // Intentar siguiente fallback
       const nextImage = fallbacks[fallbackAttempt];
       console.log(
-        `🔄 [PLAZA CARD] Intentando fallback ${fallbackAttempt + 1}: ${nextImage}`,
+        `🔄 [PLAZA CARD] Intentando fallback ${fallbackAttempt + 1}: ${nextImage}`
       );
       setCurrentImageSrc(nextImage);
       setFallbackAttempt((prev) => prev + 1);
+      setIsLoading(true); // Volver a mostrar loading para el siguiente intento
     } else {
       // No hay más fallbacks
+      console.error(
+        `❌ [PLAZA CARD] Se agotaron todos los intentos para ${name}`
+      );
       setImageError(true);
       setIsLoading(false);
     }
@@ -100,9 +114,17 @@ const PlazaCard = ({
 
   // Manejar carga exitosa de imagen
   const handleImageLoad = () => {
-    console.log(`✅ [PLAZA CARD] Imagen cargada para ${name}`);
+    console.log(`✅ [PLAZA CARD] Imagen cargada exitosamente para ${name}:`, currentImageSrc);
+    
+    // Limpiar timeout inmediatamente cuando carga
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    
     setImageError(false);
-    setIsLoading(false);
+    setIsLoading(false); // Mostrar imagen INMEDIATAMENTE
+    setFallbackAttempt(0); // Resetear contador si cargó exitosamente
   };
 
   return (
@@ -151,25 +173,10 @@ const PlazaCard = ({
               onError={handleImageError}
               onLoad={handleImageLoad}
               style={{
-                opacity: isLoading ? 0 : 1,
+                opacity: 1, // Siempre visible, no esconder mientras carga
                 transition: "opacity 0.3s ease",
               }}
             />
-            {isLoading && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: "50%",
-                  left: "50%",
-                  transform: "translate(-50%, -50%)",
-                  fontSize: "1.5rem",
-                  opacity: 0.5,
-                  color: "#ffffff",
-                }}
-              >
-                ...
-              </div>
-            )}
           </div>
         ) : imageError ? (
           // Fallback simple si la imagen falla

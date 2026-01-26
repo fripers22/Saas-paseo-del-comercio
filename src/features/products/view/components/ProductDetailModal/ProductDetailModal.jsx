@@ -125,7 +125,9 @@ export function ProductDetailModal({
   }, [productProp, isOpen]);
 
   // Adaptador: Normalizar el producto para que funcione con ambos formatos
-  const product = productData ?? productProp;
+const product = productData ?? productProp;
+
+
   const normalizedProduct = product
     ? {
         ...product,

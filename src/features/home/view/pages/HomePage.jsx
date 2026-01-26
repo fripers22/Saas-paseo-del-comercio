@@ -27,7 +27,6 @@ const HomePage = () => {
   // Estados para manejo responsivo y fondo
   const [isMobile, setIsMobile] = useState(false);
   const [backgroundImage, setBackgroundImage] = useState("");
-  const [imageLoaded, setImageLoaded] = useState(false);
   const [pisoActual, setPisoActual] = useState(1);
   const [organizaciones, setOrganizaciones] = useState([]);
   const [isLoadingOrgs, setIsLoadingOrgs] = useState(false);
@@ -118,11 +117,9 @@ const HomePage = () => {
       // En móvil, usar imagen optimizada para móvil
       if (mobile) {
         setBackgroundImage("/assets/ImagesBackgroundHome/interior-mobile.avif");
-        setImageLoaded(false);
       } else {
         // En desktop, intentar cargar imagen de fondo
         setBackgroundImage("/assets/ImagesBackgroundHome/interior.avif");
-        setImageLoaded(false);
       }
     };
 
@@ -140,14 +137,12 @@ const HomePage = () => {
 
     const img = new Image();
     img.onload = () => {
-      setImageLoaded(true);
-      console.log("✅ Imagen de fondo cargada");
+      console.log("✅ Imagen de fondo cargada:", backgroundImage);
     };
     img.onerror = () => {
-      console.warn("⚠️ Error cargando imagen de fondo, usando gradiente");
-      setBackgroundImage("");
-      setImageLoaded(true);
+      console.warn("⚠️ Error cargando imagen de fondo:", backgroundImage);
     };
+    
     img.src = backgroundImage;
   }, [backgroundImage]);
 
@@ -199,7 +194,7 @@ const HomePage = () => {
     width: "100%",
     height: "100vh",
     position: "relative",
-    overflow: "hidden",
+    overflow: "visible",
     backgroundColor: isDark ? "#0a0a0a" : "#f5f5f5",
     display: "flex",
     flexDirection: "column",
@@ -212,17 +207,13 @@ const HomePage = () => {
     width: "100%",
     height: "100%",
     backgroundImage: backgroundImage ? `url('${backgroundImage}')` : "none",
-    backgroundColor: backgroundImage
-      ? "transparent"
-      : isDark
-        ? "linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%)"
-        : "linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%)",
+    backgroundColor: isDark
+      ? "linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%)"
+      : "linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%)",
     backgroundSize: "cover",
     backgroundPosition: "center",
     backgroundRepeat: "no-repeat",
-    backgroundAttachment: isMobile ? "scroll" : "fixed",
-    opacity: imageLoaded ? 1 : 0,
-    transition: "opacity 0.5s ease",
+    backgroundAttachment: "fixed",
     zIndex: 1,
   };
 
@@ -234,10 +225,10 @@ const HomePage = () => {
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    justifyContent: "center",
-    paddingTop: isMobile ? "20px" : "20px",
+    justifyContent: "flex-start",
+    paddingTop: isMobile ? "20px" : "40px",
     boxSizing: "border-box",
-    overflow: "hidden",
+    overflow: "visible",
   };
 
   // Estilos responsivos para el ascensor
@@ -264,6 +255,7 @@ const HomePage = () => {
         transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
       };
     }
+    // Desktop - Usar clases CSS en lugar de estilos inline
     return {
       position: "absolute",
       left: "0px",
@@ -355,6 +347,7 @@ const HomePage = () => {
       <div style={contentStyle}>
         {/* Indicador de Ascensor - Desktop: Lado Izquierdo / Mobile: Bottom */}
         <div
+          className={!isMobile ? "elevator-container" : ""}
           style={getElevatorContainerStyle()}
           onMouseEnter={(e) => {
             if (!isMobile) {
@@ -371,6 +364,7 @@ const HomePage = () => {
         >
           {/* Piso 2 - Organizaciones */}
           <div
+            className={!isMobile ? "floor-button" : ""}
             style={{
               width: isMobile ? "50px" : "60px",
               height: isMobile ? "50px" : "60px",
@@ -390,7 +384,7 @@ const HomePage = () => {
               position: "relative",
               pointerEvents: isMobile ? "none" : (pisoActual === 2 ? "none" : "auto"),
             }}
-            onClick={!isMobile ? handleNextClick : undefined}
+            onClick={undefined}
             title="Piso 2"
             onMouseEnter={(e) => {
               if (pisoActual !== 2) {
@@ -407,6 +401,7 @@ const HomePage = () => {
           {/* Línea Conectora - Desktop Solo */}
           {!isMobile && (
             <div
+              className="floor-connector-line"
               style={{
                 width: "2px",
                 height: "30px",
@@ -417,6 +412,7 @@ const HomePage = () => {
 
           {/* Piso 1 - Plazoletas */}
           <div
+            className={!isMobile ? "floor-button" : ""}
             style={{
               width: isMobile ? "50px" : "60px",
               height: isMobile ? "50px" : "60px",
@@ -436,7 +432,7 @@ const HomePage = () => {
               position: "relative",
               pointerEvents: isMobile ? "none" : (pisoActual === 1 ? "none" : "auto"),
             }}
-            onClick={!isMobile ? handlePrevClick : undefined}
+            onClick={undefined}
             title="Piso 1"
             onMouseEnter={(e) => {
               if (pisoActual !== 1) {
@@ -456,19 +452,17 @@ const HomePage = () => {
           <>
             {/* Botón izquierdo - Bajar (Desktop) */}
             <button
+              className="elevator-button btn-left"
               onClick={handlePrevClick}
               disabled={pisoActual === 1}
               style={{
                 position: "absolute",
-                left: "450px",
                 top: "calc(50% + 310px)",
                 transform: "translateY(-50%)",
                 background: "none",
                 border: "none",
                 cursor: pisoActual === 1 ? "not-allowed" : "pointer",
                 zIndex: 100,
-                width: "100px",
-                height: "100px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -497,19 +491,17 @@ const HomePage = () => {
 
             {/* Botón derecho - Subir (Desktop) */}
             <button
+              className="elevator-button btn-right"
               onClick={handleNextClick}
               disabled={pisoActual === 2}
               style={{
                 position: "absolute",
-                right: "440px",
                 top: "calc(50% + 310px)",
                 transform: "translateY(-50%)",
                 background: "none",
                 border: "none",
                 cursor: pisoActual === 2 ? "not-allowed" : "pointer",
                 zIndex: 100,
-                width: "100px",
-                height: "100px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",

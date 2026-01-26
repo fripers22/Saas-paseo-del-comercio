@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import CreateProductModal from '../../../../store/view/components/CreateProductModal';
 import { ProductCard } from '../../../category/view/components/ProductCard/ProductCard';
 import { ProductDetailModal, useProductModal } from '../../../products';
+import { getProductDetails } from '../../../../shared/data/ModalProductos';
 import { getProductsByStore } from '../../../../shared/data/CardsProductos';
 import { useToast } from '../../../../shared/components/Toast';
 import { useUser } from '@clerk/nextjs';
@@ -314,7 +315,19 @@ export default function ProductsSection({ onProductClick }) {
             {/* Overlay con botones de acción (hover effect) */}
             <div className="product-hover-overlay">
               <div className="product-hover-actions">
-                <button className="product-hover-btn view-btn" onClick={e => { e.stopPropagation(); openProductModal(productCard); }} title="Ver detalles">
+
+                <button
+  className="product-hover-btn view-btn"
+  onClick={async (e) => {
+    e.stopPropagation();
+    const fullProduct = await getProductDetails(productCard.id);
+    openProductModal(fullProduct);
+  }}
+  title="Ver detalles"
+>
+
+
+
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                     <circle cx="12" cy="12" r="3"/>
