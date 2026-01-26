@@ -361,10 +361,29 @@ export default function FiltrosPage() {
             isDark={isDark}
             cargando={cargando}
             error={error}
-            onProductClick={(product) => {
-              setSelectedProduct(product);
-              setIsModalOpen(true);
-            }}
+
+onProductClick={(product) => {
+
+  const key = 'viewed_products';
+  const history = JSON.parse(localStorage.getItem(key)) || [];
+
+  const updated = [
+    {
+      id: product.id,
+      nombre: product.nombre,
+      imagen: product.imagen,
+      precio: product.precio
+    },
+    ...history.filter(p => p.id !== product.id)
+  ].slice(0, 6);
+
+  localStorage.setItem(key, JSON.stringify(updated));
+
+  setSelectedProduct(product);
+  setIsModalOpen(true);
+}}
+
+
           />
         </section>
       </div>
