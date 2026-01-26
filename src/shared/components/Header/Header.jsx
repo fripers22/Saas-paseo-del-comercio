@@ -8,6 +8,7 @@ import { useFlexibleTheme } from '../../context/useFlexibleTheme';
 import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
 import filtrosData from '../../data/Filtro/index.js';
 import { NotificationBell } from '../Notifications';
+import { safeLogout } from '../../utils/clerk-error-handler';
 
 export function Header({ onNavigate }) {
   const [mounted, setMounted] = useState(false);
@@ -299,7 +300,7 @@ const handleSearch = (e) => {
     </>
   ) : (
     <div className="header-user">
-      <UserButton
+       <UserButton
         afterSignOutUrl="/"
         appearance={{
           baseTheme: isDark ? "dark" : "light",
@@ -321,6 +322,13 @@ const handleSearch = (e) => {
               color: isDark ? "#d4af37" : "#8b5cf6",
             },
           },
+        }}
+        signOutOptions={{
+          redirectUrl: "/",
+          callback: async () => {
+            // Usar safeLogout para evitar errores de JSON parsing
+            await safeLogout();
+          }
         }}
       >
         {hasStore === true && (

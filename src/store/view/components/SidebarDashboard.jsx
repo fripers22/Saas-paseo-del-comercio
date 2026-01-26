@@ -3,6 +3,7 @@ import { useNavigate } from "../../../lib/navigation";
 import { useTheme } from '../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../shared/components/Notifications';
 import { UserButton, useUser } from "@clerk/nextjs";
+import { safeLogout } from '../../../shared/utils/clerk-error-handler';
 
 const SidebarDashboard = ({ 
   onLogout, 
@@ -158,7 +159,7 @@ const SidebarDashboard = ({
           alignItems: 'center',
           position: 'relative'
         }}>
-          <UserButton
+           <UserButton
             afterSignOutUrl="/"
             appearance={{
               baseTheme: isDark ? "dark" : "light",
@@ -213,6 +214,13 @@ const SidebarDashboard = ({
                   fontSize: "12px",
                 },
               },
+            }}
+            signOutOptions={{
+              redirectUrl: "/",
+              callback: async () => {
+                // Usar safeLogout para evitar errores de JSON parsing
+                await safeLogout();
+              }
             }}
           />
         </div>
