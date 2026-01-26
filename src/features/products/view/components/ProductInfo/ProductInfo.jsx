@@ -83,16 +83,9 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   const router = useRouter();
   const { user, isSignedIn, isLoaded } = useUser();
   
-  if (!product) {
-    return (
-      <div className="product-info">
-        <div className="product-info-placeholder">
-          <h2>Información del Producto</h2>
-          <p>No hay información disponible</p>
-        </div>
-      </div>
-    );
-  }
+if (!product || !product.id) {
+  return null;
+}
 
   // Soportar ambas nomenclaturas (camelCase y snake_case)
   const {
@@ -121,6 +114,16 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
     etiquetas = [],
     tienda
   } = product;
+
+  // ⛔ NO renderizar hasta que el producto esté completamente cargado
+if (
+  (!nombre_producto && !name) ||
+  (precio_base === undefined && price === undefined) ||
+  (cantidad === undefined && stock === undefined)
+) {
+  return null; // o un skeleton si quieres
+}
+
   
   // Usar la nomenclatura disponible (prioridad a snake_case)
   const productName = nombre_producto || name || 'Producto sin nombre';
