@@ -20,6 +20,7 @@
  */
 
 import React, { useEffect, useState } from "react";
+import { useTracking } from '@/shared/hooks/useTracking';
 // CSS importado en _app.jsx
 
 /**
@@ -50,6 +51,9 @@ const FacebookIcon = () => (
 );
 
 const ProductModal = ({ product, store, isOpen, onClose }) => {
+  // Hook de tracking para estadísticas
+  const { trackView, trackContact, trackShare, trackInstagram, trackFacebook } = useTracking();
+
   // Estado para controlar qué imagen está seleccionada en la galería (índice)
   const [selectedImage, setSelectedImage] = useState(0);
 
@@ -58,6 +62,13 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
 
   // Estados para reseñas
   const [reviews, setReviews] = useState([]);
+
+  // Trackear visualización del producto al abrir el modal
+  useEffect(() => {
+    if (isOpen && product?.id && store?.id) {
+      trackView(product.id, store.id);
+    }
+  }, [isOpen, product?.id, store?.id, trackView]);
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [reviewForm, setReviewForm] = useState({
     nombre_usuario: "",
@@ -240,6 +251,9 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
       return;
     }
 
+    // Trackear click en WhatsApp
+    trackContact(product?.id, store?.id);
+
     // Crear mensaje personalizado con nombre y precio del producto
     const message = `Hola! Estoy interesado en el producto: ${product.name} (${formatPrice(product.price)})`;
     // URL de WhatsApp Web/App con número internacional y mensaje codificado
@@ -254,6 +268,9 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
   const handleInstagram = () => {
     const instagram = store?.instagram;
     if (instagram) {
+      // Trackear click en Instagram
+      trackInstagram(product?.id, store?.id);
+
       window.open(
         `https://instagram.com/${instagram.replace("@", "")}`,
         "_blank",
@@ -269,6 +286,9 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
   const handleFacebook = () => {
     const facebook = store?.facebook;
     if (facebook) {
+      // Trackear click en Facebook
+      trackFacebook(product?.id, store?.id);
+
       // Si ya es una URL completa (empieza con http), usarla directamente
       // Si no, construir URL completa con facebook.com
       window.open(
@@ -286,6 +306,9 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
    * Muestra el ícono de confirmación (✓) por 2 segundos
    */
   const handleShare = async () => {
+    // Trackear compartir producto
+    trackShare(product?.id, store?.id);
+
     // Generar URL única del producto para compartir
     const productUrl = `${window.location.origin}/producto/${product.id}`;
     try {

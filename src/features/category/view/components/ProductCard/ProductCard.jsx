@@ -1,11 +1,47 @@
+import { useEffect, useRef } from 'react';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
+import { useTracking } from '@/shared/hooks/useTracking';
 // CSS importado en _app.jsx
 
 export function ProductCard({ product, formatPrice, onClick }) {
   const { isDark } = useTheme();
+  const { trackView } = useTracking();
+  const cardRef = useRef(null);
+  const hasTracked = useRef(false);
+  
+  // Trackear visualización cuando el producto es visible en viewport
+  useEffect(() => {
+    if (!product?.id || hasTracked.current) return;
+    
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !hasTracked.current) {
+            hasTracked.current = true;
+            trackView(product.id, product.storeId);
+          }
+        });
+      },
+      {
+        threshold: 0.5, // Se considera visible cuando 50% del producto está en viewport
+        rootMargin: '0px'
+      }
+    );
+    
+    if (cardRef.current) {
+      observer.observe(cardRef.current);
+    }
+    
+    return () => {
+      if (cardRef.current) {
+        observer.unobserve(cardRef.current);
+      }
+    };
+  }, [product?.id, product?.storeId, trackView]);
   
   return (
     <article 
+      ref={cardRef}
       className="product-card"
       onClick={() => onClick(product)}
       role="button"

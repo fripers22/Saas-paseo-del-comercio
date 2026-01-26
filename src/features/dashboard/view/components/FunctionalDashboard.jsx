@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import ProductsSection from './ProductsSection';
-import StatsSection from './StatsSection';
+import StatsSectionNew from './StatsSectionNew';
 import SubscriptionSection from './SubscriptionSection';
 import OrganizationSection from './OrganizationSection';
 import StoreInfoSection from './StoreInfoSection';
@@ -27,7 +27,7 @@ export default function FunctionalDashboard({ activeSection }) {
       case 'productos':
         return <ProductsSection onProductClick={handleProductClick} />;
       case 'estadisticas':
-        return <StatsSection />;
+        return <StatsSectionNew />;
       case 'suscripcion':
         return <SubscriptionSection />;
       case 'organizacion':

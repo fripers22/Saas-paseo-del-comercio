@@ -18,6 +18,7 @@ import LoadingTransition from "../../../../shared/components/LoadingTransition";
 import { getProductDetails } from "../../../../../shared/data/ModalProductos";
 import { useTheme } from "../../../../../shared/context/ThemeContext";
 import { Header } from "../../../../../shared/components/Header/Header";
+import { useTracking } from '@/shared/hooks/useTracking';
 // CSS importado en _app.jsx
 
 export function ProductDetailModal({
@@ -33,6 +34,10 @@ export function ProductDetailModal({
     onClose: typeof onClose,
     productId: typeof productProp === "object" ? productProp?.id : productProp,
   });
+  
+  // Hook de tracking para estadísticas
+  const { trackView } = useTracking();
+  
   const { isDark } = useTheme();
   const [showHeader, setShowHeader] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
@@ -44,6 +49,7 @@ export function ProductDetailModal({
   const [productData, setProductData] = useState(null);
   const [isLoadingProduct, setIsLoadingProduct] = useState(false);
   const [productError, setProductError] = useState(null);
+  const [isInitialLoad, setIsInitialLoad] = useState(true); // Nuevo estado para controlar carga inicial
 
   // Estado para productos sugeridos
   const [suggestedProducts, setSuggestedProducts] = useState([]);
@@ -58,19 +64,20 @@ export function ProductDetailModal({
       isOpen,
     );
 
-
     // Si product es solo un ID (número o string), hacer fetch
     const productId =
       typeof productProp === "object" ? productProp?.id : productProp;
 
     if (!productId || !isOpen) {
       setProductData(null);
+      setIsInitialLoad(true);
       return;
     }
 
     const fetchProductDetails = async () => {
       console.log("🔍 Intentando cargar producto con ID:", productId);
       setIsLoadingProduct(true);
+      setIsInitialLoad(true); // Marcar que estamos en carga inicial
       setProductError(null);
 
       try {
@@ -90,6 +97,7 @@ export function ProductDetailModal({
           } else {
             setProductError("No se pudo cargar el producto");
           }
+          setIsInitialLoad(false);
           return;
         }
 
@@ -109,6 +117,7 @@ export function ProductDetailModal({
         }
       } finally {
         setIsLoadingProduct(false);
+        setIsInitialLoad(false); // Ya no estamos en carga inicial
       }
     };
 
@@ -165,12 +174,37 @@ const product = productData ?? productProp;
       }
     : null;
 
+  // Trackear visualización del producto al abrir el modal
+  useEffect(() => {
+    if (isOpen && normalizedProduct?.id && normalizedProduct?.tienda?.id) {
+      trackView(normalizedProduct.id, normalizedProduct.tienda.id);
+    }
+  }, [isOpen, normalizedProduct?.id, normalizedProduct?.tienda?.id, trackView]);
+
   // Wrapper para onClose con logging
   const handleClose = () => {
     setProductData(null);
     setProductError(null);
+    setIsInitialLoad(true); // Resetear para la próxima apertura
     onClose();
   };
+
+  // Actualizar URL del navegador cuando cambia el producto
+  useEffect(() => {
+    if (!product?.id || !isOpen) {
+      return;
+    }
+
+    // Actualizar la URL sin recargar la página
+    const newUrl = `/producto/${product.id}`;
+    if (window.location.pathname !== newUrl) {
+      window.history.pushState(
+        { productId: product.id },
+        '',
+        newUrl
+      );
+    }
+  }, [product?.id, isOpen]);
 
   // Cargar productos sugeridos cuando el producto cambia
   useEffect(() => {
@@ -305,11 +339,63 @@ const product = productData ?? productProp;
   console.log("🔍 [ProductDetailModal] isOpen:", isOpen, "product:", product);
   if (!isOpen) return null;
 
-if (isLoadingProduct && !product) {
-  return <LoadingTransition isVisible={true} isDark={isDark} />;
-}
+  // Mostrar pantalla de carga completa durante la carga inicial
+  // Esto previene que se vea el contenido parcial mientras se cargan los datos completos
+  if (isInitialLoad || isLoadingProduct) {
+    return (
+      <div 
+        className="product-modal-overlay" 
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: isDark ? 'rgba(0, 0, 0, 0.85)' : 'rgba(0, 0, 0, 0.7)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 9999,
+          margin: 0,
+          padding: 0
+        }}
+      >
+        <div 
+          className="product-modal-loading"
+          style={{
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '1.5rem'
+          }}
+        >
+          <img 
+            src="/assets/loading/cargando.gif" 
+            alt="Cargando..." 
+            style={{
+              width: '80px',
+              height: '80px',
+              mixBlendMode: isDark ? 'lighten' : 'multiply',
+              filter: 'contrast(1.2)'
+            }}
+          />
+          <div style={{ 
+            color: '#ffffff',
+            fontSize: '16px',
+            fontWeight: 500
+          }}>
+            Cargando producto...
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-
+  // Si no hay producto después de cargar, no mostrar nada
+  if (!product) {
+    return null;
+  }
 
   // Mostrar error si hubo problema al cargar
   if (productError) {
@@ -368,8 +454,8 @@ if (isLoadingProduct && !product) {
           style={{
             display: "flex",
             flexDirection: "column",
-            width: "calc(100% - 20px)",
-            maxWidth: "calc(100% - 20px)",
+            width: "100%",
+            maxWidth: "100%",
             margin: 0,
             padding: 0,
           }}
@@ -452,7 +538,7 @@ if (isLoadingProduct && !product) {
           <div
             style={{
               width: "100%",
-              padding: "40px 60px",
+              padding: "0 60px 20px 60px",
               backgroundColor: "var(--card-bg)",
               borderTop: "none",
               marginTop: "0",
@@ -543,6 +629,12 @@ if (isLoadingProduct && !product) {
                       onClick={() => {
                         // Recargar modal con el nuevo producto
                         setProductData(null);
+                        
+                        // Hacer scroll al inicio del modal
+                        if (contentRef.current) {
+                          contentRef.current.scrollTop = 0;
+                        }
+                        
                         const fetchNewProduct = async () => {
                           setIsLoadingProduct(true);
                           try {
