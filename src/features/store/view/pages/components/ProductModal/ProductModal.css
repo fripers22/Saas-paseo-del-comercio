@@ -40,9 +40,9 @@ body:has(.product-modal-overlay) .global-header {
 .product-modal-content {
   background: var(--card-bg);
   border-radius: 16px;
-  max-width: 75%;
-  width: 75%;
-  max-height: 85vh;
+  max-width: 95%;
+  width: 95%;
+  max-height: 90vh;
   height: auto;
   overflow: hidden auto;
   position: relative;
@@ -197,15 +197,18 @@ body:has(.product-modal-overlay) .global-header {
 /* ========== GRID PRINCIPAL ========== */
 .product-modal-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  max-height: 85vh;
+  grid-template-columns: 40% 60%;
+  max-height: 90vh;
   overflow-y: auto;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
 }
 
 /* ========== SECCIÓN DE IMÁGENES ========== */
 .product-modal-image-section {
   background: #f8f9fa;
-  padding: 2rem;
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -294,11 +297,14 @@ body:has(.product-modal-overlay) .global-header {
 
 /* ========== SECCIÓN DE INFORMACIÓN ========== */
 .product-modal-info {
-  padding: 2rem;
+  padding: 2.5rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
   overflow-y: auto;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
 }
 
 .product-modal-header {
@@ -588,6 +594,156 @@ body:has(.product-modal-overlay) .global-header {
   margin-top: 1.5rem;
   padding-top: 1.5rem;
   border-top: 2px solid #e5e7eb;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+/* Sobrescribir estilos de ProductInfo que puedan estar afectando */
+.product-modal-content .product-info,
+.product-modal-content .product-info-tabs-container,
+.product-modal-content .product-info-tabs-content {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.product-modal-content .product-info-tabs-header {
+  width: 100% !important;
+  max-width: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* ========== CONTROL DE ZOOM DEL MODAL ========== */
+/* MODIFICA ESTE ÚNICO VALOR PARA AJUSTAR TODO EL TAMAÑO */
+:root {
+  --modal-zoom: 1; /* 0.75 = 75%, 0.85 = 85%, 1.0 = 100% */
+}
+
+/* ========== AJUSTAR GRID DE RESEÑAS PARA QUE QUEPA EN EL MODAL ========== */
+/* Sobrescribir el grid de 700px + 600px (1300px) a anchos flexibles */
+.product-modal-content .product-reviews-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important; /* Dos columnas iguales y flexibles */
+  gap: 20px !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Ajustar altura fija de los contenedores de reseñas */
+.product-modal-content .product-reviews-grid > div {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+}
+
+/* Asegurar que los contenedores internos no desborden */
+.product-modal-content .product-reviews-grid > div > div {
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 24px !important; /* Reducir padding de 40px a 24px */
+}
+
+/* Ajustar el título del rating (5.0) */
+.product-modal-content .product-reviews-grid div[style*="fontSize: '56px'"] {
+  font-size: 40px !important;
+}
+
+/* Barras de progreso */
+.product-modal-content .product-reviews-grid div[style*="height: '8px'"] {
+  height: 6px !important;
+}
+
+/* Texto de porcentajes y números */
+.product-modal-content .product-reviews-grid span[style*="fontSize: '13px'"],
+.product-modal-content .product-reviews-grid span[style*="fontSize: '14px'"] {
+  font-size: 12px !important;
+}
+
+/* ========== REDUCIR TAMAÑOS DENTRO DEL MODAL ========== */
+/* Sobrescribir todos los tamaños inline del ProductInfo */
+
+/* Títulos h3 */
+.product-modal-content .product-info h3 {
+  font-size: calc(22px * var(--modal-zoom)) !important;
+  margin-bottom: calc(20px * var(--modal-zoom)) !important;
+  padding-bottom: calc(12px * var(--modal-zoom)) !important;
+}
+
+/* Párrafos */
+.product-modal-content .product-info p {
+  font-size: calc(17px * var(--modal-zoom)) !important;
+  line-height: 1.6 !important;
+}
+
+/* Pestañas del header */
+.product-modal-content .product-info-tabs-header button {
+  font-size: calc(16px * var(--modal-zoom)) !important;
+  padding: calc(18px * var(--modal-zoom)) calc(40px * var(--modal-zoom)) !important;
+}
+
+/* Contenido de tabs */
+.product-modal-content .product-info-tabs-content {
+  padding: calc(32px * var(--modal-zoom)) !important;
+}
+
+/* Contenedor de tabs - Reducir gaps */
+.product-modal-content .product-info-tabs-content > div {
+  gap: calc(48px * var(--modal-zoom)) !important;
+}
+
+/* Formularios de reseñas */
+.product-modal-content .product-info input,
+.product-modal-content .product-info textarea {
+  font-size: calc(16px * var(--modal-zoom)) !important;
+  padding: calc(12px * var(--modal-zoom)) !important;
+}
+
+.product-modal-content .product-info label {
+  font-size: calc(14px * var(--modal-zoom)) !important;
+  margin-bottom: calc(8px * var(--modal-zoom)) !important;
+}
+
+.product-modal-content .product-info button[type="submit"] {
+  font-size: calc(16px * var(--modal-zoom)) !important;
+  padding: calc(14px * var(--modal-zoom)) calc(28px * var(--modal-zoom)) !important;
+}
+
+/* Título principal del producto */
+.product-modal-content .product-info h2 {
+  font-size: calc(30px * var(--modal-zoom)) !important;
+}
+
+/* Texto "1 reseña", "4 reseñas", etc */
+.product-modal-content .product-info-tabs-content small,
+.product-modal-content .product-info-tabs-content span {
+  font-size: calc(14px * var(--modal-zoom)) !important;
+}
+
+/* Características/Tags */
+.product-modal-content .product-info [style*="gridTemplateColumns"] {
+  gap: 12px !important;
+}
+
+.product-modal-content .product-info [style*="gridTemplateColumns"] > div {
+  padding: 12px !important;
+  font-size: 13px !important;
+}
+
+/* Estrellas de calificación - Mantener tamaño visible */
+.product-modal-content .product-info [style*="fontSize: '20px'"] {
+  font-size: 16px !important;
+}
+
+/* Reducir imágenes de preview en formulario */
+.product-modal-content .product-info img {
+  max-width: 100%;
+  height: auto;
 }
 
 [data-theme="dark"] .product-modal-reviews {
@@ -622,6 +778,8 @@ body:has(.product-modal-overlay) .global-header {
   padding: 1.25rem;
   border-radius: 12px;
   margin-bottom: 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 [data-theme="dark"] .review-form-container {
@@ -652,6 +810,9 @@ body:has(.product-modal-overlay) .global-header {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
 }
 
 .form-field label {
@@ -660,6 +821,8 @@ body:has(.product-modal-overlay) .global-header {
   font-weight: 600;
   color: #374151;
   margin-bottom: 0.5rem;
+  width: 100% !important;
+  max-width: none !important;
 }
 
 [data-theme="dark"] .form-field label {
@@ -676,6 +839,7 @@ body:has(.product-modal-overlay) .global-header {
   font-family: inherit;
   transition: border-color 0.2s;
   background: white;
+  box-sizing: border-box;
 }
 
 [data-theme="dark"] .form-field input,

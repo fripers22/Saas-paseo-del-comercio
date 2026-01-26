@@ -20,17 +20,28 @@ export const ColorPicker = ({
     const updatePosition = () => {
       if (selectorRef.current) {
         const rect = selectorRef.current.getBoundingClientRect();
-        setPopupPosition({
-          top: rect.bottom + 8,
-          left: rect.left
-        });
+        const isMobile = window.innerWidth <= 768;
+        
+        if (isMobile) {
+          // En móviles, usar posición centrada
+          setPopupPosition({
+            top: '50%',
+            left: '50%'
+          });
+        } else {
+          // En desktop, posicionar en el lado izquierdo del modal
+          setPopupPosition({
+            top: 100,
+            left: 40
+          });
+        }
       }
     };
     
     // Calcular posición inicial
     updatePosition();
     
-    // Actualizar posición cuando se hace scroll
+    // Actualizar posición cuando se hace scroll o resize
     window.addEventListener('scroll', updatePosition, true);
     window.addEventListener('resize', updatePosition);
     
@@ -53,7 +64,6 @@ export const ColorPicker = ({
             className={styles["color-preview"]} 
             style={{ backgroundColor: tagColor }} 
           />
-          <span className={styles["color-selector-text"]}>Color</span>
         </div>
         <IconChevronDown size={16} className={styles["chevron-icon"]} />
       </div>
@@ -62,8 +72,9 @@ export const ColorPicker = ({
         <div 
           className={styles["color-picker-popup"]}
           style={{
-            top: `${popupPosition.top}px`,
-            left: `${popupPosition.left}px`
+            top: typeof popupPosition.top === 'number' ? `${popupPosition.top}px` : popupPosition.top,
+            left: typeof popupPosition.left === 'number' ? `${popupPosition.left}px` : popupPosition.left,
+            transform: typeof popupPosition.top === 'string' ? 'translate(-50%, -50%)' : 'none'
           }}
         >
           <button 
@@ -117,18 +128,6 @@ export const ColorPicker = ({
               />
             </div>
           </div>
-          
-          <button
-            type="button"
-            className={styles["reset-color-btn"]}
-            onClick={() => {
-              setTagColor(DEFAULT_TAG_COLOR);
-              setShowColorPicker(false);
-            }}
-          >
-            <IconX size={12} />
-            Restablecer a negro
-          </button>
         </div>
       )}
     </div>

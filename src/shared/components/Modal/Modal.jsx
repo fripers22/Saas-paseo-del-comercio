@@ -82,23 +82,21 @@ export function ConfirmModal({
   onConfirm, 
   onCancel,
   title, 
-  message,  // SOLO STRINGS
+  message,  // Acepta strings o JSX
   confirmText = "Aceptar", 
   cancelText = "Cancelar",
   type = "question",
-  closableOnOverlay = true
+  closableOnOverlay = true,
+  disabled = false
 }) {
-  // Fuerza a string NO IMPORTA QUÉ
-  const displayMessage = String(message || '');
-
   const handleConfirm = () => {
-    if (onConfirm) {
+    if (onConfirm && !disabled) {
       onConfirm();
     }
   };
 
   const handleCancel = () => {
-    if (onCancel) {
+    if (onCancel && !disabled) {
       onCancel();
     }
   };
@@ -107,22 +105,30 @@ export function ConfirmModal({
     <Modal isOpen={isOpen} onClose={onClose} title={title} type={type} showCloseButton={false} closableOnOverlay={closableOnOverlay}>
       <div className="confirm-modal-content">
         <div className="confirm-message">
-          {displayMessage}
+          {message}
         </div>
         <div className="confirm-buttons">
           <button 
             className="confirm-btn confirm-btn--cancel" 
             onClick={handleCancel}
+            disabled={disabled}
+            style={{
+              opacity: disabled ? 0.6 : 1,
+              cursor: disabled ? 'not-allowed' : 'pointer'
+            }}
           >
             {cancelText}
           </button>
           <button 
             className="confirm-btn confirm-btn--confirm" 
             onClick={handleConfirm}
+            disabled={disabled}
             style={{ 
               backgroundColor: type === 'error' ? '#F44336' : 
                             type === 'warning' ? '#FF9800' : 
-                            type === 'success' ? '#4CAF50' : '#2196F3'
+                            type === 'success' ? '#4CAF50' : '#2196F3',
+              opacity: disabled ? 0.6 : 1,
+              cursor: disabled ? 'not-allowed' : 'pointer'
             }}
           >
             {confirmText}

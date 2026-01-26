@@ -34,12 +34,9 @@ export function UserSyncProvider({ children }) {
         setIsSyncing(true);
         setSyncError(null);
         
-        console.log('🔄 Sincronizando usuario con base de datos...');
         await syncUserWithDatabase(user);
-        console.log('✅ Usuario sincronizado correctamente');
         
       } catch (error) {
-        console.error('❌ Error sincronizando usuario:', error);
         setSyncError(error.message);
       } finally {
         setIsSyncing(false);
@@ -49,11 +46,8 @@ export function UserSyncProvider({ children }) {
     syncUser();
   }, [user?.id, isLoaded, isSignedIn]);
 
-  // Opcional: Mostrar error si la sincronización falla
-  if (syncError) {
-    console.warn('⚠️ Error de sincronización:', syncError);
-    // Puedes mostrar un mensaje al usuario si lo deseas
-  }
+  // Opcional: Mostrar error si la sincronización falla (silencioso)
+  // syncError está disponible si necesitas mostrarlo al usuario
 
   return children;
 }

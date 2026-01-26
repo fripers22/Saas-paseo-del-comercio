@@ -1,0 +1,419 @@
+import filtrosData from '../../src/shared/data/Filtro/index';
+import { useState } from 'react';
+
+export default function FilterSidebar({
+  filtrosActivos,
+  rangoPrecio,
+  busquedaProducto,
+  isDark,
+  onFiltroChange,
+  onRangoPrecioChange,
+  onBusquedaChange,
+  onLimpiarFiltros
+}) {
+  const [expandedSections, setExpandedSections] = useState({
+    busqueda: true,
+    precio: true,
+    categorias: true
+  });
+
+  const toggleSection = (section) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
+  };
+
+  return (
+    <aside style={{ 
+      background: isDark ? '#1a1a1a' : '#ffffff', 
+      padding: '1.2rem', 
+      borderRadius: '16px', 
+      boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.4)' : '0 8px 24px rgba(0,0,0,0.08)',
+      color: isDark ? '#e5e7eb' : '#333',
+      height: 'fit-content',
+      position: 'sticky',
+      top: '60px',
+      border: `1px solid ${isDark ? '#2d2d2d' : '#e8e8e8'}`,
+      transition: 'all 0.3s ease',
+      backdropFilter: 'blur(10px)',
+      backgroundColor: isDark ? 'rgba(26,26,26,0.95)' : 'rgba(255,255,255,0.95)'
+    }}>
+      <h2 style={{ 
+        color: isDark ? '#f3f4f6' : '#111', 
+        marginBottom: '1.5rem',
+        fontSize: '1.3rem',
+        fontWeight: '700',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '0.5rem'
+      }}>
+        🔍 Filtrar
+      </h2>
+      
+      {/* Búsqueda */}
+      <div style={{ marginBottom: '1.5rem' }}>
+        <div 
+          onClick={() => toggleSection('busqueda')}
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            cursor: 'pointer',
+            marginBottom: '1rem',
+            padding: '0.75rem',
+            background: isDark ? '#0f0f0f' : '#f9f9f9',
+            borderRadius: '10px',
+            transition: 'all 0.2s ease',
+            border: `1px solid ${isDark ? '#2d2d2d' : '#e8e8e8'}`
+          }}
+        >
+          <h3 style={{ 
+            color: isDark ? '#f3f4f6' : '#222', 
+            fontSize: '0.95rem', 
+            fontWeight: '600',
+            margin: 0
+          }}>
+            Producto
+          </h3>
+          <span style={{
+            color: '#d4af37',
+            fontSize: '1.2rem',
+            transform: expandedSections.busqueda ? 'rotate(0deg)' : 'rotate(-90deg)',
+            transition: 'transform 0.3s ease'
+          }}>
+            ▼
+          </span>
+        </div>
+        
+        {expandedSections.busqueda && (
+          <input
+            type="text"
+            placeholder="Buscar producto..."
+            value={busquedaProducto}
+            onChange={(e) => onBusquedaChange(e.target.value)}
+            style={{ 
+              width: '100%',
+              padding: '0.75rem', 
+              border: `2px solid ${isDark ? '#2d2d2d' : '#e0e0e0'}`,
+              borderRadius: '10px',
+              background: isDark ? '#0f0f0f' : '#f8f8f8',
+              color: isDark ? '#e5e7eb' : '#333',
+              fontSize: '0.95rem',
+              transition: 'all 0.2s ease',
+              outline: 'none',
+              boxSizing: 'border-box'
+            }}
+            onFocus={(e) => {
+              e.target.style.borderColor = '#d4af37';
+              e.target.style.boxShadow = '0 0 0 3px rgba(212,175,55,0.1)';
+            }}
+            onBlur={(e) => {
+              e.target.style.borderColor = isDark ? '#2d2d2d' : '#e0e0e0';
+              e.target.style.boxShadow = 'none';
+            }}
+          />
+        )}
+      </div>
+      
+      {/* Rango de Precio */}
+      <div style={{ marginBottom: '1.5rem' }}>
+        <div 
+          onClick={() => toggleSection('precio')}
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            cursor: 'pointer',
+            marginBottom: '1rem',
+            padding: '0.75rem',
+            background: isDark ? '#0f0f0f' : '#f9f9f9',
+            borderRadius: '10px',
+            transition: 'all 0.2s ease',
+            border: `1px solid ${isDark ? '#2d2d2d' : '#e8e8e8'}`
+          }}
+        >
+          <h3 style={{ 
+            color: isDark ? '#f3f4f6' : '#222', 
+            fontSize: '0.95rem', 
+            fontWeight: '600',
+            margin: 0
+          }}>
+            Precio
+          </h3>
+          <span style={{
+            color: '#d4af37',
+            fontSize: '1.2rem',
+            transform: expandedSections.precio ? 'rotate(0deg)' : 'rotate(-90deg)',
+            transition: 'transform 0.3s ease'
+          }}>
+            ▼
+          </span>
+        </div>
+
+        {expandedSections.precio && (
+          <>
+            <div style={{ 
+              background: isDark ? '#0f0f0f' : '#f8f8f8', 
+              padding: '1rem',
+              borderRadius: '10px',
+              marginBottom: '1rem',
+              border: `1px solid ${isDark ? '#2d2d2d' : '#e8e8e8'}`
+            }}>
+              <p style={{ color: '#d4af37', fontWeight: '700', marginBottom: '0.5rem', fontSize: '0.95rem' }}>
+                ${rangoPrecio[0].toLocaleString('en-US')} - ${rangoPrecio[1].toLocaleString('en-US')}
+              </p>
+            </div>
+            
+            {/* Inputs numéricos */}
+            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+              <div style={{ flex: 1 }}>
+                <label style={{ fontSize: '0.75rem', color: isDark ? '#9ca3af' : '#666', display: 'block', marginBottom: '0.4rem', fontWeight: '600' }}>
+                  Mín.
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="10000000"
+                  value={rangoPrecio[0]}
+                  onChange={(e) => {
+                    const val = Math.max(0, Math.min(Number(e.target.value), rangoPrecio[1]));
+                    onRangoPrecioChange(val, rangoPrecio[1]);
+                  }}
+                  style={{
+                    width: '100%',
+                    padding: '0.6rem',
+                    border: `2px solid ${isDark ? '#2d2d2d' : '#e0e0e0'}`,
+                    borderRadius: '8px',
+                    background: isDark ? '#0f0f0f' : '#f8f8f8',
+                    color: isDark ? '#e5e7eb' : '#333',
+                    fontSize: '0.9rem',
+                    transition: 'all 0.2s ease',
+                    boxSizing: 'border-box'
+                  }}
+                />
+              </div>
+              <div style={{ flex: 1 }}>
+                <label style={{ fontSize: '0.75rem', color: isDark ? '#9ca3af' : '#666', display: 'block', marginBottom: '0.4rem', fontWeight: '600' }}>
+                  Máx.
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="10000000"
+                  value={rangoPrecio[1]}
+                  onChange={(e) => {
+                    const val = Math.max(rangoPrecio[0], Math.min(Number(e.target.value), 10000000));
+                    onRangoPrecioChange(rangoPrecio[0], val);
+                  }}
+                  style={{
+                    width: '100%',
+                    padding: '0.6rem',
+                    border: `2px solid ${isDark ? '#2d2d2d' : '#e0e0e0'}`,
+                    borderRadius: '8px',
+                    background: isDark ? '#0f0f0f' : '#f8f8f8',
+                    color: isDark ? '#e5e7eb' : '#333',
+                    fontSize: '0.9rem',
+                    transition: 'all 0.2s ease',
+                    boxSizing: 'border-box'
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Range Sliders */}
+            <div style={{ position: 'relative', marginBottom: '0.5rem' }}>
+              <style jsx>{`
+                input[type='range'] {
+                  -webkit-appearance: none;
+                  appearance: none;
+                  width: 100%;
+                  height: 6px;
+                  border-radius: 3px;
+                  background: ${isDark ? '#2d2d2d' : '#e5e7eb'};
+                  outline: none;
+                  position: absolute;
+                  top: 50%;
+                  transform: translateY(-50%);
+                }
+                input[type='range']::-webkit-slider-thumb {
+                  -webkit-appearance: none;
+                  appearance: none;
+                  width: 18px;
+                  height: 18px;
+                  border-radius: 50%;
+                  background: #d4af37;
+                  cursor: pointer;
+                  border: 2px solid ${isDark ? '#1a1a1a' : '#ffffff'};
+                  box-shadow: 0 2px 8px rgba(212,175,55,0.4);
+                  transition: all 0.2s ease;
+                }
+                input[type='range']::-webkit-slider-thumb:hover {
+                  transform: scale(1.2);
+                  box-shadow: 0 4px 12px rgba(212,175,55,0.6);
+                }
+                input[type='range']::-moz-range-thumb {
+                  width: 18px;
+                  height: 18px;
+                  border-radius: 50%;
+                  background: #d4af37;
+                  cursor: pointer;
+                  border: 2px solid ${isDark ? '#1a1a1a' : '#ffffff'};
+                  box-shadow: 0 2px 8px rgba(212,175,55,0.4);
+                  transition: all 0.2s ease;
+                }
+              `}</style>
+              <input
+                type="range"
+                min="0"
+                max="10000000"
+                value={rangoPrecio[0]}
+                onChange={(e) => {
+                  const val = Math.min(Number(e.target.value), rangoPrecio[1]);
+                  onRangoPrecioChange(val, rangoPrecio[1]);
+                }}
+              />
+              <input
+                type="range"
+                min="0"
+                max="10000000"
+                value={rangoPrecio[1]}
+                onChange={(e) => {
+                  const val = Math.max(rangoPrecio[0], Number(e.target.value));
+                  onRangoPrecioChange(rangoPrecio[0], val);
+                }}
+              />
+            </div>
+          </>
+        )}
+      </div>
+      
+      {/* Categorías */}
+      <div style={{ marginBottom: '2rem' }}>
+        <div 
+          onClick={() => toggleSection('categorias')}
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            cursor: 'pointer',
+            marginBottom: '1rem',
+            padding: '0.75rem',
+            background: isDark ? '#0f0f0f' : '#f9f9f9',
+            borderRadius: '10px',
+            transition: 'all 0.2s ease',
+            border: `1px solid ${isDark ? '#2d2d2d' : '#e8e8e8'}`
+          }}
+        >
+          <h3 style={{ 
+            color: isDark ? '#f3f4f6' : '#222', 
+            fontSize: '0.95rem', 
+            fontWeight: '600',
+            margin: 0
+          }}>
+            Categorías
+          </h3>
+          <span style={{
+            color: '#d4af37',
+            fontSize: '1.2rem',
+            transform: expandedSections.categorias ? 'rotate(0deg)' : 'rotate(-90deg)',
+            transition: 'transform 0.3s ease'
+          }}>
+            ▼
+          </span>
+        </div>
+
+        {expandedSections.categorias && (
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: '1fr 1fr',
+            gap: '0.75rem'
+          }}>
+            {filtrosData.categorias.map(categoria => (
+              <button
+                key={categoria.id}
+                onClick={() => onFiltroChange('categoria', 
+                  filtrosActivos.categoria === categoria.valor ? '' : categoria.valor
+                )}
+                style={{ 
+                  padding: '0.8rem',
+                  height: '44px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: filtrosActivos.categoria === categoria.valor 
+                    ? '#d4af37' 
+                    : isDark ? '#2d2d2d' : '#f5f5f5',
+                  color: filtrosActivos.categoria === categoria.valor 
+                    ? '#000000' 
+                    : isDark ? '#e5e7eb' : '#333',
+                  border: `2px solid ${filtrosActivos.categoria === categoria.valor ? '#d4af37' : isDark ? '#3a3a3a' : '#e8e8e8'}`,
+                  borderRadius: '10px',
+                  cursor: 'pointer',
+                  transition: 'all 0.25s ease',
+                  fontSize: '0.85rem',
+                  fontWeight: filtrosActivos.categoria === categoria.valor ? '700' : '600',
+                  textAlign: 'center',
+                  boxShadow: filtrosActivos.categoria === categoria.valor 
+                    ? '0 4px 12px rgba(212,175,55,0.3)' 
+                    : 'none',
+                  transform: filtrosActivos.categoria === categoria.valor ? 'scale(1.02)' : 'scale(1)',
+                  letterSpacing: '0.3px',
+                  whiteSpace: 'nowrap'
+                }}
+                onMouseOver={(e) => {
+                  if (filtrosActivos.categoria !== categoria.valor) {
+                    e.target.style.background = isDark ? '#3a3a3a' : '#efefef';
+                    e.target.style.transform = 'scale(1.05)';
+                    e.target.style.borderColor = isDark ? '#4a4a4a' : '#ddd';
+                    e.target.style.boxShadow = isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 2px 8px rgba(0,0,0,0.1)';
+                  }
+                }}
+                onMouseOut={(e) => {
+                  if (filtrosActivos.categoria !== categoria.valor) {
+                    e.target.style.background = isDark ? '#2d2d2d' : '#f5f5f5';
+                    e.target.style.transform = 'scale(1)';
+                    e.target.style.borderColor = isDark ? '#3a3a3a' : '#e8e8e8';
+                    e.target.style.boxShadow = 'none';
+                  }
+                }}
+              >
+                {categoria.nombre}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      
+      {/* Botón Limpiar */}
+      <button 
+        onClick={onLimpiarFiltros}
+        style={{
+          width: '100%',
+          padding: '0.85rem',
+          background: '#d4af37',
+          color: '#000000',
+          border: 'none',
+          borderRadius: '10px',
+          cursor: 'pointer',
+          fontSize: '0.95rem',
+          fontWeight: '700',
+          transition: 'all 0.2s ease',
+          boxShadow: '0 4px 12px rgba(212,175,55,0.2)'
+        }}
+        onMouseOver={(e) => {
+          e.target.style.background = '#c19a1f';
+          e.target.style.transform = 'translateY(-2px)';
+          e.target.style.boxShadow = '0 6px 20px rgba(212,175,55,0.3)';
+        }}
+        onMouseOut={(e) => {
+          e.target.style.background = '#d4af37';
+          e.target.style.transform = 'translateY(0)';
+          e.target.style.boxShadow = '0 4px 12px rgba(212,175,55,0.2)';
+        }}
+      >
+        ✨ Limpiar Filtros
+      </button>
+    </aside>
+  );
+}

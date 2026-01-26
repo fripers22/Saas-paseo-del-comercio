@@ -22,21 +22,8 @@ const supabaseAdmin = createClient(
   }
 );
 
-// Mapeo de categorías (inglés → español)
-const CATEGORY_MAPPING = {
-  'technology': 'Tecnología',
-  'tech': 'Tecnología',
-  'automotive': 'Automotriz',
-  'fashion': 'Moda',
-  'food': 'Alimentos',
-  'toys': 'Juguetería',
-  'beauty': 'Belleza',
-  'sports': 'Deportes',
-  'home': 'Hogar',
-  'health': 'Salud',
-  'services': 'Servicios',
-  'professional': 'Profesionales'
-};
+// Ya no usamos mapeo hardcodeado, las plazoletas crean categorías con su propio nombre
+// El trigger de la BD sincroniza automáticamente plazoleta.nombre → categoria.nombre
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -44,7 +31,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { categoria, search, destacadas, limit } = req.query;
+    const { categoria, search, destacadas, limit, id_propietario } = req.query;
 
     let query = supabaseAdmin
       .from('tienda')
@@ -54,6 +41,8 @@ export default async function handler(req, res) {
         descripcion,
         redes_sociales,
         fecha_creacion,
+        organizacion_id,
+        id_propietario,
         imagen_tienda!imagen_tienda_tienda_id_fkey (
           url_imagen,
           tipo_imagen,
@@ -61,16 +50,25 @@ export default async function handler(req, res) {
         )
       `);
 
+    // Filtro por propietario
+    if (id_propietario) {
+      query = query.eq('id_propietario', parseInt(id_propietario));
+    }
+
     // Filtro por categoría: tiendas que tengan al menos un producto de esa categoría
     if (categoria) {
-      const nombreCategoria = CATEGORY_MAPPING[categoria.toLowerCase()] || categoria;
+      // Usar el nombre de categoría directamente (sin mapeo)
+      console.log('🔍 Buscando tiendas para categoría:', categoria);
       
-      // Obtener ID de la categoría
+      // Obtener ID de la categoría usando el nombre exacto
       const { data: categoriaData, error: catError } = await supabaseAdmin
         .from('categoria')
         .select('id')
-        .eq('nombre', nombreCategoria)
+        .ilike('nombre', categoria)
         .single();
+
+      console.log('📌 Categoría encontrada:', categoriaData);
+      if (catError) console.log('❌ Error al obtener categoría:', catError);
 
       if (catError || !categoriaData) {
         console.error('Error al obtener categoría:', catError);
@@ -78,11 +76,15 @@ export default async function handler(req, res) {
       }
 
       // Subconsulta para obtener tiendas con productos de esa categoría
+      // ✅ Solo incluir productos publicados para mostrar tiendas activas
       const { data: tiendasConProductos, error: tiendasError } = await supabaseAdmin
         .from('producto')
-        .select('tienda_id')
+        .select('tienda_id, estado_producto')
         .eq('categoria_id', categoriaData.id)
         .eq('estado_producto', 'publicado');
+
+      console.log('🏪 Tiendas con productos publicados en categoría:', tiendasConProductos?.length, 'productos:', tiendasConProductos);
+      if (tiendasError) console.log('❌ Error:', tiendasError);
 
       if (tiendasError) {
         console.error('Error al obtener tiendas con productos:', tiendasError);
@@ -130,7 +132,6 @@ export default async function handler(req, res) {
     const { data, error } = await query;
 
     if (error) {
-      console.error('Error al obtener tiendas:', error);
       return res.status(500).json({ 
         error: 'Error al obtener tiendas',
         details: error.message 
@@ -152,6 +153,8 @@ export default async function handler(req, res) {
         description: t.descripcion, // Alias para compatibilidad
         redesSociales: t.redes_sociales,
         fechaCreacion: t.fecha_creacion,
+        organizacion_id: t.organizacion_id,
+        id_propietario: t.id_propietario,
         logo: logoImage?.url_imagen || null,
         image: logoImage?.url_imagen || null // Alias para compatibilidad
       };
@@ -164,7 +167,6 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('Error en /api/tiendas:', error);
     return res.status(500).json({ 
       error: 'Error interno del servidor',
       details: error.message 

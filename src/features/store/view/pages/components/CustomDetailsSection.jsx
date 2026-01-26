@@ -22,8 +22,8 @@ const CustomDetailsSection = ({
     <div className={styles.section}>
       <div className={styles.header}>
         <div className={styles.headerContent}>
-          <h3>ℹ️ Información Extra ({customDetails.length}/{maxDetails})</h3>
-          <p>Crea cajitas con título y descripción para agregar información adicional</p>
+          <h3>ℹ️ Características del producto ({customDetails.length}/{maxDetails})</h3>
+          <p>Crea cajitas con título y descripción para resaltar atributos clave</p>
         </div>
       </div>
       
@@ -111,8 +111,8 @@ const CustomDetailsSection = ({
       ) : (
         <div className={styles.emptyDetailsState}>
           <div className={styles.emptyDetailsIcon}>📋</div>
-          <p>No hay información extra personalizada todavía.</p>
-          <p>Agrega información adicional sobre tu producto.</p>
+          <p>No hay características registradas todavía.</p>
+          <p>Agrega más detalles para enriquecer la ficha del producto.</p>
         </div>
       )}
     </div>

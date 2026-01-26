@@ -21,20 +21,8 @@ const supabaseAdmin = createClient(
   }
 );
 
-// Mapeo de categorías (string -> nombre en español)
-const CATEGORY_MAPPING = {
-  'technology': 'Tecnología',
-  'automotive': 'Automotriz',
-  'fashion': 'Moda',
-  'food': 'Alimentos',
-  'toys': 'Juguetería',
-  'beauty': 'Belleza',
-  'sports': 'Deportes',
-  'home': 'Hogar',
-  'health': 'Salud',
-  'services': 'Servicios',
-  'professional': 'Profesionales'
-};
+// Ya no usamos mapeo hardcodeado, las plazoletas crean categorías con su propio nombre
+// El trigger de la BD sincroniza automáticamente plazoleta.nombre → categoria.nombre
 
 export default async function handler(req, res) {
   // Solo permitir POST
@@ -43,7 +31,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { category, storeId, status = 'publicado', limit = 500, offset = 0 } = req.body;
+    const { category, storeId, status, limit = 500, offset = 0 } = req.body;
 
     // Si se proporciona una categoría como string, buscar su ID numérico
     let categoriaId = null;
@@ -52,13 +40,11 @@ export default async function handler(req, res) {
       if (typeof category === 'number' || !isNaN(parseInt(category))) {
         categoriaId = parseInt(category);
       } else {
-        // Es un string, buscar el ID de la categoría
-        const categoriaNombre = CATEGORY_MAPPING[category] || category;
-        
+        // Es un string, buscar el ID de la categoría usando el nombre exacto
         const { data: categoriaData, error: catError } = await supabaseAdmin
           .from('categoria')
           .select('id')
-          .eq('nombre', categoriaNombre)
+          .ilike('nombre', category)
           .eq('activa', true)
           .limit(1)
           .single();
@@ -73,7 +59,7 @@ export default async function handler(req, res) {
     }
 
     // Construir query base - SOLO campos MÍNIMOS para las cards
-    // Cards muestran: imagen, nombre, precio, rating, reviewCount
+    // Cards muestran: imagen, nombre, precio, rating, reviewCount, CATEGORÍA, visualizaciones
     let query = supabaseAdmin
       .from('producto')
       .select(`
@@ -82,14 +68,28 @@ export default async function handler(req, res) {
         precio_base,
         calificacion_promedio,
         total_valoracion,
+        total_visualizaciones,
         tienda_id,
+        categoria_id,
+        estado_producto,
+        categoria!inner (
+          id,
+          nombre
+        ),
         imagen_productos!left (
           url_imagen,
-          orden
+          orden,
+          activa
         )
-      `)
-      .eq('estado_producto', status)
-      .eq('imagen_productos.activa', true);
+      `);
+
+    // Aplicar filtro de estado - Por defecto solo mostrar productos publicados
+    // Se puede sobrescribir pasando status en el body
+    // Si status es null o undefined explícitamente, no filtrar por estado
+    if (status !== null && status !== undefined) {
+      const productStatus = status || 'publicado';
+      query = query.eq('estado_producto', productStatus);
+    }
 
     // Aplicar filtros opcionales
     if (categoriaId) {
@@ -107,7 +107,7 @@ export default async function handler(req, res) {
     const { data, error } = await query;
 
     if (error) {
-      console.error('Error en query de productos:', error);
+      console.error('❌ [API] Error en query de productos:', error);
       return res.status(500).json({ 
         error: 'Error al obtener productos',
         details: error.message 
@@ -116,8 +116,9 @@ export default async function handler(req, res) {
 
     // Mapear datos al formato camelCase para frontend
     const products = data.map(product => {
-      // Ordenar imágenes por 'orden' y tomar la primera
+      // Filtrar imágenes activas, ordenar por 'orden' y tomar la primera
       const imagenes = (product.imagen_productos || [])
+        .filter(img => img.activa !== false)
         .sort((a, b) => (a.orden || 999) - (b.orden || 999));
       
       const primeraImagen = imagenes[0]?.url_imagen || '/assets/placeholder-product.jpg';
@@ -130,6 +131,8 @@ export default async function handler(req, res) {
         reviewCount: product.total_valoracion || 0,
         image: primeraImagen,
         storeId: product.tienda_id,
+        categoria: product.categoria?.nombre || 'sin-categoria',
+        clicks: product.total_visualizaciones || 0, // Vistas del producto
         // Campos de descuento en null para uso futuro
         originalPrice: null,
         discount: 0

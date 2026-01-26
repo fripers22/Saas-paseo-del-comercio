@@ -17,6 +17,7 @@ import { useRouter } from 'next/router';
 import Header from '../../../../shared/components/Header';
 import { ProductDetailModal } from '../../../products';
 import useStoreViewModel from '../../viewmodel/useStoreViewModel';
+import { useTracking } from '@/shared/hooks/useTracking';
 // Importar iconos de Tabler para las etiquetas
 import * as TablerIcons from '@tabler/icons-react';
 // CSS importado en _app.jsx
@@ -85,18 +86,29 @@ const StorePage = () => {
   const router = useRouter();
   const navigate = useNavigate();
   
+  // Hook de tracking para estadísticas
+  const { trackStoreVisit } = useTracking();
+  
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [featuredItemsPerPage, setFeaturedItemsPerPage] = useState(4);
   const [showcaseItemsPerPage, setShowcaseItemsPerPage] = useState(4);
   const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
+  const [showContent, setShowContent] = useState(false); // Retrasar renderización
   
   // Referencias para scroll
   const showcaseScrollRef = useRef(null);
   const featuredScrollRef = useRef(null);
   // Definir categoryType antes de usarlo
   const categoryType = router.query.category || 'technology';
+
+  // Trackear visita a la tienda
+  useEffect(() => {
+    if (storeId) {
+      trackStoreVisit(Number(storeId));
+    }
+  }, [storeId, trackStoreVisit]);
 
   /**
    * Registra visualización de producto de forma silenciosa
@@ -153,6 +165,17 @@ const StorePage = () => {
     isLoading,
     error
   } = useStoreViewModel(parseInt(storeId), categoryType);
+
+  // Retrasar la renderización del contenido para crear transición más suave
+  useEffect(() => {
+    setShowContent(false);
+    if (!isLoading && store) {
+      const timer = setTimeout(() => {
+        setShowContent(true);
+      }, 800); // 800ms de transición
+      return () => clearTimeout(timer);
+    }
+  }, [isLoading, store]);
 
   // useEffect para detectar viewport y ajustar items por página
   useEffect(() => {
@@ -227,15 +250,9 @@ const StorePage = () => {
       maximumFractionDigits: 0,
     }).format(price);
   };
-
   // Loading y error
-  if (isLoading) {
-    return (
-      <div className="store-page store-page--loading">
-        <div className="loading-spinner"></div>
-        <p>Cargando tienda...</p>
-      </div>
-    );
+  if (isLoading || !showContent) {
+    return null;
   }
   if (error || !store) {
     return (
@@ -315,68 +332,7 @@ const StorePage = () => {
           </div>
         </div>
       </section>
-      {/* Sección de horarios de atención */}
-      <section className="store-hours-section">
-        <div className="store-header-container">
-          <div className="store-hours-content">
-            <div className="store-hours-title-container">
-              <h2 className="store-hours-title">Horarios de Atención</h2>
-            </div>
-            <div className="hours-grid">
-              {["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"].map((day, idx) => {
-                const dayData = store.businessDays?.[idx] || { isOpen: false, openTime: "00:00", closeTime: "00:00" };
-                const formatTime = (time) => {
-                  if (!time || time === "00:00") return "";
-                  const [hours, minutes] = time.split(":");
-                  const hour = parseInt(hours);
-                  const ampm = hour >= 12 ? "PM" : "AM";
-                  const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
-                  return `${displayHour}:${minutes} ${ampm}`;
-                };
-                return (
-                  <div key={day} className={`hour-card ${dayData.isOpen ? "open" : "closed"}`}>
-                    <span className="day-name">{day}</span>
-                    <span className="day-hours">
-                      {dayData.isOpen
-                        ? `${formatTime(dayData.openTime)} - ${formatTime(dayData.closeTime)}`
-                        : "Cerrado"}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-      {/* Sección de descripción */}
-      <section className="store-description-section">
-        <div className="store-header-container">
-          <div className="store-description-content">
-            <h2 className="store-description-title">Acerca de {store.name}</h2>
-            <p className="store-description-text">
-              {store.description || "Esta tienda aún no tiene una descripción disponible."}
-            </p>
-            {/* Información de contacto */}
-            {(store.email || store.phone) && (
-              <div className="store-contact-info">
-                {store.email && (
-                  <div className="contact-item">
-                    <span className="contact-icon">✉️</span>
-                    <a href={`mailto:${store.email}`} className="contact-link">{store.email}</a>
-                  </div>
-                )}
-                {store.phone && (
-                  <div className="contact-item">
-                    <span className="contact-icon">📞</span>
-                    <a href={`tel:${store.phone}`} className="contact-link">{store.phone}</a>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-      {/* Sección de etiquetas */}
+      {/* Sección de etiquetas - MOVIDA AQUÍ PRIMERO */}
       {store.tags && store.tags.length > 0 && (
         <section className="store-tags-section">
           <div className="store-header-container">
@@ -409,6 +365,67 @@ const StorePage = () => {
           </div>
         </section>
       )}
+      {/* Sección de horarios de atención */}
+      <section className="store-hours-section">
+        <div className="store-header-container">
+          <div className="store-hours-content">
+            <div className="store-hours-title-container">
+              <h2 className="store-hours-title">Horarios de Atención</h2>
+            </div>
+            <div className="hours-grid">
+              {["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"].map((day, idx) => {
+                const dayData = store.businessDays?.[idx] || { isOpen: false, openTime: "00:00", closeTime: "00:00" };
+                const formatTime = (time) => {
+                  if (!time || time === "00:00") return "";
+                  const [hours, minutes] = time.split(":");
+                  const hour = parseInt(hours);
+                  const ampm = hour >= 12 ? "PM" : "AM";
+                  const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+                  return `${displayHour}:${minutes} ${ampm}`;
+                };
+                return (
+                  <div key={day} className={`hour-card ${dayData.isOpen ? "open" : "closed"}`}>
+                    <span className="day-name" style={{color: 'white'}}>{day}</span>
+                    <span className="day-hours">
+                      {dayData.isOpen
+                        ? `${formatTime(dayData.openTime)} - ${formatTime(dayData.closeTime)}`
+                       : <span style={{color: 'white'}}>Cerrado</span>}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+      {/* Sección de descripción con contactos primero */}
+      <section className="store-description-section">
+        <div className="store-header-container">
+          <div className="store-description-content">
+            <h2 className="store-description-title">Acerca de {store.name}</h2>
+            {/* Información de contacto - MOVIDA ARRIBA DEL TEXTO */}
+            {(store.email || store.phone) && (
+              <div className="store-contact-info store-contact-info--top">
+                {store.phone && (
+                  <div className="contact-item">
+                    <span className="contact-icon">📞</span>
+                    <a href={`tel:${store.phone}`} className="contact-link">{store.phone}</a>
+                  </div>
+                )}
+                {store.email && (
+                  <div className="contact-item">
+                    <span className="contact-icon">✉️</span>
+                    <a href={`mailto:${store.email}`} className="contact-link">{store.email}</a>
+                  </div>
+                )}
+              </div>
+            )}
+            <p className="store-description-text">
+              {store.description || "Esta tienda aún no tiene una descripción disponible."}
+            </p>
+          </div>
+        </div>
+      </section>
       {/* Sección de ubicación */}
       <section className="store-location-section">
         <div className="store-header-container">

@@ -52,7 +52,6 @@ export const PlazoletasProvider = ({ children }) => {
       setHasLoaded(true);
       setError(null);
     } catch (err) {
-      console.error('Error cargando plazoletas:', err);
       setError(err);
     } finally {
       setIsLoading(false);

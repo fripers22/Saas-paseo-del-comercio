@@ -32,56 +32,15 @@ import {
 } from '../../../shared/data/BannerTienda';
 
 /**
- * Función helper que determina el tipo de categoría basándose en palabras clave
+ * Función helper que normaliza el nombre de categoría para búsquedas
+ * Ya no hace mapeos hardcodeados, usa el nombre real de la categoría
  * 
- * @param {string} categoryName - Nombre de la categoría a evaluar
- * @returns {string} tipo de categoría ('food', 'technology', 'fashion', 'home', 'health', 'services')
+ * @param {string} categoryName - Nombre de la categoría
+ * @returns {string} nombre de categoría normalizado
  */
-const getCategoryType = (categoryName) => {
-  const name = categoryName?.toLowerCase() || '';
-  
-  // Primero verificar si es un ID directo de categoría
-  const directIds = ['food', 'technology', 'fashion', 'home', 'health', 'services', 'automotive', 'toys', 'professional', 'sports', 'beauty'];
-  if (directIds.includes(name)) {
-    return name;
-  }
-  
-  if (name.includes('comida') || name.includes('restaurant')) {
-    return 'food';
-  }
-  if (name.includes('tecnolog') || name.includes('tech')) {
-    return 'technology';
-  }
-  if (name.includes('moda') || name.includes('ropa')) {
-    return 'fashion';
-  }
-  if (name.includes('hogar') || name.includes('mueble')) {
-    return 'home';
-  }
-  if (name.includes('salud') || name.includes('farmacia')) {
-    return 'health';
-  }
-  if (name.includes('servicio')) {
-    return 'services';
-  }
-  if (name.includes('auto') || name.includes('carro')) {
-    return 'automotive';
-  }
-  if (name.includes('juguete')) {
-    return 'toys';
-  }
-  if (name.includes('profesional')) {
-    return 'professional';
-  }
-  if (name.includes('deporte') || name.includes('sport')) {
-    return 'sports';
-  }
-  if (name.includes('belleza') || name.includes('beauty') || name.includes('cosmético')) {
-    return 'beauty';
-  }
-  
-  // Por defecto, retornar technology
-  return 'technology';
+const normalizeCategoryName = (categoryName) => {
+  // Solo retornar el nombre como viene, sin transformaciones
+  return categoryName || '';
 };
 
 export function useCategoryViewModel(categoryName, categoryIcon) {
@@ -101,11 +60,11 @@ export function useCategoryViewModel(categoryName, categoryIcon) {
   const loadingRef = useRef(false);
   const loadedCategoryRef = useRef(null);
 
-  // Determinar el tipo de categoría basándose en el nombre
-  const categoryType = useMemo(() => getCategoryType(categoryName), [categoryName]);
+  // Usar el nombre de categoría directamente sin mapeos
+  const categoryType = useMemo(() => normalizeCategoryName(categoryName), [categoryName]);
   
-  // Variable booleana para saber si es categoría de comida
-  const isFood = categoryType === 'food';
+  // Variable booleana para saber si es categoría de comida (por compatibilidad)
+  const isFood = categoryType?.toLowerCase().includes('comida') || categoryType?.toLowerCase().includes('alimento');
 
   // Efecto para cargar tiendas y productos desde Supabase cuando cambia la categoría
   useEffect(() => {

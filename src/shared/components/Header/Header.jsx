@@ -1,22 +1,46 @@
 'use client';
 import { useUser, UserButton } from "@clerk/nextjs";
-
+import { useRouter, usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from '../../../lib/navigation';
-import { useTheme } from '../../context/ThemeContext';
+import { useFlexibleTheme } from '../../context/useFlexibleTheme';
 import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
-import filtrosData from '../../../shared/data/Filtro/index';
+import filtrosData from '../../data/Filtro/index.js';
+import { NotificationBell } from '../Notifications';
+import { safeLogout } from '../../utils/clerk-error-handler';
 
 export function Header({ onNavigate }) {
+  const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchHistory, setSearchHistory] = useState([]);
+  const [viewedProducts, setViewedProducts] = useState([]);
+  const [suggestions, setSuggestions] = useState([]);
   const [showSearch, setShowSearch] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hasStore, setHasStore] = useState(null); // null = no verificado, true = tiene tienda, false = no tiene
   const [checkingStore, setCheckingStore] = useState(true);
   const { isSignedIn, isLoaded, user } = useUser();
+  const pathname = usePathname();
+
+  // Montar componente en cliente para evitar SSR issues
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+useEffect(() => {
+  const history = JSON.parse(localStorage.getItem('search_history')) || [];
+  const viewed = JSON.parse(localStorage.getItem('viewed_products')) || [];
+
+  setSearchHistory(history.slice(0, 4));
+  setViewedProducts(viewed.slice(0, 4));
+}, []);
+
+
+
 
   const navigate = useNavigate();
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { theme, toggleTheme, isDark } = useFlexibleTheme();
 
   // Verificar si el usuario tiene tienda registrada
   useEffect(() => {
@@ -49,6 +73,17 @@ export function Header({ onNavigate }) {
 const handleSearch = (e) => {
   e.preventDefault();
   if (searchQuery.trim()) {
+    const key = 'search_history';
+const history = JSON.parse(localStorage.getItem(key)) || [];
+const updated = [
+  searchQuery.trim(),
+  ...history.filter(q => q !== searchQuery.trim())
+].slice(0, 4);
+
+localStorage.setItem(key, JSON.stringify(updated));
+setSearchHistory(updated);
+
+
     // Codificar el texto para URL
     const queryCodificado = encodeURIComponent(searchQuery.trim());
     
@@ -67,6 +102,11 @@ const handleSearch = (e) => {
 };
 
   const handleLogoClick = () => {
+    // No navegar si ya estamos en home
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      return;
+    }
+    
     if (onNavigate) {
       onNavigate();
       setTimeout(() => {
@@ -135,13 +175,21 @@ const handleSearch = (e) => {
     }
   };
 
+
+
   return (
-    <header className="site-header">
+    <header className="site-header" data-header-theme={theme}>
       <div className="header-container">
         {/* Contenedor Izquierdo: Logo + Categorías */}
         <div className="header-left">
           {/* Logo */}
           <div className="header-logo" onClick={handleLogoClick}>
+            <img 
+              src="/assets/brand-icons/colo.png" 
+              alt="Logo Paseo del Comercio" 
+              className="header-logo-img"
+              style={{ height: "40px", width: "auto" }}
+            />
             <h1 className="header-logo-text">Paseo del Comercio</h1>
           </div>
 
@@ -164,7 +212,36 @@ const handleSearch = (e) => {
                   className="search-input"
                   placeholder="Buscar tiendas, productos o servicios..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={async (e) => {
+  const value = e.target.value;
+  setSearchQuery(value);
+
+  if (value.length < 2) {
+    setSuggestions([]);
+    return;
+  }
+
+  // Consultar productos reales
+  const resp = await fetch('/api/cardsproductos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ limit: 50, offset: 0 })
+  });
+
+  const data = await resp.json();
+  const productos = (data.data || data.products || []);
+
+  const filtrados = productos
+    .filter(p =>
+      (p.nombre || p.name)
+        .toLowerCase()
+        .includes(value.toLowerCase())
+    )
+    .slice(0, 6);
+
+  setSuggestions(filtrados);
+}}
+
                   onFocus={() => setShowSearch(true)}
                   onBlur={() => setTimeout(() => setShowSearch(false), 200)}
                   autoComplete="off"
@@ -176,6 +253,77 @@ const handleSearch = (e) => {
                   </svg>
                 </button>
               </form>
+              
+{showSearch && (
+  <div className="search-history-dropdown">
+
+{viewedProducts.length > 0 && (
+  <>
+  {suggestions.length > 0 && (
+  <>
+    <div className="search-section-title">Sugerencias</div>
+    {suggestions.map((prod) => (
+      <div
+        key={prod.id}
+        className="search-suggestion-item"
+        onClick={() =>
+          navigate(`/filtros?q=${encodeURIComponent(prod.nombre || prod.name)}`)
+        }
+      >
+        <img src={prod.imagen || prod.image} alt="" />
+        <span>{prod.nombre || prod.name}</span>
+      </div>
+    ))}
+  </>
+)}
+
+    <div className="search-section-title">Vistos recientemente</div>
+
+    <div className="viewed-products-row">
+      {viewedProducts.slice(0, 4).map((prod) => (
+
+
+          
+          <div
+            key={prod.id}
+            className="viewed-product-item"
+
+
+            onClick={() => navigate(`/filtros?q=${encodeURIComponent(prod.nombre)}`)}
+          >
+            <img src={prod.imagen} alt={prod.nombre} />
+            <div>
+              <div className="viewed-product-name">{prod.nombre}</div>
+              <div className="viewed-product-price">${prod.precio}</div>
+            </div>
+          </div>
+
+        ))}
+        </div>
+      </>
+    )}
+
+    {searchHistory.length > 0 && (
+      <>
+        <div className="search-section-title">Búsquedas recientes</div>
+        {searchHistory.map((item, index) => (
+          <div
+            key={index}
+            className="search-history-item"
+            onClick={() => {
+              setSearchQuery(item);
+              navigate(`/filtros?q=${encodeURIComponent(item)}`);
+            }}
+          >
+            🔍 {item}
+          </div>
+        ))}
+      </>
+    )}
+
+  </div>
+)}
+
             </div>
 
             {/* Botón de menú hamburguesa (solo visible en móviles) */}
@@ -207,6 +355,9 @@ const handleSearch = (e) => {
 
         {/* Contenedor Derecho: Tema + Auth */}
         <div className="header-right">
+          
+          {/* Campana de notificaciones - Solo si está autenticado */}
+          {isSignedIn && <NotificationBell />}
                     
           {/* Botón Crear Tienda - Solo si el usuario está autenticado y NO tiene tienda */}
           {isSignedIn && hasStore === false && (
@@ -274,20 +425,35 @@ const handleSearch = (e) => {
     </>
   ) : (
     <div className="header-user">
-      <UserButton
+       <UserButton
         afterSignOutUrl="/"
         appearance={{
+          baseTheme: isDark ? "dark" : "light",
           elements: {
             avatarBox: {
               width: "40px",
               height: "40px",
               borderRadius: "9999px",
-              border: "2px solid #8b5cf6",
+              border: isDark ? "2px solid #d4af37" : "2px solid #8b5cf6",
             },
             userButtonPopoverFooter: {
               display: "none",
             },
+            userButtonPopoverContent: {
+              backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
+              borderColor: isDark ? "#d4af37" : "#8b5cf6",
+            },
+            userMenuAction: {
+              color: isDark ? "#d4af37" : "#8b5cf6",
+            },
           },
+        }}
+        signOutOptions={{
+          redirectUrl: "/",
+          callback: async () => {
+            // Usar safeLogout para evitar errores de JSON parsing
+            await safeLogout();
+          }
         }}
       >
         {hasStore === true && (
@@ -316,51 +482,55 @@ const handleSearch = (e) => {
         </div>
       </div>
 
-      {/* Backdrop para menú móvil */}
-      {menuOpen && <div className="mobile-menu-backdrop" onClick={toggleMenu} />}
+      {/* Backdrop para menú móvil - PORTAL */}
+      {mounted && menuOpen && createPortal(
+        <div className="mobile-menu-backdrop" onClick={toggleMenu} />,
+        document.body
+      )}
 
-      {/* Menú desplegable para móviles */}
-      <div className={`mobile-menu ${menuOpen ? 'mobile-menu--open' : ''}`}>
-        {/* Categorías */}
-        <div className="mobile-menu-item">
-          <CategoryDropdown />
-        </div>
-
-        {/* Botón Crear Tienda - Solo si está autenticado y no tiene tienda */}
-        {isSignedIn && hasStore === false && (
+      {/* Menú desplegable para móviles - PORTAL */}
+      {mounted && createPortal(
+        <div className={`mobile-menu ${menuOpen ? 'mobile-menu--open' : ''}`}>
+          {/* Categorías */}
           <div className="mobile-menu-item">
-            <button className="mobile-menu-create-store-btn" onClick={handleCreateStore}>
-              <span>Crear Mi Tienda</span>
+            <CategoryDropdown />
+          </div>
+
+          {/* Botón Crear Tienda - Solo si está autenticado y no tiene tienda */}
+          {isSignedIn && hasStore === false && (
+            <div className="mobile-menu-item">
+              <button className="mobile-menu-create-store-btn" onClick={handleCreateStore}>
+                <span>Crear Mi Tienda</span>
+              </button>
+            </div>
+          )}
+
+          {/* Botones de autenticación */}
+          <div className="mobile-menu-item">
+            <button className="mobile-menu-auth-btn mobile-menu-auth-btn--login" onClick={handleLoginClick}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span>Iniciar Sesión</span>
             </button>
           </div>
-        )}
 
-        {/* Botones de autenticación */}
-        <div className="mobile-menu-item">
-          <button className="mobile-menu-auth-btn mobile-menu-auth-btn--login" onClick={handleLoginClick}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
-            <span>Iniciar Sesión</span>
-          </button>
-        </div>
+          <div className="mobile-menu-item">
+            <button className="mobile-menu-auth-btn mobile-menu-auth-btn--register" onClick={handleRegisterClick}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <line x1="19" y1="8" x2="19" y2="14"/>
+                <line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+              <span>Soy Emprendedor</span>
+            </button>
+          </div>
 
-        <div className="mobile-menu-item">
-          <button className="mobile-menu-auth-btn mobile-menu-auth-btn--register" onClick={handleRegisterClick}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-              <circle cx="9" cy="7" r="4"/>
-              <line x1="19" y1="8" x2="19" y2="14"/>
-              <line x1="22" y1="11" x2="16" y2="11"/>
-            </svg>
-            <span>Soy Emprendedor</span>
-          </button>
-        </div>
-
-        {/* Botón de tema */}
-        <div className="mobile-menu-item">
-          <button className="mobile-menu-theme-btn" onClick={handleThemeToggle}>
+          {/* Botón de tema */}
+          <div className="mobile-menu-item">
+            <button className="mobile-menu-theme-btn" onClick={handleThemeToggle}>
             <div className="theme-toggle-icon">
               {isDark ? (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -383,7 +553,9 @@ const handleSearch = (e) => {
             <span>{isDark ? 'Día' : 'Noche'}</span>
           </button>
         </div>
-      </div>
+        </div>,
+        document.body
+      )}
     </header>
   );
 }

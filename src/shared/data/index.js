@@ -46,9 +46,93 @@ export {
 export { useAuthUser } from './Login/useAuthUser';
 export { UserSyncProvider } from './Login/UserSyncProvider';
 
-// TODO: Exportar datos de productos y tiendas cuando estén listos
+// =========================================
+// CREAR ORGANIZACIÓN
+// =========================================
+// Exportar datos centralizados del formulario de organización
+export {
+  // Datos iniciales
+  initialOrganizationData,
+  exampleOrganizationData,
+  
+  // Configuración
+  organizationTypes,
+  organizationConfig,
+  
+  // Textos
+  placeholders as organizationPlaceholders,
+  helpTexts as organizationHelpTexts,
+  validationMessages as organizationValidationMessages,
+  labels as organizationLabels,
+  icons as organizationIcons,
+  
+  // Validaciones
+  validateNombre,
+  validateTipo,
+  validateDescripcion,
+  validateEmail,
+  validateLogoFile,
+  validateOrganizationForm,
+  
+  // Mapeo
+  mapFormDataToDatabase as mapOrganizationToDatabase,
+  mapDatabaseToFormData as mapDatabaseToOrganization,
+  
+  // Utilidades
+  getCharCount as getOrganizationCharCount,
+  hasUnsavedChanges as hasOrganizationUnsavedChanges,
+  resetForm as resetOrganizationForm
+} from './CrearOrganizacion/organizationFormData';
+
+// =========================================
+// TIENDAS
+// =========================================
+// Exportar todo lo relacionado con tiendas
+export {
+  // Tipos y constantes
+  STORE_FIELDS,
+  ETIQUETA_FIELDS,
+  HORARIO_FIELDS,
+  IMAGEN_FIELDS,
+  DIAS_SEMANA,
+  TIPO_HORARIO,
+  TIPO_IMAGEN,
+  REDES_SOCIALES,
+  SOCIAL_ICONS,
+  initialStoreData,
+  initialEtiquetaData,
+  initialHorarioData,
+  initialImagenData,
+  
+  // Servicios de API
+  getStoresByUser,
+  getStoreById,
+  createStore,
+  updateStore,
+  getEtiquetas,
+  createEtiqueta,
+  getHorarios,
+  createHorario,
+  getImagenes,
+  createImagen,
+  
+  // Helpers y utilidades
+  formatDate,
+  getNombreDia,
+  formatHorario,
+  groupHorarios,
+  getSocialUrl,
+  hasRedesSociales,
+  getActiveRedesSociales,
+  isValidEmail,
+  isValidPhone,
+  isValidTime,
+  mapStoreForFrontend,
+  mapStoreForDatabase
+} from './Tienda';
+
+// TODO: Exportar datos de productos cuando estén listos
 // export * from './products';
-// export * from './stores';
 // export * from './users';
 
 export default {

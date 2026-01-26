@@ -1,42 +1,345 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
+import Select from 'react-select';
+import { IconTag } from '@tabler/icons-react';
 import { useTheme } from '../../../shared/context/ThemeContext';
+import { useProductForm } from '../../../features/store/view/pages/hooks/useProductForm';
+import { TagCreator } from '../../../features/store/view/pages/components/TagCreator';
+import SecurityModal from '../../../features/store/view/pages/components/modals/SecurityModal';
+import SuccessModal from '../../../features/store/view/pages/components/modals/SuccessModal';
+import ClearFormModal from '../../../features/store/view/pages/components/modals/ClearFormModal';
+import ErrorModal from '../../../features/store/view/pages/components/modals/ErrorModal';
 import {
   productCategories,
   productStatusOptions,
-  initialProductData,
-  exampleProductData,
-  exampleSimpleTags,
-  exampleCustomDetails
+  labels,
+  placeholders,
+  productConfig,
+  helpTexts
   } from '../../../shared/data/CreateProduct/productData';
 
-export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
+export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode = false, initialProduct = null }) {
   const { isDark } = useTheme();
   
-  // Estados principales
-  const [productData, setProductData] = useState(initialProductData);
-  const [imagePreviews, setImagePreviews] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [storeId, setStoreId] = useState('');
+  // Estilos personalizados para react-select
+  const getSelectStyles = (hasError = false) => ({
+    control: (base, state) => ({
+      ...base,
+      backgroundColor: isDark ? '#1f2937' : '#ffffff',
+      borderColor: hasError
+        ? '#ef4444'
+        : state.isFocused
+          ? '#3b82f6'
+          : (isDark ? '#374151' : '#e5e7eb'),
+      borderWidth: '2px',
+      borderRadius: '10px',
+      padding: '4px 8px',
+      boxShadow: state.isFocused
+        ? '0 0 0 3px rgba(59, 130, 246, 0.1)'
+        : hasError
+          ? '0 0 0 3px rgba(239, 68, 68, 0.15)'
+          : 'none',
+      '&:hover': {
+        borderColor: hasError ? '#ef4444' : '#3b82f6'
+      },
+      minHeight: '48px',
+      cursor: 'pointer'
+    }),
+    menu: (base) => ({
+      ...base,
+      backgroundColor: isDark ? '#1f2937' : '#ffffff',
+      borderRadius: '10px',
+      border: `2px solid ${isDark ? '#374151' : '#e5e7eb'}`,
+      boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+      overflow: 'hidden',
+      zIndex: 9999
+    }),
+    menuList: (base) => ({
+      ...base,
+      padding: '8px',
+      maxHeight: '240px'
+    }),
+    option: (base, state) => ({
+      ...base,
+      backgroundColor: state.isSelected 
+        ? '#3b82f6' 
+        : state.isFocused 
+          ? (isDark ? '#374151' : '#f3f4f6')
+          : 'transparent',
+      color: state.isSelected ? '#ffffff' : (isDark ? '#f9fafb' : '#1f2937'),
+      padding: '12px 16px',
+      cursor: 'pointer',
+      borderRadius: '6px',
+      fontWeight: state.isSelected ? '600' : '500',
+      transition: 'all 0.2s ease',
+      '&:active': {
+        backgroundColor: '#3b82f6'
+      }
+    }),
+    singleValue: (base) => ({
+      ...base,
+      color: isDark ? '#f9fafb' : '#1f2937',
+      fontWeight: '500'
+    }),
+    placeholder: (base) => ({
+      ...base,
+      color: isDark ? '#9ca3af' : '#6b7280'
+    }),
+    input: (base) => ({
+      ...base,
+      color: isDark ? '#f9fafb' : '#1f2937'
+    }),
+    dropdownIndicator: (base, state) => ({
+      ...base,
+      color: isDark ? '#9ca3af' : '#6b7280',
+      transition: 'transform 0.2s ease',
+      transform: state.selectProps.menuIsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+      '&:hover': {
+        color: '#3b82f6'
+      }
+    }),
+    indicatorSeparator: () => ({
+      display: 'none'
+    })
+  });
   
-  // Sistema de etiquetas simples
-  const [simpleTags, setSimpleTags] = useState([]);
-  const [newSimpleTagContent, setNewSimpleTagContent] = useState('');
-  const tagIdCounter = useRef(1);
-  
-  // Sistema de detalles personalizados
-  const [customDetails, setCustomDetails] = useState([]);
-  const [newDetailTitle, setNewDetailTitle] = useState('');
-  const [newDetailDescription, setNewDetailDescription] = useState('');
-  const [nextDetailId, setNextDetailId] = useState(1);
+  const {
+    productData,
+    simpleTags,
+    customDetails,
+    imagePreviews,
+    loading,
+    showSuccessModal,
+    setShowSuccessModal,
+    showClearFormModal,
+    setShowClearFormModal,
+    showSecurityModal,
+    showErrorModal,
+    setShowErrorModal,
+    errorMessages,
+    errorSuggestion,
+    categories,
+    fieldErrors,
+    setFieldErrors,
+    newSimpleTagContent,
+    setNewSimpleTagContent,
+    newSimpleTagColor,
+    setNewSimpleTagColor,
+    tagIcon,
+    setTagIcon,
+    showIconPicker,
+    setShowIconPicker,
+    showColorPicker,
+    setShowColorPicker,
+    searchIcon,
+    setSearchIcon,
+    iconPickerRef,
+    colorPickerRef,
+    selectIcon,
+    newDetailTitle,
+    setNewDetailTitle,
+    newDetailDescription,
+    setNewDetailDescription,
+    handleChange,
+    handleImageUpload,
+    removeImage,
+    addSimpleTag,
+    removeSimpleTag,
+    addCustomDetail,
+    removeCustomDetail,
+    handleSubmit,
+    clearForm,
+    handleCloseSecurityModal,
+    handleClearAndContinue,
+    LIMITS
+  } = useProductForm(editMode ? initialProduct : null);
+
+  const [activeHint, setActiveHint] = useState(null);
+  const [showGuides, setShowGuides] = useState(true);
+  const [isGuideSwitchPulsing, setIsGuideSwitchPulsing] = useState(false);
+  const [showGuideHint, setShowGuideHint] = useState(false);
+  const guideHintTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    if (editMode) {
+      
+    }
+  }, [editMode, initialProduct]);
+
+  const clearGuideHintTimeout = useCallback(() => {
+    if (guideHintTimeoutRef.current) {
+      clearTimeout(guideHintTimeoutRef.current);
+      guideHintTimeoutRef.current = null;
+    }
+  }, []);
+
+  const triggerGuideHint = useCallback(() => {
+    clearGuideHintTimeout();
+    setShowGuideHint(true);
+    setIsGuideSwitchPulsing(true);
+    guideHintTimeoutRef.current = setTimeout(() => {
+      setIsGuideSwitchPulsing(false);
+      setShowGuideHint(false);
+      guideHintTimeoutRef.current = null;
+    }, 2000);
+  }, [clearGuideHintTimeout]);
+
+  const stopGuideHint = useCallback(() => {
+    clearGuideHintTimeout();
+    setIsGuideSwitchPulsing(false);
+    setShowGuideHint(false);
+  }, [clearGuideHintTimeout]);
 
   useEffect(() => {
     if (isOpen) {
-      const userStores = JSON.parse(localStorage.getItem('userStores')) || [];
-      if (userStores.length > 0) {
-        setStoreId(userStores[0].id);
+      setShowGuides(true);
+      setActiveHint(null);
+      triggerGuideHint();
+      return () => {
+        stopGuideHint();
+      };
+    }
+    stopGuideHint();
+    return undefined;
+  }, [isOpen, triggerGuideHint, stopGuideHint]);
+
+  useEffect(() => () => {
+    stopGuideHint();
+  }, [stopGuideHint]);
+
+    const fieldGuides = {
+      nombre_producto: {
+        text: 'Define un nombre claro y atractivo (3-100 caracteres) que ayude a los clientes a identificar tu producto al instante.',
+        example: 'Ejemplo: “Camiseta Unisex Algodón Premium”'
+      },
+      descripcion: {
+        text: 'Incluye materiales, beneficios y usos principales. Una descripción completa incrementa la confianza del comprador.',
+        example: 'Ejemplo: “Tela 100% algodón, costuras reforzadas y ajuste relajado ideal para uso diario.”'
+      },
+      categoria: {
+        text: 'Selecciona la categoría donde quieres que el producto aparezca dentro del catálogo general.',
+        example: 'Ejemplo: Ropa > Camisetas'
+      },
+      estado: {
+        text: helpTexts.estado,
+        example: 'Ejemplo: “Publicado” si ya está disponible en la tienda.'
+      },
+      precio_base: {
+        text: 'Precio final en pesos colombianos. Evita símbolos adicionales y usa hasta 12 dígitos.',
+        example: 'Ejemplo: 89900'
+      },
+      cantidad: {
+        text: 'Indica cuántas unidades tienes disponibles en inventario. Usa solo números enteros.',
+        example: 'Ejemplo: 25'
+      },
+      images: {
+        text: 'Sube hasta 5 imágenes (JPG, PNG o WebP) menores a 5MB. Usa fondos limpios y muestra diferentes ángulos.',
+        example: 'Ejemplo: Foto frontal, lateral y detalle del producto.'
+      },
+      simpleTags: {
+        text: helpTexts.simpleTags,
+        example: 'Ejemplo: “🇨🇴 Hecho a mano en Colombia”'
+      },
+      customDetails: {
+        text: helpTexts.customDetails,
+        example: 'Ejemplo: “Material: Algodón peinado 180 g/m²”'
+      },
+      detailTitle: {
+        text: 'Utiliza títulos cortos (máx. 50 caracteres) para cada característica destacada del producto.',
+        example: 'Ejemplo: “Garantía” o “Material principal”'
+      },
+      detailDescription: {
+        text: 'Describe con más detalle cada característica (máx. 500 caracteres) para resolver dudas frecuentes.',
+        example: 'Ejemplo: “Garantía de 6 meses por defectos de fabricación.”'
       }
+    };
+
+    const fieldGuideTitles = {
+      nombre_producto: 'Nombre del producto',
+      descripcion: 'Descripción',
+      categoria: 'Categoría',
+      estado: 'Estado del producto',
+      precio_base: 'Precio (COP)',
+      cantidad: 'Cantidad en stock',
+      images: 'Galería del producto',
+      simpleTags: 'Etiquetas informativas',
+      customDetails: 'Características del producto',
+      detailTitle: 'Título de característica',
+      detailDescription: 'Detalle de característica'
+    };
+
+    const toggleHint = (fieldKey) => {
+      if (!showGuides) return;
+      setActiveHint(prev => (prev === fieldKey ? null : fieldKey));
+    };
+
+    const renderInfoButton = (fieldKey, ariaLabel) => {
+      if (!showGuides || !fieldGuides[fieldKey]) return null;
+      return (
+        <button
+          type="button"
+          className="info-badge"
+          aria-label={ariaLabel}
+          aria-expanded={activeHint === fieldKey}
+          onClick={() => toggleHint(fieldKey)}
+        >
+          <span>?</span>
+        </button>
+      );
+    };
+
+    const renderInfoPanel = () => {
+      if (!showGuides || !activeHint || !fieldGuides[activeHint]) return null;
+      const guide = fieldGuides[activeHint];
+      const panelTitle = fieldGuideTitles[activeHint] || 'Información del campo';
+      return (
+        <aside className="info-panel" onClick={(e) => e.stopPropagation()}>
+          <div className="info-panel-header">
+            <div>
+              <span className="info-panel-label">Guía interactiva</span>
+              <h4>{panelTitle}</h4>
+            </div>
+            <button
+              type="button"
+              className="info-panel-close"
+              aria-label="Cerrar ayuda"
+              onClick={() => setActiveHint(null)}
+            >
+              ✕
+            </button>
+          </div>
+          <p className="info-panel-text">{guide.text}</p>
+          {guide.example && (
+            <div className="info-panel-example">
+              <span>Ejemplo</span>
+              <p>{guide.example}</p>
+            </div>
+          )}
+        </aside>
+      );
+    };
+
+    const handleToggleGuides = () => {
+      setShowGuides(prev => {
+        const next = !prev;
+        if (!next) {
+          setActiveHint(null);
+          stopGuideHint();
+        } else {
+          triggerGuideHint();
+        }
+        return next;
+      });
+    };
+
+  const categoryOptions = (categories && categories.length > 0 ? categories : productCategories).map((cat) => ({
+    value: cat.nombre || cat.name,
+    label: cat.nombre || cat.name
+  }));
+
+  useEffect(() => {
+    if (isOpen) {
       // Bloquear scroll del body cuando el modal está abierto
       document.body.style.overflow = 'hidden';
     } else {
@@ -60,138 +363,51 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
     return () => window.removeEventListener('keydown', handleEscape);
   }, [isOpen, onClose]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setProductData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  const handleImageUpload = (e) => {
-    const files = Array.from(e.target.files);
-    const newPreviews = [];
-    
-    files.forEach(file => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        newPreviews.push(reader.result);
-        if (newPreviews.length === files.length) {
-          setImagePreviews(prev => [...prev, ...newPreviews].slice(0, 5));
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-  };
-
-  const removeImage = (index) => {
-    setImagePreviews(prev => prev.filter((_, i) => i !== index));
-  };
-
-  // Etiquetas simples
-  const addSimpleTag = () => {
-    if (newSimpleTagContent.trim() === '') return;
-    
-    const newTag = {
-      id: tagIdCounter.current++,
-      content: newSimpleTagContent.trim()
-    };
-    
-    setSimpleTags(prev => [...prev, newTag]);
-    setNewSimpleTagContent('');
-  };
-
-  const removeSimpleTag = (id) => {
-    setSimpleTags(prev => prev.filter(tag => tag.id !== id));
-  };
-
-  // Detalles personalizados
-  const addCustomDetail = () => {
-    if (newDetailTitle.trim() === '' || newDetailDescription.trim() === '') return;
-    
-    const newDetail = {
-      id: nextDetailId,
-      title: newDetailTitle.trim(),
-      description: newDetailDescription.trim(),
-      iconType: 'default'
-    };
-    
-    setCustomDetails(prev => [...prev, newDetail]);
-    setNextDetailId(prev => prev + 1);
-    setNewDetailTitle('');
-    setNewDetailDescription('');
-  };
-
-  const removeCustomDetail = (id) => {
-    setCustomDetails(prev => prev.filter(detail => detail.id !== id));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setLoading(true);
-    
-    setTimeout(() => {
-      const newProduct = {
-        id: `prod-${Date.now()}`,
-        id_tienda: storeId,
-        ...productData,
-        precio_base: Number(productData.precio_base),
-        precio_original: Number(productData.precio_original),
-        descuento: Number(productData.descuento),
-        cantidad: Number(productData.cantidad),
-        images: imagePreviews,
-        simpleTags: simpleTags,
-        customDetails: customDetails,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      };
-      
-      console.log('Producto creado:', newProduct);
-      setLoading(false);
-      
-      // Resetear formulario
-      setProductData(initialProductData);
-      setImagePreviews([]);
-      setSimpleTags([]);
-      setCustomDetails([]);
-      
-      // Notificar al componente padre
-      if (onProductCreated) {
-        onProductCreated(newProduct);
-      }
-      
-      // Cerrar modal
+  // Manejar cuando el producto se crea exitosamente
+  useEffect(() => {
+    if (showSuccessModal && onProductCreated) {
+      onProductCreated();
+      setShowSuccessModal(false);
       onClose();
-    }, 1000);
-  };
-
-  const loadExampleData = () => {
-    setProductData(exampleProductData);
-    setSimpleTags(exampleSimpleTags);
-    setCustomDetails(exampleCustomDetails);
-  };
+    }
+  }, [showSuccessModal, onProductCreated, onClose, setShowSuccessModal]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="create-product-modal-overlay" onClick={onClose}>
-      <div 
-        className="create-product-modal-container" 
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="create-product-modal-overlay">
+      <div className="create-product-modal-wrapper" onClick={(e) => e.stopPropagation()}>
+        <div className="create-product-modal-container">
         {/* Header del Modal */}
         <div className="create-product-modal-header">
           <h2 className="create-product-modal-title">
-            <span>📦</span>
-            Crear Nuevo Producto
+            {editMode ? 'Editar Producto' : 'Crear Nuevo Producto'}
           </h2>
-          <button 
-            onClick={onClose} 
-            className="create-product-modal-close"
-            aria-label="Cerrar modal"
-          >
-            ✕
-          </button>
+          <div className="modal-header-actions">
+            <div className={`guide-switch-container ${isGuideSwitchPulsing ? 'pulse' : ''} ${showGuideHint ? 'hint-visible' : ''}`}>
+              {showGuideHint && (
+                <div className="guide-switch-tooltip">
+                  Guía interactiva
+                </div>
+              )}
+              <button
+                type="button"
+                className={`guide-switch ${showGuides ? 'active' : ''}`}
+                aria-label="Alternar guía interactiva"
+                aria-pressed={showGuides}
+                onClick={handleToggleGuides}
+              >
+                <span className="guide-switch-handle" />
+              </button>
+            </div>
+            <button 
+              onClick={onClose} 
+              className="create-product-modal-close"
+              aria-label="Cerrar modal"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
         {/* Contenido del Modal */}
@@ -199,10 +415,12 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
           <form onSubmit={handleSubmit} className="create-product-form">
             {/* Información básica */}
             <div className="form-section">
-              <h3 className="form-section-title">Información Básica</h3>
               
-              <div className="form-group">
-                <label htmlFor="nombre_producto">Nombre del Producto *</label>
+              <div className="form-group info-wrapper">
+                <div className="form-label-with-info info-floating">
+                  <label htmlFor="nombre_producto">{labels.fields.nombre_producto}</label>
+                  {renderInfoButton('nombre_producto', 'Ayuda para el nombre del producto')}
+                </div>
                 <input
                   type="text"
                   id="nombre_producto"
@@ -210,12 +428,25 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
                   value={productData.nombre_producto}
                   onChange={handleChange}
                   required
-                  placeholder="Ej: MacBook Pro 14&quot;"
+                  placeholder={placeholders.nombre_producto}
+                  maxLength={productConfig.maxLength.nombre_producto}
+                  className={fieldErrors.nombre_producto ? 'input-error' : ''}
                 />
+                {fieldErrors.nombre_producto && (
+                  <small className="error-text">{fieldErrors.nombre_producto}</small>
+                )}
+                {!fieldErrors.nombre_producto && (
+                  <small className="form-help form-help-counter">
+                    {productData.nombre_producto.length}/{productConfig.maxLength.nombre_producto} caracteres
+                  </small>
+                )}
               </div>
 
-              <div className="form-group">
-                <label htmlFor="descripcion">Descripción *</label>
+              <div className="form-group info-wrapper">
+                <div className="form-label-with-info info-floating">
+                  <label htmlFor="descripcion">{labels.fields.descripcion}</label>
+                  {renderInfoButton('descripcion', 'Ayuda para la descripción del producto')}
+                </div>
                 <textarea
                   id="descripcion"
                   name="descripcion"
@@ -223,120 +454,165 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
                   onChange={handleChange}
                   required
                   rows="4"
-                  placeholder="Describe tu producto detalladamente..."
+                  placeholder={placeholders.descripcion}
+                  maxLength={productConfig.maxLength.descripcion}
+                  className={fieldErrors.descripcion ? 'input-error' : ''}
                 />
+                {fieldErrors.descripcion && (
+                  <small className="error-text">{fieldErrors.descripcion}</small>
+                )}
+                {!fieldErrors.descripcion && (
+                  <small className="form-help form-help-counter">
+                    {productData.descripcion.length}/{productConfig.maxLength.descripcion} caracteres (mín. {LIMITS?.DESCRIPTION?.min || 10})
+                  </small>
+                )}
               </div>
 
               <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="categoria">Categoría *</label>
-                  <select
+                <div className="form-group info-wrapper">
+                  <div className="form-label-with-info info-floating">
+                    <label htmlFor="categoria">{labels.fields.categoria}</label>
+                    {renderInfoButton('categoria', 'Ayuda para la categoría del producto')}
+                  </div>
+                  <Select
                     id="categoria"
-                    name="categoria"
-                    value={productData.categoria}
-                    onChange={handleChange}
-                    required
-                  >
-                    <option value="">Seleccionar categoría</option>
-                    {productCategories.map(cat => (
-                      <option key={cat.id} value={cat.name}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
+                    name="categoria_principal"
+                    value={categoryOptions.find(option => option.value === productData.categoria_principal) || null}
+                    onChange={(selectedOption) => {
+                      handleChange({ 
+                        target: { 
+                          name: 'categoria_principal', 
+                          value: selectedOption?.value || '' 
+                        } 
+                      });
+                    }}
+                    options={categoryOptions}
+                    placeholder="Seleccionar categoría"
+                    styles={getSelectStyles(Boolean(fieldErrors.categoria))}
+                    isSearchable
+                    isClearable
+                  />
+                  {fieldErrors.categoria && (
+                    <small className="error-text">{fieldErrors.categoria}</small>
+                  )}
                 </div>
 
-                <div className="form-group">
-                  <label htmlFor="estado">Estado *</label>
-                  <select
+                <div className="form-group info-wrapper">
+                  <div className="form-label-with-info info-floating">
+                    <label htmlFor="estado">{labels.fields.estado}</label>
+                    {renderInfoButton('estado', 'Ayuda para el estado del producto')}
+                  </div>
+                  <Select
                     id="estado"
                     name="estado"
-                    value={productData.estado}
-                    onChange={handleChange}
-                    required
-                  >
-                    {productStatusOptions.map(status => (
-                      <option key={status.value} value={status.value}>
-                        {status.label}
-                      </option>
-                    ))}
-                  </select>
+                    value={productStatusOptions.find(status => status.value === productData.estado) ?
+                      { value: productData.estado, label: productStatusOptions.find(s => s.value === productData.estado)?.label } : null}
+                    onChange={(selectedOption) => {
+                      handleChange({ 
+                        target: { 
+                          name: 'estado', 
+                          value: selectedOption?.value || '' 
+                        } 
+                      });
+                    }}
+                    options={productStatusOptions.map(status => ({ value: status.value, label: status.label }))}
+                    styles={getSelectStyles(Boolean(fieldErrors.estado))}
+                    isSearchable
+                    isClearable
+                  />
+                  {fieldErrors.estado && (
+                    <small className="error-text">{fieldErrors.estado}</small>
+                  )}
                 </div>
               </div>
             </div>
 
             {/* Precios y Stock */}
             <div className="form-section">
-              <h3 className="form-section-title">Precios y Stock</h3>
               
               <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="precio_base">Precio Actual (COP) *</label>
+                <div className="form-group info-wrapper">
+                  <div className="form-label-with-info info-floating">
+                    <label htmlFor="precio_base">{labels.fields.precio_base}</label>
+                    {renderInfoButton('precio_base', 'Ayuda para el precio base')}
+                  </div>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     id="precio_base"
                     name="precio_base"
                     value={productData.precio_base}
                     onChange={handleChange}
                     required
-                    min="0"
-                    step="1000"
-                    placeholder="0"
+                    placeholder={placeholders.precio_base}
+                    maxLength={LIMITS?.PRICE?.maxDigits || 12}
+                    className={fieldErrors.precio_base ? 'input-error' : ''}
                   />
+                  {fieldErrors.precio_base && (
+                    <small className="error-text">{fieldErrors.precio_base}</small>
+                  )}
+                  {!fieldErrors.precio_base && (
+                    <small className="form-help">
+                      {productData.precio_base
+                        ? `$${parseInt(productData.precio_base || '0', 10).toLocaleString('es-CO')}`
+                        : 'Ingresa el precio base'}
+                      {` • Máx. ${LIMITS?.PRICE?.maxDigits || 12} dígitos`}
+                    </small>
+                  )}
                 </div>
 
-                <div className="form-group">
-                  <label htmlFor="precio_original">Precio Original (COP)</label>
+                <div className="form-group info-wrapper">
+                  <div className="form-label-with-info info-floating">
+                    <label htmlFor="cantidad">{labels.fields.cantidad}</label>
+                    {renderInfoButton('cantidad', 'Ayuda para la cantidad en stock')}
+                  </div>
                   <input
-                    type="number"
-                    id="precio_original"
-                    name="precio_original"
-                    value={productData.precio_original}
-                    onChange={handleChange}
-                    min="0"
-                    step="1000"
-                    placeholder="0"
-                  />
-                </div>
-              </div>
-
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="descuento">Descuento (%)</label>
-                  <input
-                    type="number"
-                    id="descuento"
-                    name="descuento"
-                    value={productData.descuento}
-                    onChange={handleChange}
-                    min="0"
-                    max="100"
-                    placeholder="0"
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="cantidad">Cantidad en Stock *</label>
-                  <input
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     id="cantidad"
                     name="cantidad"
                     value={productData.cantidad}
                     onChange={handleChange}
                     required
-                    min="0"
-                    placeholder="0"
+                    placeholder={placeholders.cantidad}
+                    maxLength={LIMITS?.QUANTITY?.maxDigits || 12}
+                    className={fieldErrors.cantidad ? 'input-error' : ''}
                   />
+                  {fieldErrors.cantidad && (
+                    <small className="error-text">{fieldErrors.cantidad}</small>
+                  )}
+                  {!fieldErrors.cantidad && (
+                    <small className="form-help">
+                      {productData.cantidad ? `${productData.cantidad} unidades` : 'Ingresa la cantidad en stock'}
+                      {` • Máx. ${LIMITS?.QUANTITY?.maxDigits || 12} dígitos`}
+                    </small>
+                  )}
                 </div>
               </div>
             </div>
 
             {/* Imágenes */}
             <div className="form-section">
-              <h3 className="form-section-title">Imágenes del Producto</h3>
               
-              <div className="form-group">
-                <label htmlFor="images">Subir Imágenes (Máx 5)</label>
+              <div className="form-group info-wrapper">
+                <div className="label-with-counter">
+                  <div className="form-label-with-info info-floating" style={{ marginBottom: 0 }}>
+                    <label htmlFor="images" style={{ margin: 0 }}>Subir Imágenes</label>
+                    {renderInfoButton('images', 'Ayuda para las imágenes del producto')}
+                  </div>
+                  <span style={{ 
+                    fontSize: '14px', 
+                    fontWeight: '600', 
+                    color: imagePreviews.length >= 5 ? '#ef4444' : '#10b981',
+                    padding: '4px 12px',
+                    borderRadius: '6px',
+                    background: imagePreviews.length >= 5 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)'
+                  }}>
+                    {imagePreviews.length}/5
+                  </span>
+                </div>
                 <input
                   type="file"
                   id="images"
@@ -344,7 +620,11 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
                   multiple
                   onChange={handleImageUpload}
                   disabled={imagePreviews.length >= 5}
+                  className={fieldErrors.images ? 'input-error' : ''}
                 />
+                {fieldErrors.images && (
+                  <small className="error-text">{fieldErrors.images}</small>
+                )}
               </div>
 
               {imagePreviews.length > 0 && (
@@ -365,98 +645,253 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
               )}
             </div>
 
-            {/* Etiquetas Simples */}
-            <div className="form-section">
-              <h3 className="form-section-title">Etiquetas Rápidas</h3>
-              
-              <div className="tag-input-group">
-                <input
-                  type="text"
-                  value={newSimpleTagContent}
-                  onChange={(e) => setNewSimpleTagContent(e.target.value)}
-                  placeholder="🚚 Envío GRATIS"
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSimpleTag())}
-                />
-                <button type="button" onClick={addSimpleTag}>
-                  Agregar
-                </button>
+            {/* Etiquetas Informativas */}
+            <div className="form-section info-wrapper">
+              <div className="info-inline-title info-floating">
+                <div className="info-inline-title-left">
+                  <IconTag size={20} />
+                  <span>Etiquetas informativas</span>
+                </div>
+                {renderInfoButton('simpleTags', 'Ayuda para las etiquetas informativas')}
               </div>
 
+              {(showIconPicker || showColorPicker) && (
+                <div 
+                  className="popup-overlay"
+                  onClick={() => {
+                    setShowIconPicker(false);
+                    setShowColorPicker(false);
+                  }}
+                  style={{
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                    zIndex: 999
+                  }}
+                />
+              )}
+              
+              <TagCreator
+                tagText={newSimpleTagContent}
+                setTagText={(value) => {
+                  setNewSimpleTagContent(value);
+                  // Limpiar error cuando el usuario escribe
+                  if (fieldErrors.simpleTags && value.trim() !== '') {
+                    const newErrors = { ...fieldErrors };
+                    delete newErrors.simpleTags;
+                    setFieldErrors(newErrors);
+                  }
+                }}
+                tagIcon={tagIcon}
+                tagColor={newSimpleTagColor}
+                setTagColor={setNewSimpleTagColor}
+                showIconPicker={showIconPicker}
+                setShowIconPicker={setShowIconPicker}
+                showColorPicker={showColorPicker}
+                setShowColorPicker={setShowColorPicker}
+                searchIcon={searchIcon}
+                setSearchIcon={setSearchIcon}
+                iconPickerRef={iconPickerRef}
+                colorPickerRef={colorPickerRef}
+                selectIcon={selectIcon}
+                addTag={() => addSimpleTag(tagIcon)}
+              />
+              
+              {fieldErrors.simpleTags && (
+                <small className="error-text" style={{ display: 'block', marginTop: '8px' }}>
+                  {fieldErrors.simpleTags}
+                </small>
+              )}
+              
+              <small
+                className="form-help form-help-counter"
+                style={{ marginTop: '8px', color: '#666', fontSize: '13px' }}
+              >
+                {newSimpleTagContent.length}/{LIMITS?.TAGS?.contentMax || 100} caracteres • Crea etiquetas informativas con iconos. Puedes cambiar el color del icono.
+              </small>
+
               {simpleTags.length > 0 && (
-                <div className="tags-list">
-                  {simpleTags.map(tag => (
-                    <div key={tag.id} className="tag-item">
-                      <span>{tag.content}</span>
-                      <button type="button" onClick={() => removeSimpleTag(tag.id)}>✕</button>
-                    </div>
-                  ))}
+                <div className="tags-list" style={{ marginTop: '16px', display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                  {simpleTags.map(tag => {
+                    const IconComponent = tag.icon?.component;
+                    return (
+                      <div 
+                        key={tag.id} 
+                        className="tag-item" 
+                        style={{ 
+                          display: 'inline-flex', 
+                          alignItems: 'center', 
+                          gap: '8px', 
+                          padding: '10px 14px',
+                          background: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)',
+                          border: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)'}`,
+                          borderRadius: '8px',
+                          fontSize: '14px',
+                          fontWeight: '500',
+                          color: isDark ? '#e5e7eb' : '#374151',
+                          transition: 'all 0.2s ease',
+                          boxShadow: isDark ? '0 2px 8px rgba(0, 0, 0, 0.3)' : '0 2px 8px rgba(0, 0, 0, 0.06)'
+                        }}
+                      >
+                        {IconComponent && (
+                          <IconComponent size={18} color={tag.color} strokeWidth={2} />
+                        )}
+                        <span style={{ lineHeight: '1', whiteSpace: 'nowrap' }}>{tag.content}</span>
+                        <button 
+                          type="button" 
+                          onClick={() => removeSimpleTag(tag.id)}
+                          style={{ 
+                            background: 'none', 
+                            border: 'none', 
+                            cursor: 'pointer', 
+                            fontSize: '18px', 
+                            color: isDark ? '#9ca3af' : '#6b7280',
+                            padding: '0 0 0 4px',
+                            lineHeight: '1',
+                            display: 'flex',
+                            alignItems: 'center',
+                            transition: 'color 0.2s ease'
+                          }}
+                          onMouseEnter={(e) => e.currentTarget.style.color = '#ef4444'}
+                          onMouseLeave={(e) => e.currentTarget.style.color = isDark ? '#9ca3af' : '#6b7280'}
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
             {/* Detalles Personalizados */}
-            <div className="form-section">
-              <h3 className="form-section-title">Detalles Personalizados</h3>
+            <div className="form-section info-wrapper">
+              <div className="form-section-title-row info-floating">
+                <h3 className="form-section-title-text">
+                  Características del producto ({customDetails.length}/{LIMITS?.DETAILS?.max || 15})
+                </h3>
+                {renderInfoButton('customDetails', 'Ayuda para las características del producto')}
+              </div>
+              
+              {fieldErrors.customDetails && (
+                <small className="error-text" style={{ display: 'block', marginBottom: '12px' }}>
+                  {fieldErrors.customDetails}
+                </small>
+              )}
               
               <div className="detail-input-group">
-                <input
-                  type="text"
-                  value={newDetailTitle}
-                  onChange={(e) => setNewDetailTitle(e.target.value)}
-                  placeholder="Título del detalle"
-                />
-                <textarea
-                  value={newDetailDescription}
-                  onChange={(e) => setNewDetailDescription(e.target.value)}
-                  placeholder="Descripción del detalle"
-                  rows="2"
-                />
+                <div className="detail-field info-wrapper">
+                  <div className="form-label-with-info detail-inline-label info-floating">
+                    <label htmlFor="detail_title_input">Título *</label>
+                    {renderInfoButton('detailTitle', 'Ayuda para el título de la característica')}
+                  </div>
+                  <input
+                    id="detail_title_input"
+                    type="text"
+                    value={newDetailTitle}
+                    onChange={(e) => {
+                      setNewDetailTitle(e.target.value);
+                      if (fieldErrors.detailTitle) {
+                        setFieldErrors(prev => {
+                          const newErrors = { ...prev };
+                          delete newErrors.detailTitle;
+                          return newErrors;
+                        });
+                      }
+                    }}
+                    placeholder="Título de la característica"
+                    maxLength={LIMITS?.DETAILS?.titleMax || 50}
+                    className={fieldErrors.detailTitle ? 'input-error' : ''}
+                  />
+                  {fieldErrors.detailTitle && (
+                    <small className="error-text">{fieldErrors.detailTitle}</small>
+                  )}
+                  {!fieldErrors.detailTitle && (
+                    <small className="form-help form-help-counter">
+                      {`${newDetailTitle.length}/${LIMITS?.DETAILS?.titleMax || 50} caracteres`}
+                    </small>
+                  )}
+                </div>
+                <div className="detail-field info-wrapper">
+                  <div className="form-label-with-info detail-inline-label info-floating">
+                    <label htmlFor="detail_description_input">Descripción *</label>
+                    {renderInfoButton('detailDescription', 'Ayuda para la descripción de la característica')}
+                  </div>
+                  <textarea
+                    id="detail_description_input"
+                    value={newDetailDescription}
+                    onChange={(e) => {
+                      setNewDetailDescription(e.target.value);
+                      if (fieldErrors.detailDescription) {
+                        setFieldErrors(prev => {
+                          const newErrors = { ...prev };
+                          delete newErrors.detailDescription;
+                          return newErrors;
+                        });
+                      }
+                    }}
+                    placeholder="Descripción de la característica"
+                    rows="2"
+                    maxLength={LIMITS?.DETAILS?.descMax || 500}
+                    className={fieldErrors.detailDescription ? 'input-error' : ''}
+                  />
+                  {fieldErrors.detailDescription && (
+                    <small className="error-text">{fieldErrors.detailDescription}</small>
+                  )}
+                  {!fieldErrors.detailDescription && (
+                    <small className="form-help form-help-counter">
+                      {`${newDetailDescription.length}/${LIMITS?.DETAILS?.descMax || 500} caracteres`}
+                    </small>
+                  )}
+                </div>
                 <button type="button" onClick={addCustomDetail}>
-                  Agregar Detalle
+                  Agregar Característica
                 </button>
               </div>
 
               {customDetails.length > 0 && (
-                <div className="details-list">
-                  {customDetails.map(detail => (
-                    <div key={detail.id} className="detail-item">
-                      <div className="detail-content">
-                        <strong>{detail.title}</strong>
-                        <p>{detail.description}</p>
-                      </div>
-                      <button type="button" onClick={() => removeCustomDetail(detail.id)}>✕</button>
-                    </div>
-                  ))}
+                <div className="details-grid">
+                  {customDetails.map(detail => {
+                    const isLongText = (detail.description || '').length > 100;
+                    return (
+                      <article key={detail.id} className="detail-card">
+                        <button
+                          type="button"
+                          className="detail-card-remove"
+                          onClick={() => removeCustomDetail(detail.id)}
+                          aria-label={`Eliminar característica ${detail.title || ''}`}
+                        >
+                          ✕
+                        </button>
+                        <div className="detail-card-content">
+                          <h4>{detail.title || 'Sin título'}</h4>
+                          <p className="detail-card-description">{detail.description || 'Sin descripción disponible.'}</p>
+                        </div>
+                        {isLongText && (
+                          <button
+                            type="button"
+                            className="detail-card-view-more"
+                            onClick={() => {
+                              setNewDetailTitle(detail.title || '');
+                              setNewDetailDescription(detail.description || '');
+                              document.querySelector('input[placeholder="Título de la característica"]')?.focus();
+                            }}
+                          >
+                            Ver más
+                          </button>
+                        )}
+                      </article>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
-            {/* Detalles Adicionales */}
-            <div className="form-section">
-              <h3 className="form-section-title">Detalles Adicionales (Opcional)</h3>
-              
-              <div className="form-group">
-                <label htmlFor="detalles_adicionales">Información Extra</label>
-                <textarea
-                  id="detalles_adicionales"
-                  name="detalles_adicionales"
-                  value={productData.detalles_adicionales}
-                  onChange={handleChange}
-                  rows="3"
-                  placeholder="Cualquier información adicional relevante..."
-                />
-              </div>
-            </div>
-
             {/* Botones de acción */}
             <div className="form-actions">
-              <button 
-                type="button" 
-                onClick={loadExampleData}
-                className="btn-secondary"
-              >
-                Cargar Ejemplo
-              </button>
               <button 
                 type="button" 
                 onClick={onClose}
@@ -469,16 +904,48 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated }) {
                 disabled={loading}
                 className="btn-submit"
               >
-                {loading ? 'Creando...' : 'Crear Producto'}
+                {loading 
+                  ? (editMode ? 'Actualizando...' : 'Creando...') 
+                  : (editMode ? '💾 Guardar Cambios' : 'Crear Producto')
+                }
               </button>
             </div>
           </form>
         </div>
+
+        {/* Modales */}
+        <SecurityModal
+          isOpen={showSecurityModal}
+          onClose={handleCloseSecurityModal}
+          onConfirm={handleClearAndContinue}
+        />
+        
+        <SuccessModal
+          isOpen={showSuccessModal}
+          onClose={() => setShowSuccessModal(false)}
+          onConfirm={onClose}
+          onCancel={onClose}
+          productName={productData.nombre_producto}
+          editMode={editMode}
+        />
+        
+        <ClearFormModal
+          isOpen={showClearFormModal}
+          onClose={() => setShowClearFormModal(false)}
+          onConfirm={clearForm}
+        />
+        
+        <ErrorModal
+          isOpen={showErrorModal}
+          onClose={() => setShowErrorModal(false)}
+          errors={errorMessages}
+          suggestion={errorSuggestion}
+        />
+        </div>
+        {renderInfoPanel()}
       </div>
     </div>
   );
 }
 
 export default CreateProductModal;
-
-/*Arreglado jovenes*/

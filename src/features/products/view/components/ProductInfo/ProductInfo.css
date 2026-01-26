@@ -43,7 +43,7 @@
 
 /* Título del producto (para FASE 2) */
 .product-info-title {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 700;
   color: #1f1f1f;
   line-height: 1.3;
@@ -174,7 +174,7 @@
 /* Responsive */
 @media (max-width: 640px) {
   .product-info-title {
-    font-size: 24px;
+    font-size: 30px;
   }
 
   .product-info-price {
@@ -216,7 +216,7 @@
 
   /* Título - Tamaño reducido para móviles */
   .product-info-title {
-    font-size: 22px;
+    font-size: 30px;
     line-height: 1.2;
   }
 

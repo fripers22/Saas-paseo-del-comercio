@@ -10,7 +10,7 @@ html, body {
   margin: 0;
   padding: 0;
   width: 100%;
-
+  height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--color-bg-primary);
@@ -31,6 +31,29 @@ body {
   width: 100%;
   min-height: 100vh;
   background: var(--color-bg-primary);
+}
+
+/* ========================================================================
+   🔄 SCROLL GENERAL – PÁGINAS DE CATEGORÍA (todos los dispositivos)
+   ======================================================================== */
+body:has(.category-page) {
+  position: relative !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 100vh !important;
+}
+
+body:has(.category-page) #__next {
+  height: auto !important;
+  overflow: visible !important;
+  min-height: 100vh !important;
+}
+
+.category-page {
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  min-height: 100vh !important;
 }
 
 /* ==========================================================================
@@ -90,12 +113,19 @@ body {
     height: auto !important;
     min-height: 100vh !important;
     -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
   }
 
   body:has(.category-page) #__next {
     height: auto !important;
     overflow: visible !important;
     min-height: 100vh !important;
+  }
+
+  /* Asegurar que .category-page también tenga touch habilitado */
+  .category-page {
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch !important;
   }
 }
 
@@ -421,4 +451,174 @@ body:not(:has(.login-container)) header {
 /* Si usaste el código nuclear, agrega esto para excluir el panel izquierdo */
 [data-theme="dark"] .cl-userProfile-navbar * {
   background: #000000 !important;
+}
+
+/* ==========================================================================
+   🎯 MENU ITEMS DEL USERBUTTTON - SINCRONIZACIÓN CON THEME
+   ========================================================================== */
+
+/* DARK MODE - UserButton MenuItems - Selectores universales */
+[data-theme="dark"] [role="menu"],
+[data-theme="dark"] [role="menuitem"],
+[data-theme="dark"] .cl-popoverMenu,
+[data-theme="dark"] .cl-popoverMenuItem,
+[data-theme="dark"] .cl-menuItem {
+  background: #1a1a1a !important;
+  color: #ffffff !important;
+  border-color: #333333 !important;
+}
+
+[data-theme="dark"] [role="menuitem"]:hover,
+[data-theme="dark"] .cl-popoverMenuItem:hover,
+[data-theme="dark"] .cl-menuItem:hover {
+  background: #222222 !important;
+  color: #d4af37 !important;
+}
+
+[data-theme="dark"] [role="menuitem"] svg,
+[data-theme="dark"] .cl-popoverMenuItemIcon svg,
+[data-theme="dark"] .cl-menuItem svg {
+  color: #d4af37 !important;
+  stroke: #d4af37 !important;
+}
+
+/* LIGHT MODE - UserButton MenuItems */
+[data-theme="light"] [role="menu"],
+[data-theme="light"] [role="menuitem"],
+[data-theme="light"] .cl-popoverMenu,
+[data-theme="light"] .cl-popoverMenuItem,
+[data-theme="light"] .cl-menuItem {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #e5e7eb !important;
+}
+
+[data-theme="light"] [role="menuitem"]:hover,
+[data-theme="light"] .cl-popoverMenuItem:hover,
+[data-theme="light"] .cl-menuItem:hover {
+  background: #f3f4f6 !important;
+  color: #8b5cf6 !important;
+}
+
+[data-theme="light"] [role="menuitem"] svg,
+[data-theme="light"] .cl-popoverMenuItemIcon svg,
+[data-theme="light"] .cl-menuItem svg {
+  color: #8b5cf6 !important;
+  stroke: #8b5cf6 !important;
+}
+
+/* General popover styling */
+[data-theme="dark"] .cl-popoverContent,
+[data-theme="dark"] .cl-popoverRootBox {
+  background: #1a1a1a !important;
+  border-color: #333333 !important;
+}
+
+[data-theme="light"] .cl-popoverContent,
+[data-theme="light"] .cl-popoverRootBox {
+  background: #ffffff !important;
+  border-color: #e5e7eb !important;
+}
+
+/* ========================================================================
+   🗑️ MODAL DE CONFIRMACIÓN DE ELIMINACIÓN
+   ======================================================================== */
+
+.delete-confirmation-modal {
+  background: var(--color-bg-primary);
+  border-radius: 16px;
+  padding: 2rem;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  animation: slideUp 0.3s ease-out;
+}
+
+.delete-modal-icon {
+  margin: 0 auto 1.5rem;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(239, 68, 68, 0.1);
+  border-radius: 50%;
+}
+
+.delete-confirmation-modal h2 {
+  color: var(--color-text-primary);
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.delete-confirmation-modal p {
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.delete-confirmation-modal p strong {
+  color: var(--color-text-primary);
+}
+
+.delete-warning {
+  padding: 1rem;
+  background: rgba(239, 68, 68, 0.1);
+  border-left: 4px solid #ef4444;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin-top: 1.5rem;
+}
+
+.delete-modal-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.delete-modal-actions button {
+  flex: 1;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-cancel {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+}
+
+.btn-cancel:hover {
+  background: var(--color-bg-tertiary);
+  transform: translateY(-2px);
+}
+
+.btn-delete {
+  background: #ef4444;
+  color: white;
+}
+
+.btn-delete:hover {
+  background: #dc2626;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

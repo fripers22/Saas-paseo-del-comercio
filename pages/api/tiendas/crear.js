@@ -3,18 +3,21 @@
  * POST /api/tiendas/crear
  */
 
-import { createStore, countStoresByPropietario } from '../../../backend/supabase/models/tienda/Store.model.js';
-import ImagenTiendaModel from '../../../backend/supabase/models/imagenes/ImagenTienda.model.js';
-import EtiquetaTiendaModel from '../../../backend/supabase/models/etiquetas/EtiquetaTienda.model.js';
-import { createHorario } from '../../../backend/supabase/models/horario/Horario.model.js';
-import { getUsuarioByClerkId } from '../../../backend/supabase/models/usuario/Usuario.model.js';
-import { supabaseAdmin } from '../../../backend/supabase/config/supabase.client.config.js';
+import {
+  createStore,
+  countStoresByPropietario,
+} from "../../../backend/supabase/models/tienda/Store.model.js";
+import ImagenTiendaModel from "../../../backend/supabase/models/imagenes/ImagenTienda.model.js";
+import EtiquetaTiendaModel from "../../../backend/supabase/models/etiquetas/EtiquetaTienda.model.js";
+import { createHorario } from "../../../backend/supabase/models/horario/Horario.model.js";
+import { getUsuarioByClerkId } from "../../../backend/supabase/models/usuario/Usuario.model.js";
+import { supabaseAdmin } from "../../../backend/supabase/config/supabase.client.config.js";
 
 // Configurar límite de body a 10MB
 export const config = {
   api: {
     bodyParser: {
-      sizeLimit: '10mb',
+      sizeLimit: "10mb",
     },
   },
 };
@@ -23,12 +26,23 @@ export const config = {
  * Valida URLs de redes sociales
  */
 function validarURLs(redesSociales) {
-  if (!redesSociales || typeof redesSociales !== 'object') return true;
-  
+  if (!redesSociales || typeof redesSociales !== "object") return true;
+
   const urlPattern = /^https?:\/\/.+/i;
+  const phonePattern = /^\+[\d\s\-\(\)]+$/; // Patrón para números de teléfono
   for (const [key, value] of Object.entries(redesSociales)) {
-    if (value && !urlPattern.test(value)) {
-      return { valid: false, campo: key };
+    if (value) {
+      // Para WhatsApp, aceptar tanto URLs como números de teléfono
+      if (key === "whatsapp") {
+        if (!urlPattern.test(value) && !phonePattern.test(value)) {
+          return { valid: false, campo: key };
+        }
+      } else {
+        // Para otras redes sociales, solo URLs válidas
+        if (!urlPattern.test(value)) {
+          return { valid: false, campo: key };
+        }
+      }
     }
   }
   return { valid: true };
@@ -40,8 +54,8 @@ function validarURLs(redesSociales) {
 function sanitizarTexto(texto) {
   if (!texto) return texto;
   return texto
-    .replace(/<script[^>]*>.*?<\/script>/gi, '')
-    .replace(/<[^>]+>/g, '')
+    .replace(/<script[^>]*>.*?<\/script>/gi, "")
+    .replace(/<[^>]+>/g, "")
     .trim();
 }
 
@@ -59,13 +73,13 @@ function validarEmail(email) {
 function validarHorarios(horarios) {
   for (const horario of horarios) {
     if (horario.cerrado) continue;
-    
-    const [aperturaH, aperturaM] = horario.apertura.split(':').map(Number);
-    const [cierreH, cierreM] = horario.cierre.split(':').map(Number);
-    
+
+    const [aperturaH, aperturaM] = horario.apertura.split(":").map(Number);
+    const [cierreH, cierreM] = horario.cierre.split(":").map(Number);
+
     const aperturaMinutos = aperturaH * 60 + aperturaM;
     const cierreMinutos = cierreH * 60 + cierreM;
-    
+
     if (aperturaMinutos >= cierreMinutos) {
       return { valid: false, dia: horario.dia_semana };
     }
@@ -74,8 +88,8 @@ function validarHorarios(horarios) {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Método no permitido' });
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Método no permitido" });
   }
 
   let tiendaCreada = null;
@@ -87,12 +101,12 @@ export default async function handler(req, res) {
     const { tienda, imagenes, etiquetas, horarios, clerkUserId } = req.body;
 
     // ========== VALIDACIONES PREVIAS ==========
-    
+
     // 1. Validar datos obligatorios
     if (!tienda?.nombre_tienda || !tienda?.descripcion) {
       return res.status(400).json({
         success: false,
-        error: 'Nombre y descripción son obligatorios'
+        error: "Nombre y descripción son obligatorios",
       });
     }
 
@@ -105,7 +119,7 @@ export default async function handler(req, res) {
       if (!validarEmail(tienda.email_contacto)) {
         return res.status(400).json({
           success: false,
-          error: 'El formato del email no es válido'
+          error: "El formato del email no es válido",
         });
       }
     }
@@ -115,7 +129,7 @@ export default async function handler(req, res) {
     if (!validacionURLs.valid) {
       return res.status(400).json({
         success: false,
-        error: `URL inválida en ${validacionURLs.campo}. Debe empezar con http:// o https://`
+        error: `URL inválida en ${validacionURLs.campo}. Debe empezar con http:// o https://`,
       });
     }
 
@@ -125,7 +139,7 @@ export default async function handler(req, res) {
       if (!validacionHorarios.valid) {
         return res.status(400).json({
           success: false,
-          error: `Horario inválido: la hora de apertura debe ser menor que la de cierre (día ${validacionHorarios.dia})`
+          error: `Horario inválido: la hora de apertura debe ser menor que la de cierre (día ${validacionHorarios.dia})`,
         });
       }
     }
@@ -134,56 +148,57 @@ export default async function handler(req, res) {
     if (etiquetas && etiquetas.length > 10) {
       return res.status(400).json({
         success: false,
-        error: 'Máximo 10 etiquetas permitidas'
+        error: "Máximo 10 etiquetas permitidas",
       });
     }
 
     // 7. Obtener el ID numérico del usuario
     const usuario = await getUsuarioByClerkId(clerkUserId);
-    
+
     if (!usuario) {
-      return res.status(404).json({ 
-        success: false, 
-        error: 'Usuario no encontrado. Por favor, sincroniza tu cuenta.' 
+      return res.status(404).json({
+        success: false,
+        error: "Usuario no encontrado. Por favor, sincroniza tu cuenta.",
       });
     }
 
     // 8. Verificar límite de tiendas (máximo 1 tienda por usuario)
     const tiendasCount = await countStoresByPropietario(usuario.id);
-    
+
     if (tiendasCount >= 1) {
       return res.status(403).json({
         success: false,
-        errorType: 'STORE_LIMIT_REACHED',
-        error: 'Límite de tiendas alcanzado',
-        message: 'Actualmente el límite es de 1 tienda por usuario. Ya tienes una tienda creada.',
+        errorType: "STORE_LIMIT_REACHED",
+        error: "Límite de tiendas alcanzado",
+        message:
+          "Actualmente el límite es de 1 tienda por usuario. Ya tienes una tienda creada.",
         currentCount: tiendasCount,
-        maxAllowed: 1
+        maxAllowed: 1,
       });
     }
 
     // ========== CREAR TIENDA CON TRANSACCIÓN ==========
-    
+
     // 9. Preparar datos de tienda
     const tiendaData = {
       ...tienda,
-      id_propietario: usuario.id
+      id_propietario: usuario.id,
     };
 
     // 10. Crear la tienda principal
     tiendaCreada = await createStore(tiendaData);
     const tiendaId = tiendaCreada.id;
 
-    console.log('✅ Tienda creada:', tiendaId);
+    console.log("✅ Tienda creada:", tiendaId);
 
     // Actualizar rol del usuario a "emprendedor"
     const { error: updateError } = await supabaseAdmin
-      .from('usuario')
+      .from("usuario")
       .update({ roles_id: 5 })
-      .eq('id', usuario.id);
+      .eq("id", usuario.id);
 
     if (updateError) {
-      console.error('❌ Error al actualizar el rol del usuario:', updateError);
+      console.error("❌ Error al actualizar el rol del usuario:", updateError);
       // Opcional: podrías decidir si hacer rollback de la tienda aquí
       // Por ahora, solo logueamos el error y continuamos
     }
@@ -194,16 +209,16 @@ export default async function handler(req, res) {
         for (const imagen of imagenes) {
           const imagenCreada = await ImagenTiendaModel.create({
             ...imagen,
-            tienda_id: tiendaId
+            tienda_id: tiendaId,
           });
           imagenesCreadas.push(imagenCreada);
         }
-        console.log('✅ Imágenes creadas:', imagenes.length);
+        console.log("✅ Imágenes creadas:", imagenes.length);
       } catch (error) {
-        console.error('❌ Error al crear imágenes:', error);
+        console.error("❌ Error al crear imágenes:", error);
         // Rollback: eliminar tienda
-        await supabaseAdmin.from('tienda').delete().eq('id', tiendaId);
-        throw new Error('Error al procesar imágenes: ' + error.message);
+        await supabaseAdmin.from("tienda").delete().eq("id", tiendaId);
+        throw new Error("Error al procesar imágenes: " + error.message);
       }
     }
 
@@ -211,19 +226,24 @@ export default async function handler(req, res) {
     if (etiquetas && etiquetas.length > 0) {
       try {
         for (const etiqueta of etiquetas) {
+        );
+        for (const etiqueta of etiquetas) {
           const etiquetaCreada = await EtiquetaTiendaModel.create({
             ...etiqueta,
-            tienda_id: tiendaId
+            tienda_id: tiendaId,
           });
           etiquetasCreadas.push(etiquetaCreada);
         }
-        console.log('✅ Etiquetas creadas:', etiquetas.length);
+        console.log("✅ Etiquetas creadas:", etiquetas.length);
       } catch (error) {
-        console.error('❌ Error al crear etiquetas:', error);
+        console.error("❌ Error al crear etiquetas:", error);
         // Rollback: eliminar tienda e imágenes
-        await supabaseAdmin.from('imagen_tienda').delete().eq('tienda_id', tiendaId);
-        await supabaseAdmin.from('tienda').delete().eq('id', tiendaId);
-        throw new Error('Error al procesar etiquetas: ' + error.message);
+        await supabaseAdmin
+          .from("imagen_tienda")
+          .delete()
+          .eq("tienda_id", tiendaId);
+        await supabaseAdmin.from("tienda").delete().eq("id", tiendaId);
+        throw new Error("Error al procesar etiquetas: " + error.message);
       }
     }
 
@@ -233,19 +253,25 @@ export default async function handler(req, res) {
         for (const horario of horarios) {
           const horarioCreado = await createHorario({
             ...horario,
-            tienda_id: tiendaId
+            tienda_id: tiendaId,
           });
           horariosCreados.push(horarioCreado);
         }
-        console.log('✅ Horarios creados:', horarios.length);
+        console.log("✅ Horarios creados:", horarios.length);
       } catch (error) {
-        console.error('❌ Error al crear horarios:', error);
+        console.error("❌ Error al crear horarios:", error);
         // Rollback: eliminar todo
-        await supabaseAdmin.from('horario').delete().eq('tienda_id', tiendaId);
-        await supabaseAdmin.from('etiqueta_tienda').delete().eq('tienda_id', tiendaId);
-        await supabaseAdmin.from('imagen_tienda').delete().eq('tienda_id', tiendaId);
-        await supabaseAdmin.from('tienda').delete().eq('id', tiendaId);
-        throw new Error('Error al procesar horarios: ' + error.message);
+        await supabaseAdmin.from("horario").delete().eq("tienda_id", tiendaId);
+        await supabaseAdmin
+          .from("etiqueta_tienda")
+          .delete()
+          .eq("tienda_id", tiendaId);
+        await supabaseAdmin
+          .from("imagen_tienda")
+          .delete()
+          .eq("tienda_id", tiendaId);
+        await supabaseAdmin.from("tienda").delete().eq("id", tiendaId);
+        throw new Error("Error al procesar horarios: " + error.message);
       }
     }
 
@@ -255,46 +281,46 @@ export default async function handler(req, res) {
       imagenesCount: imagenesCreadas.length,
       etiquetasCount: etiquetasCreadas.length,
       horariosCount: horariosCreados.length,
-      message: 'Tienda creada exitosamente con todas sus relaciones'
+      message: "Tienda creada exitosamente con todas sus relaciones",
     });
-
   } catch (error) {
-    console.error('❌ Error al crear tienda:', error);
-    
+    console.error("❌ Error al crear tienda:", error);
+
     // Detectar errores específicos de PostgreSQL
-    if (error.code === '23505') {
+    if (error.code === "23505") {
       // Constraint de unicidad violado
-      if (error.message.includes('nombre_tienda')) {
+      if (error.message.includes("nombre_tienda")) {
         return res.status(409).json({
           success: false,
-          errorType: 'DUPLICATE_STORE',
-          error: 'Ya existe una tienda con este nombre',
-          message: 'El nombre de la tienda ya está en uso. Por favor, elige un nombre diferente.',
-          details: error.details
+          errorType: "DUPLICATE_STORE",
+          error: "Ya existe una tienda con este nombre",
+          message:
+            "El nombre de la tienda ya está en uso. Por favor, elige un nombre diferente.",
+          details: error.details,
         });
       }
     }
-    
-    if (error.code === '23503') {
+
+    if (error.code === "23503") {
       // Foreign key violada
       return res.status(400).json({
         success: false,
-        error: 'Error de referencia: datos relacionados no encontrados'
+        error: "Error de referencia: datos relacionados no encontrados",
       });
     }
-    
-    if (error.code === '23514') {
+
+    if (error.code === "23514") {
       // Check constraint violado
       return res.status(400).json({
         success: false,
-        error: 'Datos no válidos: ' + error.message
+        error: "Datos no válidos: " + error.message,
       });
     }
-    
+
     // Error genérico
     return res.status(500).json({
       success: false,
-      error: 'Error al crear la tienda. Por favor, intenta nuevamente.'
+      error: "Error al crear la tienda. Por favor, intenta nuevamente.",
     });
   }
 }

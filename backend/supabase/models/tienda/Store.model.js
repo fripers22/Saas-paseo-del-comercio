@@ -37,6 +37,10 @@ export const STORE_COLUMNS = {
   TELEFONO_CONTACTO: 'telefono_contacto',
   DIRECCION: 'direccion',
   FECHA_CREACION: 'fecha_creacion',
+  // Campos de estadísticas (agregados 2026-01-25)
+  TOTAL_VISITAS: 'total_visitas',
+  TOTAL_CONTACTOS_WHATSAPP: 'total_contactos_whatsapp',
+  FECHA_ULTIMA_VISITA: 'fecha_ultima_visita',
 };
 
 // =========================================
@@ -62,6 +66,11 @@ export class StoreModel {
     this.telefono_contacto = data.telefono_contacto || null;
     this.direccion = data.direccion || null;
     this.fecha_creacion = data.fecha_creacion || null;
+    
+    // Campos de estadísticas (agregados 2026-01-25)
+    this.total_visitas = data.total_visitas || 0;
+    this.total_contactos_whatsapp = data.total_contactos_whatsapp || 0;
+    this.fecha_ultima_visita = data.fecha_ultima_visita || null;
   }
 
   /**
@@ -218,7 +227,7 @@ export async function updateStore(storeId, updates) {
   try {
     const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
-      .update({ ...updates, updated_at: new Date().toISOString() })
+      .update(updates)
       .eq(STORE_COLUMNS.ID, storeId)
       .select()
       .single();

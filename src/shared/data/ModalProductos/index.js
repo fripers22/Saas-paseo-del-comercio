@@ -102,12 +102,9 @@ export const getProductDetails = async (productId) => {
     
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('[getProductDetails] Error en respuesta:', {
-        status: response.status,
-        statusText: response.statusText,
-        body: errorText
-      });
-      // No lanzar error, retornar null para manejo controlado
+      console.warn(`API /api/products/${productId} respondió con error:`, response.status, errorText);
+      
+      // No lanzar error, simplemente retornar null para que use fallback
       return null;
     }
     

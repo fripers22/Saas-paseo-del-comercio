@@ -1,13 +1,132 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from "react";
+import { useTheme } from "../../../../../shared/context/ThemeContext";
 // CSS importado en _app.jsx
 
 /**
  * PlazaCard - Card cuadrada minimalista para representar una plaza
  * Muestra imagen de fondo representativa de la categoría
+ * Con manejo básico de errores de imagen
  */
-const PlazaCard = ({ id, onClick, className = '', image, name, backgroundImage }) => {
+const PlazaCard = ({
+  id,
+  onClick,
+  className = "",
+  image,
+  name,
+  backgroundImage,
+}) => {
+  const { isDark } = useTheme();
   const isClickable = onClick !== undefined;
-  
+  const timeoutRef = useRef(null);
+
+  const [imageError, setImageError] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isLoading, setIsLoading] = useState(!!image);
+  const [fallbackAttempt, setFallbackAttempt] = useState(0);
+  const [currentImageSrc, setCurrentImageSrc] = useState(image || "");
+
+  // Detectar si es dispositivo móvil
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  // Reiniciar estados cuando cambia la imagen prop
+  useEffect(() => {
+    setCurrentImageSrc(image || "");
+    setImageError(false);
+    setFallbackAttempt(0);
+    setIsLoading(!!image);
+
+    // Limpiar timeout anterior si existe
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [image, name]);
+
+  // Generar posibles fallbacks para una imagen
+  const getImageFallbacks = (imgUrl) => {
+    if (!imgUrl) return [];
+
+    const fallbacks = [];
+
+    // Si es AVIF, intentar WebP, JPG, PNG
+    if (imgUrl.includes(".avif")) {
+      fallbacks.push(imgUrl.replace(".avif", ".webp"));
+      fallbacks.push(imgUrl.replace(".avif", ".jpg"));
+      fallbacks.push(imgUrl.replace(".avif", ".png"));
+    }
+    // Si es WebP, intentar JPG, PNG
+    else if (imgUrl.includes(".webp")) {
+      fallbacks.push(imgUrl.replace(".webp", ".jpg"));
+      fallbacks.push(imgUrl.replace(".webp", ".png"));
+    }
+    // Si es JPG, intentar PNG
+    else if (imgUrl.includes(".jpg")) {
+      fallbacks.push(imgUrl.replace(".jpg", ".png"));
+    }
+    // SVG es universalmente compatible, no necesita fallback
+
+    return fallbacks;
+  };
+
+  // Manejar error de carga de imagen con sistema de fallback
+  const handleImageError = (e) => {
+    const failedSrc = e.target.src;
+    console.warn(
+      `⚠️ [PLAZA CARD] Error cargando imagen para ${name}:`,
+      failedSrc
+    );
+
+    setIsLoading(false); // Detener loading inmediatamente
+
+    // Generar posibles fallbacks
+    const fallbacks = getImageFallbacks(failedSrc);
+
+    if (fallbackAttempt < fallbacks.length) {
+      // Intentar siguiente fallback
+      const nextImage = fallbacks[fallbackAttempt];
+      console.log(
+        `🔄 [PLAZA CARD] Intentando fallback ${fallbackAttempt + 1}: ${nextImage}`
+      );
+      setCurrentImageSrc(nextImage);
+      setFallbackAttempt((prev) => prev + 1);
+      setIsLoading(true); // Volver a mostrar loading para el siguiente intento
+    } else {
+      // No hay más fallbacks
+      console.error(
+        `❌ [PLAZA CARD] Se agotaron todos los intentos para ${name}`
+      );
+      setImageError(true);
+      setIsLoading(false);
+    }
+  };
+
+  // Manejar carga exitosa de imagen
+  const handleImageLoad = () => {
+    console.log(`✅ [PLAZA CARD] Imagen cargada exitosamente para ${name}:`, currentImageSrc);
+    
+    // Limpiar timeout inmediatamente cuando carga
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    
+    setImageError(false);
+    setIsLoading(false); // Mostrar imagen INMEDIATAMENTE
+    setFallbackAttempt(0); // Resetear contador si cargó exitosamente
+  };
+
   return (
     <div
       className={`plaza-card ${className}`}
@@ -15,42 +134,115 @@ const PlazaCard = ({ id, onClick, className = '', image, name, backgroundImage }
       data-plaza-id={id}
       role={isClickable ? "button" : undefined}
       tabIndex={isClickable ? 0 : -1}
-      onKeyDown={isClickable ? (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onClick?.();
-        }
-      } : undefined}
+      onKeyDown={
+        isClickable
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClick?.();
+              }
+            }
+          : undefined
+      }
       style={{
-        cursor: isClickable ? 'pointer' : 'default',
-        backgroundImage: backgroundImage 
-          ? `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url(${backgroundImage})` 
-          : 'none',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        cursor: isClickable ? "pointer" : "default",
+        backgroundColor: isDark
+          ? "rgba(26, 26, 26, 0.92)"
+          : "rgba(255, 255, 255, 0.85)",
+        backgroundImage: backgroundImage
+          ? `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url(${backgroundImage})`
+          : "none",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        minHeight: "100%",
+        minWidth: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
       }}
     >
       <div className="plaza-card-content">
-        {image && (
+        {/* Mostrar imagen si está disponible y no hay error */}
+        {currentImageSrc && !imageError ? (
           <div className="plaza-card-image-wrapper">
-            <img 
-              src={image} 
-              alt="" 
+            <img
+              src={currentImageSrc}
+              alt={`Icono de ${name}`}
               className="plaza-card-image"
               loading="lazy"
-              onError={(e) => {
-                console.error(`❌ [PLAZA CARD IMG ERROR] ${name}:`, {
-                  src: e.target.src,
-                  error: 'Failed to load'
-                });
+              onError={handleImageError}
+              onLoad={handleImageLoad}
+              style={{
+                opacity: 1, // Siempre visible, no esconder mientras carga
+                transition: "opacity 0.3s ease",
               }}
             />
           </div>
-        )}
-        {name && (
+        ) : imageError ? (
+          // Fallback simple si la imagen falla
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              width: "45%",
+              aspectRatio: "1 / 1",
+              color: "#ffffff",
+              textAlign: "center",
+            }}
+          >
+            <div
+              style={{
+                fontSize: "2.5rem",
+                marginBottom: "8px",
+                filter: "drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5))",
+                lineHeight: 1,
+              }}
+            >
+              🏬
+            </div>
+            {isMobile && (
+              <div
+                style={{
+                  fontSize: "0.8rem",
+                  opacity: 0.9,
+                  textShadow: "1px 1px 2px rgba(0, 0, 0, 0.8)",
+                  marginTop: "4px",
+                  fontWeight: 500,
+                }}
+              >
+                {name}
+              </div>
+            )}
+          </div>
+        ) : null}
+
+        {/* Texto de la plaza - solo en desktop si no es móvil */}
+        {name && !isMobile && (
           <div className="plaza-card-text">
             <div className="plaza-card-subtitle">Plaza de</div>
             <div className="plaza-card-title">{name}</div>
+          </div>
+        )}
+
+        {/* Texto solo para móviles (si no hay imagen o hubo error) */}
+        {isMobile && name && !image && (
+          <div
+            style={{
+              position: "absolute",
+              bottom: "10px",
+              left: 0,
+              right: 0,
+              textAlign: "center",
+              color: "#ffffff",
+              fontSize: "0.9rem",
+              fontWeight: 600,
+              textShadow: "1px 1px 2px rgba(0, 0, 0, 0.8)",
+              padding: "0 10px",
+            }}
+          >
+            {name}
           </div>
         )}
       </div>

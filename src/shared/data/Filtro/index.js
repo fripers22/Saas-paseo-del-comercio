@@ -5,7 +5,12 @@ export const filtrosData = {
     { id: 2, nombre: "Ropa", valor: "ropa" },
     { id: 3, nombre: "Hogar", valor: "hogar" },
     { id: 4, nombre: "Deportes", valor: "deportes" },
-    { id: 5, nombre: "Libros", valor: "libros" }
+    { id: 5, nombre: "Libros", valor: "libros" },
+    { id: 6, nombre: "Alimentos", valor: "alimentos" },
+    { id: 7, nombre: "Belleza", valor: "belleza" },
+    { id: 8, nombre: "Juguetes", valor: "juguetes" },
+    { id: 9, nombre: "Tecnología", valor: "tecnologia" },
+    { id: 10, nombre: "Muebles", valor: "muebles" }
   ],
 
   precios: [

@@ -1,195 +1,623 @@
-/* Contenedor principal del carrusel */
+/* Contenedor principal del carrusel 3D */
 .plaza-carousel-wrapper {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%;
-  height: 70%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-  perspective: 2000px;
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    perspective: 2000px;
+    overflow: visible;
 }
 
 /* Carrusel con efecto 3D */
 .plaza-carousel {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform-style: preserve-3d;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+    overflow: visible;
 }
 
 /* Cada item del carrusel */
 .plaza-carousel-item {
-  position: absolute;
-  width: 220px;
-  height: 220px;
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  transform-style: preserve-3d;
-  cursor: pointer;
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    cursor: pointer;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
 }
 
 .plaza-carousel-item .plaza-card {
-  width: 100%;
-  height: 100%;
-  pointer-events: auto;
+    width: 100%;
+    height: 100%;
+    pointer-events: auto;
 }
 
 .plaza-carousel-item .plaza-card-active {
-  box-shadow: 0 8px 32px rgba(212, 175, 55, 0.4);
-  border: 2px solid rgba(212, 175, 55, 0.6);
+    box-shadow: 0 8px 32px rgba(212, 175, 55, 0.4);
+    border: 2px solid rgba(212, 175, 55, 0.6);
 }
 
 /* Botones de navegación */
 .carousel-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(255, 255, 255, 0.95);
-  border: none;
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 100;
-  color: #1a1a1a;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: 2px solid rgba(244, 197, 66, 1);
+    border-radius: 12px;
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 100;
+    color: rgba(244, 197, 66, 0.9);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 8px 32px rgba(244, 197, 66, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(8px);
+    opacity: 0.85;
 }
 
 .carousel-nav svg {
-  width: 24px;
-  height: 24px;
+    width: 28px;
+    height: 28px;
 }
 
 .carousel-nav:hover {
-  background: rgba(255, 255, 255, 1);
-  transform: translateY(-50%) scale(1.1);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    background: transparent;
+    opacity: 1;
+    transform: translateY(-50%) scale(1.05);
+    box-shadow: 0 12px 40px rgba(244, 197, 66, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .carousel-nav-prev {
-  left: 16%;
+    left: 16%;
 }
 
 .carousel-nav-next {
-  right: 16%;
+    right: 16%;
 }
 
 /* Indicadores */
 .carousel-indicators {
-  position: absolute;
-  bottom: -70px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 8px;
-  z-index: 100;
+    position: absolute;
+    bottom: -70px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 100;
 }
 
 .carousel-indicator {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 2px solid rgba(212, 175, 55, 0.5);
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  padding: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid rgba(212, 175, 55, 0.5);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 0;
 }
 
 .carousel-indicator:hover {
-  border-color: rgba(212, 175, 55, 0.8);
-  transform: scale(1.2);
+    border-color: rgba(212, 175, 55, 0.8);
+    transform: scale(1.2);
 }
 
 .carousel-indicator.active {
-  background: rgba(212, 175, 55, 1);
-  border-color: rgba(212, 175, 55, 1);
-  transform: scale(1.3);
+    background: rgba(212, 175, 55, 1);
+    border-color: rgba(212, 175, 55, 1);
+    transform: scale(1.3);
 }
+
+/* ============================================
+   RESPONSIVE DESIGN - LAPTOP (TODAS LAS RESOLUCIONES HP)
+   ============================================ */
+
+/* Laptop muy pequeña (1280x800 / 1280x853 - 13.3") */
+@media (min-width: 1024px) and (max-width: 1280px) {
+    .plaza-carousel-wrapper {
+        height: 68%;
+    }
+
+    .plaza-carousel-item {
+        width: 200px;
+        height: 200px;
+    }
+
+    .carousel-nav {
+        width: 60px;
+        height: 60px;
+    }
+
+    .carousel-nav svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .carousel-nav-prev {
+        left: 8%;
+    }
+
+    .carousel-nav-next {
+        right: 8%;
+    }
+
+    .carousel-indicators {
+        bottom: -65px;
+    }
+}
+
+/* Específico: 1280x853 - HP 13" (exacto) */
+@media (min-width: 1280px) and (max-width: 1280px) and (min-height: 850px) and (max-height: 856px) {
+    .plaza-carousel-wrapper {
+        height: 68%;
+    }
+
+    .plaza-carousel-item {
+        width: 205px;
+        height: 205px;
+    }
+
+    .carousel-nav {
+        width: 62px;
+        height: 62px;
+    }
+
+    .carousel-nav svg {
+        width: 25px;
+        height: 25px;
+    }
+
+    .carousel-indicators {
+        bottom: -66px;
+    }
+}
+
+/* Laptop pequeña (1366x768 - 13.3" a 14") */
+@media (min-width: 1281px) and (max-width: 1440px) {
+    .plaza-carousel-wrapper {
+        height: 70%;
+    }
+
+    .plaza-carousel-item {
+        width: 220px;
+        height: 220px;
+    }
+
+    .carousel-nav {
+        width: 70px;
+        height: 70px;
+    }
+
+    .carousel-nav svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .carousel-nav-prev {
+        left: 12%;
+    }
+
+    .carousel-nav-next {
+        right: 12%;
+    }
+
+    .carousel-indicators {
+        bottom: -70px;
+    }
+}
+
+/* Específico: 1440x900 - HP 14" (exacto) */
+@media (min-width: 1440px) and (max-width: 1440px) and (min-height: 898px) and (max-height: 902px) {
+    .plaza-carousel-wrapper {
+        height: 71%;
+        max-width: 1150px;
+        margin: 0 auto;
+    }
+
+    .plaza-carousel-item {
+        width: 235px;
+        height: 235px;
+    }
+
+    .carousel-nav {
+        width: 76px;
+        height: 76px;
+    }
+
+    .carousel-nav svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .carousel-nav-prev {
+        left: 11%;
+    }
+
+    .carousel-nav-next {
+        right: 11%;
+    }
+
+    .carousel-indicators {
+        bottom: -72px;
+    }
+}
+
+/* Laptop estándar (1441x900 - 14") */
+@media (min-width: 1441px) and (max-width: 1599px) {
+    .plaza-carousel-wrapper {
+        height: 71%;
+        max-width: 1150px;
+        margin: 0 auto;
+    }
+
+    .plaza-carousel-item {
+        width: 230px;
+        height: 230px;
+    }
+
+    .carousel-nav {
+        width: 75px;
+        height: 75px;
+    }
+
+    .carousel-nav svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .carousel-nav-prev {
+        left: 11%;
+    }
+
+    .carousel-nav-next {
+        right: 11%;
+    }
+
+    .carousel-indicators {
+        bottom: -72px;
+    }
+}
+
+/* Laptop mediana (1600x900 - 15.6") */
+@media (min-width: 1600px) and (max-width: 1919px) {
+    .plaza-carousel-wrapper {
+        height: 73%;
+        max-width: 1300px;
+        margin: 0 auto;
+    }
+
+    .plaza-carousel-item {
+        width: 245px;
+        height: 245px;
+    }
+
+    .carousel-nav {
+        width: 82px;
+        height: 82px;
+    }
+
+    .carousel-nav svg {
+        width: 32px;
+        height: 32px;
+    }
+
+    .carousel-nav-prev {
+        left: 10%;
+    }
+
+    .carousel-nav-next {
+        right: 10%;
+    }
+
+    .carousel-indicators {
+        bottom: -75px;
+    }
+}
+
+/* Laptop Full HD (1920x1080 - 15.6" a 17") */
+@media (min-width: 1920px) and (max-width: 2559px) {
+    .plaza-carousel-wrapper {
+        height: 76%;
+        max-width: 1450px;
+        margin: 0 auto;
+    }
+
+    .plaza-carousel-item {
+        width: 270px;
+        height: 270px;
+    }
+
+    .carousel-nav {
+        width: 95px;
+        height: 95px;
+    }
+
+    .carousel-nav svg {
+        width: 38px;
+        height: 38px;
+    }
+
+    .carousel-nav-prev {
+        left: 9%;
+    }
+
+    .carousel-nav-next {
+        right: 9%;
+    }
+
+    .carousel-indicators {
+        bottom: -82px;
+    }
+}
+
+/* Laptop 2K (2560x1440 - Monitor externo) */
+@media (min-width: 2560px) and (max-width: 3839px) {
+    .plaza-carousel-wrapper {
+        height: 78%;
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    .plaza-carousel-item {
+        width: 290px;
+        height: 290px;
+    }
+
+    .carousel-nav {
+        width: 105px;
+        height: 105px;
+    }
+
+    .carousel-nav svg {
+        width: 42px;
+        height: 42px;
+    }
+
+    .carousel-nav-prev {
+        left: 7%;
+    }
+
+    .carousel-nav-next {
+        right: 7%;
+    }
+
+    .carousel-indicators {
+        bottom: -88px;
+        gap: 10px;
+    }
+
+    .carousel-indicator {
+        width: 11px;
+        height: 11px;
+    }
+}
+
+/* Laptop 4K (3840x2160 - Monitor ultra-wide) */
+@media (min-width: 3840px) {
+    .plaza-carousel-wrapper {
+        height: 80%;
+        max-width: 1800px;
+        margin: 0 auto;
+    }
+
+    .plaza-carousel-item {
+        width: 310px;
+        height: 310px;
+    }
+
+    .carousel-nav {
+        width: 115px;
+        height: 115px;
+    }
+
+    .carousel-nav svg {
+        width: 46px;
+        height: 46px;
+    }
+
+    .carousel-nav-prev {
+        left: 5%;
+    }
+
+    .carousel-nav-next {
+        right: 5%;
+    }
+
+    .carousel-indicators {
+        bottom: -95px;
+        gap: 12px;
+    }
+
+    .carousel-indicator {
+        width: 13px;
+        height: 13px;
+    }
+}
+
+/* ============================================
+   RESPONSIVE DESIGN - TABLET Y MÓVIL
+   ============================================ */
 
 /* Tablet */
 @media (max-width: 1024px) {
-  .plaza-carousel-wrapper {
-    height: 65%;
-  }
+    .plaza-carousel-wrapper {
+        height: 65%;
+    }
 
-  .plaza-carousel-item {
-    width: 190px;
-    height: 190px;
-  }
+    .plaza-carousel-item {
+        width: 190px;
+        height: 190px;
+    }
 
-  .carousel-nav {
-    width: 45px;
-    height: 45px;
-  }
+    .carousel-nav {
+        width: 45px;
+        height: 45px;
+    }
 
-  .carousel-nav-prev {
-    left: 3%;
-  }
+    .carousel-nav-prev {
+        left: 5%;
+    }
 
-  .carousel-nav-next {
-    right: 3%;
-  }
+    .carousel-nav-next {
+        right: 5%;
+    }
 
-  .carousel-indicators {
-    bottom: -65px;
-  }
+    .carousel-indicators {
+        bottom: -65px;
+    }
 }
 
 /* Mobile */
 @media (max-width: 768px) {
-  .plaza-carousel-wrapper {
-    height: 55%;
-  }
+    .plaza-carousel-wrapper {
+        height: 55%;
+        position: relative;
+        top: auto;
+        left: auto;
+        transform: none;
+        padding-top: 80px;
+        overflow: visible;
+    }
 
-  .plaza-carousel-item {
-    width: 240px;
-    height: 240px;
-  }
+    .plaza-carousel-item {
+        width: 160px;
+        height: 160px;
+    }
 
-  /* Ocultar botones de navegación en móviles */
-  .carousel-nav {
-    display: none;
-  }
+    /* Ocultar botones de navegación en móviles */
+    .carousel-nav {
+        display: none;
+    }
 
-  .carousel-indicators {
-    bottom: -55px;
-  }
+    .carousel-indicators {
+        bottom: -55px;
+        gap: 6px;
+    }
+
+    .carousel-indicator {
+        width: 8px;
+        height: 8px;
+    }
 }
 
 /* Small mobile */
 @media (max-width: 480px) {
-  .plaza-carousel-wrapper {
-    height: 50%;
-  }
+    .plaza-carousel-wrapper {
+        height: 50%;
+        padding-top: 70px;
+    }
 
-  .plaza-carousel-item {
-    width: 190px;
-    height: 190px;
-  }
+    .plaza-carousel-item {
+        width: 140px;
+        height: 140px;
+    }
 
-  /* Ocultar botones de navegación en móviles pequeños */
-  .carousel-nav {
-    display: none;
-  }
+    .carousel-indicators {
+        bottom: -45px;
+    }
+}
 
-  .carousel-indicators {
-    bottom: -45px;
-    gap: 6px;
-  }
+/* Mobile muy pequeño */
+@media (max-width: 400px) {
+    .plaza-carousel-item {
+        width: 120px;
+        height: 120px;
+    }
 
-  .carousel-indicator {
-    width: 8px;
-    height: 8px;
-  }
+    .plaza-carousel-wrapper {
+        height: 45%;
+    }
+}
+
+/* ============================================
+   CORRECCIONES ESPECÍFICAS PARA PROBLEMAS REPORTADOS
+   ============================================ */
+
+/* Eliminar espacios en blanco y prevenir scroll horizontal */
+.plaza-carousel-wrapper {
+    overflow-x: hidden;
+    overflow-y: hidden;
+}
+
+/* Mejorar rendimiento en móviles */
+@media (max-width: 768px) {
+    .plaza-carousel-item {
+        transition:
+            transform 0.4s ease,
+            opacity 0.4s ease;
+    }
+}
+
+/* Ajuste para Safari iOS */
+@supports (-webkit-touch-callout: none) {
+    .plaza-carousel-wrapper {
+        height: -webkit-fill-available;
+        max-height: 70vh;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .plaza-carousel-item .plaza-card-active {
+        border: 3px solid currentColor;
+    }
+
+    .carousel-indicator.active {
+        background: currentColor;
+        border-color: currentColor;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .plaza-carousel-item {
+        transition: none;
+    }
+
+    .carousel-nav {
+        transition: none;
+    }
+
+    .carousel-indicator {
+        transition: none;
+    }
+}
+
+/* Dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+    .carousel-nav {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+    }
+
+    .carousel-nav:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+}
+
+/* Asegurar que todas las tarjetas sean clickeables en móvil */
+@media (max-width: 768px) {
+    .plaza-carousel-item {
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+}
+
+/* Prevenir desbordamiento vertical en contenedor */
+.plaza-carousel-wrapper {
+    overflow: hidden;
 }

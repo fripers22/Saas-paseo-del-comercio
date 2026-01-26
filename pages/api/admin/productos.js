@@ -22,20 +22,8 @@ const supabaseAdmin = createClient(
   }
 );
 
-// Mapeo de categorías (ID string -> nombre en español)
-const CATEGORY_MAPPING = {
-  'technology': 'Tecnología',
-  'automotive': 'Automotriz',
-  'fashion': 'Moda',
-  'food': 'Alimentos',
-  'toys': 'Juguetería',
-  'beauty': 'Belleza',
-  'sports': 'Deportes',
-  'home': 'Hogar',
-  'health': 'Salud',
-  'services': 'Servicios',
-  'professional': 'Profesionales'
-};
+// Ya no usamos mapeo hardcodeado, las plazoletas crean categorías con su propio nombre
+// El trigger de la BD sincroniza automáticamente plazoleta.nombre → categoria.nombre
 
 export const config = {
   api: {
@@ -90,16 +78,14 @@ export default async function handler(req, res) {
 
     console.log('5. Validación básica OK');
 
-    // 1. Obtener o crear la categoría
-    const categoriaNombre = CATEGORY_MAPPING[categoriaString] || categoriaString;
+    // 1. Obtener o crear la categoría (usando nombre exacto)
+    console.log('6. Buscando categoría:', categoriaString);
     
-    console.log('6. Buscando categoría:', { categoriaString, categoriaNombre });
-    
-    // Buscar si la categoría existe
+    // Buscar si la categoría existe usando el nombre exacto (case-insensitive)
     let { data: categoriaExistente, error: categoriaSearchError } = await supabaseAdmin
       .from('categoria')
       .select('id')
-      .eq('nombre', categoriaNombre)
+      .ilike('nombre', categoriaString)
       .eq('activa', true)
       .limit(1)
       .single();
@@ -125,13 +111,13 @@ export default async function handler(req, res) {
       categoriaId = categoriaExistente.id;
       console.log('8. Categoría existente encontrada, ID:', categoriaId);
     } else {
-      // Crear nueva categoría
+      // Crear nueva categoría con el nombre exacto recibido
       console.log('8. Categoría no existe, creando nueva...');
       const { data: nuevaCategoria, error: categoriaCreateError } = await supabaseAdmin
         .from('categoria')
         .insert([{
-          nombre: categoriaNombre,
-          descripcion: `Categoría de ${categoriaNombre}`,
+          nombre: categoriaString,
+          descripcion: `Categoría de ${categoriaString}`,
           activa: true
         }])
         .select('id')

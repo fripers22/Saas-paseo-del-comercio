@@ -30,17 +30,28 @@ export const IconPicker = ({
     const updatePosition = () => {
       if (selectorRef.current) {
         const rect = selectorRef.current.getBoundingClientRect();
-        setPopupPosition({
-          top: rect.bottom + 8,
-          left: rect.left
-        });
+        const isMobile = window.innerWidth <= 768;
+        
+        if (isMobile) {
+          // En móviles, usar posición centrada
+          setPopupPosition({
+            top: '50%',
+            left: '50%'
+          });
+        } else {
+          // En desktop, posicionar en el lado izquierdo del modal
+          setPopupPosition({
+            top: 100,
+            left: 40
+          });
+        }
       }
     };
     
     // Calcular posición inicial
     updatePosition();
     
-    // Actualizar posición cuando se hace scroll
+    // Actualizar posición cuando se hace scroll o resize
     window.addEventListener('scroll', updatePosition, true);
     window.addEventListener('resize', updatePosition);
     
@@ -61,9 +72,6 @@ export const IconPicker = ({
       >
         <div className={styles["icon-selector-content"]}>
           <IconComponent size={20} color={tagColor} stroke={2} />
-          <span className={styles["icon-selector-text"]}>
-            {tagIcon.name}
-          </span>
         </div>
         <IconChevronDown size={16} className={styles["chevron-icon"]} />
       </div>
@@ -72,8 +80,9 @@ export const IconPicker = ({
         <div 
           className={styles["icon-picker-popup"]}
           style={{
-            top: `${popupPosition.top}px`,
-            left: `${popupPosition.left}px`
+            top: typeof popupPosition.top === 'number' ? `${popupPosition.top}px` : popupPosition.top,
+            left: typeof popupPosition.left === 'number' ? `${popupPosition.left}px` : popupPosition.left,
+            transform: typeof popupPosition.top === 'string' ? 'translate(-50%, -50%)' : 'none'
           }}
         >
           <button 

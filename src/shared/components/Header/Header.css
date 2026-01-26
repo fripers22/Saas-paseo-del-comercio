@@ -3,22 +3,37 @@
   border-bottom: 2px solid var(--color-border-accent);
   position: sticky;
   top: 0;
-  z-index: 10500;
+  z-index: 10100;
   box-shadow: var(--header-shadow);
   transition: background-color 0.3s ease,
               border-color 0.3s ease,
               box-shadow 0.3s ease;
 }
 
-/* En modo oscuro, el borde inferior es dorado */
-:root[data-theme='dark'] .site-header {
-  border-bottom-color: var(--color-accent-gold);
+/* En páginas de plazoleta/categoría, mantener sticky pero con z-index bajo */
+body:has(.category-page) .site-header {
+  position: sticky;
+  z-index: 50;
+}
+
+/* Modo claro - Header blanco con bordes negros */
+.site-header[data-header-theme='light'] {
+  background: #ffffff;
+  border-bottom-color: #000000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Modo oscuro - Header oscuro con bordes dorados */
+.site-header[data-header-theme='dark'] {
+  background: #1a1a1a;
+  border-bottom-color: #d4af37;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 .header-container {
   max-width: 100%;
   margin: 0;
-  padding: 0.75rem 20px 0.75rem 40px;
+  padding: 0.75rem 20px 0.75rem 0;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -32,6 +47,9 @@
   flex-shrink: 0;
   position: relative;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .header-logo-text {
@@ -49,13 +67,22 @@
   color: var(--color-accent-black-light);
 }
 
-/* Excepción: En modo oscuro, el logo sigue siendo dorado */
-:root[data-theme='dark'] .header-logo-text {
-  color: var(--color-accent-gold);
+/* Logo en modo claro */
+.site-header[data-header-theme='light'] .header-logo-text {
+  color: #000000;
 }
 
-:root[data-theme='dark'] .header-logo:hover .header-logo-text {
-  color: var(--color-accent-gold-light);
+.site-header[data-header-theme='light'] .header-logo:hover .header-logo-text {
+  color: #333333;
+}
+
+/* Logo en modo oscuro - Dorado */
+.site-header[data-header-theme='dark'] .header-logo-text {
+  color: #d4af37;
+}
+
+.site-header[data-header-theme='dark'] .header-logo:hover .header-logo-text {
+  color: #ffd700;
 }
 
 /* Contenedor izquierdo: Logo + Categorías */
@@ -78,6 +105,31 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+/* Estilos para el icono de notificaciones en el header */
+.header-right button svg {
+  color: inherit;
+}
+
+/* Icono de notificaciones en modo oscuro - forzar color blanco */
+.site-header[data-header-theme='dark'] .header-right > div:first-child button {
+  color: #ffffff !important;
+}
+
+.site-header[data-header-theme='dark'] .header-right > div:first-child button svg {
+  stroke: #ffffff !important;
+  color: #ffffff !important;
+}
+
+/* Icono de notificaciones en modo claro - negro */
+.site-header[data-header-theme='light'] .header-right > div:first-child button {
+  color: #000000 !important;
+}
+
+.site-header[data-header-theme='light'] .header-right > div:first-child button svg {
+  stroke: #000000 !important;
+  color: #000000 !important;
 }
 
 /* Barra de búsqueda - Centrada */
@@ -123,11 +175,18 @@
   user-select: text;
 }
 
+/* Input en modo claro */
+.site-header[data-header-theme='light'] .search-input {
+  background: #ffffff;
+  color: #000000;
+  border-color: #d0d0d0;
+}
+
 /* Input en modo oscuro */
-:root[data-theme='dark'] .search-input {
-  background: #1a1a1a;
+.site-header[data-header-theme='dark'] .search-input {
+  background: #2d2d2d;
   color: #ffffff;
-  border-color: #3d3d3d;
+  border-color: #444444;
   border-width: 2px;
   border-style: solid;
   padding: 0.75rem 2.5rem 0.75rem 1.25rem;
@@ -143,7 +202,11 @@
   transition: color 0.3s ease;
 }
 
-:root[data-theme='dark'] .search-input::placeholder {
+.site-header[data-header-theme='light'] .search-input::placeholder {
+  color: #888888;
+}
+
+.site-header[data-header-theme='dark'] .search-input::placeholder {
   color: #999999;
 }
 
@@ -196,13 +259,19 @@
   transform: none !important;
 }
 
-:root[data-theme='dark'] .search-btn {
+/* Botón búsqueda en modo claro */
+.site-header[data-header-theme='light'] .search-btn {
+  color: #000000 !important;
+}
+
+/* Botón búsqueda en modo oscuro */
+.site-header[data-header-theme='dark'] .search-btn {
   color: #ffd700 !important;
 }
 
-:root[data-theme='dark'] .search-btn:hover,
-:root[data-theme='dark'] .search-btn:focus,
-:root[data-theme='dark'] .search-btn:active {
+.site-header[data-header-theme='dark'] .search-btn:hover,
+.site-header[data-header-theme='dark'] .search-btn:focus,
+.site-header[data-header-theme='dark'] .search-btn:active {
   color: #ffd700 !important;
   transform: translateY(-50%) !important;
 }
@@ -253,14 +322,14 @@
 }
 
 /* En modo oscuro, el botón tiene fondo blanco con icono negro */
-:root[data-theme='dark'] .theme-toggle-btn {
+.site-header[data-header-theme='dark'] .theme-toggle-btn {
   color: #000000;
   background: linear-gradient(135deg, #ffffff, #f0f0f0);
   border-color: #e0e0e0;
   box-shadow: 0 2px 12px rgba(255, 255, 255, 0.3), 0 0 15px rgba(255, 255, 255, 0.2);
 }
 
-:root[data-theme='dark'] .theme-toggle-btn:hover {
+.site-header[data-header-theme='dark'] .theme-toggle-btn:hover {
   border-color: #d0d0d0;
   background: linear-gradient(135deg, #ffffff, #fafafa);
   box-shadow: 0 4px 20px rgba(255, 255, 255, 0.4), 0 0 25px rgba(255, 255, 255, 0.3);
@@ -293,7 +362,7 @@
 }
 
 /* Animación del icono en modo oscuro - icono negro sin sombra */
-:root[data-theme='dark'] .theme-toggle-icon svg {
+.site-header[data-header-theme='dark'] .theme-toggle-icon svg {
   filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.2));
 }
 
@@ -315,61 +384,27 @@
   transition: all 0.3s ease;
   white-space: nowrap;
   letter-spacing: 0.5px;
-  background: linear-gradient(135deg, #ffffff, #f5f5f5, #fbbf24, #ffffff);
-  background-size: 300% 300%;
-  border: 1px solid #e0e0e0;
+  background: #f4c542;
+  border: 1px solid #f4c542;
   color: #000000;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  animation: shine-effect 8s ease-in-out infinite;
+  box-shadow: 0 2px 8px rgba(244, 197, 66, 0.2);
   position: relative;
   overflow: hidden;
 }
 
-@keyframes shine-effect {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+/* Crear Tienda en modo claro - Dorado */
+.site-header[data-header-theme='light'] .create-store-btn {
+  background: #f4c542;
+  border-color: #f4c542;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(244, 197, 66, 0.2);
 }
 
-.create-store-btn::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(
-    45deg,
-    transparent,
-    rgba(255, 255, 255, 0.3),
-    transparent
-  );
-  transform: rotate(45deg);
-  animation: mirror-shine 8s ease-in-out infinite;
-}
-
-@keyframes mirror-shine {
-  0% {
-    left: -50%;
-  }
-  50% {
-    left: 150%;
-  }
-  100% {
-    left: -50%;
-  }
-}
-
-.create-store-btn:hover {
+.site-header[data-header-theme='light'] .create-store-btn:hover {
+  background: #ffd700;
+  border-color: #ffd700;
   transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
-  animation-duration: 4s;
+  box-shadow: 0 4px 12px rgba(244, 197, 66, 0.4);
 }
 
 .create-store-btn:active {
@@ -382,7 +417,7 @@
 }
 
 /* En modo oscuro */
-:root[data-theme='dark'] .create-store-btn {
+.site-header[data-header-theme='dark'] .create-store-btn {
   background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
   background-size: 300% 300%;
   border-color: #f59e0b;
@@ -390,7 +425,7 @@
   box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
 }
 
-:root[data-theme='dark'] .create-store-btn:hover {
+.site-header[data-header-theme='dark'] .create-store-btn:hover {
   box-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
 }
 
@@ -427,6 +462,21 @@
   color: var(--color-accent-black);
 }
 
+/* Login en modo claro - Dorado como Soy Emprendedor */
+.site-header[data-header-theme='light'] .auth-btn--login {
+  background: #f4c542;
+  border: 1px solid #f4c542;
+  color: #000000;
+  font-weight: 700;
+}
+
+.site-header[data-header-theme='light'] .auth-btn--login:hover {
+  background: #ffd700;
+  border-color: #ffd700;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(244, 197, 66, 0.3);
+}
+
 .auth-btn--login:hover {
   background: var(--overlay-light);
   border-color: var(--color-accent-black-light);
@@ -434,12 +484,12 @@
 }
 
 /* En modo oscuro, el botón de login es dorado */
-:root[data-theme='dark'] .auth-btn--login {
+.site-header[data-header-theme='dark'] .auth-btn--login {
   color: var(--color-accent-gold);
   border-color: var(--color-border-accent);
 }
 
-:root[data-theme='dark'] .auth-btn--login:hover {
+.site-header[data-header-theme='dark'] .auth-btn--login:hover {
   border-color: var(--color-accent-gold);
 }
 
@@ -498,7 +548,13 @@
   .site-header {
     position: sticky;
     top: 0;
-    z-index: 1000;
+    z-index: 50;
+  }
+
+/* En páginas de plazoleta, permitir que el mega-menú aparezca arriba */
+  body:has(.category-page) .site-header {
+    position: sticky;
+    z-index: 50;
   }
 
   .header-container {
@@ -572,7 +628,7 @@
     font-size: 0.9rem;
   }
 
-  :root[data-theme='dark'] .search-input {
+  .site-header[data-header-theme='dark'] .search-input {
     height: 44px;
     min-height: 44px;
     max-height: 44px;
@@ -611,13 +667,13 @@
   /* Backdrop para menú móvil */
   .mobile-menu-backdrop {
     position: fixed;
-    top: var(--header-height, 130px);
+    top: 0;
     left: 0;
     right: 0;
     bottom: 0;
     background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(8px);
-    z-index: 998;
+    z-index: 9999;
     animation: backdropFadeIn 0.3s ease;
   }
 
@@ -635,31 +691,32 @@
   /* Menú desplegable móvil */
   .mobile-menu {
     position: fixed;
-    top: auto;
+    top: 0;
     left: 0;
     right: 0;
-    width: 100vw;
+    width: 100%;
     max-height: 0;
     overflow: hidden;
     opacity: 0;
     transition: max-height 0.4s ease, opacity 0.3s ease;
     background: var(--header-bg);
     border-radius: 0;
-    z-index: 999;
+    z-index: 10000;
   }
 
   .mobile-menu--open {
-    max-height: 600px;
+    max-height: 100vh;
     opacity: 1;
     margin-top: 0;
-    padding: 1rem 0;
+    padding: 2rem 0;
     display: flex;
     flex-direction: column;
     align-items: center;
+    overflow-y: auto;
   }
 
   .mobile-menu-item {
-    margin-bottom: 0.85rem;
+    margin-bottom: 1.5rem;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -715,17 +772,30 @@
     color: var(--color-accent-black);
   }
 
+  /* Mobile Login en modo claro - Dorado */
+  .site-header[data-header-theme='light'] .mobile-menu-auth-btn--login {
+    background: #f4c542;
+    border: 2px solid #f4c542;
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .site-header[data-header-theme='light'] .mobile-menu-auth-btn--login:hover {
+    background: #ffd700;
+    border-color: #ffd700;
+  }
+
   .mobile-menu-auth-btn--login:hover {
     background: var(--overlay-light);
     border-color: var(--color-accent-black-light);
   }
 
-  :root[data-theme='dark'] .mobile-menu-auth-btn--login {
+  .site-header[data-header-theme='dark'] .mobile-menu-auth-btn--login {
     color: var(--color-accent-gold);
     border-color: var(--color-border-accent);
   }
 
-  :root[data-theme='dark'] .mobile-menu-auth-btn--login:hover {
+  .site-header[data-header-theme='dark'] .mobile-menu-auth-btn--login:hover {
     border-color: var(--color-accent-gold);
   }
 
@@ -752,31 +822,24 @@
     cursor: pointer;
     transition: all 0.3s ease;
     min-height: 50px;
-    background: linear-gradient(135deg, #ffffff, #f5f5f5, #fbbf24, #ffffff);
-    background-size: 300% 300%;
-    border: 2px solid #e0e0e0;
+    background: #f4c542;
+    border: 2px solid #f4c542;
     color: #000000;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    animation: shine-effect 3s ease-in-out infinite;
+    box-shadow: 0 2px 8px rgba(244, 197, 66, 0.2);
     position: relative;
     overflow: hidden;
   }
 
-  .mobile-menu-create-store-btn::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: linear-gradient(
-      45deg,
-      transparent,
-      rgba(255, 255, 255, 0.3),
-      transparent
-    );
-    transform: rotate(45deg);
-    animation: mirror-shine 3s ease-in-out infinite;
+  /* Mobile Crear Tienda en modo claro - Dorado */
+  .site-header[data-header-theme='light'] .mobile-menu-create-store-btn {
+    background: #f4c542;
+    border-color: #f4c542;
+    color: #000000;
+  }
+
+  .site-header[data-header-theme='light'] .mobile-menu-create-store-btn:hover {
+    background: #ffd700;
+    border-color: #ffd700;
   }
 
   .mobile-menu-create-store-btn svg {
@@ -785,7 +848,7 @@
     flex-shrink: 0;
   }
 
-  :root[data-theme='dark'] .mobile-menu-create-store-btn {
+  .site-header[data-header-theme='dark'] .mobile-menu-create-store-btn {
     background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
     background-size: 300% 300%;
     border-color: #f59e0b;
@@ -817,7 +880,7 @@
 
   /* Hover desactivado en móviles */
 
-  :root[data-theme='dark'] .mobile-menu-theme-btn {
+  .site-header[data-header-theme='dark'] .mobile-menu-theme-btn {
     color: var(--color-accent-gold);
   }
 
@@ -916,3 +979,156 @@
 
 
 
+.search-history-dropdown {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  width: 100%;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 10px;
+  z-index: 9999;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  padding: 10px;
+}
+
+.search-section-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 6px 0 8px 4px;
+}
+
+/* Búsquedas normales */
+.search-history-item {
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--color-text-primary);
+}
+
+.search-history-item:hover {
+  background: var(--color-bg-tertiary);
+}
+/* 🔥 contenedor horizontal para los vistos */
+.search-history-dropdown {
+  display: flex;
+  flex-direction: column;
+}
+
+.viewed-products-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+
+/* cada tarjeta ahora es vertical pequeñita */
+.viewed-product-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--color-bg-tertiary);
+  padding: 12px;
+  border-radius: 12px;
+  width: 100%;
+height: auto;
+}
+
+.viewed-product-item img{
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+}
+
+
+/* nombre pequeño abajo */
+.viewed-product-name {
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+/* precio pequeño */
+.viewed-product-price {
+  font-size: 11px;
+}
+
+/* ===== SUGERENCIAS DEL AUTOCOMPLETE ===== */
+
+.search-suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--color-bg-tertiary);
+  margin-bottom: 8px;
+}
+
+.search-suggestion-item:hover {
+  background: var(--color-bg-primary);
+}
+
+/* LA MAGIA ESTÁ AQUÍ 👇 */
+.search-suggestion-item img {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.search-suggestion-item span {
+  font-size: 14px;
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+.search-history-dropdown {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  width: 100%;
+
+  max-height: 65vh;     /* 👈 límite vertical en responsive */
+  overflow-y: auto;     /* 👈 activa scroll interno */
+
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 10px;
+  z-index: 9999;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  padding: 10px;
+}
+.search-history-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+
+.search-history-dropdown::-webkit-scrollbar-thumb {
+  background: #d4af37;
+  border-radius: 10px;
+}
+@media (max-width: 768px) {
+
+  /* Cualquier contenedor de detalle de producto */
+  .product-detail-container,
+  .product-info,
+  .product-details,
+  .details-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    box-sizing: border-box;
+  }
+
+  /* Si usas grid para imagen + detalle */
+  .product-layout,
+  .product-grid {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+}

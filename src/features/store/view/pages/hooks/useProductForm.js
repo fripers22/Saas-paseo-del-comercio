@@ -16,14 +16,14 @@ import { getCategoryIdByName, setCachedCategories } from '../../../utils/categor
 const LIMITS = {
   PRODUCT_NAME: { min: 3, max: 100 },
   DESCRIPTION: { min: 10, max: 1000 },
-  PRICE: { min: 100, max: 100000000 },
-  QUANTITY: { min: 0, max: 10000 },
+  PRICE: { min: 100, max: 99999999999, maxDigits: 11 },
+  QUANTITY: { min: 0, max: 99999, maxDigits: 5 },
   IMAGES: { min: 0, max: 5, sizeInMB: 5 },
   TAGS: { min: 0, max: 10, contentMax: 100 },
-  DETAILS: { min: 0, max: 15, titleMax: 100, descMax: 500 }
+  DETAILS: { min: 0, max: 15, titleMax: 50, descMax: 500 }
 };
 
-export const useProductForm = () => {
+export const useProductForm = (initialProduct = null) => {
   const router = useRouter();
   const { user } = useUser();
 
@@ -58,11 +58,83 @@ export const useProductForm = () => {
   const iconPickerRef = useRef(null);
   const colorPickerRef = useRef(null);
 
+  // Pre-poblar datos en modo edición
+  useEffect(() => {
+    if (initialProduct) {
+      const prefilledBasicData = {
+        nombre_producto: initialProduct.name || initialProduct.nombre || initialProduct.nombre_producto || '',
+        descripcion: initialProduct.description || initialProduct.descripcion || '',
+        precio_base: (
+          initialProduct.price !== undefined && initialProduct.price !== null
+            ? String(initialProduct.price)
+            : initialProduct.precio_base !== undefined && initialProduct.precio_base !== null
+              ? String(initialProduct.precio_base)
+              : ''
+        ),
+        precio_original: initialProduct.originalPrice || initialProduct.precio_original || 0,
+        descuento: initialProduct.discount || initialProduct.descuento || 0,
+        cantidad: (
+          initialProduct.stock !== undefined && initialProduct.stock !== null
+            ? String(initialProduct.stock)
+            : initialProduct.cantidad !== undefined && initialProduct.cantidad !== null
+              ? String(initialProduct.cantidad)
+              : ''
+        ),
+        categoria_principal: initialProduct.category || initialProduct.categoria || initialProduct.categoria_principal || '',
+        estado: initialProduct.status || initialProduct.estado || initialProduct.estado_producto || 'disponible'
+      };
+      
+      setProductData(prefilledBasicData);
+
+      // Pre-poblar imágenes
+      const images = initialProduct.images || initialProduct.imagenes || [];
+      const singleImage = initialProduct.image || initialProduct.imagen;
+      const allImages = images.length > 0 ? images : (singleImage ? [singleImage] : []);
+      
+      if (allImages.length > 0) {
+        setImagePreviews(allImages);
+        setProductData(prev => ({
+          ...prev,
+          images: allImages
+        }));
+      }
+
+      // Pre-poblar tags
+      const tags = initialProduct.tags || initialProduct.etiquetas || [];
+      if (tags.length > 0) {
+        const mappedTags = tags.map((tag, idx) => ({
+          id: `tag_${idx}_${Date.now()}`,
+          content: typeof tag === 'string' ? tag : (tag.content || tag.text || tag.nombre || tag.name || ''),
+          color: tag.color || DEFAULT_TAG_COLOR,
+          icon: tag.icon || tag.icono || AVAILABLE_ICONS[0]
+        }));
+        setSimpleTags(mappedTags);
+      }
+
+      // Pre-poblar detalles personalizados
+      const details = initialProduct.customDetails || initialProduct.caracteristicas || initialProduct.detalles || [];
+      if (details.length > 0) {
+        const mappedDetails = details.map((detail, idx) => ({
+          id: `detail_${idx}_${Date.now()}`,
+          title: detail.title || detail.nombre || detail.name || '',
+          description: detail.description || detail.valor || detail.descripcion || detail.value || '',
+          iconType: detail.iconType || 'default'
+        }));
+        setCustomDetails(mappedDetails);
+        setNextDetailId(details.length + 1);
+      }
+
+      // Store ID si está disponible
+      if (initialProduct.storeId) {
+        setStoreId(initialProduct.storeId);
+      }
+    }
+  }, [initialProduct]);
+
   // Efectos
   useEffect(() => {
     const fetchUserStore = async () => {
       if (!user?.id) {
-        console.log('⏳ Sin usuario, no se puede obtener tienda');
         return;
       }
 
@@ -72,13 +144,10 @@ export const useProductForm = () => {
         
         if (result.success && result.data.length > 0) {
           setStoreId(result.data[0].id);
-          // Actualizar localStorage para compatibilidad
           localStorage.setItem('userStores', JSON.stringify(result.data));
-        } else {
-          console.log('❌ No se encontraron tiendas para este usuario');
         }
       } catch (error) {
-        console.error('❌ Error al obtener tiendas:', error);
+        console.error('Error al obtener tiendas:', error);
       }
     };
 
@@ -124,25 +193,28 @@ export const useProductForm = () => {
   const addSimpleTag = (icon) => {
     // Validar límite de etiquetas
     if (simpleTags.length >= LIMITS.TAGS.max) {
-      setErrorMessages([`Solo puedes agregar un máximo de ${LIMITS.TAGS.max} etiquetas informativas`]);
-      setErrorSuggestion('Elimina alguna etiqueta existente si necesitas agregar una nueva.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        simpleTags: `Solo puedes agregar un máximo de ${LIMITS.TAGS.max} etiquetas informativas`
+      }));
       return;
     }
     
     // Validar contenido
     if (newSimpleTagContent.trim() === '') {
-      setErrorMessages(['El texto de la etiqueta no puede estar vacío']);
-      setErrorSuggestion('Escribe un texto descriptivo para la etiqueta.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        simpleTags: 'El texto de la etiqueta no puede estar vacío'
+      }));
       return;
     }
     
     // Validar longitud
     if (newSimpleTagContent.trim().length > LIMITS.TAGS.contentMax) {
-      setErrorMessages([`El texto de la etiqueta no puede superar ${LIMITS.TAGS.contentMax} caracteres`]);
-      setErrorSuggestion('Intenta resumir el texto de la etiqueta.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        simpleTags: `El texto de la etiqueta no puede superar ${LIMITS.TAGS.contentMax} caracteres`
+      }));
       return;
     }
     
@@ -157,6 +229,15 @@ export const useProductForm = () => {
     setNewSimpleTagContent('');
     setNewSimpleTagColor(DEFAULT_TAG_COLOR);
     setTagIcon(AVAILABLE_ICONS[0]);
+    
+    // Limpiar error de etiquetas
+    if (fieldErrors.simpleTags) {
+      setFieldErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors.simpleTags;
+        return newErrors;
+      });
+    }
   };
 
   const removeSimpleTag = (id) => {
@@ -185,39 +266,44 @@ export const useProductForm = () => {
   const addCustomDetail = () => {
     // Validar límite de detalles
     if (customDetails.length >= LIMITS.DETAILS.max) {
-      setErrorMessages([`Solo puedes agregar un máximo de ${LIMITS.DETAILS.max} características personalizadas`]);
-      setErrorSuggestion('Elimina alguna característica existente si necesitas agregar una nueva.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        customDetails: `Solo puedes agregar un máximo de ${LIMITS.DETAILS.max} características personalizadas`
+      }));
       return;
     }
     
     // Validar título
     if (newDetailTitle.trim() === '') {
-      setErrorMessages(['El título de la característica no puede estar vacío']);
-      setErrorSuggestion('Escribe un título descriptivo como "Ingredientes", "Material", etc.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        detailTitle: 'El título de la característica no puede estar vacío'
+      }));
       return;
     }
     
     if (newDetailTitle.trim().length > LIMITS.DETAILS.titleMax) {
-      setErrorMessages([`El título no puede superar ${LIMITS.DETAILS.titleMax} caracteres`]);
-      setErrorSuggestion('Intenta resumir el título de la característica.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        detailTitle: `El título no puede superar ${LIMITS.DETAILS.titleMax} caracteres`
+      }));
       return;
     }
     
     // Validar descripción
     if (newDetailDescription.trim() === '') {
-      setErrorMessages(['La descripción de la característica no puede estar vacía']);
-      setErrorSuggestion('Agrega una descripción detallada para esta característica.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        detailDescription: 'La descripción de la característica no puede estar vacía'
+      }));
       return;
     }
     
     if (newDetailDescription.trim().length > LIMITS.DETAILS.descMax) {
-      setErrorMessages([`La descripción no puede superar ${LIMITS.DETAILS.descMax} caracteres`]);
-      setErrorSuggestion('Intenta resumir la descripción de la característica.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        detailDescription: `La descripción no puede superar ${LIMITS.DETAILS.descMax} caracteres`
+      }));
       return;
     }
     
@@ -232,6 +318,17 @@ export const useProductForm = () => {
     setNewDetailTitle('');
     setNewDetailDescription('');
     setNextDetailId(prev => prev + 1);
+    
+    // Limpiar errores de detalles
+    if (fieldErrors.customDetails || fieldErrors.detailTitle || fieldErrors.detailDescription) {
+      setFieldErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors.customDetails;
+        delete newErrors.detailTitle;
+        delete newErrors.detailDescription;
+        return newErrors;
+      });
+    }
   };
 
   const removeCustomDetail = (id) => {
@@ -257,9 +354,19 @@ export const useProductForm = () => {
   // Funciones de manejo del formulario
   const handleChange = (e) => {
     const { name, value } = e.target;
+    let sanitizedValue = value;
+
+    if (name === 'precio_base' || name === 'cantidad') {
+      const digitsOnly = (value ?? '').toString().replace(/\D/g, '');
+      const maxDigits = name === 'precio_base'
+        ? LIMITS.PRICE.maxDigits
+        : LIMITS.QUANTITY.maxDigits;
+      sanitizedValue = digitsOnly.slice(0, maxDigits);
+    }
+
     setProductData(prev => ({
       ...prev,
-      [name]: value
+      [name]: sanitizedValue
     }));
     
     // Limpiar error del campo cuando el usuario empieza a escribir
@@ -277,25 +384,31 @@ export const useProductForm = () => {
     if (file) {
       // Validar límite de imágenes
       if (productData.images.length >= LIMITS.IMAGES.max) {
-        setErrorMessages([`Solo puedes subir un máximo de ${LIMITS.IMAGES.max} imágenes`]);
-        setErrorSuggestion('Elimina alguna imagen existente antes de agregar una nueva.');
-        setShowErrorModal(true);
+        setFieldErrors(prev => ({
+          ...prev,
+          images: `Solo puedes subir un máximo de ${LIMITS.IMAGES.max} imágenes`
+        }));
+        e.target.value = ''; // Limpiar el input
         return;
       }
       
       // Validar tamaño
       if (file.size > LIMITS.IMAGES.sizeInMB * 1024 * 1024) {
-        setErrorMessages([`La imagen es demasiado grande. Máximo ${LIMITS.IMAGES.sizeInMB}MB`]);
-        setErrorSuggestion('Intenta comprimir la imagen antes de subirla o usa una de menor resolución.');
-        setShowErrorModal(true);
+        setFieldErrors(prev => ({
+          ...prev,
+          images: `La imagen es demasiado grande. Máximo ${LIMITS.IMAGES.sizeInMB}MB`
+        }));
+        e.target.value = ''; // Limpiar el input
         return;
       }
       
       // Validar tipo
       if (!file.type.startsWith('image/')) {
-        setErrorMessages(['Solo puedes subir archivos de imagen (JPG, PNG, GIF, WebP)']);
-        setErrorSuggestion('Verifica que el archivo sea una imagen válida.');
-        setShowErrorModal(true);
+        setFieldErrors(prev => ({
+          ...prev,
+          images: 'Solo puedes subir archivos de imagen (JPG, PNG, GIF, WebP)'
+        }));
+        e.target.value = ''; // Limpiar el input
         return;
       }
         
@@ -333,16 +446,6 @@ export const useProductForm = () => {
   const validateForm = () => {
     const errors = [];
     const newFieldErrors = {};
-    
-    console.log('📋 Validando formulario con datos:', {
-      nombre: productData.nombre_producto,
-      descripcion: productData.descripcion?.substring(0, 50) + '...',
-      precio: productData.precio_base,
-      cantidad: productData.cantidad,
-      categoria: productData.categoria,
-      estado: productData.estado,
-      imagesCount: productData.images?.length || 0
-    });
     
     // Validar nombre
     if (!productData.nombre_producto.trim()) {
@@ -399,7 +502,7 @@ export const useProductForm = () => {
     }
     
     // Validar categoría
-    if (!productData.categoria) {
+    if (!productData.categoria_principal) {
       errors.push('La categoría es requerida');
       newFieldErrors.categoria = 'Debes seleccionar una categoría';
     }
@@ -417,12 +520,6 @@ export const useProductForm = () => {
     }
     
     setFieldErrors(newFieldErrors);
-    
-    console.log('🔍 Resultado de validación:', {
-      hasErrors: Object.keys(newFieldErrors).length > 0,
-      fieldErrors: newFieldErrors,
-      allErrors: errors
-    });
     
     // Scroll al primer campo con error
     if (Object.keys(newFieldErrors).length > 0) {
@@ -484,8 +581,6 @@ export const useProductForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    console.log('🚀 HandleSubmit iniciado, storeId actual:', storeId);
-    
     // Verificar si hay datos de ejemplo
     if (isExampleData()) {
       setShowSecurityModal(true);
@@ -496,14 +591,10 @@ export const useProductForm = () => {
     const isValid = validateForm();
     if (!isValid) {
       // Los errores ya se muestran inline, no mostrar modal
-      console.log('❌ Validación fallida. Errores encontrados.');
       return;
     }
     
-    console.log('🏢 Verificando storeId:', storeId, '| Vacío?', !storeId);
-    
     if (!storeId) {
-      console.log('❌ storeId vacío - Usuario no tiene tienda');
       setErrorMessages(['No tienes una tienda creada']);
       setErrorSuggestion('Primero debes crear una tienda antes de poder agregar productos.');
       setShowErrorModal(true);
@@ -512,30 +603,49 @@ export const useProductForm = () => {
     }
     
     setLoading(true);
-    console.log('✅ Iniciando creación de producto...');
     
     try {
       // 1. Obtener categoria_id desde el nombre
-      const categoria_id = getCategoryIdByName(productData.categoria);
+      const categoria_id = getCategoryIdByName(productData.categoria_principal);
       
       if (!categoria_id) {
-        throw new Error(`Categoría "${productData.categoria}" no encontrada`);
+        throw new Error(`Categoría "${productData.categoria_principal}" no encontrada`);
       }
 
       // 2. Subir imágenes a Contabo y obtener URLs
+      const isEditMode = initialProduct && initialProduct.id;
+      console.log(`🖼️ [${isEditMode ? 'EDITAR' : 'CREAR'}] Procesando imágenes...`);
+      console.log('📥 Imágenes recibidas del formulario:', productData.images);
+      console.log('🔢 Total de imágenes:', productData.images?.length || 0);
+      
       let imagenesData = [];
       if (productData.images && productData.images.length > 0) {
         try {
           const { uploadMultipleImages } = await import('../../../services/imageUploadService');
+          
+          console.log('⬆️ Llamando a uploadMultipleImages con:', {
+            cantidad: productData.images.length,
+            tipos: productData.images.map(img => 
+              typeof img === 'string' ? 'URL' : 
+              img instanceof File ? 'File' : 
+              img?.url_imagen ? 'Objeto URL' : 'Desconocido'
+            )
+          });
+          
           imagenesData = await uploadMultipleImages(
             productData.images, 
             `temp_${Date.now()}`,
             productData.nombre_producto
           );
+          
+          console.log('✅ uploadMultipleImages retornó:', imagenesData);
+          console.log('🔢 Total de imágenes procesadas:', imagenesData.length);
         } catch (imgError) {
-          console.error('Error al subir imágenes:', imgError);
+          console.error('❌ Error al subir imágenes:', imgError);
           // Continuar sin imágenes
         }
+      } else {
+        console.log('⚠️ No hay imágenes para procesar');
       }
 
       // 3. Preparar etiquetas con color e icono
@@ -565,9 +675,24 @@ export const useProductForm = () => {
         caracteristicas: caracteristicasData
       };
 
-      // 6. Llamar al API para crear producto
-      const response = await fetch('/api/products/create', {
-        method: 'POST',
+      console.log('📦 Payload que se enviará al API:', {
+        ...productPayload,
+        imagenes: `${imagenesData.length} imágenes`,
+        imagenesDetalle: imagenesData.map(img => ({
+          url: img.url_imagen?.substring(0, 50) + '...',
+          tipo: img.tipo_imagen,
+          orden: img.orden
+        }))
+      });
+
+      // 6. Llamar al API (crear o actualizar según el modo)
+      const apiUrl = isEditMode ? `/api/products/${initialProduct.id}` : '/api/products/create';
+      const method = isEditMode ? 'PUT' : 'POST';
+      
+      console.log(`📡 Enviando ${method} a ${apiUrl}`);
+      
+      const response = await fetch(apiUrl, {
+        method,
         headers: {
           'Content-Type': 'application/json',
         },
@@ -578,7 +703,7 @@ export const useProductForm = () => {
 
       if (!response.ok || !result.success) {
         // Errores específicos del backend
-        const backendError = result.error || result.message || 'Error desconocido al crear el producto';
+        const backendError = result.error || result.message || `Error desconocido al ${isEditMode ? 'actualizar' : 'crear'} el producto`;
         
         console.error('❌ Error en respuesta del API:', {
           status: response.status,
@@ -611,7 +736,6 @@ export const useProductForm = () => {
       }
 
       // 7. Éxito!
-      console.log('✅ Producto creado exitosamente:', result.data);
       setShowSuccessModal(true);
       
     } catch (error) {
@@ -629,7 +753,7 @@ export const useProductForm = () => {
         setErrorSuggestion('Verifica que las imágenes sean válidas y no superen el tamaño máximo.');
       } else {
         setErrorMessages([
-          'Error inesperado al crear el producto',
+          `Error inesperado al ${isEditMode ? 'actualizar' : 'crear'} el producto`,
           error.message || 'Por favor intenta de nuevo'
         ]);
         setErrorSuggestion('Si el problema persiste, contacta con soporte técnico.');
@@ -758,6 +882,7 @@ export const useProductForm = () => {
     
     // Otros
     fieldErrors,
+    setFieldErrors,
     handleGoToDashboard,
     handleAddAnotherProduct,
     handleCloseSecurityModal,

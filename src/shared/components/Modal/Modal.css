@@ -14,6 +14,7 @@
   animation: fadeIn 0.3s ease;
   padding: 20px;
   backdrop-filter: blur(4px);
+  overflow-y: auto;
 }
 
 @keyframes fadeIn {
@@ -27,12 +28,15 @@
   border-radius: 12px;
   width: 100%;
   max-width: 500px;
-  max-height: 90vh;
+  max-height: 85vh;
   overflow: hidden;
   box-shadow: var(--shadow-lg);
   animation: slideUp 0.3s ease;
   position: relative;
   z-index: 10001;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 @keyframes slideUp {
@@ -54,6 +58,7 @@
   align-items: center;
   gap: 15px;
   background: var(--bg-secondary);
+  flex-shrink: 0;
 }
 
 .modal-icon {
@@ -97,9 +102,10 @@
   color: var(--text-primary);
   line-height: 1.6;
   font-size: 1rem;
-  max-height: calc(90vh - 100px);
   overflow-y: auto;
   background: var(--card-bg-solid);
+  flex: 1;
+  min-height: 0;
 }
 
 /* Estilos específicos para el modal de confirmación */

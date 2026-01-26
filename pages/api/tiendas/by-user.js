@@ -30,31 +30,27 @@ export default async function handler(req, res) {
       });
     }
 
-    // Obtener usuario por Clerk ID
     const usuario = await getUsuarioByClerkId(clerkUserId);
 
     if (!usuario) {
-      console.warn('⚠️ Usuario no encontrado con Clerk ID:', clerkUserId);
       return res.status(200).json({
         success: true,
         data: [],
-        count: 0
+        count: 0,
+        message: 'Usuario no encontrado en base de datos'
       });
     }
 
-    // Obtener tiendas del usuario
     const { data: tiendas, error } = await supabaseAdmin
       .from('tienda')
-      .select('id, nombre_tienda, descripcion, fecha_creacion')
+      .select('*')
       .eq('id_propietario', usuario.id)
       .order('fecha_creacion', { ascending: false });
 
     if (error) {
       throw error;
     }
-
-    console.log('✅ Tiendas encontradas:', tiendas.length);
-
+    
     return res.status(200).json({
       success: true,
       data: tiendas || [],
