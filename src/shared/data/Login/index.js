@@ -90,6 +90,7 @@ export async function syncUserWithDatabase(clerkUser) {
   }
 
   try {
+
     const userData = transformClerkUserData(clerkUser);
 
     // Llamar a la API para sincronizar
