@@ -14,6 +14,7 @@
 3840x2160           → @media (min-width: 3840px)
 ```
 
+
 ## 🖥️ Modelos HP por Resolución
 
 | Resolución | Tamaño | Modelos HP |
