@@ -10,6 +10,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
+  flex-wrap: nowrap;
 }
 
 .dashboard-products-title {
@@ -18,10 +19,51 @@
   font-weight: 600;
   color: #1f2937;
   transition: color 0.3s ease;
+  flex-shrink: 0;
 }
 
 [data-theme="dark"] .dashboard-products-title {
   color: #ffffff;
+}
+
+/* Contenedor de acciones del header */
+.dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Botones de utilidad (tema + notificaciones) */
+.dashboard-utility-buttons {
+  display: none; /* Ocultos en desktop */
+  align-items: center;
+  gap: 10px;
+}
+
+.utility-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--color-accent-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid var(--color-accent-gold);
+}
+
+.utility-btn:hover {
+  background: var(--color-accent-gold);
+  color: #1a1a1a;
+  transform: rotate(180deg);
+}
+
+[data-theme="dark"] .utility-btn {
+  color: var(--color-accent-gold);
+  border-color: var(--color-accent-gold);
 }
 
 .dashboard-create-btn {
@@ -55,18 +97,32 @@
   box-shadow: 0 8px 20px rgba(244, 208, 63, 0.35);
 }
 
-/* ===== GRID DE PRODUCTOS ===== */
+/* ===== GRID DE PRODUCTOS - Reutiliza estilos de ProductCard ===== */
 .dashboard-products-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr); /* 4 columnas fijas en desktop para 4x3 = 12 productos */
   gap: 24px;
   margin-bottom: 32px;
+  justify-items: center; /* Centrar las cards dentro de cada celda del grid */
 }
+
+/* Limitar el tamaño de las ProductCard dentro del grid para que se vean igual que en tiendas/plazoletas */
+.dashboard-products-grid .product-card {
+  width: 100%;
+  max-width: 280px; /* Tamaño máximo similar al de tiendas/plazoletas */
+}
+
+/* Las cards usan directamente .product-card de ProductCard.css */
+/* No duplicar estilos, solo layout del grid */
 
 /* Responsive: Tablet grande */
 @media (max-width: 1200px) {
   .dashboard-products-grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+  
+  .dashboard-products-grid .product-card {
+    max-width: 280px;
   }
 }
 
@@ -76,379 +132,266 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
   }
-}
-
-/* Responsive: Móvil - 2 columnas para 2x3 = 6 productos */
-@media (max-width: 768px) {
-  .dashboard-products-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
+  
+  .dashboard-products-grid .product-card {
+    max-width: 270px;
   }
 }
 
-/* Responsive: Móvil pequeño */
+/* Responsive: Móvil - 2 columnas como ProductsGrid */
+@media (max-width: 767px) {
+  .dashboard-products-section {
+    padding-bottom: 100px; /* Espacio extra para bottom navigation */
+    padding-left: 0;
+    padding-right: 0;
+    margin: 0;
+    width: 100%;
+    overflow-x: hidden; /* Evitar scroll horizontal */
+  }
+  
+  .dashboard-products-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr) !important; /* 2 columnas exactas */
+    gap: 6px; /* Gap más reducido */
+    padding: 0 4px; /* Padding lateral mínimo (reducido de 8px a 4px) */
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  /* El wrapper div debe ser invisible para el grid */
+  .dashboard-products-grid > div {
+    display: contents; /* Mantener contents para que el grid funcione */
+  }
+  
+  /* Contenedor interno para posicionamiento del menú */
+  .product-card-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0; /* Evitar overflow */
+    box-sizing: border-box;
+    overflow: hidden; /* Evitar desbordamiento */
+  }
+  
+  /* Asegurar que ProductCard respete el tamaño */
+  .product-card-wrapper .product-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+  }
+  
+  /* ProductCard debe tomar el espacio de su celda del grid */
+  .dashboard-products-grid .product-card {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important; /* Evitar que se expanda */
+    margin: 0 !important;
+    box-sizing: border-box;
+  }
+  
+  .dashboard-products-header {
+    position: sticky;
+    top: 0;
+    background: #1a1a1a;
+    z-index: 100;
+    padding: 8px 4px 10px 4px;
+    margin: 0 0 12px 0;
+    border-bottom: 1px solid #2d2d2d;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px;
+  }
+  
+  [data-theme="light"] .dashboard-products-header {
+    background: #ffffff;
+    border-bottom-color: #e5e7eb;
+  }
+  
+  /* Fila 1: Título a la izquierda, flexible */
+  .dashboard-products-title {
+    font-size: 18px !important;
+    margin: 0;
+    flex: 1 1 auto !important;
+    order: 1 !important;
+    min-width: 0;
+    text-align: left !important;
+  }
+  
+  /* Fila 1: Botones de utilidad a la derecha */
+  .dashboard-utility-buttons {
+    display: flex !important;
+    gap: 8px;
+    order: 2 !important;
+    flex-shrink: 0 !important;
+  }
+  
+  .utility-btn {
+    width: 36px;
+    height: 36px;
+  }
+  
+  /* Fila 2: Botón crear centrado, ancho completo */
+  .dashboard-create-btn {
+    padding: 10px 16px;
+    font-size: 13px;
+    order: 3 !important;
+    flex: 1 1 100% !important;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+  
+  /* Fila 1: Título + botones de utilidad */
+  .dashboard-header-top {
+    padding: 0 4px; /* Padding lateral para alineación con productos */
+  }
+  
+  .dashboard-products-title {
+    font-size: 18px;
+    margin: 0;
+  }
+  
+  .dashboard-create-btn {
+    padding: 10px 16px;
+    font-size: 13px;
+    width: 100%; /* Botón de ancho completo en móvil */
+    max-width: 280px; /* Límite máximo para no desbordar */
+    justify-content: center;
+  }
+  
+  /* ProductCard ya maneja sus propios estilos responsive */
+  
+  /* Menú contextual móvil */
+  .mobile-context-menu {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6); /* Más transparente (60%) */
+    backdrop-filter: blur(2px); /* Blur mínimo */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 12px;
+    z-index: 10;
+    animation: fadeIn 0.2s ease;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  
+  .mobile-menu-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: white;
+  }
+  
+  .mobile-menu-view {
+    background: rgba(34, 197, 94, 0.9);
+  }
+  
+  .mobile-menu-view:active {
+    background: rgba(34, 197, 94, 1);
+    transform: scale(0.98);
+  }
+  
+  .mobile-menu-edit {
+    background: rgba(59, 130, 246, 0.9);
+  }
+  
+  .mobile-menu-edit:active {
+    background: rgba(59, 130, 246, 1);
+    transform: scale(0.98);
+  }
+  
+  .mobile-menu-delete {
+    background: rgba(239, 68, 68, 0.9);
+  }
+  
+  .mobile-menu-delete:active {
+    background: rgba(239, 68, 68, 1);
+    transform: scale(0.98);
+  }
+  
+  /* Ocultar botones de hover en móvil (ya no son necesarios) */
+  .product-dashboard-actions {
+    display: none !important;
+  }
+}
+
+/* Responsive: Móvil pequeño - MANTENER 2 COLUMNAS */
 @media (max-width: 480px) {
+  /* NO cambiar grid-template-columns, mantener 2 columnas heredadas */
   .dashboard-products-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 8px; /* Solo reducir gap */
+  }
+  
+  .dashboard-products-header {
+    padding: 12px;
+    flex-direction: column; /* Botón debajo del título en pantallas muy pequeñas */
+    align-items: stretch;
+  }
+  
+  .dashboard-products-title {
+    font-size: 16px;
+    text-align: center;
+  }
+  
+  .dashboard-create-btn {
+    width: 100%; /* Botón de ancho completo en pantallas muy pequeñas */
+    justify-content: center;
   }
 }
 
-/* ===== CARD DE PRODUCTO - ESTILO PLAZAS/TIENDAS ===== */
-.dashboard-product-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  cursor: pointer;
-  width: 100%;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-[data-theme="dark"] .dashboard-product-card {
-  background: #1a1a1a;
-  border-color: #374151;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-}
-
-.dashboard-product-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-  border-color: var(--color-accent-gold);
-}
-
-[data-theme="dark"] .dashboard-product-card:hover {
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
-  border-color: var(--color-accent-gold);
-}
-
-/* ===== IMAGEN DEL PRODUCTO CON BADGE DE DESCUENTO ===== */
-.dashboard-product-image {
-  position: relative;
-  width: 100%;
-  height: 200px;
-  overflow: hidden;
-  background: #f8f9fa;
-  transition: background-color 0.3s ease;
-}
-
-[data-theme="dark"] .dashboard-product-image {
-  background: #2d2d2d;
-}
-
-.dashboard-product-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.dashboard-product-card:hover .dashboard-product-image img {
-  transform: scale(1.05);
-}
-
-/* Badge de descuento */
-.dashboard-product-discount {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: white;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
-  z-index: 2;
-}
-
-/* ===== CONTENIDO DEL PRODUCTO ===== */
-.dashboard-product-content {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex: 1;
-}
-
-.dashboard-product-name {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #1f2937;
-  line-height: 1.4;
-  transition: color 0.3s ease;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-[data-theme="dark"] .dashboard-product-name {
-  color: #ffffff;
-}
-
-/* Descripción del producto */
-.dashboard-product-description {
-  margin: 0;
-  font-size: 13px;
-  color: #6b7280;
-  line-height: 1.5;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  min-height: 40px;
-}
-
-[data-theme="dark"] .dashboard-product-description {
-  color: #9ca3af;
-}
-
-.dashboard-product-rating {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* Fila de precios */
-.dashboard-product-price-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.dashboard-product-price {
-  font-size: 20px;
-  font-weight: 700;
-  color: #059669;
-  transition: color 0.3s ease;
-}
-
-[data-theme="dark"] .dashboard-product-price {
-  color: var(--color-accent-gold);
-}
-
-.dashboard-product-original-price {
-  font-size: 14px;
-  color: #9ca3af;
-  text-decoration: line-through;
-  font-weight: 400;
-}
-
-[data-theme="dark"] .dashboard-product-original-price {
-  color: #6b7280;
-}
-
-/* Estadísticas del producto */
-.dashboard-product-stats {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 12px;
-}
-
-.dashboard-product-views,
-.dashboard-product-category {
-  color: #6b7280;
-  background: #f3f4f6;
-  padding: 5px 10px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-[data-theme="dark"] .dashboard-product-views,
-[data-theme="dark"] .dashboard-product-category {
-  color: #9ca3af;
-  background: #2d2d2d;
-}
-
-/* ===== BOTONES DE ACCIÓN - SIEMPRE VISIBLES ===== */
-.dashboard-product-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid #f3f4f6;
-}
-
-[data-theme="dark"] .dashboard-product-actions {
-  border-top-color: #374151;
-}
-
-.dashboard-action-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px 14px;
-  border: none;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.dashboard-edit-btn {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  color: white;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
-}
-
-.dashboard-edit-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
-}
-
-.dashboard-delete-btn {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: white;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25);
-}
-
-.dashboard-delete-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
-}
-
-[data-theme="dark"] .dashboard-edit-btn {
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-}
-
-[data-theme="dark"] .dashboard-delete-btn {
-  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
-}
-
-/* SVG icons dentro de botones */
-.dashboard-action-btn svg {
-  flex-shrink: 0;
-}
+/* ===== ESTILOS ELIMINADOS - Se usan los de ProductCard.css ===== */
+/* .dashboard-product-card, .dashboard-product-image, .dashboard-product-content */
+/* .dashboard-product-name, .dashboard-product-price, .dashboard-product-rating */
+/* Todos estos estilos ya existen en ProductCard.css y se reutilizan */
 
 /* ===== RESPONSIVE ADICIONAL ===== */
 @media (max-width: 768px) {
   .dashboard-products-header {
-    flex-direction: column;
     gap: 16px;
-    align-items: stretch;
   }
 
   .dashboard-create-btn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .dashboard-product-image {
-    height: 160px;
+    white-space: nowrap;
   }
 }
 
-@media (max-width: 480px) {
-  .dashboard-product-image {
-    height: 180px;
-  }
-}
-/* ===== OVERLAY CON EFECTO HOVER ===== */
-.product-card-wrapper {
+/* ===== PADDING INFERIOR PARA BOTTOM NAVIGATION ===== */
+.dashboard-products-section {
   position: relative;
-  cursor: pointer;
+  width: 100%;
 }
 
-.product-hover-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  visibility: hidden;
-  transition: all 0.3s ease;
-  border-radius: 12px;
-  z-index: 10;
-}
-
-.product-card-wrapper:hover .product-hover-overlay {
-  opacity: 1;
-  visibility: visible;
-}
-
-.product-hover-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 20px;
-}
-
-.product-hover-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 12px 24px;
-  border: none;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: 160px;
-}
-
-.product-hover-btn.view-btn {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
-}
-
-.product-hover-btn.view-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.5);
-}
-
-.product-hover-btn.edit-btn {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-}
-
-.product-hover-btn.edit-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.5);
-}
-
-.product-hover-btn.delete-btn {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
-}
-
-.product-hover-btn.delete-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.5);
-}
-
-.product-hover-btn svg {
-  flex-shrink: 0;
-}
-
-/* Modo oscuro */
-[data-theme="dark"] .product-hover-overlay {
-  background: rgba(0, 0, 0, 0.85);
+@media (max-width: 767px) {
+  .dashboard-products-section {
+    padding-bottom: 80px; /* Espacio para bottom navigation */
+  }
 }

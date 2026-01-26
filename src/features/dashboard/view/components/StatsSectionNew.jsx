@@ -20,6 +20,9 @@ import { useUser } from '@clerk/nextjs';
 import { useRouter } from 'next/router';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
+import { IconSun, IconMoon, IconBell } from '@tabler/icons-react';
+import { useTheme } from '@/shared/context/ThemeContext';
+import { NotificationBell } from '@/shared/components/Notifications';
 import {
   getKPIsPrincipales,
   getEstadisticasPorRango,
@@ -33,6 +36,7 @@ import {
 export default function StatsSectionNew() {
   const { user } = useUser();
   const router = useRouter();
+  const { isDark, toggleTheme } = useTheme();
   const [loading, setLoading] = useState(true);
   const [tiendaId, setTiendaId] = useState(null);
   
@@ -57,9 +61,18 @@ export default function StatsSectionNew() {
   const [productosMasContactados, setProductosMasContactados] = useState([]);
   const [productosMasCompartidos, setProductosMasCompartidos] = useState([]);
   const [comparativa, setComparativa] = useState(null);
-  
-  // Tema
-  const [isDark, setIsDark] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detectar tamaño de pantalla
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   // Detectar ID de tienda del usuario desde la BD
   useEffect(() => {
@@ -88,23 +101,6 @@ export default function StatsSectionNew() {
     
     fetchTiendaId();
   }, [user]);
-
-  // Detectar tema
-  useEffect(() => {
-    const checkTheme = () => {
-      const theme = document.documentElement.getAttribute('data-theme');
-      setIsDark(theme === 'dark');
-    };
-    checkTheme();
-    
-    const observer = new MutationObserver(checkTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme']
-    });
-    
-    return () => observer.disconnect();
-  }, []);
 
   // Cargar datos cuando cambian filtros o tienda
   useEffect(() => {
@@ -243,7 +239,7 @@ export default function StatsSectionNew() {
   }
 
   return (
-    <div style={styles.container}>
+    <div style={styles.container} className="stats-section-container">
       {/* Encabezado con filtros */}
       <div style={styles.header}>
         <div>
@@ -253,6 +249,18 @@ export default function StatsSectionNew() {
           <p style={{ ...styles.subtitle, color: isDark ? '#a0a0a0' : '#6b7280' }}>
             Análisis de interacciones y rendimiento
           </p>
+        </div>
+
+        {/* Botones de utilidad - solo visible en móvil */}
+        <div className="dashboard-utility-buttons">
+          <button 
+            onClick={toggleTheme}
+            className="utility-btn theme-btn"
+            aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          >
+            {isDark ? <IconSun size={20} /> : <IconMoon size={20} />}
+          </button>
+          <NotificationBell />
         </div>
 
         {/* Filtros */}
@@ -300,7 +308,7 @@ export default function StatsSectionNew() {
       ) : (
         <>
           {/* KPIs Principales - Solo métricas de conexión, NO ventas */}
-          <div style={styles.kpisGrid}>
+          <div style={styles.kpisGrid} className="metrics-grid">
             {kpis.map((kpi) => (
               <div 
                 key={kpi.id} 
@@ -309,6 +317,7 @@ export default function StatsSectionNew() {
                   background: isDark ? '#2d2d2d' : '#fff',
                   borderColor: isDark ? '#374151' : '#e5e7eb'
                 }}
+                className="metric-card"
               >
                 <div style={styles.kpiIcon}>{kpi.icono}</div>
                 <div style={styles.kpiContent}>
@@ -333,11 +342,14 @@ export default function StatsSectionNew() {
 
           {/* Gráfico de Tendencia con Datos Reales por Fecha */}
           {historico.length > 0 && (
-            <div style={{ 
-              ...styles.card, 
-              background: isDark ? '#2d2d2d' : '#fff',
-              borderColor: isDark ? '#374151' : '#e5e7eb'
-            }}>
+            <div 
+              className="chart-card-mobile"
+              style={{ 
+                ...styles.card, 
+                background: isDark ? '#2d2d2d' : '#fff',
+                borderColor: isDark ? '#374151' : '#e5e7eb'
+              }}
+            >
               <h3 style={{ ...styles.cardTitle, color: isDark ? '#fff' : '#1a1a1a' }}>
                 📈 Actividad en el Tiempo
               </h3>
@@ -353,7 +365,7 @@ export default function StatsSectionNew() {
                     contactos: day.clicks_whatsapp || 0,
                     compartidos: day.compartidos || 0
                   }))}
-                  margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                  margin={isMobile ? { top: 5, right: 5, left: 0, bottom: 5 } : { top: 5, right: 30, left: 20, bottom: 5 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#374151' : '#e5e7eb'} />
                   <XAxis 
