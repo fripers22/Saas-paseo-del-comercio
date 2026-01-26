@@ -24,7 +24,7 @@ export function useProductModal() {
 
   /**
    * Abre el modal con el producto seleccionado
-   * Actualiza SOLO la URL (sin navegar)
+   * NO navega, solo cambia el estado del modal
    * @param {Object|number} product - Objeto producto o ID del producto
    */
   const openProductModal = useCallback(
@@ -37,18 +37,18 @@ export function useProductModal() {
       console.log("[useProductModal] openProductModal called with:", product);
       console.log("[useProductModal] Product type:", typeof product);
 
-      // Guardar URL original antes de cambiarla
-      const currentPath = router.asPath;
-      setOriginalUrl(currentPath);
-
+      // NO navegamos, solo abrimos el modal
       setSelectedProduct(product);
       setIsModalOpen(true);
 
-      // Actualizar SOLO la URL sin navegar (usando History API)
+      // Opcional: Actualizar SOLO la URL en el historial del navegador (sin navegar)
+      // Esto permite compartir el link pero sin causar navegación
       const productId = typeof product === "object" ? product.id : product;
-      console.log("[useProductModal] Product ID to use in URL:", productId);
-      if (productId) {
-        router.push(`/producto/${productId}`, undefined, { shallow: true });
+      if (productId && typeof window !== 'undefined') {
+        // Usar History API directamente para no causar re-render de Next.js
+        const newUrl = `/producto/${productId}`;
+        window.history.pushState({ ...window.history.state, as: newUrl, url: newUrl }, '', newUrl);
+        setOriginalUrl(router.asPath);
       }
     },
     [router],
@@ -56,23 +56,24 @@ export function useProductModal() {
 
   /**
    * Cierra el modal y limpia el estado después de la animación
-   * Restaura la URL original
+   * Restaura la URL original si fue modificada
    */
   const closeProductModal = useCallback(() => {
     console.log("[useProductModal] closeProductModal called");
     setIsModalOpen(false);
 
-    // Restaurar URL original sin navegar
-    if (originalUrl) {
+    // Restaurar URL original si fue modificada
+    if (originalUrl && typeof window !== 'undefined') {
       console.log("[useProductModal] Restoring original URL:", originalUrl);
-      router.push(originalUrl, undefined, { shallow: true });
+      window.history.pushState({ ...window.history.state, as: originalUrl, url: originalUrl }, '', originalUrl);
+      setOriginalUrl("");
     }
 
     // Delay para permitir que la animación de cierre se complete
     setTimeout(() => {
       setSelectedProduct(null);
     }, 300);
-  }, [originalUrl, router]);
+  }, [originalUrl]);
 
   return {
     selectedProduct,

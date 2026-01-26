@@ -10,7 +10,7 @@ export { default as PoliciesModal } from './PoliciesModal';
 
 // Dashboard Components
 export { default as FunctionalDashboard } from './FunctionalDashboard';
-export { default as StatsSection } from './StatsSection';
+export { default as StatsSectionNew } from './StatsSectionNew';
 export { default as ProductsSection } from './ProductsSection';
 export { default as SubscriptionSection } from './SubscriptionSection';
 

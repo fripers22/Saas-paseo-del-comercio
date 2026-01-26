@@ -155,7 +155,33 @@ export default async function handler(req, res) {
       console.log('✅ Etiquetas eliminadas');
     }
 
-    // 6. Eliminar registro de la tienda
+    // 6. Eliminar estadísticas históricas de la tienda
+    console.log('📊 Eliminando estadísticas históricas...');
+    const { error: estadisticasError } = await supabaseAdmin
+      .from('estadisticas_diarias')
+      .delete()
+      .eq('tienda_id', id);
+
+    if (estadisticasError) {
+      console.error('⚠️ Error al eliminar estadísticas:', estadisticasError);
+    } else {
+      console.log('✅ Estadísticas históricas eliminadas');
+    }
+
+    // 7. Eliminar miembros de la tienda
+    console.log('👥 Eliminando miembros...');
+    const { error: miembrosError } = await supabaseAdmin
+      .from('miembros_tienda')
+      .delete()
+      .eq('tienda_id', id);
+
+    if (miembrosError) {
+      console.error('⚠️ Error al eliminar miembros:', miembrosError);
+    } else {
+      console.log('✅ Miembros eliminados');
+    }
+
+    // 8. Eliminar registro de la tienda
     console.log('🏪 Eliminando registro de tienda...');
     const { error: deleteTiendaError } = await supabaseAdmin
       .from('tienda')

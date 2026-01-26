@@ -801,7 +801,31 @@ export async function deleteProductComplete(productId) {
       console.log('[productsService] ✅ Características eliminadas');
     }
 
-    // 5. Eliminar producto principal
+    // 5. Eliminar estadísticas históricas del producto
+    const { error: errorDeleteEstadisticas } = await supabaseAdmin
+      .from('estadisticas_diarias')
+      .delete()
+      .eq('producto_id', productId);
+
+    if (errorDeleteEstadisticas) {
+      console.error('[productsService] ❌ Error al eliminar estadísticas:', errorDeleteEstadisticas);
+    } else {
+      console.log('[productsService] ✅ Estadísticas históricas eliminadas');
+    }
+
+    // 6. Eliminar valoraciones del producto
+    const { error: errorDeleteValoraciones } = await supabaseAdmin
+      .from('valoracion_producto')
+      .delete()
+      .eq('producto_id', productId);
+
+    if (errorDeleteValoraciones) {
+      console.error('[productsService] ❌ Error al eliminar valoraciones:', errorDeleteValoraciones);
+    } else {
+      console.log('[productsService] ✅ Valoraciones eliminadas');
+    }
+
+    // 7. Eliminar producto principal
     const { error: errorDeleteProducto } = await supabaseAdmin
       .from('producto')
       .delete()
@@ -812,7 +836,7 @@ export async function deleteProductComplete(productId) {
       throw new Error(`Error al eliminar producto: ${errorDeleteProducto.message}`);
     }
 
-    console.log('[productsService] ✅ Producto eliminado completamente');
+    console.log('[productsService] ✅ Producto eliminado completamente (incluye imágenes, etiquetas, características, estadísticas y valoraciones)');
 
     return {
       success: true,

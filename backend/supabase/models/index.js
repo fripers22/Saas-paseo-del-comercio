@@ -37,6 +37,15 @@ export { default as ImagenValoracionProductoModel } from "./imagenes/ImagenValor
 // Modelos de valoraciones
 export { default as ValoracionProductoModel } from "./valoraciones/ValoracionProducto.model.js";
 
+// Modelos de estadísticas (agregados 2026-01-25)
+export { default as EstadisticasDiariasModel } from "./estadisticas/EstadisticasDiarias.model.js";
+export { 
+  getEstadisticasPorRango,
+  getEstadisticasAgregadas,
+  getProductosTop,
+  getKPIsPrincipales
+} from "./estadisticas/EstadisticasDiarias.model.js";
+
 /**
  * Ejemplo de uso:
  *

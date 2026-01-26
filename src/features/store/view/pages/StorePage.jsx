@@ -17,6 +17,7 @@ import { useRouter } from 'next/router';
 import Header from '../../../../shared/components/Header';
 import { ProductDetailModal } from '../../../products';
 import useStoreViewModel from '../../viewmodel/useStoreViewModel';
+import { useTracking } from '@/shared/hooks/useTracking';
 // Importar iconos de Tabler para las etiquetas
 import * as TablerIcons from '@tabler/icons-react';
 // CSS importado en _app.jsx
@@ -85,6 +86,9 @@ const StorePage = () => {
   const router = useRouter();
   const navigate = useNavigate();
   
+  // Hook de tracking para estadísticas
+  const { trackStoreVisit } = useTracking();
+  
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [featuredItemsPerPage, setFeaturedItemsPerPage] = useState(4);
@@ -98,6 +102,13 @@ const StorePage = () => {
   const featuredScrollRef = useRef(null);
   // Definir categoryType antes de usarlo
   const categoryType = router.query.category || 'technology';
+
+  // Trackear visita a la tienda
+  useEffect(() => {
+    if (storeId) {
+      trackStoreVisit(Number(storeId));
+    }
+  }, [storeId, trackStoreVisit]);
 
   /**
    * Registra visualización de producto de forma silenciosa
