@@ -90,7 +90,6 @@ export async function syncUserWithDatabase(clerkUser) {
   }
 
   try {
-    console.log('🔄 Sincronizando usuario con Clerk ID:', clerkUser.id);
 
     const userData = transformClerkUserData(clerkUser);
 
@@ -109,12 +108,6 @@ export async function syncUserWithDatabase(clerkUser) {
     }
 
     const { usuario, isNewUser } = await response.json();
-    
-    if (isNewUser) {
-      console.log('✅ Usuario creado exitosamente con rol "cliente":', usuario.id);
-    } else {
-      console.log('✅ Usuario actualizado, último login registrado');
-    }
 
     return usuario;
 

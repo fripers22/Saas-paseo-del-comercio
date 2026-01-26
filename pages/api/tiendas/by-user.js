@@ -30,8 +30,6 @@ export default async function handler(req, res) {
       });
     }
 
-    console.log('🔍 [API /api/tiendas/by-user] Buscando usuario con Clerk ID:', clerkUserId);
-
     // Obtener usuario por Clerk ID
     const usuario = await getUsuarioByClerkId(clerkUserId);
 
@@ -43,8 +41,6 @@ export default async function handler(req, res) {
         count: 0
       });
     }
-
-    console.log('✅ Usuario encontrado, ID:', usuario.id);
 
     // Obtener tiendas del usuario
     const { data: tiendas, error } = await supabaseAdmin

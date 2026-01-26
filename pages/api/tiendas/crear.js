@@ -186,8 +186,6 @@ export default async function handler(req, res) {
       console.error('❌ Error al actualizar el rol del usuario:', updateError);
       // Opcional: podrías decidir si hacer rollback de la tienda aquí
       // Por ahora, solo logueamos el error y continuamos
-    } else {
-      console.log(`✅ Rol del usuario ${usuario.id} actualizado a "emprendedor"`);
     }
 
     // 11. Crear imágenes (con rollback si falla)
@@ -212,14 +210,7 @@ export default async function handler(req, res) {
     // 12. Crear etiquetas (con rollback si falla)
     if (etiquetas && etiquetas.length > 0) {
       try {
-        console.log('📝 Creando etiquetas:', JSON.stringify(etiquetas, null, 2));
         for (const etiqueta of etiquetas) {
-          console.log('🏷️ Etiqueta a crear:', {
-            nombre: etiqueta.nombre,
-            color: etiqueta.color,
-            icono: etiqueta.icono,
-            tienda_id: tiendaId
-          });
           const etiquetaCreada = await EtiquetaTiendaModel.create({
             ...etiqueta,
             tienda_id: tiendaId

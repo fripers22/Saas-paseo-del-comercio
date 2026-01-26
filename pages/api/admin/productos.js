@@ -66,14 +66,6 @@ export default async function handler(req, res) {
       });
     });
 
-    console.log('2. Datos recibidos:', {
-      fields: Object.keys(fields).reduce((acc, key) => {
-        acc[key] = fields[key];
-        return acc;
-      }, {}),
-      filesCount: Object.keys(files).length
-    });
-
     // Extraer datos del producto
     const categoriaString = fields.categoria_id[0]; // 'technology', 'food', etc.
     
@@ -89,8 +81,6 @@ export default async function handler(req, res) {
       total_valoracion: parseInt(fields.total_valoracion?.[0] || 0),
       estado_producto: fields.estado_producto[0]
     };
-
-    console.log('4. Datos del producto extraídos:', productData);
 
     // Validaciones básicas
     if (!productData.nombre || !productData.precio_base || !productData.cantidad || !categoriaString || !productData.tienda_id) {
@@ -166,8 +156,6 @@ export default async function handler(req, res) {
 
     // Agregar categoria_id al productData
     productData.categoria_id = categoriaId;
-    
-    console.log('10. Datos finales del producto a insertar:', productData);
 
     // 2. Insertar producto en Supabase
     console.log('11. Insertando producto en Supabase...');

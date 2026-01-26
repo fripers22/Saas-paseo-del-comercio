@@ -374,7 +374,6 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
           activa: img.activa !== undefined ? img.activa : true,
           fecha_creacion: fechaCreacion
         };
-        console.log(`  📷 Imagen ${index + 1}:`, JSON.stringify(imagenData, null, 2));
         return imagenData;
       });
 
@@ -423,7 +422,6 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
           valor: sanitizeString(car.valor || car.description).substring(0, VALIDATION_LIMITS.DETAILS.valueMax),
           fecha_creacion: fechaCreacion
         };
-        console.log(`  ⚙️  Característica ${index + 1}:`, JSON.stringify(caracteristicaData, null, 2));
         return caracteristicaData;
       });
 
@@ -439,7 +437,6 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
         console.warn('⚠️ Algunas características no se pudieron insertar');
       } else {
         console.log(`✅ ${caracteristicasInsert.length} características insertadas exitosamente`);
-        console.log('✅ Datos insertados:', JSON.stringify(caracteristicasData, null, 2));
       }
     } else {
       console.log('ℹ️  No hay características para insertar');
@@ -467,5 +464,363 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
 export default {
   fetchComplete: fetchProductComplete,
   createComplete: createProductComplete,
+
+  try {
+    // 1. Verificar que el producto existe
+    const { data: productoExistente, error: errorVerificacion } = await supabaseAdmin
+      .from('producto')
+      .select('id')
+      .eq('id', productId)
+      .single();
+
+    if (errorVerificacion || !productoExistente) {
+      throw new Error(`Producto con ID ${productId} no encontrado`);
+    }
+
+    // 2. Preparar datos del producto para actualizar (solo campos base)
+    const productoUpdate = {
+      fecha_actualizacion: new Date().toISOString()
+    };
+
+    // Solo incluir campos que vienen en productData
+    if (productData.nombre !== undefined) {
+      productoUpdate.nombre = sanitizeString(productData.nombre);
+    }
+    if (productData.descripcion !== undefined) {
+      productoUpdate.descripcion = sanitizeString(productData.descripcion);
+    }
+    if (productData.precio_base !== undefined) {
+      productoUpdate.precio_base = productData.precio_base;
+    }
+    if (productData.cantidad !== undefined) {
+      productoUpdate.cantidad = productData.cantidad;
+    }
+    if (productData.categoria_id !== undefined) {
+      productoUpdate.categoria_id = productData.categoria_id;
+    }
+    if (productData.estado_producto !== undefined) {
+      productoUpdate.estado_producto = productData.estado_producto;
+    }
+
+    // 3. Actualizar producto base
+    const { data: productoActualizado, error: errorUpdate } = await supabaseAdmin
+      .from('producto')
+      .update(productoUpdate)
+      .eq('id', productId)
+      .select()
+      .single();
+
+    if (errorUpdate) {
+      console.error('[productsService] ❌ Error al actualizar producto:', errorUpdate);
+      throw new Error(`Error al actualizar producto: ${errorUpdate.message}`);
+    }
+
+    // 4. GESTIÓN DE IMÁGENES (con Contabo)
+    if (productData.imagenes !== undefined) {
+      console.log('[productsService] 📸 Gestionando imágenes...');
+      console.log('[productsService] 📥 Imágenes recibidas del cliente:', {
+        total: productData.imagenes?.length || 0,
+        urls: productData.imagenes?.map(img => img.url_imagen?.substring(0, 60))
+      });
+      
+      // Obtener imágenes actuales de la base de datos
+      const { data: imagenesActuales, error: errorImagenesActuales } = await supabaseAdmin
+        .from('imagen_productos')
+        .select('*')
+        .eq('id_producto', productId);
+
+      if (errorImagenesActuales) {
+        console.error('[productsService] ❌ Error al obtener imágenes actuales:', errorImagenesActuales);
+      } else {
+        console.log('[productsService] 📊 Imágenes actuales en BD:', {
+          total: imagenesActuales.length,
+          urls: imagenesActuales.map(img => img.url_imagen?.substring(0, 60))
+        });
+        
+        const imagenesNuevas = productData.imagenes || [];
+        const urlsNuevas = imagenesNuevas
+          .filter(img => img && img.url_imagen)
+          .map(img => img.url_imagen);
+        
+        const urlsActuales = imagenesActuales.map(img => img.url_imagen);
+
+        console.log('[productsService] 🔍 Comparando URLs:', {
+          urlsNuevas: urlsNuevas.length,
+          urlsActuales: urlsActuales.length
+        });
+
+        // Identificar imágenes a eliminar (están en BD pero no en las nuevas)
+        const imagenesAEliminar = imagenesActuales.filter(
+          img => !urlsNuevas.includes(img.url_imagen)
+        );
+
+        console.log(`[productsService] 🗑️  Imágenes a eliminar: ${imagenesAEliminar.length}`, 
+          imagenesAEliminar.map(img => img.url_imagen?.substring(0, 60)));
+
+        // Eliminar de Contabo y de BD
+        for (const imagen of imagenesAEliminar) {
+          try {
+            console.log(`[productsService] 🗑️  Eliminando imagen: ${imagen.url_imagen?.substring(0, 60)}`);
+            
+            // Importar servicio de Contabo (es una instancia singleton)
+            const imageStorageService = (await import('../../contabo_images/service.js')).default;
+            
+            // Eliminar de Contabo
+            const resultContabo = await imageStorageService.deleteImageByUrl(imagen.url_imagen);
+            console.log(`[productsService] ✅ Eliminada de Contabo:`, resultContabo);
+            
+            // Eliminar de BD
+            const { error: errorDelete } = await supabaseAdmin
+              .from('imagen_productos')
+              .delete()
+              .eq('id', imagen.id);
+              
+            if (errorDelete) {
+              console.error(`[productsService] ❌ Error al eliminar de BD:`, errorDelete);
+            } else {
+              console.log(`[productsService] ✅ Eliminada de BD (ID: ${imagen.id})`);
+            }
+          } catch (error) {
+            console.error(`[productsService] ⚠️ Error al eliminar imagen ${imagen.url_imagen}:`, error);
+          }
+        }
+
+        // Identificar imágenes nuevas (no tienen ID de BD o son URLs nuevas)
+        const imagenesAAgregar = imagenesNuevas.filter(
+          img => img.url_imagen && !urlsActuales.includes(img.url_imagen)
+        );
+
+        console.log(`[productsService] ➕ Imágenes a agregar: ${imagenesAAgregar.length}`,
+          imagenesAAgregar.map(img => img.url_imagen?.substring(0, 60)));
+
+        // Insertar nuevas imágenes en BD
+        if (imagenesAAgregar.length > 0) {
+          const imagenesInsert = imagenesAAgregar.map((img, index) => ({
+            id_producto: productId,
+            url_imagen: img.url_imagen,
+            tipo_imagen: img.tipo_imagen || 'galeria',
+            orden: img.orden !== undefined ? img.orden : index + 1,
+            alt_text: img.alt_text || `Imagen del producto`,
+            activa: img.activa !== undefined ? img.activa : true,
+            fecha_creacion: new Date().toISOString()
+          }));
+
+          const { error: errorInsertImagenes } = await supabaseAdmin
+            .from('imagen_productos')
+            .insert(imagenesInsert);
+
+          if (errorInsertImagenes) {
+            console.error('[productsService] ❌ Error al insertar nuevas imágenes:', errorInsertImagenes);
+          } else {
+            console.log(`[productsService] ✅ ${imagenesAAgregar.length} imágenes agregadas exitosamente`);
+          }
+        }
+
+        // Actualizar orden y tipo de imágenes existentes
+        const imagenesExistentes = imagenesNuevas.filter(
+          img => img.url_imagen && urlsActuales.includes(img.url_imagen)
+        );
+
+        for (const img of imagenesExistentes) {
+          const imagenBD = imagenesActuales.find(i => i.url_imagen === img.url_imagen);
+          if (imagenBD) {
+            await supabaseAdmin
+              .from('imagen_productos')
+              .update({
+                tipo_imagen: img.tipo_imagen || imagenBD.tipo_imagen,
+                orden: img.orden !== undefined ? img.orden : imagenBD.orden,
+                alt_text: img.alt_text || imagenBD.alt_text,
+                activa: img.activa !== undefined ? img.activa : imagenBD.activa
+              })
+              .eq('id', imagenBD.id);
+          }
+        }
+      }
+    }
+
+    // 5. GESTIÓN DE ETIQUETAS (eliminar todas y recrear)
+    if (productData.etiquetas !== undefined) {
+      // Eliminar etiquetas existentes
+      await supabaseAdmin
+        .from('etiqueta_producto')
+        .delete()
+        .eq('producto_id', productId);
+
+      // Insertar nuevas etiquetas
+      if (productData.etiquetas && productData.etiquetas.length > 0) {
+        const etiquetasInsert = productData.etiquetas.map(etq => ({
+          producto_id: productId,
+          nombre: sanitizeString(etq.nombre || etq.content),
+          icono: etq.icono || null,
+          color: etq.color || '#4CAF50',
+          fecha_creacion: new Date().toISOString()
+        }));
+
+        const { error: errorEtiquetas } = await supabaseAdmin
+          .from('etiqueta_producto')
+          .insert(etiquetasInsert);
+
+        if (errorEtiquetas) {
+          console.error('[productsService] ❌ Error al insertar etiquetas:', errorEtiquetas);
+        }
+      }
+    }
+
+    // 6. GESTIÓN DE CARACTERÍSTICAS (eliminar todas y recrear)
+    if (productData.caracteristicas !== undefined) {
+      // Eliminar características existentes
+      await supabaseAdmin
+        .from('caracteristicas')
+        .delete()
+        .eq('producto_id', productId);
+
+      // Insertar nuevas características
+      if (productData.caracteristicas && productData.caracteristicas.length > 0) {
+        const caracteristicasInsert = productData.caracteristicas.map(car => ({
+          producto_id: productId,
+          nombre: sanitizeString(car.nombre || car.title),
+          valor: sanitizeString(car.valor || car.description),
+          fecha_creacion: new Date().toISOString()
+        }));
+
+        const { error: errorCaracteristicas } = await supabaseAdmin
+          .from('caracteristicas')
+          .insert(caracteristicasInsert);
+
+        if (errorCaracteristicas) {
+          console.error('[productsService] ❌ Error al insertar características:', errorCaracteristicas);
+        }
+      }
+    }
+
+    // 7. Retornar producto completo actualizado
+    return await fetchProductComplete(productId);
+
+  } catch (error) {
+    console.error('[productsService] ❌ Error en updateProductComplete:', error);
+    throw error;
+  }
+}
+
+/**
+ * Eliminar un producto COMPLETO de forma jerárquica
+ * Incluye: eliminación de imágenes (Contabo + BD), etiquetas, características y producto
+ * 
+ * @param {number} productId - ID del producto a eliminar
+ * @returns {Promise<Object>} Resultado de la operación
+ */
+export async function deleteProductComplete(productId) {
+  try {
+    console.log(`[productsService] 🗑️ Iniciando deleteProductComplete para ID: ${productId}`);
+    
+    // 1. Verificar que el producto existe
+    const { data: productoExistente, error: errorVerificacion } = await supabaseAdmin
+      .from('producto')
+      .select('id, nombre')
+      .eq('id', productId)
+      .single();
+
+    if (errorVerificacion || !productoExistente) {
+      throw new Error(`Producto con ID ${productId} no encontrado`);
+    }
+
+    console.log(`[productsService] 📦 Eliminando producto: ${productoExistente.nombre}`);
+
+    // 2. Obtener todas las imágenes del producto
+    const { data: imagenesProducto, error: errorImagenes } = await supabaseAdmin
+      .from('imagen_productos')
+      .select('*')
+      .eq('id_producto', productId);
+
+    if (!errorImagenes && imagenesProducto && imagenesProducto.length > 0) {
+      console.log(`[productsService] 🖼️ Eliminando ${imagenesProducto.length} imágenes de Contabo...`);
+      
+      // Eliminar imágenes de Contabo
+      const imageStorageService = (await import('../../contabo_images/service.js')).default;
+      
+      for (const imagen of imagenesProducto) {
+        try {
+          if (imagen.url_imagen) {
+            console.log(`[productsService] 🗑️ Eliminando de Contabo: ${imagen.url_imagen.substring(0, 60)}`);
+            const result = await imageStorageService.deleteImageByUrl(imagen.url_imagen);
+            console.log(`[productsService] ✅ Eliminada de Contabo:`, result);
+          }
+        } catch (error) {
+          console.error(`[productsService] ⚠️ Error al eliminar imagen de Contabo:`, error);
+          // Continuar con la siguiente imagen
+        }
+      }
+
+      // Eliminar registros de imagen_productos
+      const { error: errorDeleteImagenes } = await supabaseAdmin
+        .from('imagen_productos')
+        .delete()
+        .eq('id_producto', productId);
+
+      if (errorDeleteImagenes) {
+        console.error('[productsService] ❌ Error al eliminar imágenes de BD:', errorDeleteImagenes);
+      } else {
+        console.log(`[productsService] ✅ ${imagenesProducto.length} imágenes eliminadas de BD`);
+      }
+    }
+
+    // 3. Eliminar etiquetas del producto
+    const { error: errorDeleteEtiquetas } = await supabaseAdmin
+      .from('etiqueta_producto')
+      .delete()
+      .eq('producto_id', productId);
+
+    if (errorDeleteEtiquetas) {
+      console.error('[productsService] ❌ Error al eliminar etiquetas:', errorDeleteEtiquetas);
+    } else {
+      console.log('[productsService] ✅ Etiquetas eliminadas');
+    }
+
+    // 4. Eliminar características del producto
+    const { error: errorDeleteCaracteristicas } = await supabaseAdmin
+      .from('caracteristicas')
+      .delete()
+      .eq('producto_id', productId);
+
+    if (errorDeleteCaracteristicas) {
+      console.error('[productsService] ❌ Error al eliminar características:', errorDeleteCaracteristicas);
+    } else {
+      console.log('[productsService] ✅ Características eliminadas');
+    }
+
+    // 5. Eliminar producto principal
+    const { error: errorDeleteProducto } = await supabaseAdmin
+      .from('producto')
+      .delete()
+      .eq('id', productId);
+
+    if (errorDeleteProducto) {
+      console.error('[productsService] ❌ Error al eliminar producto:', errorDeleteProducto);
+      throw new Error(`Error al eliminar producto: ${errorDeleteProducto.message}`);
+    }
+
+    console.log('[productsService] ✅ Producto eliminado completamente');
+
+    return {
+      success: true,
+      message: `Producto "${productoExistente.nombre}" eliminado exitosamente`,
+      productId: productId
+    };
+
+  } catch (error) {
+    console.error('[productsService] ❌ Error en deleteProductComplete:', error);
+    throw error;
+  }
+}
+
+// =========================================
+// EXPORTACIONES
+// =========================================
+
+export default {
+  fetchComplete: fetchProductComplete,
+  createComplete: createProductComplete,
+  update: updateProductComplete,
+  delete: deleteProductComplete,
 };
 

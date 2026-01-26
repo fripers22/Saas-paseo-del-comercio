@@ -26,9 +26,7 @@ const LIMITS = {
 export const useProductForm = () => {
   const router = useRouter();
   const { user } = useUser();
-  
-  console.log('👤 Hook inicializado. Usuario Clerk:', user?.id || 'NO HAY USUARIO');
-  
+
   // Estados principales
   const [productData, setProductData] = useState(initialProductData);
   const [imagePreviews, setImagePreviews] = useState([]);
@@ -69,14 +67,10 @@ export const useProductForm = () => {
       }
 
       try {
-        console.log('🏪 Buscando tienda para usuario:', user.id);
         const response = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
         const result = await response.json();
         
-        console.log('📦 Respuesta de tiendas:', result);
-        
         if (result.success && result.data.length > 0) {
-          console.log('✅ Tienda encontrada:', result.data[0].id);
           setStoreId(result.data[0].id);
           // Actualizar localStorage para compatibilidad
           localStorage.setItem('userStores', JSON.stringify(result.data));
