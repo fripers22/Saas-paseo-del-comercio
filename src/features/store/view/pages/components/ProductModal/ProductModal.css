@@ -714,9 +714,9 @@ body:has(.product-modal-overlay) .global-header {
   padding: calc(14px * var(--modal-zoom)) calc(28px * var(--modal-zoom)) !important;
 }
 
-/* Título principal del rating (5.0) */
+/* Título principal del producto */
 .product-modal-content .product-info h2 {
-  font-size: calc(48px * var(--modal-zoom)) !important;
+  font-size: calc(30px * var(--modal-zoom)) !important;
 }
 
 /* Texto "1 reseña", "4 reseñas", etc */

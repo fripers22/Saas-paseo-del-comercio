@@ -1,60 +1,67 @@
 // 📊 Datos mock para estadísticas del dashboard
+// ⚠️ IMPORTANTE: Solo métricas de CONEXIÓN, NO de ventas
 
 export const dashboardMetrics = {
   mainStats: [
     {
-      id: 'total_sales',
-      label: 'Ventas Totalesss',
-      value: 847,
-      previousValue: 634,
-      change: 33.6,
-      icon: '💰',
-      format: 'number'
-    },
-    {
-      id: 'total_revenue',
-      label: 'Ingresosss',
-      value: 125840,
-      previousValue: 89560,
-      change: 40.5,
-      icon: '💵',
-      format: 'currency'
-    },
-    {
-      id: 'store_visits',
-      label: 'Visitas a la tiendasss',
+      id: 'total_visualizaciones',
+      label: 'Visualizaciones Totales',
       value: 8947,
       previousValue: 7234,
       change: 23.7,
-      icon: '👥',
-      format: 'number'
+      icon: '👁️',
+      format: 'number',
+      descripcion: 'Personas que vieron tus productos'
     },
     {
-      id: 'conversion_rate',
-      label: 'Tasa de Conversiónsss',
+      id: 'total_contactos_whatsapp',
+      label: 'Contactos WhatsApp',
+      value: 847,
+      previousValue: 634,
+      change: 33.6,
+      icon: '💬',
+      format: 'number',
+      descripcion: 'Personas que te contactaron'
+    },
+    {
+      id: 'tasa_contacto',
+      label: 'Tasa de Contacto',
       value: 9.46,
       previousValue: 8.77,
       change: 7.9,
       icon: '📊',
-      format: 'percentage'
+      format: 'percentage',
+      descripcion: '% de usuarios que contactan después de ver'
     },
     {
-      id: 'avg_order_value',
-      label: 'Valor Promedio Orden',
-      value: 148.60,
-      previousValue: 141.30,
-      change: 5.2,
-      icon: '🛒',
-      format: 'currency'
+      id: 'total_compartidos',
+      label: 'Veces Compartido',
+      value: 456,
+      previousValue: 389,
+      change: 17.2,
+      icon: '📤',
+      format: 'number',
+      descripcion: 'Productos compartidos por usuarios'
     },
     {
-      id: 'total_products',
+      id: 'visitas_tienda',
+      label: 'Visitas a la Tienda',
+      value: 2341,
+      previousValue: 2156,
+      change: 8.6,
+      icon: '🏪',
+      format: 'number',
+      descripcion: 'Personas que visitaron tu perfil'
+    },
+    {
+      id: 'productos_activos',
       label: 'Productos Activos',
       value: 127,
       previousValue: 118,
       change: 7.6,
       icon: '📦',
-      format: 'number'
+      format: 'number',
+      descripcion: 'Productos publicados en tu tienda'
     },
     {
       id: 'customer_satisfaction',

@@ -60,8 +60,6 @@ import '../src/features/store/view/pages/CreateProductPage.module.css';
 // Estilos de Dashboard - Productos y Paginación
 import '../src/store/view/components/DashboardProducts.css';
 import '../src/shared/styles/Pagination.css';
-// 🆕 DASHBOARD STATS PAGE
-import '../src/store/view/pages/DashboardStatsPage.css';
 
 // 🆕 Modal de Crear Producto
 import '../src/store/view/components/CreateProductModal.css';

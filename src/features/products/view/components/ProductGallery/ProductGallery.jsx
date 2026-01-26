@@ -143,6 +143,58 @@ export function ProductGallery({ images = [], productName = 'Producto', category
           cursor: isZoomEnabled ? (isZoomed ? 'zoom-out' : 'zoom-in') : 'default'
         }}
       >
+        {/* Switch para activar/desactivar zoom - Esquina superior izquierda */}
+        <div style={{
+          position: 'absolute',
+          top: '12px',
+          left: '12px',
+          zIndex: 15,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+          backgroundColor: 'rgba(0, 0, 0, 0.6)',
+          padding: '6px 10px',
+          borderRadius: '16px',
+          backdropFilter: 'blur(10px)'
+        }}>
+          <span style={{
+            fontSize: '11px',
+            fontWeight: 600,
+            color: 'white'
+          }}>
+            Zoom
+          </span>
+          <div 
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsZoomEnabled(!isZoomEnabled);
+              setIsZoomed(false);
+            }}
+            style={{
+              width: '36px',
+              height: '20px',
+              backgroundColor: isZoomEnabled ? '#10b981' : '#6b7280',
+              borderRadius: '10px',
+              position: 'relative',
+              cursor: 'pointer',
+              transition: 'background-color 0.3s ease',
+              boxShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.2)'
+            }}
+          >
+            <div style={{
+              width: '16px',
+              height: '16px',
+              backgroundColor: 'white',
+              borderRadius: '50%',
+              position: 'absolute',
+              top: '2px',
+              left: isZoomEnabled ? '18px' : '2px',
+              transition: 'left 0.3s ease',
+              boxShadow: '0 2px 4px rgba(0, 0, 0, 0.2)'
+            }} />
+          </div>
+        </div>
+
         {/* Imagen principal */}
         <img 
           ref={imageRef}
@@ -158,50 +210,6 @@ export function ProductGallery({ images = [], productName = 'Producto', category
             objectFit: isZoomed ? 'cover' : 'contain'
           }}
         />
-        
-        {/* Etiqueta de categoría en la esquina superior derecha */}
-        {category && (
-          <div style={{
-            position: 'absolute',
-            top: '20px',
-            right: '20px',
-            fontSize: '13px',
-            fontWeight: 700,
-            color: '#1f1f1f',
-            backgroundColor: '#f3f4f6',
-            padding: '6px 12px',
-            borderRadius: '6px',
-            border: '1.5px solid #e5e7eb',
-            zIndex: 10
-          }}>
-            {category}
-          </div>
-        )}
-        
-        {/* Indicador de zoom */}
-        {isZoomEnabled && (
-          <div style={{
-            position: 'absolute',
-            bottom: '20px',
-            right: '20px',
-            backgroundColor: 'rgba(0, 0, 0, 0.75)',
-            color: 'white',
-            padding: '8px 16px',
-            borderRadius: '20px',
-            fontSize: '14px',
-            fontWeight: 600,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            opacity: isZoomed ? 0 : 1,
-            transition: 'opacity 0.3s ease',
-            zIndex: 5,
-            pointerEvents: 'none'
-          }}>
-            <span>🔍</span>
-            <span>{isZoomed ? 'Haz clic o aleja el mouse para salir' : 'Pasa el mouse para zoom'}</span>
-          </div>
-        )}
         
         {/* Botones de navegación (solo si hay múltiples imágenes) - Ocultos en móviles */}
         {hasMultipleImages && (
@@ -253,27 +261,6 @@ export function ProductGallery({ images = [], productName = 'Producto', category
           ))}
         </div>
       )}
-
-      {/* Toggle para activar/desactivar zoom (opcional) */}
-      <div style={{
-        marginTop: '10px',
-        textAlign: 'center'
-      }}>
-        <button
-          onClick={() => setIsZoomEnabled(!isZoomEnabled)}
-          style={{
-            padding: '6px 12px',
-            fontSize: '12px',
-            backgroundColor: isZoomEnabled ? '#10b981' : '#6b7280',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer'
-          }}
-        >
-          {isZoomEnabled ? '✅ Zoom activado' : '⭕ Zoom desactivado'}
-        </button>
-      </div>
     </div>
   );
 }

@@ -39,6 +39,13 @@ export const PRODUCT_COLUMNS = {
   CALIFICACION_PROMEDIO: 'calificacion_promedio',
   TOTAL_VALORACION: 'total_valoracion',
   ESTADO_PRODUCTO: 'estado_producto',
+  // Campos de estadísticas (agregados 2026-01-25)
+  TOTAL_CLICKS_WHATSAPP: 'total_clicks_whatsapp',
+  TOTAL_COMPARTIDOS: 'total_compartidos',
+  TOTAL_CLICKS_INSTAGRAM: 'total_clicks_instagram',
+  TOTAL_CLICKS_FACEBOOK: 'total_clicks_facebook',
+  TOTAL_VISUALIZACIONES: 'total_visualizaciones',
+  FECHA_ULTIMA_INTERACCION: 'fecha_ultima_interaccion',
 };
 
 /**
@@ -78,6 +85,14 @@ export class ProductModel {
     this.calificacion_promedio = data.calificacion_promedio || data.rating || 0;
     this.total_valoracion = data.total_valoracion || data.reviewCount || 0;
     this.estado_producto = data.estado_producto || data.status || 'publicado';
+    
+    // Campos de estadísticas (agregados 2026-01-25)
+    this.total_clicks_whatsapp = data.total_clicks_whatsapp || 0;
+    this.total_compartidos = data.total_compartidos || 0;
+    this.total_clicks_instagram = data.total_clicks_instagram || 0;
+    this.total_clicks_facebook = data.total_clicks_facebook || 0;
+    this.total_visualizaciones = data.total_visualizaciones || 0;
+    this.fecha_ultima_interaccion = data.fecha_ultima_interaccion || null;
   }
 
   /**
