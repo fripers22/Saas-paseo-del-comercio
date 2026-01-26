@@ -13,6 +13,9 @@ import { safeLogout } from '../../utils/clerk-error-handler';
 export function Header({ onNavigate }) {
   const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchHistory, setSearchHistory] = useState([]);
+  const [viewedProducts, setViewedProducts] = useState([]);
+  const [suggestions, setSuggestions] = useState([]);
   const [showSearch, setShowSearch] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hasStore, setHasStore] = useState(null); // null = no verificado, true = tiene tienda, false = no tiene
@@ -24,6 +27,17 @@ export function Header({ onNavigate }) {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+useEffect(() => {
+  const history = JSON.parse(localStorage.getItem('search_history')) || [];
+  const viewed = JSON.parse(localStorage.getItem('viewed_products')) || [];
+
+  setSearchHistory(history.slice(0, 4));
+  setViewedProducts(viewed.slice(0, 4));
+}, []);
+
+
+
 
   const navigate = useNavigate();
   const { theme, toggleTheme, isDark } = useFlexibleTheme();
@@ -59,6 +73,17 @@ export function Header({ onNavigate }) {
 const handleSearch = (e) => {
   e.preventDefault();
   if (searchQuery.trim()) {
+    const key = 'search_history';
+const history = JSON.parse(localStorage.getItem(key)) || [];
+const updated = [
+  searchQuery.trim(),
+  ...history.filter(q => q !== searchQuery.trim())
+].slice(0, 4);
+
+localStorage.setItem(key, JSON.stringify(updated));
+setSearchHistory(updated);
+
+
     // Codificar el texto para URL
     const queryCodificado = encodeURIComponent(searchQuery.trim());
     
@@ -187,7 +212,36 @@ const handleSearch = (e) => {
                   className="search-input"
                   placeholder="Buscar tiendas, productos o servicios..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={async (e) => {
+  const value = e.target.value;
+  setSearchQuery(value);
+
+  if (value.length < 2) {
+    setSuggestions([]);
+    return;
+  }
+
+  // Consultar productos reales
+  const resp = await fetch('/api/cardsproductos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ limit: 50, offset: 0 })
+  });
+
+  const data = await resp.json();
+  const productos = (data.data || data.products || []);
+
+  const filtrados = productos
+    .filter(p =>
+      (p.nombre || p.name)
+        .toLowerCase()
+        .includes(value.toLowerCase())
+    )
+    .slice(0, 6);
+
+  setSuggestions(filtrados);
+}}
+
                   onFocus={() => setShowSearch(true)}
                   onBlur={() => setTimeout(() => setShowSearch(false), 200)}
                   autoComplete="off"
@@ -199,6 +253,77 @@ const handleSearch = (e) => {
                   </svg>
                 </button>
               </form>
+              
+{showSearch && (
+  <div className="search-history-dropdown">
+
+{viewedProducts.length > 0 && (
+  <>
+  {suggestions.length > 0 && (
+  <>
+    <div className="search-section-title">Sugerencias</div>
+    {suggestions.map((prod) => (
+      <div
+        key={prod.id}
+        className="search-suggestion-item"
+        onClick={() =>
+          navigate(`/filtros?q=${encodeURIComponent(prod.nombre || prod.name)}`)
+        }
+      >
+        <img src={prod.imagen || prod.image} alt="" />
+        <span>{prod.nombre || prod.name}</span>
+      </div>
+    ))}
+  </>
+)}
+
+    <div className="search-section-title">Vistos recientemente</div>
+
+    <div className="viewed-products-row">
+      {viewedProducts.slice(0, 4).map((prod) => (
+
+
+          
+          <div
+            key={prod.id}
+            className="viewed-product-item"
+
+
+            onClick={() => navigate(`/filtros?q=${encodeURIComponent(prod.nombre)}`)}
+          >
+            <img src={prod.imagen} alt={prod.nombre} />
+            <div>
+              <div className="viewed-product-name">{prod.nombre}</div>
+              <div className="viewed-product-price">${prod.precio}</div>
+            </div>
+          </div>
+
+        ))}
+        </div>
+      </>
+    )}
+
+    {searchHistory.length > 0 && (
+      <>
+        <div className="search-section-title">Búsquedas recientes</div>
+        {searchHistory.map((item, index) => (
+          <div
+            key={index}
+            className="search-history-item"
+            onClick={() => {
+              setSearchQuery(item);
+              navigate(`/filtros?q=${encodeURIComponent(item)}`);
+            }}
+          >
+            🔍 {item}
+          </div>
+        ))}
+      </>
+    )}
+
+  </div>
+)}
+
             </div>
 
             {/* Botón de menú hamburguesa (solo visible en móviles) */}
