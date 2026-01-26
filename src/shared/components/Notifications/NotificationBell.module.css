@@ -570,3 +570,30 @@
 .deleteNotificationButton:active {
   transform: translateY(0);
 }
+
+/* ===== RESPONSIVE - MÓVIL ===== */
+@media (max-width: 767px) {
+  .dropdown {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    right: 8px !important;
+    left: auto !important;
+    width: calc(100vw - 32px) !important;
+    max-width: 340px !important;
+    transform: none !important;
+  }
+  
+  .dropdownSidebar {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    right: 8px !important;
+    left: auto !important;
+    width: calc(100vw - 32px) !important;
+    max-width: 340px !important;
+    transform: none !important;
+  }
+  
+  .notificationsList {
+    max-height: 50vh !important;
+  }
+}

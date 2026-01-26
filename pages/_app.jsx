@@ -47,6 +47,7 @@ import "../src/store/view/components/DashboardSubscription.css";
 import "../src/store/view/components/DashboardProductModal.css";
 import "../src/store/view/components/AddProductButton.css";
 import "../src/store/view/components/ProductActions.css";
+import "../src/store/view/components/BottomNavigation.css"; // Bottom Navigation Mobile
 // Nuevos componentes profesionales
 import "../src/store/view/components/dashboard/ThemeToggle/ThemeToggle.css";
 import "../src/store/view/components/dashboard/DashboardHeader/DashboardHeader.css";

@@ -2,6 +2,7 @@
 // Componentes del Dashboard - COMPONENTES PROFESIONALES INTEGRADOS
 import SidebarDashboard from "../components/SidebarDashboard";
 import ProfileImageUploader from "../components/ProfileImageUploader";
+import BottomNavigation from "../components/BottomNavigation";
 // CSS importado en _app.jsx
 
 import React, { useState, useEffect } from "react";
@@ -144,18 +145,31 @@ const SellerDashboard = ({ children, activeSection, onSectionChange }) => {
           minHeight: "100vh",
           // Mobile responsive
           ...(typeof window !== 'undefined' && window.innerWidth <= 768 && {
-            padding: "1rem 1rem"
+            padding: "1rem 12px",  // Padding lateral reducido en móvil
+            paddingBottom: "80px"  // Espacio para bottom navigation
           })
         }}>
           {childrenWithProps}
         </div>
       </main>
       
+      {/* 📱 Bottom Navigation - Solo visible en mobile */}
+      <BottomNavigation 
+        activeSection={activeSection}
+        onSectionChange={handleSectionChange}
+      />
+      
       {/* Responsive styles */}
       <style jsx>{`
         @media (max-width: 1024px) {
           main {
             margin-left: 0 !important;
+          }
+        }
+        
+        @media (max-width: 767px) {
+          main > div {
+            padding: 1rem 12px 80px 12px !important;
           }
         }
       `}</style>
