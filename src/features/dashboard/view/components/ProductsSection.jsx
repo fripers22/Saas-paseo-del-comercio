@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import CreateProductModal from '../../../../store/view/components/CreateProductModal';
 import { ProductCard } from '../../../category/view/components/ProductCard/ProductCard';
 import { ProductDetailModal, useProductModal } from '../../../products';
@@ -12,6 +13,7 @@ import { useTheme } from '../../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../../shared/components/Notifications';
 
 export default function ProductsSection({ onProductClick }) {
+  const router = useRouter();
   const { user } = useUser();
   const { isDark, toggleTheme } = useTheme();
   const [products, setProducts] = useState([]);
@@ -28,6 +30,19 @@ export default function ProductsSection({ onProductClick }) {
   
   // Hook del modal de productos avanzado
   const { isModalOpen, selectedProduct: productToView, openProductModal, closeProductModal } = useProductModal();
+
+  // Detectar parámetro URL para abrir modal de crear producto
+  useEffect(() => {
+    if (router.query.openCreateProduct === 'true') {
+      setShowCreateModal(true);
+      // Limpiar el parámetro de la URL sin recargar la página
+      const { openCreateProduct, ...restQuery } = router.query;
+      router.replace({
+        pathname: router.pathname,
+        query: restQuery
+      }, undefined, { shallow: true });
+    }
+  }, [router.query.openCreateProduct]);
 
   // Cargar productos desde BD
   useEffect(() => {
@@ -171,7 +186,7 @@ export default function ProductsSection({ onProductClick }) {
       cacheKeys.forEach(key => localStorage.removeItem(key));
     }
     
-    toast.success('✅ Producto creado exitosamente');
+    toast.success('Producto creado exitosamente');
     setShowCreateModal(false);
     
     // Recargar productos inmediatamente
@@ -187,7 +202,7 @@ export default function ProductsSection({ onProductClick }) {
       cacheKeys.forEach(key => localStorage.removeItem(key));
     }
     
-    toast.success('✅ Producto actualizado exitosamente');
+    toast.success('Producto actualizado exitosamente');
     setShowEditModal(false);
     setSelectedProduct(null);
     
@@ -218,7 +233,7 @@ export default function ProductsSection({ onProductClick }) {
         return;
       }
 
-      toast.success(`🗑️ Producto "${productToDelete.name}" eliminado exitosamente`);
+      toast.success(`Producto "${productToDelete.name}" eliminado exitosamente`);
       
       // Limpiar cache
       if (typeof window !== 'undefined') {

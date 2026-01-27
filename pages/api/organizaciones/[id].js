@@ -145,7 +145,6 @@ function transformarParaFrontend(organizacion, imagenes, nombreAnfitrion = 'No e
   const tipoMap = {
     fundacion: "Fundación",
     asociacion: "Asociación",
-    asociasion: "Asociación", // Typo en BD - mapear a Asociación
     cooperativa: "Cooperativa",
     empresa: "Empresa",
     comunidad: "Comunidad",

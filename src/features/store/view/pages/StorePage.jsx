@@ -521,7 +521,7 @@ const StorePage = () => {
         {/* WhatsApp - usa el teléfono o whatsapp del JSON */}
         {(store.phone || store.redesSociales?.whatsapp) && (
           <a 
-            href={store.redesSociales?.whatsapp || `https://wa.me/${store.phone}`} 
+            href={store.redesSociales?.whatsapp || `https://wa.me/${store.phone?.replace(/^\+/, '')}`} 
             target="_blank" 
             rel="noopener noreferrer" 
             className="social-btn social-btn--whatsapp" 

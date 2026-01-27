@@ -160,8 +160,9 @@ export function validateAndFormatWhatsApp(input) {
     };
   }
   
-  // Generar URL de WhatsApp
-  const url = `https://wa.me/${phone}`;
+  // Generar URL de WhatsApp (sin el símbolo + para evitar problemas de encoding)
+  const phoneForURL = phone.startsWith('+') ? phone.slice(1) : phone;
+  const url = `https://wa.me/${phoneForURL}`;
   
   return {
     valid: true,

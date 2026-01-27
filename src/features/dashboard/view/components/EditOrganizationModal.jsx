@@ -396,7 +396,7 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoU
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (isLoading || isDeleting) return; // 🔒 Prevenir múltiples clicks
+    if (isLoading) return; // 🔒 Prevenir múltiples clicks
     
     if (!validateForm()) return;
     if (!organization?.id) {
@@ -483,7 +483,7 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoU
                   onClick={handleToggleGuides}
                   aria-pressed={showGuides}
                   aria-label="Activar o desactivar guías"
-                  disabled={isLoading || isDeleting}
+                  disabled={isLoading}
                 >
                   <span className="guide-switch-handle" />
                 </button>
@@ -493,7 +493,7 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoU
                 onClick={onClose}
                 type="button"
                 aria-label="Cerrar modal"
-                disabled={isLoading || isDeleting}
+                disabled={isLoading}
               >
                 ✕
               </button>

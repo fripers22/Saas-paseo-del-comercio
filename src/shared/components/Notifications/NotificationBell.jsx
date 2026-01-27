@@ -8,7 +8,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuthUser } from '@/shared/data/Login/useAuthUser';
-import { Modal, ConfirmModal } from '@/shared/components/Modal/Modal';
+import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
+import * as TablerIcons from '@tabler/icons-react';
 import styles from './NotificationBell.module.css';
 
 const NotificationBell = ({ inSidebar = false }) => {
@@ -232,7 +233,43 @@ const NotificationBell = ({ inSidebar = false }) => {
       ? JSON.parse(notification.metadata) 
       : notification.metadata;
 
-    // Mostrar modal de confirmación
+    // PASO 1: Verificar si el usuario ya pertenece a alguna organización
+    try {
+      const checkResponse = await fetch(`/api/organizaciones/miembros/by-usuario?usuario_id=${dbUser.id}`);
+      
+      if (checkResponse.ok) {
+        const { data: memberships } = await checkResponse.json();
+        
+        // Verificar si tiene membresías activas (como miembro)
+        const activeMembership = memberships?.find(m => m.estado === 'Activo');
+        
+        // Verificar si es propietario de alguna organización
+        const ownerCheckResponse = await fetch(`/api/organizaciones/by-anfitrion?anfitrion_id=${dbUser.id}`);
+        const ownerData = ownerCheckResponse.ok ? await ownerCheckResponse.json() : null;
+        const isOwner = ownerData?.success && ownerData?.data;
+
+        // Si ya pertenece a una organización (como miembro o propietario)
+        if (activeMembership || isOwner) {
+          const organizacionActual = activeMembership 
+            ? `la organización a la que perteneces como miembro`
+            : `tu organización propia`;
+
+          setModalState({
+            isOpen: true,
+            type: 'info',
+            title: 'Ya Perteneces a una Organización',
+            message: `Ya perteneces a una organización. Solo puedes pertenecer a una organización a la vez, ya sea como propietario o como invitado.\n\nPara aceptar esta invitación, primero debes abandonar o eliminar ${organizacionActual}.`,
+            redirectUrl: null
+          });
+          return;
+        }
+      }
+    } catch (error) {
+      console.error('Error al verificar membresías existentes:', error);
+      // Continuar con el flujo normal si falla la verificación
+    }
+
+    // PASO 2: Si no tiene organización, mostrar modal de confirmación
     setConfirmModal({
       isOpen: true,
       type: 'question',
@@ -558,146 +595,40 @@ const NotificationBell = ({ inSidebar = false }) => {
       {typeof document !== 'undefined' && createPortal(
         <>
           {/* Modal de confirmación para aceptar/rechazar */}
-          <ConfirmModal
+          <ProfessionalModal
             isOpen={confirmModal.isOpen}
             onClose={() => setConfirmModal({ ...confirmModal, isOpen: false })}
-            onConfirm={confirmModal.onConfirm}
-            onCancel={() => setConfirmModal({ ...confirmModal, isOpen: false })}
             title={confirmModal.title}
-            message={confirmModal.message}
-            confirmText={confirmModal.action === 'accept' ? 'Sí, Aceptar' : 'Sí, Rechazar'}
-            cancelText="Cancelar"
-            type={confirmModal.type}
-            closableOnOverlay={true}
+            description={confirmModal.message}
+            type={confirmModal.action === 'accept' ? 'info' : 'warning'}
+            primaryButton={{
+              label: confirmModal.action === 'accept' ? 'Sí, Aceptar' : 'Sí, Rechazar',
+              onClick: confirmModal.onConfirm,
+              icon: confirmModal.action === 'accept' ? TablerIcons.IconCheck : TablerIcons.IconX
+            }}
+            secondaryButton={{
+              label: 'Cancelar',
+              onClick: () => setConfirmModal({ ...confirmModal, isOpen: false })
+            }}
           />
           
           {/* Modal estético para resultado de invitaciones */}
-          <Modal
+          <ProfessionalModal
             isOpen={modalState.isOpen}
-            onClose={() => {
-              // Solo cerrar el modal, NO redirigir automáticamente
-              setModalState({ ...modalState, isOpen: false });
-            }}
+            onClose={() => setModalState({ ...modalState, isOpen: false })}
             title={modalState.title}
+            description={modalState.message}
             type={modalState.type}
-            showCloseButton={true}
-            closableOnOverlay={true}
-          >
-            <div style={{ 
-              padding: '30px 20px',
-              fontSize: '15px',
-              lineHeight: '1.8',
-              color: '#555',
-              textAlign: 'center',
-              minWidth: '300px'
-            }}>
-              <p style={{ 
-                margin: '0 0 25px 0',
-                fontSize: '16px'
-              }}>
-                {modalState.message}
-              </p>
-              {modalState.redirectUrl && (
-                <div style={{
-                  display: 'flex',
-                  gap: '15px',
-                  justifyContent: 'center',
-                  flexWrap: 'wrap'
-                }}>
-                  <button
-                    style={{
-                      padding: '14px 35px',
-                      backgroundColor: '#4CAF50',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '15px',
-                      fontWeight: '600',
-                      cursor: 'pointer',
-                      transition: 'all 0.3s ease',
-                      boxShadow: '0 4px 12px rgba(76, 175, 80, 0.3)',
-                      flex: '1',
-                      minWidth: '150px',
-                      maxWidth: '200px'
-                    }}
-                    onClick={() => {
-                      window.location.href = modalState.redirectUrl;
-                    }}
-                    onMouseEnter={(e) => {
-                      e.target.style.transform = 'translateY(-2px)';
-                      e.target.style.boxShadow = '0 6px 16px rgba(76, 175, 80, 0.4)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.target.style.transform = 'translateY(0)';
-                      e.target.style.boxShadow = '0 4px 12px rgba(76, 175, 80, 0.3)';
-                    }}
-                  >
-                    Ver Organización
-                  </button>
-                  
-                  <button
-                    style={{
-                      padding: '14px 35px',
-                      backgroundColor: '#f44336',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '15px',
-                      fontWeight: '600',
-                      cursor: 'pointer',
-                      transition: 'all 0.3s ease',
-                      boxShadow: '0 4px 12px rgba(244, 67, 54, 0.3)',
-                      flex: '1',
-                      minWidth: '150px',
-                      maxWidth: '200px'
-                    }}
-                    onClick={() => {
-                      setModalState({ ...modalState, isOpen: false });
-                    }}
-                    onMouseEnter={(e) => {
-                      e.target.style.transform = 'translateY(-2px)';
-                      e.target.style.boxShadow = '0 6px 16px rgba(244, 67, 54, 0.4)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.target.style.transform = 'translateY(0)';
-                      e.target.style.boxShadow = '0 4px 12px rgba(244, 67, 54, 0.3)';
-                    }}
-                  >
-                    Salir
-                  </button>
-                </div>
-              )}
-              {!modalState.redirectUrl && (
-                <button
-                  style={{
-                    padding: '14px 35px',
-                    backgroundColor: '#2196F3',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '8px',
-                    fontSize: '15px',
-                    fontWeight: '600',
-                    cursor: 'pointer',
-                    transition: 'all 0.3s ease',
-                    boxShadow: '0 4px 12px rgba(33, 150, 243, 0.3)',
-                    width: '100%',
-                    maxWidth: '250px'
-                  }}
-                  onClick={() => setModalState({ ...modalState, isOpen: false })}
-                  onMouseEnter={(e) => {
-                    e.target.style.transform = 'translateY(-2px)';
-                    e.target.style.boxShadow = '0 6px 16px rgba(33, 150, 243, 0.4)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.transform = 'translateY(0)';
-                    e.target.style.boxShadow = '0 4px 12px rgba(33, 150, 243, 0.3)';
-                  }}
-                >
-                  Entendido
-                </button>
-              )}
-            </div>
-          </Modal>
+            primaryButton={modalState.redirectUrl ? {
+              label: 'Ver Organización',
+              onClick: () => { window.location.href = modalState.redirectUrl; },
+              icon: TablerIcons.IconBuilding
+            } : null}
+            secondaryButton={modalState.redirectUrl ? {
+              label: 'Cerrar',
+              onClick: () => setModalState({ ...modalState, isOpen: false })
+            } : null}
+          />
         </>,
         document.body
       )}
