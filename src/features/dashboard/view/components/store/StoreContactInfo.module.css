@@ -1,0 +1,78 @@
+.container {
+  background: transparent;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: none;
+  border: none;
+  grid-column: auto;
+}
+
+@media (min-width: 769px) {
+  .container {
+    padding: 24px;
+    grid-column: span 2;
+  }
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-primary, #1f2937);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title.dark {
+  color: var(--color-text-primary-dark, #f9fafb);
+}
+
+.contactGrid {
+  display: flex;
+  flex-direction: row;
+  gap: 32px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.label {
+  font-size: 14px;
+  color: var(--color-text-tertiary, #6b7280);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.label.dark {
+  color: var(--color-text-tertiary-dark, #9ca3af);
+}
+
+.value {
+  font-size: 16px;
+  color: var(--color-text-primary, #1f2937);
+  font-weight: 500;
+  word-break: break-all;
+  overflow-wrap: break-word;
+  max-width: 400px;
+}
+
+.value.dark {
+  color: var(--color-text-primary-dark, #f9fafb);
+}
+
+.emptyState {
+  font-size: 14px;
+  color: var(--color-text-tertiary, #6b7280);
+  font-style: italic;
+  padding: 12px;
+  background: var(--color-bg-secondary, #f3f4f6);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.emptyState.dark {
+  color: var(--color-text-tertiary-dark, #9ca3af);
+  background: var(--color-bg-secondary-dark, #374151);
+}

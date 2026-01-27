@@ -1,0 +1,201 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal {
+  background: var(--color-bg-primary, #ffffff);
+  border-radius: 16px;
+  padding: 32px;
+  max-width: 500px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal.mobile {
+  max-width: 95%;
+  padding: 20px;
+}
+
+.modal.dark {
+  background: var(--color-bg-primary-dark, #1f2937);
+}
+
+.warningIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+}
+
+.icon {
+  color: #ef4444;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text-primary, #1f2937);
+  text-align: center;
+  margin: 0 0 16px 0;
+}
+
+.title.dark {
+  color: var(--color-text-primary-dark, #f9fafb);
+}
+
+.description {
+  font-size: 16px;
+  color: var(--color-text-secondary, #6b7280);
+  text-align: center;
+  margin: 0 0 24px 0;
+  line-height: 1.6;
+}
+
+.description.dark {
+  color: var(--color-text-secondary-dark, #d1d5db);
+}
+
+.permanentText {
+  color: #ef4444;
+}
+
+.detailsBox {
+  background: var(--color-bg-secondary, #f9fafb);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.detailsBox.dark {
+  background: var(--color-bg-secondary-dark, #374151);
+}
+
+.detailsTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary, #1f2937);
+  margin-bottom: 12px;
+}
+
+.detailsTitle.dark {
+  color: var(--color-text-primary-dark, #f9fafb);
+}
+
+.detailsList {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  color: var(--color-text-secondary, #6b7280);
+  line-height: 1.8;
+}
+
+.detailsList.dark {
+  color: var(--color-text-secondary-dark, #d1d5db);
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.button {
+  flex: 1;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.cancelButton {
+  border: 2px solid var(--color-border, #e5e7eb);
+  background: transparent;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.cancelButton.dark {
+  border-color: var(--color-border-dark, #374151);
+  color: var(--color-text-secondary-dark, #d1d5db);
+}
+
+.cancelButton:hover:not(:disabled) {
+  background: var(--color-bg-secondary, #f3f4f6);
+}
+
+.cancelButton.dark:hover:not(:disabled) {
+  background: var(--color-bg-secondary-dark, #374151);
+}
+
+.deleteButton {
+  border: none;
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.deleteButton:hover:not(:disabled) {
+  background: #dc2626;
+  transform: scale(1.02);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,143 @@
+.container {
+  padding: 1.5rem;
+  border-top: 1px solid var(--color-border, #e5e7eb);
+}
+
+.container.dark {
+  border-top-color: var(--color-border-dark, #374151);
+}
+
+.title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #1f2937);
+  margin: 0 0 1rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.container.dark .title {
+  color: var(--color-text-primary-dark, #f9fafb);
+}
+
+.buttonsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.buttonsGrid.mobile {
+  grid-template-columns: 1fr;
+}
+
+.contactButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.25rem;
+  border-radius: 12px;
+  border: none;
+  font-size: 0.938rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 48px;
+}
+
+.contactButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.contactButton:active,
+.contactButton.clicked {
+  transform: translateY(0) scale(0.97);
+  animation: pulse 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.97);
+  }
+}
+
+/* WhatsApp */
+.whatsapp {
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+}
+
+.whatsapp:hover {
+  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
+}
+
+/* Instagram */
+.instagram {
+  background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(240, 148, 51, 0.3);
+}
+
+.instagram:hover {
+  box-shadow: 0 8px 20px rgba(240, 148, 51, 0.4);
+}
+
+/* Facebook */
+.facebook {
+  background: linear-gradient(135deg, #1877f2 0%, #0d5dbf 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(24, 119, 242, 0.3);
+}
+
+.facebook:hover {
+  box-shadow: 0 8px 20px rgba(24, 119, 242, 0.4);
+}
+
+/* Email */
+.email {
+  background: linear-gradient(135deg, #ea4335 0%, #c5221f 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(234, 67, 53, 0.3);
+}
+
+.email:hover {
+  box-shadow: 0 8px 20px rgba(234, 67, 53, 0.4);
+}
+
+/* Phone */
+.phone {
+  background: linear-gradient(135deg, #34a853 0%, #2d8e47 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(52, 168, 83, 0.3);
+}
+
+.phone:hover {
+  box-shadow: 0 8px 20px rgba(52, 168, 83, 0.4);
+}
+
+/* Responsive móvil */
+@media (max-width: 480px) {
+  .container {
+    padding: 1rem;
+  }
+
+  .title {
+    font-size: 1rem;
+  }
+
+  .buttonsGrid {
+    gap: 0.625rem;
+  }
+
+  .contactButton {
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,349 @@
+.container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.container.compact {
+  gap: 0;
+}
+
+.mainImageWrapper {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  aspect-ratio: 1 / 1;
+  background: var(--color-bg-secondary, #f9fafb);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container.dark .mainImageWrapper {
+  background: var(--color-bg-secondary-dark, #1f2937);
+}
+
+.mainImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.errorPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+}
+
+.errorIcon {
+  font-size: 4rem;
+  opacity: 0.3;
+}
+
+.errorText {
+  color: var(--color-text-secondary, #6b7280);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.container.dark .errorText {
+  color: var(--color-text-secondary-dark, #9ca3af);
+}
+
+/* Zoom Lens - estilo Mercado Libre */
+.zoomLens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 2;
+}
+
+.mainImageWrapper:hover .zoomLens {
+  opacity: 1;
+}
+
+.mainImageWrapper:hover .mainImage {
+  opacity: 0;
+}
+
+.mainImageWrapper {
+  cursor: zoom-in;
+}
+
+/* Botones de navegación */
+.navButton {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--color-text-primary, #1f2937);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 10;
+}
+
+.navButton:hover {
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.navButton:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.navButton.dark {
+  background: rgba(31, 41, 55, 0.9);
+  color: var(--color-text-primary-dark, #f9fafb);
+}
+
+.navButton.dark:hover {
+  background: rgba(31, 41, 55, 1);
+}
+
+.navPrev {
+  left: 1rem;
+}
+
+.navNext {
+  right: 1rem;
+}
+
+/* Indicadores de paginación */
+.indicators {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+}
+
+.indicator {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 0;
+}
+
+.indicator:hover {
+  background: rgba(255, 255, 255, 0.5);
+  transform: scale(1.1);
+}
+
+.indicator.active {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 1);
+}
+
+.indicator.dark {
+  border-color: rgba(31, 41, 55, 0.8);
+  background: rgba(31, 41, 55, 0.3);
+}
+
+.indicator.dark:hover {
+  background: rgba(31, 41, 55, 0.5);
+}
+
+.indicator.dark.active {
+  background: rgba(31, 41, 55, 0.9);
+  border-color: rgba(31, 41, 55, 1);
+}
+
+/* Thumbnails */
+.thumbnailsWrapper {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding: 0.5rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border, #e5e7eb) transparent;
+}
+
+.thumbnailsWrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.thumbnailsWrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thumbnailsWrapper::-webkit-scrollbar-thumb {
+  background: var(--color-border, #e5e7eb);
+  border-radius: 3px;
+}
+
+.thumbnail {
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  border: 2px solid var(--color-border, #e5e7eb);
+  background: var(--color-bg-secondary, #f9fafb);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 0;
+}
+
+.thumbnail:hover {
+  border-color: var(--color-primary, #f59e0b);
+  transform: scale(1.05);
+}
+
+.thumbnail.active {
+  border-color: var(--color-primary, #f59e0b);
+  border-width: 3px;
+}
+
+.thumbnail.dark {
+  border-color: var(--color-border-dark, #374151);
+  background: var(--color-bg-secondary-dark, #1f2937);
+}
+
+.thumbnail.dark:hover {
+  border-color: var(--color-primary-dark, #fbbf24);
+}
+
+.thumbnail.dark.active {
+  border-color: var(--color-primary-dark, #fbbf24);
+}
+
+.thumbnailImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Responsive móvil */
+@media (max-width: 480px) {
+  .mainImageWrapper {
+    border-radius: 8px;
+  }
+
+  .navPrev,
+  .navNext {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .navPrev {
+    left: 0.5rem;
+  }
+
+  .navNext {
+    right: 0.5rem;
+  }
+
+  .indicators {
+    bottom: 0.75rem;
+    gap: 6px;
+  }
+
+  .indicator {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* Tablet */
+@media (max-width: 768px) and (min-width: 481px) {
+  .thumbnailsWrapper {
+    justify-content: center;
+  }
+}
+
+/* Modal de zoom móvil */
+.mobileZoomOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.95);
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.mobileZoomClose {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10002;
+  cursor: pointer;
+}
+
+.mobileZoomContainer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.mobileZoomImage {
+  max-width: 100%;
+  max-height: 85vh;
+  object-fit: contain;
+  touch-action: pinch-zoom;
+}
+
+.mobileZoomHint {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin-top: 16px;
+  text-align: center;
+}
