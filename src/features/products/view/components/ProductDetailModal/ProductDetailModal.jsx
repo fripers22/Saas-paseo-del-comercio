@@ -20,6 +20,8 @@
  * @param {Function} props.onClose - Callback para cerrar el modal
  */
 
+'use client';
+
 import React, { useEffect, useState, useRef } from 'react';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { getProductDetails } from '../../../../../shared/data/ModalProductos';
@@ -297,40 +299,46 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
         className={styles.container} 
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header con botón cerrar */}
-        <ModalHeader 
+        {/* Header con botón cerrar - OCULTO */}
+        {/* <ModalHeader 
           onClose={handleClose}
           showOnScroll={showHeader}
           isMobile={isMobile}
-        />
+        /> */}
 
         {/* Contenido del modal */}
         <div className={styles.content}>
-          {/* Galería de imágenes */}
-          <ModalGallery 
-            images={normalizedProduct.images}
-            productName={normalizedProduct.nombre_producto}
-            isMobile={isMobile}
-            compact={false}
-          />
+          {/* Layout 2 columnas para desktop (>768px), 1 columna para móvil */}
+          <div className={styles.productLayout}>
+            {/* Columna izquierda: Galería */}
+            <div className={styles.leftColumn}>
+              <ModalGallery 
+                images={normalizedProduct.images}
+                productName={normalizedProduct.nombre_producto}
+                isMobile={isMobile}
+                compact={false}
+              />
+            </div>
 
-          {/* Información del producto */}
-          <ModalProductInfo 
-            product={normalizedProduct}
-            store={normalizedProduct.tienda}
-            isMobile={isMobile}
-            variant="full"
-          />
+            {/* Columna derecha: Info + Botones */}
+            <div className={styles.rightColumn}>
+              <ModalProductInfo 
+                product={normalizedProduct}
+                store={normalizedProduct.tienda}
+                isMobile={isMobile}
+                variant="full"
+              />
 
-          {/* Botones de contacto */}
-          <ModalContactButtons 
-            store={normalizedProduct.tienda}
-            productName={normalizedProduct.nombre_producto}
-            onContact={handleContactClick}
-            isMobile={isMobile}
-          />
+              <ModalContactButtons 
+                store={normalizedProduct.tienda}
+                productName={normalizedProduct.nombre_producto}
+                onContact={handleContactClick}
+                isMobile={isMobile}
+              />
+            </div>
+          </div>
 
-          {/* Tabs de información y reseñas */}
+          {/* Tabs de información y reseñas (ancho completo) */}
           <ModalTabs 
             description={normalizedProduct.descripcion}
             specifications={normalizedProduct.detalles_adicionales}
@@ -341,7 +349,7 @@ export function ProductDetailModal({ product: productProp, store, isOpen, onClos
             onReviewSubmitted={handleReviewSubmitted}
           />
 
-          {/* Productos sugeridos */}
+          {/* Productos sugeridos (ancho completo) */}
           {suggestedProducts.length > 0 && (
             <ModalSuggestedProducts 
               products={suggestedProducts}

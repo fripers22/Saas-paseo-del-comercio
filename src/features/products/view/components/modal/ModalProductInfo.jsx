@@ -55,14 +55,6 @@ export default function ModalProductInfo({
         {product.nombre_producto || product.nombre || 'Producto sin nombre'}
       </h1>
 
-      {/* Tienda */}
-      {store && variant === 'full' && (
-        <div className={styles.storeBadge}>
-          <span className={styles.storeIcon}>🏪</span>
-          <span className={styles.storeName}>{store.nombre_tienda || store.nombre}</span>
-        </div>
-      )}
-
       {/* Rating y reseñas */}
       <div className={styles.ratingContainer}>
         <div className={styles.stars}>

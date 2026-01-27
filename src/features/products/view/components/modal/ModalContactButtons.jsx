@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { IconBrandWhatsapp, IconBrandInstagram, IconBrandFacebook, IconMail, IconPhone } from '@tabler/icons-react';
+import { IconBrandWhatsapp, IconBrandInstagram, IconBrandFacebook, IconBrandTiktok, IconMail, IconPhone } from '@tabler/icons-react';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import styles from './ModalContactButtons.module.css';
 
@@ -51,6 +51,14 @@ export default function ModalContactButtons({
     window.open(store.facebook, '_blank');
   };
 
+  const handleTikTokClick = () => {
+    setClickedButton('tiktok');
+    setTimeout(() => setClickedButton(null), 300);
+    
+    if (onContact) onContact('tiktok');
+    window.open(store.tiktok, '_blank');
+  };
+
   const handleEmailClick = () => {
     setClickedButton('email');
     setTimeout(() => setClickedButton(null), 300);
@@ -69,70 +77,83 @@ export default function ModalContactButtons({
 
   return (
     <div className={`${styles.container} ${isDarkMode ? styles.dark : ''}`}>
-      <h3 className={styles.title}>
-        📞 Contactar
-      </h3>
+      {/* Botón visitar tienda */}
+      {store && (
+        <button
+          onClick={() => window.location.href = `/tienda/${store.id}`}
+          className={styles.storeButton}
+          type="button"
+        >
+          {store.logo && (
+            <img 
+              src={store.logo} 
+              alt={store.nombre}
+              className={styles.storeLogo}
+            />
+          )}
+          <div className={styles.storeInfo}>
+            <span className={styles.storeName}>{store.nombre}</span>
+            <span className={styles.storeLabel}>Tienda</span>
+          </div>
+        </button>
+      )}
 
-      <div className={`${styles.buttonsGrid} ${isMobile ? styles.mobile : ''}`}>
-        {/* WhatsApp */}
-        {store.whatsapp && (
-          <button
-            onClick={handleWhatsAppClick}
-            className={`${styles.contactButton} ${styles.whatsapp} ${clickedButton === 'whatsapp' ? styles.clicked : ''}`}
-            type="button"
-          >
-            <IconBrandWhatsapp size={20} />
-            <span>WhatsApp</span>
-          </button>
-        )}
+      {/* Botón principal de compra WhatsApp */}
+      <button
+        onClick={store?.whatsapp ? handleWhatsAppClick : () => alert('Esta tienda aún no tiene WhatsApp configurado')}
+        className={`${styles.whatsappButton} ${clickedButton === 'whatsapp' ? styles.clicked : ''}`}
+        type="button"
+      >
+        <IconBrandWhatsapp size={22} />
+        <span>Comprar</span>
+      </button>
 
-        {/* Instagram */}
-        {store.instagram && (
-          <button
-            onClick={handleInstagramClick}
-            className={`${styles.contactButton} ${styles.instagram} ${clickedButton === 'instagram' ? styles.clicked : ''}`}
-            type="button"
-          >
-            <IconBrandInstagram size={20} />
-            <span>Instagram</span>
-          </button>
-        )}
+      {/* Síguenos en redes sociales */}
+      <div className={styles.socialSection}>
+        <h3 className={styles.socialTitle}>
+          Síguenos en redes sociales
+        </h3>
 
-        {/* Facebook */}
-        {store.facebook && (
-          <button
-            onClick={handleFacebookClick}
-            className={`${styles.contactButton} ${styles.facebook} ${clickedButton === 'facebook' ? styles.clicked : ''}`}
-            type="button"
-          >
-            <IconBrandFacebook size={20} />
-            <span>Facebook</span>
-          </button>
-        )}
+        <div className={`${styles.socialButtons} ${isMobile ? styles.mobile : ''}`}>
+          {/* Instagram */}
+          {store.instagram && (
+            <button
+              onClick={handleInstagramClick}
+              className={`${styles.socialButton} ${styles.instagram} ${clickedButton === 'instagram' ? styles.clicked : ''}`}
+              type="button"
+              title="Instagram"
+            >
+              <IconBrandInstagram size={20} />
+              <span>Instagram</span>
+            </button>
+          )}
 
-        {/* Email */}
-        {store.correo_electronico && (
-          <button
-            onClick={handleEmailClick}
-            className={`${styles.contactButton} ${styles.email} ${clickedButton === 'email' ? styles.clicked : ''}`}
-            type="button"
-          >
-            <IconMail size={20} />
-            <span>Email</span>
-          </button>
-        )}
+          {/* Facebook */}
+          {store.facebook && (
+            <button
+              onClick={handleFacebookClick}
+              className={`${styles.socialButton} ${styles.facebook} ${clickedButton === 'facebook' ? styles.clicked : ''}`}
+              type="button"
+              title="Facebook"
+            >
+              <IconBrandFacebook size={20} />
+              <span>Facebook</span>
+            </button>
+          )}
 
-        {/* Teléfono */}
-        {store.telefono && (
-          <button
-            onClick={handlePhoneClick}
-            className={`${styles.contactButton} ${styles.phone} ${clickedButton === 'phone' ? styles.clicked : ''}`}
-            type="button"
-          >
-            <IconPhone size={20} />
-            <span>Llamar</span>
-          </button>
-        )}
+          {/* TikTok */}
+          {store.tiktok && (
+            <button
+              onClick={handleTikTokClick}
+              className={`${styles.socialButton} ${styles.tiktok} ${clickedButton === 'tiktok' ? styles.clicked : ''}`}
+              type="button"
+              title="TikTok"
+            >
+              <IconBrandTiktok size={20} />
+              <span>TikTok</span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
