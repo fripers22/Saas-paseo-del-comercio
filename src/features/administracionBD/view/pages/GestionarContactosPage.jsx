@@ -239,14 +239,14 @@ const GestionarContactosPage = () => {
       const result = await response.json();
 
       if (result.success) {
-        setMessage({ type: 'success', text: '✅ Contacto eliminado' });
+        setMessage({ type: 'success', text: 'Contacto eliminado' });
         await fetchContactos();
         setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       } else {
-        setMessage({ type: 'error', text: `❌ Error: ${result.message}` });
+        setMessage({ type: 'error', text: `Error: ${result.message}` });
       }
     } catch (error) {
-      setMessage({ type: 'error', text: `❌ Error: ${error.message}` });
+      setMessage({ type: 'error', text: `Error: ${error.message}` });
     }
   };
 

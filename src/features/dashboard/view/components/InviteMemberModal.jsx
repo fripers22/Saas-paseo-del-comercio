@@ -235,7 +235,7 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
           let mensajeError = '';
           
           if (resultados.exitosos.length > 0) {
-            mensajeError += `✅ ${resultados.exitosos.length} invitación(es) enviada(s) exitosamente.\n\n`;
+            mensajeError += `${resultados.exitosos.length} invitación(es) enviada(s) exitosamente.\n\n`;
           }
 
           if (sinRol.length > 0 || sinTienda.length > 0) {

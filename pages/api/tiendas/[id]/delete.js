@@ -11,6 +11,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { S3Client, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { getUsuarioByClerkId } from "../../lib/getUsuarioByClerkId.js";
 
 // Cliente admin de Supabase
 const supabaseAdmin = createClient(
@@ -41,7 +42,7 @@ export default async function handler(req, res) {
   }
 
   const { id } = req.query;
-  const { userId } = req.body; // ID del usuario para verificar propiedad
+  let { userId } = req.body; // Puede ser string (Clerk/Supabase) o numérico
 
   if (!id) {
     return res.status(400).json({ success: false, error: 'ID de tienda requerido' });
@@ -51,9 +52,20 @@ export default async function handler(req, res) {
     return res.status(400).json({ success: false, error: 'ID de usuario requerido' });
   }
 
+  let userIdNumeric = userId;
+  if (typeof userId === 'string' && userId.startsWith('user_')) {
+    try {
+      const usuario = await getUsuarioByClerkId(userId);
+      if (!usuario) {
+        return res.status(403).json({ success: false, error: 'Usuario no encontrado' });
+      }
+      userIdNumeric = usuario.id;
+    } catch (error) {
+      return res.status(500).json({ success: false, error: 'Error buscando usuario', details: error.message });
+    }
+  }
+
   try {
-    console.log('🗑️ Iniciando eliminación de tienda:', id);
-    
     // 1. Verificar que la tienda pertenece al usuario
     const { data: tienda, error: tiendaError } = await supabaseAdmin
       .from('tienda')
@@ -62,27 +74,21 @@ export default async function handler(req, res) {
       .single();
 
     if (tiendaError || !tienda) {
-      return res.status(404).json({ 
-        success: false, 
-        error: 'Tienda no encontrada' 
-      });
+      return res.status(404).json({ success: false, error: 'Tienda no encontrada' });
     }
 
-    if (tienda.id_propietario !== parseInt(userId)) {
-      return res.status(403).json({ 
-        success: false, 
-        error: 'No tienes permisos para eliminar esta tienda' 
-      });
+    if (tienda.id_propietario !== Number(userIdNumeric)) {
+      return res.status(403).json({ success: false, error: 'No tienes permisos para eliminar esta tienda' });
     }
-
-    console.log('✅ Tienda verificada:', tienda.nombre_tienda);
 
     // 2. Eliminar imágenes de Contabo S3 y registros de BD
-    console.log('🖼️ Eliminando imágenes...');
+    console.log('🖼️ [DEBUG] Eliminando imágenes...');
     const { data: imagenes } = await supabaseAdmin
       .from('imagen_tienda')
       .select('*')
       .eq('tienda_id', id);
+
+    console.log('🟢 [DEBUG] Imágenes encontradas:', imagenes?.length || 0);
 
     if (imagenes && imagenes.length > 0) {
       for (const imagen of imagenes) {
@@ -98,11 +104,8 @@ export default async function handler(req, res) {
             Bucket: bucketName,
             Key: key
           });
-          
           await s3Client.send(deleteCommand);
-          console.log(`✅ Imagen eliminada de Contabo: ${key}`);
         } catch (error) {
-          console.error('⚠️ Error al eliminar imagen de Contabo:', error);
           // Continuar con las demás
         }
       }
@@ -112,104 +115,61 @@ export default async function handler(req, res) {
         .from('imagen_tienda')
         .delete()
         .eq('tienda_id', id);
-      
-      console.log('✅ Registros de imágenes eliminados de BD');
     }
 
     // 3. Eliminar productos asociados
-    console.log('📦 Eliminando productos...');
     const { error: productosError } = await supabaseAdmin
       .from('producto')
       .delete()
       .eq('tienda_id', id);
 
-    if (productosError) {
-      console.error('⚠️ Error al eliminar productos:', productosError);
-    } else {
-      console.log('✅ Productos eliminados');
-    }
-
     // 4. Eliminar horarios
-    console.log('🕒 Eliminando horarios...');
     const { error: horariosError } = await supabaseAdmin
       .from('horario')
       .delete()
       .eq('tienda_id', id);
 
-    if (horariosError) {
-      console.error('⚠️ Error al eliminar horarios:', horariosError);
-    } else {
-      console.log('✅ Horarios eliminados');
-    }
-
     // 5. Eliminar etiquetas
-    console.log('🏷️ Eliminando etiquetas...');
     const { error: etiquetasError } = await supabaseAdmin
       .from('etiqueta_tienda')
       .delete()
       .eq('tienda_id', id);
 
-    if (etiquetasError) {
-      console.error('⚠️ Error al eliminar etiquetas:', etiquetasError);
-    } else {
-      console.log('✅ Etiquetas eliminadas');
-    }
-
     // 6. Eliminar estadísticas históricas de la tienda
-    console.log('📊 Eliminando estadísticas históricas...');
     const { error: estadisticasError } = await supabaseAdmin
       .from('estadisticas_diarias')
       .delete()
       .eq('tienda_id', id);
 
-    if (estadisticasError) {
-      console.error('⚠️ Error al eliminar estadísticas:', estadisticasError);
-    } else {
-      console.log('✅ Estadísticas históricas eliminadas');
-    }
-
     // 7. Eliminar miembros de la tienda
-    console.log('👥 Eliminando miembros...');
     const { error: miembrosError } = await supabaseAdmin
       .from('miembros_tienda')
       .delete()
       .eq('tienda_id', id);
 
-    if (miembrosError) {
-      console.error('⚠️ Error al eliminar miembros:', miembrosError);
-    } else {
-      console.log('✅ Miembros eliminados');
-    }
-
     // 8. Eliminar registro de la tienda
-    console.log('🏪 Eliminando registro de tienda...');
     const { error: deleteTiendaError } = await supabaseAdmin
       .from('tienda')
       .delete()
       .eq('id', id);
 
     if (deleteTiendaError) {
-      console.error('❌ Error al eliminar tienda:', deleteTiendaError);
-      return res.status(500).json({ 
-        success: false, 
+      return res.status(500).json({
+        success: false,
         error: 'Error al eliminar la tienda',
-        details: deleteTiendaError.message 
+        details: deleteTiendaError.message
       });
     }
-
-    console.log('✅ Tienda eliminada completamente');
 
     return res.status(200).json({
       success: true,
       message: 'Tienda eliminada exitosamente'
     });
-
   } catch (error) {
-    console.error('❌ Error en /api/tiendas/[id]/delete:', error);
-    return res.status(500).json({ 
-      success: false, 
+    return res.status(500).json({
+      success: false,
       error: 'Error interno del servidor',
-      details: error.message 
+      details: error.message
     });
   }
 }

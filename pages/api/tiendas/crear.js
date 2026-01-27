@@ -226,8 +226,6 @@ export default async function handler(req, res) {
     if (etiquetas && etiquetas.length > 0) {
       try {
         for (const etiqueta of etiquetas) {
-        );
-        for (const etiqueta of etiquetas) {
           const etiquetaCreada = await EtiquetaTiendaModel.create({
             ...etiqueta,
             tienda_id: tiendaId,

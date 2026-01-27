@@ -1,0 +1,176 @@
+/* Contenedor principal */
+.phoneInputContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 4px);
+  width: 100%;
+}
+
+/* Wrapper del input con selector */
+.phoneInputWrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 4px);
+  position: relative;
+  width: 100%;
+}
+
+/* Selector de código de país */
+.countrySelect {
+  padding: 16px 12px;
+  border: 2px solid var(--border-color, #e0e0e0);
+  border-radius: 12px;
+  background-color: var(--bg-tertiary, #f8f9fa);
+  color: var(--text-primary, #1a1a1a);
+  font-size: 1rem;
+  font-weight: var(--font-weight-medium, 500);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  min-width: 100px;
+  box-sizing: border-box;
+}
+
+.countrySelect:hover {
+  border-color: var(--gold-accent-light, #f4d03f);
+}
+
+.countrySelect:focus {
+  outline: none;
+  border-color: var(--gold-accent, #f4c542);
+  background-color: var(--bg-secondary, #ffffff);
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
+  transform: translateY(-2px);
+}
+
+/* Input de teléfono */
+.phoneInput {
+  flex: 1;
+  padding: 16px 20px;
+  border: 2px solid var(--border-color, #e0e0e0);
+  border-radius: 12px;
+  background-color: var(--bg-tertiary, #f8f9fa);
+  color: var(--text-primary, #1a1a1a);
+  font-size: 1rem;
+  font-family: inherit;
+  letter-spacing: 0.3px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-sizing: border-box;
+}
+
+.phoneInput:focus {
+  outline: none;
+  border-color: var(--gold-accent, #f4c542);
+  background-color: var(--bg-secondary, #ffffff);
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
+  transform: translateY(-2px);
+}
+
+.phoneInput:hover {
+  border-color: var(--gold-accent-light, #f4d03f);
+}
+
+.phoneInput::placeholder {
+  color: var(--text-tertiary, #6b6b6b);
+  opacity: 0.7;
+}
+
+/* Estados de validación */
+.phoneInput.valid {
+  border-color: #26a269 !important;
+  background-color: rgba(38, 162, 105, 0.05);
+}
+
+.phoneInput.invalid {
+  border-color: #e01b24 !important;
+  background-color: rgba(224, 27, 36, 0.05);
+}
+
+.phoneInput.error {
+  border-color: #e01b24 !important;
+  background-color: rgba(224, 27, 36, 0.05);
+}
+
+/* Icono de validación */
+.validationIcon {
+  position: absolute;
+  right: var(--space-3, 8px);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Textos de ayuda y error */
+.helpText,
+.errorText,
+.previewText {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+  padding-left: 4px;
+}
+
+.helpText {
+  color: var(--text-tertiary, #6b6b6b);
+  opacity: 0.8;
+}
+
+.errorText {
+  color: #e01b24;
+  font-weight: var(--font-weight-medium, 500);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.previewText {
+  color: var(--text-secondary, #4a4a4a);
+  font-size: 0.85rem;
+  background: var(--bg-tertiary, #f8f9fa);
+  padding: 8px 12px;
+  border-radius: 8px;
+  border-left: 3px solid var(--gold-accent, #f4c542);
+}
+
+.previewText strong {
+  color: var(--gold-accent, #f4c542);
+  font-family: 'SF Mono', 'Consolas', monospace;
+  font-weight: 600;
+}
+
+/* Modo oscuro */
+[data-theme='dark'] .countrySelect,
+[data-theme='dark'] .phoneInput {
+  background-color: var(--bg-secondary, #2a2a2a);
+  border-color: var(--border-color, #3d3d3d);
+  color: var(--text-primary, #ffffff);
+}
+
+[data-theme='dark'] .countrySelect:hover,
+[data-theme='dark'] .phoneInput:hover {
+  border-color: var(--gold-accent-light, #f4d03f);
+}
+
+[data-theme='dark'] .countrySelect:focus,
+[data-theme='dark'] .phoneInput:focus {
+  border-color: var(--gold-accent, #f4c542);
+  background-color: var(--bg-primary, #2d2d2d);
+  box-shadow: 0 0 0 4px rgba(244, 197, 66, 0.1);
+}
+
+[data-theme='dark'] .previewText {
+  background: rgba(244, 197, 66, 0.1);
+  border-left-color: var(--gold-accent, #f4c542);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .countrySelect {
+    min-width: 75px;
+    font-size: var(--font-size-sm, 0.875rem);
+  }
+
+  .phoneInput {
+    font-size: var(--font-size-sm, 0.875rem);
+  }
+}
