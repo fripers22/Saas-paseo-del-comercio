@@ -1,58 +1,181 @@
 .container {
-  padding: 1.5rem;
-  border-top: 1px solid var(--color-border, #e5e7eb);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
 .container.dark {
   border-top-color: var(--color-border-dark, #374151);
 }
 
-.title {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--color-text-primary, #1f2937);
-  margin: 0 0 1rem 0;
+/* Botón visitar tienda */
+.storeButton {
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: flex-start;
+  gap: 0.875rem;
 }
 
-.container.dark .title {
-  color: var(--color-text-primary-dark, #f9fafb);
+.storeLogo {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #ffffff;
+  padding: 4px;
+  flex-shrink: 0;
 }
 
-.buttonsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+.storeInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+}
+
+.storeName {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.storeLabel {
+  font-size: 0.813rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1;
+}
+
+.storeButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+}
+
+.storeButton:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Sección redes sociales */
+.socialSection {
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
 }
 
-.buttonsGrid.mobile {
-  grid-template-columns: 1fr;
+.socialTitle {
+  font-size: 0.938rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #1f2937);
+  margin: 0;
+  text-align: center;
 }
 
-.contactButton {
+.container.dark .socialTitle {
+  color: var(--color-text-primary-dark, #f9fafb);
+}
+
+.socialButtons {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.socialButton {
+  padding: 0.625rem 1.25rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.875rem 1.25rem;
-  border-radius: 12px;
-  border: none;
-  font-size: 0.938rem;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #ffffff;
+  font-size: 0.875rem;
   font-weight: 600;
+  flex-shrink: 0;
+  min-width: 110px;
+}
+
+.socialButton:hover {
+  transform: translateY(-2px);
+}
+
+.socialButton:active,
+.socialButton.clicked {
+  transform: translateY(0) scale(0.98);
+}
+
+.socialButton.instagram {
+  background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  box-shadow: 0 4px 12px rgba(240, 148, 51, 0.35);
+}
+
+.socialButton.instagram:hover {
+  box-shadow: 0 6px 16px rgba(240, 148, 51, 0.4);
+}
+
+.socialButton.facebook {
+  background: linear-gradient(135deg, #1877f2 0%, #0d5dbf 100%);
+  box-shadow: 0 4px 12px rgba(24, 119, 242, 0.35);
+}
+
+.socialButton.facebook:hover {
+  box-shadow: 0 6px 16px rgba(24, 119, 242, 0.4);
+}
+
+.socialButton.tiktok {
+  background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.socialButton.tiktok:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+/* Botón principal WhatsApp */
+.whatsappButton {
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-size: 1.063rem;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35);
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
   min-height: 48px;
 }
 
-.contactButton:hover {
+.whatsappButton:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
 }
 
-.contactButton:active,
-.contactButton.clicked {
+.whatsappButton:active,
+.whatsappButton.clicked {
   transform: translateY(0) scale(0.97);
   animation: pulse 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -64,61 +187,6 @@
   50% {
     transform: scale(0.97);
   }
-}
-
-/* WhatsApp */
-.whatsapp {
-  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
-}
-
-.whatsapp:hover {
-  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
-}
-
-/* Instagram */
-.instagram {
-  background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(240, 148, 51, 0.3);
-}
-
-.instagram:hover {
-  box-shadow: 0 8px 20px rgba(240, 148, 51, 0.4);
-}
-
-/* Facebook */
-.facebook {
-  background: linear-gradient(135deg, #1877f2 0%, #0d5dbf 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(24, 119, 242, 0.3);
-}
-
-.facebook:hover {
-  box-shadow: 0 8px 20px rgba(24, 119, 242, 0.4);
-}
-
-/* Email */
-.email {
-  background: linear-gradient(135deg, #ea4335 0%, #c5221f 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(234, 67, 53, 0.3);
-}
-
-.email:hover {
-  box-shadow: 0 8px 20px rgba(234, 67, 53, 0.4);
-}
-
-/* Phone */
-.phone {
-  background: linear-gradient(135deg, #34a853 0%, #2d8e47 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(52, 168, 83, 0.3);
-}
-
-.phone:hover {
-  box-shadow: 0 8px 20px rgba(52, 168, 83, 0.4);
 }
 
 /* Responsive móvil */

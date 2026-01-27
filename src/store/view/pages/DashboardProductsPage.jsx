@@ -10,16 +10,8 @@ const DashboardProductsPage = () => {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState(null);
 
-  return (
-    <div className="dashboard-responsive-container">
-      <div className="dashboard-products-grid">
-        <h2 style={{ marginBottom: '2rem' }}>Productos</h2>
-        <DashboardSearchBar
-          products={products}
-          categories={sheinCategories}
-          onSearch={handleSearch}
-        />
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', justifyContent: 'center' }}>
+  useEffect(() => {
+    fetchProductsAndStats().then(setProducts);
   }, []);
 
   useEffect(() => {

@@ -131,8 +131,7 @@ export default function ModalTabs({
           className={`${styles.tabHeader} ${activeTab === 'info' ? styles.active : ''}`}
           type="button"
         >
-          <IconInfoCircle size={20} />
-          <span>Información</span>
+          Información del Producto
         </button>
         {enableReviews && (
           <button
@@ -140,8 +139,7 @@ export default function ModalTabs({
             className={`${styles.tabHeader} ${activeTab === 'reviews' ? styles.active : ''}`}
             type="button"
           >
-            <IconStar size={20} />
-            <span>Reseñas ({reviews.length})</span>
+            Reseñas ({reviews.length})
           </button>
         )}
       </div>
@@ -170,30 +168,72 @@ export default function ModalTabs({
 
         {activeTab === 'reviews' && enableReviews && (
           <div className={styles.reviewsContent}>
-            {reviews.length > 0 ? (
-              <div className={styles.reviewsList}>
-                {reviews.map((review, index) => (
-                  <div key={index} className={styles.reviewCard}>
-                    <div className={styles.reviewHeader}>
-                      <span className={styles.reviewAuthor}>{review.nombre_usuario || 'Anónimo'}</span>
-                      <span className={styles.reviewRating}>⭐ {review.calificacion || 0}</span>
+            <div className={styles.reviewsLayout}>
+              {/* Columna izquierda: Resumen de calificaciones */}
+              <div className={styles.reviewsSummary}>
+                <h3 className={styles.summaryTitle}>Reseñas de clientes ({reviews.length})</h3>
+                
+                {reviews.length > 0 ? (
+                  <>
+                    {/* Rating promedio */}
+                    <div className={styles.averageRating}>
+                      <div className={styles.bigRating}>
+                        {(reviews.reduce((acc, r) => acc + (r.calificacion || 0), 0) / reviews.length).toFixed(1)}
+                      </div>
+                      <div className={styles.starsDisplay}>
+                        {'⭐'.repeat(Math.round(reviews.reduce((acc, r) => acc + (r.calificacion || 0), 0) / reviews.length))}
+                      </div>
+                      <div className={styles.totalReviews}>
+                        {reviews.length} reseñ{reviews.length === 1 ? 'a' : 'as'}
+                      </div>
                     </div>
-                    <p className={styles.reviewText}>{review.comentario}</p>
-                  </div>
-                ))}
+
+                    {/* Barras de porcentaje por estrellas */}
+                    <div className={styles.ratingBars}>
+                      {[5, 4, 3, 2, 1].map(star => {
+                        const count = reviews.filter(r => r.calificacion === star).length;
+                        const percentage = reviews.length > 0 ? Math.round((count / reviews.length) * 100) : 0;
+                        return (
+                          <div key={star} className={styles.ratingBar}>
+                            <span className={styles.starLabel}>{star} ⭐</span>
+                            <div className={styles.barContainer}>
+                              <div className={styles.barFill} style={{ width: `${percentage}%` }} />
+                            </div>
+                            <span className={styles.percentage}>{percentage}%</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Lista de reseñas */}
+                    <div className={styles.reviewsList}>
+                      {reviews.map((review, index) => (
+                        <div key={index} className={styles.reviewCard}>
+                          <div className={styles.reviewHeader}>
+                            <span className={styles.reviewAuthor}>{review.nombre_usuario || 'Anónimo'}</span>
+                            <span className={styles.reviewRating}>⭐ {review.calificacion || 0}</span>
+                          </div>
+                          <p className={styles.reviewText}>{review.comentario}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p className={styles.noData}>No hay reseñas todavía</p>
+                )}
               </div>
-            ) : (
-              <p className={styles.noData}>No hay reseñas todavía</p>
-            )}
-            
-            {/* Formulario de reseñas */}
-            {productId && (
-              <ReviewForm 
-                productId={productId} 
-                onReviewSubmitted={onReviewSubmitted}
-                isMobile={isMobile}
-              />
-            )}
+
+              {/* Columna derecha: Formulario de reseña */}
+              <div className={styles.reviewFormColumn}>
+                {productId && (
+                  <ReviewForm 
+                    productId={productId} 
+                    onReviewSubmitted={onReviewSubmitted}
+                    isMobile={isMobile}
+                  />
+                )}
+              </div>
+            </div>
           </div>
         )}
       </div>

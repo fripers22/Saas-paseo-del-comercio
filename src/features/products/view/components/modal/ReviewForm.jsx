@@ -18,6 +18,7 @@ export default function ReviewForm({ productId, onReviewSubmitted, isMobile = fa
   const { user, isSignedIn, isLoaded } = useUser();
 
   const [reviewForm, setReviewForm] = useState({
+    name: '',
     rating: 0,
     comment: '',
     images: []
@@ -34,6 +35,11 @@ export default function ReviewForm({ productId, onReviewSubmitted, isMobile = fa
   useEffect(() => {
     if (productId && isLoaded && isSignedIn && user?.id) {
       loadUserExistingReview();
+      // Pre-llenar nombre del usuario autenticado
+      setReviewForm(prev => ({
+        ...prev,
+        name: user.fullName || user.firstName || ''
+      }));
     }
   }, [productId, isLoaded, isSignedIn, user?.id]);
 
@@ -46,6 +52,7 @@ export default function ReviewForm({ productId, onReviewSubmitted, isMobile = fa
         const data = await response.json();
         if (data.review) {
           setReviewForm({
+            name: data.review.nombre_usuario || user.fullName || user.firstName || '',
             rating: data.review.calificacion,
             comment: data.review.comentario,
             images: []
@@ -74,6 +81,11 @@ export default function ReviewForm({ productId, onReviewSubmitted, isMobile = fa
       return;
     }
     
+    if (!reviewForm.name.trim()) {
+      alert('Por favor ingresa tu nombre');
+      return;
+    }
+    
     if (reviewForm.rating === 0 || !reviewForm.comment.trim()) {
       alert('Por favor completa todos los campos de la reseña');
       return;
@@ -89,7 +101,7 @@ export default function ReviewForm({ productId, onReviewSubmitted, isMobile = fa
     try {
       const formData = new FormData();
       formData.append('clerk_user_id', user.id);
-      formData.append('nombre_usuario', user.fullName || user.firstName || 'Usuario');
+      formData.append('nombre_usuario', reviewForm.name.trim());
       formData.append('calificacion', reviewForm.rating);
       formData.append('comentario', reviewForm.comment);
       formData.append('existing_images', JSON.stringify(existingImages));
@@ -202,8 +214,21 @@ export default function ReviewForm({ productId, onReviewSubmitted, isMobile = fa
   return (
     <form onSubmit={handleSubmit} className={`${styles.form} ${isDarkMode ? styles.dark : ''}`}>
       <h3 className={styles.formTitle}>
-        {hasReviewed ? 'Editar tu reseña' : 'Escribir una reseña'}
+        ✍️ {hasReviewed ? 'Editar tu reseña' : 'Escribe tu reseña'}
       </h3>
+
+      {/* Nombre */}
+      <div className={styles.nameSection}>
+        <label className={styles.label}>Tu nombre *</label>
+        <input
+          type="text"
+          value={reviewForm.name}
+          onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
+          placeholder="Ingresa tu nombre"
+          className={styles.input}
+          maxLength={50}
+        />
+      </div>
 
       {/* Calificación */}
       <div className={styles.ratingSection}>
@@ -274,10 +299,10 @@ export default function ReviewForm({ productId, onReviewSubmitted, isMobile = fa
       {/* Botón enviar */}
       <button
         type="submit"
-        disabled={submitting || reviewForm.rating === 0 || !reviewForm.comment.trim()}
+        disabled={submitting || !reviewForm.name.trim() || reviewForm.rating === 0 || !reviewForm.comment.trim()}
         className={styles.submitButton}
       >
-        {submitting ? 'Enviando...' : hasReviewed ? 'Actualizar reseña' : 'Enviar reseña'}
+        {submitting ? 'Enviando...' : hasReviewed ? 'Actualizar reseña' : 'Publicar reseña'}
       </button>
     </form>
   );

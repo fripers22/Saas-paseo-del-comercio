@@ -171,17 +171,22 @@ export default function ModalGallery({
           </>
         )}
 
-        {/* Botones de navegación - solo si hay múltiples imágenes */}
+        {/* Navegación y contador - solo si hay múltiples imágenes */}
         {hasMultipleImages && !compact && (
-          <>
+          <div className={styles.navigationWrapper}>
             <button
               onClick={handlePrevious}
               className={`${styles.navButton} ${styles.navPrev} ${isDarkMode ? styles.dark : ''}`}
               aria-label="Imagen anterior"
               type="button"
             >
-              <IconChevronLeft size={isMobile ? 20 : 24} strokeWidth={2.5} />
+              <IconChevronLeft size={isMobile ? 18 : 20} strokeWidth={2.5} />
             </button>
+            
+            {/* Contador numérico de imágenes */}
+            <div className={styles.imageCounter}>
+              <span>{currentIndex + 1}/{galleryImages.length}</span>
+            </div>
             
             <button
               onClick={handleNext}
@@ -189,23 +194,8 @@ export default function ModalGallery({
               aria-label="Imagen siguiente"
               type="button"
             >
-              <IconChevronRight size={isMobile ? 20 : 24} strokeWidth={2.5} />
+              <IconChevronRight size={isMobile ? 18 : 20} strokeWidth={2.5} />
             </button>
-          </>
-        )}
-
-        {/* Indicadores de paginación */}
-        {hasMultipleImages && (
-          <div className={styles.indicators}>
-            {galleryImages.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => handleThumbnailClick(index)}
-                className={`${styles.indicator} ${index === currentIndex ? styles.active : ''} ${isDarkMode ? styles.dark : ''}`}
-                aria-label={`Ver imagen ${index + 1}`}
-                type="button"
-              />
-            ))}
           </div>
         )}
       </div>
