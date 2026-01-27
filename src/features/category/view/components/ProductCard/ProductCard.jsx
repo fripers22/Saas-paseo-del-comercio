@@ -47,14 +47,6 @@ export function ProductCard({ product, formatPrice, onClick }) {
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === 'Enter' && onClick(product)}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-4px)';
-        e.currentTarget.style.boxShadow = 'var(--card-hover-shadow)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.boxShadow = 'var(--card-shadow)';
-      }}
     >
       {/* Imagen del producto */}
       <div className="product-card-image">
