@@ -484,12 +484,13 @@
 /* Mobile */
 @media (max-width: 768px) {
     .plaza-carousel-wrapper {
-        height: 55%;
+        height: auto;
+        min-height: 300px;
         position: relative;
         top: auto;
         left: auto;
         transform: none;
-        padding-top: 80px;
+        padding: 20px;
         overflow: visible;
     }
 
@@ -504,42 +505,98 @@
     }
 
     .carousel-indicators {
-        bottom: -55px;
-        gap: 6px;
+        bottom: -65px;
+        gap: 8px;
     }
 
     .carousel-indicator {
-        width: 8px;
-        height: 8px;
+        width: 10px;
+        height: 10px;
+    }
+}
+
+/* iPhone SE y móviles pequeños (375px) */
+@media (max-width: 480px) {
+    .plaza-carousel-wrapper {
+        min-height: 320px;
+        padding: 50px 15px 25px 15px;
+        overflow-y: visible;
+        overflow-x: hidden;
+    }
+
+    /* NO sobreescribir - dejar que vengan del prop inline */
+    /* .plaza-carousel-item {
+        width: var(--device-card-size, 150px);
+        height: var(--device-card-size, 150px);
+    } */
+
+    .carousel-indicators {
+        bottom: -70px;
+        gap: var(--device-indicator-gap, 6px);
+        display: none;
+    }
+
+    .carousel-indicator {
+        width: var(--device-indicator-size, 8px);
+        height: var(--device-indicator-size, 8px);
+    }
+}
+
+/* Samsung S8+ (360px) */
+@media (max-width: 360px) {
+    .plaza-carousel {
+        margin-top: 70px;
+    }
+}
+
+/* iPhone SE (375px) */
+@media (min-width: 361px) and (max-width: 375px) {
+    .plaza-carousel {
+        margin-top: 20px;
+    }
+}
+
+/* iPhone 12 Pro, Pixel 7, S20, 14 Pro Max (380px+) */
+@media (min-width: 376px) and (max-width: 480px) {
+    .plaza-carousel {
+        margin-top: 150px;
     }
 }
 
 /* Small mobile */
 @media (max-width: 480px) {
     .plaza-carousel-wrapper {
-        height: 50%;
-        padding-top: 70px;
+        height: auto;
+        min-height: 280px;
+        padding: 15px;
     }
 
-    .plaza-carousel-item {
-        width: 140px;
-        height: 140px;
-    }
+    /* NO sobreescribir width/height - dejar que vengan del prop */
+    /* .plaza-carousel-item {
+        width: 150px;
+        height: 150px;
+    } */
 
     .carousel-indicators {
-        bottom: -45px;
+        bottom: -60px;
     }
 }
 
 /* Mobile muy pequeño */
 @media (max-width: 400px) {
-    .plaza-carousel-item {
-        width: 120px;
-        height: 120px;
-    }
+    /* NO sobreescribir - dejar que vengan del prop */
+    /* .plaza-carousel-item {
+        width: 150px;
+        height: 150px;
+    } */
 
     .plaza-carousel-wrapper {
-        height: 45%;
+        min-height: 280px;
+        height: auto;
+    }
+
+    .carousel-indicators {
+        bottom: -60px;
     }
 }
 
@@ -549,8 +606,7 @@
 
 /* Eliminar espacios en blanco y prevenir scroll horizontal */
 .plaza-carousel-wrapper {
-    overflow-x: hidden;
-    overflow-y: hidden;
+    overflow: hidden;
 }
 
 /* Mejorar rendimiento en móviles */
@@ -619,5 +675,5 @@
 
 /* Prevenir desbordamiento vertical en contenedor */
 .plaza-carousel-wrapper {
-    overflow: hidden;
+    overflow: visible;
 }

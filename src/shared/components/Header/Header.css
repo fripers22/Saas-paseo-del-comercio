@@ -892,6 +892,13 @@ body:has(.category-page) .site-header {
   }
 }
 
+/* ===== iPhone SE (390px) ===== */
+@media (max-width: 480px) {
+  .header-search {
+    width: 100% !important;
+  }
+}
+
 /* ===== RESPONSIVE MÓVILES (480px) ===== */
 @media (max-width: 480px) {
   .header-container {
@@ -906,6 +913,10 @@ body:has(.category-page) .site-header {
 
   .header-search-wrapper {
     gap: 0.6rem;
+  }
+
+  .header-search {
+    width: 100% !important;
   }
 
   .search-input {

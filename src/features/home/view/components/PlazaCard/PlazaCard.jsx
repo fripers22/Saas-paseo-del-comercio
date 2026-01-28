@@ -218,8 +218,8 @@ const PlazaCard = ({
           </div>
         ) : null}
 
-        {/* Texto de la plaza - solo en desktop si no es móvil */}
-        {name && !isMobile && (
+        {/* Texto de la plaza - en desktop y mobile */}
+        {name && (
           <div className="plaza-card-text">
             <div className="plaza-card-subtitle">Plaza de</div>
             <div className="plaza-card-title">{name}</div>
