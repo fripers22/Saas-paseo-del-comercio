@@ -1,0 +1,202 @@
+.collapsibleContainer {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+  border-radius: var(--radius-lg, 12px);
+  overflow: hidden;
+  margin-bottom: var(--space-6, 24px);
+}
+
+.header {
+  width: 100%;
+  padding: var(--space-4, 16px) var(--space-5, 20px);
+  background: linear-gradient(135deg, var(--color-accent-primary, #3584e4) 0%, var(--color-accent-secondary, #9141ac) 100%);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: opacity 0.3s ease;
+}
+
+.header:hover {
+  opacity: 0.9;
+}
+
+.headerContent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3, 12px);
+  color: var(--color-surface, #ffffff);
+}
+
+.headerTitle {
+  font-size: var(--font-size-base, 1rem);
+  font-weight: 600;
+}
+
+.badge {
+  background: rgba(255, 255, 255, 0.25);
+  color: var(--color-surface, #ffffff);
+  padding: var(--space-1, 2px) var(--space-2, 10px);
+  border-radius: var(--radius-full, 9999px);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: 600;
+}
+
+.chevron {
+  color: var(--color-surface, #ffffff);
+  transition: transform 0.3s ease;
+}
+
+.chevron.expanded {
+  transform: rotate(180deg);
+}
+
+.content {
+  padding: var(--space-5, 20px);
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 1000px;
+  }
+}
+
+.invitationCard {
+  background: var(--color-surface-secondary, #f6f5f4);
+  border: 1px solid var(--color-border-light, rgba(0, 0, 0, 0.06));
+  border-radius: var(--radius-md, 10px);
+  padding: var(--space-4, 16px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4, 16px);
+}
+
+.invitationCard:not(:last-child) {
+  margin-bottom: var(--space-3, 12px);
+}
+
+.invitationInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.userName {
+  font-size: var(--font-size-base, 1rem);
+  font-weight: 600;
+  color: var(--color-text-primary, #2e3436);
+  margin: 0 0 var(--space-2, 8px) 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3, 12px);
+  align-items: center;
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1, 6px);
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--color-text-secondary, #5e5c64);
+}
+
+.roleBadge {
+  padding: var(--space-1, 4px) var(--space-2, 10px);
+  background: var(--color-accent-primary, #3584e4);
+  color: var(--color-surface, #ffffff);
+  border-radius: var(--radius-sm, 6px);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.cancelButton {
+  flex-shrink: 0;
+  padding: var(--space-2, 10px) var(--space-4, 16px);
+  border: 1px solid var(--color-error, #e01b24);
+  background: transparent;
+  border-radius: var(--radius-md, 8px);
+  cursor: pointer;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 500;
+  color: var(--color-error, #e01b24);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  transition: all 0.2s ease;
+}
+
+.cancelButton:hover:not(:disabled) {
+  background: var(--color-error-bg, rgba(224, 27, 36, 0.1));
+  transform: translateY(-2px);
+}
+
+.cancelButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Dark mode */
+[data-theme='dark'] .collapsibleContainer {
+  background: var(--color-surface-dark, #2d2d2d);
+  border-color: var(--color-border-dark, rgba(255, 255, 255, 0.1));
+}
+
+[data-theme='dark'] .invitationCard {
+  background: var(--color-surface-secondary-dark, #3d3d3d);
+  border-color: var(--color-border-light-dark, rgba(255, 255, 255, 0.06));
+}
+
+[data-theme='dark'] .userName {
+  color: var(--color-text-primary-dark, #eeeeec);
+}
+
+[data-theme='dark'] .metaItem {
+  color: var(--color-text-secondary-dark, #c0bfbc);
+}
+
+[data-theme='dark'] .cancelButton {
+  border-color: var(--color-error-dark, #ff6b6b);
+  color: var(--color-error-dark, #ff6b6b);
+}
+
+[data-theme='dark'] .cancelButton:hover:not(:disabled) {
+  background: var(--color-error-bg-dark, rgba(255, 107, 107, 0.15));
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: var(--space-3, 14px) var(--space-4, 16px);
+  }
+  
+  .headerTitle {
+    font-size: var(--font-size-sm, 0.875rem);
+  }
+  
+  .content {
+    padding: var(--space-4, 16px);
+  }
+  
+  .invitationCard {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .cancelButton {
+    width: 100%;
+    justify-content: center;
+  }
+}

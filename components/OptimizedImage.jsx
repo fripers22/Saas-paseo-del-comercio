@@ -16,6 +16,11 @@ export default function OptimizedImage({
   style = {},
   ...props 
 }) {
+  // Validar que src exista
+  if (!src) {
+    return null;
+  }
+  
   // Detectar si es imagen local o externa
   const isLocal = src.startsWith('/');
   

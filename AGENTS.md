@@ -19,8 +19,13 @@ npm run docker:prod  # Docker de producción
 
 ### Linting
 ```bash
+<<<<<<< HEAD
 npm run lint         # ESLint via Next.js (configurado en next.config.js)
 ```
+=======
+npm run lint         # ESLint via Next.js
+```   
+>>>>>>> 523f85d0d5f7efdc0e583f94fbc8591efc92eec0
 
 **Nota**: No hay archivo `.eslintrc` separado; Next.js maneja el linting internamente.
 
