@@ -1,72 +1,17 @@
+# docker-compose.prod-test.yml (sin Traefik)
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile
-      target: runner
-      args:
-        - NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
-        - CLERK_SECRET_KEY=${CLERK_SECRET_KEY}
-    container_name: paseo-del-comercio-prod
+    container_name: paseo-del-comercio-test
     ports:
-      - 3010:3010
-
-    # 👇 ETIQUETAS TRAEFIK SIMPLIFICADAS 👇
-    labels:
-      # 1. Habilitar Traefik
-      - "traefik.enable=true"
-
-      # 2. Router PRINCIPAL para HTTPS
-      - "traefik.http.routers.paseo-https.rule=Host(`prueba.paseodelcomercio.com`)"
-      - "traefik.http.routers.paseo-https.entrypoints=websecure"
-      - "traefik.http.routers.paseo-https.tls=true"
-      - "traefik.http.routers.paseo-https.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.paseo-https.service=paseo-service"
-
-      # 3. Router para redirección HTTP→HTTPS
-      - "traefik.http.routers.paseo-http.rule=Host(`prueba.paseodelcomercio.com`)"
-      - "traefik.http.routers.paseo-http.entrypoints=web"
-      - "traefik.http.routers.paseo-http.middlewares=redirect-to-https"
-      - "traefik.http.routers.paseo-http.service=paseo-service"
-
-      # 4. Servicio ÚNICO
-      - "traefik.http.services.paseo-service.loadbalancer.server.port=3010"
-
-      # 5. Middleware para redirección
-      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
-      - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
-
+      - "3010:3010" # Acceso directo
     environment:
       - NODE_ENV=production
-      - NEXT_TELEMETRY_DISABLED=1
       - PORT=3010
-      - HOSTNAME=0.0.0.0
-      - NEXT_PUBLIC_BASE_URL=https://prueba.paseodelcomercio.com # 👈 IMPORTANTE
-      # ... resto de variables
-
-    # 👇 REDES CORREGIDAS 👇
+      - NEXT_PUBLIC_BASE_URL=http://localhost:3010
+    # SIN labels de Traefik
+    # SIN red dokploy-network
     networks:
-      - dokploy-network # PRIMERO esta (la de Traefik)
-      - app-network # Luego esta
-
-    # 👇 HEALTHCHECK SIMPLIFICADO 👇
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "wget",
-          "--no-verbose",
-          "--tries=1",
-          "--spider",
-          "http://localhost:3010/",
-        ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
-
-networks:
-  app-network:
-    driver: bridge
-  dokploy-network:
-    external: true
+      - app-network
