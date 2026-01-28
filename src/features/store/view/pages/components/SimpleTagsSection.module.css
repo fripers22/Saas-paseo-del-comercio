@@ -1,6 +1,4 @@
 /* SimpleTagsSection.module.css */
-@import '../../../../../shared/styles/variables.css';
-@import '../../../../../shared/styles/animations.css';
 
 .section {
   background: var(--card-bg);

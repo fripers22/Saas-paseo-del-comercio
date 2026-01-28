@@ -1,6 +1,4 @@
 /* FormActions.module.css */
-@import '../../../../../shared/styles/variables.css';
-@import '../../../../../shared/styles/animations.css';
 
 .formActions {
   display: flex;

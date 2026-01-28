@@ -1,5 +1,4 @@
 /* ImagesSection.module.css */
-@import '../../../../../shared/styles/variables.css';
 
 .section {
   background: var(--card-bg);

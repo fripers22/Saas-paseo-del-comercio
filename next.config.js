@@ -3,33 +3,13 @@ const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
 
-  // Optimización de performance para desarrollo
-  swcMinify: true,
-  experimental: {
-    optimizePackageImports: ['@mui/material', '@mui/icons-material', '@tabler/icons-react'],
-    turbo: {
-      resolveAlias: {
-        '@': './src',
-      },
-    },
-  },
 
-  // Reducir carga en desarrollo
-  webpack: (config, { dev, isServer }) => {
-    if (dev) {
-      // Reducir tamaño de chunks en desarrollo
-      config.optimization = {
-        ...config.optimization,
-        splitChunks: {
-          chunks: 'all',
-          cacheGroups: {
-            default: false,
-            vendors: false,
-          },
-        },
-      };
-    }
-    return config;
+  experimental: {
+    // Forzar uso de Webpack
+    webpackBuildWorker: true,
+    // Otras configuraciones
+    optimizeCss: false,
+    // Turbopack está activo por defecto en Next.js 16, lo deshabilitamos
   },
 
   // Configuración de imágenes optimizadas
