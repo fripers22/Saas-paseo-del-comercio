@@ -1,10 +1,7 @@
 /* _image-upload.css - Subida de imágenes */
 
-@import '../../../../../shared/styles/variable.css';
 @import '../../../../../shared/styles/animationes.css';
 @import '../../../../../shared/styles/containers.css';
-@import '../../../../../shared/styles/reset.css';
-@import '../../../../../shared/styles/responsive.css';
 
 /* NOTA: Cambié .image-upload-section por .form-section para que coincida con el componente */
 .form-section {

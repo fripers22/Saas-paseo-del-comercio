@@ -1,10 +1,7 @@
 /* _theme-toggle.css - Botón de cambio de tema */
 
-@import '../../../../../shared/styles/variable.css';
 @import '../../../../../shared/styles/animationes.css';
 @import '../../../../../shared/styles/containers.css';
-@import '../../../../../shared/styles/reset.css';
-@import '../../../../../shared/styles/responsive.css';
 
 .theme-toggle-container {
   position: fixed;

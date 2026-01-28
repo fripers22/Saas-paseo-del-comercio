@@ -1,10 +1,7 @@
 /* _tags.css - Sistema de etiquetas (tags) */
 
-@import '../../../../../shared/styles/variable.css';
 @import '../../../../../shared/styles/animationes.css';
 @import '../../../../../shared/styles/containers.css';
-@import '../../../../../shared/styles/reset.css';
-@import '../../../../../shared/styles/responsive.css';
 
 .tags-section {
   margin: 40px 0;
