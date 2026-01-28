@@ -58,7 +58,7 @@ async function handleGet(req, res) {
     }
 
     // Tipos válidos de organización
-    const tiposValidos = ['fundacion', 'asociasion', 'cooperativa', 'empresa', 'comunidad', 'otro'];
+    const tiposValidos = ['fundacion', 'asociacion', 'cooperativa', 'empresa', 'comunidad', 'otro'];
     if (tipo && !tiposValidos.includes(tipo)) {
       return res.status(400).json({
         success: false,
@@ -150,7 +150,7 @@ async function handlePost(req, res) {
     }
 
     // Validar tipo de organización
-    const tiposValidos = ['fundacion', 'asociasion', 'cooperativa', 'empresa', 'comunidad', 'otro'];
+    const tiposValidos = ['fundacion', 'asociacion', 'cooperativa', 'empresa', 'comunidad', 'otro'];
     if (!tiposValidos.includes(tipo)) {
       return res.status(400).json({
         success: false,

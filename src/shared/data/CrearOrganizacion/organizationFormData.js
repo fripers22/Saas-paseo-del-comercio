@@ -30,7 +30,7 @@ export const exampleOrganizationData = {
 
 export const organizationTypes = [
   { value: 'fundacion', label: 'Fundación' },
-  { value: 'asociasion', label: 'Asociación' },
+  { value: 'asociacion', label: 'Asociación' },
   { value: 'cooperativa', label: 'Cooperativa' },
   { value: 'empresa', label: 'Empresa' },
   { value: 'comunidad', label: 'Comunidad' },

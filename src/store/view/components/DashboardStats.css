@@ -366,30 +366,105 @@
 }
 
 @media (max-width: 768px) {
+  /* Eliminar padding lateral del contenedor principal */
+  .stats-section-container {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  
   .dashboard-stats-container {
-    padding: var(--dashboard-spacing-lg);
+    padding: 4px !important;
+    padding-bottom: 100px !important; /* Espacio para barra de navegación */
+    margin-bottom: 0 !important;
   }
   
   .stats-filters {
     flex-direction: column;
-    gap: var(--dashboard-spacing-md);
+    gap: 8px !important;
+    margin-bottom: 12px !important;
   }
   
   .filter-group {
     min-width: auto;
   }
   
+  .main-metrics {
+    margin-bottom: 12px !important;
+  }
+  
   .metrics-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--dashboard-spacing-md);
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 4px !important;
+    padding: 0 !important;
+    margin-bottom: 12px !important;
   }
   
   .metrics-title {
     font-size: var(--dashboard-font-size-xl);
+    padding: 0 !important;
+    margin: 0 0 8px 0 !important;
+  }
+  
+  .metric-card {
+    padding: 8px 6px !important;
+    margin: 0 !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 8px !important;
+    min-height: 120px;
+  }
+  
+  .metric-icon {
+    font-size: 1.8rem !important;
+    width: 36px !important;
+    height: 36px !important;
+    margin-bottom: 4px;
   }
   
   .metric-value {
-    font-size: var(--dashboard-font-size-2xl);
+    font-size: 22px !important;
+    line-height: 1 !important;
+    margin-bottom: 4px !important;
+  }
+  
+  .metric-label {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    word-break: break-word !important;
+    max-width: 100%;
+  }
+  
+  .metric-change {
+    font-size: 10px !important;
+    margin-top: 4px !important;
+  }
+  
+  .chart-section {
+    padding: 8px !important;
+    margin: 0 !important;
+  }
+  
+  .charts-container {
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+  
+  .chart-wrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  
+  /* Card de gráfica con padding mínimo para aprovechar bordes */
+  .chart-card-mobile {
+    padding: 8px !important;
+    margin: 0 0 12px 0 !important;
+    border-radius: 8px !important;
+  }
+  
+  /* Ajustar márgenes internos del ResponsiveContainer */
+  .chart-card-mobile .recharts-wrapper {
+    margin: 0 -8px !important;
   }
   
   .realtime-metrics {
@@ -400,7 +475,8 @@
 
 @media (max-width: 480px) {
   .metrics-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px;
   }
   
   .metric-card {

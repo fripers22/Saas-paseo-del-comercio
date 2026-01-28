@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import CreateProductModal from '../../../../store/view/components/CreateProductModal';
 import { ProductCard } from '../../../category/view/components/ProductCard/ProductCard';
 import { ProductDetailModal, useProductModal } from '../../../products';
@@ -7,10 +8,14 @@ import { getProductsByStore } from '../../../../shared/data/CardsProductos';
 import { useToast } from '../../../../shared/components/Toast';
 import { useUser } from '@clerk/nextjs';
 import ProfessionalModal from '../../../../shared/components/Modal/ProfessionalModal';
-import * as TablerIcons from '@tabler/icons-react';
+import { IconSun, IconMoon, IconBell } from '@tabler/icons-react';
+import { useTheme } from '../../../../shared/context/ThemeContext';
+import { NotificationBell } from '../../../../shared/components/Notifications';
 
 export default function ProductsSection({ onProductClick }) {
+  const router = useRouter();
   const { user } = useUser();
+  const { isDark, toggleTheme } = useTheme();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -20,10 +25,24 @@ export default function ProductsSection({ onProductClick }) {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(null); // ID del producto con menú abierto
   const toast = useToast();
   
   // Hook del modal de productos avanzado
   const { isModalOpen, selectedProduct: productToView, openProductModal, closeProductModal } = useProductModal();
+
+  // Detectar parámetro URL para abrir modal de crear producto
+  useEffect(() => {
+    if (router.query.openCreateProduct === 'true') {
+      setShowCreateModal(true);
+      // Limpiar el parámetro de la URL sin recargar la página
+      const { openCreateProduct, ...restQuery } = router.query;
+      router.replace({
+        pathname: router.pathname,
+        query: restQuery
+      }, undefined, { shallow: true });
+    }
+  }, [router.query.openCreateProduct]);
 
   // Cargar productos desde BD
   useEffect(() => {
@@ -76,8 +95,12 @@ export default function ProductsSection({ onProductClick }) {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  // Detectar si es dispositivo táctil
+  const isTouchDevice = typeof window !== 'undefined' && 
+    ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+
   const PRODUCTS_PER_PAGE_DESKTOP = 12;
-  const PRODUCTS_PER_PAGE_MOBILE = 6;
+  const PRODUCTS_PER_PAGE_MOBILE = 8; // 2x4 grid (8 productos)
   const productsPerPage = isMobile ? PRODUCTS_PER_PAGE_MOBILE : PRODUCTS_PER_PAGE_DESKTOP;
   const totalPages = Math.ceil(products.length / productsPerPage);
   const startIndex = (currentPage - 1) * productsPerPage;
@@ -163,7 +186,7 @@ export default function ProductsSection({ onProductClick }) {
       cacheKeys.forEach(key => localStorage.removeItem(key));
     }
     
-    toast.success('✅ Producto creado exitosamente');
+    toast.success('Producto creado exitosamente');
     setShowCreateModal(false);
     
     // Recargar productos inmediatamente
@@ -179,7 +202,7 @@ export default function ProductsSection({ onProductClick }) {
       cacheKeys.forEach(key => localStorage.removeItem(key));
     }
     
-    toast.success('✅ Producto actualizado exitosamente');
+    toast.success('Producto actualizado exitosamente');
     setShowEditModal(false);
     setSelectedProduct(null);
     
@@ -210,7 +233,7 @@ export default function ProductsSection({ onProductClick }) {
         return;
       }
 
-      toast.success(`🗑️ Producto "${productToDelete.name}" eliminado exitosamente`);
+      toast.success(`Producto "${productToDelete.name}" eliminado exitosamente`);
       
       // Limpiar cache
       if (typeof window !== 'undefined') {
@@ -240,10 +263,23 @@ export default function ProductsSection({ onProductClick }) {
     <div className="dashboard-products-section">
       <div className="dashboard-products-header">
         <h2 className="dashboard-products-title">Gestión de Productos</h2>
+        
         <button onClick={handleCreateProduct} className="dashboard-create-btn">
           <span style={{ fontSize: '16px', fontWeight: 'bold' }}>+</span>
           Crear Producto
         </button>
+        
+        {/* Botones de utilidad - solo visible en móvil */}
+        <div className="dashboard-utility-buttons">
+          <button 
+            onClick={toggleTheme}
+            className="utility-btn theme-btn"
+            aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          >
+            {isDark ? <IconSun size={20} /> : <IconMoon size={20} />}
+          </button>
+          <NotificationBell />
+        </div>
       </div>
       
       {loading ? (
@@ -275,77 +311,175 @@ export default function ProductsSection({ onProductClick }) {
       ) : (
         <div className="dashboard-products-grid">
         {currentProducts.map(product => {
-          // Los productos YA vienen con campos camelCase desde el API
-          // No necesitamos mapear, solo asegurarnos de tener todos los campos necesarios
           const productCard = {
-            ...product, // Ya tiene: id, name, price, rating, reviewCount, image, storeId
-            clicks: product.clicks || 0 // Agregar clicks si no existe
+            ...product,
+            clicks: product.clicks || 0
           };
           
           return (
-          <div key={product.id} className="product-card-wrapper" style={{ position: 'relative' }}>
-            <ProductCard
-              product={productCard}
-              formatPrice={formatPrice}
-              onClick={() => onProductClick && onProductClick(productCard)}
-            />
-            
-            {/* Badge de vistas */}
-            <div style={{
-              position: 'absolute',
-              top: 8,
-              right: 8,
-              background: 'rgba(255,255,255,0.85)',
-              borderRadius: 8,
-              padding: '4px 8px',
-              fontSize: 12,
-              color: '#374151',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              zIndex: 2
-            }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" title="Vistas">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-              <span>{product.clicks || 0}</span>
-            </div>
-
-            {/* Overlay con botones de acción (hover effect) */}
-            <div className="product-hover-overlay">
-              <div className="product-hover-actions">
-
-                <button
-  className="product-hover-btn view-btn"
-  onClick={async (e) => {
-    e.stopPropagation();
-    const fullProduct = await getProductDetails(productCard.id);
-    openProductModal(fullProduct);
-  }}
-  title="Ver detalles"
->
-
-
-
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                    <circle cx="12" cy="12" r="3"/>
+            <div 
+              key={product.id} 
+              style={{ position: 'relative' }}
+              onMouseEnter={(e) => {
+                if (!isMobile) {
+                  const actions = e.currentTarget.querySelector('.product-dashboard-actions');
+                  if (actions) actions.style.opacity = '1';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!isMobile) {
+                  const actions = e.currentTarget.querySelector('.product-dashboard-actions');
+                  if (actions) actions.style.opacity = '0';
+                }
+              }}
+            >
+              <div className="product-card-wrapper">
+              {/* ProductCard estándar idéntico a plazoletas/tiendas */}
+              <ProductCard
+                product={productCard}
+                formatPrice={formatPrice}
+                onClick={() => {
+                  // En móvil touch, abrir menú contextual
+                  if (isMobile && isTouchDevice) {
+                    setMobileMenuOpen(mobileMenuOpen === product.id ? null : product.id);
+                  } else {
+                    // En desktop, abrir modal directamente
+                    getProductDetails(productCard.id).then(fullProduct => {
+                      openProductModal(fullProduct);
+                    });
+                  }
+                }}
+              />
+              
+              {/* Menú contextual móvil */}
+              {isMobile && isTouchDevice && mobileMenuOpen === product.id && (
+                <div className="mobile-context-menu">
+                  <button
+                    className="mobile-menu-option mobile-menu-view"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMobileMenuOpen(null);
+                      getProductDetails(productCard.id).then(fullProduct => {
+                        openProductModal(fullProduct);
+                      });
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    Ver
+                  </button>
+                  <button
+                    className="mobile-menu-option mobile-menu-edit"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMobileMenuOpen(null);
+                      handleEditProduct(e, product);
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                    Editar
+                  </button>
+                  <button
+                    className="mobile-menu-option mobile-menu-delete"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMobileMenuOpen(null);
+                      handleDeleteProduct(e, product);
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    Eliminar
+                  </button>
+                </div>
+              )}
+              </div>
+              
+              {/* Botones de gestión en desktop (hover) */}
+              {!isMobile && (
+                <div 
+                  className="product-dashboard-actions"
+                  style={{
+                    position: 'absolute',
+                    bottom: 12,
+                    left: 12,
+                    right: 12,
+                    display: 'flex',
+                    gap: 8,
+                    opacity: 0,
+                    transition: 'opacity 0.2s ease',
+                    pointerEvents: 'none'
+                  }}
+                >
+                  <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEditProduct(e, product);
+                  }}
+                  style={{
+                    flex: 1,
+                    background: 'rgba(59, 130, 246, 0.95)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: 8,
+                    padding: '10px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    pointerEvents: 'auto',
+                    backdropFilter: 'blur(8px)'
+                  }}
+                  title="Editar"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                   </svg>
-                  Ver
-                </button>
-                <button className="product-hover-btn edit-btn" onClick={e => handleEditProduct(e, productCard)} title="Editar producto">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   Editar
                 </button>
-                <button className="product-hover-btn delete-btn" onClick={e => handleDeleteProduct(e, productCard)} title="Eliminar producto">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteProduct(e, product);
+                  }}
+                  style={{
+                    flex: 1,
+                    background: 'rgba(239, 68, 68, 0.95)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: 8,
+                    padding: '10px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    pointerEvents: 'auto',
+                    backdropFilter: 'blur(8px)'
+                  }}
+                  title="Eliminar"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
                   Eliminar
                 </button>
-              </div>
-            </div>
-          </div>
-        );
+              </div>              )}            </div>
+          );
         })}
         </div>
       )}
@@ -392,8 +526,7 @@ export default function ProductsSection({ onProductClick }) {
         ]}
         primaryButton={{
           label: 'Sí, eliminar',
-          onClick: confirmDeleteProduct,
-          icon: TablerIcons.IconTrash
+          onClick: confirmDeleteProduct
         }}
         secondaryButton={{
           label: 'Cancelar',

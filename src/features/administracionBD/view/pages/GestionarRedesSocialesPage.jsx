@@ -218,14 +218,14 @@ const GestionarRedesSocialesPage = () => {
       const result = await response.json();
 
       if (result.success) {
-        setMessage({ type: 'success', text: '✅ Red social eliminada' });
+        setMessage({ type: 'success', text: 'Red social eliminada' });
         await fetchRedesSociales();
         setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       } else {
-        setMessage({ type: 'error', text: `❌ Error: ${result.message}` });
+        setMessage({ type: 'error', text: `Error: ${result.message}` });
       }
     } catch (error) {
-      setMessage({ type: 'error', text: `❌ Error: ${error.message}` });
+      setMessage({ type: 'error', text: `Error: ${error.message}` });
     }
   };
 

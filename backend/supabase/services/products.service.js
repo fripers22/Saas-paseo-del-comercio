@@ -27,6 +27,10 @@ import {
   validateArrayLength,
   sanitizeString 
 } from '../config/validation.limits.js';
+import { Logger } from '../../../lib/logger.js';
+
+// Logger específico para este servicio
+const logger = new Logger('productsService');
 
 
 // =========================================
@@ -50,12 +54,12 @@ export async function fetchProductComplete(productId) {
       .single();
 
     if (error) {
-      console.error(`[productsService] ❌ Error en query de producto:`, error);
+      logger.error(`Error en query de producto ID ${productId}`, error);
       throw new Error(`Error al consultar producto: ${error.message}`);
     }
 
     if (!producto) {
-      console.error(`[productsService] ❌ Producto con ID ${productId} no encontrado`);
+      logger.error(`Producto con ID ${productId} no encontrado`);
       throw new Error(`Producto con ID ${productId} no encontrado`);
     }
 
@@ -81,23 +85,23 @@ export async function fetchProductComplete(productId) {
     
     const [imagenes, tienda, caracteristicas, etiquetas, plazoleta] = await Promise.all([
       getImagenesByProducto(productId).catch(err => {
-        console.error('[productsService] Error en getImagenesByProducto:', err);
+        logger.error('Error en getImagenesByProducto', err);
         return [];
       }),
       producto.tienda_id ? getStoreBasicInfo(producto.tienda_id).catch(err => {
-        console.error('[productsService] Error en getStoreBasicInfo:', err);
+        logger.error('Error en getStoreBasicInfo', err);
         return null;
       }) : Promise.resolve(null),
       getCaracteristicasByProducto(productId).catch(err => {
-        console.error('[productsService] Error en getCaracteristicasByProducto:', err);
+        logger.error('Error en getCaracteristicasByProducto', err);
         return [];
       }),
       getEtiquetasByProducto(productId).catch(err => {
-        console.error('[productsService] Error en getEtiquetasByProducto:', err);
+        logger.error('Error en getEtiquetasByProducto', err);
         return [];
       }),
       producto.categoria_id ? getPlazoletaByCategoriaId(producto.categoria_id).catch(err => {
-        console.error('[productsService] Error en getPlazoletaByCategoriaId:', err);
+        logger.error('Error en getPlazoletaByCategoriaId', err);
         return null;
       }) : Promise.resolve(null)
     ]);
@@ -207,7 +211,7 @@ export async function fetchProductComplete(productId) {
 
     return productComplete;
   } catch (error) {
-    console.error(`❌ Error en fetchProductComplete(${productId}):`, error);
+    logger.error(`Error en fetchProductComplete(${productId})`, error);
     throw new Error(`No se pudo obtener el producto completo: ${error.message}`);
   }
 }
@@ -376,7 +380,7 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
       .single();
 
     if (errorProducto) {
-      console.error('Error al insertar producto:', errorProducto);
+      logger.error('Error al insertar producto', errorProducto);
       throw new Error(`Error al crear producto: ${errorProducto.message}`);
     }
 
@@ -403,7 +407,7 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
         .select();
 
       if (errorImagenes) {
-        console.error('❌ Error al insertar imágenes:', errorImagenes.message);
+        logger.error('Error al insertar imágenes', errorImagenes);
       }
     }
 
@@ -426,7 +430,7 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
         .select();
 
       if (errorEtiquetas) {
-        console.error('❌ Error al insertar etiquetas:', errorEtiquetas.message);
+        logger.error('Error al insertar etiquetas', errorEtiquetas);
       }
     }
 
@@ -448,8 +452,10 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
         .select();
 
       if (errorCaracteristicas) {
-        console.error('❌ Error al insertar características:', JSON.stringify(errorCaracteristicas, null, 2));
-        console.error('❌ Detalles del error:', errorCaracteristicas.message || errorCaracteristicas);
+        logger.error('Error al insertar características', errorCaracteristicas);
+        logger.warn('Algunas características no se pudieron insertar');
+      } else {
+        logger.info(`${caracteristicasInsert.length} características insertadas exitosamente`);
       }
     }
 
@@ -462,7 +468,7 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
     };
 
   } catch (error) {
-    console.error('❌ Error en createProductComplete:', error);
+    logger.error('Error en createProductComplete', error);
     throw error;
   }
 }
@@ -522,17 +528,14 @@ export async function updateProductComplete(productId, productData) {
       .single();
 
     if (errorUpdate) {
-      console.error('[productsService] ❌ Error al actualizar producto:', errorUpdate);
+      logger.error('Error en operaci�n');
       throw new Error(`Error al actualizar producto: ${errorUpdate.message}`);
     }
 
     // 4. GESTIÓN DE IMÁGENES (con Contabo)
     if (productData.imagenes !== undefined) {
-      console.log('[productsService] 📸 Gestionando imágenes...');
-      console.log('[productsService] 📥 Imágenes recibidas del cliente:', {
-        total: productData.imagenes?.length || 0,
-        urls: productData.imagenes?.map(img => img.url_imagen?.substring(0, 60))
-      });
+      // Logs removidos para rendimiento
+      // Logs removidos para rendimiento
       
       // Obtener imágenes actuales de la base de datos
       const { data: imagenesActuales, error: errorImagenesActuales } = await supabaseAdmin
@@ -541,12 +544,9 @@ export async function updateProductComplete(productId, productData) {
         .eq('id_producto', productId);
 
       if (errorImagenesActuales) {
-        console.error('[productsService] ❌ Error al obtener imágenes actuales:', errorImagenesActuales);
+        logger.error('Error en operaci�n');
       } else {
-        console.log('[productsService] 📊 Imágenes actuales en BD:', {
-          total: imagenesActuales.length,
-          urls: imagenesActuales.map(img => img.url_imagen?.substring(0, 60))
-        });
+        // Logs removidos para rendimiento
         
         const imagenesNuevas = productData.imagenes || [];
         const urlsNuevas = imagenesNuevas
@@ -555,10 +555,7 @@ export async function updateProductComplete(productId, productData) {
         
         const urlsActuales = imagenesActuales.map(img => img.url_imagen);
 
-        console.log('[productsService] 🔍 Comparando URLs:', {
-          urlsNuevas: urlsNuevas.length,
-          urlsActuales: urlsActuales.length
-        });
+        // Logs removidos para rendimiento
 
         // Identificar imágenes a eliminar (están en BD pero no en las nuevas)
         const imagenesAEliminar = imagenesActuales.filter(
@@ -601,8 +598,7 @@ export async function updateProductComplete(productId, productData) {
           img => img.url_imagen && !urlsActuales.includes(img.url_imagen)
         );
 
-        console.log(`[productsService] ➕ Imágenes a agregar: ${imagenesAAgregar.length}`,
-          imagenesAAgregar.map(img => img.url_imagen?.substring(0, 60)));
+        logger.debug(`Imágenes a agregar: ${imagenesAAgregar.length}`);
 
         // Insertar nuevas imágenes en BD
         if (imagenesAAgregar.length > 0) {
@@ -616,16 +612,14 @@ export async function updateProductComplete(productId, productData) {
             fecha_creacion: new Date().toISOString()
           }));
 
-          console.log('[productsService] 📝 Insertando en BD:', imagenesInsert);
-
           const { error: errorInsertImagenes } = await supabaseAdmin
             .from('imagen_productos')
             .insert(imagenesInsert);
 
           if (errorInsertImagenes) {
-            console.error('[productsService] ❌ Error al insertar nuevas imágenes:', errorInsertImagenes);
+            logger.error('Error al insertar nuevas imágenes', errorInsertImagenes);
           } else {
-            console.log(`[productsService] ✅ ${imagenesAAgregar.length} imágenes agregadas exitosamente`);
+            logger.info(`${imagenesAAgregar.length} imágenes agregadas exitosamente`);
           }
         }
 
@@ -674,7 +668,7 @@ export async function updateProductComplete(productId, productData) {
           .insert(etiquetasInsert);
 
         if (errorEtiquetas) {
-          console.error('[productsService] ❌ Error al insertar etiquetas:', errorEtiquetas);
+          logger.error('Error en operaci�n');
         }
       }
     }
@@ -701,7 +695,7 @@ export async function updateProductComplete(productId, productData) {
           .insert(caracteristicasInsert);
 
         if (errorCaracteristicas) {
-          console.error('[productsService] ❌ Error al insertar características:', errorCaracteristicas);
+          logger.error('Error en operaci�n');
         }
       }
     }
@@ -710,7 +704,7 @@ export async function updateProductComplete(productId, productData) {
     return await fetchProductComplete(productId);
 
   } catch (error) {
-    console.error('[productsService] ❌ Error en updateProductComplete:', error);
+    logger.error('Error en operaci�n');
     throw error;
   }
 }
@@ -771,7 +765,7 @@ export async function deleteProductComplete(productId) {
         .eq('id_producto', productId);
 
       if (errorDeleteImagenes) {
-        console.error('[productsService] ❌ Error al eliminar imágenes de BD:', errorDeleteImagenes);
+        logger.error('Error en operaci�n');
       } else {
         console.log(`[productsService] ✅ ${imagenesProducto.length} imágenes eliminadas de BD`);
       }
@@ -784,9 +778,9 @@ export async function deleteProductComplete(productId) {
       .eq('producto_id', productId);
 
     if (errorDeleteEtiquetas) {
-      console.error('[productsService] ❌ Error al eliminar etiquetas:', errorDeleteEtiquetas);
+      logger.error('Error en operaci�n');
     } else {
-      console.log('[productsService] ✅ Etiquetas eliminadas');
+      // Logs removidos para rendimiento
     }
 
     // 4. Eliminar características del producto
@@ -796,9 +790,9 @@ export async function deleteProductComplete(productId) {
       .eq('producto_id', productId);
 
     if (errorDeleteCaracteristicas) {
-      console.error('[productsService] ❌ Error al eliminar características:', errorDeleteCaracteristicas);
+      logger.error('Error en operaci�n');
     } else {
-      console.log('[productsService] ✅ Características eliminadas');
+      // Logs removidos para rendimiento
     }
 
     // 5. Eliminar estadísticas históricas del producto
@@ -808,9 +802,9 @@ export async function deleteProductComplete(productId) {
       .eq('producto_id', productId);
 
     if (errorDeleteEstadisticas) {
-      console.error('[productsService] ❌ Error al eliminar estadísticas:', errorDeleteEstadisticas);
+      logger.error('Error en operaci�n');
     } else {
-      console.log('[productsService] ✅ Estadísticas históricas eliminadas');
+      // Logs removidos para rendimiento
     }
 
     // 6. Eliminar valoraciones del producto
@@ -820,9 +814,9 @@ export async function deleteProductComplete(productId) {
       .eq('producto_id', productId);
 
     if (errorDeleteValoraciones) {
-      console.error('[productsService] ❌ Error al eliminar valoraciones:', errorDeleteValoraciones);
+      logger.error('Error en operaci�n');
     } else {
-      console.log('[productsService] ✅ Valoraciones eliminadas');
+      // Logs removidos para rendimiento
     }
 
     // 7. Eliminar producto principal
@@ -832,11 +826,11 @@ export async function deleteProductComplete(productId) {
       .eq('id', productId);
 
     if (errorDeleteProducto) {
-      console.error('[productsService] ❌ Error al eliminar producto:', errorDeleteProducto);
+      logger.error('Error en operaci�n');
       throw new Error(`Error al eliminar producto: ${errorDeleteProducto.message}`);
     }
 
-    console.log('[productsService] ✅ Producto eliminado completamente (incluye imágenes, etiquetas, características, estadísticas y valoraciones)');
+    // Logs removidos para rendimiento
 
     return {
       success: true,
@@ -845,10 +839,11 @@ export async function deleteProductComplete(productId) {
     };
 
   } catch (error) {
-    console.error('[productsService] ❌ Error en deleteProductComplete:', error);
+    logger.error('Error en operaci�n');
     throw error;
   }
 }
+
 
 // =========================================
 // EXPORTACIONES
@@ -860,4 +855,3 @@ export default {
   update: updateProductComplete,
   delete: deleteProductComplete,
 };
-

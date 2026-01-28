@@ -34,7 +34,7 @@ import "../src/features/category/view/components/StarRating/StarRating.css";
 // Estilos de Store
 import "../src/features/store/view/pages/StorePage.css";
 import "../src/features/store/view/pages/CreateStorePage.module.css";
-import "../src/features/store/view/pages/components/ProductModal/ProductModal.css";
+// ProductModal ahora usa CSS Module (no importar aquí)
 import "../src/features/store/view/pages/components/StoreStand/StoreStand.css";
 import "../src/features/store/view/pages/components/StoreProducts/StoreProducts.css";
 
@@ -47,6 +47,7 @@ import "../src/store/view/components/DashboardSubscription.css";
 import "../src/store/view/components/DashboardProductModal.css";
 import "../src/store/view/components/AddProductButton.css";
 import "../src/store/view/components/ProductActions.css";
+import "../src/store/view/components/BottomNavigation.css"; // Bottom Navigation Mobile
 // Nuevos componentes profesionales
 import "../src/store/view/components/dashboard/ThemeToggle/ThemeToggle.css";
 import "../src/store/view/components/dashboard/DashboardHeader/DashboardHeader.css";
@@ -65,7 +66,7 @@ import "../src/shared/styles/Pagination.css";
 import "../src/store/view/components/CreateProductModal.css";
 
 // 🆕 ESTILOS DE PRODUCTS MODAL (NUEVO FEATURE)
-import "../src/features/products/view/components/ProductDetailModal/ProductDetailModal.css";
+// ProductDetailModal y ProductModal ahora usan CSS Modules (no importar aquí)
 import "../src/features/products/view/components/ProductGallery/ProductGallery.css";
 import "../src/features/products/view/components/ProductInfo/ProductInfo.css";
 

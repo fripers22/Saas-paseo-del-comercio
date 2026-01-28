@@ -227,12 +227,12 @@ export const messages = {
   loadingStores: 'Cargando tiendas...',
   
   // Success
-  memberInvited: (email) => `✅ Invitación enviada a ${email}`,
+  memberInvited: (email) => `Invitación enviada a ${email}`,
   memberRemoved: (name) => `${name} ha sido removido de la organización`,
-  roleChanged: (name, newRole) => `🔄 Rol cambiado a ${newRole} para ${name}`,
-  organizationUpdated: '✅ Organización actualizada correctamente',
+  roleChanged: (name, newRole) => `Rol cambiado a ${newRole} para ${name}`,
+  organizationUpdated: 'Organización actualizada correctamente',
   invitationCancelled: (name) => `Invitación cancelada para ${name}`,
-  invitationResent: (name) => `📧 Invitación reenviada a ${name}`,
+  invitationResent: (name) => `Invitación reenviada a ${name}`,
   
   // Errors
   errorLoading: 'Error al cargar la organización',

@@ -40,7 +40,7 @@ export default async function handler(req, res) {
         message: 'Usuario no encontrado en base de datos'
       });
     }
-    
+
     const { data: tiendas, error } = await supabaseAdmin
       .from('tienda')
       .select('*')

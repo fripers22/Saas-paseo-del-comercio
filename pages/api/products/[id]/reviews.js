@@ -173,16 +173,6 @@ export default async function handler(req, res) {
       const existing_images_str = fields.existing_images?.[0] || fields.existing_images || '[]';
       const existingImages = JSON.parse(existing_images_str); // URLs que se mantienen
 
-      console.log('📝 POST Review - Datos recibidos:', { 
-        producto_id: productId, 
-        clerk_user_id, 
-        calificacion, 
-        nombre_usuario,
-        comentario_length: comentario?.length,
-        existing_images_count: existingImages.length,
-        new_images_count: files.images ? (Array.isArray(files.images) ? files.images.length : 1) : 0
-      });
-
       // Validar autenticación
       if (!clerk_user_id) {
         return res.status(401).json({ error: 'Debes estar logueado para agregar una reseña' });
@@ -198,7 +188,6 @@ export default async function handler(req, res) {
       }
 
       // Obtener usuario de la BD usando clerk_user_id
-      console.log('🔍 Buscando usuario con clerk_user_id:', clerk_user_id);
       
       const { data: usuarios, error: userError } = await supabaseAdmin
         .from('usuario')
@@ -216,7 +205,6 @@ export default async function handler(req, res) {
       }
 
       const usuario = usuarios[0];
-      console.log('✅ Usuario encontrado:', { id: usuario.id, nombre: usuario.nombre_completo });
 
       // Verificar si el usuario ya tiene una reseña para este producto
       const { data: existingReview } = await supabaseAdmin
@@ -231,7 +219,6 @@ export default async function handler(req, res) {
 
       if (existingReview) {
         // Actualizar reseña existente
-        console.log('🔄 Actualizando reseña existente:', existingReview.id);
         isUpdate = true;
         reviewId = existingReview.id;
 

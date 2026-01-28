@@ -1,0 +1,133 @@
+.container {
+  grid-column: 1 / -1;
+  background: transparent;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: none;
+  border: none;
+}
+
+@media (min-width: 769px) {
+  .container {
+    padding: 24px;
+  }
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-primary, #1f2937);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (min-width: 769px) {
+  .title {
+    font-size: 18px;
+    margin-bottom: 20px;
+  }
+}
+
+.title.dark {
+  color: var(--color-text-primary-dark, #f9fafb);
+}
+
+/* Grid para horarios - CENTRAR DOMINGO */
+.scheduleGrid {
+  display: grid;
+  gap: 12px;
+  overflow-x: visible;
+}
+
+/* Desktop: 7 columnas, domingo en posición 7 */
+.scheduleGrid {
+  grid-template-columns: repeat(7, 1fr);
+}
+
+/* Tablet: 3 columnas, domingo en la segunda fila centrado */
+.scheduleGrid.tablet {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Forzar que domingo esté centrado en tablet */
+.scheduleGrid.tablet .dayCard:nth-child(7) {
+  grid-column: 2 / 3;
+}
+
+/* Mobile: 2 columnas, domingo en la segunda fila centrado */
+.scheduleGrid.mobile {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+/* Forzar que domingo esté centrado en mobile (ocupa ambas columnas) */
+.scheduleGrid.mobile .dayCard:nth-child(7) {
+  grid-column: 1 / -1;
+  max-width: 50%;
+  margin: 0 auto;
+}
+
+.dayCard {
+  border-radius: 8px;
+  padding: 12px 8px;
+  text-align: center;
+  border: 2px solid;
+  transition: all 0.2s ease;
+}
+
+@media (min-width: 769px) {
+  .dayCard {
+    border-radius: 12px;
+    padding: 16px 12px;
+  }
+}
+
+.dayCard.inactive {
+  opacity: 0.4;
+}
+
+.dayCard:not(.inactive):hover {
+  transform: translateY(-2px);
+}
+
+.dayName {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+@media (min-width: 769px) {
+  .dayName {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+}
+
+.closedLabel {
+  font-size: 12px;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.timeRange {
+  font-size: 11px;
+  color: var(--color-text-secondary, #4b5563);
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.timeRange.dark {
+  color: var(--color-text-secondary-dark, #d1d5db);
+}
+
+.noData {
+  font-size: 12px;
+  color: var(--color-text-tertiary, #9ca3af);
+  font-style: italic;
+}
+
+.noData.dark {
+  color: var(--color-text-tertiary-dark, #6b7280);
+}

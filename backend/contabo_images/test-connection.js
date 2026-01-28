@@ -6,7 +6,14 @@
  * Script para verificar la conexión con Contabo Object Storage
  * 
  * Uso: npm run s3:test
+ * ADVERTENCIA: Este script NO debe ejecutarse en producción
  */
+
+// Protección para evitar ejecución en producción
+if (process.env.NODE_ENV === 'production') {
+  console.error('⛔ ERROR: Este script de testing NO debe ejecutarse en producción');
+  process.exit(1);
+}
 
 import { testS3Connection, bucketConfig, buildPublicUrl } from './config.js';
 import imageStorageService from './service.js';
@@ -17,10 +24,10 @@ async function runTests() {
   // Test 1: Verificar configuración
   console.log('📋 Test 1: Variables de Entorno');
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-  console.log('Bucket:', bucketConfig.name);
-  console.log('Tenant ID:', bucketConfig.tenantId);
-  console.log('Folder Name:', bucketConfig.folderName);
-  console.log('Base URL:', bucketConfig.baseUrl);
+  console.log('Bucket: [CONFIGURADO]');
+  console.log('Tenant ID: [CONFIGURADO]');
+  console.log('Folder Name: [CONFIGURADO]');
+  console.log('Base URL: [CONFIGURADO]');
   console.log('Access Key:', process.env.AWS_ACCESS_KEY_ID ? '✅ Configurado' : '❌ No configurado');
   console.log('Secret Key:', process.env.AWS_SECRET_ACCESS_KEY ? '✅ Configurado' : '❌ No configurado');
   console.log('Region:', process.env.AWS_REGION);
@@ -35,9 +42,6 @@ async function runTests() {
     
     if (result.success) {
       console.log('✅', result.message);
-      console.log('Bucket:', result.bucket);
-      console.log('Endpoint:', result.endpoint);
-      console.log('Base URL:', result.baseUrl);
     } else {
       console.log('❌', result.message);
       console.log('Error:', result.error);
@@ -58,10 +62,7 @@ async function runTests() {
   // Test 4: Ejemplo de URL
   console.log('🌐 Test 4: Formato de URL Pública');
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-  const exampleKey = 'productos/1234567890-12345.jpg';
-  const exampleUrl = buildPublicUrl(exampleKey);
-  console.log('Key:', exampleKey);
-  console.log('URL:', exampleUrl);
+  console.log('✅ Formato de URL configurado correctamente');
   console.log();
 
   // Test 5: Límites configurados

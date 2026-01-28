@@ -23,8 +23,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    console.log('\n🟢 ========== INICIO /api/products/create ==========');
-    console.log('📦 req.body completo:', JSON.stringify(req.body, null, 2));
     
     const {
       // Datos básicos del producto
@@ -41,14 +39,6 @@ export default async function handler(req, res) {
       etiquetas,
       caracteristicas
     } = req.body;
-    
-    console.log('\n📊 Datos extraídos:');
-    console.log('  tienda_id:', tienda_id);
-    console.log('  categoria_id:', categoria_id);
-    console.log('  nombre:', nombre);
-    console.log('  🖼️  imagenes:', imagenes ? `${imagenes.length} items` : 'undefined/null');
-    console.log('  🏷️  etiquetas:', etiquetas ? `${etiquetas.length} items` : 'undefined/null');
-    console.log('  ⚙️  caracteristicas:', caracteristicas ? `${caracteristicas.length} items` : 'undefined/null');
 
     // 1. Validaciones básicas
     if (!tienda_id) {
@@ -139,12 +129,6 @@ export default async function handler(req, res) {
       cantidad: parseInt(cantidad) || 0,
       estado_producto: estado_producto || 'publicado'
     };
-    
-    console.log('\n📝 Llamando a createProductComplete con:');
-    console.log('  productData:', productData);
-    console.log('  imagenes:', imagenes || []);
-    console.log('  etiquetas:', etiquetas || []);
-    console.log('  caracteristicas:', caracteristicas || []);
 
     // 4. Crear producto con todas sus relaciones
     const result = await createProductComplete(
@@ -153,9 +137,6 @@ export default async function handler(req, res) {
       etiquetas || [],
       caracteristicas || []
     );
-    
-    console.log('\n✅ Resultado de createProductComplete:', JSON.stringify(result, null, 2));
-    console.log('✅ ========== FIN /api/products/create ==========\n');
 
     // 5. Respuesta exitosa
     return res.status(201).json({

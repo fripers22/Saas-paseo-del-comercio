@@ -19,7 +19,7 @@ import { TIPO_ORGANIZACION } from '../../../backend/supabase/models/organizacion
  */
 const TIPO_LABELS = {
   'fundacion': 'Fundación',
-  'asociasion': 'Asociación',
+  'asociacion': 'Asociación',
   cooperativa: 'Cooperativa',
   empresa: 'Empresa',
   comunidad: 'Comunidad',

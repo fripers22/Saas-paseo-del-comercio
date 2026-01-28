@@ -682,7 +682,8 @@ export function CreateStorePage({ initialData = null }) {
   const handleAddProducts = () => {
     setShowSuccessModal(false);
     setShowDuplicateModal(false);
-    navigate(`/dashboard`);
+    // Redirigir al dashboard con parámetro para abrir modal de crear producto
+    navigate(`/dashboard?openCreateProduct=true`);
   };
 
   const handleCloseSuccessModal = () => {

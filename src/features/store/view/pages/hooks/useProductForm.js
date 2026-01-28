@@ -26,7 +26,7 @@ const LIMITS = {
 export const useProductForm = (initialProduct = null) => {
   const router = useRouter();
   const { user } = useUser();
-  
+
   // Estados principales
   const [productData, setProductData] = useState(initialProductData);
   const [imagePreviews, setImagePreviews] = useState([]);

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { IconBrandWhatsapp, IconExternalLink, IconAlertTriangle, IconCheck, IconX } from '@tabler/icons-react';
 import styles from './_social-inputs.module.css';
 import { validateAndFormatWhatsApp } from '../../../../../shared/utils/whatsappHelpers';
+import { PhoneInput } from './PhoneInput';
 
 export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErrors = {} }) => {
   const [whatsappValidation, setWhatsappValidation] = useState({ valid: null, error: null });
@@ -92,86 +93,54 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErr
       </div>
 
       <div className={styles["form-group"]}>
-        <div className={styles["social-input"]} style={{ position: 'relative' }}>
-          <div className={styles["social-prefix"]}>
-            <span className={styles["social-logo"] + " " + styles["whatsapp"]}></span>
-            <span>WhatsApp <span style={{color: '#e74c3c', fontWeight: 'bold'}}>*</span></span>
-          </div>
-          <input
-            type="text"
-            id="whatsapp"
-            name="whatsapp"
-            value={storeData.socialMedia.whatsapp}
-            onChange={handleSocialMediaChange}
-            placeholder="+57 300 123 4567"
-            maxLength={30}
-            required
-            style={{
-              paddingRight: '80px',
-              borderColor: whatsappValidation.valid === true 
-                ? '#26a269' 
-                : whatsappValidation.valid === false 
-                ? '#e01b24' 
-                : undefined
-            }}
-          />
-          {/* Indicador de validación en tiempo real */}
-          {storeData.socialMedia.whatsapp && (
-            <div style={{
-              position: 'absolute',
-              right: '50px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              display: 'flex',
-              alignItems: 'center'
-            }}>
-              {whatsappValidation.valid === true ? (
-                <IconCheck size={20} color="#26a269" />
-              ) : whatsappValidation.valid === false ? (
-                <IconX size={20} color="#e01b24" />
-              ) : null}
-            </div>
-          )}
-          {/* Botón de verificación */}
+        <label htmlFor="whatsapp" style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: '8px',
+          marginBottom: '8px',
+          fontSize: 'var(--font-size-base)',
+          fontWeight: 'var(--font-weight-medium)'
+        }}>
+          <IconBrandWhatsapp size={20} />
+          WhatsApp <span style={{color: '#e74c3c', fontWeight: 'bold'}}>*</span>
+        </label>
+
+        <PhoneInput
+          value={storeData.socialMedia.whatsapp}
+          onChange={(value) => handleSocialMediaChange({ target: { name: 'whatsapp', value } })}
+          placeholder="Número de teléfono"
+          required
+          error={fieldErrors.whatsapp || (whatsappValidation.valid === false ? whatsappValidation.error : '')}
+          showValidation={true}
+        />
+
+        {/* Botón de verificación */}
+        {whatsappValidation.valid && whatsappValidation.url && (
           <button
             type="button"
             onClick={handleTestWhatsApp}
-            disabled={!whatsappValidation.valid}
             style={{
-              position: 'absolute',
-              right: '10px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              background: whatsappValidation.valid ? 'var(--color-accent-primary)' : '#ccc',
+              marginTop: '8px',
+              background: 'var(--color-accent-primary)',
               border: 'none',
               borderRadius: 'var(--radius-md)',
-              padding: '6px 10px',
-              cursor: whatsappValidation.valid ? 'pointer' : 'not-allowed',
+              padding: '8px 16px',
+              cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
-              gap: '4px',
+              gap: '6px',
               color: 'white',
-              fontSize: '0.85rem',
-              transition: 'all 0.2s ease'
+              fontSize: '0.9rem',
+              transition: 'all 0.2s ease',
+              fontWeight: 'var(--font-weight-medium)'
             }}
-            title={whatsappValidation.valid ? 'Probar enlace de WhatsApp' : 'Ingresa un número válido primero'}
+            onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-1px)'}
+            onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+            title="Probar enlace de WhatsApp"
           >
             <IconExternalLink size={16} />
+            Probar WhatsApp
           </button>
-        </div>
-        
-        {/* Mensaje de error de validación en tiempo real */}
-        {whatsappValidation.valid === false && whatsappValidation.error && (
-          <small className={styles["form-error"]} style={{color: '#e01b24', display: 'block', marginTop: '5px'}}>
-            {whatsappValidation.error}
-          </small>
-        )}
-        
-        {/* Error del formulario general */}
-        {fieldErrors.whatsapp && (
-          <small className={styles["form-error"]} style={{color: '#e74c3c', display: 'block', marginTop: '5px'}}>
-            {fieldErrors.whatsapp}
-          </small>
         )}
         
         {/* Advertencia sobre WhatsApp Business */}
@@ -196,10 +165,6 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErr
             </p>
           </div>
         </div>
-        
-        <small className={styles["form-help"]}>
-          Número con código de país (+57, +34, +52, etc.) o URL de WhatsApp
-        </small>
       </div>
     </div>
   );

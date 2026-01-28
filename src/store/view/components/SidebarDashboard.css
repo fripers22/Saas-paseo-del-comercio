@@ -542,28 +542,15 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
+  /* ===== OCULTAR SIDEBAR EN MOBILE - Se reemplaza por bottom navigation ===== */
   .sidebar-dashboard {
-    width: 100vw;
-    padding: 1rem 1.5rem;
+    display: none !important; /* Completamente oculto en mobile */
   }
 }
 
 @media (max-width: 480px) {
   .sidebar-dashboard {
-    padding: 1rem;
-  }
-  
-  .sidebar-profile {
-    text-align: center;
-    padding: 1rem 0;
-  }
-  
-  .store-name {
-    font-size: 1.2rem;
-  }
-  
-  .store-tagline {
-    font-size: 0.8rem;
+    display: none !important;
   }
 }

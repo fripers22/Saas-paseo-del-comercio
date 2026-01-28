@@ -1,0 +1,378 @@
+/* OrganizationHeader.module.css - Estilos responsivos para el header de organización */
+
+.org-header {
+  background: transparent;
+  border-radius: 16px;
+  padding: var(--padding-desktop);
+  margin-bottom: var(--gap-desktop);
+  position: relative;
+}
+
+/* Badge de tipo de organización - Arriba izquierda */
+.org-type-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: var(--color-accent-primary, #3584e4);
+  color: var(--color-surface, #ffffff);
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  box-shadow: 0 2px 8px rgba(53, 132, 228, 0.25);
+  z-index: 5;
+}
+
+@media (max-width: 768px) {
+  .org-type-badge {
+    font-size: 0.7rem;
+    padding: 3px 10px;
+    top: 12px;
+    left: 12px;
+  }
+}
+
+[data-theme='dark'] .org-type-badge {
+  background: var(--color-accent-primary-dark, #62a0ea);
+  color: var(--color-surface-dark, #2d2d2d);
+}
+
+@media (max-width: 1024px) {
+  .org-header {
+    padding: var(--padding-tablet);
+    margin-bottom: var(--gap-tablet);
+  }
+}
+
+@media (max-width: 768px) {
+  .org-header {
+    padding: var(--padding-mobile);
+    margin-bottom: var(--gap-mobile);
+  }
+}
+
+/* Botones de acción */
+.org-actions {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  display: flex;
+  gap: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 10;
+}
+
+.org-header:hover .org-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Botones siempre visibles en móvil */
+.org-actions-mobile {
+  position: static;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  flex-direction: column;
+  margin-bottom: 1rem;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .org-actions {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    flex-direction: column;
+    top: auto;
+    right: auto;
+    margin-bottom: 1rem;
+    width: 100%;
+  }
+}
+
+.btn-edit,
+.btn-delete,
+.btn-leave,
+.btn-action {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+  min-height: 44px;
+}
+
+@media (max-width: 768px) {
+  .btn-edit,
+  .btn-delete,
+  .btn-leave,
+  .btn-action {
+    width: 100%;
+    padding: 14px 20px;
+  }
+}
+
+.btn-edit {
+  background: linear-gradient(135deg, #f4c542 0%, #f39c12 100%);
+  color: #1a1a1a;
+}
+
+.btn-edit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(244, 197, 66, 0.3);
+}
+
+.btn-delete {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: #ffffff;
+}
+
+.btn-delete:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+}
+
+.btn-delete:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-leave {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: #ffffff;
+}
+
+.btn-leave:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+}
+
+/* Header content */
+.org-header-content {
+  display: flex;
+  gap: var(--gap-desktop);
+  align-items: flex-start;
+}
+
+@media (max-width: 1024px) {
+  .org-header-content {
+    gap: var(--gap-tablet);
+  }
+}
+
+@media (max-width: 768px) {
+  .org-header-content {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gap-mobile);
+    text-align: center;
+  }
+}
+
+/* Logo */
+.org-logo-container {
+  width: var(--org-logo-desktop);
+  height: var(--org-logo-desktop);
+  min-width: var(--org-logo-desktop);
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f4c542 0%, #f39c12 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 16px rgba(244, 197, 66, 0.3);
+}
+
+@media (max-width: 1024px) {
+  .org-logo-container {
+    width: var(--org-logo-tablet);
+    height: var(--org-logo-tablet);
+    min-width: var(--org-logo-tablet);
+  }
+}
+
+@media (max-width: 768px) {
+  .org-logo-container {
+    width: var(--org-logo-mobile);
+    height: var(--org-logo-mobile);
+    min-width: var(--org-logo-mobile);
+  }
+}
+
+@media (max-width: 375px) {
+  .org-logo-container {
+    width: var(--org-logo-mobile-sm);
+    height: var(--org-logo-mobile-sm);
+    min-width: var(--org-logo-mobile-sm);
+  }
+}
+
+.org-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.org-logo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+}
+
+@media (max-width: 768px) {
+  .org-logo-placeholder {
+    font-size: 3rem;
+  }
+}
+
+/* Información */
+.org-info {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.org-title-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .org-title-section {
+    justify-content: center;
+  }
+}
+
+.org-name {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--color-text-primary, #1f2937);
+  max-width: 100%;
+}
+
+[data-theme='dark'] .org-name {
+  color: var(--color-text-primary, #f9fafb);
+}
+
+@media (max-width: 1024px) {
+  .org-name {
+    font-size: 1.75rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .org-name {
+    font-size: 1.5rem;
+  }
+}
+
+.org-type {
+  padding: 6px 16px;
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: #ffffff;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .org-type {
+    font-size: 0.75rem;
+    padding: 4px 12px;
+  }
+}
+
+.org-description {
+  font-size: 1rem;
+  color: var(--color-text-secondary, #6b7280);
+  margin: 0 0 16px 0;
+  line-height: 1.6;
+}
+
+[data-theme='dark'] .org-description {
+  color: var(--color-text-secondary, #d1d5db);
+}
+
+@media (max-width: 768px) {
+  .org-description {
+    font-size: 0.875rem;
+  }
+}
+
+.org-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+.org-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+  .org-meta-item {
+    justify-content: center;
+    font-size: 0.75rem;
+  }
+}
+
+.org-meta-icon {
+  font-size: 1.125rem;
+}
+
+.org-meta-label {
+  font-weight: 600;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+[data-theme='dark'] .org-meta-label {
+  color: var(--color-text-secondary, #9ca3af);
+}
+
+.org-meta-value {
+  color: var(--color-text-primary, #1f2937);
+  max-width: 300px;
+}
+
+[data-theme='dark'] .org-meta-value {
+  color: var(--color-text-primary, #f9fafb);
+}
+
+/* Fecha flotante */
+.org-meta-date-floating {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  animation: fadeOut 5s forwards;
+}
+
+.org-meta-item-fade {
+  opacity: 1;
+  transition: opacity 0.5s ease-out;
+}
+
+@keyframes fadeOut {
+  0%, 80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

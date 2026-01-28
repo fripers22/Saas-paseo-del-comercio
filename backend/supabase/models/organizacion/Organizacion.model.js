@@ -41,7 +41,7 @@ export const ORGANIZACION_COLUMNS = {
  */
 export const TIPO_ORGANIZACION = {
   FUNDACION: 'fundacion',
-  ASOCIASION: 'asociasion',
+  ASOCIACION: 'asociacion',
   COOPERATIVA: 'cooperativa',
   EMPRESA: 'empresa',
   COMUNIDAD: 'comunidad',
