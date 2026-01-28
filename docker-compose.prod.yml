@@ -1,5 +1,4 @@
 services:
-  # Servicio principal para producción
   app:
     build:
       context: .
@@ -10,37 +9,47 @@ services:
         - CLERK_SECRET_KEY=${CLERK_SECRET_KEY}
     container_name: paseo-del-comercio-prod
     ports:
-      - "3010:3010"
+      - 3010:3010
+
+    # 👇 ETIQUETAS TRAEFIK SIMPLIFICADAS 👇
     labels:
-      - "traefik.http.services.app.loadbalancer.server.port=3010"
-      - "traefik.http.routers.app.rule=Host(`prueba.paseodelcomercio.com`)"
+      # 1. Habilitar Traefik
+      - "traefik.enable=true"
+
+      # 2. Router PRINCIPAL para HTTPS
+      - "traefik.http.routers.paseo-https.rule=Host(`prueba.paseodelcomercio.com`)"
+      - "traefik.http.routers.paseo-https.entrypoints=websecure"
+      - "traefik.http.routers.paseo-https.tls=true"
+      - "traefik.http.routers.paseo-https.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.paseo-https.service=paseo-service"
+
+      # 3. Router para redirección HTTP→HTTPS
+      - "traefik.http.routers.paseo-http.rule=Host(`prueba.paseodelcomercio.com`)"
+      - "traefik.http.routers.paseo-http.entrypoints=web"
+      - "traefik.http.routers.paseo-http.middlewares=redirect-to-https"
+      - "traefik.http.routers.paseo-http.service=paseo-service"
+
+      # 4. Servicio ÚNICO
+      - "traefik.http.services.paseo-service.loadbalancer.server.port=3010"
+
+      # 5. Middleware para redirección
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
 
     environment:
       - NODE_ENV=production
-      - TURBOPACK=0
       - NEXT_TELEMETRY_DISABLED=1
       - PORT=3010
       - HOSTNAME=0.0.0.0
-      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
-      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
-      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
-      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
-      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-      - AWS_S3_BUCKET_NAME=${AWS_S3_BUCKET_NAME}
-      - AWS_REGION=${AWS_REGION}
-      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL}
-      - S3_BASE_URL=${S3_BASE_URL}
-      - CONTABO_TENANT_ID=${CONTABO_TENANT_ID}
-      - CONTABO_BUCKET_FOLDER=paseocomercio
-      - WATCHPACK_POLLING=true
-      - CHOKIDAR_USEPOLLING=true
-      - NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
-      - CLERK_SECRET_KEY=${CLERK_SECRET_KEY}
-      - APP_NAME=Paseo del Comercio
+      - NEXT_PUBLIC_BASE_URL=https://prueba.paseodelcomercio.com # 👈 IMPORTANTE
+      # ... resto de variables
 
-    restart: unless-stopped
+    # 👇 REDES CORREGIDAS 👇
     networks:
-      - app-network
+      - dokploy-network # PRIMERO esta (la de Traefik)
+      - app-network # Luego esta
+
+    # 👇 HEALTHCHECK SIMPLIFICADO 👇
     healthcheck:
       test:
         [
@@ -49,18 +58,15 @@ services:
           "--no-verbose",
           "--tries=1",
           "--spider",
-          "http://localhost:3010/api/health",
+          "http://localhost:3010/",
         ]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+      start_period: 60s
 
 networks:
   app-network:
     driver: bridge
+  dokploy-network:
+    external: true
