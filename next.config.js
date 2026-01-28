@@ -3,6 +3,35 @@ const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
 
+  // Optimización de performance para desarrollo
+  swcMinify: true,
+  experimental: {
+    optimizePackageImports: ['@mui/material', '@mui/icons-material', '@tabler/icons-react'],
+    turbo: {
+      resolveAlias: {
+        '@': './src',
+      },
+    },
+  },
+
+  // Reducir carga en desarrollo
+  webpack: (config, { dev, isServer }) => {
+    if (dev) {
+      // Reducir tamaño de chunks en desarrollo
+      config.optimization = {
+        ...config.optimization,
+        splitChunks: {
+          chunks: 'all',
+          cacheGroups: {
+            default: false,
+            vendors: false,
+          },
+        },
+      };
+    }
+    return config;
+  },
+
   // Configuración de imágenes optimizadas
   images: {
     formats: ["image/avif", "image/webp"],
