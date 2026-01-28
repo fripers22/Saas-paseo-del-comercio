@@ -1,17 +1,34 @@
-# docker-compose.prod-test.yml (sin Traefik)
+version: "3.8"
+
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: paseo-del-comercio-test
-    ports:
-      - "3010:3010" # Acceso directo
+    container_name: paseo-del-comercio-prod
+
+    # 👇 CRÍTICO: Solo exponer puerto interno (sin mapeo externo)
+    expose:
+      - "3000"
+
+    # 👇 SOLO ESTA ETIQUETA ES NECESARIA
+    labels:
+      - "traefik.enable=true"
+      # Dockploy añadirá automáticamente las otras reglas
+
     environment:
       - NODE_ENV=production
-      - PORT=3010
-      - NEXT_PUBLIC_BASE_URL=http://localhost:3010
-    # SIN labels de Traefik
-    # SIN red dokploy-network
+      - NEXT_TELEMETRY_DISABLED=1
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      # 👇 ESTA VARIABLE ES CRÍTICA PARA NEXT.JS STANDALONE
+      - NEXT_PUBLIC_BASE_URL=https://prueba.paseodelcomercio.com
+      # ... otras variables (Clerk, Supabase, etc.)
+
     networks:
-      - app-network
+      - dokploy-network # 👈 SOLO esta red
+
+# 👇 RED EXTERNA de Dockploy
+networks:
+  dokploy-network:
+    external: true
