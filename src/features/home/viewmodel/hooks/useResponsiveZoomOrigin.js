@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 // para efectos de zoom que se vean naturales en desktop y centrados en mobile.
 export default function useResponsiveZoomOrigin(ref) {
 	useEffect(() => {
+		if (typeof window === 'undefined') return;
+		
 		const el = ref?.current;
 		if (!el) return;
 

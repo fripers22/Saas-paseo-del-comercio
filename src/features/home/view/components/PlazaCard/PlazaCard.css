@@ -1,0 +1,192 @@
+.plaza-card {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: visible;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.plaza-card-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10%;
+  gap: 8px;
+}
+
+.plaza-card-image-wrapper {
+  flex: 0 0 auto;
+  width: 45%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plaza-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: opacity(0.8);
+  transition: all 0.3s ease;
+}
+
+.plaza-card-text {
+  flex: 0 0 auto;
+  text-align: center;
+  width: 100%;
+}
+
+.plaza-card-subtitle {
+  font-size: 0.8rem;
+  color: #ffffff;
+  font-weight: 400;
+  line-height: 1.2;
+  margin-bottom: 2px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.plaza-card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.plaza-card-active {
+  background: rgba(255, 255, 255, 1);
+  box-shadow: 0 8px 32px rgba(212, 175, 55, 0.4);
+  border: 2px solid rgba(212, 175, 55, 0.6);
+}
+
+.plaza-card-active .plaza-card-image {
+  filter: opacity(1);
+  transform: scale(1.05);
+}
+
+.plaza-card-active:hover {
+  box-shadow: 0 12px 40px rgba(212, 175, 55, 0.6);
+  border-color: rgba(212, 175, 55, 0.8);
+}
+
+.plaza-card-active:hover .plaza-card-image {
+  transform: scale(1.1);
+}
+
+.plaza-card:focus {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .plaza-card {
+    border-radius: 8px;
+  }
+  
+  /* Mostrar texto en todos los cards en mobile */
+  .plaza-card .plaza-card-text {
+    opacity: 1;
+    visibility: visible;
+  }
+  
+  .plaza-card-subtitle {
+    font-size: 0.65rem;
+  }
+  
+  .plaza-card-title {
+    font-size: 0.85rem;
+  }
+  
+  .plaza-card-image-wrapper {
+    width: 35%;
+  }
+  
+  /* Ajustar imagen cuando no hay texto visible */
+  .plaza-card:not(.plaza-card-active) .plaza-card-image-wrapper {
+    width: 40%;
+  }
+  
+  /* Desactivar todos los efectos hover en móviles */
+  .plaza-card:hover {
+    transform: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  .plaza-card-active:hover {
+    box-shadow: 0 8px 32px rgba(212, 175, 55, 0.4);
+    border: 2px solid rgba(212, 175, 55, 0.6);
+  }
+  
+  .plaza-card:hover .plaza-card-image,
+  .plaza-card-active:hover .plaza-card-image {
+    transform: none;
+  }
+}
+
+/* ============================================
+   iPhone SE y móviles pequeños (máx 390px)
+   ============================================ */
+
+@media (max-width: 390px) {
+  .plaza-card {
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  }
+
+  .plaza-card-content {
+    padding: 12%;
+    gap: 6px;
+  }
+
+  .plaza-card-image-wrapper {
+    width: 48%;
+  }
+
+  .plaza-card:not(.plaza-card-active) .plaza-card-image-wrapper {
+    width: 55%;
+  }
+
+  .plaza-card-image {
+    filter: opacity(0.85);
+  }
+
+  .plaza-card-subtitle {
+    font-size: 0.55rem;
+  }
+
+  .plaza-card-title {
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+  }
+
+  .plaza-card-active {
+    background: rgba(255, 255, 255, 1);
+    box-shadow: 0 6px 24px rgba(212, 175, 55, 0.35);
+    border: 2px solid rgba(212, 175, 55, 0.5);
+  }
+
+  .plaza-card-active .plaza-card-image {
+    filter: opacity(1);
+    transform: none;
+  }
+
+  .plaza-card-active:hover {
+    box-shadow: 0 6px 24px rgba(212, 175, 55, 0.35);
+  }
+}

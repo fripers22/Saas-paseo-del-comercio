@@ -2,15 +2,20 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 18px;
+  gap: 12px;
+  padding: 8px;
   border-radius: 9999px; /* borde circular */
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 2px solid rgba(255, 255, 255, 0.85);
   cursor: pointer;
-  background: #ffffff; /* fondo blanco */
-  color: #111; /* texto oscuro para contraste sobre fondo blanco */
+  background: rgba(0, 0, 0, 0.7); /* fondo NEGRO */
+  color: #fff; /* texto blanco para contraste */
   font-weight: 600;
-  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 300ms ease, border-color 160ms ease;
+}
+
+/* Cuando hay label, agregar padding a la derecha */
+.attention-button:has(.attention-button__label) {
+  padding-right: 26px;
 }
 
 .attention-button--inline {
@@ -20,9 +25,9 @@
 
 .attention-button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
-  background: #ffffff;
-  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  background: rgba(0, 0, 0, 0.9); /* fondo NEGRO más oscuro en hover */
+  border-color: rgba(255, 255, 255, 1);
 }
 
 .attention-button:active {
@@ -30,7 +35,7 @@
 }
 
 .attention-button__label {
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.3px;
 }
 
@@ -91,6 +96,47 @@
   100% {
     box-shadow: 0 0 0 0 rgba(255,255,255,0.0);
   }
+}
+
+/* Tamaño de iconos en desktop */
+@media (min-width: 769px) {
+  .attention-button img.plaza-marker-icon {
+    width: 90px !important;
+    height: 90px !important;
+  }
+}
+
+/* Responsive para móviles - revertir tamaños originales */
+@media (max-width: 768px) {
+  .attention-button {
+    padding: 12px 18px;
+    gap: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+  }
+  
+  .attention-button__label {
+    font-size: 14px;
+  }
+  
+  /* Reducir tamaño de iconos en móviles */
+  .attention-button img.plaza-marker-icon {
+    width: 68px !important;
+    height: 68px !important;
+  }
+}
+
+/* Desactivar efectos de palpitación y ondas en móviles */
+.attention-button.no-ripple::before,
+.attention-button.no-ripple.attention-twinkle::before {
+  display: none;
+}
+
+.attention-button.no-ripple .attention-aura {
+  display: none;
+}
+
+.attention-button.no-ripple.attention-twinkle::after {
+  display: none;
 }
 
 /* Posicionamiento absoluto opcional para distintos anclajes */

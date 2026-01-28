@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import AttentionButton from './AttentionButton';
 import MiniInfoCard from '../ModalsHome/MiniInfoCard';
 
@@ -23,6 +23,18 @@ export default function PlazaMarker({
   placement = 'right',
 }) {
   const [hover, setHover] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detectar si estamos en móvil
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
+    const mq = window.matchMedia('(max-width: 768px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   return (
     <div
@@ -39,19 +51,30 @@ export default function PlazaMarker({
         position="bottom-center"
         absolute={false}
         icon={iconSrc ? (
-          <img src={iconSrc} width={68} height={68} alt={label || 'Plaza'} style={{ display: 'block' }} />
+          <img 
+            src={iconSrc} 
+            width={100} 
+            height={100} 
+            alt={label || 'Plaza'} 
+            style={{ display: 'block' }}
+            className="plaza-marker-icon"
+          />
         ) : null}
         onClick={onClick}
+        className={isMobile ? 'no-ripple' : ''}
       />
-      <div style={{ position: 'relative' }}>
-        <MiniInfoCard
-          title={title || label}
-          storeCount={storeCount}
-          floorNumber={floorNumber}
-          placement={placement}
-          visible={hover}
-        />
-      </div>
+      {/* Solo mostrar MiniInfoCard en desktop, NO en móviles */}
+      {!isMobile && (
+        <div style={{ position: 'relative' }}>
+          <MiniInfoCard
+            title={title || label}
+            storeCount={storeCount}
+            floorNumber={floorNumber}
+            placement={placement}
+            visible={hover}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,49 @@
+services:
+  # Servicio principal para desarrollo con hot reload
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: paseo-del-comercio-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_TELEMETRY_DISABLED=1
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
+      - HOSTNAME=0.0.0.0
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    env_file:
+      - .env.local
+    command: npm run dev
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  # Servicio para producción (opcional)
+  app-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: paseo-del-comercio-prod
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_TELEMETRY_DISABLED=1
+      - HOSTNAME=0.0.0.0
+    env_file:
+      - .env.production
+    restart: unless-stopped
+    networks:
+      - app-network
+    profiles:
+      - prod
+
+networks:
+  app-network:
+    driver: bridge

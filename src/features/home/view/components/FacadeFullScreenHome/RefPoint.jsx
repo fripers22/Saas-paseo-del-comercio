@@ -18,6 +18,8 @@ export default function RefPoint({ variant = 'desktop', ariaLabel = 'Referencia'
   // para que el zoom de la imagen utilice el mismo origen.
   // No es necesario si ya se definen por CSS/inline, pero ayuda si el RefPoint se posiciona dinámicamente.
   React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    
     const el = document.querySelector('.hero-fullscreen');
     if (!el) return;
     const style = getComputedStyle(el);

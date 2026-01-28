@@ -1,0 +1,283 @@
+/**
+ * 🎴 PRODUCTOS Y GRID RESPONSIVO
+ * Estilos para tarjetas de productos y grid layout
+ */
+
+/* 🛍️ SECCIÓN DE PRODUCTOS */
+.products-section {
+  background: linear-gradient(135deg, var(--shein-light) 0%, var(--shein-lighter) 100%);
+  border-radius: var(--shein-radius-lg);
+  padding: var(--shein-spacing-xl);
+  box-shadow: var(--shein-shadow-md);
+  border: 1px solid rgba(255, 107, 157, 0.1);
+}
+
+.section-header {
+  margin-bottom: var(--shein-spacing-xl);
+  text-align: center;
+}
+
+.section-title {
+  font-size: var(--shein-font-size-xl);
+  font-weight: 700;
+  color: var(--shein-primary);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--shein-spacing-sm);
+}
+
+.section-icon {
+  font-size: 1.5rem;
+  filter: drop-shadow(0 0 8px rgba(255, 107, 157, 0.3));
+}
+
+.products-count {
+  background: var(--shein-primary);
+  color: white;
+  padding: var(--shein-spacing-xs) var(--shein-spacing-sm);
+  border-radius: var(--shein-radius-sm);
+  font-size: var(--shein-font-size-sm);
+  font-weight: 600;
+  margin-left: var(--shein-spacing-sm);
+}
+
+.products-grid {
+  width: 100%;
+}
+
+/* 🎴 GRID DE PRODUCTOS RESPONSIVO */
+.products-grid-responsive {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  padding: 1rem 0;
+  max-width: 100%;
+}
+
+/* 🎴 TARJETAS DE PRODUCTO */
+.product-card-responsive {
+  background: linear-gradient(135deg, var(--shein-dark) 0%, #2a2a2a 30%, var(--shein-light) 70%, #3a3a3a 100%);
+  border: 2px solid var(--shein-primary);
+  border-radius: var(--shein-radius-lg);
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(212, 175, 55, 0.15);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  height: fit-content;
+}
+
+.product-card-responsive:hover {
+  transform: translateY(-12px) scale(1.02);
+  box-shadow: 0 16px 48px rgba(212, 175, 55, 0.25);
+  border-color: var(--shein-accent);
+}
+
+.product-image-container-responsive {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.product-image-responsive {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--shein-transition-slow);
+}
+
+.product-card-responsive:hover .product-image-responsive {
+  transform: scale(1.05);
+}
+
+.stock-badge-responsive {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stock-badge-responsive.in-stock {
+  background: var(--shein-success);
+  color: white;
+}
+
+.stock-badge-responsive.low-stock {
+  background: var(--shein-warning);
+  color: var(--shein-dark);
+}
+
+.stock-badge-responsive.out-of-stock {
+  background: var(--shein-error);
+  color: white;
+}
+
+.product-actions-overlay {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  gap: 0.5rem;
+  opacity: 0;
+  transition: opacity var(--shein-transition-normal);
+}
+
+.product-card-responsive:hover .product-actions-overlay {
+  opacity: 1;
+}
+
+.action-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--shein-transition-normal);
+  backdrop-filter: blur(10px);
+  font-size: 0.875rem;
+}
+
+.action-btn.edit {
+  background: rgba(116, 185, 255, 0.9);
+  color: white;
+}
+
+.action-btn.delete {
+  background: rgba(231, 76, 60, 0.9);
+  color: white;
+}
+
+.action-btn:hover {
+  transform: scale(1.1);
+  box-shadow: var(--shein-shadow-md);
+}
+
+.product-info-responsive {
+  padding: 1.5rem;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.05) 0%, rgba(26, 26, 26, 0.8) 100%);
+  position: relative;
+}
+
+.product-name-responsive {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--shein-white);
+  margin: 0 0 0.5rem 0;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.product-price-responsive {
+  font-size: 1.25rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--shein-primary) 0%, var(--shein-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0 0 0.75rem 0;
+  text-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
+}
+
+.product-meta-responsive {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.product-stats-responsive {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* 🚫 MENSAJE SIN PRODUCTOS */
+.no-products {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: rgba(255, 255, 255, 0.6);
+  grid-column: 1 / -1;
+}
+
+.no-products-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+.no-products h3 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem 0;
+  color: var(--shein-primary);
+}
+
+.no-products p {
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* 📱 RESPONSIVE BREAKPOINTS */
+@media (max-width: 1600px) {
+  .products-grid-responsive {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 1200px) {
+  .dashboard-main-content {
+    margin-left: 260px;
+  }
+  
+  .products-grid-responsive {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.875rem;
+  }
+}
+
+@media (max-width: 968px) {
+  .dashboard-main-content {
+    margin-left: 0;
+    padding: 1rem;
+  }
+  
+  .products-grid-responsive {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .products-grid-responsive {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .products-grid-responsive {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .product-image-container-responsive {
+    height: 140px;
+  }
+}

@@ -1,0 +1,230 @@
+import React, { useState, useEffect } from 'react';
+import { IconCheck, IconX } from '@tabler/icons-react';
+import styles from './PhoneInput.module.css';
+
+/**
+ * Códigos de país disponibles para WhatsApp
+ */
+const COUNTRY_CODES = [
+  { code: '+34', country: 'España', flag: '🇪🇸', length: 9 },
+  { code: '+1', country: 'USA/Canadá', flag: '🇺🇸', length: 10 },
+  { code: '+52', country: 'México', flag: '🇲🇽', length: 10 },
+  { code: '+57', country: 'Colombia', flag: '🇨🇴', length: 10 },
+  { code: '+54', country: 'Argentina', flag: '🇦🇷', length: 10 },
+  { code: '+56', country: 'Chile', flag: '🇨🇱', length: 9 },
+  { code: '+51', country: 'Perú', flag: '🇵🇪', length: 9 },
+  { code: '+58', country: 'Venezuela', flag: '🇻🇪', length: 10 },
+  { code: '+593', country: 'Ecuador', flag: '🇪🇨', length: 9 },
+  { code: '+598', country: 'Uruguay', flag: '🇺🇾', length: 9 },
+];
+
+/**
+ * Componente de input de teléfono con selector de código de país
+ * @param {Object} props
+ * @param {string} props.value - Valor del número completo (+código + número)
+ * @param {function} props.onChange - Callback cuando el valor cambia
+ * @param {string} props.placeholder - Placeholder para el input
+ * @param {boolean} props.required - Si el campo es requerido
+ * @param {string} props.error - Mensaje de error
+ * @param {boolean} props.showValidation - Mostrar indicador de validación
+ */
+export function PhoneInput({ 
+  value = '', 
+  onChange, 
+  placeholder = 'Número de teléfono',
+  required = false,
+  error = '',
+  showValidation = false
+}) {
+  // Detectar código de país del valor inicial
+  const detectCountryCode = (phoneValue) => {
+    if (!phoneValue) return '+57'; // Colombia por defecto
+    
+    // Buscar coincidencia de código de país (códigos de 1-3 dígitos)
+    for (const { code } of COUNTRY_CODES) {
+      if (phoneValue.startsWith(code)) {
+        return code;
+      }
+    }
+    
+    return '+57'; // Default
+  };
+
+  const extractPhoneNumber = (phoneValue, countryCode) => {
+    if (!phoneValue) return '';
+    
+    // Si el valor comienza con el código de país, eliminarlo
+    if (phoneValue.startsWith(countryCode)) {
+      return phoneValue.slice(countryCode.length).trim();
+    }
+    
+    // Si empieza con +, intentar extraer el número sin código
+    if (phoneValue.startsWith('+')) {
+      for (const { code } of COUNTRY_CODES) {
+        if (phoneValue.startsWith(code)) {
+          return phoneValue.slice(code.length).trim();
+        }
+      }
+    }
+    
+    return phoneValue;
+  };
+
+  const [selectedCountry, setSelectedCountry] = useState(() => detectCountryCode(value));
+  const [phoneNumber, setPhoneNumber] = useState(() => extractPhoneNumber(value, detectCountryCode(value)));
+  const [isValid, setIsValid] = useState(null);
+
+  // Actualizar cuando cambie el valor externo
+  useEffect(() => {
+    const detectedCode = detectCountryCode(value);
+    const extractedNumber = extractPhoneNumber(value, detectedCode);
+    
+    setSelectedCountry(detectedCode);
+    setPhoneNumber(extractedNumber);
+  }, [value]);
+
+  // Validar número de teléfono
+  useEffect(() => {
+    if (!phoneNumber) {
+      setIsValid(null);
+      return;
+    }
+
+    // Limpiar número (solo dígitos)
+    const cleaned = phoneNumber.replace(/\D/g, '');
+    
+    // Encontrar la configuración del país seleccionado
+    const countryConfig = COUNTRY_CODES.find(c => c.code === selectedCountry);
+    
+    if (!countryConfig) {
+      setIsValid(false);
+      return;
+    }
+
+    // Validar longitud
+    const minLength = countryConfig.length - 1; // Permitir un dígito menos
+    const maxLength = countryConfig.length + 1; // Permitir un dígito más
+    
+    if (cleaned.length >= minLength && cleaned.length <= maxLength) {
+      setIsValid(true);
+    } else {
+      setIsValid(false);
+    }
+  }, [phoneNumber, selectedCountry]);
+
+  // Manejar cambio de código de país
+  const handleCountryChange = (e) => {
+    const newCode = e.target.value;
+    setSelectedCountry(newCode);
+    
+    // Notificar cambio completo
+    const fullNumber = phoneNumber ? `${newCode}${phoneNumber.replace(/\D/g, '')}` : newCode;
+    onChange(fullNumber);
+  };
+
+  // Manejar cambio de número
+  const handlePhoneChange = (e) => {
+    let inputValue = e.target.value;
+    
+    // Permitir solo dígitos y espacios
+    inputValue = inputValue.replace(/[^\d\s]/g, '');
+    
+    setPhoneNumber(inputValue);
+    
+    // Notificar cambio completo (código + número sin espacios)
+    const cleanedNumber = inputValue.replace(/\s/g, '');
+    const fullNumber = cleanedNumber ? `${selectedCountry}${cleanedNumber}` : '';
+    onChange(fullNumber);
+  };
+
+  // Formatear número con espacios para mejor legibilidad
+  const formatPhoneDisplay = (num) => {
+    const cleaned = num.replace(/\s/g, '');
+    
+    // Colombia: 300 123 4567
+    if (selectedCountry === '+57' && cleaned.length > 3) {
+      return cleaned.replace(/(\d{3})(\d{3})?(\d{4})?/, '$1 $2 $3').trim();
+    }
+    
+    // México: 55 1234 5678
+    if (selectedCountry === '+52' && cleaned.length > 2) {
+      return cleaned.replace(/(\d{2})(\d{4})?(\d{4})?/, '$1 $2 $3').trim();
+    }
+    
+    // España: 612 34 56 78
+    if (selectedCountry === '+34' && cleaned.length > 3) {
+      return cleaned.replace(/(\d{3})(\d{2})?(\d{2})?(\d{2})?/, '$1 $2 $3 $4').trim();
+    }
+    
+    // Default: agrupar de 3 en 3
+    return cleaned.replace(/(\d{3})(?=\d)/g, '$1 ');
+  };
+
+  const countryConfig = COUNTRY_CODES.find(c => c.code === selectedCountry);
+
+  return (
+    <div className={styles.phoneInputContainer}>
+      <div className={styles.phoneInputWrapper}>
+        {/* Selector de código de país */}
+        <select 
+          value={selectedCountry}
+          onChange={handleCountryChange}
+          className={styles.countrySelect}
+          title="Seleccionar código de país"
+        >
+          {COUNTRY_CODES.map(({ code, country, flag }) => (
+            <option key={code} value={code}>
+              {flag} {code}
+            </option>
+          ))}
+        </select>
+
+        {/* Input de número */}
+        <input
+          type="text"
+          value={formatPhoneDisplay(phoneNumber)}
+          onChange={handlePhoneChange}
+          placeholder={placeholder}
+          required={required}
+          className={`${styles.phoneInput} ${
+            error ? styles.error : 
+            isValid === true ? styles.valid : 
+            isValid === false ? styles.invalid : ''
+          }`}
+          maxLength={15}
+        />
+
+        {/* Indicador de validación */}
+        {showValidation && phoneNumber && (
+          <div className={styles.validationIcon}>
+            {isValid === true ? (
+              <IconCheck size={20} color="#26a269" />
+            ) : isValid === false ? (
+              <IconX size={20} color="#e01b24" />
+            ) : null}
+          </div>
+        )}
+      </div>
+
+      {/* Mensaje de ayuda/error */}
+      {phoneNumber && isValid === false && !error && (
+        <small className={styles.helpText}>
+          El número debe tener {countryConfig?.length || 9} dígitos aproximadamente
+        </small>
+      )}
+      
+      {error && (
+        <small className={styles.errorText}>
+          {error}
+        </small>
+      )}
+
+      {/* Preview del número completo */}
+      {phoneNumber && isValid && (
+        <small className={styles.previewText}>
+          Número completo: <strong>{selectedCountry}{phoneNumber.replace(/\s/g, '')}</strong>
+        </small>
+      )}
+    </div>
+  );
+}

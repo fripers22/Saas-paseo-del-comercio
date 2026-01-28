@@ -1,0 +1,417 @@
+/* Description Social Section Component - Uses global theme variables */
+
+.section {
+    width: 100%;
+    padding: 120px 20px 40px;
+    background: var(--color-bg-secondary);
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+    box-sizing: border-box;
+}
+
+.descriptionBox {
+    padding: 20px 0;
+    box-sizing: border-box;
+}
+
+.sectionTitle {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin: 0 0 15px;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.descriptionText {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    margin: 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    max-width: 100%;
+    hyphens: auto;
+}
+
+.socialSection {
+    padding: 20px 0;
+    box-sizing: border-box;
+}
+
+.socialTitle {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin: 0 0 20px;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.socialLinks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    box-sizing: border-box;
+}
+
+.socialBox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: var(--color-bg-primary);
+    border-radius: 12px;
+    border: 2px solid var(--color-border);
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    min-height: 140px;
+    color: var(--color-text-primary);
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow: hidden;
+    text-align: center;
+}
+
+.socialBox:hover {
+    border-color: var(--color-accent-gold);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    transform: translateY(-4px);
+}
+
+.socialIconWrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    transition: all 0.3s ease;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+}
+
+.socialBox:hover .socialIconWrapper {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.socialIconWrapper svg {
+    width: 28px;
+    height: 28px;
+    stroke: none;
+    flex-shrink: 0;
+}
+
+.socialName {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: inherit;
+    text-align: center;
+    margin: 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    max-width: 100%;
+}
+
+.socialHandle {
+    font-size: 0.75rem;
+    font-weight: 500;
+    opacity: 0.85;
+    margin-top: 4px;
+    text-align: center;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    max-width: 100%;
+}
+
+.noSocial {
+    color: var(--color-text-secondary);
+    text-align: center;
+    grid-column: 1 / -1;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* ===== RESPONSIVE - Tablets (769px - 968px) ===== */
+@media (max-width: 968px) {
+    .section {
+        padding: 100px 20px 40px;
+    }
+
+    .content {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .descriptionBox,
+    .socialSection {
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
+    }
+
+    .socialLinks {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .socialBox {
+        min-height: 120px;
+    }
+}
+
+/* ===== RESPONSIVE - Mobile Landscape (641px - 768px) ===== */
+@media (max-width: 768px) {
+    .section {
+        padding: 80px 15px 30px;
+    }
+
+    .content {
+        gap: 30px;
+    }
+
+    .sectionTitle,
+    .socialTitle {
+        font-size: 1.3rem;
+        margin-bottom: 12px;
+    }
+
+    .descriptionText {
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    .socialLinks {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        max-width: 100%;
+    }
+
+    .socialBox {
+        padding: 15px 8px;
+        min-height: 110px;
+    }
+
+    .socialIconWrapper {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 8px;
+    }
+
+    .socialIconWrapper svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .socialName {
+        font-size: 0.85rem;
+    }
+
+    .socialHandle {
+        font-size: 0.7rem;
+    }
+}
+
+/* ===== RESPONSIVE - Mobile Portrait (481px - 640px) ===== */
+@media (max-width: 640px) {
+    .section {
+        padding: 60px 12px 25px;
+    }
+
+    .content {
+        gap: 25px;
+    }
+
+    .sectionTitle,
+    .socialTitle {
+        font-size: 1.25rem;
+        margin-bottom: 10px;
+    }
+
+    .descriptionText {
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .socialLinks {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .socialBox {
+        padding: 15px 8px;
+        min-height: 100px;
+    }
+
+    .socialIconWrapper {
+        width: 44px;
+        height: 44px;
+        margin-bottom: 6px;
+    }
+
+    .socialIconWrapper svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .socialName {
+        font-size: 0.8rem;
+    }
+
+    .socialHandle {
+        font-size: 0.65rem;
+    }
+}
+
+/* ===== RESPONSIVE - Small Mobile (0px - 480px) ===== */
+@media (max-width: 480px) {
+    .section {
+        padding: 50px 10px 20px;
+    }
+
+    .content {
+        gap: 20px;
+    }
+
+    .sectionTitle,
+    .socialTitle {
+        font-size: 1.2rem;
+        margin-bottom: 8px;
+    }
+
+    .descriptionText {
+        font-size: 0.85rem;
+        line-height: 1.5;
+    }
+
+    .socialLinks {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        max-width: 320px;
+        margin: 0 auto;
+    }
+
+    .socialBox {
+        padding: 12px 10px;
+        min-height: 90px;
+        flex-direction: row;
+        justify-content: flex-start;
+        text-align: left;
+        gap: 15px;
+    }
+
+    .socialIconWrapper {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+
+    .socialIconWrapper svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .socialName {
+        font-size: 0.8rem;
+        text-align: left;
+    }
+
+    .socialHandle {
+        font-size: 0.65rem;
+        text-align: left;
+        margin-top: 2px;
+    }
+
+    .socialBox {
+        justify-content: flex-start;
+    }
+}
+
+/* ===== RESPONSIVE - Very Small Mobile (0px - 360px) ===== */
+@media (max-width: 360px) {
+    .section {
+        padding: 40px 8px 15px;
+    }
+
+    .content {
+        gap: 15px;
+    }
+
+    .sectionTitle,
+    .socialTitle {
+        font-size: 1.1rem;
+    }
+
+    .descriptionText {
+        font-size: 0.8rem;
+    }
+
+    .socialLinks {
+        max-width: 280px;
+    }
+
+    .socialBox {
+        padding: 10px 8px;
+        min-height: 80px;
+        gap: 12px;
+    }
+
+    .socialIconWrapper {
+        width: 36px;
+        height: 36px;
+    }
+
+    .socialIconWrapper svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .socialName {
+        font-size: 0.75rem;
+    }
+
+    .socialHandle {
+        font-size: 0.6rem;
+    }
+}
+
+/* ===== FIX FOR VERY LONG TEXT ===== */
+.break-long-words {
+    overflow-wrap: break-word;
+    word-break: break-word;
+    hyphens: auto;
+}
+
+/* ===== TOUCH-FRIENDLY STYLES ===== */
+@media (hover: none) and (pointer: coarse) {
+    .socialBox {
+        min-height: 44px; /* Minimum touch target size */
+    }
+
+    .socialBox:active {
+        border-color: var(--color-accent-gold);
+        transform: translateY(-2px);
+    }
+
+    .socialBox:hover {
+        transform: none; /* Disable hover effects on touch devices */
+    }
+}

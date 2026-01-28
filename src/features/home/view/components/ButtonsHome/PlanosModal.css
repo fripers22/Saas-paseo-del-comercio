@@ -38,9 +38,11 @@
 
 .planos-content {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 100%;
+  gap: 24px;
 }
 
 .planos-circle {
@@ -68,6 +70,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  pointer-events: none;
 }
 
 .planos-image {
@@ -77,17 +80,63 @@
 }
 
 .planos-selector {
-  position: absolute;
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  flex-direction: row;
+  gap: 20px;
+  justify-content: center;
 }
 
-@media (max-width: 900px) {
-  .planos-container { inset: 12px; }
+/* Vista de computadora (desktop) */
+@media (min-width: 769px) {
+  .planos-close {
+    right: auto;
+    left: calc(100% - 120px);
+  }
+}
+
+@media (max-width: 768px) {
+  .planos-container { 
+    inset: 12px;
+    padding-top: 100px;
+  }
   .planos-image { width: 92vw; height: 72vh; }
-  .planos-circle { width: 52px; height: 52px; font-size: 18px; }
+  .planos-circle { width: 70px; height: 70px; font-size: 36px; }
+  
+  /* Botón de cerrar en móviles */
+  .planos-close {
+    top: 20px;
+    right: 16px;
+    z-index: 10;
+  }
+  
+  /* Contenedor sin justify-content center en móviles */
+  .planos-content {
+    gap: 0;
+    justify-content: flex-start;
+    align-items: center;
+  }
+  
+  /* Eliminar espaciado del contenedor de la imagen */
+  .planos-view {
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  
+  /* Botones de selección centrados y pegados a la imagen */
+  .planos-selector {
+    width: 100%;
+    justify-content: center;
+    margin-top: -50px;
+    padding: 0;
+    position: relative;
+    z-index: 20;
+    pointer-events: auto;
+  }
+  
+  /* Asegurar que los botones circulares sean clickeables en móviles */
+  .planos-circle {
+    pointer-events: auto;
+    touch-action: manipulation;
+  }
 }

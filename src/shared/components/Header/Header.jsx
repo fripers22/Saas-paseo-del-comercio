@@ -1,0 +1,563 @@
+'use client';
+import { useUser, UserButton } from "@clerk/nextjs";
+import { useRouter, usePathname } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from '../../../lib/navigation';
+import { useFlexibleTheme } from '../../context/useFlexibleTheme';
+import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
+import filtrosData from '../../data/Filtro/index.js';
+import { NotificationBell } from '../Notifications';
+import { safeLogout } from '../../utils/clerk-error-handler';
+
+export function Header({ onNavigate }) {
+  const [mounted, setMounted] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchHistory, setSearchHistory] = useState([]);
+  const [viewedProducts, setViewedProducts] = useState([]);
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSearch, setShowSearch] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [hasStore, setHasStore] = useState(null); // null = no verificado, true = tiene tienda, false = no tiene
+  const [checkingStore, setCheckingStore] = useState(true);
+  const { isSignedIn, isLoaded, user } = useUser();
+  const pathname = usePathname();
+
+  // Montar componente en cliente para evitar SSR issues
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+useEffect(() => {
+  const history = JSON.parse(localStorage.getItem('search_history')) || [];
+  const viewed = JSON.parse(localStorage.getItem('viewed_products')) || [];
+
+  setSearchHistory(history.slice(0, 4));
+  setViewedProducts(viewed.slice(0, 4));
+}, []);
+
+
+
+
+  const navigate = useNavigate();
+  const { theme, toggleTheme, isDark } = useFlexibleTheme();
+
+  // Verificar si el usuario tiene tienda registrada
+  useEffect(() => {
+    const checkUserStore = async () => {
+      if (!isLoaded || !isSignedIn || !user) {
+        setCheckingStore(false);
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
+        const result = await response.json();
+
+        if (result.success && result.data && result.data.length > 0) {
+          setHasStore(true);
+        } else {
+          setHasStore(false);
+        }
+      } catch (error) {
+        console.error('Error al verificar tienda del usuario:', error);
+        setHasStore(false);
+      } finally {
+        setCheckingStore(false);
+      }
+    };
+
+    checkUserStore();
+  }, [isLoaded, isSignedIn, user]);
+
+const handleSearch = (e) => {
+  e.preventDefault();
+  if (searchQuery.trim()) {
+    const key = 'search_history';
+const history = JSON.parse(localStorage.getItem(key)) || [];
+const updated = [
+  searchQuery.trim(),
+  ...history.filter(q => q !== searchQuery.trim())
+].slice(0, 4);
+
+localStorage.setItem(key, JSON.stringify(updated));
+setSearchHistory(updated);
+
+
+    // Codificar el texto para URL
+    const queryCodificado = encodeURIComponent(searchQuery.trim());
+    
+    // Redirigir a la nueva vista de filtros con el query de búsqueda
+    // Usa el mismo patrón de navegación que usas en otras funciones
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = `/filtros?q=${queryCodificado}`;
+      }, 150);
+    } else {
+      // Si estás usando React Router o Next.js navigation
+      navigate(`/filtros?q=${queryCodificado}`);
+    }
+  }
+};
+
+  const handleLogoClick = () => {
+    // No navegar si ya estamos en home
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      return;
+    }
+    
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 150);
+    } else {
+      navigate('/');
+    }
+  };
+
+  const handleLoginClick = () => {
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = '/login';
+      }, 150);
+    } else {
+      navigate('/login');
+    }
+  };
+
+  const handleRegisterClick = () => {
+    setMenuOpen(false);
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = '/registro';
+      }, 150);
+    } else {
+      navigate('/registro');
+    }
+  };
+
+  const toggleMenu = () => {
+    setMenuOpen(!menuOpen);
+  };
+
+  const handleThemeToggle = () => {
+    toggleTheme();
+    setMenuOpen(false);
+  };
+
+  const handleCreateStore = () => {
+    setMenuOpen(false);
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = '/crear-tienda';
+      }, 150);
+    } else {
+      navigate('/crear-tienda');
+    }
+  };
+    // Función para manejar el clic en Filtros
+  const handleFiltrosClick = () => {
+    setMenuOpen(false); // Cierra el menú móvil si está abierto
+    
+    // Usa el mismo patrón de navegación que las otras funciones
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = '/filtros'; // O la ruta que quieras usar
+      }, 150);
+    } else {
+      navigate('/filtros'); // O la ruta que quieras usar
+    }
+  };
+
+
+
+  return (
+    <header className="site-header" data-header-theme={theme}>
+      <div className="header-container">
+        {/* Contenedor Izquierdo: Logo + Categorías */}
+        <div className="header-left">
+          {/* Logo */}
+          <div className="header-logo" onClick={handleLogoClick}>
+            <img 
+              src="/assets/brand-icons/colo.png" 
+              alt="Logo Paseo del Comercio" 
+              className="header-logo-img"
+              style={{ height: "40px", width: "auto" }}
+            />
+            <h1 className="header-logo-text">Paseo del Comercio</h1>
+          </div>
+
+          {/* Desplegable de categorías */}
+          <div className="header-categories">
+            <CategoryDropdown onNavigate={onNavigate} />
+          </div>
+        </div>
+
+        {/* Contenedor Central: Búsqueda */}
+        <div className="header-center">
+          {/* Contenedor de búsqueda con botón de menú para móviles */}
+          <div className="header-search-wrapper">
+            {/* Barra de búsqueda */}
+            <div className="header-search">
+              <form onSubmit={handleSearch} className="search-form">
+                <input
+                  type="search"
+                  inputMode="search"
+                  className="search-input"
+                  placeholder="Buscar tiendas, productos o servicios..."
+                  value={searchQuery}
+                  onChange={async (e) => {
+  const value = e.target.value;
+  setSearchQuery(value);
+
+  if (value.length < 2) {
+    setSuggestions([]);
+    return;
+  }
+
+  // Consultar productos reales
+  const resp = await fetch('/api/cardsproductos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ limit: 50, offset: 0 })
+  });
+
+  const data = await resp.json();
+  const productos = (data.data || data.products || []);
+
+  const filtrados = productos
+    .filter(p =>
+      (p.nombre || p.name)
+        .toLowerCase()
+        .includes(value.toLowerCase())
+    )
+    .slice(0, 6);
+
+  setSuggestions(filtrados);
+}}
+
+                  onFocus={() => setShowSearch(true)}
+                  onBlur={() => setTimeout(() => setShowSearch(false), 200)}
+                  autoComplete="off"
+                />
+                <button type="submit" className="search-btn" aria-label="Buscar">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.35-4.35"/>
+                  </svg>
+                </button>
+              </form>
+              
+{showSearch && (
+  <div className="search-history-dropdown">
+
+{viewedProducts.length > 0 && (
+  <>
+  {suggestions.length > 0 && (
+  <>
+    <div className="search-section-title">Sugerencias</div>
+    {suggestions.map((prod) => (
+      <div
+        key={prod.id}
+        className="search-suggestion-item"
+        onClick={() =>
+          navigate(`/filtros?q=${encodeURIComponent(prod.nombre || prod.name)}`)
+        }
+      >
+        <img src={prod.imagen || prod.image} alt="" />
+        <span>{prod.nombre || prod.name}</span>
+      </div>
+    ))}
+  </>
+)}
+
+    <div className="search-section-title">Vistos recientemente</div>
+
+    <div className="viewed-products-row">
+      {viewedProducts.slice(0, 4).map((prod) => (
+
+
+          
+          <div
+            key={prod.id}
+            className="viewed-product-item"
+
+
+            onClick={() => navigate(`/filtros?q=${encodeURIComponent(prod.nombre)}`)}
+          >
+            <img src={prod.imagen} alt={prod.nombre} />
+            <div>
+              <div className="viewed-product-name">{prod.nombre}</div>
+              <div className="viewed-product-price">${prod.precio}</div>
+            </div>
+          </div>
+
+        ))}
+        </div>
+      </>
+    )}
+
+    {searchHistory.length > 0 && (
+      <>
+        <div className="search-section-title">Búsquedas recientes</div>
+        {searchHistory.map((item, index) => (
+          <div
+            key={index}
+            className="search-history-item"
+            onClick={() => {
+              setSearchQuery(item);
+              navigate(`/filtros?q=${encodeURIComponent(item)}`);
+            }}
+          >
+            🔍 {item}
+          </div>
+        ))}
+      </>
+    )}
+
+  </div>
+)}
+
+            </div>
+
+            {/* Botón de menú hamburguesa (solo visible en móviles) */}
+            <button 
+              className="mobile-menu-btn" 
+              onClick={toggleMenu}
+              aria-label="Abrir menú"
+              aria-expanded={menuOpen}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                {menuOpen ? (
+                  // Icono X cuando está abierto
+                  <>
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                  </>
+                ) : (
+                  // Icono hamburguesa cuando está cerrado
+                  <>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                  </>
+                )}
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* Contenedor Derecho: Tema + Auth */}
+        <div className="header-right">
+          
+          {/* Campana de notificaciones - Solo si está autenticado */}
+          {isSignedIn && <NotificationBell />}
+                    
+          {/* Botón Crear Tienda - Solo si el usuario está autenticado y NO tiene tienda */}
+          {isSignedIn && hasStore === false && (
+            <button 
+              className="create-store-btn" 
+              onClick={handleCreateStore}
+              title="Crear mi tienda"
+            >
+              <span>Crear Tienda</span>
+            </button>
+          )}
+
+          {/* Botón de cambio de tema */}
+          <button 
+            className="theme-toggle-btn" 
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+            title={isDark ? 'Modo Día' : 'Modo Noche'}
+          >
+            <div className="theme-toggle-icon">
+              {isDark ? (
+                // Icono de Sol (modo día)
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="5"/>
+                  <line x1="12" y1="1" x2="12" y2="3"/>
+                  <line x1="12" y1="21" x2="12" y2="23"/>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                  <line x1="1" y1="12" x2="3" y2="12"/>
+                  <line x1="21" y1="12" x2="23" y2="12"/>
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+              ) : (
+                // Icono de Luna (modo noche)
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              )}
+            </div>
+            <span>{isDark ? 'Día' : 'Noche'}</span>
+          </button>
+
+          {/* Botones de autenticación */}
+<div className="header-auth">
+  {!isSignedIn ? (
+    <>
+      <button className="auth-btn auth-btn--login" onClick={handleLoginClick}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Iniciar Sesión</span>
+      </button>
+
+      <button className="auth-btn auth-btn--register" onClick={handleLoginClick}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <line x1="19" y1="8" x2="19" y2="14"/>
+          <line x1="22" y1="11" x2="16" y2="11"/>
+        </svg>
+        <span className="auth-btn-text">Soy Emprendedor</span>
+      </button>
+    </>
+  ) : (
+    <div className="header-user">
+       <UserButton
+        afterSignOutUrl="/"
+        appearance={{
+          baseTheme: isDark ? "dark" : "light",
+          elements: {
+            avatarBox: {
+              width: "40px",
+              height: "40px",
+              borderRadius: "9999px",
+              border: isDark ? "2px solid #d4af37" : "2px solid #8b5cf6",
+            },
+            userButtonPopoverFooter: {
+              display: "none",
+            },
+            userButtonPopoverContent: {
+              backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
+              borderColor: isDark ? "#d4af37" : "#8b5cf6",
+            },
+            userMenuAction: {
+              color: isDark ? "#d4af37" : "#8b5cf6",
+            },
+          },
+        }}
+        signOutOptions={{
+          redirectUrl: "/",
+          callback: async () => {
+            // Usar safeLogout para evitar errores de JSON parsing
+            await safeLogout();
+          }
+        }}
+      >
+        {hasStore === true && (
+          <UserButton.MenuItems>
+            <UserButton.Action
+              label="Panel de Administración (Tienda)"
+              labelIcon={
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="3" width="7" height="7"/>
+                  <rect x="14" y="3" width="7" height="7"/>
+                  <rect x="14" y="14" width="7" height="7"/>
+                  <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+              }
+              onClick={() => window.location.href = '/dashboard'}
+            />
+          </UserButton.MenuItems>
+        )}
+      </UserButton>
+    </div>
+  )}
+</div>
+
+
+
+        </div>
+      </div>
+
+      {/* Backdrop para menú móvil - PORTAL */}
+      {mounted && menuOpen && createPortal(
+        <div className="mobile-menu-backdrop" onClick={toggleMenu} />,
+        document.body
+      )}
+
+      {/* Menú desplegable para móviles - PORTAL */}
+      {mounted && createPortal(
+        <div className={`mobile-menu ${menuOpen ? 'mobile-menu--open' : ''}`}>
+          {/* Categorías */}
+          <div className="mobile-menu-item">
+            <CategoryDropdown />
+          </div>
+
+          {/* Botón Crear Tienda - Solo si está autenticado y no tiene tienda */}
+          {isSignedIn && hasStore === false && (
+            <div className="mobile-menu-item">
+              <button className="mobile-menu-create-store-btn" onClick={handleCreateStore}>
+                <span>Crear Mi Tienda</span>
+              </button>
+            </div>
+          )}
+
+          {/* Botones de autenticación */}
+          <div className="mobile-menu-item">
+            <button className="mobile-menu-auth-btn mobile-menu-auth-btn--login" onClick={handleLoginClick}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span>Iniciar Sesión</span>
+            </button>
+          </div>
+
+          <div className="mobile-menu-item">
+            <button className="mobile-menu-auth-btn mobile-menu-auth-btn--register" onClick={handleRegisterClick}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <line x1="19" y1="8" x2="19" y2="14"/>
+                <line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+              <span>Soy Emprendedor</span>
+            </button>
+          </div>
+
+          {/* Botón de tema */}
+          <div className="mobile-menu-item">
+            <button className="mobile-menu-theme-btn" onClick={handleThemeToggle}>
+            <div className="theme-toggle-icon">
+              {isDark ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="5"/>
+                  <line x1="12" y1="1" x2="12" y2="3"/>
+                  <line x1="12" y1="21" x2="12" y2="23"/>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                  <line x1="1" y1="12" x2="3" y2="12"/>
+                  <line x1="21" y1="12" x2="23" y2="12"/>
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              )}
+            </div>
+            <span>{isDark ? 'Día' : 'Noche'}</span>
+          </button>
+        </div>
+        </div>,
+        document.body
+      )}
+    </header>
+  );
+}
+
+export default Header;

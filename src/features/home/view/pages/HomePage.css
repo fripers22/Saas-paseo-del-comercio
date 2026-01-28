@@ -1,0 +1,893 @@
+/* ============================================
+   ESTILOS GLOBALES PARA HOME PAGE
+   ============================================ */
+
+/* Eliminar scroll en Home - Escritorio y Móvil */
+body:has(.hero-fullscreen) {
+  overflow: hidden !important;
+  height: 100vh !important;
+  width: 100vw !important;
+}
+
+body:has(.hero-fullscreen) #root {
+  overflow: hidden !important;
+  height: 100vh !important;
+  width: 100vw !important;
+}
+
+/* ============================================
+   ESTILOS MÓVILES PARA HOME - Breakpoint 768px
+   ============================================ */
+
+@media (max-width: 768px) {
+  /* Botones de plaza en móviles - Tamaño reducido */
+  .mobile-plaza-marker {
+    transform: scale(0.65); /* Ajusta este valor para cambiar tamaño (0.5 = 50%, 0.8 = 80%, etc.) */
+  }
+
+  /* Botón lateral para ciclar grupos de plazas */
+  .mcb-toggle {
+    position: fixed;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    border: none;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    font-size: 18px;
+    z-index: 1001;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  /* Contenedor de imagen de fondo en móviles - Fixed para evitar scroll */
+  .hero-fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    --zoom-origin-x: var(--ref-mobile-x, 50%);
+    --zoom-origin-y: var(--ref-mobile-y, 50%);
+  }
+}
+
+/* ============================================
+   ESPECÍFICO: iPhone SE (375px - 390px)
+   ============================================ */
+
+@media (max-width: 480px) {
+  /* Permitir que las tarjetas no se corten en móvil */
+  .hero-fullscreen {
+    overflow: visible !important;
+  }
+}
+
+/* Ocultar botón de ciclo en escritorio */
+@media (min-width: 769px) {
+  .mcb-toggle { 
+    display: none; 
+  }
+
+  /* ============================================
+     AJUSTES DE BOTONES DE PLAZA EN ESCRITORIO
+     ============================================ */
+  
+  /* Eliminar el efecto aura que opaca los iconos */
+  .attention-aura {
+    display: none;
+  }
+
+  /* Eliminar ondas blancas del botón */
+  .attention-button::before {
+    display: none;
+  }
+
+  /* Eliminar twinkle que blanquea los iconos */
+  .attention-twinkle::after {
+    display: none;
+  }
+
+  /* Asegurar que los iconos mantengan sus colores originales */
+  .attention-button img {
+    filter: none;
+    opacity: 1;
+  }
+
+  /* Fondo del botón NEGRO para destacar el icono */
+  .attention-button {
+    background: rgba(0, 0, 0, 0.7) !important;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    animation: desktopPlazaPulse 2s ease-in-out infinite;
+  }
+  
+  /* Hover con fondo negro más oscuro */
+  .attention-button:hover {
+    background: rgba(0, 0, 0, 0.9) !important;
+  }
+
+  /* Animación de pulso sutil para indicar interactividad */
+  @keyframes desktopPlazaPulse {
+    0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    50% {
+      transform: scale(1.05);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  /* Efecto al hacer clic */
+  .attention-button:active {
+    transform: scale(0.92);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    animation: none;
+  }
+}
+
+/* ============================================
+   DOCK INFERIOR MÓVIL - Semicírculo con botones
+   ============================================ */
+
+@media (max-width: 768px) {
+  /* Contenedor del dock - Semicírculo en la parte inferior */
+  .mobile-bottom-dock {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 90px;
+    background: linear-gradient(180deg, rgba(20, 20, 20, 0.98) 0%, rgba(10, 10, 10, 0.98) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 90px 90px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding-bottom: 10px;
+    z-index: 1002;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5), 0 -2px 10px rgba(255, 255, 255, 0.05);
+  }
+
+  /* Botones dentro del dock */
+  .dock-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 10px;
+    position: relative;
+  }
+
+  .dock-btn:active {
+    transform: scale(0.9);
+  }
+
+  /* Separador vertical entre botones */
+  .dock-btn-search::after {
+    content: '';
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  /* Iconos dentro de los botones */
+  .dock-icon {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    filter: brightness(1.2);
+  }
+
+  /* Ocultar FloatingPlanosButton original en móviles */
+  .floating-planos-button {
+    display: none;
+  }
+}
+
+/* Mostrar FloatingPlanosButton normal en escritorio */
+@media (min-width: 769px) {
+  .mobile-bottom-dock {
+    display: none;
+  }
+}
+
+/* ============================================
+   AJUSTES DE BOTONES DE PLAZA EN MÓVILES
+   ============================================ */
+
+@media (max-width: 768px) {
+  /* Contenedor que agrupa botón + etiqueta */
+  .mobile-plaza-button-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0px;
+  }
+
+  /* Eliminar márgenes del wrapper del botón */
+  .mobile-plaza-button-group .mobile-plaza-marker {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Reducir espacio entre botón y etiqueta con margin negativo */
+  .mobile-plaza-button-group .plaza-label-tag {
+    margin: 0;
+    margin-top: -20px; /* Ajusta este valor para pegar más o menos la etiqueta */
+  }
+
+  /* Eliminar el efecto aura que opaca los iconos en móviles */
+  .mobile-plaza-marker .attention-aura {
+    display: none;
+  }
+
+  /* Eliminar ondas blancas del botón */
+  .mobile-plaza-marker .attention-button::before {
+    display: none;
+  }
+
+  /* Eliminar twinkle que blanquea los iconos */
+  .mobile-plaza-marker .attention-twinkle::after {
+    display: none;
+  }
+
+  /* Asegurar que los iconos mantengan sus colores originales */
+  .mobile-plaza-marker .attention-button img {
+    filter: none;
+    opacity: 1;
+  }
+
+  /* Fondo del botón más transparente para destacar el icono */
+  .mobile-plaza-marker .attention-button {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    animation: mobilePlazaPulse 2s ease-in-out infinite;
+  }
+
+  /* Animación de pulso sutil para indicar interactividad */
+  @keyframes mobilePlazaPulse {
+    0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    50% {
+      transform: scale(1.05);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  /* Efecto al presionar */
+  .mobile-plaza-marker .attention-button:active {
+    transform: scale(0.92);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    animation: none;
+  }
+
+  /* Deshabilitar modal emergente (MiniInfoCard) en móviles */
+  .mobile-plaza-marker .mini-info-card,
+  .mobile-plaza-marker [class*="mini-info"] {
+    display: none !important;
+    pointer-events: none;
+  }
+
+  /* ============================================
+     ETIQUETAS CON LÍNEAS CONECTORAS (4 segundos)
+     ============================================ */
+
+  /* Contenedor de línea + etiqueta */
+  .plaza-label-connector {
+    pointer-events: none;
+    /* animation: labelFadeInOut 4s ease-in-out forwards; */
+    opacity: 1;
+  }
+
+  /* Línea conectora - base */
+  .plaza-label-line {
+    width: 50px;
+    height: 2px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+
+  /* Etiqueta con nombre de plaza - base */
+  .plaza-label-tag {
+    padding: 6px 12px;
+    background: linear-gradient(135deg, rgba(20,20,20,0.95), rgba(10,10,10,0.95));
+    border-radius: 6px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* Dirección izquierda: línea va hacia la izquierda */
+  .plaza-label-connector[data-line-direction="left"] .plaza-label-line {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    right: 100%;
+    margin-right: 5px;
+    width: 80px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.9));
+  }
+
+  .plaza-label-connector[data-line-direction="left"] .plaza-label-tag {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    right: calc(100% + 115px);
+  }
+
+  /* Dirección derecha: línea va hacia la derecha */
+  .plaza-label-connector[data-line-direction="right"] .plaza-label-line {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 100%;
+    margin-left: 5px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6));
+  }
+
+  .plaza-label-connector[data-line-direction="right"] .plaza-label-tag {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: calc(100% + 55px);
+  }
+
+  /* Animación: aparece, se mantiene, desaparece */
+  @keyframes labelFadeInOut {
+    0% {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    10% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    85% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+}
+
+/* ============================================
+   MEDIA QUERIES PARA LAPTOP - ASCENSOR Y BOTONES
+   (TODAS LAS RESOLUCIONES HP + ESPECÍFICAS)
+   ============================================ */
+
+/* Laptop muy pequeña (1280x800 / 1280x853 - 13.3") */
+@media (min-width: 1024px) and (max-width: 1280px) {
+  /* Ascensor - Lado izquierdo */
+  .elevator-container {
+    left: 15px !important;
+    gap: 10px;
+    padding: 18px 10px;
+  }
+
+  /* Botones de piso */
+  .floor-button {
+    width: 52px;
+    height: 52px;
+    font-size: 18px;
+  }
+
+  /* Conectar línea */
+  .floor-connector-line {
+    height: 22px;
+  }
+
+  /* Botones de subir/bajar */
+  .elevator-button {
+    width: 75px;
+    height: 75px;
+  }
+
+  .elevator-button img {
+    width: 75px;
+    height: 75px;
+  }
+
+  /* Ajuste de posición de botones en desktop */
+  .elevator-button.btn-left {
+    left: 390px !important;
+  }
+
+  .elevator-button.btn-right {
+    right: 380px !important;
+  }
+}
+
+/* Específico: 1280x853 - HP 13" (exacto) */
+@media (min-width: 1280px) and (max-width: 1280px) and (min-height: 850px) and (max-height: 856px) {
+  /* Ascensor - Lado izquierdo */
+  .elevator-container {
+    left: 16px !important;
+    gap: 11px;
+    padding: 19px 11px;
+  }
+
+  /* Botones de piso */
+  .floor-button {
+    width: 54px;
+    height: 54px;
+    font-size: 19px;
+  }
+
+  /* Conectar línea */
+  .floor-connector-line {
+    height: 23px;
+  }
+
+  /* Botones de subir/bajar */
+  .elevator-button {
+    width: 78px;
+    height: 78px;
+  }
+
+  .elevator-button img {
+    width: 78px;
+    height: 78px;
+  }
+
+  /* Ajuste de posición de botones en desktop */
+  .elevator-button.btn-left {
+    left: 395px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+  }
+
+  .elevator-button.btn-right {
+    right: 385px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+  }
+}
+
+/* Laptop pequeña (1366x768 - 13.3" a 14") */
+@media (min-width: 1281px) and (max-width: 1440px) {
+  /* Ascensor - Lado izquierdo */
+  .elevator-container {
+    left: 20px !important;
+    gap: 12px;
+    padding: 20px 12px;
+  }
+
+  /* Botones de piso */
+  .floor-button {
+    width: 55px;
+    height: 55px;
+    font-size: 20px;
+  }
+
+  /* Conectar línea */
+  .floor-connector-line {
+    height: 25px;
+  }
+
+  /* Botones de subir/bajar */
+  .elevator-button {
+    width: 85px;
+    height: 85px;
+  }
+
+  .elevator-button img {
+    width: 85px;
+    height: 85px;
+  }
+
+  /* Ajuste de posición de botones en desktop */
+  .elevator-button.btn-left {
+    left: 420px !important;
+  }
+
+  .elevator-button.btn-right {
+    right: 410px !important;
+  }
+}
+
+/* Específico: 1440x900 - HP 14" (exacto) */
+@media (min-width: 1440px) and (max-width: 1440px) and (min-height: 898px) and (max-height: 902px) {
+  /* Ascensor - Lado izquierdo */
+  .elevator-container {
+    left: 25px !important;
+    gap: 14px;
+    padding: 22px 13px;
+  }
+
+  /* Botones de piso */
+  .floor-button {
+    width: 59px;
+    height: 59px;
+    font-size: 21px;
+  }
+
+  /* Conectar línea */
+  .floor-connector-line {
+    height: 29px;
+  }
+
+  /* Botones de subir/bajar */
+  .elevator-button {
+    width: 92px;
+    height: 92px;
+  }
+
+  .elevator-button img {
+    width: 92px;
+    height: 92px;
+  }
+
+  /* Ajuste de posición de botones en desktop */
+  .elevator-button.btn-left {
+    left: 445px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+  }
+
+  .elevator-button.btn-right {
+    right: 435px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+  }
+}
+
+/* Laptop estándar (1441x900 - 14") */
+@media (min-width: 1441px) and (max-width: 1599px) {
+  /* Ascensor - Lado izquierdo */
+  .elevator-container {
+    left: 25px !important;
+    gap: 14px;
+    padding: 22px 13px;
+  }
+
+  /* Botones de piso */
+  .floor-button {
+    width: 58px;
+    height: 58px;
+    font-size: 21px;
+  }
+
+  /* Conectar línea */
+  .floor-connector-line {
+    height: 28px;
+  }
+
+  /* Botones de subir/bajar */
+  .elevator-button {
+    width: 90px;
+    height: 90px;
+  }
+
+  .elevator-button img {
+    width: 90px;
+    height: 90px;
+  }
+
+  /* Ajuste de posición de botones en desktop */
+  .elevator-button.btn-left {
+    left: 440px !important;
+  }
+
+  .elevator-button.btn-right {
+    right: 430px !important;
+  }
+}
+
+/* Laptop mediana (1600x900 - 15.6") */
+@media (min-width: 1600px) and (max-width: 1919px) {
+  /* Ascensor - Lado izquierdo */
+  .elevator-container {
+    left: 32px !important;
+    gap: 16px;
+    padding: 24px 14px;
+  }
+
+  /* Botones de piso */
+  .floor-button {
+    width: 62px;
+    height: 62px;
+    font-size: 23px;
+  }
+
+  /* Conectar línea */
+  .floor-connector-line {
+    height: 32px;
+  }
+
+  /* Botones de subir/bajar */
+  .elevator-button {
+    width: 100px;
+    height: 100px;
+  }
+
+  .elevator-button img {
+    width: 100px;
+    height: 100px;
+  }
+
+  /* Ajuste de posición de botones en desktop */
+  .elevator-button.btn-left {
+    left: 475px !important;
+  }
+
+  .elevator-button.btn-right {
+    right: 465px !important;
+  }
+}
+
+/* Laptop Full HD (1920x1080 - 15.6" a 17") */
+@media (min-width: 1920px) and (max-width: 2559px) {
+  /* Ascensor - Lado izquierdo */
+  .elevator-container {
+    left: 40px !important;
+    gap: 18px;
+    padding: 28px 16px;
+    margin-top: 60px !important;
+  }
+
+  /* Botones de piso */
+  .floor-button {
+    width: 68px;
+    height: 68px;
+    font-size: 26px;
+  }
+
+  /* Conectar línea */
+  .floor-connector-line {
+    height: 38px;
+  }
+
+  /* Botones de subir/bajar */
+  .elevator-button {
+    width: 110px;
+    height: 110px;
+  }
+
+  .elevator-button img {
+    width: 110px;
+    height: 110px;
+  }
+
+  /* Ajuste de posición de botones en desktop - más separados */
+  .elevator-button.btn-left {
+    left: 520px !important;
+  }
+
+  .elevator-button.btn-right {
+    right: 510px !important;
+  }
+}
+
+/* Laptop 2K (2560x1440 - Monitor externo) */
+@media (min-width: 2560px) and (max-width: 3839px) {
+  /* Ascensor - Lado izquierdo */
+  .elevator-container {
+    left: 50px !important;
+    gap: 20px;
+    padding: 32px 18px;
+  }
+
+  /* Botones de piso */
+  .floor-button {
+    width: 75px;
+    height: 75px;
+    font-size: 28px;
+  }
+
+  /* Conectar línea */
+  .floor-connector-line {
+    height: 44px;
+  }
+
+  /* Botones de subir/bajar */
+  .elevator-button {
+    width: 120px;
+    height: 120px;
+  }
+
+  .elevator-button img {
+    width: 120px;
+    height: 120px;
+  }
+
+  /* Ajuste de posición de botones en desktop */
+  .elevator-button.btn-left {
+    left: 580px !important;
+  }
+
+  .elevator-button.btn-right {
+    right: 570px !important;
+  }
+}
+
+/* Laptop 1920x1080 - HP escritorio */
+@media (min-width: 1920px) and (max-width: 1920px) and (min-height: 1078px) and (max-height: 1082px) {
+  /* Ascensor - Lado izquierdo */
+  .elevator-container {
+    left: 15px !important;
+    gap: 18px;
+    padding: 28px 16px;
+    margin-top: 60px !important;
+  }
+
+  /* Botones de piso */
+  .floor-button {
+    width: 68px;
+    height: 68px;
+    font-size: 26px;
+  }
+
+  /* Conectar línea */
+  .floor-connector-line {
+    height: 38px;
+  }
+
+  /* Botones de subir/bajar */
+  .elevator-button {
+    width: 110px;
+    height: 110px;
+  }
+
+  .elevator-button img {
+    width: 110px;
+    height: 110px;
+  }
+
+  /* Ajuste de posición de botones en desktop */
+  .elevator-button.btn-left {
+    left: 430px !important;
+    top: 80% !important;
+    transform: translateY(-50%) !important;
+  }
+
+  .elevator-button.btn-right {
+    right: 420px !important;
+    top: 80% !important;
+    transform: translateY(-50%) !important;
+  }
+}
+
+/* Laptop 4K (3840x2160 - Monitor ultra-wide) */
+@media (min-width: 3840px) {
+  /* Ascensor - Lado izquierdo */
+  .elevator-container {
+    left: 70px !important;
+    gap: 24px;
+    padding: 38px 20px;
+  }
+
+  /* Botones de piso */
+  .floor-button {
+    width: 85px;
+    height: 85px;
+    font-size: 32px;
+  }
+
+  /* Conectar línea */
+  .floor-connector-line {
+    height: 52px;
+  }
+
+  /* Botones de subir/bajar */
+  .elevator-button {
+    width: 135px;
+    height: 135px;
+  }
+
+  .elevator-button img {
+    width: 135px;
+    height: 135px;
+  }
+
+  /* Ajuste de posición de botones en desktop - mucho más separados */
+  .elevator-button.btn-left {
+    left: 650px !important;
+  }
+
+  .elevator-button.btn-right {
+    right: 640px !important;
+  }
+}
+
+/* ============================================
+   ESPECÍFICO: iPhone SE (375px - 390px)
+   ============================================ */
+
+@media (max-width: 390px) {
+  /* Ascensor reducido y compacto para SE */
+  .elevator-container {
+    gap: 6px !important;
+    padding: 6px 10px !important;
+    border-radius: 6px !important;
+    bottom: 15px !important;
+  }
+
+  /* Botones de piso 1 y 2 - Muy reducidos para SE */
+  .floor-button {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 11px !important;
+    border-radius: 4px !important;
+    border: 1px solid rgba(244, 197, 66, 0.7) !important;
+  }
+
+  /* Línea conectora en SE */
+  .floor-connector-line {
+    height: 8px !important;
+  }
+
+  /* Botones de flecha (subir/bajar) muy pequeños en SE */
+  .elevator-button {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .elevator-button img {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
+
+/* ============================================
+   ESPECÍFICO: iPhone SE (375px - 390px)
+   ============================================ */
+
+@media (max-width: 390px) {
+  /* Ascensor reducido y proporcional para SE */
+  .elevator-container {
+    gap: 8px !important;
+    padding: 8px 12px !important;
+    border-radius: 8px !important;
+    bottom: 20px !important;
+  }
+
+  /* Botones de piso 1 y 2 - Reducidos para SE */
+  .floor-button {
+    width: 38px !important;
+    height: 38px !important;
+    font-size: 13px !important;
+    border-radius: 5px !important;
+  }
+
+  /* Línea conectora en SE */
+  .floor-connector-line {
+    height: 12px !important;
+  }
+
+  /* Botones de flecha (subir/bajar) proporcionales en SE */
+  .elevator-button {
+    width: 45px !important;
+    height: 45px !important;
+  }
+
+  .elevator-button img {
+    width: 45px !important;
+    height: 45px !important;
+  }
+}

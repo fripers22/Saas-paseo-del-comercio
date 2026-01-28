@@ -1,0 +1,462 @@
+/* ===== CONTENEDOR PRINCIPAL ===== */
+.storeShowcaseContainer {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* ===== IMAGEN DE FACHADA (ancho completo) ===== */
+.facadeImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ===== CAPA DE TIENDAS (sobre la imagen) ===== */
+.storesLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  overflow: visible;
+}
+
+/* ===== POSICIONES DE LAS 4 TIENDAS ===== 
+   
+   Para ajustar las posiciones, cambia los valores de:
+   - top: posicion vertical (0% arriba, 100% abajo)
+   - left: posicion horizontal (0% izquierda, 100% derecha)  
+   - width: ancho de cada tienda
+   - height: alto de cada tienda
+   
+   ================================================ */
+
+.storeSlot {
+  position: absolute;
+}
+
+/* Desktop: 4 tiendas en la fachada */
+.slot1 {
+  top: 21.3%;
+  left: 1%;
+  width: 22.5%;
+  height: 13.5%;
+}
+
+.slot2 {
+  top: 21%;
+  left: 26.3%;
+  width: 22.5%;
+  height: 14%;
+}
+
+.slot3 {
+  top: 21%;
+  left: 52%;
+  width: 22.5%;
+  height: 14%;
+}
+
+.slot4 {
+  top: 21%;
+  left: 77%;
+  width: 22.5%;
+  height: 14%;
+}
+
+/* ===== TARJETA DE TIENDA ===== */
+.storeCard {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e8e9eb 100%);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(212, 175, 55, 0.3);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.storeCard:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  border-color: rgba(212, 175, 55, 0.6);
+}
+
+/* ===== LOGO DE LA TIENDA ===== */
+.storeLogoContainer {
+  flex-shrink: 0;
+  width: 90px;
+  height: 90px;
+  background: transparent; /* Fondo transparente en lugar de blanco */
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: none; /* Sin sombra para mantener la transparencia */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.storeLogo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2)); /* Sombra suave para que el logo resalte */
+}
+
+.storeLogoPlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #d4af37 0%, #f9d857 100%);
+  border-radius: 6px;
+  font-size: 20rem;
+  font-weight: bold;
+  color: #2b2b2b;
+}
+
+/* ===== NOMBRE DE LA TIENDA ===== */
+.storeInfo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.storeName {
+  margin: 0;
+  font-size: 2rem;  /* ⬅️ AQUÍ: Ajusta el tamaño de la fuente (1rem - 3rem) */
+  font-weight: 700;
+  color: #1a1a1a;
+  line-height: 1.3;
+  text-align: center;
+  
+  /* Permitir 2 líneas de texto */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;  /* Máximo 2 líneas */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  width: 100%;
+  padding: 0 0.5rem;  /* Espaciado lateral */
+}
+
+/* ===== BOTONES DE NAVEGACION ===== */
+.navButton {
+  position: absolute;
+  top: 75%;
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #000000;
+  border: 2px solid var(--color-accent-gold);
+  color: var(--color-accent-gold);
+  font-size: 2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.navButton:hover:not(:disabled) {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.navButton:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.navButtonLeft {
+  left: 50%;
+  transform: translate(-65px, -50%);
+}
+
+.navButtonRight {
+  left: 50%;
+  transform: translate(15px, -50%);
+}
+
+.navButton:hover:not(:disabled).navButtonLeft {
+  transform: translate(-65px, -50%) scale(1.1);
+}
+
+.navButton:hover:not(:disabled).navButtonRight {
+  transform: translate(15px, -50%) scale(1.1);
+}
+
+/* ===== INDICADORES DE PAGINA ===== */
+.indicators {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.75rem;
+  z-index: 20;
+}
+
+.indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--overlay-medium);
+  border: 2px solid var(--color-accent-gold);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.indicator:hover {
+  background: var(--color-accent-gold-dark);
+  transform: scale(1.2);
+}
+
+.indicatorActive {
+  background: var(--color-accent-gold);
+  border-color: var(--color-accent-gold);
+  transform: scale(1.3);
+}
+
+/* ===== ESTADO VACIO ===== */
+.storeShowcaseEmpty {
+  text-align: center;
+  padding: 8rem 2rem 5rem;
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+  font-style: italic;
+  transition: var(--theme-transition);
+}
+
+/* ===== RESPONSIVE - Tablets y móviles (<768px) ===== */
+@media (max-width: 768px) {
+  /* Ocultar imagen de fachada en móviles */
+  .facadeImage {
+    display: none;
+  }
+  
+  /* Convertir storesLayer a diseño normal (no absolute) */
+  .storesLayer {
+    position: static;
+    padding: 2.1rem 1rem 2rem;
+    background: transparent;
+  }
+  
+  /* Convertir slot a diseño de tarjeta normal */
+  .storeSlot {
+    position: static;
+    transform: none;
+    width: 100%;
+    height: auto;
+    margin-bottom: 1.5rem;
+  }
+  
+  .slot1 {
+    position: static;
+    transform: none;
+    width: 100%;
+    left: auto;
+    top: auto;
+  }
+  
+  /* Ocultar slots 2, 3, 4 en móvil */
+  .slot2,
+  .slot3,
+  .slot4 {
+    display: none;
+  }
+  
+  /* Tarjeta visible como card normal */
+  .storeCard {
+    padding: 1.5rem;
+    flex-direction: row;
+    gap: 1.5rem;
+    min-height: 120px;
+  }
+  
+  .storeLogoContainer {
+    width: 110px;
+    height: 110px;
+  }
+  
+  .storeName {
+    font-size: 2.25rem;
+  }
+  
+  .navButton {
+    width: 50px;
+    height: 50px;
+    font-size: 1.75rem;
+    top: 255%; /* ← Ajusta esta posición vertical para tablets/móviles */
+  }
+}
+
+/* ===== RESPONSIVE - M\u00f3viles grandes (480px - 640px) ===== */
+@media (max-width: 640px) {
+  .storesLayer {
+    padding: 1.75rem 0.75rem 1.5rem;
+  }
+  
+  .storeCard {
+    padding: 1.25rem;
+    gap: 1rem;
+  }
+  
+  .storeLogoContainer {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .storeName {
+    font-size: 2rem;
+  }
+  
+  .storeLogoPlaceholder {
+    font-size: 1.5rem;
+  }
+  
+  .navButton {
+    width: 45px;
+    height: 45px;
+    font-size: 1.5rem;
+  }
+}
+
+/* ===== RESPONSIVE - Móviles (<480px) ===== */
+@media (max-width: 480px) {
+  .storesLayer {
+    padding: 1.5rem 0.5rem 1rem;
+  }
+  
+  .storeCard {
+    padding: 1rem;
+    gap: 0.85rem;
+    flex-direction: row;
+  }
+  
+  .storeLogoContainer {
+    width: 90px;
+    height: 90px;
+  }
+  
+  .storeName {
+    font-size: 1.75rem;
+  }
+  
+  .storeInfo {
+    flex: 1;
+  }
+  
+  .storeLogoPlaceholder {
+    font-size: 1.25rem;
+  }
+  
+  .navButton {
+    width: 44px;
+    height: 44px;
+    font-size: 1.35rem;
+    top: 205%;
+    background: #000000;
+    border: 2px solid var(--color-accent-gold);
+    color: var(--color-accent-gold);
+    transition: none;
+    pointer-events: auto;
+  }
+  
+  .navButton:hover:not(:disabled) {
+    background: #000000;
+    color: var(--color-accent-gold);
+    transform: none;
+  }
+  
+  .navButton:disabled {
+    opacity: 0.3;
+  }
+  
+  .navButtonLeft {
+    left: 50%;
+    transform: translate(-60px, -50%);
+  }
+  
+  .navButtonRight {
+    left: 50%;
+    transform: translate(16px, -50%);
+  }
+  
+  .navButton:hover:not(:disabled).navButtonLeft {
+    transform: translate(-60px, -50%);
+  }
+
+  .navButton:hover:not(:disabled).navButtonRight {
+    transform: translate(16px, -50%);
+  }
+  
+  .indicators {
+    position: relative;
+    bottom: auto;
+    margin-top: 1rem;
+    justify-content: center;
+  }
+  
+  .indicator {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* ===== TOUCH SUPPORT ===== */
+@media (hover: none) and (pointer: coarse) {
+  .storeShowcaseContainer {
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .navButton {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  
+  @media (min-width: 769px) {
+    .navButton:active {
+      transform: translateY(-50%) scale(0.95);
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .navButton:active {
+      transform: scale(0.95);
+    }
+  }
+  
+  .indicator {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .indicator::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: inherit;
+  }
+}

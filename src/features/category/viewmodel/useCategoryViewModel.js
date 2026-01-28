@@ -2,64 +2,104 @@
  * Category ViewModel Hook
  * 
  * Hook personalizado que maneja la lógica de negocio y datos para las páginas de categoría.
- * Proporciona tiendas, productos y funcionalidad de filtrado para categorías de tecnología y comida.
+ * Proporciona tiendas y productos integrados con Supabase para datos dinámicos.
  * 
  * Funcionalidades principales:
- * - Determina automáticamente si es categoría de comida o tecnología
- * - Carga los datos apropiados desde los módulos de datos
+ * - Determina automáticamente la categoría según el nombre
+ * - Carga tiendas desde Supabase filtradas por categoría
+ * - Carga productos desde Supabase de forma asíncrona
  * - Filtra productos por tienda seleccionada
  * - Proporciona productos destacados para el slider
  * - Formatea precios en pesos colombianos (COP)
  * 
- * @param {string} categoryName - Identificador de categoría ('tecnologia' o 'comida')
+ * @param {string} categoryName - Identificador de categoría
  * @param {string} categoryIcon - Icono emoji para mostrar en el header
  * @returns {Object} Datos de categoría y valores computados (stores, products, handlers)
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 
-// Importar datos de tiendas y productos desde módulos separados
-import { techStores } from '../data/techStores';       // 10 tiendas de tecnología
-import { techProducts } from '../data/techProducts';   // 27 productos tecnológicos
-import { foodStores } from '../data/foodStores';       // 10 tiendas de comida
-import { foodProducts } from '../data/foodProducts';   // 25 productos de comida
+// Importar funciones de servicio de productos desde CardsProductos
+import {
+  getProductsByCategory,
+  getProductsByStore as getProductsByStoreService,
+  PRODUCT_CATEGORIES,
+} from '../../../shared/data/CardsProductos';
+
+// Importar servicio de tiendas
+import {
+  getStoresByCategory,
+} from '../../../shared/data/BannerTienda';
 
 /**
- * Función helper que determina si una categoría es de comida basándose en palabras clave
- * Permite flexibilidad en los nombres de categoría (soporta español e inglés)
+ * Función helper que normaliza el nombre de categoría para búsquedas
+ * Ya no hace mapeos hardcodeados, usa el nombre real de la categoría
  * 
- * @param {string} categoryName - Nombre de la categoría a evaluar
- * @returns {boolean} true si la categoría es de comida, false si no
+ * @param {string} categoryName - Nombre de la categoría
+ * @returns {string} nombre de categoría normalizado
  */
-const isFoodCategory = (categoryName) => {
-  const foodKeywords = ['comida', 'food', 'restaurant', 'plazoleta', 'comidas'];
-  return foodKeywords.some(keyword => 
-    categoryName?.toLowerCase().includes(keyword)
-  );
+const normalizeCategoryName = (categoryName) => {
+  // Solo retornar el nombre como viene, sin transformaciones
+  return categoryName || '';
 };
 
 export function useCategoryViewModel(categoryName, categoryIcon) {
   // Estado para la tienda actualmente seleccionada (null = ninguna seleccionada)
   const [selectedStore, setSelectedStore] = useState(null);
   
-  // Estado de carga (para futuras llamadas asíncronas si se necesitan)
-  const [isLoading, setIsLoading] = useState(false);
+  // Estado de carga para llamadas asíncronas a Supabase
+  const [isLoading, setIsLoading] = useState(true);
+  
+  // Estado para almacenar productos cargados desde Supabase
+  const [allProducts, setAllProducts] = useState([]);
+  
+  // Estado para almacenar tiendas cargadas desde Supabase
+  const [stores, setStores] = useState([]);
+  
+  // 🔒 Prevenir race conditions en cargas duplicadas
+  const loadingRef = useRef(false);
+  const loadedCategoryRef = useRef(null);
 
-  // Determinar si es categoría de comida o tecnología usando la función helper
-  // useMemo evita recalcular en cada render si categoryName no cambia
-  const isFood = useMemo(() => isFoodCategory(categoryName), [categoryName]);
+  // Usar el nombre de categoría directamente sin mapeos
+  const categoryType = useMemo(() => normalizeCategoryName(categoryName), [categoryName]);
+  
+  // Variable booleana para saber si es categoría de comida (por compatibilidad)
+  const isFood = categoryType?.toLowerCase().includes('comida') || categoryType?.toLowerCase().includes('alimento');
 
-  // Obtener las tiendas apropiadas según el tipo de categoría
-  // useMemo cachea el resultado para evitar recálculos innecesarios
-  const stores = useMemo(() => {
-    return isFood ? foodStores : techStores;
-  }, [isFood]);
+  // Efecto para cargar tiendas y productos desde Supabase cuando cambia la categoría
+  useEffect(() => {
+    const loadData = async () => {
+      // 🔒 Prevenir múltiples llamadas simultáneas para la misma categoría
+      if (loadingRef.current && loadedCategoryRef.current === categoryType) {
+        return;
+      }
+      
+      loadingRef.current = true;
+      loadedCategoryRef.current = categoryType;
+      setIsLoading(true);
+      
+      try {
+        // Cargar TODOS los productos de la plazoleta (límite alto para cubrir plazoletas grandes)
+        // El cache de 15 minutos optimiza consultas repetidas
+        const [tiendas, products] = await Promise.all([
+          getStoresByCategory(categoryType),
+          getProductsByCategory(categoryType, { limit: 500 }) // ✅ Límite alto para plazoletas con muchos productos
+        ]);
+        
+        setStores(tiendas);
+        setAllProducts(products);
+      } catch (error) {
+        console.error('Error al cargar datos de categoría:', error);
+        setStores([]);
+        setAllProducts([]);
+      } finally {
+        setIsLoading(false);
+        loadingRef.current = false;
+      }
+    };
 
-  // Obtener todos los productos de la categoría actual
-  // Estos se usan como fuente base para filtrar y mostrar
-  const allProducts = useMemo(() => {
-    return isFood ? foodProducts : techProducts;
-  }, [isFood]);
+    loadData();
+  }, [categoryType]);
 
   // Obtener productos para mostrar, filtrados por tienda si hay una seleccionada
   // Si selectedStore es null, muestra todos los productos de la categoría
@@ -88,14 +128,14 @@ export function useCategoryViewModel(categoryName, categoryIcon) {
   // Actualmente solo registra el clic en consola
   // TODO: Implementar apertura de modal de producto
   const handleProductClick = (product) => {
-    console.log('Producto seleccionado:', product);
+    // Sin acción por ahora
   };
 
   // Handler para cuando se hace clic en una tienda
   // Actualmente solo registra el clic en consola
   // TODO: Implementar navegación a página de tienda
   const handleStoreClick = (store) => {
-    console.log('Tienda seleccionada:', store);
+    // Sin acción por ahora
   };
 
   // Handler para el botón de retroceso

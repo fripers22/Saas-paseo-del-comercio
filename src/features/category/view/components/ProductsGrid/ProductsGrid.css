@@ -1,50 +1,197 @@
 .products-grid-section {
   padding: 2.5rem 2rem;
-  background: linear-gradient(180deg, #2a2a2a 0%, #252525 100%);
+  background: var(--color-bg-secondary);
   flex: 1;
+  transition: var(--theme-transition);
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Overlay oscuro para reducir intensidad de la imagen de fondo en tema oscuro */
+:root[data-theme='dark'] .products-grid-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.products-grid-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+/* Tema oscuro - fondo negro claro para el contenedor */
+:root[data-theme='dark'] .products-grid-container {
+  background: rgba(45, 45, 45, 0.95);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
 }
 
 .products-grid-title {
   font-size: 1.4rem;
   font-weight: 700;
-  color: #c9a227;
+  color: var(--color-accent-gold);
   margin: 0 0 2rem 0;
   text-transform: uppercase;
   letter-spacing: 5px;
   text-align: center;
   font-family: 'Playfair Display', 'Georgia', serif;
-  background: #1a1a1a;
+  background: #3a3a3a;
   padding: 0.75rem 2rem;
-  border-radius: 0;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
   display: block;
   width: 100%;
+  transition: var(--theme-transition);
 }
 
 .products-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.5rem;
-  max-width: 1400px;
-  margin: 0 auto;
+  gap: 1rem;
+  width: 100%;
 }
 
-@media (min-width: 640px) {
+/* ===== RESPONSIVE - Desktop grande (1280px+) ===== */
+@media (min-width: 1280px) {
   .products-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+  
+  .products-grid-section {
+    padding: 3rem 2rem;
   }
 }
 
-@media (min-width: 960px) {
+/* ===== RESPONSIVE - Desktop (960px - 1280px) ===== */
+@media (min-width: 960px) and (max-width: 1279px) {
   .products-grid {
     grid-template-columns: repeat(4, 1fr);
     gap: 1.75rem;
   }
+  
+  .products-grid-section {
+    padding: 2.5rem 2rem;
+  }
 }
 
-@media (min-width: 1280px) {
+/* ===== RESPONSIVE - Tablet grande (768px - 960px) ===== */
+@media (min-width: 768px) and (max-width: 959px) {
   .products-grid {
-    grid-template-columns: repeat(5, 1fr);
-    gap: 2rem;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+  
+  .products-grid-section {
+    padding: 2.25rem 1.5rem;
+  }
+  
+  .products-grid-title {
+    font-size: 1.3rem;
+    padding: 0.65rem 1.75rem;
+  }
+}
+
+/* ===== RESPONSIVE - Tablet (640px - 768px) ===== */
+@media (min-width: 640px) and (max-width: 767px) {
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+  
+  .products-grid-section {
+    padding: 2rem 1.25rem;
+  }
+  
+  .products-grid-title {
+    font-size: 1.2rem;
+    padding: 0.6rem 1.5rem;
+    letter-spacing: 3px;
+  }
+}
+
+/* ===== RESPONSIVE - Móvil grande (480px - 640px) ===== */
+@media (min-width: 480px) and (max-width: 639px) {
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+  }
+  
+  .products-grid-section {
+    padding: 1.75rem 0;
+  }
+  
+  .products-grid-container {
+    max-width: 100%;
+    padding: 2rem 0.5rem;
+  }
+  
+  .products-grid-title {
+    font-size: 1.1rem;
+    padding: 0.55rem 1.25rem;
+    letter-spacing: 2px;
+  }
+}
+
+/* ===== RESPONSIVE - Móvil (<480px) ===== */
+@media (max-width: 479px) {
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0;
+    width: 100%;
+  }
+  
+  .products-grid-section {
+    padding: 1.5rem 0;
+  }
+  
+  .products-grid-container {
+    max-width: 100%;
+    width: 100%;
+    padding: 2rem 0.35rem;
+  }
+  
+  .products-grid-title {
+    font-size: 1rem;
+    padding: 0.5rem 1rem;
+    letter-spacing: 1px;
+    margin-bottom: 1.5rem;
+  }
+}
+
+/* ===== RESPONSIVE - iPhone y pantallas muy pequeñas (< 400px) ===== */
+@media (max-width: 399px) {
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0;
+  }
+  
+  .products-grid-section {
+    padding: 1.25rem 0;
+  }
+  
+  .products-grid-container {
+    padding: 2rem 0.25rem;
+  }
+}
+
+/* ===== TOUCH OPTIMIZATION ===== */
+@media (hover: none) and (pointer: coarse) {
+  .products-grid {
+    /* Optimizado para scroll táctil suave */
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
   }
 }

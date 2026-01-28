@@ -1,0 +1,72 @@
+/**
+ * 🎨 VARIABLES DE TEMA ELEGANTE - Negro, Dorado y Blanco
+ * Sistema de design tokens para SHEIN Dashboard
+ */
+
+:root {
+  /* Colores principales - Paleta elegante */
+  --shein-primary: #d4af37;        /* Dorado elegante */
+  --shein-secondary: #b8860b;      /* Dorado oscuro */
+  --shein-accent: #f4e4a0;         /* Dorado claro */
+  --shein-dark: #1a1a1a;          /* Negro profundo */
+  --shein-darker: #0d0d0d;        /* Negro más oscuro */
+  --shein-light: #2d2d2d;         /* Gris oscuro */
+  --shein-lighter: #f8f8f8;       /* Blanco roto */
+  --shein-white: #ffffff;         /* Blanco puro */
+  --shein-black: #000000;         /* Negro puro */
+  
+  /* Colores de estado */
+  --shein-success: #28a745;
+  --shein-warning: #ffc107;
+  --shein-error: #dc3545;
+  --shein-info: #17a2b8;
+  
+  /* Tipografía */
+  --shein-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --shein-font-size-xs: 0.75rem;
+  --shein-font-size-sm: 0.875rem;
+  --shein-font-size-md: 1rem;
+  --shein-font-size-lg: 1.125rem;
+  --shein-font-size-xl: 1.25rem;
+  --shein-font-size-xxl: 1.5rem;
+  
+  /* Espaciado */
+  --shein-spacing-xs: 0.25rem;
+  --shein-spacing-sm: 0.5rem;
+  --shein-spacing-md: 1rem;
+  --shein-spacing-lg: 1.5rem;
+  --shein-spacing-xl: 2rem;
+  --shein-spacing-xxl: 3rem;
+  
+  /* Bordes y sombras */
+  --shein-radius-sm: 8px;
+  --shein-radius-md: 12px;
+  --shein-radius-lg: 16px;
+  --shein-radius-xl: 20px;
+  --shein-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --shein-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.15);
+  --shein-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.2);
+  --shein-shadow-xl: 0 16px 64px rgba(0, 0, 0, 0.25);
+  
+  /* Animaciones */
+  --shein-transition-fast: 0.15s ease-out;
+  --shein-transition-normal: 0.25s ease-out;
+  --shein-transition-slow: 0.35s ease-out;
+}
+
+/* 🌐 MEJORAS DE ACCESIBILIDAD */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-contrast: high) {
+  :root {
+    --shein-dark: #000;
+    --shein-light: #333;
+    --shein-primary: #ff7aa2;
+  }
+}

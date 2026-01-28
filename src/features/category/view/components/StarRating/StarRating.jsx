@@ -1,4 +1,4 @@
-import './StarRating.css';
+// CSS importado en _app.jsx
 
 export function StarRating({ rating = 0, maxStars = 5, showCount = false, count = 0 }) {
   const stars = [];

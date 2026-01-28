@@ -1,0 +1,193 @@
+/**
+ * Utilidades para validación y formateo de números de WhatsApp
+ * Incluye validación de códigos de país y conversión a URLs wa.me
+ */
+
+/**
+ * Códigos de país válidos soportados
+ * Formato: { código: 'nombre del país' }
+ */
+export const VALID_COUNTRY_CODES = {
+  '1': 'USA/Canadá',
+  '34': 'España',
+  '51': 'Perú',
+  '52': 'México',
+  '54': 'Argentina',
+  '56': 'Chile',
+  '57': 'Colombia',
+  '58': 'Venezuela',
+  '593': 'Ecuador',
+  '598': 'Uruguay'
+};
+
+/**
+ * Extrae el código de país de un número de teléfono
+ * @param {string} phone - Número de teléfono (con o sin +)
+ * @returns {string|null} - Código de país o null si no se encuentra
+ */
+export function extractCountryCode(phone) {
+  if (!phone) return null;
+  
+  // Limpiar el número (solo dígitos)
+  const cleaned = phone.replace(/[^\d]/g, '');
+  
+  // Intentar extraer código de país
+  // Probar códigos de 1, 2 y 3 dígitos
+  for (let length = 3; length >= 1; length--) {
+    const code = cleaned.substring(0, length);
+    if (VALID_COUNTRY_CODES[code]) {
+      return code;
+    }
+  }
+  
+  return null;
+}
+
+/**
+ * Valida si un número tiene un código de país válido
+ * @param {string} phone - Número de teléfono a validar
+ * @returns {boolean} - true si el código de país es válido
+ */
+export function isValidCountryCode(phone) {
+  return extractCountryCode(phone) !== null;
+}
+
+/**
+ * Limpia un número de teléfono dejando solo dígitos y el símbolo +
+ * @param {string} phone - Número a limpiar
+ * @returns {string} - Número limpio
+ */
+export function cleanPhoneNumber(phone) {
+  if (!phone) return '';
+  
+  // Mantener solo dígitos y el símbolo +
+  let cleaned = phone.replace(/[^\d+]/g, '');
+  
+  // Asegurar que solo haya un + al inicio
+  if (cleaned.includes('+')) {
+    cleaned = '+' + cleaned.replace(/\+/g, '');
+  }
+  
+  return cleaned;
+}
+
+/**
+ * Extrae el número de teléfono de una URL de WhatsApp
+ * @param {string} url - URL de WhatsApp (https://wa.me/...)
+ * @returns {string|null} - Número extraído o null
+ */
+export function extractPhoneFromURL(url) {
+  if (!url || !url.includes('wa.me/')) return null;
+  
+  try {
+    // Extraer la parte después de wa.me/
+    const match = url.match(/wa\.me\/([^?&#]+)/);
+    if (match && match[1]) {
+      let phone = match[1];
+      // Asegurar que tenga + al inicio
+      if (!phone.startsWith('+')) {
+        phone = '+' + phone;
+      }
+      return phone;
+    }
+  } catch (error) {
+    console.error('Error extrayendo número de URL:', error);
+  }
+  
+  return null;
+}
+
+/**
+ * Valida y formatea un número/URL de WhatsApp
+ * @param {string} input - Número de teléfono o URL de WhatsApp
+ * @returns {object} - { valid: boolean, phone: string|null, url: string|null, error: string|null }
+ */
+export function validateAndFormatWhatsApp(input) {
+  if (!input || !input.trim()) {
+    return {
+      valid: false,
+      phone: null,
+      url: null,
+      error: 'El número de WhatsApp es obligatorio'
+    };
+  }
+  
+  let phone = null;
+  
+  // Caso 1: Es una URL de wa.me
+  if (input.includes('wa.me/')) {
+    phone = extractPhoneFromURL(input);
+    if (!phone) {
+      return {
+        valid: false,
+        phone: null,
+        url: null,
+        error: 'URL de WhatsApp inválida'
+      };
+    }
+  } else {
+    // Caso 2: Es un número de teléfono
+    phone = cleanPhoneNumber(input);
+    
+    // Asegurar que tenga + al inicio
+    if (!phone.startsWith('+')) {
+      phone = '+' + phone;
+    }
+  }
+  
+  // Validar que tenga al menos 10 dígitos (sin contar el +)
+  const digitsOnly = phone.replace(/\D/g, '');
+  if (digitsOnly.length < 10 || digitsOnly.length > 15) {
+    return {
+      valid: false,
+      phone: null,
+      url: null,
+      error: 'El número debe tener entre 10 y 15 dígitos'
+    };
+  }
+  
+  // Validar código de país
+  if (!isValidCountryCode(phone)) {
+    const availableCodes = Object.entries(VALID_COUNTRY_CODES)
+      .map(([code, country]) => `+${code} (${country})`)
+      .join(', ');
+    
+    return {
+      valid: false,
+      phone: null,
+      url: null,
+      error: `Código de país no válido. Códigos aceptados: ${availableCodes}`
+    };
+  }
+  
+  // Generar URL de WhatsApp (sin el símbolo + para evitar problemas de encoding)
+  const phoneForURL = phone.startsWith('+') ? phone.slice(1) : phone;
+  const url = `https://wa.me/${phoneForURL}`;
+  
+  return {
+    valid: true,
+    phone: phone,
+    url: url,
+    error: null
+  };
+}
+
+/**
+ * Formatea un número/URL de WhatsApp a URL wa.me (versión simple)
+ * @param {string} input - Número de teléfono o URL
+ * @returns {string|null} - URL formateada o null si es inválido
+ */
+export function formatToWhatsAppURL(input) {
+  const result = validateAndFormatWhatsApp(input);
+  return result.valid ? result.url : null;
+}
+
+/**
+ * Obtiene el nombre del país a partir de un número
+ * @param {string} phone - Número de teléfono
+ * @returns {string|null} - Nombre del país o null
+ */
+export function getCountryName(phone) {
+  const code = extractCountryCode(phone);
+  return code ? VALID_COUNTRY_CODES[code] : null;
+}

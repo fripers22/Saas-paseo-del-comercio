@@ -9,17 +9,28 @@
  * @param {Function} props.formatPrice - Formatter function for currency display
  * @param {Function} props.onProductClick - Callback when a product is clicked
  * @param {string} props.title - Optional section title (default: 'Productos destacados')
+ * @param {string} props.backgroundImage - Optional background image URL for the section
  */
 
 import ProductCard from '../ProductCard';
-import './ProductsGrid.css';
+// CSS importado en _app.jsx
 
-export function ProductsGrid({ products, formatPrice, onProductClick, title = 'Productos destacados' }) {
+export function ProductsGrid({ products, formatPrice, onProductClick, title = 'Productos destacados', backgroundImage }) {
   return (
-    <section className="products-grid-section">
-      {title && <h2 className="products-grid-title">{title}</h2>}
-      
-      <div className="products-grid">
+    <section 
+      className="products-grid-section"
+      style={backgroundImage ? {
+        backgroundImage: `url(${backgroundImage})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundAttachment: 'fixed'
+      } : {}}
+    >
+      <div className="products-grid-container">
+        {title && <h2 className="products-grid-title">{title}</h2>}
+        
+        <div className="products-grid">
         {products.map((product, index) => (
           <ProductCard
             key={product.id}
@@ -28,6 +39,7 @@ export function ProductsGrid({ products, formatPrice, onProductClick, title = 'P
             onClick={onProductClick}
           />
         ))}
+        </div>
       </div>
     </section>
   );
