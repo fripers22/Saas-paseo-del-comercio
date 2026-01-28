@@ -55,6 +55,17 @@ body:has(.hero-fullscreen) #root {
   }
 }
 
+/* ============================================
+   ESPECÍFICO: iPhone SE (375px - 390px)
+   ============================================ */
+
+@media (max-width: 480px) {
+  /* Permitir que las tarjetas no se corten en móvil */
+  .hero-fullscreen {
+    overflow: visible !important;
+  }
+}
+
 /* Ocultar botón de ciclo en escritorio */
 @media (min-width: 769px) {
   .mcb-toggle { 
@@ -801,5 +812,82 @@ body:has(.hero-fullscreen) #root {
 
   .elevator-button.btn-right {
     right: 640px !important;
+  }
+}
+
+/* ============================================
+   ESPECÍFICO: iPhone SE (375px - 390px)
+   ============================================ */
+
+@media (max-width: 390px) {
+  /* Ascensor reducido y compacto para SE */
+  .elevator-container {
+    gap: 6px !important;
+    padding: 6px 10px !important;
+    border-radius: 6px !important;
+    bottom: 15px !important;
+  }
+
+  /* Botones de piso 1 y 2 - Muy reducidos para SE */
+  .floor-button {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 11px !important;
+    border-radius: 4px !important;
+    border: 1px solid rgba(244, 197, 66, 0.7) !important;
+  }
+
+  /* Línea conectora en SE */
+  .floor-connector-line {
+    height: 8px !important;
+  }
+
+  /* Botones de flecha (subir/bajar) muy pequeños en SE */
+  .elevator-button {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .elevator-button img {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
+
+/* ============================================
+   ESPECÍFICO: iPhone SE (375px - 390px)
+   ============================================ */
+
+@media (max-width: 390px) {
+  /* Ascensor reducido y proporcional para SE */
+  .elevator-container {
+    gap: 8px !important;
+    padding: 8px 12px !important;
+    border-radius: 8px !important;
+    bottom: 20px !important;
+  }
+
+  /* Botones de piso 1 y 2 - Reducidos para SE */
+  .floor-button {
+    width: 38px !important;
+    height: 38px !important;
+    font-size: 13px !important;
+    border-radius: 5px !important;
+  }
+
+  /* Línea conectora en SE */
+  .floor-connector-line {
+    height: 12px !important;
+  }
+
+  /* Botones de flecha (subir/bajar) proporcionales en SE */
+  .elevator-button {
+    width: 45px !important;
+    height: 45px !important;
+  }
+
+  .elevator-button img {
+    width: 45px !important;
+    height: 45px !important;
   }
 }

@@ -6,7 +6,7 @@ import PlazaCard from "../PlazaCard";
  * PlazaGrid - Carrusel 3D tipo rueda para las cards de plazas
  * Efecto de perspectiva donde las cards centrales son más grandes
  */
-const PlazaGrid = forwardRef(({ plazas = [], className = "" }, ref) => {
+const PlazaGrid = forwardRef(({ plazas = [], className = "", cardSize = "150px" }, ref) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
@@ -19,6 +19,7 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "" }, ref) => {
     total: plazas.length,
     plazasPerRow,
     maxColumns,
+    cardSize: cardSize,
     plazas: plazas.map(p => ({ id: p.id, name: p.name }))
   });
 
@@ -135,7 +136,11 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "" }, ref) => {
         <div
           key={plaza.id}
           className="plaza-carousel-item"
-          style={getCardStyle(position, rowIndex)}
+          style={{
+            ...getCardStyle(position, rowIndex),
+            width: cardSize,
+            height: cardSize,
+          }}
         >
           <PlazaCard
             id={plaza.id}

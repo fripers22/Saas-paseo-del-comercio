@@ -26,6 +26,8 @@ const HomePage = () => {
 
   // Estados para manejo responsivo y fondo
   const [isMobile, setIsMobile] = useState(false);
+  const [isIphoneSE, setIsIphoneSE] = useState(false);
+  const [deviceType, setDeviceType] = useState('large'); // 'se' | 'small' | 'medium' | 'large'
   const [backgroundImage, setBackgroundImage] = useState("");
   const [pisoActual, setPisoActual] = useState(1);
   const [organizaciones, setOrganizaciones] = useState([]);
@@ -111,8 +113,27 @@ const HomePage = () => {
     if (typeof window === "undefined") return;
 
     const checkMobile = () => {
-      const mobile = window.innerWidth < 768;
+      const width = window.innerWidth;
+      const mobile = width < 768;
+      
+      // Detectar tipo de dispositivo por ancho
+      let device = null;
+      if (width <= 360) {
+        device = 'se'; // Samsung S8+, Pixel base, iPhone SE
+      } else if (width <= 390) {
+        device = 'se'; // iPhone SE, iPhone 12 Pro
+      } else if (width <= 414) {
+        device = 'small'; // iPhone XR, Pixel 7, Samsung S8+
+      } else if (width <= 430) {
+        device = 'medium'; // iPhone 14 Pro Max
+      } else if (width < 768) {
+        device = 'large'; // Tablets pequeñas
+      }
+      
+      const isIphoneSE = width <= 390;
       setIsMobile(mobile);
+      setIsIphoneSE(isIphoneSE);
+      setDeviceType(device);
 
       // En móvil, usar imagen optimizada para móvil
       if (mobile) {
@@ -200,6 +221,121 @@ const HomePage = () => {
     flexDirection: "column",
   };
 
+  // Helper para obtener estilos según dispositivo
+  const getDeviceStyles = () => {
+    const width = window.innerWidth;
+    
+    // Escala proporcional según ancho de pantalla
+    let styles = {
+      padding: "20px",
+      buttonSize: "50px",
+      buttonBorder: "2px",
+      buttonRadius: "6px",
+      fontSize: "18px",
+      elevatorBottom: "108px",
+      elevatorGap: "16px",
+      arrowSize: "80px",
+      cardSize: "280px",
+      cardPadding: "15px",
+      indicatorSize: "8px",
+      indicatorGap: "6px",
+    };
+
+    // Samsung S8+ (360px y menos)
+    if (width <= 360) {
+      styles.padding = "65px";
+      styles.buttonSize = "48px";
+      styles.buttonBorder = "1.5px";
+      styles.buttonRadius = "5px";
+      styles.fontSize = "12px";
+      styles.elevatorBottom = "80px";
+      styles.elevatorGap = "18px";
+      styles.arrowSize = "55px";
+      styles.cardSize = "180px";
+      styles.cardPadding = "30px 18px";
+      styles.indicatorSize = "9px";
+      styles.indicatorGap = "6px";
+    } 
+    // iPhone SE (361-390px) - RANGO EXCLUSIVO
+    else if (width > 360 && width <= 390) {
+      styles.padding = "65px";
+      styles.buttonSize = "24px";
+      styles.buttonBorder = "1.5px";
+      styles.buttonRadius = "5px";
+      styles.fontSize = "12px";
+      styles.elevatorBottom = "65px";;
+      styles.elevatorGap = "18px";
+      styles.arrowSize = "35px";
+      styles.cardSize = "170px";
+      styles.cardPadding = "30px 18px";
+      styles.indicatorSize = "9px";
+      styles.indicatorGap = "6px";
+    } 
+    // iPhone 12 Pro (391-411px) - RANGO EXCLUSIVO
+    else if (width > 390 && width < 412) {
+      styles.padding = "65px";
+      styles.buttonSize = "48px";
+      styles.buttonBorder = "1.5px";
+      styles.buttonRadius = "5px";
+      styles.fontSize = "12px";
+      styles.elevatorBottom = "80px";
+      styles.elevatorGap = "18px";
+      styles.arrowSize = "66px";
+      styles.cardSize = "290px";
+      styles.cardPadding = "30px 18px";
+      styles.indicatorSize = "9px";
+      styles.indicatorGap = "6px";
+    } 
+    // Pixel 7, Samsung S20 (412-413px) - RANGO EXCLUSIVO
+    else if (width >= 412 && width < 414) {
+      styles.padding = "65px";
+      styles.buttonSize = "48px";
+      styles.buttonBorder = "1.5px";
+      styles.buttonRadius = "5px";
+      styles.fontSize = "12px";
+      styles.elevatorBottom = "100px";
+      styles.elevatorGap = "18px";
+      styles.arrowSize = "66px";
+      styles.cardSize = "240px";
+      styles.cardPadding = "30px 18px";
+      styles.indicatorSize = "9px";
+      styles.indicatorGap = "6px";
+    } 
+    // iPhone XR y 14 Pro Max (414px y más)
+    else if (width >= 414) {
+      styles.padding = "65px";
+      styles.buttonSize = "48px";
+      styles.buttonBorder = "1.5px";
+      styles.buttonRadius = "5px";
+      styles.fontSize = "12px";
+      styles.elevatorBottom = "105px";
+      styles.elevatorGap = "18px";
+      styles.arrowSize = "66px";
+      styles.cardSize = "230px";
+      styles.cardPadding = "30px 18px";
+      styles.indicatorSize = "9px";
+      styles.indicatorGap = "6px";
+    }
+
+    return styles;
+  };
+
+  const deviceStyles = getDeviceStyles();
+
+  // Inyectar variables CSS dinámicas para que PlazaGrid las use
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    
+    const width = window.innerWidth;
+    console.log("📱 [DEVICE] Ancho:", width, "Button:", deviceStyles.buttonSize, "Arrow:", deviceStyles.arrowSize, "ElevatorBottom:", deviceStyles.elevatorBottom, "CardSize:", deviceStyles.cardSize);
+    
+    const root = document.documentElement;
+    root.style.setProperty("--device-card-size", deviceStyles.cardSize);
+    root.style.setProperty("--device-card-padding", deviceStyles.cardPadding);
+    root.style.setProperty("--device-indicator-size", deviceStyles.indicatorSize);
+    root.style.setProperty("--device-indicator-gap", deviceStyles.indicatorGap);
+  }, [deviceStyles]);
+
   const backgroundStyle = {
     position: "absolute",
     top: 0,
@@ -226,7 +362,7 @@ const HomePage = () => {
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "flex-start",
-    paddingTop: isMobile ? "20px" : "40px",
+    paddingTop: isMobile ? deviceStyles.padding : "40px",
     boxSizing: "border-box",
     overflow: "visible",
   };
@@ -234,6 +370,30 @@ const HomePage = () => {
   // Estilos responsivos para el ascensor
   const getElevatorContainerStyle = () => {
     if (isMobile) {
+      // iPhone SE - mucho más compacto
+      if (isIphoneSE) {
+        return {
+          position: "absolute",
+          bottom: "15px",
+          left: "50%",
+          transform: "translateX(-50%)",
+          zIndex: 90,
+          display: "flex",
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "6px",
+          padding: "6px 10px",
+          borderRadius: "6px",
+          background: "rgba(240, 230, 215, 0.65)",
+          border: "2px solid rgba(244, 197, 66, 1)",
+          backdropFilter: "blur(8px)",
+          boxShadow: "0 8px 32px rgba(244, 197, 66, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3)",
+          opacity: 0.9,
+          transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+        };
+      }
+      // Otros móviles
       return {
         position: "absolute",
         bottom: "20px",
@@ -366,15 +526,15 @@ const HomePage = () => {
           <div
             className={!isMobile ? "floor-button" : ""}
             style={{
-              width: isMobile ? "50px" : "60px",
-              height: isMobile ? "50px" : "60px",
-              borderRadius: "6px",
+              width: isMobile ? deviceStyles.buttonSize : "60px",
+              height: isMobile ? deviceStyles.buttonSize : "60px",
+              borderRadius: isMobile ? deviceStyles.buttonRadius : "6px",
               backgroundColor: pisoActual === 2 ? "#f4c542" : "rgba(244, 197, 66, 0.25)",
-              border: `2px solid ${pisoActual === 2 ? "#ffd700" : "rgba(244, 197, 66, 0.7)"}`,
+              border: `${isMobile ? deviceStyles.buttonBorder : "2px"} solid ${pisoActual === 2 ? "#ffd700" : "rgba(244, 197, 66, 0.7)"}`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: isMobile ? "18px" : "22px",
+              fontSize: isMobile ? deviceStyles.fontSize : "22px",
               fontWeight: "600",
               color: pisoActual === 2 ? "#1a1a1a" : "rgba(244, 197, 66, 0.85)",
               transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
@@ -414,15 +574,15 @@ const HomePage = () => {
           <div
             className={!isMobile ? "floor-button" : ""}
             style={{
-              width: isMobile ? "50px" : "60px",
-              height: isMobile ? "50px" : "60px",
-              borderRadius: "6px",
+              width: isMobile ? deviceStyles.buttonSize : "60px",
+              height: isMobile ? deviceStyles.buttonSize : "60px",
+              borderRadius: isMobile ? deviceStyles.buttonRadius : "6px",
               backgroundColor: pisoActual === 1 ? "#f4c542" : "rgba(244, 197, 66, 0.25)",
-              border: `2px solid ${pisoActual === 1 ? "#ffd700" : "rgba(244, 197, 66, 0.7)"}`,
+              border: `${isMobile ? deviceStyles.buttonBorder : "2px"} solid ${pisoActual === 1 ? "#ffd700" : "rgba(244, 197, 66, 0.7)"}`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: isMobile ? "18px" : "22px",
+              fontSize: isMobile ? deviceStyles.fontSize : "22px",
               fontWeight: "600",
               color: pisoActual === 1 ? "#1a1a1a" : "rgba(244, 197, 66, 0.85)",
               transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
@@ -534,13 +694,13 @@ const HomePage = () => {
             <div
               style={{
                 position: "absolute",
-                bottom: "108px",
+                bottom: isMobile ? deviceStyles.elevatorBottom : "108px",
                 left: "50%",
                 transform: "translateX(-50%)",
                 zIndex: 100,
                 display: "flex",
                 flexDirection: "row",
-                gap: "16px",
+                gap: isMobile ? deviceStyles.elevatorGap : "16px",
                 alignItems: "center",
                 justifyContent: "center",
               }}
@@ -553,8 +713,8 @@ const HomePage = () => {
                   background: "none",
                   border: "none",
                   cursor: pisoActual === 1 ? "not-allowed" : "pointer",
-                  width: "80px",
-                  height: "80px",
+                  width: isMobile ? deviceStyles.arrowSize : "80px",
+                  height: isMobile ? deviceStyles.arrowSize : "80px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -589,8 +749,8 @@ const HomePage = () => {
                   background: "none",
                   border: "none",
                   cursor: pisoActual === 2 ? "not-allowed" : "pointer",
-                  width: "80px",
-                  height: "80px",
+                  width: isMobile ? deviceStyles.arrowSize : "80px",
+                  height: isMobile ? deviceStyles.arrowSize : "80px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -620,7 +780,7 @@ const HomePage = () => {
           </>
         )}
 
-        <PlazaGrid ref={plazaGridRef} plazas={currentFloorData} />
+        <PlazaGrid ref={plazaGridRef} plazas={currentFloorData} cardSize={deviceStyles.cardSize} />
       </div>
 
       {/* Estilos locales solo para la home */}
