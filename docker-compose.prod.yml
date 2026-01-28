@@ -11,6 +11,9 @@ services:
     container_name: paseo-del-comercio-prod
     ports:
       - "3010:3010"
+    labels:
+      - "traefik.http.services.app.loadbalancer.server.port=3010"
+      - "traefik.http.routers.app.rule=Host(`prueba.paseodelcomercio.com`)"
 
     environment:
       - NODE_ENV=production
