@@ -1,9 +1,6 @@
 /* _business-days.css - Horarios y días de negocio */
-@import '../../../../../shared/styles/variable.css';
 @import '../../../../../shared/styles/animationes.css';
 @import '../../../../../shared/styles/containers.css';
-@import '../../../../../shared/styles/reset.css';
-@import '../../../../../shared/styles/responsive.css';
 
 /* Sección principal con el mismo estilo que las otras secciones */
 .business-days-section {

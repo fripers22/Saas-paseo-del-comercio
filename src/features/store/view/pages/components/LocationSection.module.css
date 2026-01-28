@@ -1,10 +1,7 @@
 /* _location.css - Ubicación y mapa */
 
-@import '../../../../../shared/styles/variable.css';
 @import '../../../../../shared/styles/animationes.css';
 @import '../../../../../shared/styles/containers.css';
-@import '../../../../../shared/styles/reset.css';
-@import '../../../../../shared/styles/responsive.css';
 
 /* ========== UBICACIÓN ========== */
 .location-section {

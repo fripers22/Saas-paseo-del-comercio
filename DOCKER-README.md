@@ -69,6 +69,7 @@ paseo-del-comercio/
 
 ### Comandos principales:
 
+
 | Comando | Descripción | Equivalente manual |
 |---------|-------------|-------------------|
 | `./docker-commands.sh dev` | Iniciar desarrollo con hot reload | `docker-compose -f docker-compose.dev.yml up` |

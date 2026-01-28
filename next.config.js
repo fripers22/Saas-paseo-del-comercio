@@ -3,6 +3,14 @@ const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
 
+  experimental: {
+    // Forzar uso de Webpack
+    webpackBuildWorker: true,
+    // Otras configuraciones
+    optimizeCss: false,
+    // Turbopack está activo por defecto en Next.js 16, lo deshabilitamos
+  },
+
   // Configuración de imágenes optimizadas
   images: {
     formats: ["image/avif", "image/webp"],
