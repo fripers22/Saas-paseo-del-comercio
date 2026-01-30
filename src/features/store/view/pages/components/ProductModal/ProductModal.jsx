@@ -10,7 +10,7 @@
  * - WhatsApp: Opens chat with pre-filled message including product name and price
  * - Instagram: Navigates to store's Instagram profile
  * - Facebook: Navigates to store's Facebook page
- *
+ * Está perfecto para tiendas que desean ofrecer una experiencia de compra fluida y directa.
  * @param {Object} props - Component props
  * @param {Object} props.product - Product object with id, name, description, price, image, rating, reviewCount
  * @param {Object} props.store - Store object with name, whatsapp, instagram, facebook contact info
