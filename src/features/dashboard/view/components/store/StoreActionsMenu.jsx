@@ -29,7 +29,7 @@ export default function StoreActionsMenu({ storeId, onDelete, isDeleting }) {
 
   const handleEdit = () => {
     setIsOpen(false);
-    window.location.href = `/editar-tienda?id=${storeId}`;
+    window.location.href = `/crear-tienda?edit=true&storeId=${storeId}`;
   };
 
   const handleDelete = () => {

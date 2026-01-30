@@ -66,7 +66,7 @@ import "../src/shared/styles/Pagination.css";
 import "../src/store/view/components/CreateProductModal.css";
 
 // 🆕 ESTILOS DE PRODUCTS MODAL (NUEVO FEATURE)
-// ProductDetailModal y ProductModal ahora usan CSS Modules (no importar aquí)
+import "../src/features/products/view/components/ProductDetailModal/ProductDetailModal.css";
 import "../src/features/products/view/components/ProductGallery/ProductGallery.css";
 import "../src/features/products/view/components/ProductInfo/ProductInfo.css";
 
