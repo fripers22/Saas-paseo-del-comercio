@@ -55,6 +55,15 @@ export function CreateStorePage({ initialData = null }) {
   // Modo edición: calculado dinámicamente en cada render (NO usar useState)
   // Esto permite que se actualice cuando initialData cambie
   const isEditMode = !!(initialData?.storeId && initialData?.storeData);
+  
+  // Debug: verificar modo edición
+  useEffect(() => {
+    console.log('🔍 [CreateStorePage] isEditMode:', isEditMode, '| initialData:', { 
+      hasInitialData: !!initialData, 
+      hasStoreId: !!initialData?.storeId,
+      hasStoreData: !!initialData?.storeData 
+    });
+  }, [isEditMode, initialData]);
 
   // Estados
   const [showSuccessModal, setShowSuccessModal] = useState(false);

@@ -41,7 +41,7 @@ export default function StoreHeader({
             {isDarkMode ? <IconSun size={20} /> : <IconMoon size={20} />}
           </button>
           <StoreActionsMenu 
-            storeId={storeData.id_tienda}
+            storeId={storeData.id}
             onDelete={onDeleteStore}
             isDeleting={isDeleting}
           />
@@ -110,7 +110,7 @@ export default function StoreHeader({
             {!isMobile && (
               <div className={styles.desktopActions}>
                 <StoreActionsMenu 
-                  storeId={storeData.id_tienda}
+                  storeId={storeData.id}
                   onDelete={onDeleteStore}
                   isDeleting={isDeleting}
                 />

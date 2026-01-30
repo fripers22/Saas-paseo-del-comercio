@@ -954,9 +954,6 @@ const productStock = cantidad ?? stock ?? null;
             {/* Texto Síguenos en redes sociales */}
             <div style={{
               height: isDesktop ? '120px' : 'auto',
-              opacity: showSocial || !isDesktop ? 1 : 0,
-              transform: showSocial || !isDesktop ? 'translateY(0)' : 'translateY(-20px)',
-              transition: 'all 0.4s ease',
               overflow: 'hidden',
               paddingBottom: '16px'
             }}>
@@ -1146,7 +1143,7 @@ const productStock = cantidad ?? stock ?? null;
           </div>
 
           {/* Contenido de Tabs */}
-          <div className="product-info-tabs-content" style={{ padding: '32px' }}>
+          <div className="product-info-tabs-content" style={{ padding: '15px' }}>
             {/* Tab: Información del Producto */}
             {activeTab === 'informacion' && (
             <div style={{ 
@@ -1385,7 +1382,7 @@ const productStock = cantidad ?? stock ?? null;
               {/* Contenedor Superior: Estadísticas + Formulario */}
               <div className="product-reviews-grid" style={{
                 display: 'grid',
-                gridTemplateColumns: '700px 600px',
+                gridTemplateColumns: '1fr 1fr',
                 gap: '32px'
               }}>
                 {/* Subcontenedor 1: Resumen de Calificaciones */}
