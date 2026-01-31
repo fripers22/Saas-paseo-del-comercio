@@ -495,3 +495,74 @@ git stash pop
 git stash list
 git stash apply stash@{0}
 ```
+
+
+# Comandos necesarios para ejecutar sobre docker
+
+Tener instalado docker y docker-compose:
+
+```bash
+docker --version
+docker-compose --version  # o docker compose version
+```
+
+Ejecutamos el proyecto:
+
+```bash
+sudo docker-compose -f docker-compose.dev.yml up
+
+# O
+sudo ./docker-commands.sh dev
+```
+
+Ahora el proyecto se ejecuta en [localhost:3000](localhost:3000)
+
+Si instalamos nuevas dependencias en el proyecto, hacer:
+
+
+```bash
+sudo docker-compose -f docker-compose.dev.yml down
+
+# O
+sudo ./docker-commands.sh down
+```
+Ahora:
+
+```bash
+sudo docker-compose -f docker-compose.dev.yml build
+
+```
+Y finalmente
+
+```bash
+sudo docker-compose -f docker-compose.dev.yml up
+
+# O
+sudo ./docker-commands.sh dev
+
+```
+
+
+# Comandos necesarios para montaje seguro
+
+Tener instalado docker y docker-compose:
+
+```bash
+docker --version
+docker-compose --version  # o docker compose version
+```
+
+Ahora ejecutamos para asegurar ejecución:
+
+```bash
+npm run build
+# Ejecución manual
+sudo docker-compose -f docker-compose.prod.yml build
+
+# Ejecución automática
+sudo ./docker-commands.sh build
+
+```
+
+
+Si todos los comandos anteriores ejecutan sin problemas *Ya se puede subir al repositorio* o hacer *push a la rama*

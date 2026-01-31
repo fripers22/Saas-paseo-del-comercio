@@ -20,17 +20,16 @@ export default function CrearTienda() {
         setLoading(true);
         setInitializing(true);
         try {
+          console.log('🔍 [CREAR-TIENDA] Cargando tienda ID:', storeId);
+          
           // Obtener datos de la tienda
           const storeResponse = await fetch(`/api/tiendas/${storeId}`);
           const storeResult = await storeResponse.json();
           
+          console.log('🔍 [CREAR-TIENDA] Respuesta de API:', storeResult);
+          
           if (storeResult.success && storeResult.store) {
             const tienda = storeResult.store;
-            
-            // Los datos ya vienen en la respuesta de /api/tiendas/43
-            const etiquetas = tienda.tags || [];
-            const horarios = tienda.businessDays || [];
-            const logoUrl = tienda.logo || tienda.image || null;
             
             // Estructurar datos para el formulario
             const formattedData = {
@@ -38,13 +37,13 @@ export default function CrearTienda() {
               storeData: {
                 name: tienda.nombre || tienda.name || '',
                 description: tienda.descripcion || tienda.description || '',
-                contactEmail: tienda.email || tienda.email_contacto || '',
-                contactPhone: tienda.phone || tienda.telefono_contacto || '',
+                contactEmail: tienda.email || '',
+                contactPhone: tienda.phone || '',
                 location: {
-                  enabled: !!(tienda.direccion || tienda.address),
-                  address: tienda.direccion || tienda.address || ''
+                  enabled: !!(tienda.direccion),
+                  address: tienda.direccion || ''
                 },
-                socialMedia: tienda.redesSociales || tienda.redes_sociales || {
+                socialMedia: tienda.redesSociales || {
                   whatsapp: '',
                   facebook: '',
                   instagram: '',
@@ -52,10 +51,23 @@ export default function CrearTienda() {
                   x: ''
                 }
               },
-              tags: etiquetas,
-              businessDays: horarios,
-              logo: logoUrl
+              tags: tienda.tags || [],
+              businessDays: tienda.businessDays || [],
+              logo: tienda.logo || tienda.image || null
             };
+            
+            console.log('✅ [CREAR-TIENDA] Datos formateados para edición:', {
+              storeId: formattedData.storeId,
+              name: formattedData.storeData.name,
+              description: formattedData.storeData.description,
+              email: formattedData.storeData.contactEmail,
+              phone: formattedData.storeData.contactPhone,
+              address: formattedData.storeData.location.address,
+              socialMedia: formattedData.storeData.socialMedia,
+              tagsCount: formattedData.tags.length,
+              businessDaysCount: formattedData.businessDays.length,
+              hasLogo: !!formattedData.logo
+            });
             
             setStoreData(formattedData);
           } else {
