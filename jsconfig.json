@@ -10,7 +10,27 @@
       "@/pages/*": ["pages/*"],
       "@/styles/*": ["styles/*"],
       "@/public/*": ["public/*"]
-    }
+    },
+    "checkJs": false,
+    "resolveJsonModule": true,
+    "moduleResolution": "node",
+    "skipLibCheck": true
   },
-  "exclude": ["node_modules", ".next", "out"]
+  "exclude": [
+    "node_modules",
+    ".next",
+    "out",
+    "dist",
+    "build",
+    "coverage",
+    "**/*.test.js",
+    "**/*.test.jsx",
+    "__tests__"
+  ],
+  "include": [
+    "src/**/*",
+    "lib/**/*",
+    "components/**/*",
+    "pages/**/*"
+  ]
 }

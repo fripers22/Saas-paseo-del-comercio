@@ -19,8 +19,11 @@ npm run docker:prod  # Docker de producción
 
 ### Linting
 ```bash
-npm run lint         # ESLint via Next.js
-```   
+<<<<<<< HEAD
+npm run lint         # ESLint via Next.js (configurado en next.config.js)
+```
+
+**Nota**: No hay archivo `.eslintrc` separado; Next.js maneja el linting internamente.
 
 
 ### Pruebas (Vitest)
@@ -543,6 +546,7 @@ curl http://localhost:3000/api/health
 4. **ES Modules**: `"type": "module"` en package.json
 5. **Node.js**: Versión >=20.9.0 requerida
 6. **Docker**: Usar Docker Compose con el script helper `./docker-commands.sh` para desarrollo y producción
+7. **Modo Standalone**: Next.js configurado con `output: "standalone"` para optimización de despliegue
 
 ## Comandos GIT Recomendados
 

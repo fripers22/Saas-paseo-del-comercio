@@ -144,8 +144,6 @@ function MyApp({ Component, pageProps }) {
     <ClerkProvider
       localization={esES}
       publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
-      signInUrl="/login"
-      signUpUrl="/registro"
       afterSignOutUrl="/"
       {...pageProps}
     >

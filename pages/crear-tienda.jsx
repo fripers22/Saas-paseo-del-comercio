@@ -13,6 +13,7 @@ export default function CrearTienda() {
 
   useEffect(() => {
     const fetchStoreData = async () => {
+      
       // Solo cargar datos si AMBOS parámetros están presentes: edit=true Y storeId
       // Esto asegura que solo el botón del dashboard active el modo edición
       if (edit === 'true' && storeId) {
@@ -82,7 +83,9 @@ export default function CrearTienda() {
         }
       } else {
         // Si no hay parámetros de edición o están incompletos, asegurar modo creación
+        console.log('🟣 [CrearTienda] Modo CREACIÓN (sin parámetros de edición)');
         if (router.isReady) {
+          console.log('🟣 [CrearTienda] Router listo - Configurando modo creación');
           setStoreData(null);
           setInitializing(false);
         }
@@ -90,12 +93,17 @@ export default function CrearTienda() {
     };
 
     if (router.isReady) {
+      console.log('🟣 [CrearTienda] Router listo - Llamando fetchStoreData');
       fetchStoreData();
+    } else {
+      console.log('🟣 [CrearTienda] Router NO listo aún...');
     }
   }, [router.isReady, edit, storeId]);
 
   // Mostrar pantalla de carga mientras se inicializa o se cargan datos
   if (initializing || loading) {
+    console.log('🟣 [CrearTienda] Mostrando pantalla de carga - initializing:', initializing, '| loading:', loading);
+    
     const backgroundStyle = {
       minHeight: '100vh',
       backgroundImage: isDark 
@@ -144,5 +152,8 @@ export default function CrearTienda() {
     );
   }
 
+  console.log('🟣 [CrearTienda] Render final - Mostrando CreateStorePage');
+  console.log('🟣 [CrearTienda] storeData:', storeData);
+  
   return <CreateStorePage initialData={storeData} />;
 }

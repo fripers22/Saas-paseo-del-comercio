@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { SignIn, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/router";
 import { esES } from "@clerk/localizations";
@@ -9,14 +9,24 @@ export default function Login() {
   const { isSignedIn, isLoaded } = useUser();
   const router = useRouter();
   const { isDark } = useTheme();
+  const hasRedirected = useRef(false);
 
   useEffect(() => {
-    if (isLoaded && isSignedIn) {
-      router.replace("/");
+    // Solo ejecutar la redirección una vez
+    if (isLoaded && isSignedIn && !hasRedirected.current) {
+      hasRedirected.current = true;
+      // Si hay redirect_url en query params, usar esa
+      // Si no, redirigir a home
+      const redirectUrl = router.query.redirect_url || "/";
+      // Usar replace para evitar que el usuario pueda volver atrás al login
+      router.replace(redirectUrl);
     }
   }, [isLoaded, isSignedIn, router]);
-
-  if (!isLoaded) return null;
+  
+  // No mostrar nada mientras carga o si ya está logueado (evitar parpadeo)
+  if (!isLoaded || isSignedIn) {
+    return null;
+  }
 
   return (
     <>
@@ -37,7 +47,6 @@ export default function Login() {
               <div className="rotating-border-inner">
                 <SignIn
                   routing="hash"
-                  signInForceRedirectUrl="/"
                   localization={esES}
                   appearance={{
                     variables: {

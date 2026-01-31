@@ -3,6 +3,7 @@ const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
 
+
   experimental: {
     // Forzar uso de Webpack
     webpackBuildWorker: true,

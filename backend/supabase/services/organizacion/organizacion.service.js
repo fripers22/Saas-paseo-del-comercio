@@ -263,28 +263,11 @@ export async function getAllOrganizacionesConImagenes(options = {}) {
   try {
     const { tipo, limit = 20, anfitrion_id } = options;
 
-    console.log('🔍 [organizacion.service] getAllOrganizacionesConImagenes llamado con:', {
-      tipo,
-      limit,
-      anfitrion_id,
-      anfitrion_id_type: typeof anfitrion_id
-    });
-
     // 1. Obtener todas las organizaciones
     const organizacionesDB = await OrganizacionModel.getAllOrganizaciones({
       tipo: tipo,
       limit: limit,
       anfitrion_id: anfitrion_id
-    });
-
-    console.log('📋 [organizacion.service] Organizaciones obtenidas de BD:', organizacionesDB.length);
-    organizacionesDB.forEach((org, index) => {
-      console.log(`   Org ${index}:`, {
-        id: org.id,
-        nombre: org.nombre,
-        anfitrion_id: org.anfitrion_id,
-        anfitrion_id_type: typeof org.anfitrion_id
-      });
     });
 
     // 2. Para cada organización, obtener sus imágenes
@@ -303,8 +286,6 @@ export async function getAllOrganizacionesConImagenes(options = {}) {
         }
       }),
     );
-
-    console.log('✅ [organizacion.service] Organizaciones transformadas:', organizacionesConImagenes.length);
 
     return organizacionesConImagenes;
   } catch (error) {

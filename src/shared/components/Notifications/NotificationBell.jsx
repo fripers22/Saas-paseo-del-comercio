@@ -71,15 +71,13 @@ const NotificationBell = ({ inSidebar = false }) => {
   useEffect(() => {
     if (!dbUser) return;
 
-    console.log('📡 [SSE] Conectando al stream de notificaciones...');
-
     // Crear conexión EventSource
     const eventSource = new EventSource('/api/notificaciones/stream');
     eventSourceRef.current = eventSource;
 
     // Evento: Conexión establecida
     eventSource.addEventListener('open', () => {
-      console.log('✅ [SSE] Conectado exitosamente');
+      // Conexión SSE establecida
     });
 
     // Evento: Mensaje recibido
@@ -89,18 +87,16 @@ const NotificationBell = ({ inSidebar = false }) => {
         
         switch (data.type) {
           case 'connected':
-            console.log('🔌 [SSE] Stream activo:', data.timestamp);
+            // Stream activo
             break;
             
           case 'count':
             // Actualizar conteo inicial
             setUnreadCount(data.count);
-            console.log('🔢 [SSE] Conteo inicial:', data.count);
             break;
             
           case 'new_notification':
             // Nueva notificación recibida
-            console.log('🔔 [SSE] Nueva notificación!', data);
             setUnreadCount(data.count);
             
             // Si el dropdown está abierto, recargar notificaciones
@@ -110,7 +106,8 @@ const NotificationBell = ({ inSidebar = false }) => {
             break;
             
           default:
-            console.log('📨 [SSE] Mensaje:', data);
+            // Mensaje recibido
+            break;
         }
       } catch (error) {
         console.error('❌ [SSE] Error parsing mensaje:', error);
@@ -123,13 +120,12 @@ const NotificationBell = ({ inSidebar = false }) => {
       
       // EventSource reconecta automáticamente, pero podemos agregar lógica adicional
       if (eventSource.readyState === EventSource.CLOSED) {
-        console.warn('🔌 [SSE] Conexión cerrada, reconectando...');
+        // Conexión cerrada, reconectando...
       }
     });
 
     // Cleanup: cerrar conexión al desmontar
     return () => {
-      console.log('📴 [SSE] Cerrando conexión');
       if (eventSourceRef.current) {
         eventSourceRef.current.close();
         eventSourceRef.current = null;
