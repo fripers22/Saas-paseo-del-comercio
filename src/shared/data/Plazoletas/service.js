@@ -18,10 +18,8 @@ const getFromCache = () => {
   if (typeof window === "undefined") return null;
 
   try {
-    console.log("[SERVICE] Buscando en caché...");
     const cached = localStorage.getItem(CACHE_KEY);
     if (!cached) {
-      console.log("[SERVICE] No hay datos en caché");
       return null;
     }
 
@@ -29,15 +27,10 @@ const getFromCache = () => {
     const now = Date.now();
 
     if (now - timestamp > CACHE_DURATION) {
-      console.log("[SERVICE] Caché expirado, eliminando");
       localStorage.removeItem(CACHE_KEY);
       return null;
     }
 
-    console.log(
-      `[SERVICE] Caché encontrado (${data.length} plazoletas):`,
-      data.map((p) => ({ id: p.id, name: p.name, slug: p.slug })),
-    );
     return data;
   } catch (error) {
     console.error("[SERVICE] Error leyendo cache de plazoletas:", error);
@@ -67,33 +60,19 @@ const saveToCache = (data) => {
  * @returns {Promise<Array>} Array de plazoletas mapeadas al formato del frontend
  */
 export const getAllPlazoletas = async () => {
-  console.log("[SERVICE] getAllPlazoletas iniciando...");
-
   // ✅ Intentar cache primero
   const cachedData = getFromCache();
   if (cachedData) {
-    console.log("[SERVICE] Retornando datos desde caché:", {
-      count: cachedData.length,
-      plazas: cachedData.map((p) => ({ id: p.id, name: p.name, slug: p.slug })),
-    });
     return cachedData;
   }
-
-  console.log("[SERVICE] Cache miss, consultando API...");
 
   // Cache miss - consultar API
   try {
     const url = "/api/plazoletas/get-all?include_images=true&only_active=true";
-    console.log("[SERVICE] Fetching:", url);
 
     const response = await fetch(url);
 
     if (!response.ok) {
-      console.error(
-        "[SERVICE] Error en respuesta HTTP:",
-        response.status,
-        response.statusText,
-      );
       throw new Error(
         `Error al obtener plazoletas: ${response.status} ${response.statusText}`,
       );

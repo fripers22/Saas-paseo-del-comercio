@@ -83,10 +83,6 @@ const PlazaCard = ({
   // Manejar error de carga de imagen con sistema de fallback
   const handleImageError = (e) => {
     const failedSrc = e.target.src;
-    console.warn(
-      `⚠️ [PLAZA CARD] Error cargando imagen para ${name}:`,
-      failedSrc
-    );
 
     setIsLoading(false); // Detener loading inmediatamente
 
@@ -96,17 +92,11 @@ const PlazaCard = ({
     if (fallbackAttempt < fallbacks.length) {
       // Intentar siguiente fallback
       const nextImage = fallbacks[fallbackAttempt];
-      console.log(
-        `🔄 [PLAZA CARD] Intentando fallback ${fallbackAttempt + 1}: ${nextImage}`
-      );
       setCurrentImageSrc(nextImage);
       setFallbackAttempt((prev) => prev + 1);
       setIsLoading(true); // Volver a mostrar loading para el siguiente intento
     } else {
       // No hay más fallbacks
-      console.error(
-        `❌ [PLAZA CARD] Se agotaron todos los intentos para ${name}`
-      );
       setImageError(true);
       setIsLoading(false);
     }
@@ -114,8 +104,6 @@ const PlazaCard = ({
 
   // Manejar carga exitosa de imagen
   const handleImageLoad = () => {
-    console.log(`✅ [PLAZA CARD] Imagen cargada exitosamente para ${name}:`, currentImageSrc);
-    
     // Limpiar timeout inmediatamente cuando carga
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);

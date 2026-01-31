@@ -15,14 +15,6 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "", cardSize = "150px" 
   const plazasPerRow = Math.ceil(plazas.length / 2);
   const maxColumns = plazasPerRow;
 
-  console.log("🎠 [PlazaGrid] Renderizando con plazas:", {
-    total: plazas.length,
-    plazasPerRow,
-    maxColumns,
-    cardSize: cardSize,
-    plazas: plazas.map(p => ({ id: p.id, name: p.name }))
-  });
-
   const handlePrev = () => {
     setCurrentIndex((prev) => (prev > 0 ? prev - 1 : maxColumns - 1));
   };
@@ -147,20 +139,13 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "", cardSize = "150px" 
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              console.log(
-                `🔄 [PLAZA GRID] Click en plaza: ${plaza.name}, id: ${plaza.id}, position: ${position}`,
-              );
               plaza.onClick();
             }}
             onTouchStart={(e) => {
               e.stopPropagation();
-              console.log(
-                `📱 [PLAZA GRID] Touch start en plaza: ${plaza.name}`,
-              );
             }}
             onTouchEnd={(e) => {
               e.stopPropagation();
-              console.log(`📱 [PLAZA GRID] Touch end en plaza: ${plaza.name}`);
             }}
             className={position === 0 ? "plaza-card-active" : ""}
             image={plaza.image}

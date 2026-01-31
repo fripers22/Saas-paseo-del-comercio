@@ -121,7 +121,7 @@ function installSafeFetchInterceptor() {
 
     // DEBUG: Log solo para desarrollo
     if (process.env.NODE_ENV === 'development' && isClerkCall) {
-      console.log(`🔐 [SAFE-INTERCEPTOR] Detectada llamada Clerk: ${method} ${url.substring(0, 80)}...`);
+      // Llamada a Clerk detectada
     }
 
     // CRÍTICO: Si NO es Clerk, usar fetch original SIN modificación
@@ -132,7 +132,7 @@ function installSafeFetchInterceptor() {
     // Para LOGOUT de Clerk: devolver mock inmediatamente
     if (isLogoutCall) {
       if (process.env.NODE_ENV === 'development') {
-        console.log('🔒 [SAFE-INTERCEPTOR] Evitando logout problemático de Clerk, devolviendo mock seguro');
+        // Evitando logout problemático
       }
 
       return Promise.resolve(
@@ -157,7 +157,7 @@ function installSafeFetchInterceptor() {
 
           if (isCompleteHtml) {
             if (process.env.NODE_ENV === 'development') {
-              console.warn(`📄 [SAFE-INTERCEPTOR] Clerk devolvió HTML completo, convirtiendo a JSON mock`);
+              // Clerk devolvió HTML, convirtiendo a JSON
             }
 
             return createMockJsonResponse('Respuesta HTML de Clerk convertida a JSON (modo seguro)');
@@ -408,15 +408,7 @@ export async function safeLogout() {
  */
 export function installSafeClerkInterceptor() {
   if (typeof window === 'undefined') {
-    if (process.env.NODE_ENV === 'development') {
-      console.log('🌐 [SAFE-INTERCEPTOR] Entorno sin window, omitiendo instalación');
-    }
     return;
-  }
-
-  if (process.env.NODE_ENV === 'development') {
-    console.log('🔧 [SAFE-INTERCEPTOR] Instalando interceptor seguro para Clerk...');
-    console.log('📋 Modo: Desarrollo | Criterios: MUY estrictos');
   }
 
   // Instalar componentes
@@ -427,16 +419,6 @@ export function installSafeClerkInterceptor() {
   // Marcar como instalado
   window.__clerkSafeInterceptorInstalled = true;
   window.__clerkSafeInterceptorVersion = '1.0.0-safe';
-
-  if (process.env.NODE_ENV === 'development') {
-    console.log('✅ [SAFE-INTERCEPTOR] Interceptor seguro instalado correctamente');
-    console.log('📝 Características:');
-    console.log('   • Solo intercepta URLs EXPLÍCITAS de Clerk');
-    console.log('   • NO intercepta APIs locales (/api/organizaciones/, etc.)');
-    console.log('   • Manejo especial para logout de Clerk');
-    console.log('   • Conversión HTML→JSON solo para páginas completas');
-    console.log('   • Manejador de errores específico para Clerk');
-  }
 
   return {
     originalFetch,
@@ -462,11 +444,6 @@ export function restoreOriginalFetch() {
 
   if (window.__originalFetch) {
     window.fetch = window.__originalFetch;
-
-    if (process.env.NODE_ENV === 'development') {
-      console.log('🔄 [SAFE-INTERCEPTOR] Fetch original restaurado');
-    }
-
     return true;
   }
 

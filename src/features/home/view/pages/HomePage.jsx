@@ -67,34 +67,26 @@ const HomePage = () => {
   // ✅ Cargar organizaciones de la BD
   useEffect(() => {
     if (!isUserLoaded) {
-      console.log("⏳ Esperando a que el usuario esté listo...");
       return;
     }
 
     const fetchOrganizations = async () => {
       try {
         setIsLoadingOrgs(true);
-        console.log("🔍 Cargando todas las organizaciones de la BD...");
         
         // Obtener todas las organizaciones
         const response = await fetch(`/api/organizaciones?limit=100`);
         
         if (!response.ok) {
-          console.error("❌ Error en la respuesta:", response.status, response.statusText);
           const errorData = await response.json();
-          console.error("Error data:", errorData);
           throw new Error(`HTTP ${response.status}: ${errorData.message}`);
         }
         
         const result = await response.json();
-        console.log("📋 Resultado organizaciones:", result);
 
         if (result.success && result.data && result.data.length > 0) {
-          console.log("📊 Organizaciones encontradas:", result.data.length);
           setOrganizaciones(result.data);
-          console.log("✅ Organizaciones cargadas:", result.data);
         } else {
-          console.log("⚠️ No se encontraron organizaciones en la BD");
           setOrganizaciones([]);
         }
       } catch (error) {
@@ -157,13 +149,6 @@ const HomePage = () => {
     if (!backgroundImage) return;
 
     const img = new Image();
-    img.onload = () => {
-      console.log("✅ Imagen de fondo cargada:", backgroundImage);
-    };
-    img.onerror = () => {
-      console.warn("⚠️ Error cargando imagen de fondo:", backgroundImage);
-    };
-    
     img.src = backgroundImage;
   }, [backgroundImage]);
 
@@ -172,7 +157,6 @@ const HomePage = () => {
 
   // Preparar datos de organizaciones con handlers para navegación
   const organizacionesWithHandlers = organizaciones.map((org) => {
-    console.log("🗂️ Mapeando organización:", org);
     return {
       // Datos para PlazaCard
       id: org.id,
@@ -185,30 +169,12 @@ const HomePage = () => {
       ...org,
     };
   });
-  // Debug: mostrar qué datos tiene cada organización
-  useEffect(() => {
-    if (organizacionesWithHandlers.length > 0) {
-      console.log("🏢 Organizaciones mapeadas:", organizacionesWithHandlers);
-    } else {
-      console.log("⚠️ No hay organizaciones para mapear");
-    }
-  }, [organizacionesWithHandlers]);
 
   // Usar las organizaciones mapeadas
   const organizacionesFinales = organizacionesWithHandlers;
 
   // Seleccionar qué datos mostrar según el piso actual
   const currentFloorData = pisoActual === 1 ? plazasWithHandlers : organizacionesFinales;
-
-  // Debug: log de datos actuales
-  useEffect(() => {
-    console.log("📊 Estado actual:");
-    console.log("  - Piso:", pisoActual);
-    console.log("  - Plazas cargadas:", plazasWithHandlers.length);
-    console.log("  - Organizaciones cargadas:", organizacionesWithHandlers.length);
-    console.log("  - Datos que se mostrarán en PlazaGrid:", currentFloorData.length);
-    console.log("  - CurrentFloorData:", currentFloorData);
-  }, [pisoActual, plazasWithHandlers, organizacionesWithHandlers, currentFloorData]);
 
   // Estilos dinámicos basados en estado y tema
   const containerStyle = {
@@ -325,9 +291,6 @@ const HomePage = () => {
   // Inyectar variables CSS dinámicas para que PlazaGrid las use
   useEffect(() => {
     if (typeof window === "undefined") return;
-    
-    const width = window.innerWidth;
-    console.log("📱 [DEVICE] Ancho:", width, "Button:", deviceStyles.buttonSize, "Arrow:", deviceStyles.arrowSize, "ElevatorBottom:", deviceStyles.elevatorBottom, "CardSize:", deviceStyles.cardSize);
     
     const root = document.documentElement;
     root.style.setProperty("--device-card-size", deviceStyles.cardSize);

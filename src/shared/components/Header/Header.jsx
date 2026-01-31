@@ -151,14 +151,9 @@ setSearchHistory(updated);
 
   const handleCreateStore = () => {
     setMenuOpen(false);
-    if (onNavigate) {
-      onNavigate();
-      setTimeout(() => {
-        window.location.href = '/crear-tienda';
-      }, 150);
-    } else {
-      navigate('/crear-tienda');
-    }
+    
+    // SIEMPRE usar window.location.href para navegación directa
+    window.location.href = '/crear-tienda';
   };
     // Función para manejar el clic en Filtros
   const handleFiltrosClick = () => {
