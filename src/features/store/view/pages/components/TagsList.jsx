@@ -1,7 +1,7 @@
-import { IconBrush, IconX, IconInfoCircle } from '@tabler/icons-react';
+import { IconX, IconInfoCircle } from '@tabler/icons-react';
 import styles from './_tags.module.css'; 
 
-export const TagsList = ({ tags, removeTag, updateTagColor }) => {
+export const TagsList = ({ tags, removeTag }) => {
   return (
     <div className={styles["tags-list"]}>
       <div className={styles["tags-container"]}>
@@ -11,22 +11,6 @@ export const TagsList = ({ tags, removeTag, updateTagColor }) => {
             <div key={tag.id} className={styles["tag-item"]}>
               <IconComponent size={18} color={tag.color} />
               <span className={styles["tag-text"]}>{tag.text}</span>
-              
-              <button 
-                type="button" 
-                className={styles["btn-edit-color"]}
-                onClick={() => {
-                  const newColor = prompt('Ingresa un nuevo color en hexadecimal (#RRGGBB):', tag.color);
-                  if (newColor && /^#[0-9A-F]{6}$/i.test(newColor)) {
-                    updateTagColor(tag.id, newColor);
-                  } else if (newColor) {
-                    alert('Por favor ingresa un color válido en formato hexadecimal (#RRGGBB)');
-                  }
-                }}
-                title="Cambiar color"
-              >
-                <IconBrush size={14} />
-              </button>
               
               <button 
                 type="button" 

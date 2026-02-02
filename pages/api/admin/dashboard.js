@@ -45,27 +45,3 @@ async function handler(req, res) {
 
 // Exportar handler protegido con middleware requireAdmin
 export default requireAdmin(handler);
-        id: auth.userId,
-        // Nota: Para obtener más información del usuario, necesitarías
-        // consultar la base de datos usando el clerk_user_id
-      },
-      data: {
-        // Tus datos de admin aquí
-        stats: {
-          totalUsuarios: 150,
-          totalTiendas: 45,
-          totalProductos: 1200,
-        },
-      },
-    });
-  } catch (error) {
-    console.error("❌ Error en admin dashboard:", error);
-    return res.status(500).json({
-      error: "Error del servidor",
-      message: error.message,
-    });
-  }
-}
-
-// Exportar handler protegido - solo admins pueden acceder
-export default withRole(handler, "admin");
