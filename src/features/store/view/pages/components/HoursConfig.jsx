@@ -24,7 +24,6 @@ export const HoursConfig = ({
                 value={defaultOpenTime}
                 onChange={(e) => setDefaultOpenTime(e.target.value)}
               />
-              <span className={styles["time-format"]}>{formatTime(defaultOpenTime)}</span>
             </div>
           </div>
           
@@ -39,7 +38,6 @@ export const HoursConfig = ({
                 value={defaultCloseTime}
                 onChange={(e) => setDefaultCloseTime(e.target.value)}
               />
-              <span className={styles["time-format"]}>{formatTime(defaultCloseTime)}</span>
             </div>
           </div>
         </div>

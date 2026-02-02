@@ -31,8 +31,10 @@ export const SummarySection = ({ storeData, tags, businessDays }) => {
   return (
     <div className={styles["form-summary"]}>
       <h3>
-        <IconReceipt size={22} style={{ marginRight: '10px' }} />
-        Resumen de tu Tienda
+        <span className={styles['title-content']}>
+          <IconReceipt size={22} />
+          <span>Resumen de tu Tienda</span>
+        </span>
       </h3>
       <div className={styles["summary-content"]}>
         <div className={styles["summary-item"]}>

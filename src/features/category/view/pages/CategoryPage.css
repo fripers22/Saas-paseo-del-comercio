@@ -139,6 +139,7 @@
 @media (max-width: 480px) {
   .category-page {
     min-height: 100vh;
+    height: auto;
   }
   
   .pagination-container {

@@ -1,5 +1,4 @@
 import { IconCalendar } from '@tabler/icons-react';
-import { IconCheck, IconCalendar as IconCalendar2, IconSun, IconX, IconAlertCircle } from '@tabler/icons-react';
 import { DaySelector } from './DaySelector';
 import { HoursConfig } from './HoursConfig';
 import { HoursSummary } from './HoursSummary';
@@ -13,13 +12,7 @@ export const BusinessDaysSection = (props) => {
     defaultCloseTime,
     setDefaultCloseTime,
     toggleDaySelection,
-    toggleDayClosed,
     applyHoursToSelectedDays,
-    selectAllDays,
-    selectWeekdays,
-    selectWeekend,
-    deselectAllDays,
-    markAllClosed,
     fieldErrors = {}
   } = props;
 
@@ -36,9 +29,11 @@ export const BusinessDaysSection = (props) => {
   return (
     <div className={styles["business-days-section"]} id="business-days-section">
       <div className={styles["business-days-header"]}>
-        <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <IconCalendar size={22} />
-          Horarios de Atención *
+        <h3>
+          <span className={styles['title-content']}>
+            <IconCalendar size={22} />
+            <span>Horarios</span>
+          </span>
         </h3>
         <p>Selecciona los días de atención y configura los horarios</p>
         {fieldErrors.businessDays && (
@@ -51,7 +46,6 @@ export const BusinessDaysSection = (props) => {
       <DaySelector
         businessDays={businessDays}
         toggleDaySelection={toggleDaySelection}
-        toggleDayClosed={toggleDayClosed}
       />
 
       <HoursConfig
@@ -68,49 +62,6 @@ export const BusinessDaysSection = (props) => {
         businessDays={businessDays}
         formatTime={formatTime}
       />
-
-      <div className={styles["days-actions"]}>
-        <button 
-          type="button" 
-          className={`${styles["days-action-btn"]} ${styles["select-all"]}`}
-          onClick={selectAllDays}
-        >
-          <IconCheck size={16} style={{ marginRight: '8px' }} />
-          Seleccionar Todos
-        </button>
-        <button 
-          type="button" 
-          className={styles["days-action-btn"]}
-          onClick={selectWeekdays}
-        >
-          <IconCalendar2 size={16} style={{ marginRight: '8px' }} />
-          Solo Laborales
-        </button>
-        <button 
-          type="button" 
-          className={styles["days-action-btn"]}
-          onClick={selectWeekend}
-        >
-          <IconSun size={16} style={{ marginRight: '8px' }} />
-          fin de semana
-        </button>
-        <button 
-          type="button" 
-          className={styles["days-action-btn"]}
-          onClick={deselectAllDays}
-        >
-          <IconX size={16} style={{ marginRight: '8px' }} />
-          Limpiar Selección
-        </button>
-        <button 
-          type="button" 
-          className={`${styles["days-action-btn"]} ${styles["clear-all"]}`}
-          onClick={markAllClosed}
-        >
-          <IconAlertCircle size={16} style={{ marginRight: '8px' }} />
-          Marcar Todos Cerrados
-        </button>
-      </div>
     </div>
   );
 };

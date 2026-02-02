@@ -13,6 +13,9 @@ export const ColorPicker = ({
   const [popupPosition, setPopupPosition] = useState({ top: 0, left: 0 });
   const selectorRef = useRef(null);
   
+  // Encontrar el nombre del color seleccionado
+  const selectedColorName = AVAILABLE_COLORS.find(color => color.value === tagColor)?.name || 'Personalizado';
+  
   // Calcular posición del popup cuando se abre y actualizar en scroll
   useEffect(() => {
     if (!showColorPicker || !selectorRef.current) return;
@@ -64,6 +67,7 @@ export const ColorPicker = ({
             className={styles["color-preview"]} 
             style={{ backgroundColor: tagColor }} 
           />
+          <span className={styles["color-selector-label"]}>{selectedColorName}</span>
         </div>
         <IconChevronDown size={16} className={styles["chevron-icon"]} />
       </div>
