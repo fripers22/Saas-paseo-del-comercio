@@ -72,6 +72,7 @@ export const IconPicker = ({
       >
         <div className={styles["icon-selector-content"]}>
           <IconComponent size={20} color={tagColor} stroke={2} />
+          <span className={styles["icon-selector-label"]}>{tagIcon.name}</span>
         </div>
         <IconChevronDown size={16} className={styles["chevron-icon"]} />
       </div>

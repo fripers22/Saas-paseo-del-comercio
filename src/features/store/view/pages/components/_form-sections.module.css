@@ -48,6 +48,30 @@
   font-weight: 700;
   position: relative;
   padding-bottom: 15px;
+  flex-wrap: nowrap;
+  width: 100%;
+  min-width: 0;
+}
+
+.form-section h2 .title-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.form-section h2 .title-content span {
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.form-section h2 svg,
+.form-section h2 [class*="Icon"] {
+  flex-shrink: 0;
+  min-width: 24px;
+  min-height: 24px;
 }
 
 .form-section h2::after {

@@ -46,9 +46,34 @@
   margin-bottom: 25px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  font-weight: 700;
   position: relative;
   padding-bottom: 15px;
+  flex-wrap: nowrap;
+  width: 100%;
+  min-width: 0;
+}
+
+.form-summary h3 .title-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.form-summary h3 .title-content span {
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.form-summary h3 svg,
+.form-summary h3 [class*="Icon"] {
+  flex-shrink: 0;
+  min-width: 22px;
+  min-height: 22px;
 }
 
 .form-summary h3::after {

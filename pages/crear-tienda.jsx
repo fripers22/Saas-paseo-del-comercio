@@ -104,11 +104,17 @@ export default function CrearTienda() {
   if (initializing || loading) {
     console.log('🟣 [CrearTienda] Mostrando pantalla de carga - initializing:', initializing, '| loading:', loading);
     
+    // Detectar si es mobile
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    
     const backgroundStyle = {
       minHeight: '100vh',
-      backgroundImage: isDark 
+      backgroundImage: isMobile
+        ? 'none'
+        : isDark 
         ? `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url(/assets/ImagesBackgroundHome/difuminada2.png)` 
         : `linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.9)), url(/assets/ImagesBackgroundHome/difuminada2.png)`,
+      backgroundColor: isMobile ? (isDark ? '#2d2d2d' : '#ffffff') : 'transparent',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',

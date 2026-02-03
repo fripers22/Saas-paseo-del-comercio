@@ -139,6 +139,7 @@
 @media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .category-page {
     min-height: 100vh;
+    height: auto;
   }
   
   .pagination-container {
