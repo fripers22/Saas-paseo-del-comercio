@@ -61,13 +61,13 @@
     padding: var(--padding-desktop);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
     .responsive-padding {
         padding: var(--padding-tablet);
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
     .responsive-padding {
         padding: var(--padding-mobile);
     }
@@ -77,13 +77,13 @@
     gap: var(--gap-desktop);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
     .responsive-gap {
         gap: var(--gap-tablet);
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
     .responsive-gap {
         gap: var(--gap-mobile);
     }
@@ -97,13 +97,13 @@
     padding: var(--padding-desktop);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
     .container-responsive {
         padding: var(--padding-tablet);
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
     .container-responsive {
         padding: var(--padding-mobile);
     }

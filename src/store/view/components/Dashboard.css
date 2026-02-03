@@ -249,7 +249,7 @@
   overflow-x: hidden;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .dashboard-main {
     margin-left: 0;
     padding: var(--dashboard-spacing-lg);
@@ -257,7 +257,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .dashboard-main {
     padding: var(--dashboard-spacing-md);
     padding-top: 104px; /* Espacio para header en móviles */
@@ -716,7 +716,7 @@
 /* 📱 RESPONSIVIDAD COMPLETA */
 
 /* Tablets (768px - 1024px) */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .shein-dashboard {
     padding: var(--shein-spacing-md);
   }
@@ -816,7 +816,7 @@
 }
 
 /* Móviles pequeños (320px - 480px) */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .shein-dashboard {
     padding: var(--shein-spacing-xs);
   }
@@ -1187,7 +1187,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .products-grid-responsive {
     grid-template-columns: 1fr;
     gap: 1rem;
@@ -1769,7 +1769,7 @@
 }
 
 /* Responsive para modal de detalles */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .product-detail-modal {
     max-width: 95vw;
     margin: 1rem;
@@ -1850,7 +1850,7 @@
 }
 
 /* 📱 RESPONSIVIDAD GENERAL */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .shein-dashboard-responsive {
     padding: 0.75rem;
   }
@@ -1895,7 +1895,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .shein-dashboard-responsive {
     padding: 0.5rem;
   }

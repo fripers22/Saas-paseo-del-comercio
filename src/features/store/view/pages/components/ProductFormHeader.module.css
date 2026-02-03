@@ -139,7 +139,7 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .header {
     padding: 30px 20px 70px 20px;
   }
@@ -181,7 +181,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
 .header {
   padding: 20px 20px 60px 30px;
   width: calc(100% + 60px); /* +80px = 40px izquierda + 40px derecha */

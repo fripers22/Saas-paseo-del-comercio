@@ -223,7 +223,7 @@
 }
 
 /* ========== RESPONSIVE ========== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .store-products {
     padding: 1.5rem 1rem;
   }
@@ -240,7 +240,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .products-grid {
     grid-template-columns: 1fr;
   }

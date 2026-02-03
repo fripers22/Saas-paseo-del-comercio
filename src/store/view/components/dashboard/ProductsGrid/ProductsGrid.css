@@ -71,7 +71,7 @@
 }
 
 /* Responsive: Tablet */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .dashboard-products-grid {
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
@@ -79,7 +79,7 @@
 }
 
 /* Responsive: Móvil - 2 columnas para 2x3 = 6 productos */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .dashboard-products-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
@@ -87,7 +87,7 @@
 }
 
 /* Responsive: Móvil pequeño */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .dashboard-products-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
@@ -337,7 +337,7 @@
 }
 
 /* ===== RESPONSIVE ADICIONAL ===== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .dashboard-products-header {
     flex-direction: column;
     gap: 16px;
@@ -354,7 +354,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .dashboard-product-image {
     height: 180px;
   }

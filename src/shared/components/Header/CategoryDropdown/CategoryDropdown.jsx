@@ -178,19 +178,21 @@ const CategoryDropdown = ({ onNavigate }) => {
             onMouseLeave={handleMegaMenuMouseLeave}
           >
             <div className="mega-menu-container">
-              {/* Botón de cerrar para móviles */}
-              <button 
-                className="mega-menu-close-btn" 
-                onClick={handleBackdropClick}
-                aria-label="Cerrar menú de categorías"
-              >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18"/>
-                  <line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
-                <span>Cerrar</span>
-              </button>
-
+              {/* Header con botón de cerrar - En la parte superior */}
+              <div className="mega-menu-header">
+                <h3 className="mega-menu-header-title">Categorías</h3>
+                <button 
+                  className="mega-menu-header-close-btn" 
+                  onClick={handleBackdropClick}
+                  aria-label="Cerrar menú de categorías"
+                >
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+              
               <div className="mega-menu-grid">
                 {categoryTree && categoryTree.length > 0 && (
                   categoryTree.map((category) => (
@@ -213,6 +215,8 @@ const CategoryDropdown = ({ onNavigate }) => {
                     </button>
                   ))
                 )}
+                {/* Espaciador invisible para generar margen en móviles */}
+                <div className="mega-menu-spacer-mobile" />
               </div>
             </div>
           </div>

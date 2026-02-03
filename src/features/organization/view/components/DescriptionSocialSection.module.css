@@ -178,7 +178,7 @@
 }
 
 /* ===== RESPONSIVE - Mobile Landscape (641px - 768px) ===== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
     .section {
         padding: 80px 15px 30px;
     }
@@ -281,7 +281,7 @@
 }
 
 /* ===== RESPONSIVE - Small Mobile (0px - 480px) ===== */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
     .section {
         padding: 50px 10px 20px;
     }

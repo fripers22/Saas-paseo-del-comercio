@@ -17,9 +17,12 @@ export default async function handler(req, res) {
     const { userId } = getAuth(req);
 
     if (!userId) {
-      return res.status(401).json({ 
-        error: 'No autenticado',
-        message: 'Debes iniciar sesión para acceder a este recurso'
+      // Retornar 200 con respuesta neutral para no generar errores en consola
+      // durante SSR/hidratación cuando Clerk aún no está completamente listo
+      return res.status(200).json({ 
+        success: false,
+        message: 'Usuario no autenticado',
+        authenticated: false
       });
     }
 

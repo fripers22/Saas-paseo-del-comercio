@@ -1,0 +1,3674 @@
+{
+  "timestamp": "2026-02-02T22:20:13.135Z",
+  "summary": {
+    "totalCSSFiles": 26,
+    "totalJSXFiles": 4,
+    "totalIssues": 725
+  },
+  "cssAnalysis": {
+    "AttentionButton.css": {
+      "hardcodedSizes": [
+        {
+          "property": "padding",
+          "value": "8px",
+          "context": "n-button {\r\n  position: relative;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  padding: 8px;\r\n  border-radius: 9999px; /* borde circular */\r\n  border: 2px solid rgba(255, 255, 255"
+        },
+        {
+          "property": "font-size",
+          "value": "16px",
+          "context": ";\r\n}\r\n\r\n.attention-button:active {\r\n  transform: translateY(0);\r\n}\r\n\r\n.attention-button__label {\r\n  font-size: 16px;\r\n  letter-spacing: 0.3px;\r\n}\r\n\r\n/* Efecto aura suave */\r\n.attention-aura {\r\n  posit"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "il */\r\n.attention-twinkle::after {\r\n  content: '';\r\n  position: absolute;\r\n  top: 0;\r\n  left: 0;\r\n  width: 100%;\r\n  height: 100%;\r\n  border-radius: 9999px;\r\n  background: radial-gradient(40px 20px at "
+        },
+        {
+          "property": "height",
+          "value": "100%",
+          "context": "n-twinkle::after {\r\n  content: '';\r\n  position: absolute;\r\n  top: 0;\r\n  left: 0;\r\n  width: 100%;\r\n  height: 100%;\r\n  border-radius: 9999px;\r\n  background: radial-gradient(40px 20px at 20% 30%, rgba(25"
+        },
+        {
+          "property": "min-width",
+          "value": "769px",
+          "context": "   box-shadow: 0 0 0 0 rgba(255,255,255,0.0);\r\n  }\r\n}\r\n\r\n/* Tamaño de iconos en desktop */\r\n@media (min-width: 769px) {\r\n  .attention-button img.plaza-marker-icon {\r\n    width: 90px !important;\r\n    h"
+        },
+        {
+          "property": "width",
+          "value": "90px",
+          "context": "iconos en desktop */\r\n@media (min-width: 769px) {\r\n  .attention-button img.plaza-marker-icon {\r\n    width: 90px !important;\r\n    height: 90px !important;\r\n  }\r\n}\r\n\r\n/* Responsive para móviles - revert"
+        },
+        {
+          "property": "height",
+          "value": "90px",
+          "context": "(min-width: 769px) {\r\n  .attention-button img.plaza-marker-icon {\r\n    width: 90px !important;\r\n    height: 90px !important;\r\n  }\r\n}\r\n\r\n/* Responsive para móviles - revertir tamaños originales */\r\n@me"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "t: 90px !important;\r\n  }\r\n}\r\n\r\n/* Responsive para móviles - revertir tamaños originales */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .attention-button {\r\n    padding: 12px 18px;\r\n    "
+        },
+        {
+          "property": "padding",
+          "value": "12px",
+          "context": "s originales */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .attention-button {\r\n    padding: 12px 18px;\r\n    gap: 10px;\r\n    border: 1px solid rgba(255, 255, 255, 0.85);\r\n  }\r\n  \r\n  .a"
+        },
+        {
+          "property": "font-size",
+          "value": "14px",
+          "context": "10px;\r\n    border: 1px solid rgba(255, 255, 255, 0.85);\r\n  }\r\n  \r\n  .attention-button__label {\r\n    font-size: 14px;\r\n  }\r\n  \r\n  /* Reducir tamaño de iconos en móviles */\r\n  .attention-button img.plaz"
+        },
+        {
+          "property": "width",
+          "value": "68px",
+          "context": "\r\n  \r\n  /* Reducir tamaño de iconos en móviles */\r\n  .attention-button img.plaza-marker-icon {\r\n    width: 68px !important;\r\n    height: 68px !important;\r\n  }\r\n}\r\n\r\n/* Desactivar efectos de palpitació"
+        },
+        {
+          "property": "height",
+          "value": "68px",
+          "context": "iconos en móviles */\r\n  .attention-button img.plaza-marker-icon {\r\n    width: 68px !important;\r\n    height: 68px !important;\r\n  }\r\n}\r\n\r\n/* Desactivar efectos de palpitación y ondas en móviles */\r\n.att"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        }
+      ],
+      "importantFlags": [
+        {
+          "rule": "width: 90px",
+          "line": 104
+        },
+        {
+          "rule": "height: 90px",
+          "line": 105
+        },
+        {
+          "rule": "width: 68px",
+          "line": 123
+        },
+        {
+          "rule": "height: 68px",
+          "line": 124
+        }
+      ],
+      "overridingRules": []
+    },
+    "FloatingPlanosButton.css": {
+      "hardcodedSizes": [
+        {
+          "property": "width",
+          "value": "100px",
+          "context": ".floating-planos-button {\r\n  position: fixed;\r\n  right: 24px;\r\n  bottom: 24px;\r\n  width: 100px;\r\n  height: 100px;\r\n  padding: 0;\r\n  border: none;\r\n  background: transparent; /* fondo"
+        },
+        {
+          "property": "height",
+          "value": "100px",
+          "context": ".floating-planos-button {\r\n  position: fixed;\r\n  right: 24px;\r\n  bottom: 24px;\r\n  width: 100px;\r\n  height: 100px;\r\n  padding: 0;\r\n  border: none;\r\n  background: transparent; /* fondo transparente */\r"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "\n  z-index: 1100; /* por encima de la fachada y otros elementos */\r\n}\r\n\r\n.floating-planos-icon {\r\n  width: 100%;\r\n  height: 100%;\r\n  object-fit: contain;\r\n  display: block;\r\n}\r\n\r\n.floating-planos-butt"
+        },
+        {
+          "property": "height",
+          "value": "100%",
+          "context": "; /* por encima de la fachada y otros elementos */\r\n}\r\n\r\n.floating-planos-icon {\r\n  width: 100%;\r\n  height: 100%;\r\n  object-fit: contain;\r\n  display: block;\r\n}\r\n\r\n.floating-planos-button:focus-visible"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "MobileCycleButton.css": {
+      "hardcodedSizes": [],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "PlanoInteractiveButton.css": {
+      "hardcodedSizes": [
+        {
+          "property": "width",
+          "value": "110px",
+          "context": "n-items: center;\r\n  gap: 4px;\r\n  cursor: pointer;\r\n  pointer-events: auto;\r\n}\r\n\r\n.plano-button {\r\n  width: 110px;\r\n  height: 110px;\r\n  border-radius: 50%;\r\n  border: 4px solid rgba(255, 255, 255, 0.9)"
+        },
+        {
+          "property": "height",
+          "value": "110px",
+          "context": "\n  gap: 4px;\r\n  cursor: pointer;\r\n  pointer-events: auto;\r\n}\r\n\r\n.plano-button {\r\n  width: 110px;\r\n  height: 110px;\r\n  border-radius: 50%;\r\n  border: 4px solid rgba(255, 255, 255, 0.9);\r\n  background: "
+        },
+        {
+          "property": "width",
+          "value": "90px",
+          "context": "-color: #fff;\r\n}\r\n\r\n.plano-button:active {\r\n  transform: scale(0.95);\r\n}\r\n\r\n.plano-button-icon {\r\n  width: 90px;\r\n  height: 90px;\r\n  object-fit: contain;\r\n  display: block;\r\n}\r\n\r\n.plano-button-label {"
+        },
+        {
+          "property": "height",
+          "value": "90px",
+          "context": "\r\n\r\n.plano-button:active {\r\n  transform: scale(0.95);\r\n}\r\n\r\n.plano-button-icon {\r\n  width: 90px;\r\n  height: 90px;\r\n  object-fit: contain;\r\n  display: block;\r\n}\r\n\r\n.plano-button-label {\r\n  padding: 4px"
+        },
+        {
+          "property": "padding",
+          "value": "4px",
+          "context": "h: 90px;\r\n  height: 90px;\r\n  object-fit: contain;\r\n  display: block;\r\n}\r\n\r\n.plano-button-label {\r\n  padding: 4px 10px;\r\n  background: linear-gradient(135deg, rgba(20,20,20,0.95), rgba(10,10,10,0.95));"
+        },
+        {
+          "property": "font-size",
+          "value": "11px",
+          "context": "adient(135deg, rgba(20,20,20,0.95), rgba(10,10,10,0.95));\r\n  border-radius: 6px;\r\n  color: #fff;\r\n  font-size: 11px;\r\n  font-weight: 600;\r\n  white-space: nowrap;\r\n  box-shadow: 0 2px 8px rgba(0,0,0,0."
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": " solid rgba(255,255,255,0.2);\r\n  pointer-events: none;\r\n}\r\n\r\n/* Responsive para móviles */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .plano-button {\r\n    width: 60px;\r\n    height: 60p"
+        },
+        {
+          "property": "width",
+          "value": "60px",
+          "context": "ive para móviles */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .plano-button {\r\n    width: 60px;\r\n    height: 60px;\r\n  }\r\n  \r\n  .plano-button-icon {\r\n    width: 50px;\r\n    height: 50px"
+        },
+        {
+          "property": "height",
+          "value": "60px",
+          "context": "/\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .plano-button {\r\n    width: 60px;\r\n    height: 60px;\r\n  }\r\n  \r\n  .plano-button-icon {\r\n    width: 50px;\r\n    height: 50px;\r\n  }\r\n  \r\n  .pla"
+        },
+        {
+          "property": "width",
+          "value": "50px",
+          "context": ".5) {\r\n  .plano-button {\r\n    width: 60px;\r\n    height: 60px;\r\n  }\r\n  \r\n  .plano-button-icon {\r\n    width: 50px;\r\n    height: 50px;\r\n  }\r\n  \r\n  .plano-button-label {\r\n    font-size: 10px;\r\n    padding"
+        },
+        {
+          "property": "height",
+          "value": "50px",
+          "context": "tton {\r\n    width: 60px;\r\n    height: 60px;\r\n  }\r\n  \r\n  .plano-button-icon {\r\n    width: 50px;\r\n    height: 50px;\r\n  }\r\n  \r\n  .plano-button-label {\r\n    font-size: 10px;\r\n    padding: 3px 8px;\r\n  }\r\n}"
+        },
+        {
+          "property": "font-size",
+          "value": "10px",
+          "context": "\n  .plano-button-icon {\r\n    width: 50px;\r\n    height: 50px;\r\n  }\r\n  \r\n  .plano-button-label {\r\n    font-size: 10px;\r\n    padding: 3px 8px;\r\n  }\r\n}\r\n"
+        },
+        {
+          "property": "padding",
+          "value": "3px",
+          "context": "{\r\n    width: 50px;\r\n    height: 50px;\r\n  }\r\n  \r\n  .plano-button-label {\r\n    font-size: 10px;\r\n    padding: 3px 8px;\r\n  }\r\n}\r\n"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        }
+      ],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "PlanosModal.css": {
+      "hardcodedSizes": [
+        {
+          "property": "width",
+          "value": "40px",
+          "context": "\r\n\r\n.planos-close {\r\n  appearance: none;\r\n  border: none;\r\n  background: rgba(255,255,255,0.85);\r\n  width: 40px;\r\n  height: 40px;\r\n  border-radius: 12px;\r\n  font-size: 22px;\r\n  cursor: pointer;\r\n  pos"
+        },
+        {
+          "property": "height",
+          "value": "40px",
+          "context": "e {\r\n  appearance: none;\r\n  border: none;\r\n  background: rgba(255,255,255,0.85);\r\n  width: 40px;\r\n  height: 40px;\r\n  border-radius: 12px;\r\n  font-size: 22px;\r\n  cursor: pointer;\r\n  position: absolute;"
+        },
+        {
+          "property": "font-size",
+          "value": "22px",
+          "context": "\r\n  background: rgba(255,255,255,0.85);\r\n  width: 40px;\r\n  height: 40px;\r\n  border-radius: 12px;\r\n  font-size: 22px;\r\n  cursor: pointer;\r\n  position: absolute;\r\n  right: 24px;\r\n  top: 24px;\r\n  box-sha"
+        },
+        {
+          "property": "height",
+          "value": "100%",
+          "context": "\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: center;\r\n  justify-content: center;\r\n  height: 100%;\r\n  gap: 24px;\r\n}\r\n\r\n.planos-circle {\r\n  width: 64px;\r\n  height: 64px;\r\n  border-radius"
+        },
+        {
+          "property": "width",
+          "value": "64px",
+          "context": "items: center;\r\n  justify-content: center;\r\n  height: 100%;\r\n  gap: 24px;\r\n}\r\n\r\n.planos-circle {\r\n  width: 64px;\r\n  height: 64px;\r\n  border-radius: 50%;\r\n  border: 2px solid #111827;\r\n  background: #1"
+        },
+        {
+          "property": "height",
+          "value": "64px",
+          "context": "  justify-content: center;\r\n  height: 100%;\r\n  gap: 24px;\r\n}\r\n\r\n.planos-circle {\r\n  width: 64px;\r\n  height: 64px;\r\n  border-radius: 50%;\r\n  border: 2px solid #111827;\r\n  background: #111827; /* inacti"
+        },
+        {
+          "property": "font-size",
+          "value": "20px",
+          "context": "ckground: #111827; /* inactivo: oscuro */\r\n  color: #fff; /* texto claro */\r\n  font-weight: 700;\r\n  font-size: 20px;\r\n  cursor: pointer;\r\n  transition: background-color 600ms ease, color 600ms ease, b"
+        },
+        {
+          "property": "width",
+          "value": "85vw",
+          "context": "\r\n  justify-content: center;\r\n  overflow: hidden;\r\n  pointer-events: none;\r\n}\r\n\r\n.planos-image {\r\n  width: 85vw;\r\n  height: 80vh;\r\n  object-fit: contain;\r\n}\r\n\r\n.planos-selector {\r\n  display: flex;\r\n  "
+        },
+        {
+          "property": "height",
+          "value": "80vh",
+          "context": "ent: center;\r\n  overflow: hidden;\r\n  pointer-events: none;\r\n}\r\n\r\n.planos-image {\r\n  width: 85vw;\r\n  height: 80vh;\r\n  object-fit: contain;\r\n}\r\n\r\n.planos-selector {\r\n  display: flex;\r\n  flex-direction: "
+        },
+        {
+          "property": "min-width",
+          "value": "769px",
+          "context": " row;\r\n  gap: 20px;\r\n  justify-content: center;\r\n}\r\n\r\n/* Vista de computadora (desktop) */\r\n@media (min-width: 769px) {\r\n  .planos-close {\r\n    right: auto;\r\n    left: calc(100% - 120px);\r\n  }\r\n}\r\n\r\n@"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "th: 769px) {\r\n  .planos-close {\r\n    right: auto;\r\n    left: calc(100% - 120px);\r\n  }\r\n}\r\n\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .planos-container { \r\n    inset: 12px;\r\n    paddin"
+        },
+        {
+          "property": "width",
+          "value": "92vw",
+          "context": "1/1.5) {\r\n  .planos-container { \r\n    inset: 12px;\r\n    padding-top: 100px;\r\n  }\r\n  .planos-image { width: 92vw; height: 72vh; }\r\n  .planos-circle { width: 70px; height: 70px; font-size: 36px; }\r\n  \r\n"
+        },
+        {
+          "property": "height",
+          "value": "72vh",
+          "context": "planos-container { \r\n    inset: 12px;\r\n    padding-top: 100px;\r\n  }\r\n  .planos-image { width: 92vw; height: 72vh; }\r\n  .planos-circle { width: 70px; height: 70px; font-size: 36px; }\r\n  \r\n  /* Botón de"
+        },
+        {
+          "property": "width",
+          "value": "70px",
+          "context": ";\r\n    padding-top: 100px;\r\n  }\r\n  .planos-image { width: 92vw; height: 72vh; }\r\n  .planos-circle { width: 70px; height: 70px; font-size: 36px; }\r\n  \r\n  /* Botón de cerrar en móviles */\r\n  .planos-clo"
+        },
+        {
+          "property": "height",
+          "value": "70px",
+          "context": "g-top: 100px;\r\n  }\r\n  .planos-image { width: 92vw; height: 72vh; }\r\n  .planos-circle { width: 70px; height: 70px; font-size: 36px; }\r\n  \r\n  /* Botón de cerrar en móviles */\r\n  .planos-close {\r\n    top"
+        },
+        {
+          "property": "font-size",
+          "value": "36px",
+          "context": "\n  }\r\n  .planos-image { width: 92vw; height: 72vh; }\r\n  .planos-circle { width: 70px; height: 70px; font-size: 36px; }\r\n  \r\n  /* Botón de cerrar en móviles */\r\n  .planos-close {\r\n    top: 20px;\r\n    r"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": ";\r\n  }\r\n  \r\n  /* Botones de selección centrados y pegados a la imagen */\r\n  .planos-selector {\r\n    width: 100%;\r\n    justify-content: center;\r\n    margin-top: -50px;\r\n    padding: 0;\r\n    position: r"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        }
+      ],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "FacadeFullScreen.css": {
+      "hardcodedSizes": [
+        {
+          "property": "width",
+          "value": "100vw",
+          "context": " filter: brightness(1.06); }\r\n}\r\n\r\n.hero-fullscreen {\r\n  position: fixed;\r\n  top: 0;\r\n  left: 0;\r\n  width: 100vw;\r\n  height: 100vh;\r\n  overflow: hidden;\r\n  /* Mapear origen de zoom a las variables de "
+        },
+        {
+          "property": "height",
+          "value": "100vh",
+          "context": "ss(1.06); }\r\n}\r\n\r\n.hero-fullscreen {\r\n  position: fixed;\r\n  top: 0;\r\n  left: 0;\r\n  width: 100vw;\r\n  height: 100vh;\r\n  overflow: hidden;\r\n  /* Mapear origen de zoom a las variables de referencia por br"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "x: var(--ref-desktop-x, 50%);\r\n  --zoom-origin-y: var(--ref-desktop-y, 50%);\r\n}\r\n\r\n.hero-image {\r\n  width: 100%;\r\n  height: 100%;\r\n  object-fit: cover;\r\n  object-position: center;\r\n  will-change: tran"
+        },
+        {
+          "property": "height",
+          "value": "100%",
+          "context": "ktop-x, 50%);\r\n  --zoom-origin-y: var(--ref-desktop-y, 50%);\r\n}\r\n\r\n.hero-image {\r\n  width: 100%;\r\n  height: 100%;\r\n  object-fit: cover;\r\n  object-position: center;\r\n  will-change: transform, filter;\r\n"
+        },
+        {
+          "property": "padding",
+          "value": "4px",
+          "context": " 10px rgba(0,0,0,0.5);\r\n}\r\n\r\n.hero-debug {\r\n  position: absolute;\r\n  right: 8px;\r\n  bottom: 8px;\r\n  padding: 4px 6px;\r\n  background: rgba(0,0,0,0.5);\r\n  color: #fff;\r\n  border-radius: 4px;\r\n  font-siz"
+        },
+        {
+          "property": "font-size",
+          "value": "12px",
+          "context": "8px;\r\n  padding: 4px 6px;\r\n  background: rgba(0,0,0,0.5);\r\n  color: #fff;\r\n  border-radius: 4px;\r\n  font-size: 12px;\r\n}\r\n\r\n/* En móvil, usar las variables móviles si existen */\r\n@media (max-width: 768"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "dius: 4px;\r\n  font-size: 12px;\r\n}\r\n\r\n/* En móvil, usar las variables móviles si existen */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .hero-fullscreen {\r\n    --zoom-origin-x: var(--ref"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        }
+      ],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "MiniInfoCard.css": {
+      "hardcodedSizes": [
+        {
+          "property": "min-width",
+          "value": "180px",
+          "context": ".mini-info-card{position:absolute;min-width:180px;max-width:220px;background:#fff;color:#111;border-radius:12px;padding:10px 12px;box-"
+        },
+        {
+          "property": "max-width",
+          "value": "220px",
+          "context": ".mini-info-card{position:absolute;min-width:180px;max-width:220px;background:#fff;color:#111;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30"
+        },
+        {
+          "property": "padding",
+          "value": "10px",
+          "context": "ard{position:absolute;min-width:180px;max-width:220px;background:#fff;color:#111;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.22);border:1px solid rgba(0,0,0,.06);z-index:25"
+        },
+        {
+          "property": "font-size",
+          "value": "16px",
+          "context": "opacity:1;transform:translateX(0) translateY(0) scale(1);} \r\n.mini-info-card__title{font-weight:700;font-size:16px;margin:0 0 8px 0;color:#111;text-align:center;}\r\n.mini-info-card__row{display:flex;al"
+        },
+        {
+          "property": "margin",
+          "value": "10px",
+          "context": "lign:center;}\r\n.mini-info-card__row{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;color:#222;font-size:15px;line-height:1.35;}\r\n.mini-info-card__row span,.mini-info-car"
+        },
+        {
+          "property": "font-size",
+          "value": "15px",
+          "context": "-card__row{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;color:#222;font-size:15px;line-height:1.35;}\r\n.mini-info-card__row span,.mini-info-card__row strong{margin:0 2p"
+        },
+        {
+          "property": "font-size",
+          "value": "14px",
+          "context": ":flex;align-items:center;justify-content:center;gap:10px;padding:0 0 8px;color:#111;font-weight:600;font-size:14px;}\r\n.mini-info-card__badgeText{letter-spacing:.2px;}\r\n\r\n/* Colocación por lado */\r\n.mi"
+        },
+        {
+          "property": "width",
+          "value": "10px",
+          "context": ":translate(-50%,0) scale(1);} \r\n\r\n/* Flecha */\r\n.mini-info-card::after{content:\"\";position:absolute;width:10px;height:10px;background:#fff;border:1px solid rgba(0,0,0,.06);box-shadow:0 2px 6px rgba(0,"
+        },
+        {
+          "property": "height",
+          "value": "10px",
+          "context": "-50%,0) scale(1);} \r\n\r\n/* Flecha */\r\n.mini-info-card::after{content:\"\";position:absolute;width:10px;height:10px;background:#fff;border:1px solid rgba(0,0,0,.06);box-shadow:0 2px 6px rgba(0,0,0,.12);tr"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "WelcomeSplashModal.css": {
+      "hardcodedSizes": [
+        {
+          "property": "padding",
+          "value": "24px",
+          "context": "ex-direction: column;\r\n  align-items: center;\r\n  justify-content: center;\r\n  text-align: center;\r\n  padding: 24px;\r\n}\r\n\r\n.welcome-title {\r\n  margin: 0 0 12px 0;\r\n  font-family: \"Segoe UI\", Roboto, \"He"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "PlazaCard.css": {
+      "hardcodedSizes": [
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "iewport units, aspect-ratio\r\n   ============================================ */\r\n\r\n.plaza-card {\r\n  width: 100%;\r\n  aspect-ratio: 1 / 1;\r\n  background: rgba(255, 255, 255, 0.85);\r\n  /* Border radius f"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "  border: clamp(1.5px, 0.2vw, 2.5px) solid rgba(255, 255, 255, 0.3);\r\n}\r\n\r\n.plaza-card-content {\r\n  width: 100%;\r\n  height: 100%;\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: center;\r\n"
+        },
+        {
+          "property": "height",
+          "value": "100%",
+          "context": "1.5px, 0.2vw, 2.5px) solid rgba(255, 255, 255, 0.3);\r\n}\r\n\r\n.plaza-card-content {\r\n  width: 100%;\r\n  height: 100%;\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: center;\r\n  justify-conten"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n}\r\n\r\n.plaza-card-image {\r\n  width: 100%;\r\n  height: 100%;\r\n  object-fit: contain;\r\n  filter: opacity(0.8);\r\n  transition: all 0."
+        },
+        {
+          "property": "height",
+          "value": "100%",
+          "context": "x;\r\n  align-items: center;\r\n  justify-content: center;\r\n}\r\n\r\n.plaza-card-image {\r\n  width: 100%;\r\n  height: 100%;\r\n  object-fit: contain;\r\n  filter: opacity(0.8);\r\n  transition: all 0.3s ease;\r\n}\r\n\r\n."
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "\n  transition: all 0.3s ease;\r\n}\r\n\r\n.plaza-card-text {\r\n  flex: 0 0 auto;\r\n  text-align: center;\r\n  width: 100%;\r\n  overflow: hidden;\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: cente"
+        },
+        {
+          "property": "max-width",
+          "value": "100%",
+          "context": "\r\n  letter-spacing: clamp(0.8px, 0.15vw, 1.8px);\r\n  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);\r\n  max-width: 100%;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  display: -webkit-box;\r\n  -webki"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "  ============================================ */\r\n\r\n/* Móviles y Tablets (hasta 768px) */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .plaza-card {\r\n    /* Border radius más compacto e"
+        },
+        {
+          "property": "max-width",
+          "value": "390px",
+          "context": "   transform: none;\r\n  }\r\n}\r\n\r\n/* Móviles pequeños - iPhone SE, Galaxy S8 (hasta 390px) */\r\n@media (max-width: 390px) {\r\n  .plaza-card {\r\n    /* Optimización extrema para pantallas pequeñas */\r\n    bo"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": ", 2.5vw, 28px) rgba(212, 175, 55, 0.35);\r\n  }\r\n}\r\n\r\n/* Orientación landscape en móviles */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) and (orientation: landscape) {\r\n  .plaza-card-content {"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        },
+        {
+          "maxWidth": "390",
+          "content": "@media (max-width: 390px)"
+        },
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        }
+      ],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "PlazaGrid.css": {
+      "hardcodedSizes": [
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "tura flexible que se adapta a las cards */\r\n.plaza-carousel-wrapper {\r\n    position: relative;\r\n    width: 100%;\r\n    /* Altura automática basada en el contenido (las cards) */\r\n    height: fit-conten"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "on efecto 3D - Se adapta al tamaño de las cards */\r\n.plaza-carousel {\r\n    position: relative;\r\n    width: 100%;\r\n    /* Altura mínima para contener las cards absolutas con sus transforms */\r\n    /* C"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "ty: hidden;\r\n    -webkit-backface-visibility: hidden;\r\n}\r\n\r\n.plaza-carousel-item .plaza-card {\r\n    width: 100%;\r\n    height: 100%;\r\n    pointer-events: auto;\r\n}\r\n\r\n.plaza-carousel-item .plaza-card-ac"
+        },
+        {
+          "property": "height",
+          "value": "100%",
+          "context": "webkit-backface-visibility: hidden;\r\n}\r\n\r\n.plaza-carousel-item .plaza-card {\r\n    width: 100%;\r\n    height: 100%;\r\n    pointer-events: auto;\r\n}\r\n\r\n.plaza-carousel-item .plaza-card-active {\r\n    box-sh"
+        },
+        {
+          "property": "min-width",
+          "value": "1024px",
+          "context": "======================= */\r\n\r\n/* Desktop y Tablets grandes - Optimizaciones específicas */\r\n@media (min-width: 1024px) {\r\n    .plaza-carousel-wrapper {\r\n        /* En desktop, mantiene altura flexible"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "\r\n   ============================================ */\r\n\r\n/* Móvil y Tablet (hasta 768px) */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5), (max-aspect-ratio: 1/1.5) {\r\n    .plaza-carousel-wrapp"
+        },
+        {
+          "property": "min-width",
+          "value": "430px",
+          "context": "ipulation;\r\n    }\r\n}\r\n\r\n/* Móviles grandes - iPhone 14 Pro Max, Pixel 7 (430px - 768px) */\r\n@media (min-width: 430px) and (max-width: 768px), (max-aspect-ratio: 1/1.5), (max-aspect-ratio: 1/1.5) {\r\n  "
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "\n/* Móviles grandes - iPhone 14 Pro Max, Pixel 7 (430px - 768px) */\r\n@media (min-width: 430px) and (max-width: 768px), (max-aspect-ratio: 1/1.5), (max-aspect-ratio: 1/1.5) {\r\n    .plaza-carousel-item "
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "102px, min(30vw, 36vh), 172px) * 2.8);\r\n    }\r\n}\r\n\r\n/* Orientación landscape en móviles */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5), (max-aspect-ratio: 1/1.5) and (orientation: landscape)"
+        },
+        {
+          "property": "width",
+          "value": "3px",
+          "context": "urrentColor;\r\n        border-color: currentColor;\r\n    }\r\n    \r\n    .carousel-nav {\r\n        border-width: 3px;\r\n    }\r\n}\r\n\r\n/* Reduced motion - Accesibilidad */\r\n@media (prefers-reduced-motion: reduc"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        },
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        }
+      ],
+      "importantFlags": [
+        {
+          "rule": "z-index: 200",
+          "line": 18
+        },
+        {
+          "rule": "z-index: 250",
+          "line": 45
+        },
+        {
+          "rule": "display: none",
+          "line": 204
+        }
+      ],
+      "overridingRules": []
+    },
+    "SearchBar.css": {
+      "hardcodedSizes": [
+        {
+          "property": "width",
+          "value": "90vw",
+          "context": "rop-filter: blur(2px);\r\n  z-index: 900; /* por debajo de la barra */\r\n}\r\n\r\n.searchbar-container {\r\n\twidth: 90vw;\r\n\tmax-width: 640px;\r\n\tbackground: #ffffff; /* Cambiar el color de fondo */\r\n\tborder-rad"
+        },
+        {
+          "property": "max-width",
+          "value": "640px",
+          "context": "r(2px);\r\n  z-index: 900; /* por debajo de la barra */\r\n}\r\n\r\n.searchbar-container {\r\n\twidth: 90vw;\r\n\tmax-width: 640px;\r\n\tbackground: #ffffff; /* Cambiar el color de fondo */\r\n\tborder-radius: 12px;\r\n\tbo"
+        },
+        {
+          "property": "width",
+          "value": "96vw",
+          "context": "0,0,0,0.12);\r\n\tborder: 1px solid rgba(0,0,0,0.08);\r\n\toverflow: hidden;\r\n}\r\n.searchbar-container {\r\n\twidth: 96vw; /* ampliar un poco más para evitar desbordes */\r\n\tmax-width: 880px; /* más espacio para"
+        },
+        {
+          "property": "max-width",
+          "value": "880px",
+          "context": "hidden;\r\n}\r\n.searchbar-container {\r\n\twidth: 96vw; /* ampliar un poco más para evitar desbordes */\r\n\tmax-width: 880px; /* más espacio para icono y flecha visibles */\r\n}\r\n/* fin bloque duplicado corregi"
+        },
+        {
+          "property": "width",
+          "value": "84px",
+          "context": "y flecha visibles */\r\n}\r\n/* fin bloque duplicado corregido */\r\n\r\n.searchbar-container.collapsed {\r\n\twidth: 84px; /* más espacio para iconos grandes */\r\n\tmax-width: 84px;\r\n\tpadding: 0;\r\n\ttransition: wi"
+        },
+        {
+          "property": "max-width",
+          "value": "84px",
+          "context": "egido */\r\n\r\n.searchbar-container.collapsed {\r\n\twidth: 84px; /* más espacio para iconos grandes */\r\n\tmax-width: 84px;\r\n\tpadding: 0;\r\n\ttransition: width 220ms ease;\r\n}\r\n\r\n.searchbar-header {\r\n\tdisplay: "
+        },
+        {
+          "property": "padding",
+          "value": "14px",
+          "context": " width 220ms ease;\r\n}\r\n\r\n.searchbar-header {\r\n\tdisplay: flex;\r\n\talign-items: center;\r\n\tgap: 14px;\r\n\tpadding: 14px 18px;\r\n}\r\n\r\n.searchbar-container.collapsed .searchbar-header {\r\n\tjustify-content: spac"
+        },
+        {
+          "property": "padding",
+          "value": "14px",
+          "context": " 18px;\r\n}\r\n\r\n.searchbar-container.collapsed .searchbar-header {\r\n\tjustify-content: space-between;\r\n\tpadding: 14px 16px;\r\n\tgap: 12px;\r\n}\r\n\r\n\r\n.searchbar-icon {\r\n\twidth: 44px;\r\n\theight: 44px;\r\n\tflex: 0 "
+        },
+        {
+          "property": "width",
+          "value": "44px",
+          "context": " {\r\n\tjustify-content: space-between;\r\n\tpadding: 14px 16px;\r\n\tgap: 12px;\r\n}\r\n\r\n\r\n.searchbar-icon {\r\n\twidth: 44px;\r\n\theight: 44px;\r\n\tflex: 0 0 44px;\r\n\tdisplay: block;\r\n\tobject-fit: contain;\r\n}\r\n\r\n.searc"
+        },
+        {
+          "property": "height",
+          "value": "44px",
+          "context": "ntent: space-between;\r\n\tpadding: 14px 16px;\r\n\tgap: 12px;\r\n}\r\n\r\n\r\n.searchbar-icon {\r\n\twidth: 44px;\r\n\theight: 44px;\r\n\tflex: 0 0 44px;\r\n\tdisplay: block;\r\n\tobject-fit: contain;\r\n}\r\n\r\n.searchbar-input {\r\n\t"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "x;\r\n\tflex: 0 0 44px;\r\n\tdisplay: block;\r\n\tobject-fit: contain;\r\n}\r\n\r\n.searchbar-input {\r\n\tflex: 1;\r\n\twidth: 100%;\r\n\tmax-width: none;\r\n\tfont-size: 16px;\r\n\tline-height: 24px;\r\n\tcolor: #111827;\r\n\tbackgrou"
+        },
+        {
+          "property": "font-size",
+          "value": "16px",
+          "context": "ock;\r\n\tobject-fit: contain;\r\n}\r\n\r\n.searchbar-input {\r\n\tflex: 1;\r\n\twidth: 100%;\r\n\tmax-width: none;\r\n\tfont-size: 16px;\r\n\tline-height: 24px;\r\n\tcolor: #111827;\r\n\tbackground: transparent;\r\n\tborder: none !i"
+        },
+        {
+          "property": "height",
+          "value": "24px",
+          "context": "in;\r\n}\r\n\r\n.searchbar-input {\r\n\tflex: 1;\r\n\twidth: 100%;\r\n\tmax-width: none;\r\n\tfont-size: 16px;\r\n\tline-height: 24px;\r\n\tcolor: #111827;\r\n\tbackground: transparent;\r\n\tborder: none !important;\r\n\toutline: non"
+        },
+        {
+          "property": "padding",
+          "value": "14px",
+          "context": "y: flex;\r\n\talign-items: center;\r\n\tgap: 18px; /* incrementar separación para respiración visual */\r\n\tpadding: 14px 26px; /* más padding lateral para evitar recortes del toggle */\r\n\tpadding-right: 30px;"
+        },
+        {
+          "property": "width",
+          "value": "110px",
+          "context": "-right: 30px; /* asegurar espacio extra hacia la flecha */\r\n}\r\n\r\n.searchbar-container.collapsed {\r\n\twidth: 110px; /* más ancho en colapsado para lupa + flecha */\r\n\tmax-width: 110px;\r\n\tpadding: 0;\r\n\ttr"
+        },
+        {
+          "property": "max-width",
+          "value": "110px",
+          "context": "\n.searchbar-container.collapsed {\r\n\twidth: 110px; /* más ancho en colapsado para lupa + flecha */\r\n\tmax-width: 110px;\r\n\tpadding: 0;\r\n\ttransition: width 220ms ease;\r\n}\r\n\r\n.searchbar-suggestions {\r\n\tpad"
+        },
+        {
+          "property": "padding",
+          "value": "8px",
+          "context": "\r\n\tmax-width: 110px;\r\n\tpadding: 0;\r\n\ttransition: width 220ms ease;\r\n}\r\n\r\n.searchbar-suggestions {\r\n\tpadding: 8px 12px;\r\n}\r\n\r\n.searchbar-suggestion {\r\n\tpadding: 8px 10px;\r\n\tborder-radius: 8px;\r\n\tcursor"
+        },
+        {
+          "property": "padding",
+          "value": "8px",
+          "context": "dth 220ms ease;\r\n}\r\n\r\n.searchbar-suggestions {\r\n\tpadding: 8px 12px;\r\n}\r\n\r\n.searchbar-suggestion {\r\n\tpadding: 8px 10px;\r\n\tborder-radius: 8px;\r\n\tcursor: pointer;\r\n}\r\n\r\n.searchbar-suggestion:hover {\r\n\tba"
+        },
+        {
+          "property": "width",
+          "value": "40px",
+          "context": "ar-suggestion:hover {\r\n\tbackground: #f3f4f6;\r\n}\r\n\r\n/* Botón toggle flecha */\r\n.searchbar-toggle {\r\n\twidth: 40px; /* aumentar tamaño de la flecha */\r\n\theight: 40px;\r\n\tflex: 0 0 40px;\r\n\tborder: none;\r\n\t"
+        },
+        {
+          "property": "height",
+          "value": "40px",
+          "context": "\n/* Botón toggle flecha */\r\n.searchbar-toggle {\r\n\twidth: 40px; /* aumentar tamaño de la flecha */\r\n\theight: 40px;\r\n\tflex: 0 0 40px;\r\n\tborder: none;\r\n\tbackground: linear-gradient(135deg, #0057ff 0%, #0"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [],
+      "importantFlags": [
+        {
+          "rule": "border: none",
+          "line": 70
+        },
+        {
+          "rule": "outline: none",
+          "line": 71
+        },
+        {
+          "rule": "box-shadow: none",
+          "line": 72
+        },
+        {
+          "rule": "border: none",
+          "line": 85
+        },
+        {
+          "rule": "outline: none",
+          "line": 86
+        },
+        {
+          "rule": "box-shadow: none",
+          "line": 87
+        }
+      ],
+      "overridingRules": []
+    },
+    "SearchResultsModal.css": {
+      "hardcodedSizes": [
+        {
+          "property": "padding",
+          "value": "16px",
+          "context": "der {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n  gap: 12px;\r\n  padding: 16px 20px;\r\n  border-bottom: 1px solid rgba(0, 0, 0, 0.08);\r\n}\r\n.search-results-actions {\r\n"
+        },
+        {
+          "property": "width",
+          "value": "280px",
+          "context": "ults-form {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n}\r\n\r\n.search-results-input {\r\n  width: 280px;\r\n  max-width: 34vw;\r\n  height: 36px;\r\n  padding: 6px 10px;\r\n  border: 1px solid rgba(0"
+        },
+        {
+          "property": "max-width",
+          "value": "34vw",
+          "context": "splay: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n}\r\n\r\n.search-results-input {\r\n  width: 280px;\r\n  max-width: 34vw;\r\n  height: 36px;\r\n  padding: 6px 10px;\r\n  border: 1px solid rgba(0, 0, 0, 0.12);\r\n "
+        },
+        {
+          "property": "height",
+          "value": "36px",
+          "context": "n-items: center;\r\n  gap: 8px;\r\n}\r\n\r\n.search-results-input {\r\n  width: 280px;\r\n  max-width: 34vw;\r\n  height: 36px;\r\n  padding: 6px 10px;\r\n  border: 1px solid rgba(0, 0, 0, 0.12);\r\n  border-radius: 8px;"
+        },
+        {
+          "property": "padding",
+          "value": "6px",
+          "context": "\n  gap: 8px;\r\n}\r\n\r\n.search-results-input {\r\n  width: 280px;\r\n  max-width: 34vw;\r\n  height: 36px;\r\n  padding: 6px 10px;\r\n  border: 1px solid rgba(0, 0, 0, 0.12);\r\n  border-radius: 8px;\r\n  font-size: 14"
+        },
+        {
+          "property": "font-size",
+          "value": "14px",
+          "context": "ht: 36px;\r\n  padding: 6px 10px;\r\n  border: 1px solid rgba(0, 0, 0, 0.12);\r\n  border-radius: 8px;\r\n  font-size: 14px;\r\n}\r\n\r\n.search-results-submit {\r\n  height: 36px;\r\n  padding: 0 12px;\r\n  border: none"
+        },
+        {
+          "property": "height",
+          "value": "36px",
+          "context": "d rgba(0, 0, 0, 0.12);\r\n  border-radius: 8px;\r\n  font-size: 14px;\r\n}\r\n\r\n.search-results-submit {\r\n  height: 36px;\r\n  padding: 0 12px;\r\n  border: none;\r\n  border-radius: 8px;\r\n  background: #111827;\r\n "
+        },
+        {
+          "property": "font-size",
+          "value": "14px",
+          "context": "padding: 0 12px;\r\n  border: none;\r\n  border-radius: 8px;\r\n  background: #111827;\r\n  color: #fff;\r\n  font-size: 14px;\r\n  cursor: pointer;\r\n}\r\n\r\n.search-results-submit:hover {\r\n  background: #1f2937;\r\n}"
+        },
+        {
+          "property": "font-size",
+          "value": "20px",
+          "context": "rch-results-submit:hover {\r\n  background: #1f2937;\r\n}\r\n\r\n\r\n.search-results-title {\r\n  margin: 0;\r\n  font-size: 20px;\r\n  font-weight: 600;\r\n}\r\n\r\n.search-results-query {\r\n  font-weight: 700;\r\n}\r\n\r\n.sear"
+        },
+        {
+          "property": "width",
+          "value": "36px",
+          "context": "700;\r\n}\r\n\r\n.search-results-close {\r\n  appearance: none;\r\n  border: none;\r\n  background: #f4f4f4;\r\n  width: 36px;\r\n  height: 36px;\r\n  border-radius: 10px;\r\n  font-size: 24px;\r\n  line-height: 1;\r\n  curs"
+        },
+        {
+          "property": "height",
+          "value": "36px",
+          "context": "ch-results-close {\r\n  appearance: none;\r\n  border: none;\r\n  background: #f4f4f4;\r\n  width: 36px;\r\n  height: 36px;\r\n  border-radius: 10px;\r\n  font-size: 24px;\r\n  line-height: 1;\r\n  cursor: pointer;\r\n}\r"
+        },
+        {
+          "property": "font-size",
+          "value": "24px",
+          "context": "  border: none;\r\n  background: #f4f4f4;\r\n  width: 36px;\r\n  height: 36px;\r\n  border-radius: 10px;\r\n  font-size: 24px;\r\n  line-height: 1;\r\n  cursor: pointer;\r\n}\r\n\r\n.search-results-close:hover {\r\n  backg"
+        },
+        {
+          "property": "padding",
+          "value": "16px",
+          "context": "arch-results-columns {\r\n  display: grid;\r\n  grid-template-columns: repeat(3, 1fr);\r\n  gap: 16px;\r\n  padding: 16px 20px 20px;\r\n  overflow: auto;\r\n}\r\n\r\n.search-results-sectionTitle {\r\n  margin: 0 0 8px "
+        },
+        {
+          "property": "font-size",
+          "value": "16px",
+          "context": "g: 16px 20px 20px;\r\n  overflow: auto;\r\n}\r\n\r\n.search-results-sectionTitle {\r\n  margin: 0 0 8px 0;\r\n  font-size: 16px;\r\n  font-weight: 700;\r\n}\r\n\r\n.search-results-list {\r\n  list-style: none;\r\n  margin: 0"
+        },
+        {
+          "property": "padding",
+          "value": "10px",
+          "context": "dding: 0;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 8px;\r\n}\r\n\r\n.search-results-item {\r\n  padding: 10px 12px;\r\n  border: 1px solid rgba(0, 0, 0, 0.08);\r\n  border-radius: 10px;\r\n  display: gr"
+        },
+        {
+          "property": "font-size",
+          "value": "13px",
+          "context": ".search-results-itemName {\r\n  font-weight: 600;\r\n}\r\n\r\n.search-results-itemMeta {\r\n  color: #555;\r\n  font-size: 13px;\r\n}\r\n\r\n@media (max-width: 900px) {\r\n  .search-results-columns {\r\n    grid-template-c"
+        },
+        {
+          "property": "max-width",
+          "value": "900px",
+          "context": "ont-weight: 600;\r\n}\r\n\r\n.search-results-itemMeta {\r\n  color: #555;\r\n  font-size: 13px;\r\n}\r\n\r\n@media (max-width: 900px) {\r\n  .search-results-columns {\r\n    grid-template-columns: 1fr;\r\n  }\r\n}\r\n"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "900",
+          "content": "@media (max-width: 900px)"
+        }
+      ],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "FloorNavButtons.module.css": {
+      "hardcodedSizes": [
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "ant;\r\n  box-sizing: border-box !important;\r\n  outline: none !important;\r\n}\r\n\r\n.floorNavBtn img {\r\n  width: 100% !important;\r\n  height: 100% !important;\r\n  object-fit: contain !important;\r\n  display: b"
+        },
+        {
+          "property": "height",
+          "value": "100%",
+          "context": "box !important;\r\n  outline: none !important;\r\n}\r\n\r\n.floorNavBtn img {\r\n  width: 100% !important;\r\n  height: 100% !important;\r\n  object-fit: contain !important;\r\n  display: block !important;\r\n  pointer"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "not(:disabled):active {\r\n  transform: scale(0.95) !important;\r\n}\r\n\r\n/* Ocultar en móvil */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .floorNavBar {\r\n    display: none !important;\r\n  }"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        }
+      ],
+      "importantFlags": [
+        {
+          "rule": "position: fixed",
+          "line": 7
+        },
+        {
+          "rule": "bottom: 0",
+          "line": 8
+        },
+        {
+          "rule": "left: 0",
+          "line": 9
+        },
+        {
+          "rule": "right: 0",
+          "line": 10
+        },
+        {
+          "rule": "height: clamp(80px, 12vh, 140px)",
+          "line": 11
+        },
+        {
+          "rule": "display: flex",
+          "line": 12
+        },
+        {
+          "rule": "align-items: center",
+          "line": 13
+        },
+        {
+          "rule": "justify-content: space-between",
+          "line": 14
+        },
+        {
+          "rule": "padding: 0 clamp(180px, 22vw, 400px)",
+          "line": 15
+        },
+        {
+          "rule": "z-index: 40",
+          "line": 16
+        },
+        {
+          "rule": "pointer-events: none",
+          "line": 17
+        },
+        {
+          "rule": "background: transparent",
+          "line": 18
+        },
+        {
+          "rule": "margin: 0",
+          "line": 19
+        },
+        {
+          "rule": "box-sizing: border-box",
+          "line": 20
+        },
+        {
+          "rule": "width: clamp(65px, min(7vw, 11vh), 110px)",
+          "line": 25
+        },
+        {
+          "rule": "height: clamp(65px, min(7vw, 11vh), 110px)",
+          "line": 26
+        },
+        {
+          "rule": "padding: 0",
+          "line": 27
+        },
+        {
+          "rule": "margin: 0",
+          "line": 28
+        },
+        {
+          "rule": "background: transparent",
+          "line": 29
+        },
+        {
+          "rule": "border: none",
+          "line": 30
+        },
+        {
+          "rule": "border-radius: 50%",
+          "line": 31
+        },
+        {
+          "rule": "cursor: pointer",
+          "line": 32
+        },
+        {
+          "rule": "transition: all 0.3s ease",
+          "line": 33
+        },
+        {
+          "rule": "display: flex",
+          "line": 34
+        },
+        {
+          "rule": "align-items: center",
+          "line": 35
+        },
+        {
+          "rule": "justify-content: center",
+          "line": 36
+        },
+        {
+          "rule": "pointer-events: auto",
+          "line": 37
+        },
+        {
+          "rule": "flex-shrink: 0",
+          "line": 38
+        },
+        {
+          "rule": "box-sizing: border-box",
+          "line": 39
+        },
+        {
+          "rule": "outline: none",
+          "line": 40
+        },
+        {
+          "rule": "width: 100%",
+          "line": 44
+        },
+        {
+          "rule": "height: 100%",
+          "line": 45
+        },
+        {
+          "rule": "object-fit: contain",
+          "line": 46
+        },
+        {
+          "rule": "display: block",
+          "line": 47
+        },
+        {
+          "rule": "pointer-events: none",
+          "line": 48
+        },
+        {
+          "rule": "opacity: 0.25",
+          "line": 52
+        },
+        {
+          "rule": "cursor: not-allowed",
+          "line": 53
+        },
+        {
+          "rule": "opacity: 0.8",
+          "line": 57
+        },
+        {
+          "rule": "opacity: 1",
+          "line": 61
+        },
+        {
+          "rule": "transform: scale(1.08)",
+          "line": 62
+        },
+        {
+          "rule": "transform: scale(0.95)",
+          "line": 66
+        },
+        {
+          "rule": "display: none",
+          "line": 72
+        }
+      ],
+      "overridingRules": []
+    },
+    "HomePage.css": {
+      "hardcodedSizes": [
+        {
+          "property": "width",
+          "value": "100%",
+          "context": " /* Usar dvh (dynamic viewport height) para mejor soporte móvil */\r\n  height: 100dvh !important;\r\n  width: 100% !important;\r\n}\r\n\r\nbody:has(.hero-fullscreen) #root {\r\n  overflow-x: hidden !important;\r\n"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "\r\n  overflow-x: hidden !important;\r\n  overflow-y: auto !important;\r\n  height: 100dvh !important;\r\n  width: 100% !important;\r\n}\r\n\r\n/* ============================================\r\n   ESTILOS MÓVILES PA"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "ES PARA HOME - Completamente Fluidos\r\n   ============================================ */\r\n\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  /* Botones de plaza en móviles - Escalado fluido *"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "d para evitar scroll */\r\n  .hero-fullscreen {\r\n    position: fixed;\r\n    top: 0;\r\n    left: 0;\r\n    width: 100%;\r\n    height: 100dvh;\r\n    overflow: hidden;\r\n    /* Variables CSS para zoom origin pers"
+        },
+        {
+          "property": "max-width",
+          "value": "390px",
+          "context": "- iPhone SE, Galaxy S8 (hasta 390px)\r\n   ============================================ */\r\n\r\n@media (max-width: 390px) {\r\n  .mobile-plaza-marker {\r\n    /* Escalado extra compacto para pantallas pequeña"
+        },
+        {
+          "property": "max-width",
+          "value": "480px",
+          "context": "R OVERFLOW PARA TARJETAS 3D EN MÓVIL\r\n   ============================================ */\r\n\r\n@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {\r\n  /* Permitir overflow para tarjetas 3D en móvil */\r"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "\n   ORIENTACIÓN LANDSCAPE EN MÓVILES\r\n   ============================================ */\r\n\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) and (orientation: landscape) {\r\n  .mobile-plaza-marker "
+        },
+        {
+          "property": "min-width",
+          "value": "769px",
+          "context": "ht: 100dvh;\r\n    max-height: 100dvh;\r\n  }\r\n}\r\n\r\n/* Ocultar botón de ciclo en escritorio */\r\n@media (min-width: 769px) {\r\n  .mcb-toggle { \r\n    display: none; \r\n  }\r\n\r\n  /* ============================"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "RIOR MÓVIL - Semicírculo con botones\r\n   ============================================ */\r\n\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  /* Contenedor del dock - Semicírculo en la parte i"
+        },
+        {
+          "property": "width",
+          "value": "180px",
+          "context": "-bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));\r\n    transform: translateX(-50%);\r\n    width: 180px;\r\n    height: 90px;\r\n    background: linear-gradient(180deg, rgba(20, 20, 20, 0.98) 0%,"
+        },
+        {
+          "property": "height",
+          "value": "90px",
+          "context": "calc(env(safe-area-inset-bottom) + 8px));\r\n    transform: translateX(-50%);\r\n    width: 180px;\r\n    height: 90px;\r\n    background: linear-gradient(180deg, rgba(20, 20, 20, 0.98) 0%, rgba(10, 10, 10, 0"
+        },
+        {
+          "property": "width",
+          "value": "64px",
+          "context": " 0 -2px 10px rgba(255, 255, 255, 0.05);\r\n  }\r\n\r\n  /* Botones dentro del dock */\r\n  .dock-btn {\r\n    width: 64px;\r\n    height: 64px;\r\n    border-radius: 50%;\r\n    border: none;\r\n    background: transpa"
+        },
+        {
+          "property": "height",
+          "value": "64px",
+          "context": "255, 255, 255, 0.05);\r\n  }\r\n\r\n  /* Botones dentro del dock */\r\n  .dock-btn {\r\n    width: 64px;\r\n    height: 64px;\r\n    border-radius: 50%;\r\n    border: none;\r\n    background: transparent;\r\n    display"
+        },
+        {
+          "property": "padding",
+          "value": "10px",
+          "context": "s: center;\r\n    justify-content: center;\r\n    cursor: pointer;\r\n    transition: all 0.2s ease;\r\n    padding: 10px;\r\n    position: relative;\r\n  }\r\n\r\n  .dock-btn:active {\r\n    transform: scale(0.9);\r\n  "
+        },
+        {
+          "property": "width",
+          "value": "1px",
+          "context": ";\r\n    position: absolute;\r\n    right: -10px;\r\n    top: 50%;\r\n    transform: translateY(-50%);\r\n    width: 1px;\r\n    height: 40px;\r\n    background: rgba(255, 255, 255, 0.3);\r\n  }\r\n\r\n  /* Iconos dentro"
+        },
+        {
+          "property": "height",
+          "value": "40px",
+          "context": "absolute;\r\n    right: -10px;\r\n    top: 50%;\r\n    transform: translateY(-50%);\r\n    width: 1px;\r\n    height: 40px;\r\n    background: rgba(255, 255, 255, 0.3);\r\n  }\r\n\r\n  /* Iconos dentro de los botones *"
+        },
+        {
+          "property": "width",
+          "value": "54px",
+          "context": "ground: rgba(255, 255, 255, 0.3);\r\n  }\r\n\r\n  /* Iconos dentro de los botones */\r\n  .dock-icon {\r\n    width: 54px;\r\n    height: 54px;\r\n    object-fit: contain;\r\n    filter: brightness(1.2);\r\n  }\r\n\r\n  /*"
+        },
+        {
+          "property": "height",
+          "value": "54px",
+          "context": "255, 255, 0.3);\r\n  }\r\n\r\n  /* Iconos dentro de los botones */\r\n  .dock-icon {\r\n    width: 54px;\r\n    height: 54px;\r\n    object-fit: contain;\r\n    filter: brightness(1.2);\r\n  }\r\n\r\n  /* Ocultar FloatingP"
+        },
+        {
+          "property": "min-width",
+          "value": "769px",
+          "context": "n {\r\n    display: none;\r\n  }\r\n}\r\n\r\n/* Mostrar FloatingPlanosButton normal en escritorio */\r\n@media (min-width: 769px) {\r\n  .mobile-bottom-dock {\r\n    display: none;\r\n  }\r\n}\r\n\r\n/* ====================="
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "USTES DE BOTONES DE PLAZA EN MÓVILES\r\n   ============================================ */\r\n\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  /* Contenedor que agrupa botón + etiqueta */\r\n  .m"
+        },
+        {
+          "property": "width",
+          "value": "50px",
+          "context": "ut forwards; */\r\n    opacity: 1;\r\n  }\r\n\r\n  /* Línea conectora - base */\r\n  .plaza-label-line {\r\n    width: 50px;\r\n    height: 2px;\r\n    box-shadow: 0 1px 4px rgba(0,0,0,0.3);\r\n  }\r\n\r\n  /* Etiqueta con"
+        },
+        {
+          "property": "height",
+          "value": "2px",
+          "context": "   opacity: 1;\r\n  }\r\n\r\n  /* Línea conectora - base */\r\n  .plaza-label-line {\r\n    width: 50px;\r\n    height: 2px;\r\n    box-shadow: 0 1px 4px rgba(0,0,0,0.3);\r\n  }\r\n\r\n  /* Etiqueta con nombre de plaza -"
+        },
+        {
+          "property": "padding",
+          "value": "6px",
+          "context": "4px rgba(0,0,0,0.3);\r\n  }\r\n\r\n  /* Etiqueta con nombre de plaza - base */\r\n  .plaza-label-tag {\r\n    padding: 6px 12px;\r\n    background: linear-gradient(135deg, rgba(20,20,20,0.95), rgba(10,10,10,0.95)"
+        },
+        {
+          "property": "font-size",
+          "value": "12px",
+          "context": "(135deg, rgba(20,20,20,0.95), rgba(10,10,10,0.95));\r\n    border-radius: 6px;\r\n    color: #fff;\r\n    font-size: 12px;\r\n    font-weight: 600;\r\n    white-space: nowrap;\r\n    box-shadow: 0 2px 8px rgba(0,"
+        },
+        {
+          "property": "width",
+          "value": "80px",
+          "context": "te;\r\n    top: 50%;\r\n    transform: translateY(-50%);\r\n    right: 100%;\r\n    margin-right: 5px;\r\n    width: 80px;\r\n    background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.9));\r"
+        },
+        {
+          "property": "min-width",
+          "value": "1024px",
+          "context": "============================= */\r\n\r\n/* Laptop muy pequeña (1280x800 / 1280x853 - 13.3\") */\r\n@media (min-width: 1024px) and (max-width: 1280px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-contain"
+        },
+        {
+          "property": "max-width",
+          "value": "1280px",
+          "context": "===== */\r\n\r\n/* Laptop muy pequeña (1280x800 / 1280x853 - 13.3\") */\r\n@media (min-width: 1024px) and (max-width: 1280px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 15px !im"
+        },
+        {
+          "property": "padding",
+          "value": "18px",
+          "context": "ensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 15px !important;\r\n    gap: 10px;\r\n    padding: 18px 10px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 52px;\r\n    height"
+        },
+        {
+          "property": "width",
+          "value": "52px",
+          "context": "t;\r\n    gap: 10px;\r\n    padding: 18px 10px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 52px;\r\n    height: 52px;\r\n    font-size: 18px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-conne"
+        },
+        {
+          "property": "height",
+          "value": "52px",
+          "context": "\r\n    padding: 18px 10px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 52px;\r\n    height: 52px;\r\n    font-size: 18px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    h"
+        },
+        {
+          "property": "font-size",
+          "value": "18px",
+          "context": " 10px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 52px;\r\n    height: 52px;\r\n    font-size: 18px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 22px;\r\n  }\r\n"
+        },
+        {
+          "property": "height",
+          "value": "22px",
+          "context": " height: 52px;\r\n    font-size: 18px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 22px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 75px;\r\n    he"
+        },
+        {
+          "property": "width",
+          "value": "75px",
+          "context": "nnector-line {\r\n    height: 22px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 75px;\r\n    height: 75px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 75px;\r\n    height: 75px"
+        },
+        {
+          "property": "height",
+          "value": "75px",
+          "context": "  height: 22px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 75px;\r\n    height: 75px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 75px;\r\n    height: 75px;\r\n  }\r\n\r\n  /* Aju"
+        },
+        {
+          "property": "width",
+          "value": "75px",
+          "context": "*/\r\n  .elevator-button {\r\n    width: 75px;\r\n    height: 75px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 75px;\r\n    height: 75px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevato"
+        },
+        {
+          "property": "height",
+          "value": "75px",
+          "context": "tton {\r\n    width: 75px;\r\n    height: 75px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 75px;\r\n    height: 75px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevator-button.btn-left "
+        },
+        {
+          "property": "min-width",
+          "value": "1280px",
+          "context": "ht {\r\n    right: 380px !important;\r\n  }\r\n}\r\n\r\n/* Específico: 1280x853 - HP 13\" (exacto) */\r\n@media (min-width: 1280px) and (max-width: 1280px) and (min-height: 850px) and (max-height: 856px) {\r\n  /* A"
+        },
+        {
+          "property": "max-width",
+          "value": "1280px",
+          "context": "important;\r\n  }\r\n}\r\n\r\n/* Específico: 1280x853 - HP 13\" (exacto) */\r\n@media (min-width: 1280px) and (max-width: 1280px) and (min-height: 850px) and (max-height: 856px) {\r\n  /* Ascensor - Lado izquierdo"
+        },
+        {
+          "property": "min-height",
+          "value": "850px",
+          "context": " Específico: 1280x853 - HP 13\" (exacto) */\r\n@media (min-width: 1280px) and (max-width: 1280px) and (min-height: 850px) and (max-height: 856px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-contain"
+        },
+        {
+          "property": "max-height",
+          "value": "856px",
+          "context": "HP 13\" (exacto) */\r\n@media (min-width: 1280px) and (max-width: 1280px) and (min-height: 850px) and (max-height: 856px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 16px !im"
+        },
+        {
+          "property": "padding",
+          "value": "19px",
+          "context": "ensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 16px !important;\r\n    gap: 11px;\r\n    padding: 19px 11px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 54px;\r\n    height"
+        },
+        {
+          "property": "width",
+          "value": "54px",
+          "context": "t;\r\n    gap: 11px;\r\n    padding: 19px 11px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 54px;\r\n    height: 54px;\r\n    font-size: 19px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-conne"
+        },
+        {
+          "property": "height",
+          "value": "54px",
+          "context": "\r\n    padding: 19px 11px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 54px;\r\n    height: 54px;\r\n    font-size: 19px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    h"
+        },
+        {
+          "property": "font-size",
+          "value": "19px",
+          "context": " 11px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 54px;\r\n    height: 54px;\r\n    font-size: 19px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 23px;\r\n  }\r\n"
+        },
+        {
+          "property": "height",
+          "value": "23px",
+          "context": " height: 54px;\r\n    font-size: 19px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 23px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 78px;\r\n    he"
+        },
+        {
+          "property": "width",
+          "value": "78px",
+          "context": "nnector-line {\r\n    height: 23px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 78px;\r\n    height: 78px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 78px;\r\n    height: 78px"
+        },
+        {
+          "property": "height",
+          "value": "78px",
+          "context": "  height: 23px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 78px;\r\n    height: 78px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 78px;\r\n    height: 78px;\r\n  }\r\n\r\n  /* Aju"
+        },
+        {
+          "property": "width",
+          "value": "78px",
+          "context": "*/\r\n  .elevator-button {\r\n    width: 78px;\r\n    height: 78px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 78px;\r\n    height: 78px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevato"
+        },
+        {
+          "property": "height",
+          "value": "78px",
+          "context": "tton {\r\n    width: 78px;\r\n    height: 78px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 78px;\r\n    height: 78px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevator-button.btn-left "
+        },
+        {
+          "property": "min-width",
+          "value": "1281px",
+          "context": "t {\r\n    right: 385px !important;\r\n  }\r\n}\r\n\r\n/* Laptop pequeña (1366x768 - 13.3\" a 14\") */\r\n@media (min-width: 1281px) and (max-width: 1440px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-contain"
+        },
+        {
+          "property": "max-width",
+          "value": "1440px",
+          "context": "mportant;\r\n  }\r\n}\r\n\r\n/* Laptop pequeña (1366x768 - 13.3\" a 14\") */\r\n@media (min-width: 1281px) and (max-width: 1440px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 20px !im"
+        },
+        {
+          "property": "padding",
+          "value": "20px",
+          "context": "ensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 20px !important;\r\n    gap: 12px;\r\n    padding: 20px 12px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 55px;\r\n    height"
+        },
+        {
+          "property": "width",
+          "value": "55px",
+          "context": "t;\r\n    gap: 12px;\r\n    padding: 20px 12px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 55px;\r\n    height: 55px;\r\n    font-size: 20px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-conne"
+        },
+        {
+          "property": "height",
+          "value": "55px",
+          "context": "\r\n    padding: 20px 12px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 55px;\r\n    height: 55px;\r\n    font-size: 20px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    h"
+        },
+        {
+          "property": "font-size",
+          "value": "20px",
+          "context": " 12px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 55px;\r\n    height: 55px;\r\n    font-size: 20px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 25px;\r\n  }\r\n"
+        },
+        {
+          "property": "height",
+          "value": "25px",
+          "context": " height: 55px;\r\n    font-size: 20px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 25px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 85px;\r\n    he"
+        },
+        {
+          "property": "width",
+          "value": "85px",
+          "context": "nnector-line {\r\n    height: 25px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 85px;\r\n    height: 85px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 85px;\r\n    height: 85px"
+        },
+        {
+          "property": "height",
+          "value": "85px",
+          "context": "  height: 25px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 85px;\r\n    height: 85px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 85px;\r\n    height: 85px;\r\n  }\r\n\r\n  /* Aju"
+        },
+        {
+          "property": "width",
+          "value": "85px",
+          "context": "*/\r\n  .elevator-button {\r\n    width: 85px;\r\n    height: 85px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 85px;\r\n    height: 85px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevato"
+        },
+        {
+          "property": "height",
+          "value": "85px",
+          "context": "tton {\r\n    width: 85px;\r\n    height: 85px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 85px;\r\n    height: 85px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevator-button.btn-left "
+        },
+        {
+          "property": "min-width",
+          "value": "1440px",
+          "context": "ht {\r\n    right: 410px !important;\r\n  }\r\n}\r\n\r\n/* Específico: 1440x900 - HP 14\" (exacto) */\r\n@media (min-width: 1440px) and (max-width: 1440px) and (min-height: 898px) and (max-height: 902px) {\r\n  /* A"
+        },
+        {
+          "property": "max-width",
+          "value": "1440px",
+          "context": "important;\r\n  }\r\n}\r\n\r\n/* Específico: 1440x900 - HP 14\" (exacto) */\r\n@media (min-width: 1440px) and (max-width: 1440px) and (min-height: 898px) and (max-height: 902px) {\r\n  /* Ascensor - Lado izquierdo"
+        },
+        {
+          "property": "min-height",
+          "value": "898px",
+          "context": " Específico: 1440x900 - HP 14\" (exacto) */\r\n@media (min-width: 1440px) and (max-width: 1440px) and (min-height: 898px) and (max-height: 902px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-contain"
+        },
+        {
+          "property": "max-height",
+          "value": "902px",
+          "context": "HP 14\" (exacto) */\r\n@media (min-width: 1440px) and (max-width: 1440px) and (min-height: 898px) and (max-height: 902px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 25px !im"
+        },
+        {
+          "property": "padding",
+          "value": "22px",
+          "context": "ensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 25px !important;\r\n    gap: 14px;\r\n    padding: 22px 13px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 59px;\r\n    height"
+        },
+        {
+          "property": "width",
+          "value": "59px",
+          "context": "t;\r\n    gap: 14px;\r\n    padding: 22px 13px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 59px;\r\n    height: 59px;\r\n    font-size: 21px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-conne"
+        },
+        {
+          "property": "height",
+          "value": "59px",
+          "context": "\r\n    padding: 22px 13px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 59px;\r\n    height: 59px;\r\n    font-size: 21px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    h"
+        },
+        {
+          "property": "font-size",
+          "value": "21px",
+          "context": " 13px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 59px;\r\n    height: 59px;\r\n    font-size: 21px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 29px;\r\n  }\r\n"
+        },
+        {
+          "property": "height",
+          "value": "29px",
+          "context": " height: 59px;\r\n    font-size: 21px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 29px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 92px;\r\n    he"
+        },
+        {
+          "property": "width",
+          "value": "92px",
+          "context": "nnector-line {\r\n    height: 29px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 92px;\r\n    height: 92px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 92px;\r\n    height: 92px"
+        },
+        {
+          "property": "height",
+          "value": "92px",
+          "context": "  height: 29px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 92px;\r\n    height: 92px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 92px;\r\n    height: 92px;\r\n  }\r\n\r\n  /* Aju"
+        },
+        {
+          "property": "width",
+          "value": "92px",
+          "context": "*/\r\n  .elevator-button {\r\n    width: 92px;\r\n    height: 92px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 92px;\r\n    height: 92px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevato"
+        },
+        {
+          "property": "height",
+          "value": "92px",
+          "context": "tton {\r\n    width: 92px;\r\n    height: 92px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 92px;\r\n    height: 92px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevator-button.btn-left "
+        },
+        {
+          "property": "min-width",
+          "value": "1441px",
+          "context": "tn-right {\r\n    right: 435px !important;\r\n  }\r\n}\r\n\r\n/* Laptop estándar (1441x900 - 14\") */\r\n@media (min-width: 1441px) and (max-width: 1599px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-contain"
+        },
+        {
+          "property": "max-width",
+          "value": "1599px",
+          "context": "35px !important;\r\n  }\r\n}\r\n\r\n/* Laptop estándar (1441x900 - 14\") */\r\n@media (min-width: 1441px) and (max-width: 1599px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 25px !im"
+        },
+        {
+          "property": "padding",
+          "value": "22px",
+          "context": "ensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 25px !important;\r\n    gap: 14px;\r\n    padding: 22px 13px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 58px;\r\n    height"
+        },
+        {
+          "property": "width",
+          "value": "58px",
+          "context": "t;\r\n    gap: 14px;\r\n    padding: 22px 13px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 58px;\r\n    height: 58px;\r\n    font-size: 21px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-conne"
+        },
+        {
+          "property": "height",
+          "value": "58px",
+          "context": "\r\n    padding: 22px 13px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 58px;\r\n    height: 58px;\r\n    font-size: 21px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    h"
+        },
+        {
+          "property": "font-size",
+          "value": "21px",
+          "context": " 13px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 58px;\r\n    height: 58px;\r\n    font-size: 21px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 28px;\r\n  }\r\n"
+        },
+        {
+          "property": "height",
+          "value": "28px",
+          "context": " height: 58px;\r\n    font-size: 21px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 28px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 90px;\r\n    he"
+        },
+        {
+          "property": "width",
+          "value": "90px",
+          "context": "nnector-line {\r\n    height: 28px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 90px;\r\n    height: 90px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 90px;\r\n    height: 90px"
+        },
+        {
+          "property": "height",
+          "value": "90px",
+          "context": "  height: 28px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 90px;\r\n    height: 90px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 90px;\r\n    height: 90px;\r\n  }\r\n\r\n  /* Aju"
+        },
+        {
+          "property": "width",
+          "value": "90px",
+          "context": "*/\r\n  .elevator-button {\r\n    width: 90px;\r\n    height: 90px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 90px;\r\n    height: 90px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevato"
+        },
+        {
+          "property": "height",
+          "value": "90px",
+          "context": "tton {\r\n    width: 90px;\r\n    height: 90px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 90px;\r\n    height: 90px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevator-button.btn-left "
+        },
+        {
+          "property": "min-width",
+          "value": "1600px",
+          "context": "n-right {\r\n    right: 430px !important;\r\n  }\r\n}\r\n\r\n/* Laptop mediana (1600x900 - 15.6\") */\r\n@media (min-width: 1600px) and (max-width: 1919px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-contain"
+        },
+        {
+          "property": "max-width",
+          "value": "1919px",
+          "context": "0px !important;\r\n  }\r\n}\r\n\r\n/* Laptop mediana (1600x900 - 15.6\") */\r\n@media (min-width: 1600px) and (max-width: 1919px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 32px !im"
+        },
+        {
+          "property": "padding",
+          "value": "24px",
+          "context": "ensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 32px !important;\r\n    gap: 16px;\r\n    padding: 24px 14px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 62px;\r\n    height"
+        },
+        {
+          "property": "width",
+          "value": "62px",
+          "context": "t;\r\n    gap: 16px;\r\n    padding: 24px 14px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 62px;\r\n    height: 62px;\r\n    font-size: 23px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-conne"
+        },
+        {
+          "property": "height",
+          "value": "62px",
+          "context": "\r\n    padding: 24px 14px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 62px;\r\n    height: 62px;\r\n    font-size: 23px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    h"
+        },
+        {
+          "property": "font-size",
+          "value": "23px",
+          "context": " 14px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 62px;\r\n    height: 62px;\r\n    font-size: 23px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 32px;\r\n  }\r\n"
+        },
+        {
+          "property": "height",
+          "value": "32px",
+          "context": " height: 62px;\r\n    font-size: 23px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 32px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 100px;\r\n    h"
+        },
+        {
+          "property": "width",
+          "value": "100px",
+          "context": "nnector-line {\r\n    height: 32px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 100px;\r\n    height: 100px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 100px;\r\n    height: 1"
+        },
+        {
+          "property": "height",
+          "value": "100px",
+          "context": " height: 32px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 100px;\r\n    height: 100px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 100px;\r\n    height: 100px;\r\n  }\r\n\r\n  /* "
+        },
+        {
+          "property": "width",
+          "value": "100px",
+          "context": "\r\n  .elevator-button {\r\n    width: 100px;\r\n    height: 100px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 100px;\r\n    height: 100px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .eleva"
+        },
+        {
+          "property": "height",
+          "value": "100px",
+          "context": "n {\r\n    width: 100px;\r\n    height: 100px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 100px;\r\n    height: 100px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevator-button.btn-left"
+        },
+        {
+          "property": "min-width",
+          "value": "1920px",
+          "context": " {\r\n    right: 465px !important;\r\n  }\r\n}\r\n\r\n/* Laptop Full HD (1920x1080 - 15.6\" a 17\") */\r\n@media (min-width: 1920px) and (max-width: 2559px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-contain"
+        },
+        {
+          "property": "max-width",
+          "value": "2559px",
+          "context": "portant;\r\n  }\r\n}\r\n\r\n/* Laptop Full HD (1920x1080 - 15.6\" a 17\") */\r\n@media (min-width: 1920px) and (max-width: 2559px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 40px !im"
+        },
+        {
+          "property": "padding",
+          "value": "28px",
+          "context": "ensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 40px !important;\r\n    gap: 18px;\r\n    padding: 28px 16px;\r\n    margin-top: 60px !important;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-butt"
+        },
+        {
+          "property": "width",
+          "value": "68px",
+          "context": "8px 16px;\r\n    margin-top: 60px !important;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 68px;\r\n    height: 68px;\r\n    font-size: 26px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-conne"
+        },
+        {
+          "property": "height",
+          "value": "68px",
+          "context": "gin-top: 60px !important;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 68px;\r\n    height: 68px;\r\n    font-size: 26px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    h"
+        },
+        {
+          "property": "font-size",
+          "value": "26px",
+          "context": "rtant;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 68px;\r\n    height: 68px;\r\n    font-size: 26px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 38px;\r\n  }\r\n"
+        },
+        {
+          "property": "height",
+          "value": "38px",
+          "context": " height: 68px;\r\n    font-size: 26px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 38px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 110px;\r\n    h"
+        },
+        {
+          "property": "width",
+          "value": "110px",
+          "context": "nnector-line {\r\n    height: 38px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 110px;\r\n    height: 1"
+        },
+        {
+          "property": "height",
+          "value": "110px",
+          "context": " height: 38px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  /* "
+        },
+        {
+          "property": "width",
+          "value": "110px",
+          "context": "\r\n  .elevator-button {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop - más separa"
+        },
+        {
+          "property": "height",
+          "value": "110px",
+          "context": "n {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop - más separados */\r\n  .elevator"
+        },
+        {
+          "property": "min-width",
+          "value": "2560px",
+          "context": "t {\r\n    right: 510px !important;\r\n  }\r\n}\r\n\r\n/* Laptop 2K (2560x1440 - Monitor externo) */\r\n@media (min-width: 2560px) and (max-width: 3839px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-contain"
+        },
+        {
+          "property": "max-width",
+          "value": "3839px",
+          "context": "mportant;\r\n  }\r\n}\r\n\r\n/* Laptop 2K (2560x1440 - Monitor externo) */\r\n@media (min-width: 2560px) and (max-width: 3839px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 50px !im"
+        },
+        {
+          "property": "padding",
+          "value": "32px",
+          "context": "ensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 50px !important;\r\n    gap: 20px;\r\n    padding: 32px 18px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 75px;\r\n    height"
+        },
+        {
+          "property": "width",
+          "value": "75px",
+          "context": "t;\r\n    gap: 20px;\r\n    padding: 32px 18px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 75px;\r\n    height: 75px;\r\n    font-size: 28px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-conne"
+        },
+        {
+          "property": "height",
+          "value": "75px",
+          "context": "\r\n    padding: 32px 18px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 75px;\r\n    height: 75px;\r\n    font-size: 28px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    h"
+        },
+        {
+          "property": "font-size",
+          "value": "28px",
+          "context": " 18px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 75px;\r\n    height: 75px;\r\n    font-size: 28px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 44px;\r\n  }\r\n"
+        },
+        {
+          "property": "height",
+          "value": "44px",
+          "context": " height: 75px;\r\n    font-size: 28px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 44px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 120px;\r\n    h"
+        },
+        {
+          "property": "width",
+          "value": "120px",
+          "context": "nnector-line {\r\n    height: 44px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 120px;\r\n    height: 120px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 120px;\r\n    height: 1"
+        },
+        {
+          "property": "height",
+          "value": "120px",
+          "context": " height: 44px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 120px;\r\n    height: 120px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 120px;\r\n    height: 120px;\r\n  }\r\n\r\n  /* "
+        },
+        {
+          "property": "width",
+          "value": "120px",
+          "context": "\r\n  .elevator-button {\r\n    width: 120px;\r\n    height: 120px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 120px;\r\n    height: 120px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .eleva"
+        },
+        {
+          "property": "height",
+          "value": "120px",
+          "context": "n {\r\n    width: 120px;\r\n    height: 120px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 120px;\r\n    height: 120px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevator-button.btn-left"
+        },
+        {
+          "property": "min-width",
+          "value": "1920px",
+          "context": "tn-right {\r\n    right: 570px !important;\r\n  }\r\n}\r\n\r\n/* Laptop 1920x1080 - HP escritorio */\r\n@media (min-width: 1920px) and (max-width: 1920px) and (min-height: 1078px) and (max-height: 1082px) {\r\n  /*"
+        },
+        {
+          "property": "max-width",
+          "value": "1920px",
+          "context": "70px !important;\r\n  }\r\n}\r\n\r\n/* Laptop 1920x1080 - HP escritorio */\r\n@media (min-width: 1920px) and (max-width: 1920px) and (min-height: 1078px) and (max-height: 1082px) {\r\n  /* Ascensor - Lado izquier"
+        },
+        {
+          "property": "min-height",
+          "value": "1078px",
+          "context": "\r\n\r\n/* Laptop 1920x1080 - HP escritorio */\r\n@media (min-width: 1920px) and (max-width: 1920px) and (min-height: 1078px) and (max-height: 1082px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-conta"
+        },
+        {
+          "property": "max-height",
+          "value": "1082px",
+          "context": " HP escritorio */\r\n@media (min-width: 1920px) and (max-width: 1920px) and (min-height: 1078px) and (max-height: 1082px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 15px !i"
+        },
+        {
+          "property": "padding",
+          "value": "28px",
+          "context": "ensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 15px !important;\r\n    gap: 18px;\r\n    padding: 28px 16px;\r\n    margin-top: 60px !important;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-butt"
+        },
+        {
+          "property": "width",
+          "value": "68px",
+          "context": "8px 16px;\r\n    margin-top: 60px !important;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 68px;\r\n    height: 68px;\r\n    font-size: 26px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-conne"
+        },
+        {
+          "property": "height",
+          "value": "68px",
+          "context": "gin-top: 60px !important;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 68px;\r\n    height: 68px;\r\n    font-size: 26px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    h"
+        },
+        {
+          "property": "font-size",
+          "value": "26px",
+          "context": "rtant;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 68px;\r\n    height: 68px;\r\n    font-size: 26px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 38px;\r\n  }\r\n"
+        },
+        {
+          "property": "height",
+          "value": "38px",
+          "context": " height: 68px;\r\n    font-size: 26px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 38px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 110px;\r\n    h"
+        },
+        {
+          "property": "width",
+          "value": "110px",
+          "context": "nnector-line {\r\n    height: 38px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 110px;\r\n    height: 1"
+        },
+        {
+          "property": "height",
+          "value": "110px",
+          "context": " height: 38px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  /* "
+        },
+        {
+          "property": "width",
+          "value": "110px",
+          "context": "\r\n  .elevator-button {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .eleva"
+        },
+        {
+          "property": "height",
+          "value": "110px",
+          "context": "n {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 110px;\r\n    height: 110px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop */\r\n  .elevator-button.btn-left"
+        },
+        {
+          "property": "min-width",
+          "value": "3840px",
+          "context": "\r\n    right: 420px !important;\r\n  }\r\n}\r\n\r\n/* Laptop 4K (3840x2160 - Monitor ultra-wide) */\r\n@media (min-width: 3840px) {\r\n  /* Ascensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 70px !im"
+        },
+        {
+          "property": "padding",
+          "value": "38px",
+          "context": "ensor - Lado izquierdo */\r\n  .elevator-container {\r\n    left: 70px !important;\r\n    gap: 24px;\r\n    padding: 38px 20px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 85px;\r\n    height"
+        },
+        {
+          "property": "width",
+          "value": "85px",
+          "context": "t;\r\n    gap: 24px;\r\n    padding: 38px 20px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 85px;\r\n    height: 85px;\r\n    font-size: 32px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-conne"
+        },
+        {
+          "property": "height",
+          "value": "85px",
+          "context": "\r\n    padding: 38px 20px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 85px;\r\n    height: 85px;\r\n    font-size: 32px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    h"
+        },
+        {
+          "property": "font-size",
+          "value": "32px",
+          "context": " 20px;\r\n  }\r\n\r\n  /* Botones de piso */\r\n  .floor-button {\r\n    width: 85px;\r\n    height: 85px;\r\n    font-size: 32px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 52px;\r\n  }\r\n"
+        },
+        {
+          "property": "height",
+          "value": "52px",
+          "context": " height: 85px;\r\n    font-size: 32px;\r\n  }\r\n\r\n  /* Conectar línea */\r\n  .floor-connector-line {\r\n    height: 52px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 135px;\r\n    h"
+        },
+        {
+          "property": "width",
+          "value": "135px",
+          "context": "nnector-line {\r\n    height: 52px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 135px;\r\n    height: 135px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 135px;\r\n    height: 1"
+        },
+        {
+          "property": "height",
+          "value": "135px",
+          "context": " height: 52px;\r\n  }\r\n\r\n  /* Botones de subir/bajar */\r\n  .elevator-button {\r\n    width: 135px;\r\n    height: 135px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 135px;\r\n    height: 135px;\r\n  }\r\n\r\n  /* "
+        },
+        {
+          "property": "width",
+          "value": "135px",
+          "context": "\r\n  .elevator-button {\r\n    width: 135px;\r\n    height: 135px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 135px;\r\n    height: 135px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop - mucho más "
+        },
+        {
+          "property": "height",
+          "value": "135px",
+          "context": "n {\r\n    width: 135px;\r\n    height: 135px;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 135px;\r\n    height: 135px;\r\n  }\r\n\r\n  /* Ajuste de posición de botones en desktop - mucho más separados */\r\n  .el"
+        },
+        {
+          "property": "max-width",
+          "value": "390px",
+          "context": "SPECÍFICO: iPhone SE (375px - 390px)\r\n   ============================================ */\r\n\r\n@media (max-width: 390px) {\r\n  /* Ascensor reducido y compacto para SE */\r\n  .elevator-container {\r\n    gap:"
+        },
+        {
+          "property": "padding",
+          "value": "6px",
+          "context": " /* Ascensor reducido y compacto para SE */\r\n  .elevator-container {\r\n    gap: 6px !important;\r\n    padding: 6px 10px !important;\r\n    border-radius: 6px !important;\r\n    bottom: 15px !important;\r\n  }"
+        },
+        {
+          "property": "width",
+          "value": "32px",
+          "context": "x !important;\r\n  }\r\n\r\n  /* Botones de piso 1 y 2 - Muy reducidos para SE */\r\n  .floor-button {\r\n    width: 32px !important;\r\n    height: 32px !important;\r\n    font-size: 11px !important;\r\n    border-r"
+        },
+        {
+          "property": "height",
+          "value": "32px",
+          "context": "tones de piso 1 y 2 - Muy reducidos para SE */\r\n  .floor-button {\r\n    width: 32px !important;\r\n    height: 32px !important;\r\n    font-size: 11px !important;\r\n    border-radius: 4px !important;\r\n    b"
+        },
+        {
+          "property": "font-size",
+          "value": "11px",
+          "context": "cidos para SE */\r\n  .floor-button {\r\n    width: 32px !important;\r\n    height: 32px !important;\r\n    font-size: 11px !important;\r\n    border-radius: 4px !important;\r\n    border: 1px solid rgba(244, 197"
+        },
+        {
+          "property": "height",
+          "value": "8px",
+          "context": "44, 197, 66, 0.7) !important;\r\n  }\r\n\r\n  /* Línea conectora en SE */\r\n  .floor-connector-line {\r\n    height: 8px !important;\r\n  }\r\n\r\n  /* Botones de flecha (subir/bajar) muy pequeños en SE */\r\n  .eleva"
+        },
+        {
+          "property": "width",
+          "value": "40px",
+          "context": "tant;\r\n  }\r\n\r\n  /* Botones de flecha (subir/bajar) muy pequeños en SE */\r\n  .elevator-button {\r\n    width: 40px !important;\r\n    height: 40px !important;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 4"
+        },
+        {
+          "property": "height",
+          "value": "40px",
+          "context": " flecha (subir/bajar) muy pequeños en SE */\r\n  .elevator-button {\r\n    width: 40px !important;\r\n    height: 40px !important;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 40px !important;\r\n    height: "
+        },
+        {
+          "property": "width",
+          "value": "40px",
+          "context": " {\r\n    width: 40px !important;\r\n    height: 40px !important;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 40px !important;\r\n    height: 40px !important;\r\n  }\r\n}\r\n\r\n/* ================================"
+        },
+        {
+          "property": "height",
+          "value": "40px",
+          "context": "t;\r\n    height: 40px !important;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 40px !important;\r\n    height: 40px !important;\r\n  }\r\n}\r\n\r\n/* ============================================\r\n   ESPECÍFICO: "
+        },
+        {
+          "property": "max-width",
+          "value": "390px",
+          "context": "SPECÍFICO: iPhone SE (375px - 390px)\r\n   ============================================ */\r\n\r\n@media (max-width: 390px) {\r\n  /* Ascensor reducido y proporcional para SE */\r\n  .elevator-container {\r\n    "
+        },
+        {
+          "property": "padding",
+          "value": "8px",
+          "context": "Ascensor reducido y proporcional para SE */\r\n  .elevator-container {\r\n    gap: 8px !important;\r\n    padding: 8px 12px !important;\r\n    border-radius: 8px !important;\r\n    bottom: 20px !important;\r\n  }"
+        },
+        {
+          "property": "width",
+          "value": "38px",
+          "context": " 20px !important;\r\n  }\r\n\r\n  /* Botones de piso 1 y 2 - Reducidos para SE */\r\n  .floor-button {\r\n    width: 38px !important;\r\n    height: 38px !important;\r\n    font-size: 13px !important;\r\n    border-r"
+        },
+        {
+          "property": "height",
+          "value": "38px",
+          "context": "* Botones de piso 1 y 2 - Reducidos para SE */\r\n  .floor-button {\r\n    width: 38px !important;\r\n    height: 38px !important;\r\n    font-size: 13px !important;\r\n    border-radius: 5px !important;\r\n  }\r\n"
+        },
+        {
+          "property": "font-size",
+          "value": "13px",
+          "context": "cidos para SE */\r\n  .floor-button {\r\n    width: 38px !important;\r\n    height: 38px !important;\r\n    font-size: 13px !important;\r\n    border-radius: 5px !important;\r\n  }\r\n\r\n  /* Línea conectora en SE *"
+        },
+        {
+          "property": "height",
+          "value": "12px",
+          "context": "order-radius: 5px !important;\r\n  }\r\n\r\n  /* Línea conectora en SE */\r\n  .floor-connector-line {\r\n    height: 12px !important;\r\n  }\r\n\r\n  /* Botones de flecha (subir/bajar) proporcionales en SE */\r\n  .el"
+        },
+        {
+          "property": "width",
+          "value": "45px",
+          "context": "nt;\r\n  }\r\n\r\n  /* Botones de flecha (subir/bajar) proporcionales en SE */\r\n  .elevator-button {\r\n    width: 45px !important;\r\n    height: 45px !important;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 4"
+        },
+        {
+          "property": "height",
+          "value": "45px",
+          "context": "lecha (subir/bajar) proporcionales en SE */\r\n  .elevator-button {\r\n    width: 45px !important;\r\n    height: 45px !important;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 45px !important;\r\n    height: "
+        },
+        {
+          "property": "width",
+          "value": "45px",
+          "context": " {\r\n    width: 45px !important;\r\n    height: 45px !important;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 45px !important;\r\n    height: 45px !important;\r\n  }\r\n}\r\n"
+        },
+        {
+          "property": "height",
+          "value": "45px",
+          "context": "t;\r\n    height: 45px !important;\r\n  }\r\n\r\n  .elevator-button img {\r\n    width: 45px !important;\r\n    height: 45px !important;\r\n  }\r\n}\r\n"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        },
+        {
+          "maxWidth": "390",
+          "content": "@media (max-width: 390px)"
+        },
+        {
+          "maxWidth": "480",
+          "content": "@media (max-width: 480px)"
+        },
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        },
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        },
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        },
+        {
+          "maxWidth": "390",
+          "content": "@media (max-width: 390px)"
+        },
+        {
+          "maxWidth": "390",
+          "content": "@media (max-width: 390px)"
+        }
+      ],
+      "importantFlags": [
+        {
+          "rule": "overflow-x: hidden",
+          "line": 8
+        },
+        {
+          "rule": "overflow-y: auto",
+          "line": 9
+        },
+        {
+          "rule": "height: 100dvh",
+          "line": 11
+        },
+        {
+          "rule": "width: 100%",
+          "line": 12
+        },
+        {
+          "rule": "overflow-x: hidden",
+          "line": 16
+        },
+        {
+          "rule": "overflow-y: auto",
+          "line": 17
+        },
+        {
+          "rule": "height: 100dvh",
+          "line": 18
+        },
+        {
+          "rule": "width: 100%",
+          "line": 19
+        },
+        {
+          "rule": "overflow: visible",
+          "line": 95
+        },
+        {
+          "rule": "background: rgba(0, 0, 0, 0.7)",
+          "line": 149
+        },
+        {
+          "rule": "background: rgba(0, 0, 0, 0.9)",
+          "line": 157
+        },
+        {
+          "rule": "display: none",
+          "line": 336
+        },
+        {
+          "rule": "left: 15px",
+          "line": 436
+        },
+        {
+          "rule": "left: 390px",
+          "line": 466
+        },
+        {
+          "rule": "right: 380px",
+          "line": 470
+        },
+        {
+          "rule": "left: 16px",
+          "line": 478
+        },
+        {
+          "rule": "left: 395px",
+          "line": 508
+        },
+        {
+          "rule": "right: 385px",
+          "line": 512
+        },
+        {
+          "rule": "left: 20px",
+          "line": 520
+        },
+        {
+          "rule": "left: 420px",
+          "line": 550
+        },
+        {
+          "rule": "right: 410px",
+          "line": 554
+        },
+        {
+          "rule": "left: 25px",
+          "line": 562
+        },
+        {
+          "rule": "left: 445px",
+          "line": 592
+        },
+        {
+          "rule": "right: 435px",
+          "line": 596
+        },
+        {
+          "rule": "left: 25px",
+          "line": 604
+        },
+        {
+          "rule": "left: 440px",
+          "line": 634
+        },
+        {
+          "rule": "right: 430px",
+          "line": 638
+        },
+        {
+          "rule": "left: 32px",
+          "line": 646
+        },
+        {
+          "rule": "left: 475px",
+          "line": 676
+        },
+        {
+          "rule": "right: 465px",
+          "line": 680
+        },
+        {
+          "rule": "left: 40px",
+          "line": 688
+        },
+        {
+          "rule": "margin-top: 60px",
+          "line": 691
+        },
+        {
+          "rule": "left: 520px",
+          "line": 719
+        },
+        {
+          "rule": "right: 510px",
+          "line": 723
+        },
+        {
+          "rule": "left: 50px",
+          "line": 731
+        },
+        {
+          "rule": "left: 580px",
+          "line": 761
+        },
+        {
+          "rule": "right: 570px",
+          "line": 765
+        },
+        {
+          "rule": "left: 15px",
+          "line": 773
+        },
+        {
+          "rule": "margin-top: 60px",
+          "line": 776
+        },
+        {
+          "rule": "left: 430px",
+          "line": 804
+        },
+        {
+          "rule": "right: 420px",
+          "line": 808
+        },
+        {
+          "rule": "left: 70px",
+          "line": 816
+        },
+        {
+          "rule": "left: 650px",
+          "line": 846
+        },
+        {
+          "rule": "right: 640px",
+          "line": 850
+        },
+        {
+          "rule": "gap: 6px",
+          "line": 861
+        },
+        {
+          "rule": "padding: 6px 10px",
+          "line": 862
+        },
+        {
+          "rule": "border-radius: 6px",
+          "line": 863
+        },
+        {
+          "rule": "bottom: 15px",
+          "line": 864
+        },
+        {
+          "rule": "width: 32px",
+          "line": 869
+        },
+        {
+          "rule": "height: 32px",
+          "line": 870
+        },
+        {
+          "rule": "font-size: 11px",
+          "line": 871
+        },
+        {
+          "rule": "border-radius: 4px",
+          "line": 872
+        },
+        {
+          "rule": "border: 1px solid rgba(244, 197, 66, 0.7)",
+          "line": 873
+        },
+        {
+          "rule": "height: 8px",
+          "line": 878
+        },
+        {
+          "rule": "width: 40px",
+          "line": 883
+        },
+        {
+          "rule": "height: 40px",
+          "line": 884
+        },
+        {
+          "rule": "width: 40px",
+          "line": 888
+        },
+        {
+          "rule": "height: 40px",
+          "line": 889
+        },
+        {
+          "rule": "gap: 8px",
+          "line": 900
+        },
+        {
+          "rule": "padding: 8px 12px",
+          "line": 901
+        },
+        {
+          "rule": "border-radius: 8px",
+          "line": 902
+        },
+        {
+          "rule": "bottom: 20px",
+          "line": 903
+        },
+        {
+          "rule": "width: 38px",
+          "line": 908
+        },
+        {
+          "rule": "height: 38px",
+          "line": 909
+        },
+        {
+          "rule": "font-size: 13px",
+          "line": 910
+        },
+        {
+          "rule": "border-radius: 5px",
+          "line": 911
+        },
+        {
+          "rule": "height: 12px",
+          "line": 916
+        },
+        {
+          "rule": "width: 45px",
+          "line": 921
+        },
+        {
+          "rule": "height: 45px",
+          "line": 922
+        },
+        {
+          "rule": "width: 45px",
+          "line": 926
+        },
+        {
+          "rule": "height: 45px",
+          "line": 927
+        }
+      ],
+      "overridingRules": []
+    },
+    "_theme-toggle.module.css": {
+      "hardcodedSizes": [
+        {
+          "property": "width",
+          "value": "40px",
+          "context": "ap;\r\n  flex-shrink: 0;\r\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 15px rgba(0, 0, 0, 0.2);\r\n  width: 40px;\r\n  height: 40px;\r\n  position: relative;\r\n  z-index: 2;\r\n}\r\n\r\n.theme-toggle-btn:hover {\r"
+        },
+        {
+          "property": "height",
+          "value": "40px",
+          "context": "nk: 0;\r\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 15px rgba(0, 0, 0, 0.2);\r\n  width: 40px;\r\n  height: 40px;\r\n  position: relative;\r\n  z-index: 2;\r\n}\r\n\r\n.theme-toggle-btn:hover {\r\n  background: l"
+        },
+        {
+          "property": "width",
+          "value": "22px",
+          "context": "\n}\r\n\r\n.theme-toggle-icon {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  width: 22px;\r\n  height: 22px;\r\n  transition: transform 0.3s ease;\r\n}\r\n\r\n.theme-toggle-btn:hover .the"
+        },
+        {
+          "property": "height",
+          "value": "22px",
+          "context": "gle-icon {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  width: 22px;\r\n  height: 22px;\r\n  transition: transform 0.3s ease;\r\n}\r\n\r\n.theme-toggle-btn:hover .theme-toggle-icon {"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": " de tema (solo mostrar icono) */\r\n.theme-text {\r\n  display: none;\r\n}\r\n\r\n.theme-toggle-icon svg {\r\n  width: 100%;\r\n  height: 100%;\r\n  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));\r\n  color: in"
+        },
+        {
+          "property": "height",
+          "value": "100%",
+          "context": "ostrar icono) */\r\n.theme-text {\r\n  display: none;\r\n}\r\n\r\n.theme-toggle-icon svg {\r\n  width: 100%;\r\n  height: 100%;\r\n  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));\r\n  color: inherit;\r\n}\r\n\r\n/* "
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "animationes.css": {
+      "hardcodedSizes": [],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "animations.css": {
+      "hardcodedSizes": [],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "containers.css": {
+      "hardcodedSizes": [
+        {
+          "property": "max-width",
+          "value": "1200px",
+          "context": "/* _containers.css - Contenedores principales y estructura */\r\n\r\n.create-store-container {\r\n  max-width: 1200px;\r\n  margin: 0 auto;\r\n  padding: 40px 24px;\r\n  position: relative;\r\n  z-index: 1;\r\n"
+        },
+        {
+          "property": "padding",
+          "value": "40px",
+          "context": "rincipales y estructura */\r\n\r\n.create-store-container {\r\n  max-width: 1200px;\r\n  margin: 0 auto;\r\n  padding: 40px 24px;\r\n  position: relative;\r\n  z-index: 1;\r\n  width: 100%;\r\n  box-sizing: border-box;"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "x-width: 1200px;\r\n  margin: 0 auto;\r\n  padding: 40px 24px;\r\n  position: relative;\r\n  z-index: 1;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n}\r\n\r\n/* Todos los subcontenedores ocupan ancho completo */\r"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "\r\n.hours-summary-container,\r\n.map-search-container,\r\n.address-search,\r\n.social-input-container {\r\n  width: 100% !important;\r\n  box-sizing :border-box !important;\r\n  max-width: 100% !important;\r\n}"
+        },
+        {
+          "property": "max-width",
+          "value": "100%",
+          "context": "rch,\r\n.social-input-container {\r\n  width: 100% !important;\r\n  box-sizing :border-box !important;\r\n  max-width: 100% !important;\r\n}"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [],
+      "importantFlags": [
+        {
+          "rule": "width: 100%",
+          "line": 30
+        },
+        {
+          "rule": "box-sizing :border-box",
+          "line": 31
+        },
+        {
+          "rule": "max-width: 100%",
+          "line": 32
+        }
+      ],
+      "overridingRules": []
+    },
+    "design-system.css": {
+      "hardcodedSizes": [
+        {
+          "property": "width",
+          "value": "100%",
+          "context": ");\r\n}\r\n\r\n/* Slider de rango de precio */\r\n.gtk-price-range-slider {\r\n  -webkit-appearance: none;\r\n  width: 100%;\r\n  height: 6px;\r\n  border-radius: 3px;\r\n  background: var(--slider-track-gtk);\r\n  outli"
+        },
+        {
+          "property": "height",
+          "value": "6px",
+          "context": "er de rango de precio */\r\n.gtk-price-range-slider {\r\n  -webkit-appearance: none;\r\n  width: 100%;\r\n  height: 6px;\r\n  border-radius: 3px;\r\n  background: var(--slider-track-gtk);\r\n  outline: none;\r\n}\r\n\r\n"
+        },
+        {
+          "property": "width",
+          "value": "18px",
+          "context": "gtk-price-range-slider::-webkit-slider-thumb {\r\n  -webkit-appearance: none;\r\n  appearance: none;\r\n  width: 18px;\r\n  height: 18px;\r\n  border-radius: 50%;\r\n  background: var(--slider-thumb-gtk);\r\n  curs"
+        },
+        {
+          "property": "height",
+          "value": "18px",
+          "context": "slider::-webkit-slider-thumb {\r\n  -webkit-appearance: none;\r\n  appearance: none;\r\n  width: 18px;\r\n  height: 18px;\r\n  border-radius: 50%;\r\n  background: var(--slider-thumb-gtk);\r\n  cursor: pointer;\r\n  "
+        },
+        {
+          "property": "width",
+          "value": "18px",
+          "context": "er-thumb-hover-gtk);\r\n  transform: scale(1.2);\r\n}\r\n\r\n.gtk-price-range-slider::-moz-range-thumb {\r\n  width: 18px;\r\n  height: 18px;\r\n  border-radius: 50%;\r\n  background: var(--slider-thumb-gtk);\r\n  curs"
+        },
+        {
+          "property": "height",
+          "value": "18px",
+          "context": "tk);\r\n  transform: scale(1.2);\r\n}\r\n\r\n.gtk-price-range-slider::-moz-range-thumb {\r\n  width: 18px;\r\n  height: 18px;\r\n  border-radius: 50%;\r\n  background: var(--slider-thumb-gtk);\r\n  cursor: pointer;\r\n  "
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "*/\r\n\r\n/* Los breakpoints ya existen en responsive.css, pero añadimos clases específicas */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .gtk-filter-sidebar {\r\n    padding: var(--space-3)"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        }
+      ],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "Pagination.css": {
+      "hardcodedSizes": [
+        {
+          "property": "margin",
+          "value": "2rem",
+          "context": "y: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 0.5rem;\r\n  padding: 1.5rem;\r\n  margin: 2rem auto;\r\n  max-width: 100%;\r\n  background: var(--color-bg-secondary);\r\n  color: var(--col"
+        },
+        {
+          "property": "max-width",
+          "value": "100%",
+          "context": "s: center;\r\n  justify-content: center;\r\n  gap: 0.5rem;\r\n  padding: 1.5rem;\r\n  margin: 2rem auto;\r\n  max-width: 100%;\r\n  background: var(--color-bg-secondary);\r\n  color: var(--color-text-primary);\r\n  b"
+        },
+        {
+          "property": "min-width",
+          "value": "45px",
+          "context": "px;\r\n  font-size: 0.9rem;\r\n  font-weight: 600;\r\n  cursor: pointer;\r\n  transition: all 0.3s ease;\r\n  min-width: 45px;\r\n  min-height: 45px;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: "
+        },
+        {
+          "property": "min-height",
+          "value": "45px",
+          "context": "9rem;\r\n  font-weight: 600;\r\n  cursor: pointer;\r\n  transition: all 0.3s ease;\r\n  min-width: 45px;\r\n  min-height: 45px;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  flex-shri"
+        },
+        {
+          "property": "font-size",
+          "value": "1rem",
+          "context": "olor: var(--color-accent-gold);\r\n}\r\n\r\n.pagination-ellipsis {\r\n  color: var(--color-accent-gold);\r\n  font-size: 1rem;\r\n  font-weight: 600;\r\n  padding: 0.75rem;\r\n  min-width: 50px;\r\n  min-height: 50px;\r"
+        },
+        {
+          "property": "min-width",
+          "value": "50px",
+          "context": "  color: var(--color-accent-gold);\r\n  font-size: 1rem;\r\n  font-weight: 600;\r\n  padding: 0.75rem;\r\n  min-width: 50px;\r\n  min-height: 50px;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: "
+        },
+        {
+          "property": "min-height",
+          "value": "50px",
+          "context": "-accent-gold);\r\n  font-size: 1rem;\r\n  font-weight: 600;\r\n  padding: 0.75rem;\r\n  min-width: 50px;\r\n  min-height: 50px;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  user-sele"
+        },
+        {
+          "property": "max-width",
+          "value": "1024px",
+          "context": "enter;\r\n  user-select: none;\r\n}\r\n\r\n/* ===== RESPONSIVE - Tablets (768px - 1024px) ===== */\r\n@media (max-width: 1024px), (max-aspect-ratio: 1/1) {\r\n  .pagination-container {\r\n    padding: 1.5rem;\r\n    "
+        },
+        {
+          "property": "min-width",
+          "value": "100px",
+          "context": ": 0.75rem;\r\n  }\r\n\r\n  .pagination-btn {\r\n    padding: 0.65rem 1.25rem;\r\n    font-size: 0.95rem;\r\n    min-width: 100px;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-width: 45px;\r\n    min-height: 45px;\r\n    f"
+        },
+        {
+          "property": "min-width",
+          "value": "45px",
+          "context": ".65rem 1.25rem;\r\n    font-size: 0.95rem;\r\n    min-width: 100px;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-width: 45px;\r\n    min-height: 45px;\r\n    font-size: 0.95rem;\r\n  }\r\n}\r\n\r\n/* ===== RESPONSIVE - Ta"
+        },
+        {
+          "property": "min-height",
+          "value": "45px",
+          "context": "ont-size: 0.95rem;\r\n    min-width: 100px;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-width: 45px;\r\n    min-height: 45px;\r\n    font-size: 0.95rem;\r\n  }\r\n}\r\n\r\n/* ===== RESPONSIVE - Tablets pequeñas (640px "
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "-size: 0.95rem;\r\n  }\r\n}\r\n\r\n/* ===== RESPONSIVE - Tablets pequeñas (640px - 768px) ===== */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .pagination-container {\r\n    padding: 1rem 0.75rem"
+        },
+        {
+          "property": "padding",
+          "value": "1rem",
+          "context": "x) ===== */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .pagination-container {\r\n    padding: 1rem 0.75rem;\r\n    gap: 0.4rem;\r\n    flex-wrap: nowrap;\r\n    overflow-x: auto;\r\n  }\r\n\r\n  .p"
+        },
+        {
+          "property": "min-width",
+          "value": "38px",
+          "context": ".5rem 0.8rem;\r\n    font-size: 0.8rem;\r\n    white-space: nowrap;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-width: 38px;\r\n    min-height: 38px;\r\n    font-size: 0.8rem;\r\n    padding: 0.4rem;\r\n  }\r\n}\r\n\r\n/* "
+        },
+        {
+          "property": "min-height",
+          "value": "38px",
+          "context": "t-size: 0.8rem;\r\n    white-space: nowrap;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-width: 38px;\r\n    min-height: 38px;\r\n    font-size: 0.8rem;\r\n    padding: 0.4rem;\r\n  }\r\n}\r\n\r\n/* ===== RESPONSIVE - Móv"
+        },
+        {
+          "property": "max-width",
+          "value": "640px",
+          "context": ".8rem;\r\n    padding: 0.4rem;\r\n  }\r\n}\r\n\r\n/* ===== RESPONSIVE - Móviles (max 640px) ===== */\r\n@media (max-width: 640px) {\r\n  .pagination-container {\r\n    padding: 0.75rem 0.5rem;\r\n    gap: 0.35rem;\r\n   "
+        },
+        {
+          "property": "min-width",
+          "value": "65px",
+          "context": "low-x: auto;\r\n  }\r\n\r\n  .pagination-btn {\r\n    padding: 0.5rem 0.7rem;\r\n    font-size: 0.75rem;\r\n    min-width: 65px;\r\n    letter-spacing: 0.3px;\r\n    white-space: nowrap;\r\n  }\r\n\r\n  .pagination-number "
+        },
+        {
+          "property": "min-width",
+          "value": "36px",
+          "context": "th: 65px;\r\n    letter-spacing: 0.3px;\r\n    white-space: nowrap;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-width: 36px;\r\n    min-height: 36px;\r\n    font-size: 0.75rem;\r\n    padding: 0.4rem;\r\n  }\r\n}\r\n\r\n/*"
+        },
+        {
+          "property": "min-height",
+          "value": "36px",
+          "context": "spacing: 0.3px;\r\n    white-space: nowrap;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-width: 36px;\r\n    min-height: 36px;\r\n    font-size: 0.75rem;\r\n    padding: 0.4rem;\r\n  }\r\n}\r\n\r\n/* ===== RESPONSIVE - Mó"
+        },
+        {
+          "property": "max-width",
+          "value": "480px",
+          "context": "\r\n    padding: 0.4rem;\r\n  }\r\n}\r\n\r\n/* ===== RESPONSIVE - Móviles pequeños (<480px) ===== */\r\n@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {\r\n  .pagination-container {\r\n    padding: 0.6rem 0.4re"
+        },
+        {
+          "property": "min-width",
+          "value": "60px",
+          "context": "low-x: auto;\r\n  }\r\n\r\n  .pagination-btn {\r\n    padding: 0.45rem 0.6rem;\r\n    font-size: 0.7rem;\r\n    min-width: 60px;\r\n    white-space: nowrap;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-width: 34px;\r\n   "
+        },
+        {
+          "property": "min-width",
+          "value": "34px",
+          "context": "t-size: 0.7rem;\r\n    min-width: 60px;\r\n    white-space: nowrap;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-width: 34px;\r\n    min-height: 34px;\r\n    font-size: 0.7rem;\r\n    padding: 0.35rem;\r\n  }\r\n}\r\n\r\n/*"
+        },
+        {
+          "property": "min-height",
+          "value": "34px",
+          "context": "in-width: 60px;\r\n    white-space: nowrap;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-width: 34px;\r\n    min-height: 34px;\r\n    font-size: 0.7rem;\r\n    padding: 0.35rem;\r\n  }\r\n}\r\n\r\n/* ===== TOUCH SUPPORT ="
+        },
+        {
+          "property": "min-height",
+          "value": "44px",
+          "context": "==== TOUCH SUPPORT ===== */\r\n@media (hover: none) and (pointer: coarse) {\r\n  .pagination-btn {\r\n    min-height: 44px;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-height: 44px;\r\n    min-width: 44px;\r\n  }\r\n"
+        },
+        {
+          "property": "min-height",
+          "value": "44px",
+          "context": "(pointer: coarse) {\r\n  .pagination-btn {\r\n    min-height: 44px;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-height: 44px;\r\n    min-width: 44px;\r\n  }\r\n\r\n  .pagination-btn:active:not(:disabled) {\r\n    trans"
+        },
+        {
+          "property": "min-width",
+          "value": "44px",
+          "context": ".pagination-btn {\r\n    min-height: 44px;\r\n  }\r\n\r\n  .pagination-number {\r\n    min-height: 44px;\r\n    min-width: 44px;\r\n  }\r\n\r\n  .pagination-btn:active:not(:disabled) {\r\n    transform: scale(0.95);\r\n  }"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "1024",
+          "content": "@media (max-width: 1024px)"
+        },
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        },
+        {
+          "maxWidth": "640",
+          "content": "@media (max-width: 640px)"
+        },
+        {
+          "maxWidth": "480",
+          "content": "@media (max-width: 480px)"
+        }
+      ],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "themes.css": {
+      "hardcodedSizes": [],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [],
+      "importantFlags": [],
+      "overridingRules": []
+    },
+    "form-styles-global.css": {
+      "hardcodedSizes": [
+        {
+          "property": "padding",
+          "value": "20px",
+          "context": "}\r\n\r\n.global-form-section {\r\n  background: transparent;\r\n  border: none;\r\n  border-radius: 12px;\r\n  padding: 20px;\r\n}\r\n\r\n[data-theme=\"dark\"] .global-form-section {\r\n  background: transparent;\r\n  borde"
+        },
+        {
+          "property": "font-size",
+          "value": "14px",
+          "context": "=========================== */\r\n\r\n.global-form-label {\r\n  display: block;\r\n  margin-bottom: 8px;\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n  color: #374151;\r\n}\r\n\r\n[data-theme=\"dark\"] .global-form-labe"
+        },
+        {
+          "property": "font-size",
+          "value": "16px",
+          "context": "  color: #ef4444;\r\n  margin-left: 4px;\r\n}\r\n\r\n.global-form-section-title {\r\n  margin: 0 0 16px 0;\r\n  font-size: 16px;\r\n  font-weight: 600;\r\n  color: #374151;\r\n  display: flex;\r\n  align-items: center;\r\n"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "======================= */\r\n\r\n.global-form-input,\r\n.global-form-textarea,\r\n.global-form-select {\r\n  width: 100%;\r\n  padding: 12px 16px;\r\n  border: 2px solid #e5e7eb;\r\n  border-radius: 10px;\r\n  font-si"
+        },
+        {
+          "property": "padding",
+          "value": "12px",
+          "context": "======= */\r\n\r\n.global-form-input,\r\n.global-form-textarea,\r\n.global-form-select {\r\n  width: 100%;\r\n  padding: 12px 16px;\r\n  border: 2px solid #e5e7eb;\r\n  border-radius: 10px;\r\n  font-size: 14px;\r\n  col"
+        },
+        {
+          "property": "font-size",
+          "value": "14px",
+          "context": "t {\r\n  width: 100%;\r\n  padding: 12px 16px;\r\n  border: 2px solid #e5e7eb;\r\n  border-radius: 10px;\r\n  font-size: 14px;\r\n  color: #1f2937;\r\n  background: #ffffff;\r\n  transition: all 0.2s ease;\r\n  font-fa"
+        },
+        {
+          "property": "min-height",
+          "value": "100px",
+          "context": " {\r\n  background: #1f2937;\r\n  color: #9ca3af;\r\n}\r\n\r\n.global-form-textarea {\r\n  resize: vertical;\r\n  min-height: 100px;\r\n}\r\n\r\n.global-form-select {\r\n  cursor: pointer;\r\n  appearance: none;\r\n  backgroun"
+        },
+        {
+          "property": "font-size",
+          "value": "12px",
+          "context": "rtant;\r\n}\r\n\r\n.global-form-error-text {\r\n  display: block;\r\n  margin-top: 6px;\r\n  color: #ef4444;\r\n  font-size: 12px;\r\n  font-weight: 500;\r\n}\r\n\r\n[data-theme=\"dark\"] .global-form-error-text {\r\n  color: "
+        },
+        {
+          "property": "font-size",
+          "value": "12px",
+          "context": "======= */\r\n\r\n.global-form-help-text {\r\n  display: block;\r\n  margin-top: 6px;\r\n  color: #6b7280;\r\n  font-size: 12px;\r\n  font-style: italic;\r\n}\r\n\r\n[data-theme=\"dark\"] .global-form-help-text {\r\n  color:"
+        },
+        {
+          "property": "font-size",
+          "value": "12px",
+          "context": "text {\r\n  color: #9ca3af;\r\n}\r\n\r\n.global-form-char-count {\r\n  display: block;\r\n  margin-top: 6px;\r\n  font-size: 12px;\r\n  color: #9ca3af;\r\n  text-align: right;\r\n}\r\n\r\n[data-theme=\"dark\"] .global-form-cha"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "-form-row {\r\n  display: grid;\r\n  grid-template-columns: repeat(2, 1fr);\r\n  gap: 16px;\r\n}\r\n\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .global-form-row {\r\n    grid-template-columns: 1fr"
+        },
+        {
+          "property": "min-height",
+          "value": "160px",
+          "context": ".global-form-upload-area {\r\n  border: 2px dashed #cbd5e1;\r\n  border-radius: 12px;\r\n  padding: 0;\r\n  min-height: 160px;\r\n  text-align: center;\r\n  transition: all 0.3s ease;\r\n  background: transparent;\r"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "put {\r\n  display: none;\r\n}\r\n\r\n.global-form-upload-label {\r\n  cursor: pointer;\r\n  display: block;\r\n  width: 100%;\r\n  min-height: 160px;\r\n  position: relative;\r\n}\r\n\r\n/* Botón de subir (estilo crear prod"
+        },
+        {
+          "property": "min-height",
+          "value": "160px",
+          "context": ": none;\r\n}\r\n\r\n.global-form-upload-label {\r\n  cursor: pointer;\r\n  display: block;\r\n  width: 100%;\r\n  min-height: 160px;\r\n  position: relative;\r\n}\r\n\r\n/* Botón de subir (estilo crear producto) */\r\n.globa"
+        },
+        {
+          "property": "padding",
+          "value": "12px",
+          "context": "-button {\r\n  position: absolute;\r\n  top: 50%;\r\n  left: 50%;\r\n  transform: translate(-50%, -50%);\r\n  padding: 12px 32px;\r\n  background: linear-gradient(135deg, #10b981 0%, #059669 100%);\r\n  color: whit"
+        },
+        {
+          "property": "font-size",
+          "value": "15px",
+          "context": "g: 12px 32px;\r\n  background: linear-gradient(135deg, #10b981 0%, #059669 100%);\r\n  color: white;\r\n  font-size: 15px;\r\n  font-weight: 600;\r\n  border-radius: 10px;\r\n  box-shadow: 0 4px 12px rgba(16, 185"
+        },
+        {
+          "property": "font-size",
+          "value": "14px",
+          "context": "ad-text {\r\n  position: absolute;\r\n  top: 50%;\r\n  left: 50%;\r\n  transform: translate(-50%, -50%);\r\n  font-size: 14px;\r\n  color: #374151;\r\n  font-weight: 500;\r\n  white-space: nowrap;\r\n  z-index: 1;\r\n  p"
+        },
+        {
+          "property": "font-size",
+          "value": "12px",
+          "context": "oad-hint {\r\n  position: absolute;\r\n  bottom: 20px;\r\n  left: 50%;\r\n  transform: translateX(-50%);\r\n  font-size: 12px;\r\n  color: #6b7280;\r\n  font-weight: 500;\r\n  text-align: center;\r\n  width: 90%;\r\n  z-"
+        },
+        {
+          "property": "width",
+          "value": "90%",
+          "context": "slateX(-50%);\r\n  font-size: 12px;\r\n  color: #6b7280;\r\n  font-weight: 500;\r\n  text-align: center;\r\n  width: 90%;\r\n  z-index: 1;\r\n}\r\n\r\n[data-theme=\"dark\"] .global-form-upload-hint {\r\n  color: #9ca3af;\r\n"
+        },
+        {
+          "property": "padding",
+          "value": "16px",
+          "context": "orm-preview {\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: center;\r\n  gap: 16px;\r\n  padding: 16px;\r\n  background: #f9fafb;\r\n  border-radius: 12px;\r\n}\r\n\r\n[data-theme=\"dark\"] .global-for"
+        },
+        {
+          "property": "width",
+          "value": "150px",
+          "context": "-theme=\"dark\"] .global-form-preview {\r\n  background: #1f2937;\r\n}\r\n\r\n.global-form-preview-image {\r\n  width: 150px;\r\n  height: 150px;\r\n  object-fit: cover;\r\n  border-radius: 50%;\r\n  border: 3px solid #3"
+        },
+        {
+          "property": "height",
+          "value": "150px",
+          "context": "lobal-form-preview {\r\n  background: #1f2937;\r\n}\r\n\r\n.global-form-preview-image {\r\n  width: 150px;\r\n  height: 150px;\r\n  object-fit: cover;\r\n  border-radius: 50%;\r\n  border: 3px solid #3b82f6;\r\n}\r\n\r\n.glo"
+        },
+        {
+          "property": "padding",
+          "value": "8px",
+          "context": " cover;\r\n  border-radius: 50%;\r\n  border: 3px solid #3b82f6;\r\n}\r\n\r\n.global-form-preview-remove {\r\n  padding: 8px 16px;\r\n  background: #ef4444;\r\n  color: white;\r\n  border: none;\r\n  border-radius: 8px;\r"
+        },
+        {
+          "property": "font-size",
+          "value": "13px",
+          "context": "ding: 8px 16px;\r\n  background: #ef4444;\r\n  color: white;\r\n  border: none;\r\n  border-radius: 8px;\r\n  font-size: 13px;\r\n  font-weight: 600;\r\n  cursor: pointer;\r\n  transition: all 0.2s ease;\r\n}\r\n\r\n.globa"
+        },
+        {
+          "property": "padding",
+          "value": "12px",
+          "context": "er {\r\n  border-top-color: #374151;\r\n}\r\n\r\n.global-form-btn-primary,\r\n.global-form-btn-secondary {\r\n  padding: 12px 24px;\r\n  border-radius: 10px;\r\n  font-size: 14px;\r\n  font-weight: 600;\r\n  cursor: poin"
+        },
+        {
+          "property": "font-size",
+          "value": "14px",
+          "context": "l-form-btn-primary,\r\n.global-form-btn-secondary {\r\n  padding: 12px 24px;\r\n  border-radius: 10px;\r\n  font-size: 14px;\r\n  font-weight: 600;\r\n  cursor: pointer;\r\n  transition: all 0.2s ease;\r\n  border: n"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "=========================\r\n   RESPONSIVE\r\n   ======================================== */\r\n\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .global-form-footer {\r\n    flex-direction: column;"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "n: column;\r\n    gap: 12px;\r\n  }\r\n\r\n  .global-form-btn-primary,\r\n  .global-form-btn-secondary {\r\n    width: 100%;\r\n    justify-content: center;\r\n    padding: 14px 24px;\r\n    font-size: 15px;\r\n  }\r\n\r\n  "
+        },
+        {
+          "property": "padding",
+          "value": "14px",
+          "context": "m-btn-primary,\r\n  .global-form-btn-secondary {\r\n    width: 100%;\r\n    justify-content: center;\r\n    padding: 14px 24px;\r\n    font-size: 15px;\r\n  }\r\n\r\n  .global-form-input,\r\n  .global-form-textarea,\r\n "
+        },
+        {
+          "property": "font-size",
+          "value": "15px",
+          "context": "-form-btn-secondary {\r\n    width: 100%;\r\n    justify-content: center;\r\n    padding: 14px 24px;\r\n    font-size: 15px;\r\n  }\r\n\r\n  .global-form-input,\r\n  .global-form-textarea,\r\n  .global-form-select {\r\n "
+        },
+        {
+          "property": "font-size",
+          "value": "16px",
+          "context": "t-size: 15px;\r\n  }\r\n\r\n  .global-form-input,\r\n  .global-form-textarea,\r\n  .global-form-select {\r\n    font-size: 16px; /* Evita zoom en iOS */\r\n    padding: 14px 16px;\r\n  }\r\n\r\n  .global-form-upload-area"
+        },
+        {
+          "property": "padding",
+          "value": "14px",
+          "context": " .global-form-textarea,\r\n  .global-form-select {\r\n    font-size: 16px; /* Evita zoom en iOS */\r\n    padding: 14px 16px;\r\n  }\r\n\r\n  .global-form-upload-area {\r\n    padding: 24px 16px;\r\n  }\r\n\r\n  .global-"
+        },
+        {
+          "property": "padding",
+          "value": "24px",
+          "context": "e: 16px; /* Evita zoom en iOS */\r\n    padding: 14px 16px;\r\n  }\r\n\r\n  .global-form-upload-area {\r\n    padding: 24px 16px;\r\n  }\r\n\r\n  .global-form-upload-icon {\r\n    font-size: 40px;\r\n  }\r\n}\r\n\r\n/* ======="
+        },
+        {
+          "property": "font-size",
+          "value": "40px",
+          "context": "\r\n\r\n  .global-form-upload-area {\r\n    padding: 24px 16px;\r\n  }\r\n\r\n  .global-form-upload-icon {\r\n    font-size: 40px;\r\n  }\r\n}\r\n\r\n/* ========================================\r\n   UTILIDADES\r\n   ========="
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        },
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        }
+      ],
+      "importantFlags": [
+        {
+          "rule": "border-color: #ef4444",
+          "line": 154
+        },
+        {
+          "rule": "border-color: #ef4444",
+          "line": 161
+        },
+        {
+          "rule": "box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1)",
+          "line": 162
+        }
+      ],
+      "overridingRules": []
+    },
+    "globals.css": {
+      "hardcodedSizes": [
+        {
+          "property": "width",
+          "value": "100%",
+          "context": " padding: 0;\r\n    box-sizing: border-box;\r\n}\r\n\r\nhtml,\r\nbody {\r\n    margin: 0;\r\n    padding: 0;\r\n    width: 100%;\r\n    height: 100%;\r\n    overflow-x: hidden;\r\n    overflow-y: auto;\r\n    background: var"
+        },
+        {
+          "property": "height",
+          "value": "100%",
+          "context": "box-sizing: border-box;\r\n}\r\n\r\nhtml,\r\nbody {\r\n    margin: 0;\r\n    padding: 0;\r\n    width: 100%;\r\n    height: 100%;\r\n    overflow-x: hidden;\r\n    overflow-y: auto;\r\n    background: var(--color-bg-primar"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "sed;\r\n    -moz-osx-font-smoothing: grayscale;\r\n}\r\n\r\n#__next {\r\n    margin: 0;\r\n    padding: 0;\r\n    width: 100%;\r\n    min-height: 100vh;\r\n    background: var(--color-bg-primary);\r\n}\r\n\r\n/* ============"
+        },
+        {
+          "property": "min-height",
+          "value": "100vh",
+          "context": "-font-smoothing: grayscale;\r\n}\r\n\r\n#__next {\r\n    margin: 0;\r\n    padding: 0;\r\n    width: 100%;\r\n    min-height: 100vh;\r\n    background: var(--color-bg-primary);\r\n}\r\n\r\n/* =============================="
+        },
+        {
+          "property": "min-height",
+          "value": "100vh",
+          "context": "overflow-y: auto !important;\r\n    overflow-x: hidden !important;\r\n    height: auto !important;\r\n    min-height: 100vh !important;\r\n}\r\n\r\nbody:has(.category-page) #__next {\r\n    height: auto !important;"
+        },
+        {
+          "property": "min-height",
+          "value": "100vh",
+          "context": "has(.category-page) #__next {\r\n    height: auto !important;\r\n    overflow: visible !important;\r\n    min-height: 100vh !important;\r\n}\r\n\r\n.category-page {\r\n    overflow-y: visible !important;\r\n    overf"
+        },
+        {
+          "property": "min-height",
+          "value": "100vh",
+          "context": "}\r\n\r\n.category-page {\r\n    overflow-y: visible !important;\r\n    overflow-x: hidden !important;\r\n    min-height: 100vh !important;\r\n}\r\n\r\n/* ============================================================="
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "ilitado)\r\n   ========================================================================== */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n    /* Eliminar todos los efectos de focus en móvile"
+        },
+        {
+          "property": "font-size",
+          "value": "16px",
+          "context": "e=\"time\"],\r\n    input[type=\"url\"],\r\n    input[type=\"search\"],\r\n    textarea,\r\n    select {\r\n        font-size: 16px !important;\r\n    }\r\n\r\n    html,\r\n    body {\r\n        overflow-x: hidden;\r\n        ov"
+        },
+        {
+          "property": "min-height",
+          "value": "100vh",
+          "context": "  overscroll-behavior: none;\r\n        overscroll-behavior-y: none;\r\n    }\r\n\r\n    #__next {\r\n        min-height: 100vh;\r\n        overflow: visible;\r\n        overscroll-behavior: none;\r\n    }\r\n\r\n    /* "
+        },
+        {
+          "property": "min-height",
+          "value": "100vh",
+          "context": "auto !important;\r\n        overflow-x: hidden !important;\r\n        height: auto !important;\r\n        min-height: 100vh !important;\r\n        -webkit-overflow-scrolling: touch !important;\r\n    }\r\n\r\n    b"
+        },
+        {
+          "property": "min-height",
+          "value": "100vh",
+          "context": "ground) #__next {\r\n        height: auto !important;\r\n        overflow: visible !important;\r\n        min-height: 100vh !important;\r\n    }\r\n\r\n    /* ====================================================="
+        },
+        {
+          "property": "min-height",
+          "value": "100vh",
+          "context": "auto !important;\r\n        overflow-x: hidden !important;\r\n        height: auto !important;\r\n        min-height: 100vh !important;\r\n        -webkit-overflow-scrolling: touch !important;\r\n        touch-"
+        },
+        {
+          "property": "min-height",
+          "value": "100vh",
+          "context": "y-page) #__next {\r\n        height: auto !important;\r\n        overflow: visible !important;\r\n        min-height: 100vh !important;\r\n    }\r\n\r\n    /* Asegurar que .category-page también tenga touch habil"
+        },
+        {
+          "property": "min-height",
+          "value": "44px",
+          "context": "ad-module__qvE2kW__upload-area,\r\n    ._form-sections-module__WImqPq__form-checkbox-label {\r\n        min-height: 44px !important;\r\n    }\r\n\r\n    ._tags-module__5PR9cq__btn-add-tag,\r\n    ._tags-module__5"
+        },
+        {
+          "property": "padding",
+          "value": "12px",
+          "context": "-days-module__74hh0a__btn-edit-day,\r\n    ._image-upload-module__qvE2kW__btn-remove-image {\r\n        padding: 12px !important;\r\n        min-width: 44px !important;\r\n        min-height: 44px !important;"
+        },
+        {
+          "property": "min-width",
+          "value": "44px",
+          "context": "\r\n    ._image-upload-module__qvE2kW__btn-remove-image {\r\n        padding: 12px !important;\r\n        min-width: 44px !important;\r\n        min-height: 44px !important;\r\n    }\r\n\r\n    input[type=\"text\"],\r"
+        },
+        {
+          "property": "min-height",
+          "value": "44px",
+          "context": "btn-remove-image {\r\n        padding: 12px !important;\r\n        min-width: 44px !important;\r\n        min-height: 44px !important;\r\n    }\r\n\r\n    input[type=\"text\"],\r\n    input[type=\"email\"],\r\n    input["
+        },
+        {
+          "property": "min-height",
+          "value": "44px",
+          "context": "pe=\"email\"],\r\n    input[type=\"tel\"],\r\n    input[type=\"time\"],\r\n    textarea,\r\n    select {\r\n        min-height: 44px !important;\r\n    }\r\n}\r\n\r\n/* ======================================================="
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "EN MÓVIL\r\n   ========================================================================== */\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  /* Ocultar botón \"Administrar cuenta\" en vista móv"
+        },
+        {
+          "property": "padding",
+          "value": "2rem",
+          "context": "elete-confirmation-modal {\r\n    background: var(--color-bg-primary);\r\n    border-radius: 16px;\r\n    padding: 2rem;\r\n    max-width: 500px;\r\n    width: 90%;\r\n    box-shadow: 0 20px 60px rgba(0, 0, 0, 0."
+        },
+        {
+          "property": "max-width",
+          "value": "500px",
+          "context": "odal {\r\n    background: var(--color-bg-primary);\r\n    border-radius: 16px;\r\n    padding: 2rem;\r\n    max-width: 500px;\r\n    width: 90%;\r\n    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);\r\n    text-align:"
+        },
+        {
+          "property": "width",
+          "value": "90%",
+          "context": " var(--color-bg-primary);\r\n    border-radius: 16px;\r\n    padding: 2rem;\r\n    max-width: 500px;\r\n    width: 90%;\r\n    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);\r\n    text-align: center;\r\n    animation"
+        },
+        {
+          "property": "width",
+          "value": "64px",
+          "context": "\r\n    animation: slideUp 0.3s ease-out;\r\n}\r\n\r\n.delete-modal-icon {\r\n    margin: 0 auto 1.5rem;\r\n    width: 64px;\r\n    height: 64px;\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: "
+        },
+        {
+          "property": "height",
+          "value": "64px",
+          "context": "lideUp 0.3s ease-out;\r\n}\r\n\r\n.delete-modal-icon {\r\n    margin: 0 auto 1.5rem;\r\n    width: 64px;\r\n    height: 64px;\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    backg"
+        },
+        {
+          "property": "font-size",
+          "value": "1rem",
+          "context": "in-bottom: 1rem;\r\n}\r\n\r\n.delete-confirmation-modal p {\r\n    color: var(--color-text-secondary);\r\n    font-size: 1rem;\r\n    line-height: 1.6;\r\n    margin-bottom: 1rem;\r\n}\r\n\r\n.delete-confirmation-modal p"
+        },
+        {
+          "property": "padding",
+          "value": "1rem",
+          "context": "e-confirmation-modal p strong {\r\n    color: var(--color-text-primary);\r\n}\r\n\r\n.delete-warning {\r\n    padding: 1rem;\r\n    background: rgba(239, 68, 68, 0.1);\r\n    border-left: 4px solid #ef4444;\r\n    bo"
+        },
+        {
+          "property": "font-size",
+          "value": "1rem",
+          "context": "tton {\r\n    flex: 1;\r\n    padding: 0.75rem 1.5rem;\r\n    border: none;\r\n    border-radius: 8px;\r\n    font-size: 1rem;\r\n    font-weight: 500;\r\n    cursor: pointer;\r\n    transition: all 0.2s ease;\r\n}\r\n\r\n"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        },
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        }
+      ],
+      "importantFlags": [
+        {
+          "rule": "position: relative",
+          "line": 155
+        },
+        {
+          "rule": "overflow-y: auto",
+          "line": 156
+        },
+        {
+          "rule": "overflow-x: hidden",
+          "line": 157
+        },
+        {
+          "rule": "height: auto",
+          "line": 158
+        },
+        {
+          "rule": "min-height: 100vh",
+          "line": 159
+        },
+        {
+          "rule": "height: auto",
+          "line": 163
+        },
+        {
+          "rule": "overflow: visible",
+          "line": 164
+        },
+        {
+          "rule": "min-height: 100vh",
+          "line": 165
+        },
+        {
+          "rule": "overflow-y: visible",
+          "line": 169
+        },
+        {
+          "rule": "overflow-x: hidden",
+          "line": 170
+        },
+        {
+          "rule": "min-height: 100vh",
+          "line": 171
+        },
+        {
+          "rule": "outline: none",
+          "line": 186
+        },
+        {
+          "rule": "font-size: 16px",
+          "line": 198
+        },
+        {
+          "rule": "position: relative",
+          "line": 220
+        },
+        {
+          "rule": "overflow-y: auto",
+          "line": 221
+        },
+        {
+          "rule": "overflow-x: hidden",
+          "line": 222
+        },
+        {
+          "rule": "height: auto",
+          "line": 223
+        },
+        {
+          "rule": "min-height: 100vh",
+          "line": 224
+        },
+        {
+          "rule": "-webkit-overflow-scrolling: touch",
+          "line": 225
+        },
+        {
+          "rule": "height: auto",
+          "line": 229
+        },
+        {
+          "rule": "overflow: visible",
+          "line": 230
+        },
+        {
+          "rule": "min-height: 100vh",
+          "line": 231
+        },
+        {
+          "rule": "position: relative",
+          "line": 238
+        },
+        {
+          "rule": "overflow-y: auto",
+          "line": 239
+        },
+        {
+          "rule": "overflow-x: hidden",
+          "line": 240
+        },
+        {
+          "rule": "height: auto",
+          "line": 241
+        },
+        {
+          "rule": "min-height: 100vh",
+          "line": 242
+        },
+        {
+          "rule": "-webkit-overflow-scrolling: touch",
+          "line": 243
+        },
+        {
+          "rule": "touch-action: pan-y",
+          "line": 244
+        },
+        {
+          "rule": "height: auto",
+          "line": 248
+        },
+        {
+          "rule": "overflow: visible",
+          "line": 249
+        },
+        {
+          "rule": "min-height: 100vh",
+          "line": 250
+        },
+        {
+          "rule": "touch-action: pan-y",
+          "line": 255
+        },
+        {
+          "rule": "-webkit-overflow-scrolling: touch",
+          "line": 256
+        },
+        {
+          "rule": "min-height: 44px",
+          "line": 267
+        },
+        {
+          "rule": "padding: 12px",
+          "line": 275
+        },
+        {
+          "rule": "min-width: 44px",
+          "line": 276
+        },
+        {
+          "rule": "min-height: 44px",
+          "line": 277
+        },
+        {
+          "rule": "min-height: 44px",
+          "line": 286
+        },
+        {
+          "rule": "display: none",
+          "line": 297
+        },
+        {
+          "rule": "height: 0",
+          "line": 298
+        },
+        {
+          "rule": "overflow: hidden",
+          "line": 299
+        },
+        {
+          "rule": "opacity: 0",
+          "line": 300
+        },
+        {
+          "rule": "visibility: hidden",
+          "line": 301
+        },
+        {
+          "rule": "margin: 0",
+          "line": 302
+        },
+        {
+          "rule": "padding: 0",
+          "line": 303
+        },
+        {
+          "rule": "border: none",
+          "line": 304
+        },
+        {
+          "rule": "display: none",
+          "line": 311
+        },
+        {
+          "rule": "display: none",
+          "line": 319
+        },
+        {
+          "rule": "display: none",
+          "line": 327
+        },
+        {
+          "rule": "display: none",
+          "line": 338
+        },
+        {
+          "rule": "display: none",
+          "line": 350
+        },
+        {
+          "rule": "display: none",
+          "line": 357
+        },
+        {
+          "rule": "z-index: 9999",
+          "line": 364
+        },
+        {
+          "rule": "z-index: 10000",
+          "line": 368
+        },
+        {
+          "rule": "z-index: 100",
+          "line": 373
+        },
+        {
+          "rule": "z-index: 10500",
+          "line": 378
+        },
+        {
+          "rule": "position: sticky",
+          "line": 379
+        },
+        {
+          "rule": "top: 0",
+          "line": 380
+        },
+        {
+          "rule": "background: #000000",
+          "line": 388
+        },
+        {
+          "rule": "border: 1px solid #333333",
+          "line": 389
+        },
+        {
+          "rule": "border-radius: 12px",
+          "line": 390
+        },
+        {
+          "rule": "display: none",
+          "line": 396
+        },
+        {
+          "rule": "content: none",
+          "line": 397
+        },
+        {
+          "rule": "background: #000000",
+          "line": 402
+        },
+        {
+          "rule": "border-bottom: 1px solid #333333",
+          "line": 403
+        },
+        {
+          "rule": "color: white",
+          "line": 407
+        },
+        {
+          "rule": "color: #999999",
+          "line": 411
+        },
+        {
+          "rule": "background: #000000",
+          "line": 416
+        },
+        {
+          "rule": "color: white",
+          "line": 417
+        },
+        {
+          "rule": "background: #111111",
+          "line": 421
+        },
+        {
+          "rule": "color: white",
+          "line": 426
+        },
+        {
+          "rule": "color: #a855f7",
+          "line": 430
+        },
+        {
+          "rule": "color: white",
+          "line": 435
+        },
+        {
+          "rule": "background: #000000",
+          "line": 440
+        },
+        {
+          "rule": "border-top: 1px solid #333333",
+          "line": 441
+        },
+        {
+          "rule": "color: #666666",
+          "line": 442
+        },
+        {
+          "rule": "display: none",
+          "line": 454
+        },
+        {
+          "rule": "background-image: none",
+          "line": 460
+        },
+        {
+          "rule": "background: #000000",
+          "line": 471
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 472
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 477
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 483
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 489
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 495
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 500
+        },
+        {
+          "rule": "font-weight: bold",
+          "line": 501
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 507
+        },
+        {
+          "rule": "background: #222222",
+          "line": 513
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 514
+        },
+        {
+          "rule": "border: 1px solid #444444",
+          "line": 515
+        },
+        {
+          "rule": "background: #333333",
+          "line": 520
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 521
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 526
+        },
+        {
+          "rule": "background: #222222",
+          "line": 530
+        },
+        {
+          "rule": "font-weight: bold",
+          "line": 531
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 536
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 552
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 557
+        },
+        {
+          "rule": "background: #000000",
+          "line": 564
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 565
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 571
+        },
+        {
+          "rule": "background: transparent",
+          "line": 576
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 577
+        },
+        {
+          "rule": "border: 1px solid #ffffff",
+          "line": 578
+        },
+        {
+          "rule": "background: #000000",
+          "line": 584
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 585
+        },
+        {
+          "rule": "border: 2px solid #ffffff",
+          "line": 586
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 591
+        },
+        {
+          "rule": "background: #000000",
+          "line": 600
+        },
+        {
+          "rule": "border-right: 1px solid #333333",
+          "line": 601
+        },
+        {
+          "rule": "background: transparent",
+          "line": 606
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 607
+        },
+        {
+          "rule": "background: #222222",
+          "line": 612
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 613
+        },
+        {
+          "rule": "font-weight: bold",
+          "line": 614
+        },
+        {
+          "rule": "background: #111111",
+          "line": 619
+        },
+        {
+          "rule": "background: #000000",
+          "line": 625
+        },
+        {
+          "rule": "background: #1a1a1a",
+          "line": 638
+        },
+        {
+          "rule": "color: #ffffff",
+          "line": 639
+        },
+        {
+          "rule": "border-color: #333333",
+          "line": 640
+        },
+        {
+          "rule": "background: #222222",
+          "line": 646
+        },
+        {
+          "rule": "color: #d4af37",
+          "line": 647
+        },
+        {
+          "rule": "color: #d4af37",
+          "line": 653
+        },
+        {
+          "rule": "stroke: #d4af37",
+          "line": 654
+        },
+        {
+          "rule": "background: #ffffff",
+          "line": 663
+        },
+        {
+          "rule": "color: #000000",
+          "line": 664
+        },
+        {
+          "rule": "border-color: #e5e7eb",
+          "line": 665
+        },
+        {
+          "rule": "background: #f3f4f6",
+          "line": 671
+        },
+        {
+          "rule": "color: #8b5cf6",
+          "line": 672
+        },
+        {
+          "rule": "color: #8b5cf6",
+          "line": 678
+        },
+        {
+          "rule": "stroke: #8b5cf6",
+          "line": 679
+        },
+        {
+          "rule": "background: #1a1a1a",
+          "line": 685
+        },
+        {
+          "rule": "border-color: #333333",
+          "line": 686
+        },
+        {
+          "rule": "background: #ffffff",
+          "line": 691
+        },
+        {
+          "rule": "border-color: #e5e7eb",
+          "line": 692
+        }
+      ],
+      "overridingRules": []
+    },
+    "guide-system-global.css": {
+      "hardcodedSizes": [
+        {
+          "property": "padding",
+          "value": "6px",
+          "context": "\n.guide-switch-container {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 6px 10px;\r\n  background: rgba(248, 113, 113, 0.08);\r\n  border-radius: 999px;\r\n  border: 1px"
+        },
+        {
+          "property": "width",
+          "value": "46px",
+          "context": "id rgba(248, 113, 113, 0.2);\r\n  position: relative;\r\n  margin-right: 92px;\r\n}\r\n\r\n.guide-switch {\r\n  width: 46px;\r\n  height: 24px;\r\n  border-radius: 999px;\r\n  border: none;\r\n  background: #e5e7eb;\r\n  p"
+        },
+        {
+          "property": "height",
+          "value": "24px",
+          "context": ", 113, 0.2);\r\n  position: relative;\r\n  margin-right: 92px;\r\n}\r\n\r\n.guide-switch {\r\n  width: 46px;\r\n  height: 24px;\r\n  border-radius: 999px;\r\n  border: none;\r\n  background: #e5e7eb;\r\n  position: relativ"
+        },
+        {
+          "property": "width",
+          "value": "18px",
+          "context": "kground: #ef4444;\r\n}\r\n\r\n.guide-switch-handle {\r\n  position: absolute;\r\n  top: 3px;\r\n  left: 3px;\r\n  width: 18px;\r\n  height: 18px;\r\n  border-radius: 50%;\r\n  background: #ffffff;\r\n  transition: transfor"
+        },
+        {
+          "property": "height",
+          "value": "18px",
+          "context": ";\r\n}\r\n\r\n.guide-switch-handle {\r\n  position: absolute;\r\n  top: 3px;\r\n  left: 3px;\r\n  width: 18px;\r\n  height: 18px;\r\n  border-radius: 50%;\r\n  background: #ffffff;\r\n  transition: transform 0.2s ease;\r\n  "
+        },
+        {
+          "property": "padding",
+          "value": "6px",
+          "context": "c(100% + 12px);\r\n  transform: translateY(-50%);\r\n  background: #ffffff;\r\n  border-radius: 999px;\r\n  padding: 6px 14px;\r\n  font-size: 12px;\r\n  font-weight: 700;\r\n  letter-spacing: 0.05em;\r\n  color: #b9"
+        },
+        {
+          "property": "font-size",
+          "value": "12px",
+          "context": "nsform: translateY(-50%);\r\n  background: #ffffff;\r\n  border-radius: 999px;\r\n  padding: 6px 14px;\r\n  font-size: 12px;\r\n  font-weight: 700;\r\n  letter-spacing: 0.05em;\r\n  color: #b91c1c;\r\n  border: 1px s"
+        },
+        {
+          "property": "width",
+          "value": "28px",
+          "context": "badge,\r\n.info-badge:hover,\r\n.info-badge:focus,\r\n.info-badge:focus-visible,\r\n.info-badge:active {\r\n  width: 28px;\r\n  height: 28px;\r\n  border-radius: 999px;\r\n  border: none;\r\n  background: #fee2e2 !impo"
+        },
+        {
+          "property": "height",
+          "value": "28px",
+          "context": "dge:hover,\r\n.info-badge:focus,\r\n.info-badge:focus-visible,\r\n.info-badge:active {\r\n  width: 28px;\r\n  height: 28px;\r\n  border-radius: 999px;\r\n  border: none;\r\n  background: #fee2e2 !important;\r\n  color:"
+        },
+        {
+          "property": "font-size",
+          "value": "14px",
+          "context": "der: none;\r\n  background: #fee2e2 !important;\r\n  color: #b91c1c !important;\r\n  font-weight: 700;\r\n  font-size: 14px;\r\n  cursor: pointer;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  justify-con"
+        },
+        {
+          "property": "width",
+          "value": "280px",
+          "context": "sition: fixed;\r\n  top: 50%;\r\n  right: calc(50% - 400px - 320px);\r\n  transform: translateY(-50%);\r\n  width: 280px;\r\n  background: #ffffff;\r\n  border-radius: 18px;\r\n  padding: 18px 20px;\r\n  box-shadow: "
+        },
+        {
+          "property": "padding",
+          "value": "18px",
+          "context": "\n  transform: translateY(-50%);\r\n  width: 280px;\r\n  background: #ffffff;\r\n  border-radius: 18px;\r\n  padding: 18px 20px;\r\n  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);\r\n  border: 1px solid rgba(239"
+        },
+        {
+          "property": "font-size",
+          "value": "12px",
+          "context": "een;\r\n  align-items: flex-start;\r\n  gap: 12px;\r\n  margin-bottom: 10px;\r\n}\r\n\r\n.info-panel-label {\r\n  font-size: 12px;\r\n  text-transform: uppercase;\r\n  letter-spacing: 0.08em;\r\n  color: #ef4444;\r\n  font"
+        },
+        {
+          "property": "margin",
+          "value": "4px",
+          "context": "\n  letter-spacing: 0.08em;\r\n  color: #ef4444;\r\n  font-weight: 700;\r\n}\r\n\r\n.info-panel-header h4 {\r\n  margin: 4px 0 0 0;\r\n  font-size: 18px;\r\n  color: #0f172a;\r\n  font-weight: 600;\r\n}\r\n\r\n.info-panel-clo"
+        },
+        {
+          "property": "font-size",
+          "value": "18px",
+          "context": "8em;\r\n  color: #ef4444;\r\n  font-weight: 700;\r\n}\r\n\r\n.info-panel-header h4 {\r\n  margin: 4px 0 0 0;\r\n  font-size: 18px;\r\n  color: #0f172a;\r\n  font-weight: 600;\r\n}\r\n\r\n.info-panel-close {\r\n  background: rg"
+        },
+        {
+          "property": "width",
+          "value": "32px",
+          "context": "\r\n.info-panel-close {\r\n  background: rgba(239, 68, 68, 0.1);\r\n  border: none;\r\n  color: #b91c1c;\r\n  width: 32px;\r\n  height: 32px;\r\n  border-radius: 10px;\r\n  font-size: 16px;\r\n  cursor: pointer;\r\n  tra"
+        },
+        {
+          "property": "height",
+          "value": "32px",
+          "context": "ose {\r\n  background: rgba(239, 68, 68, 0.1);\r\n  border: none;\r\n  color: #b91c1c;\r\n  width: 32px;\r\n  height: 32px;\r\n  border-radius: 10px;\r\n  font-size: 16px;\r\n  cursor: pointer;\r\n  transition: all 0.2"
+        },
+        {
+          "property": "font-size",
+          "value": "16px",
+          "context": "1);\r\n  border: none;\r\n  color: #b91c1c;\r\n  width: 32px;\r\n  height: 32px;\r\n  border-radius: 10px;\r\n  font-size: 16px;\r\n  cursor: pointer;\r\n  transition: all 0.2s ease;\r\n  flex-shrink: 0;\r\n}\r\n\r\n.info-pa"
+        },
+        {
+          "property": "font-size",
+          "value": "14px",
+          "context": "round: rgba(239, 68, 68, 0.2);\r\n  transform: scale(1.05);\r\n}\r\n\r\n.info-panel-text {\r\n  margin: 0;\r\n  font-size: 14px;\r\n  line-height: 1.6;\r\n  color: #475569;\r\n}\r\n\r\n.info-panel-example {\r\n  margin-top: "
+        },
+        {
+          "property": "padding",
+          "value": "12px",
+          "context": ": 14px;\r\n  line-height: 1.6;\r\n  color: #475569;\r\n}\r\n\r\n.info-panel-example {\r\n  margin-top: 14px;\r\n  padding: 12px 14px;\r\n  border-radius: 12px;\r\n  background: #fef2f2;\r\n  border: 1px dashed rgba(248, "
+        },
+        {
+          "property": "font-size",
+          "value": "12px",
+          "context": "border: 1px dashed rgba(248, 113, 113, 0.6);\r\n}\r\n\r\n.info-panel-example span {\r\n  display: block;\r\n  font-size: 12px;\r\n  text-transform: uppercase;\r\n  font-weight: 700;\r\n  color: #b91c1c;\r\n  letter-spa"
+        },
+        {
+          "property": "font-size",
+          "value": "13px",
+          "context": "c;\r\n  letter-spacing: 0.05em;\r\n  margin-bottom: 4px;\r\n}\r\n\r\n.info-panel-example p {\r\n  margin: 0;\r\n  font-size: 13px;\r\n  color: #b91c1c;\r\n  line-height: 1.5;\r\n}\r\n\r\n@keyframes slideLeft {\r\n  from {\r\n   "
+        },
+        {
+          "property": "padding",
+          "value": "12px",
+          "context": "nfo-tooltip {\r\n  background: #fff5f5;\r\n  border-left: 4px solid #f87171;\r\n  border-radius: 10px;\r\n  padding: 12px 14px;\r\n  margin-bottom: 12px;\r\n  color: #7f1d1d;\r\n  font-size: 13px;\r\n  line-height: 1"
+        },
+        {
+          "property": "font-size",
+          "value": "13px",
+          "context": "87171;\r\n  border-radius: 10px;\r\n  padding: 12px 14px;\r\n  margin-bottom: 12px;\r\n  color: #7f1d1d;\r\n  font-size: 13px;\r\n  line-height: 1.5;\r\n  box-shadow: 0 10px 18px rgba(248, 113, 113, 0.15);\r\n}\r\n\r\n.i"
+        },
+        {
+          "property": "font-size",
+          "value": "13px",
+          "context": "ent;\r\n  border: none;\r\n  color: #b91c1c;\r\n  font-weight: 600;\r\n  cursor: pointer;\r\n  padding: 0;\r\n  font-size: 13px;\r\n  text-decoration: underline;\r\n}\r\n\r\n[data-theme=\"dark\"] .info-tooltip {\r\n  backgro"
+        },
+        {
+          "property": "max-width",
+          "value": "1200px",
+          "context": "=========================\r\n   RESPONSIVE\r\n   ======================================== */\r\n\r\n@media (max-width: 1200px) {\r\n  .info-panel {\r\n    position: static;\r\n    width: 100%;\r\n    margin-top: 20px"
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "=================== */\r\n\r\n@media (max-width: 1200px) {\r\n  .info-panel {\r\n    position: static;\r\n    width: 100%;\r\n    margin-top: 20px;\r\n    right: auto;\r\n  }\r\n}\r\n\r\n@media (max-width: 768px), (max-asp"
+        },
+        {
+          "property": "max-width",
+          "value": "768px",
+          "context": "    position: static;\r\n    width: 100%;\r\n    margin-top: 20px;\r\n    right: auto;\r\n  }\r\n}\r\n\r\n@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .guide-switch-container {\r\n    margin-right: 8px;\r"
+        },
+        {
+          "property": "padding",
+          "value": "4px",
+          "context": "idth: 768px), (max-aspect-ratio: 1/1.5) {\r\n  .guide-switch-container {\r\n    margin-right: 8px;\r\n    padding: 4px 8px;\r\n  }\r\n\r\n  .guide-switch-tooltip {\r\n    display: none;\r\n  }\r\n\r\n  .info-panel {\r\n   "
+        },
+        {
+          "property": "width",
+          "value": "100%",
+          "context": "adding: 4px 8px;\r\n  }\r\n\r\n  .guide-switch-tooltip {\r\n    display: none;\r\n  }\r\n\r\n  .info-panel {\r\n    width: 100%;\r\n    margin-top: 12px;\r\n  }\r\n}\r\n"
+        }
+      ],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [
+        {
+          "maxWidth": "1200",
+          "content": "@media (max-width: 1200px)"
+        },
+        {
+          "maxWidth": "768",
+          "content": "@media (max-width: 768px)"
+        }
+      ],
+      "importantFlags": [
+        {
+          "rule": "transform: translateY(-50%)",
+          "line": 134
+        },
+        {
+          "rule": "background: #fee2e2",
+          "line": 156
+        },
+        {
+          "rule": "color: #b91c1c",
+          "line": 157
+        },
+        {
+          "rule": "box-shadow: 0 3px 10px rgba(185, 28, 28, 0.2)",
+          "line": 164
+        },
+        {
+          "rule": "box-shadow: 0 4px 14px rgba(185, 28, 28, 0.3)",
+          "line": 174
+        },
+        {
+          "rule": "background: rgba(248, 113, 113, 0.2)",
+          "line": 182
+        },
+        {
+          "rule": "color: #fecaca",
+          "line": 183
+        },
+        {
+          "rule": "box-shadow: 0 3px 10px rgba(15, 23, 42, 0.4)",
+          "line": 184
+        }
+      ],
+      "overridingRules": []
+    },
+    "theme-variables.css": {
+      "hardcodedSizes": [],
+      "conflictingSelectors": [],
+      "mobileMediaQueries": [],
+      "importantFlags": [],
+      "overridingRules": []
+    }
+  },
+  "jsxAnalysis": {
+    "PlazaCard.jsx": {
+      "inlineStyles": [
+        {
+          "content": "\r\n              display: \"flex\",\r\n              flexDirection: \"column\",\r\n              alignItems: \"center\",\r\n              justifyContent: \"center\",",
+          "line": 173
+        },
+        {
+          "content": "\r\n                fontSize: \"2.5rem\",\r\n                marginBottom: \"8px\",\r\n                filter: \"drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5))\",\r\n ",
+          "line": 185
+        },
+        {
+          "content": "\r\n                  fontSize: \"0.8rem\",\r\n                  opacity: 0.9,\r\n                  textShadow: \"1px 1px 2px rgba(0, 0, 0, 0.8)\",\r\n           ",
+          "line": 196
+        },
+        {
+          "content": "\r\n              position: \"absolute\",\r\n              bottom: \"10px\",\r\n              left: 0,\r\n              right: 0,\r\n              textAlign: \"cente",
+          "line": 221
+        }
+      ],
+      "hardcodedDimensions": [],
+      "conditionalStyling": []
+    },
+    "PlazaGrid.jsx": {
+      "inlineStyles": [],
+      "hardcodedDimensions": [],
+      "conditionalStyling": []
+    },
+    "HomePage.jsx": {
+      "inlineStyles": [
+        {
+          "content": "\r\n              width: \"2px\",\r\n              height: isIphoneSE ? \"16px\" : \"20px\",\r\n              background: \"linear-gradient(to bottom, rgba(244, 19",
+          "line": 482
+        },
+        {
+          "content": "\r\n              width: isIphoneSE ? \"40px\" : \"48px\",\r\n              height: isIphoneSE ? \"40px\" : \"48px\",\r\n              borderRadius: \"50%\",\r\n       ",
+          "line": 490
+        },
+        {
+          "content": "\r\n                width: \"70%\",\r\n                height: \"70%\",\r\n                objectFit: \"contain\",\r\n                animation: \"elevatorArrow 0.9s",
+          "line": 505
+        },
+        {
+          "content": "\r\n              width: \"2px\",\r\n              height: isIphoneSE ? \"16px\" : \"20px\",\r\n              background: \"linear-gradient(to bottom, rgba(244, 19",
+          "line": 514
+        },
+        {
+          "content": "\r\n              width: isMobile ? \"44px\" : \"60px\",\r\n              height: isMobile ? \"44px\" : \"60px\",\r\n              borderRadius: isMobile ? \"6px\" : ",
+          "line": 548
+        },
+        {
+          "content": "\r\n                width: \"2px\",\r\n                height: \"1px\",\r\n                background: `linear-gradient(to bottom, rgba(244, 197, 66, 0.5), rgba",
+          "line": 590
+        },
+        {
+          "content": "\r\n              width: isMobile ? \"44px\" : \"60px\",\r\n              height: isMobile ? \"44px\" : \"60px\",\r\n              borderRadius: isMobile ? \"6px\" : ",
+          "line": 601
+        },
+        {
+          "content": "\r\n                  position: \"absolute\",\r\n                  bottom: \"80px\",\r\n                  left: \"50%\",\r\n                  transform: \"translateX",
+          "line": 675
+        },
+        {
+          "content": "\r\n                    position: \"absolute\",\r\n                    background: \"transparent\",\r\n                    border: \"none\",\r\n                    ",
+          "line": 694
+        },
+        {
+          "content": " width: \"80%\", height: \"80%\", objectFit: \"contain\" ",
+          "line": 729
+        },
+        {
+          "content": "\r\n                    position: \"absolute\",\r\n                    background: \"transparent\",\r\n                    border: \"none\",\r\n                    ",
+          "line": 737
+        },
+        {
+          "content": " width: \"80%\", height: \"80%\", objectFit: \"contain\" ",
+          "line": 772
+        },
+        {
+          "content": "\r\n            width: \"100%\",\r\n            flex: 1,\r\n            display: \"flex\",\r\n            flexDirection: \"column\",\r\n            alignItems: \"cente",
+          "line": 781
+        }
+      ],
+      "hardcodedDimensions": [
+        {
+          "type": "clamp",
+          "count": 1,
+          "examples": [
+            "clamp(12px, 2vh, 24px)"
+          ]
+        }
+      ],
+      "conditionalStyling": []
+    },
+    "DashboardHomePageOptimized.jsx": {
+      "inlineStyles": [
+        {
+          "content": " display: 'flex', gap: '1rem', marginTop: '1rem' ",
+          "line": 159
+        },
+        {
+          "content": "padding: '20px', background: '#f5f5f5', borderRadius: '8px', margin: '20px 0'",
+          "line": 462
+        }
+      ],
+      "hardcodedDimensions": [],
+      "conditionalStyling": []
+    }
+  },
+  "recommendations": {
+    "immediate": [
+      "Crear CSS custom properties para tamaños base de cards",
+      "Eliminar valores hardcodeados en width/height de .plaza-carousel-item",
+      "Revisar todos los !important flags en PlazaGrid.css",
+      "Crear breakpoint específico para iPhone SE"
+    ],
+    "shortTerm": [
+      "Refactorizar PlazaGrid.css para usar cascade de variables CSS",
+      "Implementar data-attribute size modifier en PlazaCard",
+      "Crear test de estilos que valide tamaños dinámicos"
+    ],
+    "longTerm": [
+      "Sistema de design unificado para cards",
+      "Documentación de variables CSS reutilizables",
+      "Automated testing de conflictos de estilos CSS"
+    ]
+  }
+}

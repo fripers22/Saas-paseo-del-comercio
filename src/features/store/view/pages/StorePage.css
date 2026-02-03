@@ -37,7 +37,7 @@
 }
 
 /* Responsive para botón de volver */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .store-back-btn {
     left: 1rem;
     top: 85px;
@@ -57,7 +57,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-back-btn {
     left: 0.5rem;
     top: 85px;
@@ -118,7 +118,7 @@
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .store-facade {
     height: 600px; /* Altura aumentada para tablets para evitar recortes */
     background-size: contain; /* Contain para ver toda la imagen */
@@ -166,7 +166,7 @@
 }
 
 /* Responsive para el contenedor global */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .store-header-container {
     padding: 1.5rem 1.5rem;
   }
@@ -188,7 +188,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-header-container {
     padding: 0.75rem 0.75rem;
   }
@@ -268,7 +268,7 @@
 }
 
 /* Responsive para banner de nombre */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .store-brand-group {
     top: -3em;
     height: 10em;
@@ -324,7 +324,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-brand-group {
     top: 0.5em;
     height: 7em;
@@ -401,7 +401,7 @@
 }
 
 /* Responsive para logo */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .store-header {
     padding: 0 !important;
     margin: 0;
@@ -460,7 +460,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-header {
     padding: 0 !important;
     margin: 0;
@@ -694,7 +694,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .showcase-product {
     min-width: 160px;
     max-width: 160px;
@@ -835,7 +835,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .showcase-container {
     width: 95%;
     bottom: 70px;
@@ -910,7 +910,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-description-content {
     padding: 1.5rem 1rem;
   }
@@ -992,7 +992,7 @@
   text-decoration: underline;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-contact-info {
     gap: 1rem;
   }
@@ -1014,7 +1014,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-description-title,
   .store-location-title,
   .store-hours-title,
@@ -1162,7 +1162,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-tags-content {
     padding: 0.75rem 1rem;
   }
@@ -1219,7 +1219,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-location-content {
     padding: 1.5rem 1rem;
   }
@@ -1409,7 +1409,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-featured-section .store-header-container {
     padding: 1.5rem 1rem;
   }
@@ -1673,7 +1673,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .featured-product {
     min-width: 160px;
     max-width: 160px;
@@ -1743,7 +1743,7 @@
 }
 
 /* Responsive para productos destacados */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .featured-slider-container {
     padding: 0 1.5rem;
     justify-content: center;
@@ -1803,7 +1803,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .featured-slider-container {
     padding: 0 0.3rem;
     justify-content: center;
@@ -1943,7 +1943,7 @@
 }
 
 /* Responsive para horarios */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .hours-grid {
     gap: 8px;
   }
@@ -1989,7 +1989,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .hours-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;

@@ -94,7 +94,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .planos-container { 
     inset: 12px;
     padding-top: 100px;

@@ -264,7 +264,7 @@
 }
 
 /* ===== RESPONSIVE ===== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .product-modal-content {
     padding: 24px;
   }
@@ -283,7 +283,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .product-modal-container {
     border-radius: 12px;
   }

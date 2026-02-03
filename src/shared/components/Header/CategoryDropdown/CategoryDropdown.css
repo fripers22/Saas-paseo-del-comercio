@@ -37,7 +37,7 @@
 /* Backdrop difuminado */
 .category-dropdown-backdrop {
   position: fixed;
-  top: 60px;
+  top: var(--header-height, 140px);
   left: 0;
   right: 0;
   bottom: 0;
@@ -66,7 +66,7 @@
 /* Mega Menu estilo Tesla */
 .category-dropdown-mega-menu {
   position: fixed;
-  top: 60px;
+  top: var(--header-height, 140px);
   left: 0;
   right: 0;
   width: 100%;
@@ -78,7 +78,7 @@
   padding: 48px 40px;
   z-index: 999999;
   animation: megaMenuFadeIn 0.3s ease;
-  max-height: calc(100vh - 60px);
+  max-height: calc(100vh - var(--header-height, 140px));
   overflow-y: auto;
   overflow-x: hidden;
   pointer-events: auto;
@@ -128,7 +128,7 @@
   max-width: 100%;
   margin: 0;
   position: relative;
-  padding: 0 40px;
+  padding: 0 8px;
 }
 
 /* Botón de cerrar (oculto en desktop) */
@@ -146,9 +146,9 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 20px 24px;
+  padding: 20px 8px;
   background: transparent;
-  border: 2px solid transparent;
+  border: none;
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -157,15 +157,35 @@
 
 .mega-menu-card:hover {
   background: rgba(212, 175, 55, 0.08);
-  border-color: rgba(212, 175, 55, 0.3);
+  border: none;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 [data-theme="dark"] .mega-menu-card:hover {
   background: rgba(212, 175, 55, 0.12);
-  border-color: rgba(212, 175, 55, 0.4);
+  border: none;
   box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15);
+}
+
+/* Espaciador invisible - Oculto en escritorio */
+.mega-menu-spacer-mobile {
+  display: none;
+}
+
+/* Desactivar hover en dispositivos táctiles (móvil) */
+@media (hover: none) and (pointer: coarse) {
+  .mega-menu-card {
+    transition: none;
+  }
+
+  .mega-menu-card:hover,
+  [data-theme="dark"] .mega-menu-card:hover {
+    background: transparent;
+    border: none;
+    transform: none;
+    box-shadow: none;
+  }
 }
 
 .mega-menu-icon {
@@ -233,7 +253,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .category-dropdown-trigger {
     width: 100%;
     padding: 12px 18px;
@@ -249,89 +269,83 @@
   }
 
   .category-dropdown-backdrop {
-    top: 0;
+    top: var(--header-height, 140px);
   }
 
   .category-dropdown-mega-menu {
-    top: 0;
-    padding: 20px 16px 24px;
-    max-height: 100vh;
+    top: var(--header-height, 140px);
+    padding: 0px 16px 24px 16px;
+    max-height: calc(100vh - var(--header-height, 140px));
     border-radius: 0;
+    border-bottom: none;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+  }
+
+  .category-dropdown-mega-menu::-webkit-scrollbar {
+    width: 0;
+    height: 0;
   }
 
   .mega-menu-container {
     max-width: 100%;
-  }
-
-  /* Botón de cerrar visible en móviles */
-  .mega-menu-close-btn {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    padding: 12px 16px;
-    margin-bottom: 16px;
-    background: var(--btn-primary-bg);
-    border: 2px solid var(--color-accent-gold);
-    border-radius: 10px;
-    color: var(--btn-primary-text);
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-
-  .mega-menu-close-btn:hover {
-    background: var(--btn-primary-hover);
-    transform: scale(1.02);
-  }
-
-  .mega-menu-close-btn svg {
-    width: 20px;
-    height: 20px;
-  }
-  
-  /* Desactivar hover del botón cerrar en móviles */
-  .mega-menu-close-btn:hover {
-    background: var(--btn-primary-bg);
-    transform: none;
+    flex-direction: column;
+    height: 100%;
   }
 
   .mega-menu-grid {
     grid-template-columns: 1fr;
     gap: 16px;
-    max-height: calc(100vh - 120px);
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-right: 8px;
-    -webkit-overflow-scrolling: touch;
+    overflow: visible;
   }
 
-  /* Personalizar scrollbar en móviles - casi imperceptible */
-  .mega-menu-grid::-webkit-scrollbar {
-    width: 3px;
+  /* Header con título y botón de cerrar */
+  .mega-menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border-primary);
+    flex-shrink: 0;
   }
 
-  .mega-menu-grid::-webkit-scrollbar-track {
+  .mega-menu-header-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  .mega-menu-header-close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
     background: transparent;
-    border-radius: 2px;
+    border: none;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-radius: 50%;
+    flex-shrink: 0;
   }
 
-  .mega-menu-grid::-webkit-scrollbar-thumb {
-    background: rgba(212, 175, 55, 0.3);
-    border-radius: 2px;
+  .mega-menu-header-close-btn:hover {
+    background: var(--color-bg-secondary);
+    transform: scale(1.1);
   }
 
-  .mega-menu-grid::-webkit-scrollbar-thumb:hover {
-    background: rgba(212, 175, 55, 0.5);
+  .mega-menu-header-close-btn svg {
+    width: 24px;
+    height: 24px;
   }
 
   .mega-menu-card {
     padding: 22px 24px;
-    border: 2px solid rgba(212, 175, 55, 0.2);
+    border: none;
     background: var(--card-bg);
     gap: 20px;
   }
@@ -343,9 +357,17 @@
   /* Desactivar hover en cards de categorías en móviles */
   .mega-menu-card:hover {
     background: var(--card-bg);
-    border: 2px solid rgba(212, 175, 55, 0.2);
+    border: none;
     transform: none;
     box-shadow: none;
+  }
+
+  /* Espaciador visible en móviles */
+  .mega-menu-spacer-mobile {
+    display: block;
+    height: 50px;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .mega-menu-icon {
@@ -371,7 +393,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .category-dropdown-mega-menu {
     padding: 16px 12px 20px;
   }
@@ -393,7 +415,7 @@
   }
 
   .mega-menu-card {
-    padding: 20px 22px;
+    padding: 20px 8px;
     gap: 18px;
   }
 
@@ -416,4 +438,64 @@
     font-size: 15px;
     line-height: 1.5;
   }
+}
+
+/* ===== MOBILE MENU CONTEXT - Mega Menu inline rendering ===== */
+/* Cuando el CategoryDropdown está dentro del .mobile-menu, el mega-menu debe
+   renderizarse como un overlay DENTRO del móvil-menu, no fijo al viewport */
+.mobile-menu .category-dropdown-mega-menu {
+  position: fixed;
+  top: var(--header-height, 140px);
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  border-bottom: none;
+  z-index: 1001; /* Encima del mobile-menu (que es 1000) */
+  max-height: calc(100vh - var(--header-height, 140px));
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Backdrop para el mobile-menu context */
+.mobile-menu .category-dropdown-backdrop {
+  position: fixed;
+  top: var(--header-height, 140px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  z-index: 1000; /* Debajo del mega-menu pero encima del mobile-menu */
+  pointer-events: auto;
+}
+
+/* Contenedor dentro del mega-menu en móvil */
+.mobile-menu .mega-menu-container {
+  padding: 16px 16px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Header del mega-menu en móvil - pegado al top */
+.mobile-menu .mega-menu-header {
+  padding: 12px 0 16px 0;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-border-primary);
+}
+
+/* Grid del mega-menu en móvil */
+.mobile-menu .mega-menu-grid {
+  gap: 16px;
+}
+
+/* Cartas del mega-menu en móvil */
+.mobile-menu .mega-menu-card {
+  padding: 18px 16px;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
 }

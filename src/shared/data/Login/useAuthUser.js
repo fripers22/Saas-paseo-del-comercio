@@ -61,18 +61,35 @@ export function useAuthUser() {
       setIsLoading(true);
       setError(null);
 
-      // Sincronizar con base de datos (crear o actualizar)
-      const syncResult = await syncUserWithDatabase(clerkUser);
+      // Esperar a que Clerk tenga sesión completamente lista
+      // Esto evita 401 durante SSR/hidratación
+      if (!clerkUser.id) {
+        console.warn('⚠️ Usuario de Clerk sin ID, esperando...');
+        setIsLoading(false);
+        return;
+      }
 
-      // Obtener datos completos de Supabase (si la sincronización funcionó)
-      if (syncResult) {
-        try {
-          const userData = await getAuthenticatedUserData(clerkUser.id);
-          setDbUser(userData);
-        } catch (err) {
-          // Si falla obtener de Supabase, usar datos de Clerk
-          setDbUser(syncResult);
+      // Sincronizar con base de datos (crear o actualizar)
+      try {
+        const syncResult = await syncUserWithDatabase(clerkUser);
+
+        // Obtener datos completos de Supabase (si la sincronización funcionó)
+        if (syncResult) {
+          try {
+            const userData = await getAuthenticatedUserData(clerkUser.id);
+            setDbUser(userData);
+          } catch (err) {
+            // Si falla obtener de Supabase, usar datos de Clerk
+            setDbUser(syncResult);
+          }
         }
+      } catch (syncErr) {
+        // Si falla sync (ej: 401), intenta obtener datos existentes
+        if (syncErr.status === 401) {
+          console.warn('⚠️ Sync 401 - Usuario puede no estar autenticado aún');
+          return;
+        }
+        throw syncErr;
       }
 
     } catch (err) {
