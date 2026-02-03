@@ -27,7 +27,7 @@
   object-fit: cover;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .logo {
     width: 150px;
     height: 150px;
@@ -39,7 +39,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .logo {
     width: 120px;
     height: 120px;

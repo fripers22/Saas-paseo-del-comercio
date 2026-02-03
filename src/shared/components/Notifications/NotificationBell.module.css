@@ -5,6 +5,112 @@
   display: inline-block;
 }
 
+.mobileMenu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobileMenu .bellButton {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--overlay-light);
+  border: 2px solid transparent;
+  color: var(--color-accent-black);
+}
+
+:global(.site-header[data-header-theme='light']) .mobileMenu .bellButton {
+  background: #f4c542;
+  border-color: transparent;
+  color: #000000;
+}
+
+:global(.site-header[data-header-theme='dark']) .mobileMenu .bellButton {
+  background: #374151;
+  border-color: transparent;
+  color: #f9fafb;
+}
+
+/* Modal fullscreen para notificaciones en móvil */
+.notificationBackdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  z-index: 10000;
+  animation: slideDown 0.3s ease;
+}
+
+.notificationFullscreenModal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  max-height: 100vh;
+  background: var(--bg-primary, white);
+  z-index: 10001;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.3s ease;
+  overflow: hidden;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.notificationModalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 1rem;
+  border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
+  background: var(--bg-secondary, #f9fafb);
+  flex-shrink: 0;
+}
+
+.notificationModalTitle {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text-primary, #1f2937);
+}
+
+.notificationCloseBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  color: var(--text-primary, #1f2937);
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 6px;
+  transition: background 0.2s ease;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.notificationCloseBtn:hover {
+  background: var(--hover-bg, rgba(0, 0, 0, 0.05));
+}
+
+.notificationCloseBtn:active {
+  transform: scale(0.95);
+}
+
 .bellButton {
   position: relative;
   display: flex;
@@ -96,6 +202,14 @@
   animation: slideDown 0.2s ease;
   overflow: hidden;
   border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
+}
+
+.dropdownMobile {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(92vw, 380px);
+  max-width: 92vw;
 }
 
 /* Dropdown en sidebar - contenedor flotante independiente */
@@ -373,7 +487,7 @@
 }
 
 /* Responsive */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .dropdown {
     width: calc(100vw - 16px);
     right: -8px;
@@ -389,6 +503,10 @@
   display: flex;
   gap: 8px;
   margin-top: 8px;
+  pointer-events: auto;
+  z-index: 10;
+  position: relative;
+  touch-action: manipulation;
 }
 
 .acceptButton,
@@ -405,6 +523,11 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
+  pointer-events: auto;
+  z-index: 10;
+  position: relative;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .acceptButton {
@@ -418,6 +541,10 @@
   box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
 }
 
+.acceptButton:active {
+  transform: translateY(0);
+}
+
 .rejectButton {
   background: #ef4444;
   color: white;
@@ -427,6 +554,10 @@
   background: #dc2626;
   transform: translateY(-1px);
   box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+}
+
+.rejectButton:active {
+  transform: translateY(0);
 }
 
 .invitationItem {
@@ -542,6 +673,10 @@
 /* Botón de eliminar notificación */
 .deleteNotificationAction {
   margin-top: 8px;
+  pointer-events: auto;
+  z-index: 10;
+  position: relative;
+  touch-action: manipulation;
 }
 
 .deleteNotificationButton {
@@ -559,6 +694,11 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
+  pointer-events: auto;
+  z-index: 10;
+  position: relative;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .deleteNotificationButton:hover {

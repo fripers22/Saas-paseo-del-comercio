@@ -92,7 +92,7 @@
 }
 
 /* Responsive Design */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .category-filter-responsive {
     padding: 1rem;
   }
@@ -115,7 +115,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .category-chips-responsive {
     justify-content: flex-start;
   }

@@ -284,7 +284,7 @@
    ============================================ */
 
 /* Los breakpoints ya existen en responsive.css, pero añadimos clases específicas */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .gtk-filter-sidebar {
     padding: var(--space-3);
   }

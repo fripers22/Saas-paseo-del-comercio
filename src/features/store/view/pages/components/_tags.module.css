@@ -123,7 +123,7 @@
 }
 
 /* Responsive para móviles - tag creator */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .tag-creator {
     flex-direction: column;
     gap: 12px;
@@ -262,7 +262,7 @@
 }
 
 /* Responsive para móviles */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .icon-picker-popup {
     position: fixed !important;
     top: 50% !important;
@@ -535,7 +535,7 @@
 }
 
 /* Responsive para móviles - grid de iconos */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .icons-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;

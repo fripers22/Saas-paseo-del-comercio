@@ -164,7 +164,7 @@
 }
 
 /* Responsive: Tablet */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .dashboard-products-grid {
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
@@ -395,7 +395,7 @@
 }
 
 /* Responsive: Móvil pequeño - MANTENER 2 COLUMNAS */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   /* NO cambiar grid-template-columns, mantener 2 columnas heredadas */
   .dashboard-products-grid {
     gap: 8px; /* Solo reducir gap */
@@ -424,7 +424,7 @@
 /* Todos estos estilos ya existen en ProductCard.css y se reutilizan */
 
 /* ===== RESPONSIVE ADICIONAL ===== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .dashboard-products-header {
     gap: 16px;
   }

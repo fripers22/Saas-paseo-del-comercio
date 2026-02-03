@@ -215,7 +215,7 @@
 }
 
 /* ===== RESPONSIVE - Tablets (768px - 1024px) ===== */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .product-card {
     height: 360px !important;
     min-height: 360px !important;
@@ -236,7 +236,7 @@
 }
 
 /* ===== RESPONSIVE - Tablets pequeñas (640px - 768px) ===== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   /* Desactivar efectos hover y animaciones en móviles */
   .product-card {
     transition: none;
@@ -319,7 +319,7 @@
 }
 
 /* ===== RESPONSIVE - Móviles pequeños (<480px) ===== */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   /* Desactivar completamente efectos en móviles pequeños */
   .product-card {
     margin: 0;
