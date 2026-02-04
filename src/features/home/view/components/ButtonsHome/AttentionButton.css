@@ -107,7 +107,7 @@
 }
 
 /* Responsive para móviles - revertir tamaños originales */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .attention-button {
     padding: 12px 18px;
     gap: 10px;

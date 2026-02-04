@@ -22,14 +22,15 @@ export const TagSystem = (props) => {
     selectIcon,
     addTag,
     removeTag,
-    updateTagColor
   } = props;
 
   return (
     <div className={styles["tags-section"]}>
       <h3 className={styles["section-title-with-icon"]}>
-        <IconTag size={22} />
-        Etiquetas 
+        <span className={styles['title-content']}>
+          <IconTag size={22} />
+          <span>Etiquetas</span>
+        </span>
       </h3>
       
       {(showIconPicker || showColorPicker) && (
@@ -68,7 +69,6 @@ export const TagSystem = (props) => {
         <TagsList
           tags={tags}
           removeTag={removeTag}
-          updateTagColor={updateTagColor}
         />
       )}
     </div>

@@ -265,7 +265,7 @@
   background: #4b5563;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .modal-overlay {
     padding: 0;
   }

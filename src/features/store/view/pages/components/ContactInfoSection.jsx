@@ -6,10 +6,13 @@ export const ContactInfoSection = ({
   fieldErrors = {},
 }) => {
   return (
-    <div className={styles.contactInfoSection}>
+    <div className={styles["contact-info-container"]}>
+      <div className={`${styles.contactInfoSection} ${styles["form-section"]}`}>
       <h2>
-        <IconPhone size={24} style={{ marginRight: "10px" }} />
-        Información de Contacto
+        <span className={styles['title-content']}>
+          <IconPhone size={24} />
+          <span>Información de Contacto</span>
+        </span>
       </h2>
 
       <div className={styles["form-group"]}>
@@ -73,6 +76,7 @@ export const ContactInfoSection = ({
         <small className={styles["form-help"]}>
           Para que los clientes puedan llamarte directamente
         </small>
+      </div>
       </div>
     </div>
   );

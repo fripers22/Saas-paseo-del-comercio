@@ -187,19 +187,8 @@
 }
 
 /* ESTILOS PARA MÓVILES (TELÉFONOS) */
-/* ========================================================================
-   ESTILOS MÓVILES - INFORMACIÓN DEL PRODUCTO
-   Media Query: max-width 480px
-   Sistema de Diseño: GTK-inspired con píxeles fijos
-   Dimensiones definidas en: mobileDimensions.js
-   ======================================================================== */
-
-@media (max-width: 480px) {
-  /* ====================================== */
-  /* CONTENEDOR PRINCIPAL */
-  /* Gap: 8px | Padding: 6px vertical, 0 horizontal */
-  /* CENTRADO: text-align center para contenido */
-  /* ====================================== */
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
+  /* Contenedor principal - Sin padding */
   .product-info {
     gap: 8px; /* Píxel fijo: separación entre elementos (reducido para aprovechar espacio) */
     padding: 6px 0 !important; /* Píxel fijo: padding vertical (reducido) */

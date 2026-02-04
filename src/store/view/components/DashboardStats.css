@@ -365,7 +365,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   /* Eliminar padding lateral del contenedor principal */
   .stats-section-container {
     padding: 0 !important;
@@ -473,7 +473,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .metrics-grid {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 8px;
@@ -906,7 +906,7 @@
 }
 
 /* 📱 RESPONSIVE PARA ESTADÍSTICAS */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .dashboard-stat-card {
     padding: 1rem;
     flex-direction: column;
@@ -990,7 +990,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .dashboard-stats {
     grid-template-columns: 1fr;
     gap: 1rem;
@@ -1015,7 +1015,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .dashboard-stat-card {
     flex-direction: column;
     text-align: center;

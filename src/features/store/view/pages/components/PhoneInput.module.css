@@ -164,7 +164,7 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .countrySelect {
     min-width: 75px;
     font-size: var(--font-size-sm, 0.875rem);

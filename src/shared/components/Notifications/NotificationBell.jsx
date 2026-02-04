@@ -12,8 +12,8 @@ import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
 import * as TablerIcons from '@tabler/icons-react';
 import styles from './NotificationBell.module.css';
 
-const NotificationBell = ({ inSidebar = false }) => {
-  const { dbUser } = useAuthUser();
+const NotificationBell = ({ inSidebar = false, inMobileMenu = false }) => {
+  const { dbUser, clerkUser } = useAuthUser();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -46,7 +46,16 @@ const NotificationBell = ({ inSidebar = false }) => {
   // Cerrar dropdown al hacer clic fuera
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      // NO cerrar si el click es en un botón (cualquier botón)
+      if (event.target.tagName === 'BUTTON' || event.target.closest('button')) {
+        return;
+      }
+      
+      // Verificar si el click fue fuera del dropdown Y del botón
+      const clickedOutsideDropdown = dropdownRef.current && !dropdownRef.current.contains(event.target);
+      const clickedOutsideButton = buttonRef.current && !buttonRef.current.contains(event.target);
+      
+      if (clickedOutsideDropdown && clickedOutsideButton) {
         setIsOpen(false);
       }
     };
@@ -208,7 +217,13 @@ const NotificationBell = ({ inSidebar = false }) => {
     }
   };
 
-  const handleNotificationClick = async (notification) => {
+  const handleNotificationClick = async (notification, event) => {
+    // Evitar que el click se propague si viene de un botón interactivo
+    if (event && (event.target.tagName === 'BUTTON' || event.target.closest('button'))) {
+      event.stopPropagation();
+      return;
+    }
+
     // No hacer nada si es una invitación (tiene botones propios)
     if (notification.tipo === 'invitacion_organizacion') {
       return;
@@ -224,7 +239,6 @@ const NotificationBell = ({ inSidebar = false }) => {
 
   const handleAcceptInvitation = async (notification, event) => {
     event.stopPropagation();
-    
     const metadata = typeof notification.metadata === 'string' 
       ? JSON.parse(notification.metadata) 
       : notification.metadata;
@@ -342,7 +356,6 @@ const NotificationBell = ({ inSidebar = false }) => {
 
   const handleRejectInvitation = async (notification, event) => {
     event.stopPropagation();
-    
     const metadata = typeof notification.metadata === 'string' 
       ? JSON.parse(notification.metadata) 
       : notification.metadata;
@@ -435,19 +448,21 @@ const NotificationBell = ({ inSidebar = false }) => {
     }
   };
 
-  // Siempre renderizar el icono, pero deshabilitar funcionalidad sin dbUser
-  const isReady = !!dbUser;
+  // Siempre renderizar el icono; el modal puede abrir aunque Clerk aún no esté listo
+  const isReady = !!clerkUser;
+
+  const handleButtonPress = () => {
+    handleToggleDropdown();
+  };
 
   return (
-    <div className={styles.notificationBell} ref={dropdownRef}>
+    <div className={`${styles.notificationBell} ${inMobileMenu ? styles.mobileMenu : ''}`} ref={dropdownRef}>
       <button
         ref={buttonRef}
         className={styles.bellButton}
-        onClick={isReady ? handleToggleDropdown : undefined}
+        onClick={handleButtonPress}
         aria-label="Notificaciones"
         title={isReady ? "Notificaciones" : "Cargando..."}
-        disabled={!isReady}
-        style={{ opacity: isReady ? 1 : 0.6, cursor: isReady ? 'pointer' : 'default' }}
       >
         <svg
           className={styles.bellIcon}
@@ -470,14 +485,156 @@ const NotificationBell = ({ inSidebar = false }) => {
         )}
       </button>
 
-      {isOpen && isReady && (
-        <div 
-          className={`${styles.dropdown} ${inSidebar ? styles.dropdownSidebar : ''}`}
-          style={inSidebar ? {
-            top: `${dropdownPosition.top}px`,
-            left: `${dropdownPosition.left}px`
-          } : {}}
-        >
+      {isOpen && (
+        <>
+          {inMobileMenu && createPortal(
+            <>
+              {/* Backdrop para modal fullscreen en móvil */}
+              <div 
+                className={styles.notificationBackdrop} 
+                onClick={(e) => {
+                  // Solo cerrar si el click es directamente en el backdrop
+                  if (e.target === e.currentTarget) {
+                    console.log('🔔 [BACKDROP] Click en backdrop - cerrando modal');
+                    setIsOpen(false);
+                  }
+                }} 
+              />
+              
+              {/* Modal fullscreen para notificaciones en móvil */}
+              <div 
+                className={styles.notificationFullscreenModal}
+                onClick={(e) => {
+                  // Prevenir que clicks en el modal cierren el modal
+                  e.stopPropagation();
+                }}
+              >
+                <div className={styles.notificationModalHeader}>
+                  <h3 className={styles.notificationModalTitle}>Notificaciones</h3>
+                  <button 
+                    className={styles.notificationCloseBtn}
+                    onClick={() => setIsOpen(false)}
+                    aria-label="Cerrar notificaciones"
+                  >
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18"/>
+                      <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div className={styles.notificationList}>
+                  {!clerkUser ? (
+                    <div className={styles.empty}>
+                      <span className={styles.emptyIcon}>🔒</span>
+                      <p>Inicia sesión para ver notificaciones</p>
+                    </div>
+                  ) : isLoading ? (
+                    <div className={styles.loading}>
+                      <span className={styles.spinner}>⏳</span>
+                      Cargando...
+                    </div>
+                  ) : notifications.length === 0 ? (
+                    <div className={styles.empty}>
+                      <span className={styles.emptyIcon}>🔕</span>
+                      <p>No tienes notificaciones</p>
+                    </div>
+                  ) : (
+                    notifications.map((notification) => (
+                      <div
+                        key={notification.id}
+                        className={`${styles.notificationItem} ${
+                          !notification.leida ? styles.unread : ''
+                        } ${notification.tipo === 'invitacion_organizacion' ? styles.invitationItem : ''} ${
+                          notification.tipo === 'organizacion_eliminada' ? styles.deletedOrgItem : ''
+                        } ${notification.tipo === 'miembro_expulsado' ? styles.expelledMemberItem : ''
+                        } ${notification.tipo === 'miembro_abandono' ? styles.memberLeftItem : ''}`}
+                        onClick={(e) => {
+                          // Solo manejar click si NO tiene botones interactivos
+                          const hasInteractiveButtons = notification.tipo === 'invitacion_organizacion' || 
+                                                       notification.tipo === 'organizacion_eliminada' ||
+                                                       notification.tipo === 'miembro_expulsado' ||
+                                                       notification.tipo === 'miembro_abandono';
+                          
+                          if (!hasInteractiveButtons) {
+                            handleNotificationClick(notification, e);
+                          }
+                        }}
+                        style={{
+                          pointerEvents: 'auto',
+                          cursor: (notification.tipo === 'invitacion_organizacion' || 
+                                  notification.tipo === 'organizacion_eliminada' ||
+                                  notification.tipo === 'miembro_expulsado' ||
+                                  notification.tipo === 'miembro_abandono') ? 'default' : 'pointer'
+                        }}
+                      >
+                        <div className={styles.notificationIcon}>
+                          {getNotificationIcon(notification.tipo)}
+                        </div>
+                        <div className={styles.notificationContent}>
+                          <h4 className={styles.notificationTitle}>
+                            {notification.asunto}
+                          </h4>
+                          <p className={styles.notificationMessage}>
+                            {notification.mensaje}
+                          </p>
+                          <span className={styles.notificationTime}>
+                            {formatTimeAgo(notification.created_at)}
+                          </span>
+                          
+                          {notification.tipo === 'invitacion_organizacion' && (
+                            <div className={styles.invitationActions}>
+                              <button
+                                className={styles.acceptButton}
+                                onClick={(e) => handleAcceptInvitation(notification, e)}
+                                title="Aceptar invitación"
+                              >
+                                ✓ Aceptar
+                              </button>
+                              <button
+                                className={styles.rejectButton}
+                                onClick={(e) => handleRejectInvitation(notification, e)}
+                                title="Rechazar invitación"
+                              >
+                                ✕ Rechazar
+                              </button>
+                            </div>
+                          )}
+
+                          {(notification.tipo === 'organizacion_eliminada' || 
+                            notification.tipo === 'miembro_expulsado' || 
+                            notification.tipo === 'miembro_abandono') && (
+                            <div className={styles.deleteNotificationAction}>
+                              <button
+                                className={styles.deleteNotificationButton}
+                                onClick={(e) => handleDeleteNotification(notification.id, e)}
+                                title="Eliminar notificación"
+                              >
+                                🗑️ Eliminar notificación
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                        {!notification.leida && (
+                          <div className={styles.unreadDot}></div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </>,
+            document.body
+          )}
+
+          {!inMobileMenu && (
+            <div 
+              className={`${styles.dropdown} ${inSidebar ? styles.dropdownSidebar : ''} ${inMobileMenu ? styles.dropdownMobile : ''}`}
+              style={inSidebar ? {
+                top: `${dropdownPosition.top}px`,
+                left: `${dropdownPosition.left}px`
+              } : {}}
+            >
           <div className={styles.dropdownHeader}>
             <h3 className={styles.dropdownTitle}>Notificaciones</h3>
             {unreadCount > 0 && (
@@ -492,7 +649,12 @@ const NotificationBell = ({ inSidebar = false }) => {
           </div>
 
           <div className={styles.notificationList}>
-            {isLoading ? (
+            {!clerkUser ? (
+              <div className={styles.empty}>
+                <span className={styles.emptyIcon}>🔒</span>
+                <p>Inicia sesión para ver notificaciones</p>
+              </div>
+            ) : isLoading ? (
               <div className={styles.loading}>
                 <span className={styles.spinner}>⏳</span>
                 Cargando...
@@ -512,7 +674,7 @@ const NotificationBell = ({ inSidebar = false }) => {
                     notification.tipo === 'organizacion_eliminada' ? styles.deletedOrgItem : ''
                   } ${notification.tipo === 'miembro_expulsado' ? styles.expelledMemberItem : ''
                   } ${notification.tipo === 'miembro_abandono' ? styles.memberLeftItem : ''}`}
-                  onClick={() => handleNotificationClick(notification)}
+                  onClick={(e) => handleNotificationClick(notification, e)}
                 >
                   <div className={styles.notificationIcon}>
                     {getNotificationIcon(notification.tipo)}
@@ -584,7 +746,9 @@ const NotificationBell = ({ inSidebar = false }) => {
               </button>
             </div>
           )}
-        </div>
+            </div>
+          )}
+        </>
       )}
       
       {/* Modales renderizados con Portal para que aparezcan sobre toda la página */}

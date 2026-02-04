@@ -26,7 +26,7 @@ export const ImageUpload = ({
     <div className={styles["form-section"]}>
       <h2>
         <IconPhoto size={24} style={{ marginRight: '10px' }} />
-        Imágenes de la Tienda
+        imagenes
       </h2>
       <p className={styles["section-subtitle"]}>Sube el logo de tu tienda (obligatorio) y un banner (opcional)</p>
       

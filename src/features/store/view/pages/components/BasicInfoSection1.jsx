@@ -5,8 +5,10 @@ export const BasicInfoSection = ({ storeData, handleChange, fieldErrors = {} }) 
   return (
     <div className={styles['form-section']}>
       <h2>
-        <IconPackage size={24} style={{ marginRight: '10px' }} />
-        Información Básica
+        <span className={styles['title-content']}>
+          <IconPackage size={24} />
+          <span>Información Básica</span>
+        </span>
       </h2>
       
       <div className={styles['form-group']}>

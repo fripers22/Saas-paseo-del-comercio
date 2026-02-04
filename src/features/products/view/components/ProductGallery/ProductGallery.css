@@ -158,7 +158,7 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .product-gallery-main {
     height: 420px;
   }
@@ -205,18 +205,8 @@
 }
 
 /* ESTILOS PARA MÓVILES (TELÉFONOS) */
-/* ========================================================================
-   ESTILOS MÓVILES - GALERÍA DE PRODUCTOS
-   Media Query: max-width 480px
-   Sistema de Diseño: GTK-inspired con píxeles fijos
-   Dimensiones definidas en: mobileDimensions.js
-   ======================================================================== */
-
-@media (max-width: 480px) {
-  /* ====================================== */
-  /* IMAGEN PRINCIPAL - Altura fija optimizada */
-  /* Altura: 320px | Touch gestures habilitados */
-  /* ====================================== */
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
+  /* Imagen principal - Altura optimizada para móviles con scroll táctil */
   .product-gallery-main {
     height: 320px; /* Píxel fijo: altura de galería (GALLERY.HEIGHT) */
     border-radius: 0; /* Sin bordes en pantalla completa */

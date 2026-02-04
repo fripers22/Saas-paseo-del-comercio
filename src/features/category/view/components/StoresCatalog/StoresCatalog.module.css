@@ -62,7 +62,7 @@
 }
 
 /* ===== FONDO FACHADA PARA MÓVILES Y TABLETS ===== */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .storesCatalog {
     min-height: 70vh;
   }
@@ -160,7 +160,7 @@
 }
 
 /* ===== RESPONSIVE - Tablets (768px - 1024px) ===== */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .storesCatalog {
     padding: 2.25rem 0 3.5rem;
   }
@@ -182,7 +182,7 @@
 }
 
 /* ===== RESPONSIVE - Tablets pequeñas (640px - 768px) ===== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .storesCatalog {
     padding: 2rem 0 3rem;
   }
@@ -253,7 +253,7 @@
 }
 
 /* ===== RESPONSIVE - Móviles pequeños (<480px) ===== */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .storesCatalog {
     padding: 2rem 0;
   }

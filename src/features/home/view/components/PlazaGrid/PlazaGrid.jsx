@@ -5,8 +5,9 @@ import PlazaCard from "../PlazaCard";
 /**
  * PlazaGrid - Carrusel 3D tipo rueda para las cards de plazas
  * Efecto de perspectiva donde las cards centrales son más grandes
+ * Tamaños completamente controlados por CSS con unidades fluidas
  */
-const PlazaGrid = forwardRef(({ plazas = [], className = "", cardSize = "150px" }, ref) => {
+const PlazaGrid = forwardRef(({ plazas = [], className = "", isOrganization = false }, ref) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
@@ -30,6 +31,26 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "", cardSize = "150px" 
     resetIndex: () => setCurrentIndex(0),
   }));
 
+  // 🔍 EFFECT: Logs detallados de dimensiones (DIAGNÓSTICO)
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || plazas.length === 0) return;
+    
+    // Pequeño delay para permitir que se renderice completamente
+    const timer = setTimeout(() => {
+      const wrapperEl = document.querySelector('.plaza-carousel-wrapper');
+      if (wrapperEl) {
+        const computedStyle = window.getComputedStyle(wrapperEl);
+        console.log('✅ PlazaGrid Wrapper Applied:', {
+          viewport: `${window.innerWidth}px`,
+          offsetHeight: `${wrapperEl.offsetHeight}px`,
+          minHeight: computedStyle.minHeight,
+          overflow: computedStyle.overflow,
+        });
+      }
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [plazas.length]);
+
   // Navegación con teclado
   React.useEffect(() => {
     if (typeof window === "undefined") return;
@@ -48,20 +69,31 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "", cardSize = "150px" 
 
   // Gestos táctiles
   const handleTouchStart = (e) => {
+    e.stopPropagation();
     setTouchStart(e.targetTouches[0].clientX);
+    setTouchEnd(e.targetTouches[0].clientX); // Inicializar touchEnd con el mismo valor
   };
 
   const handleTouchMove = (e) => {
+    e.stopPropagation();
     setTouchEnd(e.targetTouches[0].clientX);
   };
 
-  const handleTouchEnd = () => {
-    if (touchStart - touchEnd > 75) {
+  const handleTouchEnd = (e) => {
+    e.stopPropagation();
+    // Threshold de 60px para evitar activar swipe con clicks accidentales
+    const SWIPE_THRESHOLD = 60;
+    const distance = Math.abs(touchStart - touchEnd);
+    
+    // Solo procesar si hay movimiento real mayor al threshold
+    if (distance < SWIPE_THRESHOLD) {
+      return; // No hacer nada si el movimiento es muy pequeño
+    }
+    
+    if (touchStart - touchEnd > SWIPE_THRESHOLD) {
       // Swipe left
       handleNext();
-    }
-
-    if (touchStart - touchEnd < -75) {
+    } else if (touchStart - touchEnd < -SWIPE_THRESHOLD) {
       // Swipe right
       handlePrev();
     }
@@ -94,8 +126,10 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "", cardSize = "150px" 
     const translateX =
       position === 0 ? 0 : absPosition === 1 ? position * 110 : position * 95;
 
-    // RotateY para efecto 3D de rueda
-    const rotateY = position * 12;
+    // RotateY para efecto 3D de rueda (reducido en móvil)
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
+    const rotationFactor = isMobile ? 6 : 12;
+    const rotateY = position * rotationFactor;
 
     // TranslateZ para profundidad
     const translateZ = position === 0 ? 40 : absPosition === 1 ? -25 : -70;
@@ -105,6 +139,9 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "", cardSize = "150px" 
       position === 0 ? 58 : absPosition === 1 ? 48 : 42;
     const translateY =
       rowIndex === 0 ? -baseVerticalOffset : baseVerticalOffset;
+
+    // 🔍 DEBUG: Log para ver valores en móvil
+    // Removido: información de debug no es necesaria en producción
 
     // Opacidad
     const opacity = position === 0 ? 1 : absPosition === 1 ? 0.82 : 0.55;
@@ -128,11 +165,7 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "", cardSize = "150px" 
         <div
           key={plaza.id}
           className="plaza-carousel-item"
-          style={{
-            ...getCardStyle(position, rowIndex),
-            width: cardSize,
-            height: cardSize,
-          }}
+          style={getCardStyle(position, rowIndex)}
         >
           <PlazaCard
             id={plaza.id}
@@ -151,6 +184,7 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "", cardSize = "150px" 
             image={plaza.image}
             name={plaza.name}
             backgroundImage={plaza.backgroundImage}
+            isOrganization={isOrganization}
           />
         </div>
       );

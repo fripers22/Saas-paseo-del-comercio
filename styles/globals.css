@@ -144,8 +144,11 @@ body {
     margin: 0;
     padding: 0;
     width: 100%;
+    height: auto;
     min-height: 100vh;
     background: var(--color-bg-primary);
+    display: flex;
+    flex-direction: column;
 }
 
 /* ========================================================================
@@ -174,7 +177,7 @@ body:has(.category-page) #__next {
 /* ==========================================================================
    📱 SCROLL MÓVILES (por defecto habilitado)
    ========================================================================== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
     /* Eliminar todos los efectos de focus en móviles */
     *:focus,
     *:focus-visible,
@@ -208,9 +211,12 @@ body:has(.category-page) #__next {
     }
 
     #__next {
+        height: auto;
         min-height: 100vh;
         overflow: visible;
         overscroll-behavior: none;
+        display: flex;
+        flex-direction: column;
     }
 
     /* ========================================================================
@@ -440,6 +446,19 @@ body:not(:has(.login-container)) header {
     background: #000000 !important;
     border-top: 1px solid #333333 !important;
     color: #666666 !important;
+}
+
+/* ==========================================================================
+   📱 OCULTAR BOTÓN "Administrar cuenta" EN MÓVIL
+   ========================================================================== */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  /* Ocultar botón "Administrar cuenta" en vista móvil */
+  .cl-userButtonPopoverActionButton[data-id="manageAccount"],
+  .cl-userButtonPopoverActionButton__manageAccount,
+  .cl-menuItem[data-id="manageAccount"],
+  button[data-id="manageAccount"] {
+    display: none !important;
+  }
 }
 
 /* 8. ASEGURAR QUE NO HAY GRADIENTES */
