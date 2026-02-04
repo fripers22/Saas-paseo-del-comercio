@@ -571,14 +571,13 @@ const productStock = cantidad ?? stock ?? null;
           }}>
             {/* Precio Anterior */}
           {productOriginalPrice > productPrice && (
-
               <div style={{ 
                 fontSize: '18px', 
                 color: '#9ca3af',
                 textDecoration: 'line-through',
                 fontWeight: 500
               }}>
-               {Number(productOriginalPrice).toLocaleString('es-CO')}
+                COP ${Number(productOriginalPrice).toLocaleString('es-CO')}
               </div>
             )}
             
@@ -1179,7 +1178,7 @@ const productStock = cantidad ?? stock ?? null;
             }}>
               {/* Descripción */}
               {descripcion && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1208,7 +1207,7 @@ const productStock = cantidad ?? stock ?? null;
 
               {/* Especificaciones */}
               {detalles_adicionales && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1245,7 +1244,7 @@ const productStock = cantidad ?? stock ?? null;
               
               {/* Información Destacada - Todas las etiquetas */}
               {simpleTags && simpleTags.length > 0 && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1328,7 +1327,7 @@ const productStock = cantidad ?? stock ?? null;
 
               {/* Detalles Adicionales */}
               {customDetails && customDetails.length > 0 && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 

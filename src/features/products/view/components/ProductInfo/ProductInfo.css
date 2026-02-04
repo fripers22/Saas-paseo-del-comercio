@@ -615,4 +615,21 @@
     border-radius: 0 !important;
     box-sizing: border-box !important;
   }
+
+  /* ====================================== */
+  /* SECCIONES DE TABS - ALINEACIÓN IZQUIERDA */
+  /* Descripción, Etiquetas, Características */
+  /* ====================================== */
+  .product-info-section {
+    text-align: left !important;
+  }
+  
+  .product-info-section h3 {
+    text-align: left !important;
+  }
+  
+  .product-info-section p,
+  .product-info-section div {
+    text-align: left !important;
+  }
 }
