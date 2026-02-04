@@ -12,10 +12,25 @@
   background: var(--bg-secondary);
   border-radius: 24px;
   padding: 30px 40px;
-  margin: 0 calc(-50vw + 50%) 15px calc(-50vw + 50%);
+  margin: 0 auto 15px auto;
   border: none;
-  width: 100vw;
+  width: 100%;
   box-sizing: border-box;
+}
+
+/* Full-width only on mobile */
+@media (max-width: 768px) {
+  .contact-info-container {
+    margin: 0 calc(-50vw + 50%) 15px calc(-50vw + 50%);
+    width: 100vw;
+  }
+}
+
+/* Mobile adjust - padding a la izquierda */
+@media (max-width: 480px) {
+  .contact-info-container {
+    padding-left: 16px;
+  }
 }
 
 .form-section {
@@ -103,7 +118,7 @@
 }
 
 .form-section h2 svg {
-    color: var(--gold-accent);
+    color: var(--text-primary);
     transition: all 0.3s ease;
 }
 

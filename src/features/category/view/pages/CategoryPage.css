@@ -138,8 +138,17 @@
 /* ===== RESPONSIVE - Móviles pequeños (<480px) ===== */
 @media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .category-page {
-    min-height: 100vh;
+    min-height: auto;
     height: auto;
+    max-height: none;
+    /* Ocultar scrollbar pero mantener scroll funcional */
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;     /* Firefox */
+  }
+  
+  /* Ocultar scrollbar en webkit (Chrome, Safari, Edge) */
+  .category-page::-webkit-scrollbar {
+    display: none;
   }
   
   .pagination-container {
