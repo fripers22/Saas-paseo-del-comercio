@@ -90,7 +90,17 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   // Estado para el botón de compartir
   const [copied, setCopied] = React.useState(false);
   
+  // 🔍 DEBUG: Log para diagnóstico móvil
+  console.log('🔍 ProductInfo Debug:', {
+    hasProduct: !!product,
+    productId: product?.id,
+    showOnlyBasicInfo,
+    showOnlyTabs,
+    productData: product
+  });
+  
 if (!product || !product.id) {
+  console.log('❌ ProductInfo: No product o no product.id');
   return null;
 }
 
@@ -123,13 +133,23 @@ if (!product || !product.id) {
   } = product;
 
   // ⛔ NO renderizar hasta que el producto esté completamente cargado
-if (
-  (!nombre_producto && !name) ||
-  (precio_base === undefined && price === undefined) ||
-  (cantidad === undefined && stock === undefined)
-) {
-  return null; // o un skeleton si quieres
-}
+  // Solo validar estrictamente si NO es modo básico (móvil)
+  if (!showOnlyBasicInfo) {
+    if (
+      (!nombre_producto && !name) ||
+      (precio_base === undefined && price === undefined) ||
+      (cantidad === undefined && stock === undefined)
+    ) {
+      console.log('❌ ProductInfo: Validación falló (vista completa)', {
+        hasNombre: !!(nombre_producto || name),
+        hasPrecio: precio_base !== undefined || price !== undefined,
+        hasCantidad: cantidad !== undefined || stock !== undefined
+      });
+      return null; // Vista completa requiere todos los datos
+    }
+  } else {
+    console.log('✅ ProductInfo: Modo básico (móvil) - saltando validación estricta');
+  }
 
   
   // Usar la nomenclatura disponible (prioridad a snake_case)
@@ -495,6 +515,13 @@ const productStock = cantidad ?? stock ?? null;
 
   // Si showOnlyBasicInfo es true, solo mostrar la información de precio, stock y WhatsApp
   if (showOnlyBasicInfo) {
+    console.log('✅ Renderizando modo básico (móvil)', {
+      productName,
+      productPrice,
+      productStock,
+      storeName: product.tienda?.nombre || product.tienda?.nombre_tienda
+    });
+    
     return (
       <div className="product-info" style={{ 
         display: 'flex',
@@ -506,7 +533,6 @@ const productStock = cantidad ?? stock ?? null;
         {/* CONTENEDOR DE INFORMACIÓN RÁPIDA */}
         <div style={{
           backgroundColor: isDark ? 'var(--color-bg-secondary)' : '#ffffff',
-          padding: '24px',
           borderRadius: '0',
           border: 'none',
           boxShadow: 'none',
@@ -524,7 +550,6 @@ const productStock = cantidad ?? stock ?? null;
           }}>
             <h2 className="product-info-title" style={{ 
               marginBottom: '0',
-              fontSize: '30px',
               color: isDark ? '#ffffff' : '#1f1f1f',
               lineHeight: '1.3',
               wordBreak: 'break-word',
@@ -540,9 +565,9 @@ const productStock = cantidad ?? stock ?? null;
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '20px 20px',
-            marginBottom: '20px',
-            marginTop: '12px',
+            padding: '12px 8px',
+            marginBottom: '8px',
+            marginTop: '6px',
             gap: '6px'
           }}>
             {/* Precio Anterior */}
@@ -568,12 +593,12 @@ const productStock = cantidad ?? stock ?? null;
             }}>
               {/* Precio Actual */}
 <div style={{
-  fontSize: '38px',
+  fontSize: '32px',
   fontWeight: 800,
   color: isDark ? '#25D366' : '#10b981',
   fontVariantNumeric: 'tabular-nums',
 }}>
-{productPrice.toLocaleString('es-CO')}
+$ {productPrice.toLocaleString('es-CO')}
 </div>
 
               {/* Badge de Descuento */}
