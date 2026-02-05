@@ -102,11 +102,16 @@
   background: transparent;
   border-radius: 0;
   padding: 30px 40px;
-  margin: 0 0 8px 0;
+  margin: 0 auto 8px auto;
   border: none;
   border-bottom: none;
   width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Full-width only on mobile */
@@ -286,75 +291,106 @@
 }
 
 /* Configuración de horas */
-.hours-form {
-  background: var(--bg-secondary);
-  padding: 25px;
-  border-radius: 12px;
+.hours-header {
+  margin-bottom: 20px;
+  text-align: center;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  width: 100%;
-  border: 2px solid var(--border-color);
 }
 
-.hours-input-group {
+.hours-header h4 {
+  margin: 0 0 8px 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.hours-subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-align: center;
+}
+
+.hours-form {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  width: 100%;
   justify-content: center;
-  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+  max-width: 600px;
+  border: none;
+  margin: 0 auto;
 }
 
-.time-field {
+.hours-inputs-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  justify-content: center;
+  width: 100%;
+  flex-wrap: wrap;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.time-input-block {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-width: 140px;
-  flex: 1;
+  min-width: 120px;
+  align-items: center;
+  justify-content: center;
 }
 
-.time-field label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-tertiary);
-}
-
-.time-input-wrapper {
+.time-icon-label {
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: var(--bg-primary);
-  padding: 14px 18px;
-  border-radius: 10px;
-  border: 2px solid var(--border-color);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  width: 100%;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-.time-input-wrapper:hover {
-  border-color: var(--gold-accent-light);
-}
-
-.time-input-wrapper:focus-within {
-  border-color: var(--gold-accent);
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
+.time-icon-label svg {
+  color: var(--gold-accent);
 }
 
 .time-input {
-  border: none;
-  background: none;
+  border: 2px solid var(--border-color);
+  background: var(--bg-primary);
   font-family: 'Courier New', 'JetBrains Mono', monospace;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 700;
   color: var(--gold-accent-dark);
   text-align: center;
-  width: 100px;
-  padding: 8px;
-  flex: 1;
+  width: 140px;
+  padding: 12px 10px;
+  border-radius: 10px;
   outline: none;
   cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  margin: 0 auto;
+}
+
+.time-input:hover {
+  border-color: var(--gold-accent-light);
+}
+
+.time-input:focus {
+  border-color: var(--gold-accent);
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
 }
 
 .time-input::-webkit-calendar-picker-indicator {
@@ -366,19 +402,21 @@
   filter: invert(1) brightness(1);
 }
 
-.time-format {
-  font-size: 0.9rem;
+.time-formatted {
+  font-size: 0.85rem;
   color: var(--text-tertiary);
-  white-space: nowrap;
-  flex-shrink: 0;
+  font-weight: 600;
+  margin-top: 2px;
+  text-align: center;
 }
 
-.time-separator {
-  font-size: 1.2rem;
+.time-divider {
+  font-size: 1.8rem;
   font-weight: 700;
   color: var(--gold-accent);
+  margin-bottom: 8px;
+  margin-top: 8px;
   align-self: center;
-  margin-top: 15px;
 }
 
 /* Botones con efecto dorado en hover */
@@ -386,21 +424,22 @@
   background: linear-gradient(135deg, var(--gold-accent), var(--gold-accent-light));
   color: var(--text-primary);
   border: none;
-  padding: 14px 30px;
+  padding: 14px 32px;
   border-radius: 12px;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-width: 200px;
-  width: 100%;
-  max-width: 300px;
+  min-width: 220px;
   min-height: 48px;
   box-shadow: var(--shadow-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 auto;
 }
 
 .apply-hours-btn:hover:not(:disabled) {
@@ -409,6 +448,11 @@
   box-shadow: var(--shadow-lg);
 }
 
+.apply-hours-btn:not(:disabled) {
+  cursor: pointer;
+}
+
+.apply-hours-btn.btn-disabled,
 .apply-hours-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -416,12 +460,17 @@
   box-shadow: none;
 }
 
-.hours-help {
-  color: var(--text-tertiary);
-  font-size: 0.9rem;
+.hours-info {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
   text-align: center;
   margin: 0;
   line-height: 1.5;
+  padding: 12px;
+  background: rgba(212, 175, 55, 0.05);
+  border-radius: 8px;
+  border-left: 3px solid var(--gold-accent);
+  max-width: 500px;
 }
 
 /* RESUMEN DE HORARIOS TAMBIÉN EN 2 FILAS - Centrar Viernes, Sábado, Domingo */
@@ -543,6 +592,11 @@
     margin: 25px 0;
     border-radius: 18px;
   }
+
+  .business-days-header h3 {
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+  }
   
   .days-grid,
   .summary-grid {
@@ -562,16 +616,59 @@
   .days-selection-container,
   .hours-config-container,
   .hours-summary-container {
-    padding: 20px;
-    width: calc(100% + 40px);
-    margin-left: -20px;
-    margin-right: -20px;
-    border-radius: 0;
-    border: none;
-    border-bottom: 2px solid var(--border-color);
-    box-sizing: border-box;
+    padding: 30px;
+    width: 100%;
+    margin: 0 auto 8px auto;
   }
-  
+
+  .hours-inputs-row {
+    flex-direction: column;
+    gap: 24px;
+    margin: 0 auto;
+  }
+
+  .time-input-block {
+    width: 100%;
+    max-width: 180px;
+    margin: 0 auto;
+  }
+
+  .time-input {
+    width: 160px;
+    padding: 14px 12px;
+  }
+
+  .time-divider {
+    display: none;
+  }
+
+  .apply-hours-btn {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    padding: 16px 36px;
+    font-size: 1.05rem;
+  }
+
+  .hours-info {
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .hours-subtitle {
+    text-align: center;
+    width: 100%;
+  }
+
+  .hours-header {
+    text-align: center;
+  }
+
+  .hours-form {
+    margin: 0 auto;
+    gap: 24px;
+  }
+
   .hours-input-group {
     flex-direction: column;
     gap: 15px;

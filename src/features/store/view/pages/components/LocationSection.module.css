@@ -260,3 +260,21 @@
   font-size: 0.8rem;
   color: var(--text-tertiary);
 }
+
+/* Media queries para mobile */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .location-section {
+    padding: 25px;
+    margin: 20px 0;
+    border-radius: 18px;
+  }
+
+  .location-header h3 {
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+  }
+
+  .map-container iframe {
+    height: 250px;
+  }
+}
