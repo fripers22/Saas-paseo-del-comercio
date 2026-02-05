@@ -40,26 +40,67 @@ useEffect(() => {
 
 // Calcular dinámicamente la altura del header para posicionar el menú móvil
 useEffect(() => {
+  let resizeTimeout;
+  let rafId;
+
   const updateHeaderHeight = () => {
-    const headerElement = document.querySelector('.site-header');
-    if (headerElement) {
-      const height = headerElement.offsetHeight;
-      document.documentElement.style.setProperty('--header-height', `${height}px`);
+    // Usar requestAnimationFrame para esperar al siguiente frame de renderizado
+    rafId = requestAnimationFrame(() => {
+      const headerElement = document.querySelector('.site-header');
+      if (headerElement) {
+        const height = headerElement.offsetHeight;
+        document.documentElement.style.setProperty('--header-height', `${height}px`);
+      }
+    });
+  };
+
+  // Debounce para resize: esperar a que termine de redimensionar
+  const handleResize = () => {
+    if (resizeTimeout) {
+      clearTimeout(resizeTimeout);
     }
+    
+    // Actualizar inmediatamente (con RAF)
+    updateHeaderHeight();
+    
+    // Y después de 150ms para asegurar que el layout se estabilizó
+    resizeTimeout = setTimeout(() => {
+      updateHeaderHeight();
+    }, 150);
   };
 
   // Ejecutar inmediatamente
   updateHeaderHeight();
 
-  // Ejecutar en resize para mantener actualizado
-  window.addEventListener('resize', updateHeaderHeight);
+  // Ejecutar en resize con debounce
+  window.addEventListener('resize', handleResize);
   
+  // Observer para detectar cambios en el header (cambios de clase, estructura, etc.)
+  const headerElement = document.querySelector('.site-header');
+  let observer;
+  
+  if (headerElement) {
+    observer = new MutationObserver(() => {
+      updateHeaderHeight();
+    });
+    
+    observer.observe(headerElement, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+      attributeFilter: ['class', 'style']
+    });
+  }
+
   // Ejecutar con un pequeño delay para asegurar que el DOM esté listo
   const timeoutId = setTimeout(updateHeaderHeight, 100);
 
   return () => {
-    window.removeEventListener('resize', updateHeaderHeight);
-    clearTimeout(timeoutId);
+    window.removeEventListener('resize', handleResize);
+    if (resizeTimeout) clearTimeout(resizeTimeout);
+    if (rafId) cancelAnimationFrame(rafId);
+    if (timeoutId) clearTimeout(timeoutId);
+    if (observer) observer.disconnect();
   };
 }, []);
 
@@ -168,7 +209,11 @@ setSearchHistory(updated);
   };
 
   const toggleMenu = () => {
-    setMenuOpen(!menuOpen);
+    const newMenuState = !menuOpen;
+    setMenuOpen(newMenuState);
+    
+    // Si se está cerrando el menú móvil, asegurarse de que el dropdown de categorías también se cierre
+    // Esto se maneja automáticamente porque el CategoryDropdown se desmonta cuando menuOpen = false
   };
 
   const handleThemeToggle = () => {
@@ -615,7 +660,7 @@ setSearchHistory(updated);
 
           {/* Categorías */}
           <div className="mobile-menu-item mobile-menu-item--lowered">
-            <CategoryDropdown />
+            <CategoryDropdown inMobileMenu={true} />
           </div>
 
           {/* Botón Crear Tienda - Solo si está autenticado y no tiene tienda */}
