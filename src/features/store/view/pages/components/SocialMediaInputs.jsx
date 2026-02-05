@@ -90,14 +90,14 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErr
         gap: '10px',
         marginBottom: '28px',
         padding: '10px 12px',
-        backgroundColor: '#ffd700',
-        border: '2px solid #ffd700',
+        backgroundColor: 'var(--color-warning, #fff3cd)',
+        border: '1px solid var(--color-warning, #ffc107)',
         borderRadius: 'var(--radius-md)',
         fontSize: '0.85rem',
         lineHeight: '1.35'
       }}>
-        <IconAlertTriangle size={16} color="#dc3545" style={{ flexShrink: 0, marginTop: '3px' }} />
-        <p style={{ margin: '0', color: '#dc3545', fontWeight: 'bold' }}>
+        <IconAlertTriangle size={16} color="#f5a623" style={{ flexShrink: 0, marginTop: '3px' }} />
+        <p style={{ margin: '0', color: 'var(--color-text-primary, #1a1a1a)' }}>
           <strong>Tip:</strong> Usa <strong>WhatsApp Business</strong> para evitar bloqueos y tener mejor atención al cliente.
         </p>
       </div>

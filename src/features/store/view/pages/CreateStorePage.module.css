@@ -133,20 +133,23 @@
 /* Acciones del formulario */
 .form-actions {
   display: flex;
-  justify-content: center;
+  justify-content: stretch;
   align-items: center;
   gap: 20px; /* Reducido de 25px */
   margin-top: 40px; /* Reducido de 50px */
+  margin-left: -15px;
+  margin-right: -15px;
+  padding: 0 15px;
   flex-wrap: wrap;
-  width: 100%;
+  width: calc(100% + 30px);
 }
 
 .btn-secondary, .btn-primary {
   padding: 16px 35px; /* Reducido de 18px 40px */
   border-radius: 12px; /* Reducido de 14px */
   font-size: 1rem; /* Reducido de 1.1rem */
-  flex: 0 1 auto;
-  max-width: 280px; /* Reducido de 300px */
+  flex: 1;
+  max-width: 48%;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -155,9 +158,11 @@
   justify-content: center;
   gap: 8px; /* Reducido de 10px */
   min-width: 150px;
-  min-height: 55px; /* Reducido de 60px */
   box-sizing: border-box;
   border: none;
+  flex: 1;
+  max-width: 280px; /* Reducido de 300px */
+  min-height: 55px; /* Reducido de 60px */
 }
 
 .btn-primary {
@@ -648,87 +653,4 @@
 .icon-picker-container,
 .color-picker-container {
   z-index: 10000 !important;
-}
-
-/* ========================================== */
-/* UNIFICACIÓN DE COMPONENTES EN MOBILE */
-/* ========================================== */
-
-@media (max-width: 480px) {
-  /* Contenedor unificado - negro por defecto */
-  .create-store-form {
-    background: #000000;
-    border-radius: 16px;
-    padding: 0;
-    gap: 0;
-    margin-bottom: 40px;
-    overflow: hidden;
-    transition: background-color 0s !important;
-  }
-  
-  /* Todos los divs directos del formulario (componentes) */
-  .create-store-form > div {
-    background: #000000 !important;
-    border-radius: 0 !important;
-    padding: 16px !important;
-    margin: 0 !important;
-    border: none !important;
-    box-shadow: none !important;
-    border-bottom: 1px solid #2a2a2a;
-    transition: background-color 0s !important;
-  }
-  
-  /* Último componente sin borde inferior */
-  .create-store-form > div:last-of-type:not(.form-actions) {
-    border-bottom: none !important;
-  }
-  
-  /* Excepto las acciones del formulario */
-  .create-store-form > .form-actions {
-    background: #000000 !important;
-    border-radius: 0 !important;
-    padding: 16px !important;
-    margin: 0 !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-    width: 100% !important;
-    transition: background-color 0s !important;
-  }
-  
-  /* Botones en mobile - ocupan 100% del ancho disponible */
-  .create-store-form > .form-actions .btn-secondary,
-  .create-store-form > .form-actions .btn-primary {
-    flex: 1 1 auto !important;
-    max-width: 100% !important;
-    width: 100% !important;
-  }
-  
-  /* Contenedores internos sin márgenes */
-  .create-store-form > div div[class*="days-selection-container"],
-  .create-store-form > div div[class*="hours-config-container"],
-  .create-store-form > div div[class*="hours-summary-container"],
-  .create-store-form > div div[class*="contact-info-container"] {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    background: transparent !important;
-    border: none !important;
-  }
-}
-
-/* Modo Claro - Cambiar a blanco instantáneamente */
-[data-theme="light"] .create-store-form {
-  background: #ffffff !important;
-  transition: none !important;
-}
-
-[data-theme="light"] .create-store-form > div {
-  background: #ffffff !important;
-  border-bottom: 1px solid #e0e0e0 !important;
-  transition: none !important;
-}
-
-[data-theme="light"] .create-store-form > .form-actions {
-  background: #ffffff !important;
-  transition: none !important;
 }
