@@ -132,20 +132,19 @@ if (!product || !product.id) {
     tienda
   } = product;
 
-  // ⛔ NO renderizar hasta que el producto esté completamente cargado
-  // Solo validar estrictamente si NO es modo básico (móvil)
+  // ✅ Validación suavizada: advertir pero continuar renderizando
   if (!showOnlyBasicInfo) {
     if (
       (!nombre_producto && !name) ||
       (precio_base === undefined && price === undefined) ||
       (cantidad === undefined && stock === undefined)
     ) {
-      console.log('❌ ProductInfo: Validación falló (vista completa)', {
+      console.warn('⚠️ ProductInfo: Datos incompletos - renderizando con valores por defecto', {
         hasNombre: !!(nombre_producto || name),
         hasPrecio: precio_base !== undefined || price !== undefined,
         hasCantidad: cantidad !== undefined || stock !== undefined
       });
-      return null; // Vista completa requiere todos los datos
+      // Continuar con renderizado en lugar de return null
     }
   } else {
     console.log('✅ ProductInfo: Modo básico (móvil) - saltando validación estricta');
@@ -572,14 +571,13 @@ const productStock = cantidad ?? stock ?? null;
           }}>
             {/* Precio Anterior */}
           {productOriginalPrice > productPrice && (
-
               <div style={{ 
                 fontSize: '18px', 
                 color: '#9ca3af',
                 textDecoration: 'line-through',
                 fontWeight: 500
               }}>
-               {Number(productOriginalPrice).toLocaleString('es-CO')}
+                COP ${Number(productOriginalPrice).toLocaleString('es-CO')}
               </div>
             )}
             
@@ -591,14 +589,14 @@ const productStock = cantidad ?? stock ?? null;
               flexWrap: 'wrap',
               justifyContent: 'center'
             }}>
-              {/* Precio Actual */}
+              {/* Precio Actual - Siempre visible */}
 <div style={{
   fontSize: '32px',
   fontWeight: 800,
-  color: isDark ? '#25D366' : '#10b981',
+  color: productPrice > 0 ? (isDark ? '#25D366' : '#10b981') : (isDark ? '#9ca3af' : '#6b7280'),
   fontVariantNumeric: 'tabular-nums',
 }}>
-$ {productPrice.toLocaleString('es-CO')}
+{productPrice > 0 ? `$ ${productPrice.toLocaleString('es-CO')}` : 'Precio no disponible'}
 </div>
 
               {/* Badge de Descuento */}
@@ -618,43 +616,45 @@ $ {productPrice.toLocaleString('es-CO')}
             </div>
           </div>
 
-          {/* Indicador de stock */}
-          {productStock !== null && (
-            <div style={{
+          {/* Indicador de stock - Siempre visible */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '10px',
+            marginBottom: '20px',
+            fontWeight: 600,
+            fontSize: '15px',
+            width: '100%',
+            color: productStock === null
+              ? (isDark ? '#9ca3af' : '#6b7280')
+              : isOutOfStock
+              ? '#ef4444'
+              : isLowStock
+              ? '#f59e0b'
+              : '#22c55e'
+          }}>
+            {/* Icono animado */}
+            <span style={{
+              fontSize: '20px',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-              marginBottom: '20px',
-              fontWeight: 600,
-              fontSize: '15px',
-              width: '100%',
-              color: isOutOfStock
-                ? '#ef4444'
-                : isLowStock
-                ? '#f59e0b'
-                : '#22c55e'
+              animation: isLowStock && productStock !== null ? 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite' : 'none'
             }}>
-              {/* Icono animado */}
-              <span style={{
-                fontSize: '20px',
-                display: 'flex',
-                alignItems: 'center',
-                animation: isLowStock ? 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite' : 'none'
-              }}>
-                {isOutOfStock ? '❌' : isLowStock ? '⚠️' : '✓'}
-              </span>
-              
-              {/* Texto del stock */}
-              <span>
-                {isOutOfStock 
-                  ? 'Producto agotado' 
-                  : isLowStock 
-                  ? `¡Últimas ${productStock} unidades!`
-                  : `${productStock.toLocaleString('es-ES')} unidades disponibles`}
-              </span>
-            </div>
-          )}
+              {productStock === null ? 'ℹ️' : isOutOfStock ? '❌' : isLowStock ? '⚠️' : '✓'}
+            </span>
+            
+            {/* Texto del stock */}
+            <span>
+              {productStock === null
+                ? 'Stock no disponible'
+                : isOutOfStock 
+                ? 'Producto agotado' 
+                : isLowStock 
+                ? `¡Últimas ${productStock} unidades!`
+                : `${productStock.toLocaleString('es-ES')} unidades disponibles`}
+            </span>
+          </div>
           
           {/* Animación para stock bajo */}
           <style jsx>{`
@@ -745,7 +745,7 @@ $ {productPrice.toLocaleString('es-CO')}
   const phoneNumber = match ? match[1] : null;
 
   if (!phoneNumber) {
-    alert('La tienda no tiene WhatsApp configurado correctamedsadsante');
+    toast.error('La tienda no tiene WhatsApp configurado correctamente');
     return;
   }
 
@@ -992,7 +992,7 @@ $ {productPrice.toLocaleString('es-CO')}
                 Síguenos en redes sociales
               </p>
 
-              {/* Botones de Redes Sociales */}
+              {/* Botones de Redes Sociales - Solo activas */}
               <div style={{
                 display: 'flex',
                 gap: '16px',
@@ -1178,7 +1178,7 @@ $ {productPrice.toLocaleString('es-CO')}
             }}>
               {/* Descripción */}
               {descripcion && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1207,7 +1207,7 @@ $ {productPrice.toLocaleString('es-CO')}
 
               {/* Especificaciones */}
               {detalles_adicionales && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1244,7 +1244,7 @@ $ {productPrice.toLocaleString('es-CO')}
               
               {/* Información Destacada - Todas las etiquetas */}
               {simpleTags && simpleTags.length > 0 && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1327,7 +1327,7 @@ $ {productPrice.toLocaleString('es-CO')}
 
               {/* Detalles Adicionales */}
               {customDetails && customDetails.length > 0 && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 

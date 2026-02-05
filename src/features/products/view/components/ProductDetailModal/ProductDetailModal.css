@@ -333,11 +333,12 @@
   }
 
   /* ====================================== */
-  /* BOTÓN DE CERRAR - Reposicionado (píxeles fijos) */
+  /* BOTÓN DE CERRAR - ARRIBA DERECHA (desaparece al hacer scroll) */
   /* Dimensiones: 36px × 36px según mobileDimensions.js */
   /* ====================================== */
   .product-modal-close {
-    top: 140px; /* Píxel fijo: separación superior */
+    position: absolute !important; /* Se mueve con el modal */
+    top: 15px; /* Píxel fijo: arriba */
     right: 15px; /* Píxel fijo: separación derecha */
     width: 36px; /* Píxel fijo: ancho del botón */
     height: 36px; /* Píxel fijo: altura del botón */
@@ -514,6 +515,7 @@
     text-overflow: ellipsis;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
   }
 

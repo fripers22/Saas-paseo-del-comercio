@@ -144,7 +144,9 @@ export function ProductGallery({ images = [], productName = 'Producto', category
         }}
       >
         {/* Switch para activar/desactivar zoom - Esquina superior izquierda */}
-        <div style={{
+        <div 
+          className="product-gallery-zoom-toggle"
+          style={{
           position: 'absolute',
           top: '12px',
           left: '12px',

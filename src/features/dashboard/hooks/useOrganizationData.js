@@ -25,7 +25,8 @@ export const useOrganizationData = (organizationProp, dbUser) => {
   // Verificar si el usuario actual es el anfitrión
   const isAnfitrion = useMemo(() => {
     const anfitrionId = organization?.anfitrion_id || organization?.metadata?.anfitrionId;
-    return anfitrionId && dbUser?.id && anfitrionId === dbUser.id;
+    // Convertir ambos a string para evitar problemas de comparación entre tipos
+    return anfitrionId && dbUser?.id && String(anfitrionId) === String(dbUser.id);
   }, [organization?.anfitrion_id, organization?.metadata?.anfitrionId, dbUser?.id]);
 
   // Cargar miembros

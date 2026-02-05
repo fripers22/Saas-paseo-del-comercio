@@ -206,6 +206,11 @@
 
 /* ESTILOS PARA MÓVILES (TELÉFONOS) */
 @media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
+  /* Ocultar botón de zoom en móviles */
+  .product-gallery-zoom-toggle {
+    display: none !important;
+  }
+
   /* Imagen principal - Altura optimizada para móviles con scroll táctil */
   .product-gallery-main {
     height: 320px; /* Píxel fijo: altura de galería (GALLERY.HEIGHT) */
