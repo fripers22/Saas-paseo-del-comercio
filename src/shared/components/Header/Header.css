@@ -1749,7 +1749,6 @@ height: auto;
   background: #d4af37;
   border-radius: 10px;
 }
-
 @media (max-width: 768px), (max-aspect-ratio: 1/1.5), (max-aspect-ratio: 1/1.5) {
 
   /* Cualquier contenedor de detalle de producto */
@@ -1886,4 +1885,3 @@ height: auto;
     align-items: center;
     justify-content: center;
   }
-}
