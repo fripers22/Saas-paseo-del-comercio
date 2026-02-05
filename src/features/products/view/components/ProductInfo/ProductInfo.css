@@ -190,107 +190,184 @@
 @media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   /* Contenedor principal - Sin padding */
   .product-info {
-    gap: 16px;
-    padding: 16px 0 !important;
+    gap: 8px; /* Píxel fijo: separación entre elementos (reducido para aprovechar espacio) */
+    padding: 6px 0 !important; /* Píxel fijo: padding vertical (reducido) */
+    text-align: center !important; /* Centrar todo el contenido */
+    align-items: center !important; /* Centrar elementos en flexbox */
+    overflow: visible !important; /* Asegurar que el precio no se corte */
   }
 
-  /* Asegurar que los elementos internos no tengan márgenes laterales excesivos */
+  /* Asegurar que elementos internos no tengan márgenes laterales excesivos */
   .product-info > * {
     margin-left: 0 !important;
     margin-right: 0 !important;
   }
 
-  /* Placeholder - Ajustes para móviles */
+  /* ====================================== */
+  /* PLACEHOLDER - Ajustes compactos */
+  /* ====================================== */
   .product-info-placeholder {
-    padding: 20px;
+    padding: 20px; /* Píxel fijo: padding interno */
     border-radius: 8px;
   }
 
   .product-info-placeholder h2 {
-    font-size: 18px;
+    font-size: 18px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.LG) */
+    font-weight: 600;
+    color: var(--color-text-primary);
   }
 
   .product-info-placeholder p {
-    font-size: 13px;
+    font-size: 14px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.SM) */
+    color: var(--color-text-secondary);
   }
 
-  /* Título - Tamaño reducido para móviles */
+  /* ====================================== */
+  /* TÍTULO DEL PRODUCTO */
+  /* Font-size: 20px | Line-height: 1.2 */
+  /* CENTRADO: text-align center */
+  /* ====================================== */
   .product-info-title {
-    font-size: 30px;
+    font-size: 20px !important; /* Píxel fijo: tamaño de fuente (reducido) */
     line-height: 1.2;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin: 0;
+    text-align: center !important; /* Centrar título */
+    width: 100% !important; /* Ocupar todo el ancho */
   }
 
-  /* Rating - Espaciado ajustado */
+  /* ====================================== */
+  /* RATING - Espaciado ajustado */
+  /* Gap: 8px | Margen: -8px vertical */
+  /* ====================================== */
   .product-info-rating {
-    gap: 8px;
+    gap: 8px; /* Píxel fijo: separación entre estrellas y número (SPACING.SM) */
     margin: -8px 0;
+    display: flex;
+    align-items: center;
   }
 
-  /* Sección de precios - Padding reducido */
+  .product-info-rating-stars {
+    font-size: 16px; /* Píxel fijo: tamaño de estrellas */
+    color: var(--color-accent-gold);
+  }
+
+  .product-info-rating-count {
+    font-size: 14px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.SM) */
+    color: var(--color-text-secondary);
+  }
+
+  /* ====================================== */
+  /* SECCIÓN DE PRECIOS */
+  /* Gap: 8px | Padding: 16px vertical */
+  /* ====================================== */
   .product-info-pricing {
-    gap: 6px;
-    padding: 16px 0;
+    gap: 8px; /* Píxel fijo: separación entre precios (SPACING.SM) */
+    padding: 16px 0; /* Píxel fijo: padding vertical */
+    border-top: none !important;
+    border-bottom: none !important;
+    display: flex;
+    flex-direction: column;
   }
 
-  /* Precio principal - Tamaño optimizado */
+  /* Precio principal - Destacado */
   .product-info-price {
-    font-size: 26px;
+    font-size: 28px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.PRICE_MAIN) */
+    font-weight: 700;
+    color: var(--color-accent-gold);
+    letter-spacing: -0.5px;
   }
 
-  /* Precio original - Tamaño reducido */
+  /* Precio original - Tachado */
   .product-info-original-price {
-    font-size: 15px;
+    font-size: 16px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.BASE) */
+    color: var(--color-text-secondary);
+    text-decoration: line-through;
+    font-weight: 400;
   }
 
-  /* Badge de descuento - Tamaño ajustado */
+  /* Badge de descuento - Compacto */
   .product-info-discount-badge {
-    padding: 3px 10px;
-    font-size: 13px;
+    padding: 4px 10px; /* Píxel fijo: padding (SPACING.XS, 10px) */
+    font-size: 12px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.XS) */
     border-radius: 16px;
+    background-color: rgba(212, 175, 55, 0.15);
+    color: var(--color-accent-gold);
+    font-weight: 600;
+    display: inline-block;
   }
 
-  /* Estado de stock - Padding reducido */
+  /* ====================================== */
+  /* ESTADO DE STOCK */
+  /* Gap: 6px | Padding: 10px 14px | Border-left: 3px */
+  /* ====================================== */
   .product-info-stock {
-    gap: 6px;
-    padding: 10px 14px;
+    gap: 6px; /* Píxel fijo: separación entre icono y texto */
+    padding: 10px 14px; /* Píxel fijo: padding */
     border-radius: 6px;
-    border-left-width: 3px;
+    border: none !important;
+    border-left: 3px solid #2dbe60 !important; /* Píxel fijo: borde izquierdo verde */
+    background-color: rgba(45, 190, 96, 0.1);
   }
 
   .product-info-stock-status {
-    font-size: 13px;
+    font-size: 14px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.SM) */
+    font-weight: 600;
+    color: #2dbe60;
   }
 
-  /* Descripción - Espaciado reducido */
+  .product-info-stock-quantity {
+    font-size: 14px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.SM) */
+    color: var(--color-text-secondary);
+  }
+
+  /* ====================================== */
+  /* DESCRIPCIÓN */
+  /* Gap: 8px entre título y texto */
+  /* ====================================== */
   .product-info-description {
-    gap: 8px;
+    gap: 8px; /* Píxel fijo: separación (SPACING.SM) */
   }
 
-  /* Título de sección - Tamaño reducido */
+  /* Título de sección */
   .product-info-section-title {
-    font-size: 15px;
+    font-size: 16px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.BASE) */
+    font-weight: 600;
+    color: var(--color-text-primary);
   }
 
-  /* Texto de descripción - Tamaño y espaciado ajustados */
+  /* Texto de descripción */
   .product-info-description p {
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 14px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.SM) */
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    margin: 0;
   }
 
-  /* Tags - Espaciado reducido */
+  /* ====================================== */
+  /* TAGS/ETIQUETAS */
+  /* Gap: 8px entre tags | Padding: 6px 10px */
+  /* ====================================== */
   .product-info-tags {
-    gap: 8px;
+    gap: 8px; /* Píxel fijo: separación (SPACING.SM) */
   }
 
   .product-info-tags-list {
-    gap: 6px;
+    gap: 6px; /* Píxel fijo: separación entre tags */
+    display: flex;
+    flex-wrap: wrap;
   }
 
-  /* Tag individual - Tamaño reducido */
+  /* Tag individual */
   .product-info-tag {
-    padding: 5px 10px;
+    padding: 6px 10px; /* Píxel fijo: padding */
     border-radius: 5px;
-    font-size: 12px;
+    font-size: 12px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.XS) */
+    font-weight: 500;
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
   }
 
   /* ========================================
@@ -327,24 +404,29 @@
     right: 0 !important;
   }
   
-  /* Header de tabs - Con margen lateral */
+  /* Header de tabs - Centrado sin margen lateral */
   .product-info-tabs-header {
-    padding: 0 16px !important;
+    padding: 0 !important;
     margin: 0 !important;
     width: 100% !important;
     background-color: transparent !important;
     border-bottom: none !important;
     box-sizing: border-box !important;
     position: relative !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
   }
 
-  /* Línea inferior con margen */
+  /* Línea inferior centrada */
   .product-info-tabs-header::after {
     content: '';
     position: absolute;
     bottom: 0;
-    left: 16px;
-    right: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    max-width: 300px;
     height: 2px;
     background-color: rgba(0, 0, 0, 0.1);
   }
@@ -353,17 +435,18 @@
     background-color: rgba(255, 255, 255, 0.1);
   }
 
-  /* Botones de tabs - Mayor tamaño, color distintivo y separador */
+  /* Botones de tabs - Centrados con ancho automático */
   .product-info-tabs-header button {
-    padding: 16px 12px !important;
+    padding: 12px 24px !important;
     font-size: 15px !important;
     font-weight: 700 !important;
     border: none !important;
     box-shadow: none !important;
     white-space: nowrap !important;
-    flex: 1 !important;
+    flex: 0 1 auto !important;
+    min-width: 120px !important;
     position: relative !important;
-    transition: all 0.3s ease !important;
+    transition: none !important;
     background-color: transparent !important;
   }
 
@@ -399,9 +482,9 @@
     color: #c9a227 !important;
   }
 
-  /* Contenido de tabs - Padding interno solo en contenido */
+  /* Contenido de tabs - Padding reducido */
   .product-info-tabs-content {
-    padding: 20px 16px !important;
+    padding: 16px 16px !important;
     border: none !important;
     box-shadow: none !important;
     width: 100% !important;
@@ -531,5 +614,22 @@
     max-width: 100vw !important;
     border-radius: 0 !important;
     box-sizing: border-box !important;
+  }
+
+  /* ====================================== */
+  /* SECCIONES DE TABS - ALINEACIÓN IZQUIERDA */
+  /* Descripción, Etiquetas, Características */
+  /* ====================================== */
+  .product-info-section {
+    text-align: left !important;
+  }
+  
+  .product-info-section h3 {
+    text-align: left !important;
+  }
+  
+  .product-info-section p,
+  .product-info-section div {
+    text-align: left !important;
   }
 }

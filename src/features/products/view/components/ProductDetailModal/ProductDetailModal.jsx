@@ -17,7 +17,7 @@ import ProductInfo from "../ProductInfo/ProductInfo";
 import LoadingTransition from "../../../../shared/components/LoadingTransition";
 import { getProductDetails } from "../../../../../shared/data/ModalProductos";
 import { useTheme } from "../../../../../shared/context/ThemeContext";
-import { useTracking } from '@/shared/hooks/useTracking';
+import { useTracking } from "@/shared/hooks/useTracking";
 // CSS importado en _app.jsx
 
 export function ProductDetailModal({
@@ -33,10 +33,10 @@ export function ProductDetailModal({
     onClose: typeof onClose,
     productId: typeof productProp === "object" ? productProp?.id : productProp,
   });
-  
+
   // Hook de tracking para estadísticas
   const { trackView } = useTracking();
-  
+
   const { isDark } = useTheme();
   const [isMobile, setIsMobile] = useState(false);
   const contentRef = useRef(null);
@@ -122,8 +122,7 @@ export function ProductDetailModal({
   }, [productProp, isOpen]);
 
   // Adaptador: Normalizar el producto para que funcione con ambos formatos
-const product = productData ?? productProp;
-
+  const product = productData ?? productProp;
 
   const normalizedProduct = product
     ? {
@@ -133,7 +132,9 @@ const product = productData ?? productProp;
         // Normalizar nombre
         nombre_producto: product.nombre_producto || product.name,
         // Normalizar precio
-        precio_base: Math.floor(Number(product.precio_base || product.price || 0)),
+        precio_base: Math.floor(
+          Number(product.precio_base || product.price || 0),
+        ),
 
         precio_original: product.precio_original || product.originalPrice,
         // Normalizar rating
@@ -195,11 +196,7 @@ const product = productData ?? productProp;
     // Actualizar la URL sin recargar la página
     const newUrl = `/producto/${product.id}`;
     if (window.location.pathname !== newUrl) {
-      window.history.pushState(
-        { productId: product.id },
-        '',
-        newUrl
-      );
+      window.history.pushState({ productId: product.id }, "", newUrl);
     }
   }, [product?.id, isOpen]);
 
@@ -303,48 +300,52 @@ const product = productData ?? productProp;
   // Esto previene que se vea el contenido parcial mientras se cargan los datos completos
   if (isInitialLoad || isLoadingProduct) {
     return (
-      <div 
-        className="product-modal-overlay" 
+      <div
+        className="product-modal-overlay"
         style={{
-          position: 'fixed',
+          position: "fixed",
           top: 0,
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundColor: isDark ? 'rgba(0, 0, 0, 0.85)' : 'rgba(0, 0, 0, 0.7)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          backgroundColor: isDark
+            ? "rgba(0, 0, 0, 0.85)"
+            : "rgba(0, 0, 0, 0.7)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
           zIndex: 9999,
           margin: 0,
-          padding: 0
+          padding: 0,
         }}
       >
-        <div 
+        <div
           className="product-modal-loading"
           style={{
-            textAlign: 'center',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '1.5rem'
+            textAlign: "center",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "1.5rem",
           }}
         >
-          <img 
-            src="/assets/loading/cargando.gif" 
-            alt="Cargando..." 
+          <img
+            src="/assets/loading/cargando.gif"
+            alt="Cargando..."
             style={{
-              width: '80px',
-              height: '80px',
-              mixBlendMode: isDark ? 'lighten' : 'multiply',
-              filter: 'contrast(1.2)'
+              width: "80px",
+              height: "80px",
+              mixBlendMode: isDark ? "lighten" : "multiply",
+              filter: "contrast(1.2)",
             }}
           />
-          <div style={{ 
-            color: '#ffffff',
-            fontSize: '16px',
-            fontWeight: 500
-          }}>
+          <div
+            style={{
+              color: "#ffffff",
+              fontSize: "16px",
+              fontWeight: 500,
+            }}
+          >
             Cargando producto...
           </div>
         </div>
@@ -418,18 +419,18 @@ const product = productData ?? productProp;
           <div
             style={{
               display: "flex",
-              flexDirection: "row",
+              flexDirection: isMobile ? "column" : "row", // ← CAMBIAR ESTA LÍNEA
               width: "100%",
               minHeight: "auto",
               gap: 0,
             }}
           >
-            {/* Galería de imágenes - 65% */}
+            {/* Galería de imágenes - 65% desktop, 100% móvil */}
             <div
               className="product-modal-gallery-section"
               style={{
-                width: "65%",
-                flex: "0 0 65%",
+                width: isMobile ? "100%" : "65%",
+                flex: isMobile ? "none" : "0 0 65%",
                 backgroundColor: isDark
                   ? "var(--color-bg-secondary)"
                   : "#ffffff",
@@ -438,7 +439,7 @@ const product = productData ?? productProp;
                 alignItems: "center",
                 justifyContent: "flex-start",
                 padding: "0",
-                minHeight: "600px",
+                minHeight: isMobile ? "auto" : "600px",
               }}
             >
               <ProductGallery
@@ -448,12 +449,12 @@ const product = productData ?? productProp;
               />
             </div>
 
-            {/* Información básica (precio, WhatsApp, etc.) - 35% */}
+            {/* Información básica (precio, WhatsApp, etc.) - 35% desktop, 100% móvil */}
             <div
               className="product-modal-details-section"
               style={{
-                width: "35%",
-                flex: "0 0 35%",
+                width: isMobile ? "100%" : "35%",
+                flex: isMobile ? "none" : "0 0 35%",
                 padding: "0",
                 boxSizing: "border-box",
                 backgroundColor: "var(--color-bg-secondary)",
@@ -560,12 +561,12 @@ const product = productData ?? productProp;
                       onClick={() => {
                         // Recargar modal con el nuevo producto
                         setProductData(null);
-                        
+
                         // Hacer scroll al inicio del modal
                         if (contentRef.current) {
                           contentRef.current.scrollTop = 0;
                         }
-                        
+
                         const fetchNewProduct = async () => {
                           setIsLoadingProduct(true);
                           try {

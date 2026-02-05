@@ -206,12 +206,17 @@
 
 /* ESTILOS PARA MÓVILES (TELÉFONOS) */
 @media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
+  /* Ocultar botón de zoom en móviles */
+  .product-gallery-zoom-toggle {
+    display: none !important;
+  }
+
   /* Imagen principal - Altura optimizada para móviles con scroll táctil */
   .product-gallery-main {
-    height: 320px;
-    border-radius: 0;
-    touch-action: pan-x;
-    user-select: none;
+    height: 320px; /* Píxel fijo: altura de galería (GALLERY.HEIGHT) */
+    border-radius: 0; /* Sin bordes en pantalla completa */
+    touch-action: pan-x; /* Permitir scroll horizontal táctil */
+    user-select: none; /* Prevenir selección de texto */
     -webkit-user-select: none;
     -webkit-touch-callout: none;
     cursor: grab;
@@ -221,27 +226,43 @@
     cursor: grabbing;
   }
 
-  /* Ocultar botones de navegación en móviles */
+  /* ====================================== */
+  /* NAVEGACIÓN - Botones ocultos en móvil */
+  /* Usar swipe gestures en su lugar */
+  /* ====================================== */
   .product-gallery-nav--desktop-only {
     display: none !important;
   }
 
-  /* Placeholder - Tamaño reducido para móviles */
+  /* ====================================== */
+  /* PLACEHOLDER - Tamaño reducido */
+  /* ====================================== */
   .product-gallery-placeholder .placeholder-icon {
-    font-size: 50px;
+    font-size: 48px; /* Píxel fijo: tamaño de icono */
     opacity: 0.4;
+    color: var(--color-text-secondary);
   }
 
   .product-gallery-placeholder p {
-    font-size: 14px;
+    font-size: 14px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.SM) */
+    color: var(--color-text-secondary);
   }
 
-  /* Botones de navegación - Más pequeños y mejor posicionados */
+  /* ====================================== */
+  /* BOTONES DE NAVEGACIÓN - Compactos y optimizados */
+  /* Tamaño: 28px × 28px | Posición lateral */
+  /* ====================================== */
   .product-gallery-nav {
-    width: 28px;
-    height: 28px;
-    font-size: 18px;
+    width: 28px; /* Píxel fijo: ancho del botón */
+    height: 28px; /* Píxel fijo: altura del botón */
+    font-size: 16px; /* Píxel fijo: tamaño del icono */
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+  }
+
+  :root[data-theme='dark'] .product-gallery-nav {
+    background-color: rgba(255, 255, 255, 0.2);
   }
 
   .product-gallery-nav--prev {
@@ -252,47 +273,134 @@
     transform: translateX(60px);
   }
 
-  .product-gallery-nav--prev:hover {
-    transform: translateX(-60px) scale(1.05);
+  /* Hover/Active states - Sin animaciones */
+  .product-gallery-nav--prev:hover,
+  .product-gallery-nav--prev:active {
+    transform: translateX(-60px);
+    background-color: rgba(0, 0, 0, 0.7);
   }
 
-  .product-gallery-nav--next:hover {
-    transform: translateX(60px) scale(1.05);
+  .product-gallery-nav--next:hover,
+  .product-gallery-nav--next:active {
+    transform: translateX(60px);
+    background-color: rgba(0, 0, 0, 0.7);
   }
 
-  /* Indicador de posición - Tamaño reducido */
+  :root[data-theme='dark'] .product-gallery-nav:hover,
+  :root[data-theme='dark'] .product-gallery-nav:active {
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+
+  /* ====================================== */
+  /* INDICADOR DE POSICIÓN - Compacto */
+  /* Font-size: 12px | Padding: 4px 10px */
+  /* ====================================== */
   .product-gallery-indicator {
-    bottom: 10px;
-    padding: 4px 10px;
-    font-size: 12px;
-    border-radius: 15px;
+    bottom: 10px; /* Píxel fijo: separación desde abajo */
+    padding: 4px 10px; /* Píxel fijo: padding */
+    font-size: 12px; /* Píxel fijo: tamaño de fuente (TYPOGRAPHY.XS) */
+    border-radius: 15px; /* Píxel fijo: bordes redondeados */
+    background-color: rgba(0, 0, 0, 0.6);
+    color: white;
+    font-weight: 500;
   }
 
-  /* Thumbnails - Tamaño y espaciado ajustados */
+  :root[data-theme='dark'] .product-gallery-indicator {
+    background-color: rgba(255, 255, 255, 0.25);
+    color: white;
+  }
+
+  /* ====================================== */
+  /* THUMBNAILS - Tamaño y espaciado optimizados */
+  /* Tamaño: 55px × 55px | Gap: 8px | Padding: 12px 16px */
+  /* ====================================== */
   .product-gallery-thumbnails {
-    gap: 8px;
-    padding: 12px 16px 4px 16px;
+    gap: 8px; /* Píxel fijo: separación entre thumbnails (GALLERY.THUMBNAIL_GAP) */
+    padding: 12px 16px 4px 16px; /* Píxel fijo: padding */
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
   }
 
   .product-gallery-thumbnail {
-    width: 55px;
-    height: 55px;
-    border-radius: 6px;
+    width: 55px; /* Píxel fijo: ancho del thumbnail */
+    height: 55px; /* Píxel fijo: altura del thumbnail */
+    border-radius: 6px; /* Píxel fijo: bordes redondeados */
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: none; /* Sin transiciones en móvil */
   }
 
-  /* Scrollbar de thumbnails - Más delgado */
+  .product-gallery-thumbnail.active {
+    border-color: var(--color-accent-gold);
+  }
+
+  /* ====================================== */
+  /* SCROLLBAR DE THUMBNAILS - Ultra delgado */
+  /* Altura: 4px | Color dorado en hover */
+  /* ====================================== */
   .product-gallery-thumbnails::-webkit-scrollbar {
-    height: 4px;
+    height: 4px; /* Píxel fijo: altura del scrollbar */
+  }
+
+  .product-gallery-thumbnails::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  :root[data-theme='dark'] .product-gallery-thumbnails::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
   }
 
   .product-gallery-thumbnails::-webkit-scrollbar-thumb {
-    background: rgba(201, 162, 39, 0.6);
+    background: rgba(212, 175, 55, 0.6); /* Color dorado */
+    border-radius: 2px;
   }
 
-  /* Etiqueta de categoría - Mover al costado izquierdo */
+  .product-gallery-thumbnails::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.8);
+  }
+
+  /* ====================================== */
+  /* ETIQUETA DE CATEGORÍA - Reposicionada */
+  /* Posición: Esquina superior izquierda */
+  /* ====================================== */
   .product-gallery-main > div[style*="position: absolute"][style*="top: 20px"] {
     right: auto !important;
-    left: 16px !important;
-    top: 16px !important;
+    left: 16px !important; /* Píxel fijo: separación desde izquierda */
+    top: 16px !important; /* Píxel fijo: separación desde arriba */
+    font-size: 11px; /* Píxel fijo: tamaño de fuente */
+    padding: 4px 10px; /* Píxel fijo: padding */
+    border-radius: 4px;
+  }
+
+  /* ====================================== */
+  /* TOGGLE DE ZOOM - Reposicionado */
+  /* Posición: Esquina superior derecha */
+  /* ====================================== */
+  .product-gallery-zoom-toggle {
+    top: 16px !important; /* Píxel fijo: separación desde arriba */
+    left: 16px !important; /* Píxel fijo: separación desde izquierda */
+    width: 40px; /* Píxel fijo: ancho del toggle */
+    height: 24px; /* Píxel fijo: altura del toggle */
+    border-radius: 12px;
+    padding: 2px;
+  }
+
+  .product-gallery-zoom-toggle-slider {
+    width: 18px; /* Píxel fijo: ancho del slider */
+    height: 18px; /* Píxel fijo: altura del slider */
+    border-radius: 50%;
+  }
+
+  /* ====================================== */
+  /* PERFORMANCE - Desactivar animaciones */
+  /* ====================================== */
+  .product-gallery-main,
+  .product-gallery-nav,
+  .product-gallery-thumbnail,
+  .product-gallery-indicator {
+    transition: none !important;
+    animation: none !important;
   }
 }
+

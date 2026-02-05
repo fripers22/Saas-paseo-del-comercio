@@ -1,0 +1,164 @@
+# Docker Compose - Configuración de Densidad de Píxeles para Dispositivos Móviles
+# Este archivo estandariza la densidad DPI/PPI para garantizar consistencia visual
+# en diferentes dispositivos móviles al visualizar el modal de productos
+
+version: '3.8'
+
+services:
+  app:
+    environment:
+      # ==========================================
+      # CONFIGURACIÓN DE DENSIDAD DE PÍXELES
+      # ==========================================
+      
+      # Densidad base (mdpi - 160 DPI) - Referencia estándar Android
+      - MOBILE_DENSITY_MDPI=160
+      
+      # Densidad alta (hdpi - 240 DPI) - Dispositivos de gama media
+      # Ejemplos: Samsung Galaxy S3, Moto G (1st gen)
+      - MOBILE_DENSITY_HDPI=240
+      
+      # Densidad extra alta (xhdpi - 320 DPI) - Dispositivos modernos estándar
+      # Ejemplos: iPhone SE, Samsung Galaxy S9, Google Pixel 3
+      - MOBILE_DENSITY_XHDPI=320
+      
+      # Densidad extra extra alta (xxhdpi - 480 DPI) - Dispositivos premium
+      # Ejemplos: iPhone 12/13/14, Samsung Galaxy S21, Google Pixel 6
+      - MOBILE_DENSITY_XXHDPI=480
+      
+      # Densidad extra extra extra alta (xxxhdpi - 640 DPI) - Dispositivos flagship
+      # Ejemplos: iPhone 14 Pro Max, Samsung Galaxy S22 Ultra
+      - MOBILE_DENSITY_XXXHDPI=640
+      
+      # ==========================================
+      # CONFIGURACIÓN DE VIEWPORT PARA MODAL MÓVIL
+      # ==========================================
+      
+      # Escala inicial del viewport (1.0 = sin zoom inicial)
+      - MOBILE_VIEWPORT_INITIAL_SCALE=1.0
+      
+      # Escala máxima permitida (1.0 = deshabilitar zoom del usuario)
+      - MOBILE_VIEWPORT_MAXIMUM_SCALE=1.0
+      
+      # Escala mínima permitida
+      - MOBILE_VIEWPORT_MINIMUM_SCALE=1.0
+      
+      # Permitir zoom del usuario (no = deshabilitado para mejor UX en modal)
+      - MOBILE_VIEWPORT_USER_SCALABLE=no
+      
+      # Ancho del viewport (device-width = ancho del dispositivo)
+      - MOBILE_VIEWPORT_WIDTH=device-width
+      
+      # ==========================================
+      # DIMENSIONES FIJAS DEL MODAL MÓVIL (px)
+      # ==========================================
+      
+      # Altura del modal (100vh = pantalla completa)
+      - MOBILE_MODAL_HEIGHT=100vh
+      
+      # Altura de la galería de imágenes
+      - MOBILE_MODAL_GALLERY_HEIGHT=320px
+      
+      # Tamaño del botón de cerrar (cuadrado)
+      - MOBILE_MODAL_CLOSE_BUTTON_SIZE=36px
+      
+      # Posición top del botón de cerrar
+      - MOBILE_MODAL_CLOSE_BUTTON_TOP=140px
+      
+      # Posición right del botón de cerrar
+      - MOBILE_MODAL_CLOSE_BUTTON_RIGHT=15px
+      
+      # Padding horizontal de secciones
+      - MOBILE_MODAL_SECTION_PADDING_X=16px
+      
+      # Padding vertical de secciones
+      - MOBILE_MODAL_SECTION_PADDING_Y=20px
+      
+      # Gap entre elementos
+      - MOBILE_MODAL_ELEMENT_GAP=12px
+      
+      # ==========================================
+      # TIPOGRAFÍA MÓVIL (px)
+      # ==========================================
+      
+      # Tamaño de fuente pequeño (etiquetas, badges)
+      - MOBILE_FONT_SIZE_XS=12px
+      
+      # Tamaño de fuente pequeño-medio (descripciones, textos secundarios)
+      - MOBILE_FONT_SIZE_SM=14px
+      
+      # Tamaño de fuente base (texto principal)
+      - MOBILE_FONT_SIZE_BASE=16px
+      
+      # Tamaño de fuente grande (subtítulos)
+      - MOBILE_FONT_SIZE_LG=18px
+      
+      # Tamaño de fuente extra grande (títulos de sección)
+      - MOBILE_FONT_SIZE_XL=20px
+      
+      # Tamaño de fuente doble extra grande (título del producto)
+      - MOBILE_FONT_SIZE_2XL=24px
+      
+      # ==========================================
+      # GRID DE PRODUCTOS SUGERIDOS
+      # ==========================================
+      
+      # Número de columnas en grid (2 para móvil)
+      - MOBILE_SUGGESTIONS_GRID_COLUMNS=2
+      
+      # Gap entre productos sugeridos
+      - MOBILE_SUGGESTIONS_GRID_GAP=10px
+      
+      # Altura de imagen de producto sugerido
+      - MOBILE_SUGGESTIONS_IMAGE_HEIGHT=110px
+      
+      # Padding de card de producto sugerido
+      - MOBILE_SUGGESTIONS_CARD_PADDING=10px
+      
+      # ==========================================
+      # PERFORMANCE Y OPTIMIZACIÓN
+      # ==========================================
+      
+      # Deshabilitar animaciones en móvil para mejor rendimiento
+      - MOBILE_DISABLE_ANIMATIONS=true
+      
+      # Grosor del scrollbar en móvil (px)
+      - MOBILE_SCROLLBAR_WIDTH=3px
+      
+      # ==========================================
+      # BREAKPOINTS RESPONSIVOS
+      # ==========================================
+      
+      # Breakpoint para móviles (max-width)
+      - MOBILE_BREAKPOINT_MOBILE=480px
+      
+      # Breakpoint para tablets (min-width)
+      - MOBILE_BREAKPOINT_TABLET=481px
+      
+      # Breakpoint para desktop (min-width)
+      - MOBILE_BREAKPOINT_DESKTOP=769px
+
+# ==========================================
+# NOTAS DE USO
+# ==========================================
+# 
+# Para usar este archivo junto con docker-compose.dev.yml:
+#   docker-compose -f docker-compose.dev.yml -f docker-compose.density.yml up
+#
+# Para usar este archivo junto con docker-compose.prod.yml:
+#   docker-compose -f docker-compose.prod.yml -f docker-compose.density.yml up
+#
+# Las variables de entorno estarán disponibles en process.env en Node.js
+# y pueden ser accedidas desde el código JavaScript del modal.
+#
+# ==========================================
+# EJEMPLO DE USO EN JAVASCRIPT
+# ==========================================
+#
+# const MOBILE_DIMENSIONS = {
+#   modalHeight: process.env.MOBILE_MODAL_HEIGHT || '100vh',
+#   galleryHeight: process.env.MOBILE_MODAL_GALLERY_HEIGHT || '320px',
+#   buttonSize: process.env.MOBILE_MODAL_CLOSE_BUTTON_SIZE || '36px',
+#   // ... más configuraciones
+# };
+#
