@@ -179,6 +179,29 @@
   animation: pulse 2s infinite;
 }
 
+/* Ultra-wide desktop: 1920px+ (Aumentar 50%) */
+@media (min-width: 1920px) {
+  .bellButton {
+    width: 60px;
+    height: 60px;
+  }
+
+  .bellIcon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .badge {
+    top: 6px;
+    right: 6px;
+    min-width: 27px;
+    height: 27px;
+    padding: 0 7px;
+    font-size: 16px;
+    border-radius: 13.5px;
+  }
+}
+
 @keyframes pulse {
   0%, 100% {
     transform: scale(1);
@@ -709,6 +732,115 @@
 
 .deleteNotificationButton:active {
   transform: translateY(0);
+}
+
+/* ===== RESPONSIVE - ULTRA-WIDE DESKTOP (1920px+) - AUMENTAR 68% ===== */
+@media (min-width: 1920px) {
+  .dropdown {
+    width: 638px !important; /* 380px × 1.68 */
+    border-radius: 20.16px !important; /* 12px × 1.68 */
+  }
+
+  .dropdownHeader {
+    padding: 26.88px !important; /* 16px × 1.68 */
+  }
+
+  .dropdownTitle {
+    font-size: 26.88px !important; /* 16px × 1.68 */
+  }
+
+  .markAllButton {
+    font-size: 21.84px !important; /* 13px × 1.68 */
+    padding: 6.72px 13.44px !important; /* 4px/8px × 1.68 */
+    border-radius: 6.72px !important; /* 4px × 1.68 */
+  }
+
+  .notificationList {
+    max-height: 672px !important; /* 400px × 1.68 */
+  }
+
+  .notificationList::-webkit-scrollbar {
+    width: 10.08px !important; /* 6px × 1.68 */
+  }
+
+  .notificationList::-webkit-scrollbar-thumb {
+    border-radius: 5.04px !important; /* 3px × 1.68 */
+  }
+
+  .notificationItem {
+    gap: 20.16px !important; /* 12px × 1.68 */
+    padding: 20.16px 26.88px !important; /* 12px/16px × 1.68 */
+  }
+
+  .notificationIcon {
+    width: 67px !important; /* 40px × 1.68 */
+    height: 67px !important; /* 40px × 1.68 */
+    font-size: 33.6px !important; /* 20px × 1.68 */
+  }
+
+  .notificationTitle {
+    font-size: 23.52px !important; /* 14px × 1.68 */
+    margin: 0 0 6.72px 0 !important; /* 4px × 1.68 */
+  }
+
+  .notificationMessage {
+    font-size: 21.84px !important; /* 13px × 1.68 */
+    margin: 0 0 6.72px 0 !important; /* 4px × 1.68 */
+  }
+
+  .notificationTime {
+    font-size: 20.16px !important; /* 12px × 1.68 */
+  }
+
+  .unreadDot {
+    width: 13.44px !important; /* 8px × 1.68 */
+    height: 13.44px !important; /* 8px × 1.68 */
+    margin-top: 6.72px !important; /* 4px × 1.68 */
+  }
+
+  .loading,
+  .empty {
+    padding: 67.2px 33.6px !important; /* 40px/20px × 1.68 */
+  }
+
+  .spinner {
+    font-size: 40.32px !important; /* 24px × 1.68 */
+    margin-bottom: 13.44px !important; /* 8px × 1.68 */
+  }
+
+  .invitationActions {
+    gap: 10.08px !important; /* 6px × 1.68 */
+    margin-top: 10.08px !important; /* 6px × 1.68 */
+  }
+
+  .acceptButton,
+  .rejectButton {
+    padding: 10.08px 20.16px !important; /* 6px/12px × 1.68 */
+    font-size: 20.16px !important; /* 12px × 1.68 */
+    border-radius: 8.4px !important; /* 5px × 1.68 */
+  }
+
+  .deleteNotificationButton {
+    padding: 10.08px 20.16px !important; /* 6px/12px × 1.68 */
+    border-radius: 10.08px !important; /* 6px × 1.68 */
+    font-size: 21.84px !important; /* 13px × 1.68 */
+    gap: 6.72px !important; /* 4px × 1.68 */
+  }
+
+  .notificationFullscreenModal .dropdownHeader {
+    padding: 25.2px 16.8px !important; /* 1.5rem/1rem × 1.68 */
+  }
+
+  .notificationModalTitle {
+    font-size: 30.24px !important; /* 18px × 1.68 */
+  }
+
+  .notificationCloseBtn {
+    gap: 8.4px !important; /* 0.5rem × 1.68 */
+    padding: 8.4px !important; /* 0.5rem × 1.68 */
+    border-radius: 10.08px !important; /* 6px × 1.68 */
+    font-size: 23.52px !important; /* 14px × 1.68 */
+  }
 }
 
 /* ===== RESPONSIVE - MÓVIL ===== */

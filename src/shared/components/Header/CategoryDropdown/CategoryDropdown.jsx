@@ -11,13 +11,16 @@ import { CATEGORIES_ARRAY } from '../../../data/Plazoletas/categories';
  * Muestra categorías en un grid amplio y visualmente atractivo
  * 
  * DATOS CENTRALIZADOS: Usa context de Plazoletas para evitar múltiples llamadas a la API
+ * 
+ * @param {boolean} inMobileMenu - Si está dentro del menú móvil (desactiva hover automático)
  */
-const CategoryDropdown = ({ onNavigate }) => {
+const CategoryDropdown = ({ onNavigate, inMobileMenu = false }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [plazoletas, setPlazoletas] = useState(CATEGORIES_ARRAY);
   const dropdownRef = useRef(null);
   const megaMenuRef = useRef(null);
   const timeoutRef = useRef(null);
+  const openedByClickRef = useRef(false); // Rastrear si se abrió por clic
   const navigate = useNavigate();
   const { isDark } = useFlexibleTheme();
 
@@ -47,6 +50,11 @@ const CategoryDropdown = ({ onNavigate }) => {
   const categoryTree = mapCategoriesToDropdown(plazoletas);
 
   const handleMouseEnter = () => {
+    // No abrir automáticamente con hover si está en el menú móvil
+    if (inMobileMenu) {
+      return;
+    }
+    
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
@@ -54,6 +62,17 @@ const CategoryDropdown = ({ onNavigate }) => {
   };
 
   const handleMouseLeave = (e) => {
+    // No cerrar automáticamente con hover si está en el menú móvil
+    if (inMobileMenu) {
+      return;
+    }
+    
+    // Si el dropdown se abrió por clic, no crear timer en mouseleave del botón
+    // Esto evita que se cierre inmediatamente después de abrir con clic
+    if (openedByClickRef.current && isOpen) {
+      return;
+    }
+    
     // Verificar si el mouse realmente ha salido del elemento o si pasó a uno relacionado
     try {
       if (megaMenuRef.current && e.relatedTarget instanceof Node && megaMenuRef.current.contains(e.relatedTarget)) {
@@ -65,7 +84,8 @@ const CategoryDropdown = ({ onNavigate }) => {
     
     timeoutRef.current = setTimeout(() => {
       setIsOpen(false);
-    }, 300);
+      openedByClickRef.current = false; // Resetear al cerrar
+    }, 500);
   };
 
   const handleMegaMenuMouseLeave = (e) => {
@@ -80,11 +100,26 @@ const CategoryDropdown = ({ onNavigate }) => {
     
     timeoutRef.current = setTimeout(() => {
       setIsOpen(false);
-    }, 300);
+      openedByClickRef.current = false; // Resetear al cerrar
+    }, 500);
   };
 
   const handleButtonClick = () => {
+    const wasOpen = isOpen;
     setIsOpen(!isOpen);
+    
+    // Si estamos ABRIENDO el dropdown, marcar que fue por clic
+    if (!wasOpen) {
+      openedByClickRef.current = true;
+      
+      // Después de 1 segundo, permitir que mouseLeave funcione normalmente
+      // Esto da tiempo al usuario de mover el cursor al mega-menu
+      setTimeout(() => {
+        openedByClickRef.current = false;
+      }, 1000);
+    } else {
+      openedByClickRef.current = false;
+    }
   };
 
   // Bloquear scroll de la página principal cuando el menú está abierto
@@ -119,8 +154,53 @@ const CategoryDropdown = ({ onNavigate }) => {
     };
   }, []);
 
+  // Asegurar que la variable --header-height esté actualizada cuando el dropdown está abierto
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let resizeTimeout;
+    let rafId;
+    
+    const updatePosition = () => {
+      // Usar requestAnimationFrame para sincronizar con el navegador
+      rafId = requestAnimationFrame(() => {
+        const headerElement = document.querySelector('.site-header');
+        if (headerElement) {
+          const height = headerElement.offsetHeight;
+          document.documentElement.style.setProperty('--header-height', `${height}px`);
+        }
+      });
+    };
+
+    const handleResize = () => {
+      if (resizeTimeout) {
+        clearTimeout(resizeTimeout);
+      }
+      
+      // Actualizar inmediatamente
+      updatePosition();
+      
+      // Y después de que se estabilice el resize
+      resizeTimeout = setTimeout(() => {
+        updatePosition();
+      }, 150);
+    };
+
+    window.addEventListener('resize', handleResize);
+    
+    // Actualizar una vez al abrir
+    updatePosition();
+    
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (resizeTimeout) clearTimeout(resizeTimeout);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [isOpen]);
+
   const handleCategoryClick = (path) => {
     setIsOpen(false);
+    openedByClickRef.current = false; // Resetear al cerrar
     
     if (onNavigate) {
       onNavigate();
@@ -134,14 +214,15 @@ const CategoryDropdown = ({ onNavigate }) => {
 
   const handleBackdropClick = () => {
     setIsOpen(false);
+    openedByClickRef.current = false; // Resetear al cerrar
   };
 
   return (
     <div 
       className="category-dropdown" 
       ref={dropdownRef}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onMouseEnter={inMobileMenu ? undefined : handleMouseEnter}
+      onMouseLeave={inMobileMenu ? undefined : handleMouseLeave}
       data-theme={isDark ? 'dark' : 'light'}
     >
       <button
@@ -169,13 +250,13 @@ const CategoryDropdown = ({ onNavigate }) => {
           <div 
             className="category-dropdown-backdrop" 
             onClick={handleBackdropClick}
-            onMouseEnter={handleMouseEnter}
+            onMouseEnter={inMobileMenu ? undefined : handleMouseEnter}
           />
           <div 
             className="category-dropdown-mega-menu"
             ref={megaMenuRef}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMegaMenuMouseLeave}
+            onMouseEnter={inMobileMenu ? undefined : handleMouseEnter}
+            onMouseLeave={inMobileMenu ? undefined : handleMegaMenuMouseLeave}
           >
             <div className="mega-menu-container">
               {/* Header con botón de cerrar - En la parte superior */}

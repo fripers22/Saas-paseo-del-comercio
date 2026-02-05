@@ -118,9 +118,10 @@ const PlazaCard = ({
 
   return (
     <div
-      className={`plaza-card ${className}`}
+      className={`plaza-card ${className} ${isOrganization ? 'organization-card' : ''}`}
       onClick={isClickable ? onClick : undefined}
       data-plaza-id={id}
+      data-organization={isOrganization ? "true" : "false"}
       role={isClickable ? "button" : undefined}
       tabIndex={isClickable ? 0 : -1}
       onKeyDown={

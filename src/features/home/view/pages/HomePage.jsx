@@ -15,6 +15,7 @@ import PlazaGrid from "../components/PlazaGrid";
 import { usePlazoletas } from "../../../../shared/context/PlazoletasContext";
 import { mapCategoriesToPlazas } from "../../../../shared/data/Plazoletas/categoryIcons";
 import { useUser } from "@clerk/nextjs";
+import { IconStairsUp, IconStairsDown } from '@tabler/icons-react';
 import styles from "./FloorNavButtons.module.css";
 
 const HomePage = () => {
@@ -24,18 +25,27 @@ const HomePage = () => {
 
   // Ref para controlar el PlazaGrid
   const plazaGridRef = useRef(null);
+  const transitionTimersRef = useRef({ exit: null, elevator: null, enter: null });
 
   // Estados para manejo responsivo y fondo
   const [isMobile, setIsMobile] = useState(false);
   const [isIphoneSE, setIsIphoneSE] = useState(false);
   const [deviceType, setDeviceType] = useState('large'); // 'se' | 'small' | 'medium' | 'large'
+  const [isCompactDesktop, setIsCompactDesktop] = useState(false);
+  const [is375x667, setIs375x667] = useState(false); // Resolución específica 375x667
+  const [is390x844, setIs390x844] = useState(false); // Resolución específica 390x844 (iPhone 12/13)
+  const [is360x740, setIs360x740] = useState(false); // Resolución específica 360x740
+  const [is412x915, setIs412x915] = useState(false); // Resolución específica 412x915
   const [backgroundImage, setBackgroundImage] = useState("");
   const [pisoActual, setPisoActual] = useState(1);
+  const [displayedFloor, setDisplayedFloor] = useState(1);
   const [organizaciones, setOrganizaciones] = useState([]);
   const [isLoadingOrgs, setIsLoadingOrgs] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [transitionPhase, setTransitionPhase] = useState('idle'); // 'idle' | 'exit' | 'enter'
   const [moveDirection, setMoveDirection] = useState('down'); // 'up' o 'down'
   const [showElevator, setShowElevator] = useState(false); // Visibilidad del ascensor
+  const [showPulse, setShowPulse] = useState(true); // Palpito inicial en botones
 
   // Usar context para cargar plazoletas
   const {
@@ -47,35 +57,52 @@ const HomePage = () => {
 
   // Duraciones de transición (ms)
   const EXIT_DURATION = 300;
-  const ELEVATOR_DURATION = 950;
+  const ELEVATOR_DURATION = 1200;
 
-  // Handlers para los botones de navegación
-  const handlePrevClick = () => {
-    if (isTransitioning || showElevator || pisoActual === 1) return;
-    setMoveDirection('up'); // Ir al Piso 1 es hacia arriba
+  const startElevatorTransition = (targetFloor, direction) => {
+    if (pisoActual === targetFloor && !showElevator) return;
+
+    if (transitionTimersRef.current.exit) {
+      clearTimeout(transitionTimersRef.current.exit);
+    }
+    if (transitionTimersRef.current.elevator) {
+      clearTimeout(transitionTimersRef.current.elevator);
+    }
+    if (transitionTimersRef.current.enter) {
+      clearTimeout(transitionTimersRef.current.enter);
+    }
+
+    setMoveDirection(direction);
     setIsTransitioning(true);
-    setTimeout(() => {
-      setPisoActual(1);
+    setTransitionPhase('exit');
+    setShowElevator(false);
+
+    transitionTimersRef.current.exit = setTimeout(() => {
+      setPisoActual(targetFloor);
+      setDisplayedFloor(targetFloor);
+      setTransitionPhase('enter');
       setShowElevator(true); // Mostrar ascensor intermedio
-      setTimeout(() => {
+
+      transitionTimersRef.current.elevator = setTimeout(() => {
         setShowElevator(false); // Ocultar ascensor después de completar
-        setIsTransitioning(false);
       }, ELEVATOR_DURATION);
+
+      transitionTimersRef.current.enter = setTimeout(() => {
+        setTransitionPhase('idle');
+        setIsTransitioning(false);
+      }, EXIT_DURATION);
     }, EXIT_DURATION);
   };
 
+  // Handlers para los botones de navegación
+  const handlePrevClick = () => {
+    if (pisoActual === 1 && !showElevator) return;
+    startElevatorTransition(1, 'up');
+  };
+
   const handleNextClick = () => {
-    if (isTransitioning || showElevator || pisoActual === 2) return;
-    setMoveDirection('down'); // Ir al Piso 2 es hacia abajo
-    setIsTransitioning(true);
-    setTimeout(() => {
-      setPisoActual(2);
-      setShowElevator(true); // Mostrar ascensor intermedio
-      setTimeout(() => {
-        setShowElevator(false); // Ocultar ascensor después de completar
-        setIsTransitioning(false);
-      }, ELEVATOR_DURATION);
-    }, EXIT_DURATION);
+    if (pisoActual === 2 && !showElevator) return;
+    startElevatorTransition(2, 'down');
   };
 
   // ✅ Resetear el carrusel cuando cambia de piso
@@ -84,6 +111,14 @@ const HomePage = () => {
       plazaGridRef.current.resetIndex();
     }
   }, [pisoActual]);
+
+  // ✅ Desactivar palpito inicial después de 3 segundos (duración total de la animación repetida)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowPulse(false);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, []);
 
   // ✅ Cargar script de diagnóstico de textos
   useEffect(() => {
@@ -171,6 +206,33 @@ const HomePage = () => {
     };
   }, []);
 
+  // ✅ Sincronizar clase del body y altura real del header para layout en desktop
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const body = document.body;
+    body.classList.add("home-page");
+
+    const updateHeaderHeight = () => {
+      const headerEl = document.querySelector(".site-header");
+      const height = headerEl ? headerEl.getBoundingClientRect().height : 72;
+      document.documentElement.style.setProperty(
+        "--home-header-height",
+        `${Math.round(height)}px`
+      );
+    };
+
+    updateHeaderHeight();
+    window.addEventListener("resize", updateHeaderHeight);
+
+    return () => {
+      body.classList.remove("home-page");
+      document.documentElement.style.removeProperty("--home-header-height");
+      window.removeEventListener("resize", updateHeaderHeight);
+    };
+  }, []);
+
+
   // Detectar si es dispositivo móvil y manejar fondo
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -180,6 +242,22 @@ const HomePage = () => {
       const height = window.innerHeight;
       
       const mobile = width < 768;
+      
+      // Detectar 375x667 específicamente
+      const isSpecific375x667 = (width === 375 && height === 667) || 
+                                (width === 375 && height >= 666 && height <= 668);
+      
+      // Detectar 390x844 específicamente (iPhone 12/13)
+      const isSpecific390x844 = (width === 390 && height === 844) ||
+                                (width === 390 && height >= 843 && height <= 845);
+      
+      // Detectar 360x740 específicamente
+      const isSpecific360x740 = (width === 360 && height === 740) ||
+                                (width === 360 && height >= 739 && height <= 741);
+      
+      // Detectar 412x915 específicamente
+      const isSpecific412x915 = (width === 412 && height === 915) ||
+                                (width === 412 && height >= 914 && height <= 916);
       
       // Detectar tipo de dispositivo por ancho
       let device = null;
@@ -196,9 +274,15 @@ const HomePage = () => {
       }
       
       const isIphoneSE = width <= 390;
+      const compactDesktop = width >= 1024 && width <= 1280;
       setIsMobile(mobile);
       setIsIphoneSE(isIphoneSE);
       setDeviceType(device);
+      setIsCompactDesktop(compactDesktop);
+      setIs375x667(isSpecific375x667);
+      setIs390x844(isSpecific390x844);
+      setIs360x740(isSpecific360x740);
+      setIs412x915(isSpecific412x915);
 
       // En móvil, usar imagen optimizada para móvil
       if (mobile) {
@@ -247,7 +331,7 @@ const HomePage = () => {
   const organizacionesFinales = organizacionesWithHandlers;
 
   // Seleccionar qué datos mostrar según el piso actual
-  const currentFloorData = pisoActual === 1 ? plazasWithHandlers : organizacionesFinales;
+  const currentFloorData = displayedFloor === 1 ? plazasWithHandlers : organizacionesFinales;
 
   // Estilos dinámicos basados en estado y tema
   const containerStyle = {
@@ -286,7 +370,7 @@ const HomePage = () => {
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "flex-start",
-    paddingTop: isMobile ? "clamp(12px, 2vh, 24px)" : "40px",
+    paddingTop: isMobile ? "clamp(12px, 2vh, 24px)" : "0px",
     boxSizing: "border-box",
     overflow: "visible",
   };
@@ -314,8 +398,8 @@ const HomePage = () => {
           border: "none",
           backdropFilter: "none",
           boxShadow: "none",
-          opacity: showElevator ? 1 : 0,
-          visibility: showElevator ? "visible" : "hidden",
+          opacity: showElevator ? 0 : 1,
+          visibility: showElevator ? "hidden" : "visible",
           transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
           minWidth: "60px",
           pointerEvents: showElevator ? "auto" : "none",
@@ -340,33 +424,45 @@ const HomePage = () => {
         border: "none",
         backdropFilter: "none",
         boxShadow: "none",
-        opacity: showElevator ? 1 : 0,
-        visibility: showElevator ? "visible" : "hidden",
+        opacity: showElevator ? 0 : 1,
+        visibility: showElevator ? "hidden" : "visible",
         transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
         minWidth: "70px",
         pointerEvents: showElevator ? "auto" : "none",
       };
     }
     // Desktop - Usar clases CSS en lugar de estilos inline
+    // Scale 1.4 solo para 1920x1080, normal para otras resoluciones
+    const isFullHD = window.innerWidth === 1920 && window.innerHeight === 1080;
     return {
       position: "absolute",
       left: "0px",
-      top: "calc(50% - 130px)",
-      transform: "translateY(-50%)",
-      zIndex: 10, // MUY por debajo del carrusel (200) para evitar cualquier superposición
+      top: "50%",
+      transform: isFullHD ? "translateY(-50%) scale(1.4)" : "translateY(-50%)",
+      zIndex: 260, // Por encima del carrusel para permitir clicks en desktop
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
       justifyContent: "center",
-      gap: "16px",
-      padding: "24px 16px",
-      borderRadius: "0 12px 12px 0",
-      background: "rgba(240, 230, 215, 0.65)",
-      border: "2px solid rgba(244, 197, 66, 1)",
-      backdropFilter: "blur(8px)",
-      boxShadow: "0 8px 32px rgba(244, 197, 66, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3)",
-      opacity: 0.85,
+      gap: isCompactDesktop ? "8px" : "14px",
+      padding: isCompactDesktop ? "12px 14px" : "18px 22px",
+      borderRadius: isCompactDesktop ? "12px" : "16px",
+      background: isDark 
+        ? "linear-gradient(180deg, rgba(20, 20, 20, 0.75) 0%, rgba(10, 10, 10, 0.85) 100%)"
+        : "linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(240, 240, 240, 0.95) 100%)",
+      border: isDark 
+        ? "1px solid rgba(244, 197, 66, 0.55)"
+        : "1px solid rgba(244, 197, 66, 0.35)",
+      backdropFilter: "blur(10px)",
+      WebkitBackdropFilter: "blur(10px)",
+      boxShadow: isDark
+        ? "0 18px 40px rgba(0, 0, 0, 0.35)"
+        : "0 18px 40px rgba(0, 0, 0, 0.12)",
+      opacity: 1,
+      visibility: "visible",
       transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+      minWidth: isCompactDesktop ? "70px" : "90px",
+      pointerEvents: "auto",
     };
   };
 
@@ -451,11 +547,17 @@ const HomePage = () => {
     gap: "14px",
     padding: isIphoneSE ? "14px 16px" : "18px 22px",
     borderRadius: "16px",
-    background: "linear-gradient(180deg, rgba(20, 20, 20, 0.75) 0%, rgba(10, 10, 10, 0.85) 100%)",
-    border: "1px solid rgba(244, 197, 66, 0.55)",
-    boxShadow: "0 18px 40px rgba(0, 0, 0, 0.35)",
-    transform: showElevator && isMobile ? "scale(1)" : "scale(0.95)",
-    transition: "transform 0.25s ease",
+    background: isDark 
+      ? "linear-gradient(180deg, rgba(20, 20, 20, 0.75) 0%, rgba(10, 10, 10, 0.85) 100%)"
+      : "linear-gradient(180deg, rgba(245, 245, 245, 0.95) 0%, rgba(235, 235, 235, 0.98) 100%)",
+    border: isDark 
+      ? "1px solid rgba(244, 197, 66, 0.55)"
+      : "1px solid rgba(244, 197, 66, 0.35)",
+    boxShadow: isDark
+      ? "0 18px 40px rgba(0, 0, 0, 0.35)"
+      : "0 18px 40px rgba(0, 0, 0, 0.1)",
+    transform: showElevator && isMobile ? "scale(1)" : "scale(0)",
+    transition: isMobile ? "none" : "transform 0.25s ease",
   };
 
   const elevatorOverlayButtonStyle = (isActive) => ({
@@ -471,9 +573,9 @@ const HomePage = () => {
     fontWeight: "700",
     color: isActive ? "#000000" : "#2b2b2b",
     opacity: isActive ? 1 : 0.6,
-    boxShadow: isActive
+    boxShadow: isMobile ? "none" : (isActive
       ? "0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.6)"
-      : "0 2px 8px rgba(0, 0, 0, 0.2)",
+      : "0 2px 8px rgba(0, 0, 0, 0.2)"),
     background: isActive
       ? "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)"
       : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)",
@@ -505,11 +607,12 @@ const HomePage = () => {
               height: isIphoneSE ? "40px" : "48px",
               borderRadius: "50%",
               background: "#ffffff",
-              border: "1px solid rgba(244, 197, 66, 0.35)",
+              border: isDark 
+                ? "1px solid rgba(244, 197, 66, 0.35)"
+                : "1px solid rgba(244, 197, 66, 0.5)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              animation: "elevatorPulse 0.9s ease-in-out infinite",
             }}
           >
             <img
@@ -537,49 +640,39 @@ const HomePage = () => {
 
       {/* Contenido principal con carrusel 3D */}
       <div style={contentStyle}>
-        {/* Indicador de Ascensor - Desktop: Lado Izquierdo / Mobile: Bottom-Right */}
-        <div
-          className={!isMobile ? "elevator-container" : ""}
-          style={getElevatorContainerStyle()}
-          onMouseEnter={(e) => {
-            if (!isMobile) {
-              e.currentTarget.style.opacity = "1";
-              e.currentTarget.style.boxShadow = "0 12px 40px rgba(244, 197, 66, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4)";
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (!isMobile) {
-              e.currentTarget.style.opacity = "0.85";
-              e.currentTarget.style.boxShadow = "0 8px 32px rgba(244, 197, 66, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3)";
-            }
-          }}
-        >
+        {/* Indicador de Ascensor - SOLO DESKTOP */}
+        {!isMobile && (
+          <div
+            className="elevator-container"
+            style={getElevatorContainerStyle()}
+          >
 
           {/* Piso 2 - Organizaciones */}
           <button
             className={!isMobile ? "floor-button" : ""}
             style={{
-              width: isMobile ? "44px" : "60px",
-              height: isMobile ? "44px" : "60px",
+              width: isMobile ? "44px" : (isCompactDesktop ? "48px" : "60px"),
+              height: isMobile ? "44px" : (isCompactDesktop ? "48px" : "60px"),
               borderRadius: isMobile ? "6px" : "6px",
-              backgroundColor: pisoActual === 2 ? "#f4c542" : "#D4AF37",
+              backgroundColor: pisoActual === 2 ? "#f4c542" : "#B8941F",
               border: `2px solid transparent`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: isMobile ? "16px" : "22px",
+              fontSize: isMobile ? "16px" : (isCompactDesktop ? "18px" : "22px"),
               fontWeight: "700",
-              color: "#000000",
+              color: pisoActual === 2 ? "#000000" : "#2b2b2b",
               transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
               cursor: pisoActual === 2 ? "not-allowed" : "pointer",
               pointerEvents: pisoActual === 2 ? "none" : "auto",
+              opacity: pisoActual === 2 ? 1 : 0.6,
               boxShadow: pisoActual === 2 
                 ? "0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.6)" 
                 : "0 2px 6px rgba(0, 0, 0, 0.2)",
               position: "relative",
               background: pisoActual === 2 
                 ? "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)" 
-                : "linear-gradient(135deg, #D4AF37 0%, #C49F23 100%)",
+                : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)",
             }}
             onClick={undefined}
             title="Piso 2"
@@ -597,13 +690,65 @@ const HomePage = () => {
             2
           </button>
 
-          {/* Línea Conectora - Mobile */}
-          {isMobile && (
+          {/* Línea Conectora - Mobile/Desktop */}
+          {isMobile ? (
             <div
               style={{
                 width: "2px",
                 height: "1px",
                 background: `linear-gradient(to bottom, rgba(244, 197, 66, 0.5), rgba(244, 197, 66, 0.2))`,
+              }}
+            />
+          ) : showElevator ? (
+            <>
+              <div
+                style={{
+                  width: "2px",
+                  height: isCompactDesktop ? "12px" : "16px",
+                  background: "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
+                  borderRadius: "999px",
+                }}
+              />
+              <div
+                style={{
+                  width: isCompactDesktop ? "32px" : "40px",
+                  height: isCompactDesktop ? "32px" : "40px",
+                  borderRadius: "50%",
+                  background: "#ffffff",
+                  border: "1px solid rgba(244, 197, 66, 0.35)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  animation: "elevatorPulse 0.9s ease-in-out infinite",
+                }}
+              >
+                <img
+                  src={moveDirection === "down" ? "/assets/brand-icons/arriba.png" : "/assets/brand-icons/abajo.png"}
+                  alt={moveDirection === "up" ? "Subiendo" : "Bajando"}
+                  style={{
+                    width: "70%",
+                    height: "70%",
+                    objectFit: "contain",
+                    animation: "elevatorArrow 0.9s ease-in-out infinite",
+                  }}
+                />
+              </div>
+              <div
+                style={{
+                  width: "2px",
+                  height: isCompactDesktop ? "12px" : "16px",
+                  background: "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
+                  borderRadius: "999px",
+                }}
+              />
+            </>
+          ) : (
+            <div
+              style={{
+                width: "2px",
+                height: "32px",
+                background: "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
+                borderRadius: "999px",
               }}
             />
           )}
@@ -612,27 +757,28 @@ const HomePage = () => {
           <button
             className={!isMobile ? "floor-button" : ""}
             style={{
-              width: isMobile ? "44px" : "60px",
-              height: isMobile ? "44px" : "60px",
+              width: isMobile ? "44px" : (isCompactDesktop ? "48px" : "60px"),
+              height: isMobile ? "44px" : (isCompactDesktop ? "48px" : "60px"),
               borderRadius: isMobile ? "6px" : "6px",
-              backgroundColor: pisoActual === 1 ? "#f4c542" : "#D4AF37",
+              backgroundColor: pisoActual === 1 ? "#f4c542" : "#B8941F",
               border: `2px solid transparent`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: isMobile ? "16px" : "22px",
+              fontSize: isMobile ? "16px" : (isCompactDesktop ? "18px" : "22px"),
               fontWeight: "700",
-              color: "#000000",
+              color: pisoActual === 1 ? "#000000" : "#2b2b2b",
               transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
               cursor: pisoActual === 1 ? "not-allowed" : "pointer",
               pointerEvents: pisoActual === 1 ? "none" : "auto",
+              opacity: pisoActual === 1 ? 1 : 0.6,
               boxShadow: pisoActual === 1 
                 ? "0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.6)" 
                 : "0 2px 6px rgba(0, 0, 0, 0.2)",
               position: "relative",
               background: pisoActual === 1 
                 ? "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)" 
-                : "linear-gradient(135deg, #D4AF37 0%, #C49F23 100%)",
+                : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)",
             }}
             onClick={undefined}
             title="Piso 1"
@@ -650,44 +796,42 @@ const HomePage = () => {
             1
           </button>
         </div>
+        )}
 
         {/* BARRA DE NAVEGACIÓN FIJA CON CSS MODULES */}
         <div className={styles.floorNavBar}>
-          {/* Botón Bajar */}
           <button
-            className={styles.floorNavBtn}
-            onClick={handleNextClick}
-            disabled={pisoActual === 2}
-            title="Bajar a Piso 2"
+            className={`${styles.floorNavBtn} ${showPulse ? styles.pulseOnce : ""}`}
+            onClick={pisoActual === 1 ? handleNextClick : handlePrevClick}
+            disabled={false}
+            title={pisoActual === 1 ? "Bajar a Piso 2" : "Subir a Piso 1"}
           >
-            <img
-              src="/assets/brand-icons/bajar.png"
-              alt="Bajar"
-            />
-          </button>
-
-          {/* Botón Subir */}
-          <button
-            className={styles.floorNavBtn}
-            onClick={handlePrevClick}
-            disabled={pisoActual === 1}
-            title="Subir a Piso 1"
-          >
-            <img
-              src="/assets/brand-icons/subir.png"
-              alt="Subir"
-            />
+            {pisoActual === 1 ? (
+              <IconStairsUp
+                size={isCompactDesktop ? 82 : 96}
+                stroke={2}
+                color={isDark ? "#1a1a1a" : "#ffffff"}
+                style={{ animation: showPulse ? "elevatorArrow 0.9s ease-in-out infinite" : "none" }}
+              />
+            ) : (
+              <IconStairsDown
+                size={isCompactDesktop ? 82 : 96}
+                stroke={2}
+                color={isDark ? "#1a1a1a" : "#ffffff"}
+                style={{ animation: showPulse ? "elevatorArrow 0.9s ease-in-out infinite" : "none" }}
+              />
+            )}
           </button>
         </div>
 
         {/* Botones móviles (sin cambios) */}
         {isMobile && (
           <>
-            {!showElevator && (
+            {!isTransitioning && (
               <div
                 style={{
                   position: "absolute",
-                  bottom: "80px",
+                  bottom: is412x915 ? "95px" : "80px",
                   left: "50%",
                   transform: "translateX(-50%)",
                   zIndex: 95,
@@ -696,8 +840,8 @@ const HomePage = () => {
                   gap: "0",
                   alignItems: "center",
                   justifyContent: "center",
-                  width: "90px",
-                  height: "90px",
+                  width: is375x667 ? "63px" : (is390x844 ? "69px" : (is360x740 ? "72px" : (is412x915 ? "81px" : "90px"))),
+                  height: is375x667 ? "63px" : (is390x844 ? "69px" : (is360x740 ? "72px" : (is412x915 ? "81px" : "90px"))),
                 }}
               >
                 {/* Botón Bajar - Mobile - Solo visible cuando pisoActual !== 1 */}
@@ -710,8 +854,8 @@ const HomePage = () => {
                     border: "none",
                     padding: "0",
                     cursor: pisoActual === 1 ? "not-allowed" : "pointer",
-                    width: "90px",
-                    height: "90px",
+                    width: is375x667 ? "63px" : (is390x844 ? "69px" : (is360x740 ? "72px" : (is412x915 ? "81px" : "90px"))),
+                    height: is375x667 ? "63px" : (is390x844 ? "69px" : (is360x740 ? "72px" : (is412x915 ? "81px" : "90px"))),
                     borderRadius: "50%",
                     display: "flex",
                     alignItems: "center",
@@ -720,7 +864,8 @@ const HomePage = () => {
                     visibility: pisoActual === 1 ? "hidden" : "visible",
                     transition: "all 0.4s ease",
                     pointerEvents: pisoActual === 1 ? "none" : "auto",
-                    boxShadow: "none",
+                    boxShadow: showPulse && pisoActual !== 1 ? "0 0 28px rgba(244, 197, 66, 0.6)" : "none",
+                    animation: showPulse && pisoActual !== 1 ? "elevatorPulse 0.9s ease-in-out infinite" : "none",
                   }}
                   onMouseEnter={(e) => {
                     if (pisoActual !== 1) {
@@ -736,11 +881,7 @@ const HomePage = () => {
                   }}
                   title="Bajar a Piso 1"
                 >
-                  <img
-                    src="/assets/brand-icons/bajar.png"
-                    alt="Bajar"
-                    style={{ width: "80%", height: "80%", objectFit: "contain" }}
-                  />
+                  <IconStairsDown size={is375x667 ? 63 : (is390x844 ? 69 : (is360x740 ? 72 : (is412x915 ? 81 : 90)))} stroke={2} color={isDark ? "#1a1a1a" : "#ffffff"} style={{animation: showPulse && pisoActual !== 1 ? "elevatorArrow 0.9s ease-in-out infinite" : "none"}} />
                 </button>
 
                 {/* Botón Subir - Mobile - Solo visible cuando pisoActual !== 2 */}
@@ -753,8 +894,8 @@ const HomePage = () => {
                     border: "none",
                     padding: "0",
                     cursor: pisoActual === 2 ? "not-allowed" : "pointer",
-                    width: "90px",
-                    height: "90px",
+                    width: is375x667 ? "63px" : (is390x844 ? "69px" : (is360x740 ? "72px" : (is412x915 ? "81px" : "90px"))),
+                    height: is375x667 ? "63px" : (is390x844 ? "69px" : (is360x740 ? "72px" : (is412x915 ? "81px" : "90px"))),
                     borderRadius: "50%",
                     display: "flex",
                     alignItems: "center",
@@ -763,7 +904,8 @@ const HomePage = () => {
                     visibility: pisoActual === 2 ? "hidden" : "visible",
                     transition: "all 0.4s ease",
                     pointerEvents: pisoActual === 2 ? "none" : "auto",
-                    boxShadow: "none",
+                    boxShadow: showPulse && pisoActual !== 2 ? "0 0 28px rgba(244, 197, 66, 0.6)" : "none",
+                    animation: showPulse && pisoActual !== 2 ? "elevatorPulse 0.9s ease-in-out infinite" : "none",
                   }}
                   onMouseEnter={(e) => {
                     if (pisoActual !== 2) {
@@ -779,11 +921,7 @@ const HomePage = () => {
                   }}
                   title="Subir a Piso 2"
                 >
-                  <img
-                    src="/assets/brand-icons/subir.png"
-                    alt="Subir"
-                    style={{ width: "80%", height: "80%", objectFit: "contain" }}
-                  />
+                  <IconStairsUp size={is375x667 ? 63 : (is390x844 ? 69 : (is360x740 ? 72 : (is412x915 ? 81 : 90)))} stroke={2} color={isDark ? "#1a1a1a" : "#ffffff"} style={{animation: showPulse && pisoActual !== 2 ? "elevatorArrow 0.9s ease-in-out infinite" : "none"}} />
                 </button>
               </div>
             )}
@@ -791,6 +929,7 @@ const HomePage = () => {
         )}
 
         <div
+          className="home-plaza-wrapper"
           style={{
             width: "100%",
             flex: 1,
@@ -798,18 +937,25 @@ const HomePage = () => {
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "flex-start",
-            paddingTop: "20px",
-            overflow: "auto",
-            animation: isTransitioning 
-              ? (moveDirection === 'down' ? "slideDown 0.3s ease-out forwards" : "slideUpOut 0.3s ease-out forwards")
-              : (moveDirection === 'down' ? "slideUp 0.3s ease-out forwards" : "slideDownIn 0.3s ease-out forwards"),
-            opacity: isTransitioning ? 0.5 : 1,
+            paddingTop: isMobile ? "20px" : "0px",
+            overflow: isMobile ? "auto" : "hidden",
+            boxSizing: "border-box",
+            position: "relative",
+            animation: isMobile && transitionPhase !== 'idle'
+              ? (transitionPhase === 'exit'
+                ? (moveDirection === 'down' ? "slideDown 0.3s ease-out" : "slideUpOut 0.3s ease-out")
+                : (moveDirection === 'down' ? "slideDownIn 0.3s ease-out" : "slideUp 0.3s ease-out"))
+              : "none",
+            opacity: 1,
           }}
         >
           <PlazaGrid 
             ref={plazaGridRef} 
             plazas={currentFloorData}
             isOrganization={pisoActual === 2}
+            isTransitioning={isTransitioning}
+            moveDirection={moveDirection}
+            transitionPhase={transitionPhase}
           />
         </div>
       </div>
@@ -820,6 +966,7 @@ const HomePage = () => {
         :global(body.home-page) {
           overflow: hidden !important;
         }
+
 
         /* Animación de transición hacia abajo - Cards saliendo (Piso 1 → Piso 2) */
         @keyframes slideDown {
@@ -888,8 +1035,8 @@ const HomePage = () => {
             box-shadow: 0 0 0 rgba(244, 197, 66, 0.0);
           }
           50% {
-            transform: scale(1.05);
-            box-shadow: 0 0 16px rgba(244, 197, 66, 0.35);
+            transform: scale(1.18);
+            box-shadow: 0 0 28px rgba(244, 197, 66, 0.6);
           }
           100% {
             transform: scale(1);
@@ -900,15 +1047,15 @@ const HomePage = () => {
         @keyframes elevatorArrow {
           0% {
             transform: translateY(0);
-            opacity: 0.9;
+            opacity: 0.7;
           }
           50% {
-            transform: translateY(-4px);
+            transform: translateY(-8px);
             opacity: 1;
           }
           100% {
             transform: translateY(0);
-            opacity: 0.9;
+            opacity: 0.7;
           }
         }
 

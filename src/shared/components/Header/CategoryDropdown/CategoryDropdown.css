@@ -20,6 +20,124 @@
   box-shadow: 0 2px 8px rgba(244, 197, 66, 0.3);
 }
 
+/* Ultra-wide desktop: 1920px+ (Aumentar 45%) */
+@media (min-width: 1920px) {
+  .category-dropdown-mega-menu {
+    padding: 69.6px 58px !important;
+    max-height: calc(100vh - var(--header-height, 140px) - 139.2px) !important;
+  }
+
+  .mega-menu-grid {
+    gap: 34.8px !important;
+  }
+
+  .mega-menu-card {
+    gap: 23.2px !important;
+    padding: 29px 11.6px !important;
+    border-radius: 17.4px !important;
+  }
+
+  .mega-menu-icon {
+    width: 87px !important;
+    height: 87px !important;
+    border-radius: 17.4px !important;
+  }
+
+  .mega-menu-icon img {
+    width: 60.9px !important;
+    height: 60.9px !important;
+  }
+
+  .mega-menu-title {
+    font-size: 26.1px !important;
+  }
+
+  .mega-menu-description {
+    font-size: 20.3px !important;
+  }
+}
+
+/* 2560x1440: Aumentar botón de categorías 90% */
+@media (width: 2560px) and (height: 1440px) {
+  .category-dropdown-trigger {
+    padding: calc(10px * 1.9) calc(20px * 1.9) !important;
+    gap: calc(8px * 1.9) !important;
+    font-size: calc(14px * 1.9) !important;
+    border-radius: calc(8px * 1.9) !important;
+  }
+
+  .category-dropdown-trigger svg {
+    width: calc(12px * 1.9) !important;
+    height: calc(8px * 1.9) !important;
+  }
+
+  /* Mega menú: Aumentar 2x cards, textos e iconos */
+  .category-dropdown-mega-menu {
+    padding: calc(48px * 2) calc(40px * 2) !important;
+    max-height: calc(100vh - var(--header-height, 140px) - calc(96px * 2)) !important;
+  }
+
+  .mega-menu-grid {
+    gap: calc(24px * 2) !important;
+  }
+
+  .mega-menu-card {
+    gap: calc(16px * 2) !important;
+    padding: calc(20px * 2) calc(8px * 2) !important;
+    border-radius: calc(12px * 2) !important;
+  }
+
+  .mega-menu-icon {
+    width: calc(60px * 2) !important;
+    height: calc(60px * 2) !important;
+    border-radius: calc(12px * 2) !important;
+  }
+
+  .mega-menu-icon img {
+    width: calc(42px * 2) !important;
+    height: calc(42px * 2) !important;
+  }
+
+  .mega-menu-title {
+    font-size: calc(18px * 2) !important;
+    margin: 0 0 calc(6px * 2) 0 !important;
+    letter-spacing: calc(0.5px * 2) !important;
+  }
+
+  .mega-menu-description {
+    font-size: calc(14px * 2) !important;
+  }
+}
+
+/* 1920x1280: Ocultar texto, solo mostrar icono */
+@media (width: 1920px) and (height: 1280px) {
+  .category-dropdown-trigger {
+    padding: 10px !important;
+    gap: 0 !important;
+    min-width: 42px;
+    justify-content: center;
+  }
+
+  .category-dropdown-trigger > span {
+    display: none;
+  }
+
+  .category-dropdown-trigger svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* Desktop compacto: 1024px - 1280px */
+@media (min-width: 1024px) and (max-width: 1280px) {
+  .category-dropdown-trigger {
+    padding: 8px 14px;
+    gap: 6px;
+    font-size: 13px;
+    border-radius: 7px;
+  }
+}
+
 .category-dropdown-trigger:hover {
   background: var(--btn-primary-hover);
   transform: translateY(-2px);
@@ -46,6 +164,7 @@
   z-index: 999998;
   animation: backdropFadeIn 0.3s ease;
   pointer-events: auto;
+  transition: top 0.2s ease-out;
 }
 
 [data-theme="dark"] .category-dropdown-backdrop {
@@ -84,9 +203,10 @@
   pointer-events: auto;
   box-sizing: border-box;
   border-bottom: 2px solid #000000;
-  will-change: transform;
+  will-change: transform, top;
   transform: translateZ(0);
   margin: 0;
+  transition: top 0.2s ease-out, max-height 0.2s ease-out;
 }
 
 [data-theme="dark"] .category-dropdown-mega-menu {
@@ -140,6 +260,36 @@
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 24px;
+}
+
+/* Ocultar header en desktop - solo en mega-menu normal, no en mobile-menu */
+@media (min-width: 1024px) {
+  .mega-menu-header {
+    display: none !important;
+  }
+
+  .mega-menu-header-title {
+    display: none !important;
+  }
+
+  .mega-menu-header-close-btn {
+    display: none !important;
+  }
+}
+
+/* Mostrar header en móvil - asegura que no se oculte por la regla desktop */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .mobile-menu .mega-menu-header {
+    display: block !important;
+  }
+
+  .mobile-menu .mega-menu-header-title {
+    display: block !important;
+  }
+
+  .mobile-menu .mega-menu-header-close-btn {
+    display: inline-block !important;
+  }
 }
 
 .mega-menu-card {
@@ -498,4 +648,20 @@
   padding: 18px 16px;
   background: var(--color-bg-secondary);
   border-radius: 8px;
+}
+
+/* Ultra-wide desktop: 1920px+ (Aumentar 50%) */
+@media (min-width: 1920px) {
+  .category-dropdown-trigger {
+    padding: 15px 30px;
+    gap: 12px;
+    font-size: 21px;
+    border-radius: 12px;
+  }
+
+  .category-dropdown-trigger svg,
+  .dropdown-arrow {
+    width: 21px;
+    height: 21px;
+  }
 }
