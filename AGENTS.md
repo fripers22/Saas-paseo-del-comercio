@@ -558,6 +558,52 @@ git checkout -b feature/nombre-funcionalidad
 # Hacer cambios y commits
 git push -u origin feature/nombre-funcionalidad
 # Crear Pull Request en GitHub
+## Restricciones de Modificación - Vista Móvil
+
+**IMPORTANTE**: Las siguientes restricciones aplican a modificaciones de UI/UX:
+
+### Alcance de Trabajo Permitido
+- ✅ **Vista móvil**: Modificaciones libres sin restricciones
+- ⚠️ **Vista de computadoras/desktop**: Requiere notificación y aprobación previa
+
+### Proceso para Modificaciones Desktop
+Antes de realizar cualquier cambio que afecte la vista de computadoras (media queries `@media (min-width: 1024px)` o superiores, estilos desktop, etc.):
+
+1. **Notificar al usuario** con:
+  - Descripción del cambio propuesto
+  - Archivos y líneas que serán modificados
+  - Impacto visual esperado
+  - Resoluciones afectadas (1920x1080, 2560x1440, etc.)
+
+2. **Esperar aprobación explícita** antes de proceder
+
+3. **Nunca modificar** estilos desktop sin aprobación previa
+
+### Media Queries de Referencia
+```css
+/* Móvil - Libre */
+@media (max-width: 768px) { }
+@media (max-aspect-ratio: 1/1.5) { }
+
+/* Desktop - Requiere aprobación */
+@media (min-width: 1024px) { }
+@media (width: 1920px) and (height: 1080px) { }
+@media (width: 2560px) and (height: 1440px) { }
+```
+
+### Ejemplos
+❌ **NO hacer sin aprobación**:
+- Cambiar tamaños de cards en desktop
+- Modificar header en resoluciones grandes
+- Ajustar espaciado en vistas > 1024px
+- Cambiar tipografía en desktop
+
+✅ **Libre para hacer**:
+- Cualquier ajuste en móvil (< 768px)
+- Mejoras de accesibilidad táctil
+- Optimizaciones de performance móvil
+- Correcciones de bugs específicos de móvil
+
 ```
 
 ## Reglas de Cursor/Copilot

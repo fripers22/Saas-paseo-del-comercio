@@ -1,25 +1,34 @@
 /* ============================================
-   PLAZA CARD - Diseño fluido y responsive moderno
-   Usa técnicas de grandes empresas: clamp(), viewport units, aspect-ratio
+   PLAZA CARD - Mobile-First Responsive Design
+   Base: Mobile (< 768px) | Desktop: >= 1024px
+   Siguiendo best practices de Google, Meta, Airbnb
+   ============================================ */
+
+/* ============================================
+   BASE STYLES - MOBILE FIRST (< 768px)
    ============================================ */
 
 .plaza-card {
   width: 100%;
   aspect-ratio: 1 / 1;
-  background: rgba(255, 255, 255, 0.85);
-  /* Border radius fluido */
-  border-radius: clamp(8px, 1.2vw, 14px);
+  /* Mobile: fondo más opaco para mejor legibilidad */
+  background: rgba(255, 255, 255, 0.9);
+  /* Mobile: border radius equilibrado */
+  border-radius: clamp(10px, 0.8vw, 8px);
+  /* Mobile: sombra sutil */
+  box-shadow: 0 clamp(2px, 0.3vw, 4px) clamp(8px, 1vw, 12px) rgba(0, 0, 0, 0.12);
   transition: all 0.3s ease;
-  /* Sombra fluida */
-  box-shadow: 0 clamp(3px, 0.5vw, 6px) clamp(10px, 1.5vw, 16px) rgba(0, 0, 0, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   overflow: visible;
-  /* Border width fluido */
-  border: clamp(1.5px, 0.2vw, 2.5px) solid rgba(255, 255, 255, 0.3);
+  /* Mobile: border más sutil */
+  border: clamp(1.5px, 0.18vw, 2px) solid rgba(255, 255, 255, 0.3);
+  /* Mobile: optimización táctil */
+  touch-action: manipulation;
 }
+
 
 .plaza-card-content {
   width: 100%;
@@ -28,31 +37,35 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  /* Padding fluido basado en viewport */
-  padding: clamp(8%, 2vw + 2vh, 12%);
-  /* Gap fluido */
-  gap: clamp(4px, 0.8vw, 10px);
-  /* Centrado horizontal completo para móviles */
+  /* Mobile: padding optimizado para balance visual */
+  padding: clamp(15%, 1.2vw + 1.2vh, 8%);
+  /* Mobile: gap compacto */
+  gap: clamp(2px, 0.3vw, 4px);
   text-align: center;
 }
 
 .plaza-card-image-wrapper {
   flex: 0 0 auto;
-  /* Tamaño de imagen adaptativo */
-  width: clamp(35%, 10vw + 5vh, 48%);
+  /* Mobile: imagen prominente pero equilibrada */
+  width: clamp(32.4%, 14.4vw, 50.4%);
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Centrado en el ancho del móvil */
   margin: 0 auto;
+}
+
+.plaza-card:not(.plaza-card-active) .plaza-card-image-wrapper {
+  /* Mobile: imagen un poco más grande cuando no está activa */
+  width: clamp(36%, 12.24vw, 44.64%);
 }
 
 .plaza-card-image {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: opacity(0.8);
+  /* Mobile: opacidad media */
+  filter: opacity(0.85);
   transition: all 0.3s ease;
 }
 
@@ -64,59 +77,65 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(2px, 0.4vw, 6px);
-  /* Centrado horizontal en el ancho del móvil */
+  gap: clamp(2px, 0.3vw, 4px);
   margin: 0 auto;
 }
 
 .plaza-card-subtitle {
-  /* Tamaño de fuente fluido */
-  font-size: clamp(0.55rem, 1.5vw, 0.85rem);
+  /* Mobile: tamaño legible y bien proporcionado */
+  font-size: clamp(0.75rem, 1vw, 0.6rem);
   color: #ffffff;
   font-weight: 400;
   line-height: 1.2;
-  margin-bottom: clamp(1px, 0.2vw, 3px);
+  margin-bottom: clamp(1px, 0.15vw, 2px);
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
 }
 
 .plaza-card-title {
   font-family: 'Playfair Display', serif;
-  /* Tamaño de título completamente fluido */
-  font-size: clamp(0.7rem, 2vw, 1.35rem);
+  /* Mobile: título compacto pero legible */
+  font-size: clamp(0.76rem, 1.8vw, 0.9rem);
   font-weight: 700;
   color: #ffffff;
   line-height: 1.2;
   text-transform: uppercase;
-  /* Letter spacing fluido */
-  letter-spacing: clamp(0.8px, 0.15vw, 1.8px);
+  /* Mobile: letter spacing compacto */
+  letter-spacing: clamp(0.36px, 0.072vw, 0.72px);
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
+  /* Mobile: máximo 2 líneas */
+  line-clamp: 2;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   word-break: break-word;
+  hyphens: none;
 }
 
 .plaza-card-active {
   background: rgba(255, 255, 255, 1);
-  box-shadow: 0 clamp(6px, 1vw, 10px) clamp(24px, 3vw, 36px) rgba(212, 175, 55, 0.4);
-  border: clamp(1.5px, 0.2vw, 2.5px) solid rgba(212, 175, 55, 0.6);
+  box-shadow: 0 clamp(4px, 0.6vw, 7px) clamp(18px, 2.5vw, 28px) rgba(212, 175, 55, 0.35);
+  border: clamp(1.5px, 0.18vw, 2px) solid rgba(212, 175, 55, 0.5);
 }
 
 .plaza-card-active .plaza-card-image {
   filter: opacity(1);
-  transform: scale(1.05);
+  /* Mobile: sin transform para mejor performance */
+  transform: none;
 }
 
+/* Mobile: desactivar efectos hover */
+.plaza-card:hover,
 .plaza-card-active:hover {
-  box-shadow: 0 clamp(8px, 1.2vw, 14px) clamp(32px, 4vw, 48px) rgba(212, 175, 55, 0.6);
-  border-color: rgba(212, 175, 55, 0.8);
+  transform: none;
+  box-shadow: inherit;
 }
 
+.plaza-card:hover .plaza-card-image,
 .plaza-card-active:hover .plaza-card-image {
-  transform: scale(1.1);
+  transform: none;
 }
 
 .plaza-card:focus {
@@ -125,92 +144,23 @@
 }
 
 /* ============================================
-   RESPONSIVE - MÓVILES Y TABLETS
-   Tamaños DINÁMICOS adaptados a dimensiones del teléfono
-   Mínimo, Perfecto y Máximo para cada rango
+   MOBILE - Consolidado (320-768px)
+   Usando clamp() para escalado fluido automático
    ============================================ */
 
-/* TAMAÑO MÍNIMO: Móviles muy pequeños (320px - 374px) */
-@media (max-width: 374px) {
+@media only screen and (min-width: 320px) and (max-width: 768px) {
   .plaza-card {
-    /* Border radius mínimo */
-    border-radius: clamp(4px, 0.6vw, 6px);
-    background: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 clamp(1.5px, 0.2vw, 3px) clamp(6px, 0.8vw, 10px) rgba(0, 0, 0, 0.1);
-    /* Mejor rendimiento táctil */
-    touch-action: manipulation;
-  }
-
-  .plaza-card-content {
-    /* Padding comprimido para máximo espacio */
-    padding: clamp(5.5%, 1.4vw + 1.4vh, 8%);
-    gap: clamp(1.5px, 0.2vw, 3px);
-  }
-
-  .plaza-card-image-wrapper {
-    /* Icono 40% más pequeño para 360x740px (30% + 10% adicional) */
-    width: clamp(41%, 16.85vw, 52%);
-  }
-
-  .plaza-card:not(.plaza-card-active) .plaza-card-image-wrapper {
-    width: clamp(39%, 15.55vw, 50%);
-  }
-
-  .plaza-card-image {
-    filter: opacity(0.85);
-  }
-
-  .plaza-card-subtitle {
-    /* Tamaño mínimo legible */
-    font-size: clamp(0.7rem, 1.9vw, 0.85rem);
-    margin-bottom: clamp(0.5px, 0.1vw, 1px);
-  }
-
-  .plaza-card-title {
-    /* Título ultra compacto */
-    font-size: clamp(0.85rem, 2.4vw, 1.05rem);
-    letter-spacing: clamp(0.3px, 0.06vw, 0.6px);
-    -webkit-line-clamp: 2;
-  }
-
-  .plaza-card-active {
-    background: rgba(255, 255, 255, 0.98);
-    box-shadow: 0 clamp(3px, 0.5vw, 5px) clamp(14px, 2vw, 22px) rgba(212, 175, 55, 0.3);
-    border: clamp(1px, 0.15vw, 1.5px) solid rgba(212, 175, 55, 0.45);
-  }
-
-  .plaza-card-active .plaza-card-image {
-    filter: opacity(1);
-    transform: none;
-  }
-
-  .plaza-card:hover,
-  .plaza-card-active:hover {
-    transform: none;
-    box-shadow: inherit;
-  }
-}
-
-/* TAMAÑO PERFECTO: Móviles estándar (375px - 389px) */
-/* iPhone SE, etc. */
-@media (min-width: 375px) and (max-width: 389px) {
-  .plaza-card {
-    /* Border radius equilibrado */
     border-radius: clamp(10px, 0.8vw, 8px);
-    background: rgba(255, 255, 255, 0.9);
     box-shadow: 0 clamp(2px, 0.3vw, 4px) clamp(8px, 1vw, 12px) rgba(0, 0, 0, 0.12);
-    /* Mejor rendimiento táctil */
-    touch-action: manipulation;
+    border: clamp(1.5px, 0.18vw, 2px) solid rgba(255, 255, 255, 0.3);
   }
 
   .plaza-card-content {
-    /* Padding optimizado para balance visual */
     padding: clamp(15%, 1.2vw + 1.2vh, 8%);
     gap: clamp(2px, 0.3vw, 4px);
   }
 
   .plaza-card-image-wrapper {
-    /* Imagen prominente pero equilibrada */
     width: clamp(32.4%, 14.4vw, 50.4%);
   }
 
@@ -218,157 +168,148 @@
     width: clamp(36%, 12.24vw, 44.64%);
   }
 
-  .plaza-card-image {
-    filter: opacity(0.85);
-  }
-
   .plaza-card-subtitle {
-    /* Tamaño legible y bien proporcionado */
     font-size: clamp(0.75rem, 1vw, 0.6rem);
     margin-bottom: clamp(1px, 0.15vw, 2px);
   }
 
   .plaza-card-title {
-    /* Título compacto pero legible - Reducido 10% para 375x667px */
     font-size: clamp(0.76rem, 1.8vw, 0.9rem);
     letter-spacing: clamp(0.36px, 0.072vw, 0.72px);
+    line-clamp: 2;
     -webkit-line-clamp: 2;
   }
 
   .plaza-card-active {
-    background: rgba(255, 255, 255, 1);
     box-shadow: 0 clamp(4px, 0.6vw, 7px) clamp(18px, 2.5vw, 28px) rgba(212, 175, 55, 0.35);
     border: clamp(1.5px, 0.18vw, 2px) solid rgba(212, 175, 55, 0.5);
   }
-
-  .plaza-card-active .plaza-card-image {
-    filter: opacity(1);
-    transform: none;
-  }
-
-  /* Desactivar efectos hover en móviles */
-  .plaza-card:hover,
-  .plaza-card-active:hover {
-    transform: none;
-    box-shadow: inherit;
-  }
-
-  .plaza-card:hover .plaza-card-image,
-  .plaza-card-active:hover .plaza-card-image {
-    transform: none;
-  }
 }
 
-/* TAMAÑO PERFECTO: Móviles 390x844px (390px - 428px) - Aumentado 10% */
-/* iPhone 12, iPhone 13, iPhone 14, etc. */
-@media (min-width: 390px) and (max-width: 428px) {
-  .plaza-card {
-    /* Border radius equilibrado */
-    border-radius: clamp(10px, 0.8vw, 8px);
-    background: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 clamp(2px, 0.3vw, 4px) clamp(8px, 1vw, 12px) rgba(0, 0, 0, 0.12);
-    /* Mejor rendimiento táctil */
-    touch-action: manipulation;
-  }
-
-  .plaza-card-content {
-    /* Padding optimizado para balance visual */
-    padding: clamp(15%, 1.2vw + 1.2vh, 8%);
-    gap: clamp(2px, 0.3vw, 4px);
-  }
-
-  .plaza-card-image-wrapper {
-    /* Imagen prominente pero equilibrada */
-    width: clamp(37.26%, 16.56vw, 57.96%);
-  }
-
-  .plaza-card:not(.plaza-card-active) .plaza-card-image-wrapper {
-    width: clamp(41.4%, 14.076vw, 51.336%);
-  }
-
-  .plaza-card-image {
-    filter: opacity(0.85);
-  }
-
+/* Aumento de 20% para 390x844 (iPhone 12/13) */
+@media (min-width: 388px) and (max-width: 392px) and (min-height: 842px) and (max-height: 846px) {
   .plaza-card-subtitle {
-    /* Tamaño 10% más grande */
-    font-size: clamp(0.825rem, 1.1vw, 0.66rem);
+    font-size: clamp(0.9rem, 1.2vw, 0.72rem);
     margin-bottom: clamp(1px, 0.15vw, 2px);
   }
 
   .plaza-card-title {
-    /* Título compacto pero legible */
-    font-size: clamp(0.85rem, 2vw, 1rem);
-    letter-spacing: clamp(0.4px, 0.08vw, 0.8px);
+    font-size: clamp(0.876rem, 2.073vw, 1.037rem);
+    letter-spacing: clamp(0.36px, 0.072vw, 0.72px);
+    line-clamp: 2;
     -webkit-line-clamp: 2;
-  }
-
-  .plaza-card-active {
-    background: rgba(255, 255, 255, 1);
-    box-shadow: 0 clamp(4px, 0.6vw, 7px) clamp(18px, 2.5vw, 28px) rgba(212, 175, 55, 0.35);
-    border: clamp(1.5px, 0.18vw, 2px) solid rgba(212, 175, 55, 0.5);
-  }
-
-  .plaza-card-active .plaza-card-image {
-    filter: opacity(1);
-    transform: none;
-  }
-
-  /* Desactivar efectos hover en móviles */
-  .plaza-card:hover,
-  .plaza-card-active:hover {
-    transform: none;
-    box-shadow: inherit;
-  }
-
-  .plaza-card:hover .plaza-card-image,
-  .plaza-card-active:hover .plaza-card-image {
-    transform: none;
   }
 }
 
-/* TAMAÑO MÁXIMO: Móviles grandes 430x932px (430px - 460px) - Aumentado 20% cards, 10% texto */
-/* Google Pixel 7, Samsung Galaxy S22, etc. */
-@media (min-width: 430px) and (max-width: 460px) {
+/* Mobile Landscape: 568-896px ancho, altura < 500px */
+@media only screen and (min-width: 568px) and (max-width: 896px) and (max-height: 500px) and (orientation: landscape) {
   .plaza-card {
-    /* Border radius más generoso */
-    border-radius: clamp(6px, 1vw, 10px);
-    background: rgba(255, 255, 255, 0.85);
-    box-shadow: 0 clamp(3px, 0.5vw, 6px) clamp(10px, 1.5vw, 16px) rgba(0, 0, 0, 0.15);
-    /* Mejor rendimiento táctil */
-    touch-action: manipulation;
+    border-radius: clamp(8px, 0.6vw, 6px);
+    box-shadow: 0 clamp(1.5px, 0.25vw, 3px) clamp(6px, 0.8vw, 10px) rgba(0, 0, 0, 0.1);
+    border: clamp(1.2px, 0.15vw, 1.8px) solid rgba(255, 255, 255, 0.3);
   }
 
   .plaza-card-content {
-    /* Padding más generoso con más espacio disponible */
-    padding: clamp(6%, 1.5vw + 1.5vh, 10%);
-    gap: clamp(3px, 0.5vw, 6px);
+    padding: clamp(10%, 1vw + 1vh, 6%);
+    gap: clamp(1.5px, 0.25vw, 3px);
   }
 
   .plaza-card-image-wrapper {
-    /* Imagen 50% más grande para 430x932px */
-    width: clamp(45%, 14.4vw, 60%);
+    width: clamp(28%, 12vw, 45%);
   }
 
   .plaza-card:not(.plaza-card-active) .plaza-card-image-wrapper {
-    width: clamp(51%, 16.8vw, 66%);
+    width: clamp(32%, 10vw, 40%);
+  }
+
+  .plaza-card-subtitle {
+    font-size: clamp(0.65rem, 0.85vw, 0.55rem);
+    margin-bottom: clamp(0.8px, 0.12vw, 1.5px);
+  }
+
+  .plaza-card-title {
+    font-size: clamp(0.68rem, 1.5vw, 0.8rem);
+    letter-spacing: clamp(0.3px, 0.06vw, 0.6px);
+    line-clamp: 1;
+    -webkit-line-clamp: 1;
+  }
+
+  .plaza-card-active {
+    box-shadow: 0 clamp(3px, 0.5vw, 6px) clamp(14px, 2vw, 24px) rgba(212, 175, 55, 0.3);
+    border: clamp(1.2px, 0.15vw, 1.8px) solid rgba(212, 175, 55, 0.45);
+  }
+}
+
+/* iPhone 14 Pro Max y similares: 420-460px */
+@media only screen and (min-width: 420px) and (max-width: 460px) {
+  .plaza-card-subtitle {
+    font-size: clamp(1.05rem, 1.4vw, 0.84rem);
+    margin-bottom: clamp(1px, 0.15vw, 2px);
+  }
+
+  .plaza-card-title {
+    font-size: clamp(1.064rem, 2.52vw, 1.26rem);
+    letter-spacing: clamp(0.504px, 0.1008vw, 1.008px);
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* ============================================
+   DESKTOP - Progressive Enhancement (>= 1024px)
+   Estilos que SOLO aplican a escritorio
+   Se pueden modificar libremente sin afectar mobile
+   ============================================ */
+
+@media (min-width: 1024px) {
+  .plaza-card {
+    /* Desktop: fondo más transparente para mejor integración */
+    background: rgba(255, 255, 255, 0.85);
+    /* Desktop: border radius más grande */
+    border-radius: clamp(8px, 1.2vw, 14px);
+    /* Desktop: sombra más pronunciada */
+    box-shadow: 0 clamp(3px, 0.5vw, 6px) clamp(10px, 1.5vw, 16px) rgba(0, 0, 0, 0.15);
+    border: clamp(1.5px, 0.2vw, 2.5px) solid rgba(255, 255, 255, 0.3);
+    /* Desktop: habilitar efectos hover */
+    cursor: pointer;
+  }
+
+  .plaza-card-content {
+    /* Desktop: padding generoso */
+    padding: clamp(10%, 1.6vw + 1.6vh, 16%);
+    /* Desktop: gap más grande */
+    gap: clamp(6px, 0.9vw, 14px);
+  }
+
+  .plaza-card-image-wrapper {
+    /* Desktop: imagen más grande y prominente */
+    width: clamp(38%, 9vw + 4vh, 56%);
+  }
+
+  .plaza-card:not(.plaza-card-active) .plaza-card-image-wrapper {
+    /* Desktop: imagen activa diferente */
+    width: clamp(42%, 10vw + 4vh, 60%);
   }
 
   .plaza-card-image {
+    /* Desktop: opacidad más baja para destacar hover */
     filter: opacity(0.8);
   }
 
   .plaza-card-subtitle {
-    /* Subtítulo 20% más grande */
-    font-size: clamp(0.924rem, 2.508vw, 1.122rem);
-    margin-bottom: clamp(1px, 0.2vw, 3px);
+    /* Desktop: tamaño de fuente más grande */
+    font-size: clamp(0.75rem, 0.6vw, 1.1rem);
+    margin-bottom: clamp(2px, 0.25vw, 5px);
   }
 
   .plaza-card-title {
-    /* Título 20% más grande */
-    font-size: clamp(1.122rem, 3.168vw, 1.386rem);
-    letter-spacing: clamp(0.66px, 0.132vw, 1.584px);
-    -webkit-line-clamp: 2;
+    /* Desktop: título más grande y espaciado */
+    font-size: clamp(0.85rem, 0.9vw, 1.4rem);
+    letter-spacing: clamp(0.9px, 0.18vw, 2.6px);
+    /* Desktop: permitir 3 líneas si es necesario */
+    line-clamp: 3;
+    -webkit-line-clamp: 3;
+    hyphens: none;
   }
 
   .plaza-card-active {
@@ -379,120 +320,190 @@
 
   .plaza-card-active .plaza-card-image {
     filter: opacity(1);
-    transform: none;
+    transform: scale(1.05);
   }
 
-  .plaza-card:hover,
+  /* Desktop: efectos hover habilitados */
+  .plaza-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 clamp(5px, 0.8vw, 8px) clamp(16px, 2vw, 20px) rgba(0, 0, 0, 0.2);
+  }
+
+  .plaza-card:hover .plaza-card-image {
+    filter: opacity(0.95);
+    transform: scale(1.02);
+  }
+
   .plaza-card-active:hover {
-    transform: none;
-    box-shadow: inherit;
+    box-shadow: 0 clamp(8px, 1.2vw, 14px) clamp(32px, 4vw, 48px) rgba(212, 175, 55, 0.6);
+    border-color: rgba(212, 175, 55, 0.8);
   }
 
-  .plaza-card:hover .plaza-card-image,
   .plaza-card-active:hover .plaza-card-image {
-    transform: none;
+    transform: scale(1.1);
   }
 }
 
-/* TAMAÑO MÁXIMO: Móviles grandes (461px - 768px) */
-/* iPhone 14 Pro Max, Pixel 7, Galaxy S22 Ultra, etc. */
-@media (min-width: 461px) and (max-width: 768px) {
-  .plaza-card {
-    /* Border radius más generoso */
-    border-radius: clamp(6px, 1vw, 10px);
-    background: rgba(255, 255, 255, 0.85);
-    box-shadow: 0 clamp(3px, 0.5vw, 6px) clamp(10px, 1.5vw, 16px) rgba(0, 0, 0, 0.15);
-    /* Mejor rendimiento táctil */
-    touch-action: manipulation;
-  }
-
-  .plaza-card-content {
-    /* Padding más generoso con más espacio disponible */
-    padding: clamp(6%, 1.5vw + 1.5vh, 10%);
-    gap: clamp(3px, 0.5vw, 6px);
-  }
-
-  .plaza-card-image-wrapper {
-    /* Imagen con mejor tamaño */
-    width: clamp(38%, 12vw, 50%);
-  }
-
-  .plaza-card:not(.plaza-card-active) .plaza-card-image-wrapper {
-    width: clamp(42%, 14vw, 55%);
-  }
-
-  .plaza-card-image {
-    filter: opacity(0.8);
-  }
-
+/* Desktop específico 1920x1080 - aumentar tamaño de títulos */
+@media (width: 1920px) and (height: 1080px) {
   .plaza-card-subtitle {
-    /* Subtítulo más visible */
-    font-size: clamp(0.7rem, 1.9vw, 0.85rem);
-    margin-bottom: clamp(1px, 0.2vw, 3px);
+    font-size: calc(clamp(0.75rem, 0.6vw, 1.1rem) * 1.638);
   }
 
   .plaza-card-title {
-    /* Título optimizado para pantalla más grande */
-    font-size: clamp(0.85rem, 2.4vw, 1.05rem);
-    letter-spacing: clamp(0.5px, 0.1vw, 1.2px);
-    -webkit-line-clamp: 2;
+    font-size: calc(clamp(0.85rem, 0.9vw, 1.4rem) * 1.638);
+  }
+}
+
+/* 2560x1440 - aumentar tamaño de títulos y subtítulos 68% */
+@media (width: 2560px) and (height: 1440px) {
+  .plaza-card-subtitle {
+    font-size: calc(clamp(0.75rem, 0.6vw, 1.1rem) * 1.68);
+  }
+
+  .plaza-card-title {
+    font-size: calc(clamp(0.85rem, 0.9vw, 1.4rem) * 1.68);
+  }
+}
+
+/* ============================================
+   MEJORAS ESPECÍFICAS PARA ORGANIZACIONES
+   Mejor balance visual entre imagen y texto
+   ============================================ */
+
+/* Ajustar imagen de organizaciones para que no se vea tan grande */
+.plaza-card[data-organization="true"] .plaza-card-image-wrapper,
+.plaza-card.organization-card .plaza-card-image-wrapper {
+  width: clamp(28%, 11vw, 42%) !important;
+  margin-bottom: clamp(4px, 0.6vw, 8px);
+}
+
+/* Ajustar imagen en organizaciones activas */
+.plaza-card-active[data-organization="true"] .plaza-card-image-wrapper,
+.plaza-card-active.organization-card .plaza-card-image-wrapper {
+  width: clamp(30%, 12vw, 45%) !important;
+}
+
+/* Mejorar contenido de organizaciones */
+.plaza-card[data-organization="true"] .plaza-card-content,
+.plaza-card.organization-card .plaza-card-content {
+  padding: clamp(12%, 1.4vw + 1.4vh, 10%);
+  gap: clamp(4px, 0.6vw, 10px);
+}
+
+/* Título de organizaciones más compacto */
+.plaza-card[data-organization="true"] .plaza-card-title,
+.plaza-card.organization-card .plaza-card-title {
+  font-size: clamp(0.7rem, 1.5vw, 0.85rem);
+  line-clamp: 3;
+  -webkit-line-clamp: 3;
+  line-height: 1.3;
+  letter-spacing: clamp(0.3px, 0.06vw, 0.6px);
+}
+
+/* Subtítulo de organizaciones */
+.plaza-card[data-organization="true"] .plaza-card-subtitle,
+.plaza-card.organization-card .plaza-card-subtitle {
+  font-size: clamp(0.65rem, 0.85vw, 0.55rem);
+  margin-bottom: clamp(2px, 0.2vw, 4px);
+}
+
+/* Desktop para organizaciones */
+@media (min-width: 1024px) {
+  .plaza-card[data-organization="true"] .plaza-card-image-wrapper,
+  .plaza-card.organization-card .plaza-card-image-wrapper {
+    width: clamp(32%, 8vw + 3vh, 48%) !important;
+  }
+
+  .plaza-card-active[data-organization="true"] .plaza-card-image-wrapper,
+  .plaza-card-active.organization-card .plaza-card-image-wrapper {
+    width: clamp(35%, 9vw + 3vh, 52%) !important;
+  }
+
+  .plaza-card[data-organization="true"] .plaza-card-title,
+  .plaza-card.organization-card .plaza-card-title {
+    font-size: clamp(0.75rem, 0.75vw, 1.15rem);
+    letter-spacing: clamp(0.7px, 0.14vw, 2px);
+  }
+
+  .plaza-card[data-organization="true"] .plaza-card-subtitle,
+  .plaza-card.organization-card .plaza-card-subtitle {
+    font-size: clamp(0.7rem, 0.55vw, 0.95rem);
+  }
+}
+
+/* 1920x1080 para organizaciones */
+@media (width: 1920px) and (height: 1080px) {
+  .plaza-card[data-organization="true"] .plaza-card-subtitle,
+  .plaza-card.organization-card .plaza-card-subtitle {
+    font-size: calc(clamp(0.7rem, 0.55vw, 0.95rem) * 1.82);
+  }
+
+  .plaza-card[data-organization="true"] .plaza-card-title,
+  .plaza-card.organization-card .plaza-card-title {
+    font-size: calc(clamp(0.75rem, 0.75vw, 1.15rem) * 1.4);
+  }
+}
+
+/* 2560x1440 - aumentar títulos y subtítulos organizaciones 68% */
+@media (width: 2560px) and (height: 1440px) {
+  .plaza-card[data-organization="true"] .plaza-card-subtitle,
+  .plaza-card.organization-card .plaza-card-subtitle {
+    font-size: calc(clamp(0.7rem, 0.55vw, 0.95rem) * 1.68);
+  }
+
+  .plaza-card[data-organization="true"] .plaza-card-title,
+  .plaza-card.organization-card .plaza-card-title {
+    font-size: calc(clamp(0.75rem, 0.75vw, 1.15rem) * 1.68);
+  }
+}
+
+/* ============================================
+   ACCESSIBILITY - Media Queries Especiales
+   Alto contraste, reducción de movimiento, temas
+   ============================================ */
+
+/* Alto contraste */
+@media (prefers-contrast: high) {
+  .plaza-card {
+    border-width: 3px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  .plaza-card-title,
+  .plaza-card-subtitle {
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 1);
   }
 
   .plaza-card-active {
-    background: rgba(255, 255, 255, 1);
-    box-shadow: 0 clamp(6px, 1vw, 10px) clamp(24px, 3vw, 36px) rgba(212, 175, 55, 0.4);
-    border: clamp(1.5px, 0.2vw, 2.5px) solid rgba(212, 175, 55, 0.6);
-  }
-
-  .plaza-card-active .plaza-card-image {
-    filter: opacity(1);
-    transform: none;
-  }
-
-  /* Desactivar efectos hover en móviles */
-  .plaza-card:hover,
-  .plaza-card-active:hover {
-    transform: none;
-    box-shadow: inherit;
-  }
-
-  .plaza-card:hover .plaza-card-image,
-  .plaza-card-active:hover .plaza-card-image {
-    transform: none;
+    border-color: rgba(212, 175, 55, 1);
   }
 }
 
-/* Orientación landscape en móviles - AJUSTE DINÁMICO */
-@media (max-width: 768px) and (orientation: landscape) {
+/* Reducción de movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .plaza-card,
+  .plaza-card-image,
+  .plaza-card-active .plaza-card-image {
+    transition: none;
+    transform: none !important;
+  }
+
+  .plaza-card:hover,
+  .plaza-card-active:hover {
+    transform: none !important;
+  }
+}
+
+/* Modo oscuro */
+@media (prefers-color-scheme: dark) {
   .plaza-card {
-    border-radius: clamp(4px, 0.8vw, 8px);
-    touch-action: manipulation;
+    background: rgba(40, 40, 40, 0.9);
+    border-color: rgba(255, 255, 255, 0.2);
   }
 
-  .plaza-card-content {
-    /* Padding muy comprimido en landscape */
-    padding: clamp(3%, 0.8vw + 0.8vh, 6%);
-    gap: clamp(1px, 0.2vw, 3px);
-  }
-
-  .plaza-card-title {
-    /* Título más compacto en landscape */
-    font-size: clamp(0.55rem, 1.4vw, 0.8rem);
-    -webkit-line-clamp: 1; /* Solo 1 línea en landscape */
-    letter-spacing: clamp(0.3px, 0.07vw, 0.7px);
-  }
-
-  .plaza-card-subtitle {
-    font-size: clamp(0.4rem, 0.9vw, 0.6rem);
-    display: none; /* Ocultar en landscape para ahorrar espacio */
-  }
-
-  .plaza-card-image-wrapper {
-    /* Imagen más pequeña en landscape */
-    width: clamp(35%, 10vw, 48%);
-  }
-
-  .plaza-card:not(.plaza-card-active) .plaza-card-image-wrapper {
-    width: clamp(40%, 12vw, 55%);
+  .plaza-card-active {
+    background: rgba(50, 50, 50, 1);
+    border-color: rgba(212, 175, 55, 0.7);
   }
 }

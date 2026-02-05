@@ -8,6 +8,8 @@
   transition: background-color 0.3s ease,
               border-color 0.3s ease,
               box-shadow 0.3s ease;
+  margin: 0;
+  padding: 0;
 }
 
 /* En páginas de plazoleta/categoría, mantener sticky pero con z-index bajo */
@@ -113,6 +115,314 @@ body:has(.category-page) .site-header {
   gap: clamp(0.5rem, 1.5vw, 1rem);
 }
 
+/* Desktop - Escalado fluido (>= 1024px) */
+@media (min-width: 1024px) {
+  .header-container {
+    padding: clamp(0.6rem, 0.8vw, 1.2rem)
+      clamp(16px, 2.4vw, 40px)
+      clamp(0.6rem, 0.8vw, 1.2rem)
+      0;
+    gap: clamp(1rem, 2vw, 2.5rem);
+  }
+
+  .header-left {
+    gap: clamp(0.6rem, 1.2vw, 1.5rem);
+  }
+
+  .header-logo-img {
+    height: clamp(34px, 2.2vw, 58px);
+  }
+
+  .header-logo-text {
+    font-size: clamp(1rem, 1.1vw, 1.6rem);
+    letter-spacing: clamp(1px, 0.25vw, 3px);
+  }
+
+  .header-search {
+    max-width: clamp(420px, 40vw, 980px);
+    min-width: clamp(280px, 28vw, 520px);
+  }
+
+  .search-input {
+    height: clamp(40px, 3.2vw, 56px);
+    min-height: clamp(40px, 3.2vw, 56px);
+    max-height: clamp(40px, 3.2vw, 56px);
+    padding: clamp(0.5rem, 0.7vw, 0.9rem)
+      clamp(2.6rem, 3.2vw, 3.4rem)
+      clamp(0.5rem, 0.7vw, 0.9rem)
+      clamp(1rem, 1.2vw, 1.5rem);
+    font-size: clamp(0.95rem, 0.5vw, 1.2rem);
+  }
+
+  .search-btn {
+    height: clamp(22px, 2vw, 30px);
+    width: clamp(22px, 2vw, 30px);
+    right: clamp(0.7rem, 1vw, 1.2rem);
+  }
+
+  .search-btn svg {
+    width: clamp(18px, 1.6vw, 26px);
+    height: clamp(18px, 1.6vw, 26px);
+  }
+
+  .theme-toggle-btn {
+    width: clamp(36px, 2.4vw, 52px);
+    height: clamp(36px, 2.4vw, 52px);
+    font-size: clamp(0.75rem, 0.5vw, 0.95rem);
+    border-width: clamp(1.5px, 0.15vw, 2.5px);
+  }
+
+  .auth-btn {
+    padding: clamp(0.55rem, 0.7vw, 0.8rem) clamp(1rem, 1.6vw, 1.6rem);
+    font-size: clamp(0.85rem, 0.5vw, 1.05rem);
+    border-radius: clamp(8px, 0.6vw, 12px);
+    gap: clamp(0.4rem, 0.7vw, 0.7rem);
+  }
+
+  .create-store-btn {
+    padding: clamp(0.55rem, 0.7vw, 0.8rem) clamp(1rem, 1.6vw, 1.6rem);
+    font-size: clamp(0.85rem, 0.5vw, 1.05rem);
+    border-radius: clamp(8px, 0.6vw, 12px);
+  }
+}
+
+/* Desktop compacto: 1024px - 1280px */
+@media (min-width: 1024px) and (max-width: 1280px) {
+  .header-container {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: clamp(0.1rem, 0.3vw, 0.4rem);
+    padding: clamp(0.5rem, 0.7vw, 0.9rem)
+      clamp(12px, 2vw, 20px)
+      clamp(0.5rem, 0.7vw, 0.9rem)
+      0;
+  }
+
+  .header-left {
+    gap: clamp(0.4rem, 0.8vw, 0.9rem);
+  }
+
+  .header-logo-text {
+    font-size: clamp(0.95rem, 1vw, 1.15rem);
+    letter-spacing: clamp(0.8px, 0.2vw, 2px);
+  }
+
+  .header-search {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .header-center {
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .header-right {
+    gap: clamp(0.2rem, 0.5vw, 0.5rem);
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+
+  .auth-btn {
+    padding: clamp(0.45rem, 0.6vw, 0.7rem) clamp(0.8rem, 1.2vw, 1.2rem);
+    font-size: clamp(0.78rem, 0.45vw, 0.95rem);
+  }
+
+  .create-store-btn {
+    padding: clamp(0.45rem, 0.6vw, 0.7rem) clamp(0.8rem, 1.2vw, 1.2rem);
+    font-size: clamp(0.78rem, 0.45vw, 0.95rem);
+  }
+
+  .theme-toggle-btn {
+    width: clamp(32px, 2vw, 44px);
+    height: clamp(32px, 2vw, 44px);
+  }
+}
+
+/* Ultra-wide desktop: 1920px+ (Aumentar altura del header 50%) */
+@media (min-width: 1920px) {
+  .header-container {
+    padding: clamp(0.9rem, 1.2vw, 1.8rem)
+      clamp(24px, 3.6vw, 60px)
+      clamp(0.9rem, 1.2vw, 1.8rem)
+      0;
+    gap: clamp(1.5rem, 3vw, 3.75rem);
+  }
+
+  .header-left {
+    gap: clamp(0.9rem, 1.8vw, 2.25rem);
+  }
+
+  .header-logo-img {
+    height: clamp(51px, 3.3vw, 87px);
+  }
+
+  .header-logo-text {
+    font-size: clamp(1.5rem, 1.65vw, 2.4rem);
+    letter-spacing: clamp(1.5px, 0.375vw, 4.5px);
+  }
+
+  .header-search {
+    max-width: clamp(630px, 60vw, 1470px);
+    min-width: clamp(420px, 42vw, 780px);
+  }
+
+  .search-input {
+    height: clamp(60px, 4.8vw, 84px) !important;
+    min-height: clamp(60px, 4.8vw, 84px) !important;
+    max-height: clamp(60px, 4.8vw, 84px) !important;
+    padding: clamp(0.75rem, 1.05vw, 1.35rem)
+      clamp(3.9rem, 4.8vw, 5.1rem)
+      clamp(0.75rem, 1.05vw, 1.35rem)
+      clamp(1.5rem, 1.8vw, 2.25rem) !important;
+    font-size: clamp(1.05rem, 0.75vw, 1.5rem) !important;
+  }
+
+  .search-btn {
+    height: clamp(33px, 3vw, 45px) !important;
+    width: clamp(33px, 3vw, 45px) !important;
+    right: clamp(1.05rem, 1.5vw, 1.8rem) !important;
+  }
+
+  .search-btn svg {
+    width: clamp(27px, 2.4vw, 39px) !important;
+    height: clamp(27px, 2.4vw, 39px) !important;
+  }
+
+  .theme-toggle-btn {
+    width: clamp(54px, 3.6vw, 78px) !important;
+    height: clamp(54px, 3.6vw, 78px) !important;
+    font-size: clamp(0.95rem, 0.75vw, 1.35rem) !important;
+    border-width: clamp(2.25px, 0.225vw, 3.75px) !important;
+  }
+
+  .auth-btn {
+    padding: clamp(0.825rem, 1.05vw, 1.2rem) clamp(1.5rem, 2.4vw, 2.4rem) !important;
+    font-size: clamp(1.05rem, 0.75vw, 1.35rem) !important;
+    border-radius: clamp(12px, 0.9vw, 18px) !important;
+    gap: clamp(0.6rem, 1.05vw, 1.05rem) !important;
+  }
+
+  .auth-btn svg {
+    width: clamp(27px, 2.4vw, 39px) !important;
+    height: clamp(27px, 2.4vw, 39px) !important;
+  }
+
+  .create-store-btn {
+    padding: clamp(0.825rem, 1.05vw, 1.2rem) clamp(1.5rem, 2.4vw, 2.4rem) !important;
+    font-size: clamp(1.05rem, 0.75vw, 1.35rem) !important;
+    border-radius: clamp(12px, 0.9vw, 18px) !important;
+  }
+
+  .create-store-btn svg {
+    width: clamp(27px, 2.4vw, 39px) !important;
+    height: clamp(27px, 2.4vw, 39px) !important;
+  }
+
+  /* Foto de perfil (Clerk) */
+  .cl-userButtonTrigger,
+  .cl-userButtonAvatarBox,
+  .cl-userButtonBox,
+  .cl-avatarImage {
+    width: clamp(60px, 4vw, 90px) !important;
+    height: clamp(60px, 4vw, 90px) !important;
+  }
+}
+
+/* Ajustes específicos para 1920x1080 - Reducir altura 20% y elementos 10% */
+@media (width: 1920px) and (height: 1080px) {
+  .header-container {
+    padding: calc(clamp(0.9rem, 1.2vw, 1.8rem) * 0.8)
+      clamp(24px, 3.6vw, 60px)
+      calc(clamp(0.9rem, 1.2vw, 1.8rem) * 0.8)
+      0;
+  }
+
+  .header-logo-img {
+    height: calc(clamp(51px, 3.3vw, 87px) * 0.9);
+  }
+
+  .header-logo-text {
+    font-size: calc(clamp(1.5rem, 1.65vw, 2.4rem) * 0.9);
+  }
+
+  .header-search {
+    max-width: calc(clamp(630px, 60vw, 1470px) * 0.9);
+    min-width: calc(clamp(420px, 42vw, 780px) * 0.9);
+  }
+
+  .search-input {
+    height: calc(clamp(60px, 4.8vw, 84px) * 0.9) !important;
+    min-height: calc(clamp(60px, 4.8vw, 84px) * 0.9) !important;
+    max-height: calc(clamp(60px, 4.8vw, 84px) * 0.9) !important;
+    padding: calc(clamp(0.75rem, 1.05vw, 1.35rem) * 0.9)
+      calc(clamp(3.9rem, 4.8vw, 5.1rem) * 0.9)
+      calc(clamp(0.75rem, 1.05vw, 1.35rem) * 0.9)
+      calc(clamp(1.5rem, 1.8vw, 2.25rem) * 0.9) !important;
+    font-size: calc(clamp(1.05rem, 0.75vw, 1.5rem) * 0.9) !important;
+  }
+
+  .search-btn {
+    height: calc(clamp(33px, 3vw, 45px) * 0.9) !important;
+    width: calc(clamp(33px, 3vw, 45px) * 0.9) !important;
+    right: calc(clamp(1.05rem, 1.5vw, 1.8rem) * 0.9) !important;
+  }
+
+  .search-btn svg {
+    width: calc(clamp(27px, 2.4vw, 39px) * 0.9) !important;
+    height: calc(clamp(27px, 2.4vw, 39px) * 0.9) !important;
+  }
+
+  .theme-toggle-btn {
+    width: calc(clamp(54px, 3.6vw, 78px) * 0.9) !important;
+    height: calc(clamp(54px, 3.6vw, 78px) * 0.9) !important;
+    font-size: calc(clamp(0.95rem, 0.75vw, 1.35rem) * 0.9) !important;
+  }
+
+  .auth-btn {
+    padding: calc(clamp(0.825rem, 1.05vw, 1.2rem) * 0.9) calc(clamp(1.5rem, 2.4vw, 2.4rem) * 0.9) !important;
+    font-size: calc(clamp(1.05rem, 0.75vw, 1.35rem) * 0.9) !important;
+    border-radius: calc(clamp(12px, 0.9vw, 18px) * 0.9) !important;
+    gap: calc(clamp(0.6rem, 1.05vw, 1.05rem) * 0.9) !important;
+  }
+
+  .auth-btn svg {
+    width: calc(clamp(27px, 2.4vw, 39px) * 0.9) !important;
+    height: calc(clamp(27px, 2.4vw, 39px) * 0.9) !important;
+  }
+
+  .create-store-btn {
+    padding: calc(clamp(0.825rem, 1.05vw, 1.2rem) * 0.9) calc(clamp(1.5rem, 2.4vw, 2.4rem) * 0.9) !important;
+    font-size: calc(clamp(1.05rem, 0.75vw, 1.35rem) * 0.9) !important;
+    border-radius: calc(clamp(12px, 0.9vw, 18px) * 0.9) !important;
+  }
+
+  .create-store-btn svg {
+    width: calc(clamp(27px, 2.4vw, 39px) * 0.9) !important;
+    height: calc(clamp(27px, 2.4vw, 39px) * 0.9) !important;
+  }
+
+  .cl-userButtonTrigger,
+  .cl-userButtonAvatarBox,
+  .cl-userButtonBox,
+  .cl-avatarImage {
+    width: calc(clamp(60px, 4vw, 90px) * 0.9) !important;
+    height: calc(clamp(60px, 4vw, 90px) * 0.9) !important;
+  }
+
+  /* Botón de notificaciones */
+  .header-right > div:first-child button {
+    width: calc(clamp(54px, 3.6vw, 78px) * 0.9) !important;
+    height: calc(clamp(54px, 3.6vw, 78px) * 0.9) !important;
+  }
+
+  .header-right > div:first-child button svg {
+    width: calc(clamp(27px, 2.4vw, 39px) * 0.9) !important;
+    height: calc(clamp(27px, 2.4vw, 39px) * 0.9) !important;
+  }
+}
+
 /* Estilos para el icono de notificaciones en el header */
 .header-right button svg {
   color: inherit;
@@ -206,6 +516,28 @@ body:has(.category-page) .site-header {
   color: #888888;
   font-weight: 400;
   transition: color 0.3s ease;
+}
+
+/* Ajuste compacto desktop (1024px - 1280px): búsqueda flexible */
+@media (min-width: 1024px) and (max-width: 1280px) {
+  .header-center {
+    min-width: 0;
+  }
+
+  .header-search {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .search-form {
+    width: 100%;
+  }
+
+  .search-input {
+    min-width: 0;
+  }
 }
 
 .site-header[data-header-theme='light'] .search-input::placeholder {
@@ -513,7 +845,7 @@ body:has(.category-page) .site-header {
 }
 
 /* Responsive */
-@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
   .header-container {
     gap: 1rem;
   }
@@ -693,6 +1025,7 @@ body:has(.category-page) .site-header {
     backdrop-filter: blur(8px);
     z-index: 999;
     animation: backdropFadeIn 0.3s ease;
+    transition: top 0.2s ease-out;
   }
 
   @keyframes backdropFadeIn {
@@ -716,7 +1049,7 @@ body:has(.category-page) .site-header {
     max-height: 0;
     overflow: hidden;
     opacity: 0;
-    transition: max-height 0.4s ease, opacity 0.3s ease;
+    transition: max-height 0.4s ease, opacity 0.3s ease, top 0.2s ease-out;
     background: var(--header-bg);
     border-radius: 0;
     border: none;
@@ -1111,9 +1444,9 @@ body:has(.category-page) .site-header {
   }
 
   .search-input {
-    height: clamp(31px, 8.28vw, 33px);
-    min-height: clamp(31px, 8.28vw, 33px);
-    max-height: clamp(31px, 8.28vw, 33px);
+    height: 32px;
+    min-height: 32px;
+    max-height: 32px;
     font-size: clamp(0.65rem, 1.94vw, 0.72rem);
     padding: clamp(0.47rem, 1.73vw, 0.54rem) clamp(1.73rem, 4.61vw, 2.02rem)
       clamp(0.47rem, 1.73vw, 0.54rem) clamp(0.72rem, 2.02vw, 0.79rem);
@@ -1143,6 +1476,16 @@ body:has(.category-page) .site-header {
   .mobile-menu-btn svg {
     width: clamp(15px, 4.03vw, 18px);
     height: clamp(15px, 4.03vw, 18px);
+  }
+
+  /* Forzar altura y padding consistentes para tema dark en 375-389px */
+  .site-header[data-header-theme='dark'] .search-input {
+    height: 32px;
+    min-height: 32px;
+    max-height: 32px;
+    padding: clamp(0.47rem, 1.73vw, 0.54rem) clamp(1.73rem, 4.61vw, 2.02rem)
+      clamp(0.47rem, 1.73vw, 0.54rem) clamp(0.72rem, 2.02vw, 0.79rem);
+    border-width: 1.6px;
   }
 }
 
@@ -1542,3 +1885,4 @@ height: auto;
     align-items: center;
     justify-content: center;
   }
+}
