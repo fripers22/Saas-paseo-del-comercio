@@ -62,11 +62,14 @@ export default function StatsSectionNew() {
   const [productosMasCompartidos, setProductosMasCompartidos] = useState([]);
   const [comparativa, setComparativa] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
+  const [isTabletOrMobile, setIsTabletOrMobile] = useState(false); // Para modal fullscreen
 
   // Detectar tamaño de pantalla
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth <= 768);
+      // Incluir tablets (hasta 1024px) para modal fullscreen de notificaciones
+      setIsTabletOrMobile(window.innerWidth < 1024);
     };
     
     checkMobile();
@@ -260,7 +263,7 @@ export default function StatsSectionNew() {
           >
             {isDark ? <IconSun size={20} /> : <IconMoon size={20} />}
           </button>
-          <NotificationBell />
+          <NotificationBell useFullscreenModal={isTabletOrMobile} />
         </div>
 
         {/* Filtros */}

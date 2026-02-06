@@ -119,6 +119,16 @@
     box-sizing: border-box;
 }
 
+/* Ocultar todas las barras de desplazamiento globalmente */
+* {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE y Edge */
+}
+
+*::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+}
+
 html,
 body {
     margin: 0;
@@ -129,6 +139,15 @@ body {
     overflow-y: auto;
     background: var(--color-bg-primary);
     color: var(--color-text-primary);
+    /* Ocultar barras de desplazamiento en todos los navegadores */
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE y Edge */
+}
+
+/* Ocultar scrollbar en navegadores webkit */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none;
 }
 
 body {

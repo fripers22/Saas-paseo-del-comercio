@@ -233,7 +233,7 @@ const SidebarDashboard = ({
         gap: '12px',
         justifyContent: 'center'
       }}>
-        <NotificationBell inSidebar={true} />
+        <NotificationBell inSidebar={!isMobile} inMobileMenu={isMobile} />
         <button 
           style={{
             width: '40px',
@@ -333,7 +333,10 @@ const SidebarDashboard = ({
         borderTop: `1px solid ${isDarkMode ? '#374151' : '#e5e7eb'}`
       }}>
         <button
-          onClick={() => navigate('/')}
+          onClick={() => {
+            // Forzar recarga completa para resetear el estado del dashboard
+            window.location.href = '/';
+          }}
           style={{
             width: '100%',
             padding: '12px 16px',

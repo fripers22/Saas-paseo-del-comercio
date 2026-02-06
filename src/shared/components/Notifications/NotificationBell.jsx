@@ -12,7 +12,7 @@ import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
 import * as TablerIcons from '@tabler/icons-react';
 import styles from './NotificationBell.module.css';
 
-const NotificationBell = ({ inSidebar = false, inMobileMenu = false }) => {
+const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscreenModal = false }) => {
   const { dbUser, clerkUser } = useAuthUser();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -71,10 +71,25 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false }) => {
 
   // Cargar notificaciones cuando se abre el dropdown
   useEffect(() => {
-    if (isOpen && dbUser) {
-      fetchNotifications();
+    if (isOpen) {
+      if (clerkUser) {
+        fetchNotifications();
+      } else {
+        // Si no hay usuario autenticado, detener carga
+        setIsLoading(false);
+      }
     }
-  }, [isOpen, dbUser]);
+    
+    // Timeout de seguridad: si después de 10 segundos sigue cargando, detener
+    const timeout = setTimeout(() => {
+      if (isLoading) {
+        console.warn('⚠️ Timeout de carga de notificaciones');
+        setIsLoading(false);
+      }
+    }, 10000);
+    
+    return () => clearTimeout(timeout);
+  }, [isOpen, clerkUser]);
 
   // Conexión SSE para notificaciones en tiempo real
   useEffect(() => {
@@ -152,7 +167,6 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false }) => {
       if (!contentType || !contentType.includes('application/json')) {
         console.warn('API no devuelve JSON');
         setNotifications([]);
-        setIsLoading(false);
         return;
       }
       
@@ -160,11 +174,16 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false }) => {
         const result = await response.json();
         setNotifications(result.notificaciones || []);
         setUnreadCount(result.no_leidas || 0);
+      } else {
+        // Error en la respuesta, mostrar vacío
+        console.warn('Error al cargar notificaciones:', response.status);
+        setNotifications([]);
       }
     } catch (error) {
       console.warn('Error al cargar notificaciones:', error.message);
       setNotifications([]);
     } finally {
+      // SIEMPRE detener el estado de carga
       setIsLoading(false);
     }
   };
@@ -487,7 +506,7 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false }) => {
 
       {isOpen && (
         <>
-          {inMobileMenu && createPortal(
+          {(inMobileMenu || useFullscreenModal) && createPortal(
             <>
               {/* Backdrop para modal fullscreen en móvil */}
               <div 
@@ -627,7 +646,7 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false }) => {
             document.body
           )}
 
-          {!inMobileMenu && (
+          {!(inMobileMenu || useFullscreenModal) && (
             <div 
               className={`${styles.dropdown} ${inSidebar ? styles.dropdownSidebar : ''} ${inMobileMenu ? styles.dropdownMobile : ''}`}
               style={inSidebar ? {
