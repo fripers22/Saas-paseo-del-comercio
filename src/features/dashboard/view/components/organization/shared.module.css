@@ -2,10 +2,10 @@
 
 /* Variables responsive */
 .sharedModule {
-    --org-logo-desktop: 220px;
-    --org-logo-tablet: 160px;
-    --org-logo-mobile: 140px; /* Aumentado de 100px a 140px */
-    --org-logo-mobile-sm: 120px; /* Aumentado de 80px a 120px */
+    --org-logo-desktop: 160px;
+    --org-logo-tablet: 140px;
+    --org-logo-mobile: 120px;
+    --org-logo-mobile-sm: 100px;
 
     --store-logo-desktop: 160px;
     --store-logo-tablet: 120px;
