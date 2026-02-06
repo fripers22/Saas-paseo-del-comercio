@@ -566,7 +566,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                   {!fieldErrors.precio_base && (
                     <small className="form-help">
                       {productData.precio_base
-                        ? `$${parseInt(productData.precio_base || '0', 10).toLocaleString('es-CO')}`
+                        ? `$${parseInt(productData.precio_base || '0', 10).toLocaleString('es-CO')} COP`
                         : 'Ingresa el precio base'}
                       {` • Máx. ${LIMITS?.PRICE?.maxDigits || 12} dígitos`}
                     </small>

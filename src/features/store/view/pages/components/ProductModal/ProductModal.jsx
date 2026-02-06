@@ -206,12 +206,11 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
    * Ejemplo: 8499000 → "$8.499.000"
    */
   const formatPrice = (price) => {
-    return new Intl.NumberFormat("es-CO", {
-      style: "currency",
-      currency: "COP",
+    const formatted = new Intl.NumberFormat("es-CO", {
       minimumFractionDigits: 0, // Sin centavos
       maximumFractionDigits: 0, // Sin centavos
     }).format(price);
+    return `$${formatted} COP`;
   };
 
   /**
