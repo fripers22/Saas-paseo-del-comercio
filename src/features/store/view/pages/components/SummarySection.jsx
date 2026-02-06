@@ -1,4 +1,5 @@
 import React from 'react';
+import { IconTag, IconFolder, IconCheckCircle, IconPhoto } from '@tabler/icons-react';
 import style from './SummarySection.module.css';
 
 const SummarySection = ({
@@ -51,33 +52,53 @@ const SummarySection = ({
       <div className={style.summaryDetailsCard}>
         <div className={style.detailsGrid}>
           <div className={style.detailItem}>
-            <div className={style.detailLabel}>Nombre</div>
-            <div className={style.detailValue}>{productData.nombre_producto || 'No definido'}</div>
-          </div>
-          
-          <div className={style.detailItem}>
-            <div className={style.detailLabel}>Categoría</div>
-            <div className={style.detailValue}>{productData.categoria || 'No definida'}</div>
-          </div>
-          
-          <div className={style.detailItem}>
-            <div className={style.detailLabel}>Estado</div>
-            <div className={style.detailValue}>
-              <span className={`${style.productStatus} ${
-                productData.estado === 'PUBLICADO' ? style.statusPublished : 
-                productData.estado === 'BORRADOR' ? style.statusDraft : 
-                productData.estado === 'AGOTADO' ? style.statusOut : ''
-              }`}>
-                {productData.estado === 'PUBLICADO' ? 'Publicado' : 
-                 productData.estado === 'BORRADOR' ? 'Borrador' : 
-                 productData.estado === 'AGOTADO' ? 'Agotado' : 'Sin definir'}
-              </span>
+            <div className={style.detailIcon}>
+              <IconTag size={20} />
+            </div>
+            <div className={style.detailContent}>
+              <div className={style.detailLabel}>Nombre</div>
+              <div className={style.detailValue}>{productData.nombre_producto || 'No definido'}</div>
             </div>
           </div>
           
           <div className={style.detailItem}>
-            <div className={style.detailLabel}>Imágenes</div>
-            <div className={style.detailValue}>{imagePreviews.length} subidas</div>
+            <div className={style.detailIcon}>
+              <IconFolder size={20} />
+            </div>
+            <div className={style.detailContent}>
+              <div className={style.detailLabel}>Categoría</div>
+              <div className={style.detailValue}>{productData.categoria || 'No definida'}</div>
+            </div>
+          </div>
+          
+          <div className={style.detailItem}>
+            <div className={style.detailIcon}>
+              <IconCheckCircle size={20} />
+            </div>
+            <div className={style.detailContent}>
+              <div className={style.detailLabel}>Estado</div>
+              <div className={style.detailValue}>
+                <span className={`${style.productStatus} ${
+                  productData.estado === 'PUBLICADO' ? style.statusPublished : 
+                  productData.estado === 'BORRADOR' ? style.statusDraft : 
+                  productData.estado === 'AGOTADO' ? style.statusOut : ''
+                }`}>
+                  {productData.estado === 'PUBLICADO' ? 'Publicado' : 
+                   productData.estado === 'BORRADOR' ? 'Borrador' : 
+                   productData.estado === 'AGOTADO' ? 'Agotado' : 'Sin definir'}
+                </span>
+              </div>
+            </div>
+          </div>
+          
+          <div className={style.detailItem}>
+            <div className={style.detailIcon}>
+              <IconPhoto size={20} />
+            </div>
+            <div className={style.detailContent}>
+              <div className={style.detailLabel}>Imágenes</div>
+              <div className={style.detailValue}>{imagePreviews.length} subidas</div>
+            </div>
           </div>
         </div>
       </div>

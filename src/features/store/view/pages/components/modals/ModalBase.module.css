@@ -97,7 +97,7 @@
 .modalError .modalIcon { color: var(--color-error); }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .modalContent {
     max-width: 100%;
   }

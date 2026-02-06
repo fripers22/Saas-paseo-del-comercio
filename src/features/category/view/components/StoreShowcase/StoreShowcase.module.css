@@ -246,7 +246,7 @@
 }
 
 /* ===== RESPONSIVE - Tablets y móviles (<768px) ===== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   /* Ocultar imagen de fachada en móviles */
   .facadeImage {
     display: none;
@@ -340,7 +340,7 @@
 }
 
 /* ===== RESPONSIVE - Móviles (<480px) ===== */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .storesLayer {
     padding: 1.5rem 0.5rem 1rem;
   }
@@ -438,7 +438,7 @@
     }
   }
   
-  @media (max-width: 768px) {
+  @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
     .navButton:active {
       transform: scale(0.95);
     }

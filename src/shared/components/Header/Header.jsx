@@ -1,5 +1,5 @@
 'use client';
-import { useUser, UserButton } from "@clerk/nextjs";
+import { useUser, UserButton, useClerk } from "@clerk/nextjs";
 import { useRouter, usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -21,6 +21,8 @@ export function Header({ onNavigate }) {
   const [hasStore, setHasStore] = useState(null); // null = no verificado, true = tiene tienda, false = no tiene
   const [checkingStore, setCheckingStore] = useState(true);
   const { isSignedIn, isLoaded, user } = useUser();
+  const { signOut } = useClerk();
+  const router = useRouter();
   const pathname = usePathname();
 
   // Montar componente en cliente para evitar SSR issues
@@ -34,6 +36,72 @@ useEffect(() => {
 
   setSearchHistory(history.slice(0, 4));
   setViewedProducts(viewed.slice(0, 4));
+}, []);
+
+// Calcular dinámicamente la altura del header para posicionar el menú móvil
+useEffect(() => {
+  let resizeTimeout;
+  let rafId;
+
+  const updateHeaderHeight = () => {
+    // Usar requestAnimationFrame para esperar al siguiente frame de renderizado
+    rafId = requestAnimationFrame(() => {
+      const headerElement = document.querySelector('.site-header');
+      if (headerElement) {
+        const height = headerElement.offsetHeight;
+        document.documentElement.style.setProperty('--header-height', `${height}px`);
+      }
+    });
+  };
+
+  // Debounce para resize: esperar a que termine de redimensionar
+  const handleResize = () => {
+    if (resizeTimeout) {
+      clearTimeout(resizeTimeout);
+    }
+    
+    // Actualizar inmediatamente (con RAF)
+    updateHeaderHeight();
+    
+    // Y después de 150ms para asegurar que el layout se estabilizó
+    resizeTimeout = setTimeout(() => {
+      updateHeaderHeight();
+    }, 150);
+  };
+
+  // Ejecutar inmediatamente
+  updateHeaderHeight();
+
+  // Ejecutar en resize con debounce
+  window.addEventListener('resize', handleResize);
+  
+  // Observer para detectar cambios en el header (cambios de clase, estructura, etc.)
+  const headerElement = document.querySelector('.site-header');
+  let observer;
+  
+  if (headerElement) {
+    observer = new MutationObserver(() => {
+      updateHeaderHeight();
+    });
+    
+    observer.observe(headerElement, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+      attributeFilter: ['class', 'style']
+    });
+  }
+
+  // Ejecutar con un pequeño delay para asegurar que el DOM esté listo
+  const timeoutId = setTimeout(updateHeaderHeight, 100);
+
+  return () => {
+    window.removeEventListener('resize', handleResize);
+    if (resizeTimeout) clearTimeout(resizeTimeout);
+    if (rafId) cancelAnimationFrame(rafId);
+    if (timeoutId) clearTimeout(timeoutId);
+    if (observer) observer.disconnect();
+  };
 }, []);
 
 
@@ -141,12 +209,15 @@ setSearchHistory(updated);
   };
 
   const toggleMenu = () => {
-    setMenuOpen(!menuOpen);
+    const newMenuState = !menuOpen;
+    setMenuOpen(newMenuState);
+    
+    // Si se está cerrando el menú móvil, asegurarse de que el dropdown de categorías también se cierre
+    // Esto se maneja automáticamente porque el CategoryDropdown se desmonta cuando menuOpen = false
   };
 
   const handleThemeToggle = () => {
     toggleTheme();
-    setMenuOpen(false);
   };
 
   const handleCreateStore = () => {
@@ -155,6 +226,19 @@ setSearchHistory(updated);
     // SIEMPRE usar window.location.href para navegación directa
     window.location.href = '/crear-tienda';
   };
+
+  const handleLogout = async () => {
+    try {
+      setMenuOpen(false);
+      // Usar signOut de Clerk directamente (más confiable que safeLogout)
+      await signOut({ redirectUrl: "/" });
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+      // Fallback: redirigir manualmente
+      window.location.href = '/';
+    }
+  };
+
     // Función para manejar el clic en Filtros
   const handleFiltrosClick = () => {
     setMenuOpen(false); // Cierra el menú móvil si está abierto
@@ -183,7 +267,6 @@ setSearchHistory(updated);
               src="/assets/brand-icons/colo.png" 
               alt="Logo Paseo del Comercio" 
               className="header-logo-img"
-              style={{ height: "40px", width: "auto" }}
             />
             <h1 className="header-logo-text">Paseo del Comercio</h1>
           </div>
@@ -445,10 +528,6 @@ setSearchHistory(updated);
         }}
         signOutOptions={{
           redirectUrl: "/",
-          callback: async () => {
-            // Usar safeLogout para evitar errores de JSON parsing
-            await safeLogout();
-          }
         }}
       >
         {hasStore === true && (
@@ -486,47 +565,79 @@ setSearchHistory(updated);
       {/* Menú desplegable para móviles - PORTAL */}
       {mounted && createPortal(
         <div className={`mobile-menu ${menuOpen ? 'mobile-menu--open' : ''}`}>
-          {/* Categorías */}
-          <div className="mobile-menu-item">
-            <CategoryDropdown />
-          </div>
+          {/* Botones de autenticación O Foto del Usuario Logueado */}
+          {!isSignedIn ? (
+            <>
+              <div className="mobile-menu-item">
+                <button className="mobile-menu-auth-btn mobile-menu-auth-btn--login" onClick={handleLoginClick}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  <span>Iniciar Sesión</span>
+                </button>
+              </div>
 
-          {/* Botón Crear Tienda - Solo si está autenticado y no tiene tienda */}
-          {isSignedIn && hasStore === false && (
-            <div className="mobile-menu-item">
-              <button className="mobile-menu-create-store-btn" onClick={handleCreateStore}>
-                <span>Crear Mi Tienda</span>
-              </button>
-            </div>
+              <div className="mobile-menu-item">
+                <button className="mobile-menu-auth-btn mobile-menu-auth-btn--register" onClick={handleLoginClick}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <line x1="19" y1="8" x2="19" y2="14"/>
+                    <line x1="22" y1="11" x2="16" y2="11"/>
+                  </svg>
+                  <span>Soy Emprendedor</span>
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="mobile-menu-item mobile-user-photo-section">
+                <div className="mobile-user-button-wrapper mobile-user-pulse">
+                  <UserButton 
+                    appearance={{ 
+                      baseTheme: isDark ? "dark" : "light",
+                      elements: { 
+                        userButtonAvatarBox: { width: '60px', height: '60px' },
+                        userButtonPopoverFooter: { display: 'none' },
+                        userPreviewMainIdentifier: {
+                          fontSize: '18px',
+                          fontWeight: '600',
+                        },
+                        userPreviewSecondaryIdentifier: {
+                          fontSize: '16px',
+                        },
+                        userMenuAction: {
+                          fontSize: '20px',
+                          padding: '16px 20px',
+                          fontWeight: '500',
+                        },
+                        userMenuActionIcon: {
+                          width: '28px',
+                          height: '28px',
+                        },
+                        userButtonPopoverContent: {
+                          backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
+                          borderColor: isDark ? "#d4af37" : "#8b5cf6",
+                        },
+                        // Ocultar botón "Administrar cuenta" en móvil
+                        userButtonPopoverActionButton__manageAccount: {
+                          display: 'none',
+                        }
+                      } 
+                    }} 
+                  />
+                </div>
+              </div>
+            </>
           )}
 
-          {/* Botones de autenticación */}
-          <div className="mobile-menu-item">
-            <button className="mobile-menu-auth-btn mobile-menu-auth-btn--login" onClick={handleLoginClick}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                <circle cx="12" cy="7" r="4"/>
-              </svg>
-              <span>Iniciar Sesión</span>
-            </button>
-          </div>
-
-          <div className="mobile-menu-item">
-            <button className="mobile-menu-auth-btn mobile-menu-auth-btn--register" onClick={handleRegisterClick}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <line x1="19" y1="8" x2="19" y2="14"/>
-                <line x1="22" y1="11" x2="16" y2="11"/>
-              </svg>
-              <span>Soy Emprendedor</span>
-            </button>
-          </div>
-
-          {/* Botón de tema */}
-          <div className="mobile-menu-item">
-            <button className="mobile-menu-theme-btn" onClick={handleThemeToggle}>
-            <div className="theme-toggle-icon">
+          {/* Botones de acciones circulares (Notificaciones y Tema) - Para todos los usuarios */}
+          <div className="mobile-menu-action-buttons">
+            <div className="mobile-menu-action-btn-wrapper">
+              <NotificationBell inMobileMenu={true} />
+            </div>
+            <button className="mobile-menu-action-btn" title="Cambiar Tema" onClick={handleThemeToggle}>
               {isDark ? (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="5"/>
@@ -544,11 +655,38 @@ setSearchHistory(updated);
                   <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                 </svg>
               )}
+            </button>
+          </div>
+
+          {/* Categorías */}
+          <div className="mobile-menu-item mobile-menu-item--lowered">
+            <CategoryDropdown inMobileMenu={true} />
+          </div>
+
+          {/* Botón Crear Tienda - Solo si está autenticado y no tiene tienda */}
+          {isSignedIn && hasStore === false && (
+            <div className="mobile-menu-item mobile-menu-item--lowered">
+              <button className="mobile-menu-create-store-btn" onClick={handleCreateStore}>
+                <span>Crear Mi Tienda</span>
+              </button>
             </div>
-            <span>{isDark ? 'Día' : 'Noche'}</span>
-          </button>
-        </div>
-        </div>,
+          )}
+
+          {/* Botón Cerrar Sesión - Solo si está autenticado */}
+          {isSignedIn && (
+            <div className="mobile-menu-item mobile-menu-item--lowered">
+              <button className="mobile-menu-logout-btn" onClick={handleLogout}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                  <polyline points="16 17 21 12 16 7"/>
+                  <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                <span>Cerrar Sesión</span>
+              </button>
+            </div>
+          )}
+
+          </div>,
         document.body
       )}
     </header>

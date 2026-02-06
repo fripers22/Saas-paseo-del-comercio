@@ -337,7 +337,10 @@ const StorePage = () => {
         <section className="store-tags-section">
           <div className="store-header-container">
             <div className="store-tags-content">
-              <h2 className="store-tags-title">Características</h2>
+              <h2 className="store-tags-title">
+                <TablerIcons.IconTag size={24} />
+                Características
+              </h2>
               <div className="tags-grid">
                 {store.tags.map((tag) => {
                   // Obtener el componente de icono desde el mapeo
@@ -370,7 +373,10 @@ const StorePage = () => {
         <div className="store-header-container">
           <div className="store-hours-content">
             <div className="store-hours-title-container">
-              <h2 className="store-hours-title">Horarios de Atención</h2>
+              <h2 className="store-hours-title">
+                <TablerIcons.IconClock size={24} />
+                Horarios de Atención
+              </h2>
             </div>
             <div className="hours-grid">
               {["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"].map((day, idx) => {
@@ -402,7 +408,10 @@ const StorePage = () => {
       <section className="store-description-section">
         <div className="store-header-container">
           <div className="store-description-content">
-            <h2 className="store-description-title">Acerca de {store.name}</h2>
+            <h2 className="store-description-title">
+              <TablerIcons.IconInfoCircle size={24} />
+              Acerca de {store.name}
+            </h2>
             {/* Información de contacto - MOVIDA ARRIBA DEL TEXTO */}
             {(store.email || store.phone) && (
               <div className="store-contact-info store-contact-info--top">
@@ -430,7 +439,10 @@ const StorePage = () => {
       <section className="store-location-section">
         <div className="store-header-container">
           <div className="store-location-content">
-            <h2 className="store-location-title">Ubicación</h2>
+            <h2 className="store-location-title">
+              <TablerIcons.IconMapPin size={24} />
+              Ubicación
+            </h2>
             <div className="store-location-address">
               <span className="location-icon">📍</span>
               <input
@@ -473,7 +485,10 @@ const StorePage = () => {
       {/* Sección de productos destacados */}
       <section className="store-featured-section">
         <div className="store-header-container">
-          <h2 className="featured-section-title">Productos Destacados</h2>
+          <h2 className="featured-section-title">
+            <TablerIcons.IconStar size={24} />
+            Productos Destacados
+          </h2>
           <div className="featured-slider-container">
             <button 
               className="featured-arrow featured-arrow--left" 

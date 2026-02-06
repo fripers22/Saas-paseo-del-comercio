@@ -34,7 +34,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .scrollHint {
     display: flex;
   }
@@ -47,7 +47,7 @@
 }
 
 /* Mobile: Una sola tarjeta a la vez con scroll horizontal */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .storesGrid {
     display: flex;
     overflow-x: auto;
@@ -219,7 +219,7 @@
   color: var(--color-text-secondary-dark, #c0bfbc);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .storesGrid {
     grid-template-columns: 1fr;
     display: flex;

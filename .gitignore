@@ -44,3 +44,7 @@ next-env.d.ts
 # Environment
 .env*.local
 .env
+
+# Archivos de documentación interna (no subir a GitHub)
+AGENTS.md
+NEXTJS16_REACT19_BEST_PRACTICES.md

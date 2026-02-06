@@ -90,7 +90,17 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   // Estado para el botón de compartir
   const [copied, setCopied] = React.useState(false);
   
+  // 🔍 DEBUG: Log para diagnóstico móvil
+  console.log('🔍 ProductInfo Debug:', {
+    hasProduct: !!product,
+    productId: product?.id,
+    showOnlyBasicInfo,
+    showOnlyTabs,
+    productData: product
+  });
+  
 if (!product || !product.id) {
+  console.log('❌ ProductInfo: No product o no product.id');
   return null;
 }
 
@@ -122,14 +132,23 @@ if (!product || !product.id) {
     tienda
   } = product;
 
-  // ⛔ NO renderizar hasta que el producto esté completamente cargado
-if (
-  (!nombre_producto && !name) ||
-  (precio_base === undefined && price === undefined) ||
-  (cantidad === undefined && stock === undefined)
-) {
-  return null; // o un skeleton si quieres
-}
+  // ✅ Validación suavizada: advertir pero continuar renderizando
+  if (!showOnlyBasicInfo) {
+    if (
+      (!nombre_producto && !name) ||
+      (precio_base === undefined && price === undefined) ||
+      (cantidad === undefined && stock === undefined)
+    ) {
+      console.warn('⚠️ ProductInfo: Datos incompletos - renderizando con valores por defecto', {
+        hasNombre: !!(nombre_producto || name),
+        hasPrecio: precio_base !== undefined || price !== undefined,
+        hasCantidad: cantidad !== undefined || stock !== undefined
+      });
+      // Continuar con renderizado en lugar de return null
+    }
+  } else {
+    console.log('✅ ProductInfo: Modo básico (móvil) - saltando validación estricta');
+  }
 
   
   // Usar la nomenclatura disponible (prioridad a snake_case)
@@ -495,6 +514,13 @@ const productStock = cantidad ?? stock ?? null;
 
   // Si showOnlyBasicInfo es true, solo mostrar la información de precio, stock y WhatsApp
   if (showOnlyBasicInfo) {
+    console.log('✅ Renderizando modo básico (móvil)', {
+      productName,
+      productPrice,
+      productStock,
+      storeName: product.tienda?.nombre || product.tienda?.nombre_tienda
+    });
+    
     return (
       <div className="product-info" style={{ 
         display: 'flex',
@@ -506,7 +532,6 @@ const productStock = cantidad ?? stock ?? null;
         {/* CONTENEDOR DE INFORMACIÓN RÁPIDA */}
         <div style={{
           backgroundColor: isDark ? 'var(--color-bg-secondary)' : '#ffffff',
-          padding: '24px',
           borderRadius: '0',
           border: 'none',
           boxShadow: 'none',
@@ -524,7 +549,6 @@ const productStock = cantidad ?? stock ?? null;
           }}>
             <h2 className="product-info-title" style={{ 
               marginBottom: '0',
-              fontSize: '30px',
               color: isDark ? '#ffffff' : '#1f1f1f',
               lineHeight: '1.3',
               wordBreak: 'break-word',
@@ -540,21 +564,20 @@ const productStock = cantidad ?? stock ?? null;
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '20px 20px',
-            marginBottom: '20px',
-            marginTop: '12px',
+            padding: '12px 8px',
+            marginBottom: '8px',
+            marginTop: '6px',
             gap: '6px'
           }}>
             {/* Precio Anterior */}
           {productOriginalPrice > productPrice && (
-
               <div style={{ 
                 fontSize: '18px', 
                 color: '#9ca3af',
                 textDecoration: 'line-through',
                 fontWeight: 500
               }}>
-               {Number(productOriginalPrice).toLocaleString('es-CO')}
+                COP ${Number(productOriginalPrice).toLocaleString('es-CO')}
               </div>
             )}
             
@@ -566,14 +589,14 @@ const productStock = cantidad ?? stock ?? null;
               flexWrap: 'wrap',
               justifyContent: 'center'
             }}>
-              {/* Precio Actual */}
+              {/* Precio Actual - Siempre visible */}
 <div style={{
-  fontSize: '38px',
+  fontSize: '32px',
   fontWeight: 800,
-  color: isDark ? '#25D366' : '#10b981',
+  color: productPrice > 0 ? (isDark ? '#25D366' : '#10b981') : (isDark ? '#9ca3af' : '#6b7280'),
   fontVariantNumeric: 'tabular-nums',
 }}>
-{productPrice.toLocaleString('es-CO')}
+{productPrice > 0 ? `$ ${productPrice.toLocaleString('es-CO')}` : 'Precio no disponible'}
 </div>
 
               {/* Badge de Descuento */}
@@ -593,43 +616,45 @@ const productStock = cantidad ?? stock ?? null;
             </div>
           </div>
 
-          {/* Indicador de stock */}
-          {productStock !== null && (
-            <div style={{
+          {/* Indicador de stock - Siempre visible */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '10px',
+            marginBottom: '20px',
+            fontWeight: 600,
+            fontSize: '15px',
+            width: '100%',
+            color: productStock === null
+              ? (isDark ? '#9ca3af' : '#6b7280')
+              : isOutOfStock
+              ? '#ef4444'
+              : isLowStock
+              ? '#f59e0b'
+              : '#22c55e'
+          }}>
+            {/* Icono animado */}
+            <span style={{
+              fontSize: '20px',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-              marginBottom: '20px',
-              fontWeight: 600,
-              fontSize: '15px',
-              width: '100%',
-              color: isOutOfStock
-                ? '#ef4444'
-                : isLowStock
-                ? '#f59e0b'
-                : '#22c55e'
+              animation: isLowStock && productStock !== null ? 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite' : 'none'
             }}>
-              {/* Icono animado */}
-              <span style={{
-                fontSize: '20px',
-                display: 'flex',
-                alignItems: 'center',
-                animation: isLowStock ? 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite' : 'none'
-              }}>
-                {isOutOfStock ? '❌' : isLowStock ? '⚠️' : '✓'}
-              </span>
-              
-              {/* Texto del stock */}
-              <span>
-                {isOutOfStock 
-                  ? 'Producto agotado' 
-                  : isLowStock 
-                  ? `¡Últimas ${productStock} unidades!`
-                  : `${productStock.toLocaleString('es-ES')} unidades disponibles`}
-              </span>
-            </div>
-          )}
+              {productStock === null ? 'ℹ️' : isOutOfStock ? '❌' : isLowStock ? '⚠️' : '✓'}
+            </span>
+            
+            {/* Texto del stock */}
+            <span>
+              {productStock === null
+                ? 'Stock no disponible'
+                : isOutOfStock 
+                ? 'Producto agotado' 
+                : isLowStock 
+                ? `¡Últimas ${productStock} unidades!`
+                : `${productStock.toLocaleString('es-ES')} unidades disponibles`}
+            </span>
+          </div>
           
           {/* Animación para stock bajo */}
           <style jsx>{`
@@ -720,7 +745,7 @@ const productStock = cantidad ?? stock ?? null;
   const phoneNumber = match ? match[1] : null;
 
   if (!phoneNumber) {
-    alert('La tienda no tiene WhatsApp configurado correctamedsadsante');
+    toast.error('La tienda no tiene WhatsApp configurado correctamente');
     return;
   }
 
@@ -967,7 +992,7 @@ const productStock = cantidad ?? stock ?? null;
                 Síguenos en redes sociales
               </p>
 
-              {/* Botones de Redes Sociales */}
+              {/* Botones de Redes Sociales - Solo activas */}
               <div style={{
                 display: 'flex',
                 gap: '16px',
@@ -1153,7 +1178,7 @@ const productStock = cantidad ?? stock ?? null;
             }}>
               {/* Descripción */}
               {descripcion && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1182,7 +1207,7 @@ const productStock = cantidad ?? stock ?? null;
 
               {/* Especificaciones */}
               {detalles_adicionales && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1219,7 +1244,7 @@ const productStock = cantidad ?? stock ?? null;
               
               {/* Información Destacada - Todas las etiquetas */}
               {simpleTags && simpleTags.length > 0 && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1302,7 +1327,7 @@ const productStock = cantidad ?? stock ?? null;
 
               {/* Detalles Adicionales */}
               {customDetails && customDetails.length > 0 && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 

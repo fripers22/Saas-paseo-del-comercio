@@ -51,7 +51,7 @@
 }
 
 /* En móvil, usar las variables móviles si existen */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .hero-fullscreen {
     --zoom-origin-x: var(--ref-mobile-x, 50%);
     --zoom-origin-y: var(--ref-mobile-y, 50%);

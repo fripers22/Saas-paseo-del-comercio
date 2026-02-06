@@ -12,9 +12,11 @@ export const LocationSection = ({
   return (
     <div className={styles["location-section"]}>
       <div className={styles["location-header"]}>
-        <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <IconMapPin size={20} />
-          donde estamos?
+        <h3>
+          <span className={styles['title-content']}>
+            <IconMapPin size={20} />
+            <span>¿Dónde estamos?</span>
+          </span>
         </h3>
         <div 
           className={styles["location-toggle"]}

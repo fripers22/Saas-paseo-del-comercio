@@ -29,82 +29,23 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErr
   };
   return (
     <div className={styles["form-section"]}>
-      <h2>
-        <IconBrandWhatsapp size={24} style={{ marginRight: '10px' }} />
-        Redes Sociales (WhatsApp requerido)
-      </h2>
+      <div className={styles["section-header"]}>
+        <h2>
+          <span className={styles['title-content']}>
+            <IconBrandWhatsapp size={24} />
+            <span>Redes Sociales</span>
+          </span>
+        </h2>
+        <span className={styles["whatsapp-required"]}>WhatsApp requerido</span>
+      </div>
       <p className={styles["section-subtitle"]}>Conecta tus redes sociales para que los clientes puedan seguirte</p>
       
-      <div className={styles["form-group"]}>
-        <div className={styles["social-input"]}>
-          <div className={styles["social-prefix"]}>
-            <span className={styles["social-logo"] + " " + styles["facebook"]}></span>
-            <span>Facebook</span>
-          </div>
-          <input
-            type="text"
-            id="facebook"
-            name="facebook"
-            value={storeData.socialMedia.facebook}
-            onChange={handleSocialMediaChange}
-            placeholder="https://facebook.com/tu-pagina"
-            maxLength={200}
-          />
-        </div>
-        <small className={styles["form-help"]}>URL completa de tu página de Facebook</small>
+      {/* WhatsApp PRIMERO */}
+      <div className={styles["social-label"]}>
+        <IconBrandWhatsapp size={24} style={{ color: '#25D366' }} />
+        <span>WhatsApp <span style={{color: '#e74c3c', fontWeight: 'bold'}}>*</span></span>
       </div>
-
       <div className={styles["form-group"]}>
-        <div className={styles["social-input"]}>
-          <div className={styles["social-prefix"]}>
-            <span className={styles["social-logo"] + " " + styles["instagram"]}></span>
-            <span>Instagram</span>
-          </div>
-          <input
-            type="text"
-            id="instagram"
-            name="instagram"
-            value={storeData.socialMedia.instagram}
-            onChange={handleSocialMediaChange}
-            placeholder="https://instagram.com/tu_usuario"
-            maxLength={200}
-          />
-        </div>
-        <small className={styles["form-help"]}>URL completa de tu perfil de Instagram</small>
-      </div>
-
-      <div className={styles["form-group"]}>
-        <div className={styles["social-input"]}>
-          <div className={styles["social-prefix"]}>
-            <span className={styles["social-logo"] + " " + styles["tiktok"]}></span>
-            <span>TikTok</span>
-          </div>
-          <input
-            type="text"
-            id="tiktok"
-            name="tiktok"
-            value={storeData.socialMedia.tiktok}
-            onChange={handleSocialMediaChange}
-            placeholder="https://tiktok.com/@tu_usuario"
-            maxLength={200}
-          />
-        </div>
-        <small className={styles["form-help"]}>URL completa de tu perfil de TikTok</small>
-      </div>
-
-      <div className={styles["form-group"]}>
-        <label htmlFor="whatsapp" style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
-          gap: '8px',
-          marginBottom: '8px',
-          fontSize: 'var(--font-size-base)',
-          fontWeight: 'var(--font-weight-medium)'
-        }}>
-          <IconBrandWhatsapp size={20} />
-          WhatsApp <span style={{color: '#e74c3c', fontWeight: 'bold'}}>*</span>
-        </label>
-
         <PhoneInput
           value={storeData.socialMedia.whatsapp}
           onChange={(value) => handleSocialMediaChange({ target: { name: 'whatsapp', value } })}
@@ -113,58 +54,112 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErr
           error={fieldErrors.whatsapp || (whatsappValidation.valid === false ? whatsappValidation.error : '')}
           showValidation={true}
         />
+        <small className={styles["form-help"]}>Número completo con código de país (ej: +57 1234567890)</small>
+      </div>
 
-        {/* Botón de verificación */}
-        {whatsappValidation.valid && whatsappValidation.url && (
-          <button
-            type="button"
-            onClick={handleTestWhatsApp}
-            style={{
-              marginTop: '8px',
-              background: 'var(--color-accent-primary)',
-              border: 'none',
-              borderRadius: 'var(--radius-md)',
-              padding: '8px 16px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              color: 'white',
-              fontSize: '0.9rem',
-              transition: 'all 0.2s ease',
-              fontWeight: 'var(--font-weight-medium)'
-            }}
-            onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-1px)'}
-            onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}
-            title="Probar enlace de WhatsApp"
-          >
-            <IconExternalLink size={16} />
-            Probar WhatsApp
-          </button>
-        )}
-        
-        {/* Advertencia sobre WhatsApp Business */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'start',
-          gap: '8px',
-          marginTop: '10px',
-          padding: '12px',
-          backgroundColor: 'var(--color-warning, #fff3cd)',
-          border: '1px solid var(--color-warning, #ffc107)',
-          borderRadius: 'var(--radius-md)',
-          fontSize: '0.9rem',
-          lineHeight: '1.4'
-        }}>
-          <IconAlertTriangle size={20} color="#f5a623" style={{ flexShrink: 0, marginTop: '2px' }} />
-          <div>
-            <strong style={{ color: 'var(--color-text-primary, #1a1a1a)' }}>Recomendación importante:</strong>
-            <p style={{ margin: '4px 0 0 0', color: 'var(--color-text-primary, #1a1a1a)' }}>
-              Utiliza <strong>WhatsApp Business</strong> para evitar bloqueos de tu cuenta personal por parte de META. 
-              WhatsApp Business está diseñado para uso comercial y ofrece mejores herramientas para atención al cliente.
-            </p>
-          </div>
-        </div>
+      {/* Botón de verificación */}
+      {whatsappValidation.valid && whatsappValidation.url && (
+        <button
+          type="button"
+          onClick={handleTestWhatsApp}
+          style={{
+            marginBottom: '16px',
+            background: 'var(--color-accent-primary)',
+            border: 'none',
+            borderRadius: 'var(--radius-md)',
+            padding: '10px 18px',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            color: 'white',
+            fontSize: '0.95rem',
+            transition: 'all 0.2s ease',
+            fontWeight: 'var(--font-weight-medium)'
+          }}
+          onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
+          onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+          title="Probar enlace de WhatsApp"
+        >
+          <IconExternalLink size={16} />
+          Probar WhatsApp
+        </button>
+      )}
+      
+      {/* Advertencia sobre WhatsApp Business */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'start',
+        gap: '10px',
+        marginBottom: '28px',
+        padding: '10px 12px',
+        backgroundColor: '#ffd700',
+        border: '2px solid #ffd700',
+        borderRadius: 'var(--radius-md)',
+        fontSize: '0.85rem',
+        lineHeight: '1.35'
+      }}>
+        <IconAlertTriangle size={16} color="#dc3545" style={{ flexShrink: 0, marginTop: '3px' }} />
+        <p style={{ margin: '0', color: '#dc3545', fontWeight: 'bold' }}>
+          <strong>Tip:</strong> Usa <strong>WhatsApp Business</strong> para evitar bloqueos y tener mejor atención al cliente.
+        </p>
+      </div>
+
+      {/* Facebook */}
+      <div className={styles["social-label"]}>
+        <span className={styles["social-logo"] + " " + styles["facebook"]}></span>
+        <span>Facebook</span>
+      </div>
+      <div className={styles["form-group"]}>
+        <input
+          type="text"
+          id="facebook"
+          name="facebook"
+          value={storeData.socialMedia.facebook}
+          onChange={handleSocialMediaChange}
+          placeholder="https://facebook.com/tu-pagina"
+          maxLength={200}
+          className={styles["full-width-input"]}
+        />
+        <small className={styles["form-help"]}>URL completa de tu página de Facebook</small>
+      </div>
+
+      {/* Instagram */}
+      <div className={styles["social-label"]}>
+        <span className={styles["social-logo"] + " " + styles["instagram"]}></span>
+        <span>Instagram</span>
+      </div>
+      <div className={styles["form-group"]}>
+        <input
+          type="text"
+          id="instagram"
+          name="instagram"
+          value={storeData.socialMedia.instagram}
+          onChange={handleSocialMediaChange}
+          placeholder="https://instagram.com/tu_usuario"
+          maxLength={200}
+          className={styles["full-width-input"]}
+        />
+        <small className={styles["form-help"]}>URL completa de tu perfil de Instagram</small>
+      </div>
+
+      {/* TikTok */}
+      <div className={styles["social-label"]}>
+        <span className={styles["social-logo"] + " " + styles["tiktok"]}></span>
+        <span>TikTok</span>
+      </div>
+      <div className={styles["form-group"]}>
+        <input
+          type="text"
+          id="tiktok"
+          name="tiktok"
+          value={storeData.socialMedia.tiktok}
+          onChange={handleSocialMediaChange}
+          placeholder="https://tiktok.com/@tu_usuario"
+          maxLength={200}
+          className={styles["full-width-input"]}
+        />
+        <small className={styles["form-help"]}>URL completa de tu perfil de TikTok</small>
       </div>
     </div>
   );

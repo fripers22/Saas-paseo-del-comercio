@@ -102,7 +102,7 @@ justify-content: center;
 }
 
 /* ===== RESPONSIVE - Tablets (768px - 1024px) ===== */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .category-header {
     min-height: 280px;
     padding: 3.5rem 1.5rem;
@@ -125,7 +125,7 @@ justify-content: center;
 }
 
 /* ===== RESPONSIVE - Tablets pequeñas (640px - 768px) ===== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .category-header {
     min-height: 220px;
     padding: 3rem 1rem;

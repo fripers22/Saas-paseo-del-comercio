@@ -1159,7 +1159,7 @@
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .details-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1308,7 +1308,7 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .create-product-modal-overlay {
     padding: 0;
   }
@@ -1357,7 +1357,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .tag-input-group {
     flex-direction: column;
   }
@@ -1494,7 +1494,7 @@
 /* El botón ahora se posiciona correctamente dentro del flujo flex de .modal-header-actions */
 
 /* Responsive para modal completo */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .create-product-modal-container-full {
     max-width: 90%;
     max-height: 90vh;
@@ -1517,7 +1517,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .create-product-modal-overlay {
     padding: 0;
     align-items: flex-start;

@@ -14,6 +14,7 @@ const PlazaCard = ({
   image,
   name,
   backgroundImage,
+  isOrganization = false,
 }) => {
   const { isDark } = useTheme();
   const isClickable = onClick !== undefined;
@@ -117,9 +118,10 @@ const PlazaCard = ({
 
   return (
     <div
-      className={`plaza-card ${className}`}
+      className={`plaza-card ${className} ${isOrganization ? 'organization-card' : ''}`}
       onClick={isClickable ? onClick : undefined}
       data-plaza-id={id}
+      data-organization={isOrganization ? "true" : "false"}
       role={isClickable ? "button" : undefined}
       tabIndex={isClickable ? 0 : -1}
       onKeyDown={
@@ -209,7 +211,7 @@ const PlazaCard = ({
         {/* Texto de la plaza - en desktop y mobile */}
         {name && (
           <div className="plaza-card-text">
-            <div className="plaza-card-subtitle">Plaza de</div>
+            <div className="plaza-card-subtitle">{isOrganization ? "Organizaci\u00f3n" : "Plaza de"}</div>
             <div className="plaza-card-title">{name}</div>
           </div>
         )}

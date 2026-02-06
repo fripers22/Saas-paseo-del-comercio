@@ -511,7 +511,7 @@
 }
 
 /* 📱 RESPONSIVE PARA MODALES */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .product-modal-responsive {
     margin: 0.5rem;
     padding: 1.5rem;

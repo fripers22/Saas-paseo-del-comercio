@@ -324,7 +324,7 @@
 }
 
 /* 📱 RESPONSIVE */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .dashboard-header-content {
     padding: var(--dashboard-spacing-md) var(--dashboard-spacing-lg);
     gap: var(--dashboard-spacing-md);
@@ -335,7 +335,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .dashboard-header-content {
     padding: var(--dashboard-spacing-md);
     gap: var(--dashboard-spacing-sm);
@@ -366,7 +366,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .dashboard-header-content {
     gap: var(--dashboard-spacing-xs);
   }

@@ -144,8 +144,11 @@ body {
     margin: 0;
     padding: 0;
     width: 100%;
+    height: auto;
     min-height: 100vh;
     background: var(--color-bg-primary);
+    display: flex;
+    flex-direction: column;
 }
 
 /* ========================================================================
@@ -174,7 +177,7 @@ body:has(.category-page) #__next {
 /* ==========================================================================
    📱 SCROLL MÓVILES (por defecto habilitado)
    ========================================================================== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
     /* Eliminar todos los efectos de focus en móviles */
     *:focus,
     *:focus-visible,
@@ -208,9 +211,12 @@ body:has(.category-page) #__next {
     }
 
     #__next {
+        height: auto;
         min-height: 100vh;
         overflow: visible;
         overscroll-behavior: none;
+        display: flex;
+        flex-direction: column;
     }
 
     /* ========================================================================
@@ -440,6 +446,84 @@ body:not(:has(.login-container)) header {
     background: #000000 !important;
     border-top: 1px solid #333333 !important;
     color: #666666 !important;
+}
+
+/* ==========================================================================
+   � ULTRA-WIDE DESKTOP (1920px+) - AUMENTAR DROPDOWN PERFIL 40%
+   ========================================================================== */
+@media (min-width: 1920px) {
+  .cl-userButtonPopoverCard {
+    width: auto !important;
+    min-width: 437px !important; /* ~260px × 1.68 */
+    border-radius: 20.16px !important; /* 12px × 1.68 */
+    padding: 13.44px !important; /* 8px × 1.68 */
+  }
+
+  .cl-userPreview {
+    padding: 26.88px 23.52px !important; /* 16px/14px × 1.68 */
+    border-radius: 13.44px !important; /* 8px × 1.68 */
+  }
+
+  .cl-userButtonAvatarBox,
+  .cl-avatarBox {
+    width: 84px !important; /* ~50px × 1.68 */
+    height: 84px !important;
+  }
+
+  .cl-userPreviewMainIdentifier {
+    font-size: 26.88px !important; /* 16px × 1.68 */
+  }
+
+  .cl-userPreviewSecondaryIdentifier {
+    font-size: 21.84px !important; /* 13px × 1.68 */
+  }
+
+  .cl-userButtonPopoverActionButton {
+    padding: 20.16px !important; /* 12px × 1.68 */
+    border-radius: 11.76px !important; /* 7px × 1.68 */
+    gap: 20.16px !important; /* 12px × 1.68 */
+  }
+
+  .cl-userButtonPopoverActionButtonIcon {
+    width: 30.24px !important; /* 18px × 1.68 */
+    height: 30.24px !important;
+  }
+
+  .cl-userButtonPopoverActionButtonIcon svg {
+    width: 30.24px !important;
+    height: 30.24px !important;
+  }
+
+  .cl-userButtonPopoverActionButtonText {
+    font-size: 23.52px !important; /* 14px × 1.68 */
+  }
+
+  .cl-userButtonPopoverFooter {
+    padding: 20.16px !important; /* 12px × 1.68 */
+    border-radius: 0 0 20.16px 20.16px !important; /* 12px × 1.68 */
+  }
+
+  .cl-userButtonPopoverFooter * {
+    font-size: 18.48px !important; /* 11px × 1.68 */
+  }
+
+  /* Separadores entre botones */
+  .cl-userButtonPopoverActions {
+    gap: 6.72px !important; /* 4px × 1.68 */
+  }
+}
+
+/* ==========================================================================
+   �📱 OCULTAR BOTÓN "Administrar cuenta" EN MÓVIL
+   ========================================================================== */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  /* Ocultar botón "Administrar cuenta" en vista móvil */
+  .cl-userButtonPopoverActionButton[data-id="manageAccount"],
+  .cl-userButtonPopoverActionButton__manageAccount,
+  .cl-menuItem[data-id="manageAccount"],
+  button[data-id="manageAccount"] {
+    display: none !important;
+  }
 }
 
 /* 8. ASEGURAR QUE NO HAY GRADIENTES */
