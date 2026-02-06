@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useTheme } from '../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../shared/components/Notifications';
 // CSS importado en _app.jsx
@@ -10,7 +10,19 @@ const DashboardResponsiveHeader = ({
   isMobileMenuOpen = false 
 }) => {
   const [search, setSearch] = useState("");
+  const [isMobile, setIsMobile] = useState(false);
   const { theme, toggleTheme, isDark } = useTheme();
+
+  // Detectar si está en móvil
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 1024);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -85,7 +97,7 @@ const DashboardResponsiveHeader = ({
 
         {/* Acciones 25% */}
         <div className="dashboard-header-actions-mobile">
-          <NotificationBell />
+          <NotificationBell useFullscreenModal={isMobile} />
           <button 
             className="dashboard-action-btn-mobile dashboard-theme-toggle" 
             title={isDark ? "Modo claro" : "Modo oscuro"}

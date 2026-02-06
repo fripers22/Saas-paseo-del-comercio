@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconTag, IconFolder, IconCheckCircle, IconPhoto } from '@tabler/icons-react';
+import { IconTag, IconFolder, IconPhoto } from '@tabler/icons-react';
 import style from './SummarySection.module.css';
 
 const SummarySection = ({
@@ -73,7 +73,7 @@ const SummarySection = ({
           
           <div className={style.detailItem}>
             <div className={style.detailIcon}>
-              <IconCheckCircle size={20} />
+              ✓
             </div>
             <div className={style.detailContent}>
               <div className={style.detailLabel}>Estado</div>

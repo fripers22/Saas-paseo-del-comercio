@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@clerk/nextjs';
 import {
@@ -805,15 +805,15 @@ export const useProductForm = (initialProduct = null) => {
   };
 
   // Funciones auxiliares
-  const fillExampleData = () => {
+  const fillExampleData = useCallback(() => {
     setProductData(exampleProductData);
     setSimpleTags(exampleSimpleTags);
     setCustomDetails(exampleCustomDetails);
     setNextDetailId(4);
     setImagePreviews([]);
-  };
+  }, []);
 
-  const clearForm = () => {
+  const clearForm = useCallback(() => {
     setProductData(initialProductData);
     setSimpleTags([]);
     setCustomDetails([]);
@@ -824,7 +824,7 @@ export const useProductForm = (initialProduct = null) => {
     setNextDetailId(1);
     setImagePreviews([]);
     setShowClearFormModal(false);
-  };
+  }, []);
 
   const handleGoToDashboard = () => {
     setShowSuccessModal(false);
