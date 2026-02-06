@@ -16,6 +16,8 @@ import { usePlazoletas } from "../../../../shared/context/PlazoletasContext";
 import { mapCategoriesToPlazas } from "../../../../shared/data/Plazoletas/categoryIcons";
 import { useUser } from "@clerk/nextjs";
 import { IconStairsUp, IconStairsDown } from '@tabler/icons-react';
+import IntroductionView from "../components/IntroductionView";
+import WelcomeModal from "../components/WelcomeModal";
 import styles from "./FloorNavButtons.module.css";
 
 const HomePage = () => {
@@ -46,6 +48,17 @@ const HomePage = () => {
   const [moveDirection, setMoveDirection] = useState('down'); // 'up' o 'down'
   const [showElevator, setShowElevator] = useState(false); // Visibilidad del ascensor
   const [showPulse, setShowPulse] = useState(true); // Palpito inicial en botones
+  const [showIntro, setShowIntro] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return sessionStorage.getItem('intro_completed') !== 'true';
+  }); // Vista de introducción (solo la primera vez por sesión)
+
+  const handleIntroComplete = () => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('intro_completed', 'true');
+    }
+    setShowIntro(false);
+  };
 
   // Usar context para cargar plazoletas
   const {
@@ -551,7 +564,7 @@ const HomePage = () => {
       ? "linear-gradient(180deg, rgba(20, 20, 20, 0.75) 0%, rgba(10, 10, 10, 0.85) 100%)"
       : "linear-gradient(180deg, rgba(245, 245, 245, 0.95) 0%, rgba(235, 235, 235, 0.98) 100%)",
     border: isDark 
-      ? "1px solid rgba(244, 197, 66, 0.55)"
+      ? "1px solid rgba(245, 158, 11, 0.55)"
       : "1px solid rgba(244, 197, 66, 0.35)",
     boxShadow: isDark
       ? "0 18px 40px rgba(0, 0, 0, 0.35)"
@@ -564,25 +577,34 @@ const HomePage = () => {
     width: isIphoneSE ? "64px" : "76px",
     height: isIphoneSE ? "64px" : "76px",
     borderRadius: "10px",
-    backgroundColor: isActive ? "#f4c542" : "#B8941F",
+    backgroundColor: isActive ? (isDark ? "#fbbf24" : "#f4c542") : (isDark ? "#b8860b" : "#B8941F"),
     border: isActive ? "2px solid rgba(255, 255, 255, 0.25)" : "2px solid rgba(255, 255, 255, 0.08)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     fontSize: isIphoneSE ? "22px" : "26px",
     fontWeight: "700",
+    fontFamily: "'OptimaLocal', 'Optima', 'Times New Roman', serif",
     color: isActive ? "#000000" : "#2b2b2b",
     opacity: isActive ? 1 : 0.6,
     boxShadow: isMobile ? "none" : (isActive
       ? "0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.6)"
       : "0 2px 8px rgba(0, 0, 0, 0.2)"),
     background: isActive
-      ? "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)"
-      : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)",
+      ? (isDark ? "linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)" : "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)")
+      : (isDark ? "linear-gradient(135deg, #b8860b 0%, #9a7210 100%)" : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)"),
   });
 
   return (
     <div style={containerStyle} className="hero-fullscreen home-page">
+      {/* Vista de introducción - Aparece siempre al cargar */}
+      {showIntro && (
+        <IntroductionView onComplete={handleIntroComplete} />
+      )}
+
+      {/* Modal de bienvenida - Solo aparece después de cerrar la intro */}
+      {!showIntro && <WelcomeModal onClose={() => {}} />}
+
       {/* Header global sincronizado con ThemeContext */}
       <Header />
 
@@ -597,7 +619,9 @@ const HomePage = () => {
             style={{
               width: "2px",
               height: isIphoneSE ? "16px" : "20px",
-              background: "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
+              background: isDark 
+                ? "linear-gradient(to bottom, rgba(245, 158, 11, 0.6), rgba(245, 158, 11, 0.2))"
+                : "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
               borderRadius: "999px",
             }}
           />
@@ -608,7 +632,7 @@ const HomePage = () => {
               borderRadius: "50%",
               background: "#ffffff",
               border: isDark 
-                ? "1px solid rgba(244, 197, 66, 0.35)"
+                ? "1px solid rgba(245, 158, 11, 0.35)"
                 : "1px solid rgba(244, 197, 66, 0.5)",
               display: "flex",
               alignItems: "center",
@@ -630,7 +654,9 @@ const HomePage = () => {
             style={{
               width: "2px",
               height: isIphoneSE ? "16px" : "20px",
-              background: "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
+              background: isDark 
+                ? "linear-gradient(to bottom, rgba(245, 158, 11, 0.6), rgba(245, 158, 11, 0.2))"
+                : "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
               borderRadius: "999px",
             }}
           />
@@ -654,13 +680,14 @@ const HomePage = () => {
               width: isMobile ? "44px" : (isCompactDesktop ? "48px" : "60px"),
               height: isMobile ? "44px" : (isCompactDesktop ? "48px" : "60px"),
               borderRadius: isMobile ? "6px" : "6px",
-              backgroundColor: pisoActual === 2 ? "#f4c542" : "#B8941F",
+              backgroundColor: pisoActual === 2 ? (isDark ? "#fbbf24" : "#f4c542") : (isDark ? "#b8860b" : "#B8941F"),
               border: `2px solid transparent`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: isMobile ? "16px" : (isCompactDesktop ? "18px" : "22px"),
               fontWeight: "700",
+              fontFamily: "'OptimaLocal', 'Optima', 'Times New Roman', serif",
               color: pisoActual === 2 ? "#000000" : "#2b2b2b",
               transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
               cursor: pisoActual === 2 ? "not-allowed" : "pointer",
@@ -671,8 +698,8 @@ const HomePage = () => {
                 : "0 2px 6px rgba(0, 0, 0, 0.2)",
               position: "relative",
               background: pisoActual === 2 
-                ? "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)" 
-                : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)",
+                ? (isDark ? "linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)" : "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)") 
+                : (isDark ? "linear-gradient(135deg, #b8860b 0%, #9a7210 100%)" : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)"),
             }}
             onClick={undefined}
             title="Piso 2"
@@ -696,7 +723,9 @@ const HomePage = () => {
               style={{
                 width: "2px",
                 height: "1px",
-                background: `linear-gradient(to bottom, rgba(244, 197, 66, 0.5), rgba(244, 197, 66, 0.2))`,
+                background: isDark 
+                  ? `linear-gradient(to bottom, rgba(245, 158, 11, 0.5), rgba(245, 158, 11, 0.2))`
+                  : `linear-gradient(to bottom, rgba(244, 197, 66, 0.5), rgba(244, 197, 66, 0.2))`,
               }}
             />
           ) : showElevator ? (
@@ -705,7 +734,9 @@ const HomePage = () => {
                 style={{
                   width: "2px",
                   height: isCompactDesktop ? "12px" : "16px",
-                  background: "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
+                  background: isDark 
+                    ? "linear-gradient(to bottom, rgba(245, 158, 11, 0.6), rgba(245, 158, 11, 0.2))"
+                    : "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
                   borderRadius: "999px",
                 }}
               />
@@ -715,7 +746,9 @@ const HomePage = () => {
                   height: isCompactDesktop ? "32px" : "40px",
                   borderRadius: "50%",
                   background: "#ffffff",
-                  border: "1px solid rgba(244, 197, 66, 0.35)",
+                  border: isDark 
+                    ? "1px solid rgba(245, 158, 11, 0.35)"
+                    : "1px solid rgba(244, 197, 66, 0.35)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -737,7 +770,9 @@ const HomePage = () => {
                 style={{
                   width: "2px",
                   height: isCompactDesktop ? "12px" : "16px",
-                  background: "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
+                  background: isDark 
+                    ? "linear-gradient(to bottom, rgba(245, 158, 11, 0.6), rgba(245, 158, 11, 0.2))"
+                    : "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
                   borderRadius: "999px",
                 }}
               />
@@ -747,7 +782,9 @@ const HomePage = () => {
               style={{
                 width: "2px",
                 height: "32px",
-                background: "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
+                background: isDark 
+                  ? "linear-gradient(to bottom, rgba(245, 158, 11, 0.6), rgba(245, 158, 11, 0.2))"
+                  : "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
                 borderRadius: "999px",
               }}
             />
@@ -760,13 +797,14 @@ const HomePage = () => {
               width: isMobile ? "44px" : (isCompactDesktop ? "48px" : "60px"),
               height: isMobile ? "44px" : (isCompactDesktop ? "48px" : "60px"),
               borderRadius: isMobile ? "6px" : "6px",
-              backgroundColor: pisoActual === 1 ? "#f4c542" : "#B8941F",
+              backgroundColor: pisoActual === 1 ? (isDark ? "#fbbf24" : "#f4c542") : (isDark ? "#b8860b" : "#B8941F"),
               border: `2px solid transparent`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: isMobile ? "16px" : (isCompactDesktop ? "18px" : "22px"),
               fontWeight: "700",
+              fontFamily: "'OptimaLocal', 'Optima', 'Times New Roman', serif",
               color: pisoActual === 1 ? "#000000" : "#2b2b2b",
               transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
               cursor: pisoActual === 1 ? "not-allowed" : "pointer",
@@ -777,8 +815,8 @@ const HomePage = () => {
                 : "0 2px 6px rgba(0, 0, 0, 0.2)",
               position: "relative",
               background: pisoActual === 1 
-                ? "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)" 
-                : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)",
+                ? (isDark ? "linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)" : "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)") 
+                : (isDark ? "linear-gradient(135deg, #b8860b 0%, #9a7210 100%)" : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)"),
             }}
             onClick={undefined}
             title="Piso 1"
@@ -824,6 +862,45 @@ const HomePage = () => {
           </button>
         </div>
 
+        {/* Bandera de Colombia - Esquina inferior izquierda */}
+        <div 
+          style={{
+            position: "fixed",
+            bottom: "20px",
+            left: "20px",
+            width: "72px",
+            height: "72px",
+            borderRadius: "50%",
+            overflow: "hidden",
+            zIndex: 100,
+            opacity: 0.75,
+            transition: "opacity 0.3s ease, transform 0.3s ease",
+            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3), inset 0 0 1px rgba(255, 255, 255, 0.5)",
+            backgroundColor: "#ffffff",
+            border: "2px solid rgba(255, 255, 255, 0.2)",
+            cursor: "pointer",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.opacity = "1";
+            e.currentTarget.style.transform = "scale(1.1)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.opacity = "0.75";
+            e.currentTarget.style.transform = "scale(1)";
+          }}
+        >
+          <img 
+            src="/assets/brand-icons/colo.png" 
+            alt="Bandera de Colombia" 
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center",
+            }}
+          />
+        </div>
+
         {/* Botones móviles (sin cambios) */}
         {isMobile && (
           <>
@@ -864,7 +941,7 @@ const HomePage = () => {
                     visibility: pisoActual === 1 ? "hidden" : "visible",
                     transition: "all 0.4s ease",
                     pointerEvents: pisoActual === 1 ? "none" : "auto",
-                    boxShadow: showPulse && pisoActual !== 1 ? "0 0 28px rgba(244, 197, 66, 0.6)" : "none",
+                    boxShadow: showPulse && pisoActual !== 1 ? (isDark ? "0 0 28px rgba(245, 158, 11, 0.6)" : "0 0 28px rgba(244, 197, 66, 0.6)") : "none",
                     animation: showPulse && pisoActual !== 1 ? "elevatorPulse 0.9s ease-in-out infinite" : "none",
                   }}
                   onMouseEnter={(e) => {
@@ -904,7 +981,7 @@ const HomePage = () => {
                     visibility: pisoActual === 2 ? "hidden" : "visible",
                     transition: "all 0.4s ease",
                     pointerEvents: pisoActual === 2 ? "none" : "auto",
-                    boxShadow: showPulse && pisoActual !== 2 ? "0 0 28px rgba(244, 197, 66, 0.6)" : "none",
+                    boxShadow: showPulse && pisoActual !== 2 ? (isDark ? "0 0 28px rgba(245, 158, 11, 0.6)" : "0 0 28px rgba(244, 197, 66, 0.6)") : "none",
                     animation: showPulse && pisoActual !== 2 ? "elevatorPulse 0.9s ease-in-out infinite" : "none",
                   }}
                   onMouseEnter={(e) => {
