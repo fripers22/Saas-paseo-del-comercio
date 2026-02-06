@@ -17,6 +17,7 @@ import organizacionService from "../../../backend/supabase/services/organizacion
 import * as MiembroOrganizacionModel from '../../../backend/supabase/models/organizacion/MiembroOrganizacion.model.js';
 import * as NotificacionModel from '../../../backend/supabase/models/notificacion/Notificacion.model.js';
 import * as UsuarioModel from '../../../backend/supabase/models/usuario/Usuario.model.js';
+import { invalidateOrganizacionesCache } from '../../../lib/node-cache/dataCache.js';
 
 /**
  * Handler principal de la API
@@ -333,6 +334,9 @@ async function handlePut(req, res) {
         updates,
       );
 
+    // Invalidar cache de organizaciones después de actualizar
+    invalidateOrganizacionesCache();
+
     // Respuesta exitosa
     return res.status(200).json({
       success: true,
@@ -506,6 +510,9 @@ async function handleDelete(req, res) {
     }
 
     console.log('✅ [DELETE] Organización eliminada exitosamente');
+
+    // Invalidar cache de organizaciones después de eliminar
+    invalidateOrganizacionesCache();
 
     // Respuesta exitosa
     return res.status(200).json({

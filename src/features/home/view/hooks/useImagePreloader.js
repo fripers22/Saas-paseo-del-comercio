@@ -16,6 +16,38 @@
 import { useState, useEffect, useCallback } from 'react';
 import { PRELOAD_CONFIG } from '../config/introConfig';
 
+const logBrowserCacheStatus = (url) => {
+  if (typeof performance === 'undefined' || typeof performance.getEntriesByName !== 'function') {
+    return;
+  }
+
+  const entries = performance.getEntriesByName(url);
+  if (!entries || entries.length === 0) {
+    console.log(
+      '%c[INTRO_CACHE_TEST] primera carga (cache info no disponible) url=' + url,
+      'color: #c62828; font-weight: 700;'
+    );
+    return;
+  }
+
+  const entry = entries[entries.length - 1];
+  const fromCache = entry.transferSize === 0 && entry.encodedBodySize > 0;
+  if (fromCache) {
+    console.log(
+      '%c[INTRO_CACHE_TEST] segunda carga todo cargado desde la cache url=' + url,
+      'color: #2e7d32; font-weight: 700;'
+    );
+    return;
+  }
+
+  console.log(
+    '%c[INTRO_CACHE_TEST] primera carga url=' + url +
+      ' transferSize=' + entry.transferSize +
+      ' encodedBodySize=' + entry.encodedBodySize,
+    'color: #c62828; font-weight: 700;'
+  );
+};
+
 /**
  * Precarga una imagen individual con retry y timeout
  * 
@@ -33,7 +65,6 @@ const preloadSingleImage = (url, timeout = PRELOAD_CONFIG.timeout, retries = PRE
       img.src = ''; // Cancelar carga
       
       if (retries > 0) {
-        console.warn(`[ImagePreloader] Timeout en ${url}, reintentando... (${retries} intentos restantes)`);
         preloadSingleImage(url, timeout, retries - 1)
           .then(resolve)
           .catch(reject);
@@ -45,7 +76,7 @@ const preloadSingleImage = (url, timeout = PRELOAD_CONFIG.timeout, retries = PRE
     // Handler de éxito
     img.onload = () => {
       clearTimeout(timeoutId);
-      console.log(`[ImagePreloader] ✓ Cargada: ${url}`);
+      logBrowserCacheStatus(img.src);
       resolve();
     };
 
@@ -54,7 +85,6 @@ const preloadSingleImage = (url, timeout = PRELOAD_CONFIG.timeout, retries = PRE
       clearTimeout(timeoutId);
       
       if (retries > 0) {
-        console.warn(`[ImagePreloader] Error en ${url}, reintentando... (${retries} intentos restantes)`);
         preloadSingleImage(url, timeout, retries - 1)
           .then(resolve)
           .catch(reject);
@@ -66,7 +96,9 @@ const preloadSingleImage = (url, timeout = PRELOAD_CONFIG.timeout, retries = PRE
     // Iniciar carga con cache busting para forzar recarga
     const cacheBuster = `t=${Date.now()}`;
     const separator = url.includes('?') ? '&' : '?';
-    img.src = `${url}${separator}${cacheBuster}`;
+    const finalUrl = PRELOAD_CONFIG.cacheBuster ? `${url}${separator}${cacheBuster}` : url;
+
+    img.src = finalUrl;
   });
 };
 
@@ -90,8 +122,6 @@ export const useImagePreloader = (imageUrls = []) => {
     }
 
     try {
-      console.log(`[ImagePreloader] Iniciando precarga de ${imageUrls.length} imágenes...`);
-      
       let loadedCount = 0;
 
       // Wrapper para trackear progreso
@@ -102,7 +132,6 @@ export const useImagePreloader = (imageUrls = []) => {
           const progress = Math.round((loadedCount / imageUrls.length) * 100);
           setLoadingProgress(progress);
         } catch (err) {
-          console.error(`[ImagePreloader] Error en ${url}:`, err.message);
           throw err;
         }
       };
@@ -111,18 +140,15 @@ export const useImagePreloader = (imageUrls = []) => {
       await Promise.all(imageUrls.map(url => loadWithProgress(url)));
 
       // Todas cargadas exitosamente
-      console.log('[ImagePreloader] ✓ Todas las imágenes cargadas exitosamente');
       setImagesLoaded(true);
       setError(null);
       
     } catch (err) {
-      console.error('[ImagePreloader] Error durante precarga:', err.message);
       setError(err.message);
       
       // Continuar de todas formas después de 2 segundos
       // Para no bloquear la experiencia indefinidamente
       setTimeout(() => {
-        console.warn('[ImagePreloader] Continuando a pesar del error...');
         setImagesLoaded(true);
       }, 2000);
     }

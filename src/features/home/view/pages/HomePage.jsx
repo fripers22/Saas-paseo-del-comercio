@@ -180,6 +180,7 @@ const HomePage = () => {
           setOrganizaciones([]);
         }
       } catch (error) {
+        console.error('[HOME_ERROR] Error fetching organizaciones:', error);
         setOrganizaciones([]);
       } finally {
         setIsLoadingOrgs(false);

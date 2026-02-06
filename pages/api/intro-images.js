@@ -1,4 +1,4 @@
-import { getCachedImage } from '../../lib/node-cache/imageCache.js';
+import { getCachedImageWithStatus } from '../../lib/node-cache/imageCache.js';
 import path from 'path';
 import fs from 'fs';
 
@@ -74,7 +74,7 @@ export default async function handler(req, res) {
     const fullPath = `public/${normalizedPath}`;
 
     // Obtener imagen desde cache (o filesystem si no está cacheada)
-    const imageBuffer = await getCachedImage(fullPath);
+    const { buffer: imageBuffer, cacheStatus } = await getCachedImageWithStatus(fullPath);
 
     // Verificar que la imagen existe
     if (!imageBuffer) {
@@ -92,11 +92,19 @@ export default async function handler(req, res) {
     res.setHeader('Content-Type', 'image/jpeg');
     res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
     res.setHeader('ETag', `"${normalizedPath}-${imageBuffer.length}"`);
+    res.setHeader('X-Cache', cacheStatus);
     
     // Headers adicionales para optimización
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Access-Control-Allow-Origin', '*');
     
+    const isCacheHit = cacheStatus === 'HIT';
+    const logMessage = isCacheHit
+      ? `[INTRO_CACHE_TEST] segunda carga todo cargado desde la cache path=${normalizedPath}`
+      : `[INTRO_CACHE_TEST] primera carga path=${normalizedPath}`;
+    const logColor = isCacheHit ? '\x1b[32m' : '\x1b[31m';
+    console.log(`${logColor}${logMessage}\x1b[0m`);
+
     // Enviar imagen
     return res.status(200).send(imageBuffer);
 
