@@ -417,6 +417,12 @@ body:not(:has(.login-container)) header {
     color: #999999 !important;
 }
 
+/* Borde del avatar dentro del popover */
+[data-theme="dark"] .cl-userPreview .cl-avatarBox,
+[data-theme="dark"] .cl-userPreview .cl-userButtonAvatarBox {
+    border: 2px solid #f59e0b !important;
+}
+
 /* 4. LOS 2 BOTONES (Administrar cuenta, Cerrar sesión) */
 [data-theme="dark"] .cl-userButtonPopoverActionButton {
     background: #000000 !important;
@@ -429,11 +435,11 @@ body:not(:has(.login-container)) header {
 
 /* 5. ICONOS DE LOS BOTONES */
 [data-theme="dark"] .cl-userButtonPopoverActionButtonIcon svg {
-    color: white !important;
+    color: #f59e0b !important;
 }
 
 [data-theme="dark"] .cl-userButtonPopoverActionButton:hover svg {
-    color: #a855f7 !important;
+    color: #fbbf24 !important;
 }
 
 /* 6. TEXTO DE LOS BOTONES */
@@ -715,14 +721,14 @@ body:not(:has(.login-container)) header {
 [data-theme="dark"] .cl-popoverMenuItem:hover,
 [data-theme="dark"] .cl-menuItem:hover {
     background: #222222 !important;
-    color: #d4af37 !important;
+    color: #f59e0b !important;
 }
 
 [data-theme="dark"] [role="menuitem"] svg,
 [data-theme="dark"] .cl-popoverMenuItemIcon svg,
 [data-theme="dark"] .cl-menuItem svg {
-    color: #d4af37 !important;
-    stroke: #d4af37 !important;
+    color: #f59e0b !important;
+    stroke: #f59e0b !important;
 }
 
 /* LIGHT MODE - UserButton MenuItems */

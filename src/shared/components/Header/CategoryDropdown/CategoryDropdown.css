@@ -1,3 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+@font-face {
+  font-family: 'OptimaLocal';
+  src: url('/assets/fonts/optima/Optima%20Medium%20550.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 .category-dropdown {
   position: relative;
   display: inline-block;
@@ -7,17 +17,31 @@
 .category-dropdown-trigger {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
+  justify-content: center;
+  gap: 0;
+  padding: 10.4px;
   background: var(--btn-primary-bg);
   border: 1px solid var(--color-accent-gold);
   border-radius: 8px;
   color: var(--btn-primary-text);
+  font-family: 'Poppins', sans-serif;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
   font-size: 14px;
   box-shadow: 0 2px 8px rgba(244, 197, 66, 0.3);
+}
+
+.category-dropdown-trigger.is-mobile {
+  gap: 8px;
+  padding: 0.85rem 1.25rem;
+}
+
+.category-dropdown-text {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
 }
 
 /* Ultra-wide desktop: 1920px+ (Aumentar 45%) */
@@ -60,8 +84,8 @@
 /* 2560x1440: Aumentar botón de categorías 90% */
 @media (width: 2560px) and (height: 1440px) {
   .category-dropdown-trigger {
-    padding: calc(10px * 1.9) calc(20px * 1.9) !important;
-    gap: calc(8px * 1.9) !important;
+    padding: calc(10.4px * 1.9) !important;
+    gap: 0 !important;
     font-size: calc(14px * 1.9) !important;
     border-radius: calc(8px * 1.9) !important;
   }
@@ -112,7 +136,7 @@
 /* 1920x1280: Ocultar texto, solo mostrar icono */
 @media (width: 1920px) and (height: 1280px) {
   .category-dropdown-trigger {
-    padding: 10px !important;
+    padding: 13px !important;
     gap: 0 !important;
     min-width: 42px;
     justify-content: center;
@@ -131,8 +155,8 @@
 /* Desktop compacto: 1024px - 1280px */
 @media (min-width: 1024px) and (max-width: 1280px) {
   .category-dropdown-trigger {
-    padding: 8px 14px;
-    gap: 6px;
+    padding: 10.4px;
+    gap: 0;
     font-size: 13px;
     border-radius: 7px;
   }
@@ -142,6 +166,20 @@
   background: var(--btn-primary-hover);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(244, 197, 66, 0.5);
+}
+
+/* Modo oscuro - Usar mismo estilo que botón Crear Tienda */
+[data-theme="dark"] .category-dropdown-trigger {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
+  background-size: 300% 300%;
+  border-color: #f59e0b;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+}
+
+[data-theme="dark"] .category-dropdown-trigger:hover {
+  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
+  background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
 }
 
 .dropdown-arrow {
@@ -211,7 +249,7 @@
 
 [data-theme="dark"] .category-dropdown-mega-menu {
   background: rgba(26, 26, 26, 1);
-  border-bottom: 2px solid #d4af37;
+  border-bottom: 2px solid #f59e0b;
 }
 
 /* Scrollbar personalizado para el mega-menú */
@@ -362,7 +400,7 @@
 }
 
 .mega-menu-title {
-  font-family: 'Playfair Display', serif;
+  font-family: 'OptimaLocal', 'Optima', 'Times New Roman', serif;
   font-size: 18px;
   font-weight: 700;
   color: #1a1a1a;
@@ -376,7 +414,9 @@
 }
 
 .mega-menu-description {
+  font-family: 'Poppins', sans-serif;
   font-size: 14px;
+  font-weight: 400;
   color: #666;
   margin: 0;
   line-height: 1.5;
@@ -405,8 +445,8 @@
 
 @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .category-dropdown-trigger {
-    width: 100%;
-    padding: 12px 18px;
+    width: auto;
+    padding: 10.4px;
     font-size: 15px;
     justify-content: center;
   }
@@ -465,6 +505,8 @@
     margin: 0;
     font-size: 1.25rem;
     font-weight: 700;
+    font-family: 'OptimaLocal', 'Optima', 'Times New Roman', serif;
+    letter-spacing: 0.5px;
     color: var(--color-text-primary);
   }
 
@@ -653,8 +695,8 @@
 /* Ultra-wide desktop: 1920px+ (Aumentar 50%) */
 @media (min-width: 1920px) {
   .category-dropdown-trigger {
-    padding: 15px 30px;
-    gap: 12px;
+    padding: 19.5px;
+    gap: 0;
     font-size: 21px;
     border-radius: 12px;
   }

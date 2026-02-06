@@ -226,12 +226,12 @@ const CategoryDropdown = ({ onNavigate, inMobileMenu = false }) => {
       data-theme={isDark ? 'dark' : 'light'}
     >
       <button
-        className="category-dropdown-trigger"
+        className={`category-dropdown-trigger${inMobileMenu ? " is-mobile" : ""}`}
         onClick={handleButtonClick}
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
-        <span>Categorías</span>
+        {inMobileMenu && <span className="category-dropdown-text">Categorias</span>}
         <svg
           className={`dropdown-arrow ${isOpen ? 'open' : ''}`}
           width="12"
