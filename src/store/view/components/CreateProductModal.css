@@ -18,7 +18,7 @@
   justify-content: center !important;
   padding: 20px;
   margin: 0 !important;
-  overflow: visible !important;
+  overflow-y: auto !important;
   transform: none !important;
   /* Sin animación para evitar efectos de zoom */
 }
@@ -28,12 +28,12 @@
   display: inline-block;
 }
 
-/* Contenedor del modal - Full Page Style */
+/* Contenedor del modal - Full Page Style con contenedor fijo responsive */
 .create-product-modal-container-full {
   background: #ffffff;
   border-radius: 16px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  max-width: 80%;
+  max-width: min(1400px, 90%);
   width: 100%;
   max-height: 95vh;
   height: auto;
@@ -41,6 +41,20 @@
   flex-direction: column;
   animation: slideUpModal 0.2s ease-out;
   overflow: hidden;
+  margin: 0 auto;
+}
+
+/* Breakpoints para contenedor responsive */
+@media (max-width: 1440px) {
+  .create-product-modal-container-full {
+    max-width: min(1200px, 85%);
+  }
+}
+
+@media (max-width: 1024px) {
+  .create-product-modal-container-full {
+    max-width: min(900px, 90%);
+  }
 }
 
 @keyframes slideUpModal {
@@ -135,6 +149,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .modal-header-actions {
@@ -152,7 +167,7 @@
   border-radius: 999px;
   border: 1px solid rgba(248, 113, 113, 0.2);
   position: relative;
-  margin-right: 92px;
+  margin-right: 16px;
 }
 
 .guide-switch {
@@ -1161,8 +1176,66 @@
   display: flex;
   gap: 12px;
   justify-content: flex-end;
+  align-items: center;
   padding-top: 20px;
   border-top: 1px solid #e5e7eb;
+}
+
+/* Espaciador invisible para equilibrio visual (solo móviles) */
+.btn-spacer {
+  display: none;
+  pointer-events: none;
+}
+
+/* Contenedor de error de validación de imágenes */
+.image-validation-error-container {
+  margin-top: 12px;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.15) 100%);
+  border: 2px solid rgba(239, 68, 68, 0.5);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+  animation: slideDown 0.3s ease-out;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.image-validation-error-content {
+  text-align: center;
+  color: #dc2626;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  max-width: 100%;
+  overflow: hidden;
+  hyphens: auto;
+}
+
+/* Animación de entrada */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Modo oscuro */
+[data-theme='dark'] .image-validation-error-container {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.2) 100%);
+  border-color: rgba(239, 68, 68, 0.6);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+[data-theme='dark'] .image-validation-error-content {
+  color: #fca5a5;
 }
 
 [data-theme="dark"] .form-actions {
@@ -1265,6 +1338,14 @@
 
   .form-actions {
     flex-direction: column-reverse;
+    gap: 12px;
+  }
+
+  .btn-spacer {
+    display: block;
+    height: 48px;
+    width: 100%;
+    visibility: hidden;
   }
 
   .form-actions button {
@@ -1287,6 +1368,71 @@
 
   .image-previews {
     grid-template-columns: repeat(2, 1fr);
+  }
+  
+  /* Ajustes para mensajes de error en pantallas muy pequeñas */
+  .image-validation-error-container {
+    padding: 12px;
+    margin-top: 8px;
+    border-radius: 8px;
+  }
+  
+  .image-validation-error-content {
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+  }
+  
+  /* Ajustes adicionales para botón de cerrar */
+  .modal-header-actions {
+    gap: 8px;
+  }
+  
+  .create-product-modal-close {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+  
+  /* Header más compacto en móviles pequeños */
+  .containerHeader {
+    padding: 12px;
+  }
+  
+  .create-product-modal-title {
+    font-size: 16px;
+  }
+  
+  .guide-switch-container {
+    padding: 3px 6px;
+  }
+  
+  .guide-switch {
+    width: 36px;
+    height: 20px;
+  }
+  
+  .guide-switch-handle {
+    width: 14px;
+    height: 14px;
+    top: 3px;
+    left: 3px;
+  }
+  
+  .guide-switch.active .guide-switch-handle {
+    transform: translateX(16px);
+  }
+  
+  .create-product-modal-content-full {
+    padding: 12px;
+  }
+  
+  .form-section {
+    padding: 12px;
+  }
+  
+  .form-group {
+    margin-bottom: 12px;
   }
 }
 
@@ -1344,12 +1490,8 @@
   background: #4b5563;
 }
 
-/* Botón de cerrar para modal full page */
-.create-product-modal-close {
-  position: absolute;
-  right: 24px;
-  top: 20px;
-}
+/* Botón de cerrar para modal full page - REGLA ELIMINADA (causaba superposición) */
+/* El botón ahora se posiciona correctamente dentro del flujo flex de .modal-header-actions */
 
 /* Responsive para modal completo */
 @media (max-width: 1024px), (max-aspect-ratio: 1/1) {
@@ -1357,21 +1499,84 @@
     max-width: 90%;
     max-height: 90vh;
   }
+  
+  .containerHeader {
+    padding: 18px 20px;
+  }
+  
+  .create-product-modal-title {
+    font-size: 22px;
+  }
+  
+  .modal-header-actions {
+    gap: 14px;
+  }
+  
+  .guide-switch-container {
+    margin-right: 12px;
+  }
 }
 
 @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .create-product-modal-overlay {
     padding: 0;
+    align-items: flex-start;
   }
 
   .create-product-modal-container-full {
     max-width: 100%;
     max-height: 100vh;
     border-radius: 0;
+    margin: 0;
   }
 
   .containerHeader {
     border-radius: 0;
+    padding: 16px;
+    flex-wrap: nowrap;
+  }
+  
+  .create-product-modal-title {
+    font-size: 18px;
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .modal-header-actions {
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  
+  .create-product-modal-close {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+  }
+  
+  .guide-switch-container {
+    margin-right: 0;
+    padding: 4px 8px;
+  }
+  
+  .guide-switch {
+    width: 40px;
+    height: 22px;
+  }
+  
+  .guide-switch-handle {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .guide-switch.active .guide-switch-handle {
+    transform: translateX(18px);
+  }
+  
+  .create-product-modal-content-full {
+    padding: 14px;
+  }
+  
+  .form-section {
     padding: 16px;
   }
 
@@ -1383,5 +1588,74 @@
 
   .create-product-modal-content-full {
     padding: 16px;
+  }
+  
+  /* Ajustes adicionales para mensajes de error en móvil */
+  .image-validation-error-container {
+    padding: 16px;
+    margin-top: 10px;
+  }
+  
+  .image-validation-error-content {
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: left;
+  }
+}
+
+/* iPhone SE (375px) y dispositivos similares */
+@media (max-width: 375px) {
+  .containerHeader {
+    padding: 10px 12px;
+  }
+  
+  .create-product-modal-title {
+    font-size: 15px;
+  }
+  
+  .modal-header-actions {
+    gap: 6px;
+  }
+  
+  .create-product-modal-close {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+  
+  .guide-switch-container {
+    padding: 2px 5px;
+  }
+  
+  .guide-switch {
+    width: 32px;
+    height: 18px;
+  }
+  
+  .guide-switch-handle {
+    width: 12px;
+    height: 12px;
+  }
+  
+  .guide-switch.active .guide-switch-handle {
+    transform: translateX(14px);
+  }
+  
+  .create-product-modal-content-full {
+    padding: 10px;
+  }
+  
+  .form-section {
+    padding: 10px;
+  }
+  
+  .image-validation-error-container {
+    padding: 10px;
+    margin-top: 6px;
+  }
+  
+  .image-validation-error-content {
+    font-size: 11px;
+    line-height: 1.4;
   }
 }
