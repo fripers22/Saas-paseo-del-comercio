@@ -113,7 +113,7 @@ export default function ProductPage({ product, store }) {
     <>
       <Head>
         {/* Título y descripción básica */}
-        <title>{productName} - Paseo del Comercio</title>
+        <title>{`${productName} - Paseo del Comercio`}</title>
         <meta name="description" content={productDescription} />
 
         {/* Open Graph para Facebook y WhatsApp */}

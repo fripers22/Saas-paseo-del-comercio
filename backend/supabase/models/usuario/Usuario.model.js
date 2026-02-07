@@ -73,14 +73,18 @@ export async function getAllUsuarios(filters = {}) {
  */
 export async function getUsuarioById(id) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(USUARIO_COLUMNS.ID, id)
-      .single();
+      .maybeSingle();
 
-    if (error) throw error;
-    return data;
+    if (error) {
+      console.error('❌ Error al obtener usuario por ID:', error);
+      throw error;
+    }
+    
+    return data; // Retorna null si no existe
   } catch (error) {
     console.error('❌ Error al obtener usuario:', error);
     throw error;

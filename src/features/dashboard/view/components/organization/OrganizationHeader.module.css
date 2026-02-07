@@ -155,13 +155,13 @@
 /* Header content */
 .org-header-content {
   display: flex;
-  gap: var(--gap-desktop);
+  gap: 32px;
   align-items: flex-start;
 }
 
 @media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .org-header-content {
-    gap: var(--gap-tablet);
+    gap: 28px;
   }
 }
 
@@ -169,7 +169,7 @@
   .org-header-content {
     flex-direction: column;
     align-items: center;
-    gap: var(--gap-mobile);
+    gap: 24px;
     text-align: center;
   }
 }
@@ -246,6 +246,14 @@
   flex: 1;
   min-width: 0;
   position: relative;
+  padding-left: 8px;
+}
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .org-info {
+    padding-left: 0;
+    padding-top: 8px;
+  }
 }
 
 .org-title-section {

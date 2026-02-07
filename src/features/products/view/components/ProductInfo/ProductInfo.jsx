@@ -530,7 +530,7 @@ const productStock = cantidad ?? stock ?? null;
       }}>
         {/* CONTENEDOR DE INFORMACIÓN RÁPIDA */}
         <div style={{
-          backgroundColor: isDark ? 'var(--color-bg-secondary)' : '#ffffff',
+          backgroundColor: isDark ? 'transparent' : '#ffffff',
           borderRadius: '0',
           border: 'none',
           boxShadow: 'none',
