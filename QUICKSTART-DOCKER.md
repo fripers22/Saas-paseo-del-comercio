@@ -17,7 +17,6 @@ cp .env.docker .env.local
 nano .env.local
 ```
 
-
 ### 3. Iniciar la aplicación
 ```bash
 # Opción A: Usar script helper (recomendado)
