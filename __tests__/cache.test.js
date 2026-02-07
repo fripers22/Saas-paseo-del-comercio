@@ -12,8 +12,8 @@ describe('Sistema de Cache', () => {
     global.fetch = vi.fn();
   });
 
-  describe('Plazoletas Cache (24 horas)', () => {
-    it('debe cachear plazoletas después de la primera consulta', async () => {
+  describe('Plazoletas Service (Cache en servidor)', () => {
+    it('debe consultar API en cada llamada (cache gestionado en servidor)', async () => {
       const mockData = {
         success: true,
         data: [
@@ -26,6 +26,9 @@ describe('Sistema de Cache', () => {
             productsBackgroundImage: 'https://example.com/products-bg.png',
           },
         ],
+        metadata: {
+          cache: 'MISS', // Primera llamada = cache miss en servidor
+        },
       };
 
       global.fetch.mockResolvedValueOnce({
@@ -38,13 +41,25 @@ describe('Sistema de Cache', () => {
       expect(global.fetch).toHaveBeenCalledTimes(1);
       expect(result1).toHaveLength(1);
 
-      // Segunda llamada - debe usar cache
+      // Segunda llamada - también hace fetch (cache en servidor, no en cliente)
+      const mockDataCached = {
+        ...mockData,
+        metadata: {
+          cache: 'HIT', // Segunda llamada = cache hit en servidor
+        },
+      };
+      
+      global.fetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockDataCached,
+      });
+
       const result2 = await getAllPlazoletas();
-      expect(global.fetch).toHaveBeenCalledTimes(1); // No debe llamar fetch de nuevo
+      expect(global.fetch).toHaveBeenCalledTimes(2); // Cliente hace fetch, servidor responde desde cache
       expect(result2).toEqual(result1);
     });
 
-    it('debe expirar cache después de 24 horas', async () => {
+    it('NO debe cachear en localStorage (cache solo en servidor)', async () => {
       const mockData = {
         success: true,
         data: [{ id: 1, nombre: 'Test', slug: 'test' }],
@@ -55,17 +70,12 @@ describe('Sistema de Cache', () => {
         json: async () => mockData,
       });
 
-      // Primera llamada
+      // Llamar servicio
       await getAllPlazoletas();
 
-      // Simular que pasaron 25 horas
-      const cache = JSON.parse(localStorage.getItem('plazoletas_cache'));
-      cache.timestamp = Date.now() - 25 * 60 * 60 * 1000; // 25 horas atrás
-      localStorage.setItem('plazoletas_cache', JSON.stringify(cache));
-
-      // Segunda llamada - debe hacer fetch de nuevo
-      await getAllPlazoletas();
-      expect(global.fetch).toHaveBeenCalledTimes(2);
+      // Verificar que NO hay cache en localStorage
+      const cacheInLocalStorage = localStorage.getItem('plazoletas_cache');
+      expect(cacheInLocalStorage).toBeNull();
     });
   });
 

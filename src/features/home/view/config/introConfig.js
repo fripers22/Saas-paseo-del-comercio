@@ -51,6 +51,7 @@ export const PRELOAD_CONFIG = {
   timeout: 8000,                // Timeout máximo por imagen (8 segundos)
   maxRetries: 3,                // Número de reintentos si falla
   parallelLoad: true,           // Cargar las 3 imágenes en paralelo
+  cacheBuster: false,           // Desactivado para validar cache del navegador
 };
 
 // Secuencia de imágenes (orden de aparición)

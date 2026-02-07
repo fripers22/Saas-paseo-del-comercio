@@ -21,6 +21,7 @@
  */
 
 import { supabaseAdmin } from '../../../backend/supabase/config/supabase.client.config.js';
+import { invalidatePlazoletasCache } from '../../../lib/node-cache/dataCache.js';
 
 export default async function handler(req, res) {
   // Solo permitir POST
@@ -107,6 +108,9 @@ export default async function handler(req, res) {
     }
 
     // Respuesta exitosa
+    // Invalidar cache de plazoletas después de crear
+    invalidatePlazoletasCache();
+    
     return res.status(201).json({
       success: true,
       message: 'Plazoleta creada exitosamente',

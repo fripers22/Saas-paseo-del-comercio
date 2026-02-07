@@ -39,8 +39,16 @@ const HomePage = () => {
   const [is360x740, setIs360x740] = useState(false); // Resolución específica 360x740
   const [is412x915, setIs412x915] = useState(false); // Resolución específica 412x915
   const [backgroundImage, setBackgroundImage] = useState("");
-  const [pisoActual, setPisoActual] = useState(1);
-  const [displayedFloor, setDisplayedFloor] = useState(1);
+  const [pisoActual, setPisoActual] = useState(() => {
+    if (typeof window === 'undefined') return 1;
+    const saved = localStorage.getItem('home_piso_actual');
+    return saved ? parseInt(saved, 10) : 1;
+  });
+  const [displayedFloor, setDisplayedFloor] = useState(() => {
+    if (typeof window === 'undefined') return 1;
+    const saved = localStorage.getItem('home_piso_actual');
+    return saved ? parseInt(saved, 10) : 1;
+  });
   const [organizaciones, setOrganizaciones] = useState([]);
   const [isLoadingOrgs, setIsLoadingOrgs] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -118,6 +126,13 @@ const HomePage = () => {
     startElevatorTransition(2, 'down');
   };
 
+  // ✅ Guardar piso actual en localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('home_piso_actual', pisoActual.toString());
+    }
+  }, [pisoActual]);
+
   // ✅ Resetear el carrusel cuando cambia de piso
   useEffect(() => {
     if (plazaGridRef.current && plazaGridRef.current.resetIndex) {
@@ -180,6 +195,7 @@ const HomePage = () => {
           setOrganizaciones([]);
         }
       } catch (error) {
+        console.error('[HOME_ERROR] Error fetching organizaciones:', error);
         setOrganizaciones([]);
       } finally {
         setIsLoadingOrgs(false);

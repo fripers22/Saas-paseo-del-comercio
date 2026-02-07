@@ -57,8 +57,13 @@ export default function IntroductionView({ onComplete }) {
       
       // Cambiar imagen después de que termine el fade-out
       setTimeout(() => {
-        setCurrentImageIndex((prev) => prev + 1);
-        setIsTransitioning(false);
+        // Usar requestAnimationFrame doble para sincronizar con el navegador
+        requestAnimationFrame(() => {
+          setCurrentImageIndex((prev) => prev + 1);
+          requestAnimationFrame(() => {
+            setIsTransitioning(false);
+          });
+        });
       }, ANIMATION_CONFIG.FADE_OUT_DURATION);
     }, ANIMATION_CONFIG.PAUSE_DURATION);
 
@@ -71,9 +76,7 @@ export default function IntroductionView({ onComplete }) {
   const handleExploreClick = useCallback(() => {
     // Marcar que el usuario viene desde la intro (para mostrar modal de bienvenida)
     if (typeof window !== 'undefined') {
-      console.log('🎬 IntroductionView: Clic en INGRESAR, estableciendo coming_from_intro = true');
       sessionStorage.setItem('coming_from_intro', 'true');
-      console.log('✓ coming_from_intro establecido:', sessionStorage.getItem('coming_from_intro'));
     }
     if (onComplete) {
       onComplete();
