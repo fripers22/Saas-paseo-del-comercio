@@ -16,6 +16,7 @@
 
 ## 🧠 Filosofía y Principios
 
+
 ### Principios Clave
 1. **Defensa en profundidad**: Múltiples capas de seguridad
 2. **Mínimo privilegio**: Cada usuario solo tiene lo necesario
