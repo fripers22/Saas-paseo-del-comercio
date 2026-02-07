@@ -221,28 +221,15 @@
 
 @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .storesGrid {
-    grid-template-columns: 1fr;
-    display: flex;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    gap: var(--space-4, 16px);
-    padding: var(--space-2, 8px) 0;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE/Edge */
-  }
-
-  .storesGrid::-webkit-scrollbar {
-    display: none; /* Chrome/Safari */
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
   }
 
   .storeCard {
-    flex: 0 0 85%; /* Una tarjeta ocupa 85% del ancho */
-    scroll-snap-align: center;
-    min-width: 280px;
-    max-width: 320px;
+    min-width: unset;
+    max-width: unset;
+    width: 100%;
   }
   
   .sectionTitle {

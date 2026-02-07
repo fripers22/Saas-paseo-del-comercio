@@ -2,6 +2,23 @@
 
 Este documento proporciona información esencial para agentes de codificación que trabajan en este repositorio.
 
+## ⚠️ RESTRICCIÓN IMPORTANTE: No Crear Documentación
+
+**NUNCA crear archivos de documentación (.md, .txt, .json, etc.) sin permiso explícito del usuario.**
+
+Esto incluye:
+- Guías de debugging
+- Reportes de análisis
+- Wikis o tutoriales
+- Archivos de configuración educativos
+- Scripts de ejemplo con su propia documentación
+
+**Acción correcta:** Si necesitas explicar algo, hacerlo en respuesta de texto directo. Si el usuario pide documentación específica, entonces crearla.
+
+**Antes de crear cualquier archivo:** Preguntar "¿Quieres que documente esto?" o esperar instrucción explícita.
+
+---
+
 ## Comandos de Construcción, Linting y Pruebas
 
 ### Desarrollo

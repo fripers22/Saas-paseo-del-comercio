@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@clerk/nextjs';
 import {
@@ -380,58 +380,97 @@ export const useProductForm = (initialProduct = null) => {
   };
 
   const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      // Validar límite de imágenes
-      if (productData.images.length >= LIMITS.IMAGES.max) {
-        setFieldErrors(prev => ({
-          ...prev,
-          images: `Solo puedes subir un máximo de ${LIMITS.IMAGES.max} imágenes`
-        }));
-        e.target.value = ''; // Limpiar el input
-        return;
+    const files = Array.from(e.target.files);
+    
+    // Constantes de validación
+    const ALLOWED_FORMATS = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB en bytes
+    const invalidFiles = [];
+    const validFiles = [];
+
+    files.forEach((file) => {
+      const errors = [];
+
+      // Validar formato
+      if (!ALLOWED_FORMATS.includes(file.type)) {
+        errors.push(`Formato no permitido: ${file.type || 'desconocido'}`);
       }
-      
+
       // Validar tamaño
-      if (file.size > LIMITS.IMAGES.sizeInMB * 1024 * 1024) {
-        setFieldErrors(prev => ({
-          ...prev,
-          images: `La imagen es demasiado grande. Máximo ${LIMITS.IMAGES.sizeInMB}MB`
-        }));
-        e.target.value = ''; // Limpiar el input
+      if (file.size > MAX_FILE_SIZE) {
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        errors.push(`Tamaño excedido: ${sizeMB}MB (máximo 5MB)`);
+      }
+
+      // Validar límite de imágenes
+      if (productData.images.length + validFiles.length >= LIMITS.IMAGES.max) {
+        errors.push(`Límite alcanzado: ${LIMITS.IMAGES.max} imágenes máximo`);
+      }
+
+      if (errors.length > 0) {
+        invalidFiles.push({
+          name: file.name,
+          errors: errors,
+        });
+      } else {
+        validFiles.push(file);
+      }
+    });
+
+    // Mostrar advertencia si hay archivos inválidos
+    if (invalidFiles.length > 0) {
+      const errorMessages = invalidFiles.map((file) => 
+        `📄 ${file.name}:\n${file.errors.map(err => `  • ${err}`).join('\n')}`
+      ).join('\n\n');
+
+      const warningMessage = 
+        `⚠️ No se pudieron agregar ${invalidFiles.length} archivo(s):\n\n${errorMessages}\n\n` +
+        `✅ Formatos permitidos: JPG, PNG, WEBP\n` +
+        `✅ Tamaño máximo: 5MB por imagen\n` +
+        `✅ Máximo ${LIMITS.IMAGES.max} imágenes`;
+
+      setFieldErrors(prev => ({
+        ...prev,
+        images: warningMessage
+      }));
+
+      // Limpiar el input
+      e.target.value = '';
+      
+      // Si no hay archivos válidos, retornar
+      if (validFiles.length === 0) {
         return;
       }
-      
-      // Validar tipo
-      if (!file.type.startsWith('image/')) {
-        setFieldErrors(prev => ({
-          ...prev,
-          images: 'Solo puedes subir archivos de imagen (JPG, PNG, GIF, WebP)'
-        }));
-        e.target.value = ''; // Limpiar el input
-        return;
-      }
-        
-        // Limpiar error de imágenes
-        if (fieldErrors.images) {
-          setFieldErrors(prev => {
-            const newErrors = { ...prev };
-            delete newErrors.images;
-            return newErrors;
-          });
-        }
-      
+    }
+    
+    // Limpiar error de imágenes si hay archivos válidos
+    if (validFiles.length > 0 && fieldErrors.images) {
+      setFieldErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors.images;
+        return newErrors;
+      });
+    }
+    
+    // Procesar archivos válidos
+    validFiles.forEach((file) => {
       const reader = new FileReader();
       reader.onloadend = () => {
         const newImage = reader.result;
+        
+        // Actualizar ambos estados: productData.images e imagePreviews
         setProductData(prev => ({
           ...prev,
           images: [...prev.images, newImage]
         }));
-        setImagePreviews([...imagePreviews, newImage]);
+        
+        setImagePreviews(prev => [...prev, newImage]);
       };
       reader.readAsDataURL(file);
-    }
+    });
+    
+    // Limpiar el input
+    e.target.value = '';
   };
 
   const removeImage = (index) => {
@@ -766,15 +805,15 @@ export const useProductForm = (initialProduct = null) => {
   };
 
   // Funciones auxiliares
-  const fillExampleData = () => {
+  const fillExampleData = useCallback(() => {
     setProductData(exampleProductData);
     setSimpleTags(exampleSimpleTags);
     setCustomDetails(exampleCustomDetails);
     setNextDetailId(4);
     setImagePreviews([]);
-  };
+  }, []);
 
-  const clearForm = () => {
+  const clearForm = useCallback(() => {
     setProductData(initialProductData);
     setSimpleTags([]);
     setCustomDetails([]);
@@ -785,7 +824,7 @@ export const useProductForm = (initialProduct = null) => {
     setNextDetailId(1);
     setImagePreviews([]);
     setShowClearFormModal(false);
-  };
+  }, []);
 
   const handleGoToDashboard = () => {
     setShowSuccessModal(false);

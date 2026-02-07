@@ -1,3 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+@font-face {
+  font-family: 'OptimaLocal';
+  src: url('/assets/fonts/optima/Optima%20Medium%20550.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ============================================
    PLAZA CARD - Mobile-First Responsive Design
    Base: Mobile (< 768px) | Desktop: >= 1024px
@@ -53,6 +63,8 @@
   align-items: center;
   justify-content: center;
   margin: 0 auto;
+  overflow: hidden;
+  border-radius: 6px;
 }
 
 .plaza-card:not(.plaza-card-active) .plaza-card-image-wrapper {
@@ -63,7 +75,8 @@
 .plaza-card-image {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   /* Mobile: opacidad media */
   filter: opacity(0.85);
   transition: all 0.3s ease;
@@ -79,20 +92,22 @@
   align-items: center;
   gap: clamp(2px, 0.3vw, 4px);
   margin: 0 auto;
+  margin-top: clamp(6px, 1.2vw, 10px);
 }
 
 .plaza-card-subtitle {
   /* Mobile: tamaño legible y bien proporcionado */
+  font-family: 'Poppins', sans-serif;
   font-size: clamp(0.75rem, 1vw, 0.6rem);
-  color: #ffffff;
   font-weight: 400;
+  color: #ffffff;
   line-height: 1.2;
   margin-bottom: clamp(1px, 0.15vw, 2px);
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
 }
 
 .plaza-card-title {
-  font-family: 'Playfair Display', serif;
+  font-family: 'OptimaLocal', 'Optima', 'Times New Roman', serif;
   /* Mobile: título compacto pero legible */
   font-size: clamp(0.76rem, 1.8vw, 0.9rem);
   font-weight: 700;
@@ -105,12 +120,9 @@
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  /* Mobile: máximo 2 líneas */
-  line-clamp: 2;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  word-break: break-word;
+  white-space: nowrap;
+  /* Una línea con ellipsis pequeños y discretos */
+  word-wrap: break-word;
   hyphens: none;
 }
 

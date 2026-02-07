@@ -21,7 +21,7 @@ const MemberCard = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const canModify = canModifyMember(member.estado);
   const isPending = member.estado === MEMBER_STATUS.PENDING;
-  const isActive = member.estado === MEMBER_STATUS.ACTIVE;
+  const isActive = member.estado === MEMBER_STATUS.ACCEPTED;
   const statusBadge = getStatusBadge(member.estado);
 
   return (

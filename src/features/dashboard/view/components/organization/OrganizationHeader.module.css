@@ -155,13 +155,13 @@
 /* Header content */
 .org-header-content {
   display: flex;
-  gap: var(--gap-desktop);
+  gap: 32px;
   align-items: flex-start;
 }
 
 @media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .org-header-content {
-    gap: var(--gap-tablet);
+    gap: 28px;
   }
 }
 
@@ -169,16 +169,18 @@
   .org-header-content {
     flex-direction: column;
     align-items: center;
-    gap: var(--gap-mobile);
+    gap: 24px;
     text-align: center;
   }
 }
 
 /* Logo */
 .org-logo-container {
-  width: var(--org-logo-desktop);
-  height: var(--org-logo-desktop);
-  min-width: var(--org-logo-desktop);
+  width: 160px;
+  height: 160px;
+  min-width: 160px;
+  max-width: 160px;
+  max-height: 160px;
   border-radius: 50%;
   overflow: hidden;
   background: linear-gradient(135deg, #f4c542 0%, #f39c12 100%);
@@ -190,25 +192,31 @@
 
 @media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .org-logo-container {
-    width: var(--org-logo-tablet);
-    height: var(--org-logo-tablet);
-    min-width: var(--org-logo-tablet);
+    width: 140px;
+    height: 140px;
+    min-width: 140px;
+    max-width: 140px;
+    max-height: 140px;
   }
 }
 
 @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .org-logo-container {
-    width: var(--org-logo-mobile);
-    height: var(--org-logo-mobile);
-    min-width: var(--org-logo-mobile);
+    width: 120px;
+    height: 120px;
+    min-width: 120px;
+    max-width: 120px;
+    max-height: 120px;
   }
 }
 
 @media (max-width: 375px) {
   .org-logo-container {
-    width: var(--org-logo-mobile-sm);
-    height: var(--org-logo-mobile-sm);
-    min-width: var(--org-logo-mobile-sm);
+    width: 100px;
+    height: 100px;
+    min-width: 100px;
+    max-width: 100px;
+    max-height: 100px;
   }
 }
 
@@ -224,7 +232,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 4rem;
+  font-size: 2rem;
 }
 
 @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
@@ -238,6 +246,14 @@
   flex: 1;
   min-width: 0;
   position: relative;
+  padding-left: 8px;
+}
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .org-info {
+    padding-left: 0;
+    padding-top: 8px;
+  }
 }
 
 .org-title-section {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import StoreActionsMenu from './StoreActionsMenu';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../../../shared/components/Notifications';
@@ -17,6 +17,17 @@ export default function StoreHeader({
 }) {
   const { theme, toggleTheme } = useTheme();
   const isDarkMode = theme === 'dark';
+  const [isTabletOrMobile, setIsTabletOrMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      // Incluir tablets (hasta 1024px) para modal fullscreen de notificaciones
+      setIsTabletOrMobile(window.innerWidth < 1024);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'Sin fecha';
@@ -32,7 +43,7 @@ export default function StoreHeader({
       {/* Botones de acción en móvil - Todos juntos en la esquina superior derecha */}
       {isMobile && (
         <div className={styles.mobileActions}>
-          <NotificationBell />
+          <NotificationBell useFullscreenModal={isTabletOrMobile} />
           <button 
             onClick={toggleTheme}
             className={`${styles.utilityBtn} ${styles.themeBtn} ${isDarkMode ? styles.dark : ''}`}
