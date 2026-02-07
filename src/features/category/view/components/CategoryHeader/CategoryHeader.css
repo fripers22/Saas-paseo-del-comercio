@@ -153,10 +153,17 @@ justify-content: center;
   }
   
   .category-back-btn {
-    top: 1.2rem;
-    left: 0.5rem;
+    top: 1rem;
+    left: 0.1rem;
     width: 45px;
     height: 45px;
     font-size: 1.3rem;
+  }
+}
+
+/* ===== RESPONSIVE - iPhone 14 Pro Max (430px) ===== */
+@media (max-width: 430px) and (min-width: 410px) {
+  .category-back-btn {
+    top: 1.3rem;
   }
 }

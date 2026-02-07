@@ -1,0 +1,89 @@
+/**
+ * =========================================
+ * SCROLLBAR Y SCROLL PARA CATEGORÍAS
+ * =========================================
+ * Solución integral para scroll en móvil
+ */
+
+/* ========================================================================
+   🔧 DESKTOP - Sin cambios (scrollbar oculto)
+   ======================================================================== */
+@media (min-width: 769px) and (aspect-ratio > 1/1.5) {
+    body {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+    }
+    
+    body::-webkit-scrollbar {
+        display: none !important;
+    }
+}
+
+/* ========================================================================
+   📱 MÓVIL Y TABLET - Habilitar scroll nativo + indicador visual
+   ======================================================================== */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+    /* Asegurar scroll funcional */
+    html {
+        height: auto !important;
+        overflow-y: scroll !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    
+    body {
+        height: auto !important;
+        overflow-y: scroll !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-y !important;
+        overscroll-behavior-y: auto !important;
+    }
+    
+    #__next {
+        height: auto !important;
+        overflow: visible !important;
+    }
+    
+    .category-page {
+        height: auto !important;
+        min-height: 100vh !important;
+        overflow: visible !important;
+        touch-action: pan-y !important;
+        -webkit-overflow-scrolling: touch !important;
+        
+        /* Agregar gradiente al final indicando más contenido */
+        background-image: linear-gradient(rgba(42, 42, 42, 1) 0%, rgba(42, 42, 42, 1) 95%, rgba(201, 162, 39, 0.3) 100%) !important;
+        background-attachment: fixed !important;
+    }
+    
+    /* Mostrar scrollbar nativo en Firefox */
+    body {
+        scrollbar-width: thin !important;
+        scrollbar-color: rgba(201, 162, 39, 0.8) rgba(50, 50, 50, 0.3) !important;
+    }
+    
+    html {
+        scrollbar-width: thin !important;
+        scrollbar-color: rgba(201, 162, 39, 0.8) rgba(50, 50, 50, 0.3) !important;
+    }
+    
+    /* Scrollbar webkit (Chrome, Safari, Edge) */
+    body::-webkit-scrollbar {
+        width: 12px !important;
+    }
+    
+    body::-webkit-scrollbar-track {
+        background: transparent !important;
+    }
+    
+    body::-webkit-scrollbar-thumb {
+        background: rgba(201, 162, 39, 0.8) !important;
+        border-radius: 6px !important;
+        border: 3px solid transparent !important;
+        background-clip: content-box !important;
+    }
+    
+    body::-webkit-scrollbar-thumb:hover {
+        background: rgba(201, 162, 39, 1) !important;
+        background-clip: content-box !important;
+    }
+}
