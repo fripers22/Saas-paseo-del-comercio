@@ -5,6 +5,47 @@
 /* ESTILOS ESPECÍFICOS PARA CREATE STORE PAGE */
 /* =========================================== */
 
+/* Botón back en la parte superior izquierda */
+.store-back-btn {
+  position: fixed;
+  left: 1.5rem;
+  top: 90px;
+  z-index: 100;
+  background: rgba(26, 26, 26, 0.9);
+  border: 2px solid #c9a227;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #c9a227;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.store-back-btn:hover {
+  background-color: #c9a227;
+  color: #000;
+  transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(201, 162, 39, 0.5);
+}
+
+/* Responsive - Móvil */
+@media (max-width: 768px) {
+  .store-back-btn {
+    top: 1.2rem;
+    left: 0.5rem;
+    width: 45px;
+    height: 45px;
+    font-size: 1.3rem;
+  }
+}
+
 /* Estilos base del contenedor principal */
 .create-store-page-background {
   min-height: 100vh;
@@ -72,7 +113,7 @@
 .theme-toggle-container {
   position: absolute;
   top: 15px; /* Reducido de 20px */
-  right: 15px; /* Reducido de 20px */
+  left: 360px;
 }
 
 .header-actions {

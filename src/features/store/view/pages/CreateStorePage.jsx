@@ -731,6 +731,13 @@ export function CreateStorePage({ initialData = null }) {
       className={styles["create-store-page-background"]}
       style={backgroundStyle}
     >
+      <button 
+        className={styles["store-back-btn"]} 
+        onClick={() => navigate('/')} 
+        aria-label="Volver"
+      >
+        ←
+      </button>
       <div className={styles["create-store-container"]}>
         <div className={styles["create-store-header"]}>
           <div className={styles["theme-toggle-container"]}>
