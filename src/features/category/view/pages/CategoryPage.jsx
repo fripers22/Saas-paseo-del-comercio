@@ -69,6 +69,15 @@ export function CategoryPage({
     }
   }, [hasLoaded, refetchPlazoletas]);
 
+  // ✅ Forzar recarga de plazoletas cuando cambia el categoryId (fix para navegación hacia atrás)
+  useEffect(() => {
+    if (categoryId && hasLoaded) {
+      console.log(`🔄 [CategoryPage] CategoryId cambió a: ${categoryId}, recargando plazoletas...`);
+      // Force refresh to get fresh images when category changes
+      refetchPlazoletas(true); // force=true para bypass cache
+    }
+  }, [categoryId]); // Ejecutar cuando cambia el categoryId
+
   // Detectar si es móvil/tablet
   useEffect(() => {
     const checkMobile = () => {
@@ -101,6 +110,18 @@ export function CategoryPage({
   const categoryBackgroundImage = currentPlazoleta?.imagenFondo || "";
   const categoryProductsBackground =
     currentPlazoleta?.productsBackgroundImage || "";
+
+  // 🐛 Debug: Mostrar información de la plazoleta actual
+  console.log(`🏬 [CategoryPage] Plazoleta actual (${categoryId}):`, {
+    found: !!currentPlazoleta,
+    name: categoryName,
+    icon: categoryIcon,
+    hasIcon: !!currentPlazoleta?.iconoPlaza,
+    backgroundImage: categoryBackgroundImage,
+    hasBackground: !!categoryBackgroundImage,
+    totalPlazoletas: plazoletas.length,
+    plazoletaSlugs: plazoletas.map(p => p.slug),
+  });
 
   const {
     stores,

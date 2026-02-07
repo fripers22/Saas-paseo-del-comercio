@@ -23,6 +23,7 @@ import "../src/features/auth/view/pages/RegisterPage.css";
 
 // Estilos de Category
 import "../src/features/category/view/pages/CategoryPage.css";
+import "../src/features/category/view/pages/CategoryScrollbar.css"; // 🔧 Scrollbar para móvil
 import "../src/features/category/view/components/CategoryHeader/CategoryHeader.css";
 // StoresCatalog y StoreShowcase ahora usan CSS Modules (no importar aquí)
 import "../src/features/category/view/components/StoreCard/StoreCard.css";

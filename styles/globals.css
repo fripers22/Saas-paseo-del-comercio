@@ -119,13 +119,17 @@
     box-sizing: border-box;
 }
 
-/* Ocultar todas las barras de desplazamiento globalmente */
-* {
+/* Ocultar scrollbars SOLO en elementos específicos (no globalmente) */
+.header,
+.category-header,
+.stores-catalog {
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* IE y Edge */
 }
 
-*::-webkit-scrollbar {
+.header::-webkit-scrollbar,
+.category-header::-webkit-scrollbar,
+.stores-catalog::-webkit-scrollbar {
     display: none; /* Chrome, Safari, Opera */
 }
 
@@ -134,23 +138,11 @@ body {
     margin: 0;
     padding: 0;
     width: 100%;
-    height: 100%;
+    height: auto;
     overflow-x: hidden;
     overflow-y: auto;
     background: var(--color-bg-primary);
     color: var(--color-text-primary);
-    /* Ocultar barras de desplazamiento en todos los navegadores */
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE y Edge */
-}
-
-/* Ocultar scrollbar en navegadores webkit */
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-    display: none;
-}
-
-body {
     font-family:
         -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
         "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
@@ -194,9 +186,15 @@ body:has(.category-page) #__next {
 }
 
 /* ==========================================================================
-   📱 SCROLL MÓVILES (por defecto habilitado)
+   📱 SCROLL MÓVILES - Reglas básicas (sobrescrito por CategoryScrollbar.css)
    ========================================================================== */
 @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+    /* Reglas básicas - serán sobrescritas por CategoryScrollbar.css */
+    body {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+    }
+    
     /* Eliminar todos los efectos de focus en móviles */
     *:focus,
     *:focus-visible,
