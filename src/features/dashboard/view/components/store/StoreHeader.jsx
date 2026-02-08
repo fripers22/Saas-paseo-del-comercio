@@ -3,6 +3,7 @@ import StoreActionsMenu from './StoreActionsMenu';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../../../shared/components/Notifications';
 import { IconSun, IconMoon } from '@tabler/icons-react';
+import { toProxyUrl } from '../../../../../shared/utils/imageProxy';
 import styles from './StoreHeader.module.css';
 
 export default function StoreHeader({ 

@@ -160,6 +160,9 @@ export default async function handler(req, res) {
       };
     });
 
+    // ✅ LOG RESUMEN
+    console.log(`📄 [API/TIENDAS] ${stores.length} tiendas devueltas`);
+
     return res.status(200).json({ 
       success: true,
       stores,

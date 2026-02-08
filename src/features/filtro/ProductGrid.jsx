@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toProxyUrl } from '../../shared/utils/imageProxy';
 
 export default function ProductGrid({ productos, isDark, cargando, error, onProductClick }) {
   const [isMobile, setIsMobile] = useState(false);
@@ -133,7 +134,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
               }}>
                 {producto.imagen ? (
                   <img 
-                    src={producto.imagen} 
+                    src={toProxyUrl(producto.imagen)} 
                     alt={producto.nombre}
                     style={{
                       position: 'absolute',

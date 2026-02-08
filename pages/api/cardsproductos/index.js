@@ -139,6 +139,9 @@ export default async function handler(req, res) {
       };
     });
 
+    // ✅ LOG RESUMEN
+    console.log(`📄 [API/PRODUCTOS] ${products.length} productos devueltos`);
+
     return res.status(200).json({ 
       success: true,
       products,

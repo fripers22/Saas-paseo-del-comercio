@@ -4,6 +4,7 @@
  * Muestra tiendas con fachada de centro comercial realista.
  * El banner superior es adaptativo según la tienda.
  * Usa imagen PNG con transparencia para integración perfecta.
+ * Incluye proxy automático para imágenes de Contabo S3.
  * 
  * @param {Object} props
  * @param {Array} props.stores - Array de tiendas a mostrar
@@ -12,6 +13,7 @@
 
 import { useRouter } from 'next/router';
 import { useState, useEffect, useRef } from 'react';
+import { toProxyUrl } from '../../../../../shared/utils/imageProxy';
 import styles from './StoreShowcase.module.css';
 
 const StoreShowcase = ({ stores, categoryId }) => {
@@ -211,7 +213,7 @@ const StoreShowcase = ({ stores, categoryId }) => {
                 <div className={styles.storeLogoContainer}>
                   {store.image || store.logo ? (
                     <img
-                      src={store.image || store.logo}
+                      src={toProxyUrl(store.image || store.logo)}
                       alt={`${store.name} logo`}
                       className={styles.storeLogo}
                       loading="lazy"

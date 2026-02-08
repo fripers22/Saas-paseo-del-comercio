@@ -18,6 +18,7 @@ import Header from '../../../../shared/components/Header';
 import { ProductDetailModal } from '../../../products';
 import useStoreViewModel from '../../viewmodel/useStoreViewModel';
 import { useTracking } from '@/shared/hooks/useTracking';
+import { toProxyUrl } from '../../../../shared/utils/imageProxy';
 // Importar iconos de Tabler para las etiquetas
 import * as TablerIcons from '@tabler/icons-react';
 // CSS importado en _app.jsx
@@ -279,7 +280,7 @@ const StorePage = () => {
         <div className="store-header-container">
           {/* Contenedor agrupado para logo y banner - mantiene relación con zoom */}
           <div className="store-brand-group">
-            <div className="store-logo-wrapper" style={{ backgroundImage: (store.image || store.logo) ? `url(${store.image || store.logo})` : 'none' }}>
+            <div className="store-logo-wrapper" style={{ backgroundImage: (store.image || store.logo) ? `url(${toProxyUrl(store.image || store.logo)})` : 'none' }}>
               {!store.image && !store.logo && <span>🏪</span>}
             </div>
             <div className="store-name-banner">
@@ -305,7 +306,7 @@ const StorePage = () => {
                     className="showcase-product" 
                     onClick={() => handleProductClick(product)}
                   >
-                    <div className="showcase-product-image" style={{ backgroundImage: product.image ? `url(${product.image})` : 'none' }}>
+                    <div className="showcase-product-image" style={{ backgroundImage: product.image ? `url(${toProxyUrl(product.image)})` : 'none' }}>
                       {!product.image && <span className="showcase-placeholder">+</span>}
                     </div>
                     <div className="showcase-product-info">
@@ -505,7 +506,7 @@ const StorePage = () => {
                   className="featured-product" 
                   onClick={() => handleProductClick(product)}
                 >
-                  <div className="featured-product-image" style={{ backgroundImage: product.image ? `url(${product.image})` : "none" }}>
+                  <div className="featured-product-image" style={{ backgroundImage: product.image ? `url(${toProxyUrl(product.image)})` : "none" }}>
                     {!product.image && <span className="showcase-placeholder">+</span>}
                   </div>
                   <div className="featured-product-info">

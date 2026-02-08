@@ -20,7 +20,7 @@ const nextConfig = {
     minimumCacheTTL: 60,
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    // Permitir imágenes de dominios externos (Unsplash)
+    // Permitir imágenes desde proxy y dominios externos
     remotePatterns: [
       {
         protocol: "https",
@@ -33,6 +33,18 @@ const nextConfig = {
         hostname: "usc1.contabostorage.com",
         port: "",
         pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "",
+        pathname: "/api/images/**",
+      },
+      {
+        protocol: "https",
+        hostname: process.env.VERCEL_PROJECT_PRODUCTION_URL || 'localhost',
+        port: "",
+        pathname: "/api/images/**",
       },
     ],
   },

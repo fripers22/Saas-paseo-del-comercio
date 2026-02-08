@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { useTracking } from '@/shared/hooks/useTracking';
+import { toProxyUrl } from '../../../../../shared/utils/imageProxy';
 // CSS importado en _app.jsx
 
 export function ProductCard({ product, formatPrice, onClick }) {
@@ -52,7 +53,7 @@ export function ProductCard({ product, formatPrice, onClick }) {
       <div className="product-card-image">
         {product.image ? (
           <img 
-            src={product.image} 
+            src={toProxyUrl(product.image)} 
             alt={product.name}
             onError={(e) => {
               // Evitar bucle infinito: ocultar la imagen y mostrar placeholder

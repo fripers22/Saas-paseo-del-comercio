@@ -28,14 +28,8 @@ export const getAllPlazoletas = async () => {
     }
 
     const result = await response.json();
-    console.log("[SERVICE] Respuesta API recibida:", {
-      success: result.success,
-      count: result.data?.length || 0,
-      message: result.message,
-    });
 
     if (!result.success || !result.data) {
-      console.error("[SERVICE] Respuesta API inválida:", result);
       throw new Error(result.message || "Respuesta inválida de la API");
     }
 
@@ -52,7 +46,22 @@ export const getAllPlazoletas = async () => {
       productsBackgroundImage: plazoleta.productsBackgroundImage || "",
     }));
 
-    console.log(`[SERVICE] ${plazoletas.length} plazoletas obtenidas desde API (cache en servidor)`);
+    // ✅ WARMUP: Precalentar cache de imágenes en paralelo (sin bloquear el return)
+    const imageUrlsToWarmup = plazoletas
+      .flatMap(p => [p.iconoPlaza, p.imagenFondo])
+      .filter(url => url && url.includes('contabostorage.com'));
+    
+    // No esperar a que terminen, hacerlo en paralelo sin bloquear
+    let warmupSuccess = 0;
+    imageUrlsToWarmup.forEach(imageUrl => {
+      const encoded = encodeURIComponent(imageUrl);
+      fetch(`/api/images/proxy?url=${encoded}`)
+        .then(() => { warmupSuccess++; })
+        .catch(() => {});
+    });
+
+    // ✅ LOG RESUMEN (sin ruido)
+    console.log(`📦 [PLAZOLETAS] ${plazoletas.length} plazas cargadas | 🔥 ${imageUrlsToWarmup.length} imágenes en warmup`);
 
     return plazoletas;
   } catch (error) {

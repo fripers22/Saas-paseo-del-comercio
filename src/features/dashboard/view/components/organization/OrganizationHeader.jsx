@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styles from './OrganizationHeader.module.css';
 import sharedStyles from './shared.module.css';
 import { formatDate } from '@/shared/data/GestionOrganizacion';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
 
 /**
  * Componente: Header de Organización

@@ -18,7 +18,7 @@ import {
   invalidateOrganizacionesCache, 
   invalidateAllDataCache,
   getDataCacheStats 
-} from '../../../lib/node-cache/dataCache.js';
+} from '../../../backend/node-cache/dataCache.js';
 
 /**
  * Handler principal de la API

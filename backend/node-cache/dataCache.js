@@ -6,7 +6,7 @@
  * Cache en memoria para datos de plazoletas y organizaciones
  * con TTL de 1 hora e invalidación automática vía triggers SQL.
  * 
- * @module lib/node-cache/dataCache
+ * @module backend/node-cache/dataCache
  */
 
 import NodeCache from 'node-cache';

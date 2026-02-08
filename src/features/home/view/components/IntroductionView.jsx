@@ -12,7 +12,7 @@ import {
 import styles from './IntroductionView.module.css';
 
 /**
- * Vista de introducción con 3 perspectivas (dron → intermedia → transeunte)
+ * Vista de introducción con 2 perspectivas (dron → transeunte)
  * Precarga imágenes y realiza transiciones automáticas con CSS 3D transforms
  * 
  * @param {Object} props
@@ -141,7 +141,7 @@ export default function IntroductionView({ onComplete }) {
           <img
             src={currentImage}
             alt={`Perspectiva ${IMAGE_SEQUENCE[currentImageIndex]}`}
-            className={`${styles.introImage} ${currentImageIndex < 2 ? styles.zoomedImage : ''}`}
+            className={`${styles.introImage} ${currentImageIndex < 1 ? styles.zoomedImage : ''}`}
             loading="eager"
           />
         </div>

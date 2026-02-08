@@ -627,7 +627,7 @@ const HomePage = () => {
       {/* Imagen de fondo o gradiente */}
       <div style={backgroundStyle} aria-hidden="true" />
 
-      {/* Vista intermedia con fondo difuminado (solo móvil) */}
+      {/* Vista de transicion con fondo difuminado (solo movil) */}
       <div style={elevatorOverlayStyle} aria-hidden={!showElevator || !isMobile}>
         <div style={elevatorOverlayCardStyle}>
           <div style={elevatorOverlayButtonStyle(pisoActual === 2)}>2</div>
@@ -1121,7 +1121,7 @@ const HomePage = () => {
           }
         }
 
-        /* Animaciones del ascensor en vista intermedia (mobile) */
+        /* Animaciones del ascensor en vista de transicion (mobile) */
         @keyframes elevatorPulse {
           0% {
             transform: scale(1);

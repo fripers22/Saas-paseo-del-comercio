@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTheme } from "../../../../../shared/context/ThemeContext";
+import { toProxyUrl } from "../../../../../shared/utils/imageProxy";
 // CSS importado en _app.jsx
 
 /**
  * PlazaCard - Card cuadrada minimalista para representar una plaza
  * Muestra imagen de fondo representativa de la categoría
- * Con manejo básico de errores de imagen
+ * Con manejo automático de proxy para imágenes de Contabo S3
  */
 const PlazaCard = ({
   id,
@@ -24,7 +25,8 @@ const PlazaCard = ({
   const [isMobile, setIsMobile] = useState(false);
   const [isLoading, setIsLoading] = useState(!!image);
   const [fallbackAttempt, setFallbackAttempt] = useState(0);
-  const [currentImageSrc, setCurrentImageSrc] = useState(image || "");
+  // Convertir URL de Contabo a proxy automáticamente
+  const [currentImageSrc, setCurrentImageSrc] = useState(toProxyUrl(image) || "");
 
   // Detectar si es dispositivo móvil
   useEffect(() => {
@@ -42,7 +44,7 @@ const PlazaCard = ({
 
   // Reiniciar estados cuando cambia la imagen prop
   useEffect(() => {
-    setCurrentImageSrc(image || "");
+    setCurrentImageSrc(toProxyUrl(image) || "");
     setImageError(false);
     setFallbackAttempt(0);
     setIsLoading(!!image);
@@ -140,7 +142,7 @@ const PlazaCard = ({
           ? "rgba(26, 26, 26, 0.92)"
           : "rgba(255, 255, 255, 0.85)",
         backgroundImage: backgroundImage
-          ? `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url(${backgroundImage})`
+          ? `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url(${toProxyUrl(backgroundImage)})`
           : "none",
         backgroundSize: "cover",
         backgroundPosition: "center",

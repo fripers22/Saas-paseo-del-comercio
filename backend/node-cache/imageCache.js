@@ -1,26 +1,39 @@
 /**
  * imageCache.js
  * 
- * Sistema de caché en memoria para imágenes usando Node-Cache
- * Almacena imágenes en RAM para servir rápidamente a múltiples usuarios
+ * Sistema unificado de caché en memoria para todas las imágenes
+ * Almacena tanto imágenes locales (filesystem) como remotas (Contabo S3)
+ * en un único cache con Node-Cache para consistencia y mantenibilidad
  * 
- * AISLAMIENTO: Este módulo NO interactúa con la base de datos Supabase
- * Solo maneja archivos estáticos del filesystem
+ * Características:
+ * - TTL automático de 1 hora
+ * - Limpieza automática cada 10 minutos
+ * - Máximo 500 imágenes por defecto (local + Contabo)
+ * - HIT/MISS logging para debugging
+ * - Invalidación manual disponible si necesario
  */
 
 import NodeCache from 'node-cache';
 import fs from 'fs';
 import path from 'path';
 
-// Configuración del cache
+const LOG_COLORS = {
+  reset: '\x1b[0m',
+  red: '\x1b[31m',
+  green: '\x1b[32m',
+  orange: '\x1b[33m'
+};
+
+// Configuración unificada del cache
 const CACHE_CONFIG = {
   stdTTL: 3600,              // Tiempo de vida: 1 hora (3600 segundos)
   checkperiod: 600,          // Verificar expiración cada 10 minutos
   useClones: false,          // No clonar objetos (mejor performance)
-  maxKeys: 20,               // Máximo 20 entradas (suficiente para 6 imágenes + extras)
+  maxKeys: 1500,             // Máximo 1,500 imágenes (~300MB RAM en servidor 2GB)
 };
 
 // Instancia única de cache (Singleton)
+// Compartida entre: imágenes locales y imágenes de Contabo S3
 const imageCache = new NodeCache(CACHE_CONFIG);
 
 /**
@@ -36,8 +49,11 @@ export const getCachedImageWithStatus = async (relativePath) => {
     const cached = imageCache.get(relativePath);
     
     if (cached) {
+      console.log(LOG_COLORS.orange + `[ImageCache] HIT EN CACHE (Local): ${relativePath}` + LOG_COLORS.reset);
       return { buffer: cached, cacheStatus: 'HIT' };
     }
+
+    console.log(LOG_COLORS.red + `[ImageCache] PRIMERA CARGA (Local): ${relativePath}` + LOG_COLORS.reset);
 
     // Si no está en cache, leer desde filesystem
     // Construir ruta absoluta de forma segura
@@ -53,6 +69,8 @@ export const getCachedImageWithStatus = async (relativePath) => {
     
     // Guardar en cache para futuros requests
     imageCache.set(relativePath, imageBuffer);
+
+    console.log(LOG_COLORS.green + `[ImageCache] GUARDADO EN CACHE (Local): ${relativePath}` + LOG_COLORS.reset);
     
     return { buffer: imageBuffer, cacheStatus: 'MISS' };
     
@@ -116,6 +134,16 @@ export const warmupCache = async (imagePaths) => {
   );
   
   await Promise.all(promises);
+};
+
+/**
+ * Obtiene la instancia de Node-Cache
+ * Usada por proxy.js para almacenar imágenes de Contabo
+ * 
+ * @returns {NodeCache} - Instancia del cache
+ */
+export const getCache = () => {
+  return imageCache;
 };
 
 // Exportar instancia de cache por si se necesita acceso directo

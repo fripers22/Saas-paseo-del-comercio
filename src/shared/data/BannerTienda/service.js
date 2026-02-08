@@ -126,6 +126,22 @@ export const getStoresByCategory = async (categoryId) => {
     
     // ✅ Guardar en cache
     saveToCache(cacheKey, stores);
+
+    // ✅ WARMUP: Precalentar cache de imágenes en paralelo (sin bloquear el return)
+    const imageUrlsToWarmup = stores
+      .map(s => s.image || s.logo)
+      .filter(url => url && url.includes('contabostorage.com'));
+    
+    if (imageUrlsToWarmup.length > 0) {
+      // No esperar, hacerlo en paralelo sin bloquear
+      imageUrlsToWarmup.forEach(imageUrl => {
+        const encoded = encodeURIComponent(imageUrl);
+        fetch(`/api/images/proxy?url=${encoded}`).catch(() => {});
+      });
+      
+      // ✅ LOG RESUMEN (sin ruido)
+      console.log(`📦 [TIENDAS] ${stores.length} tiendas cargadas | 🔥 ${imageUrlsToWarmup.length} logos en warmup`);
+    }
     
     return stores;
   } catch (error) {

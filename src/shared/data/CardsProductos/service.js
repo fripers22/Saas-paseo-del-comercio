@@ -102,6 +102,22 @@ export const getAllProducts = async (filters = {}) => {
     
     // ✅ Guardar en cache
     saveToCache(cacheKey, products);
+
+    // ✅ WARMUP: Precalentar cache de imágenes en paralelo (sin bloquear el return)
+    const imageUrlsToWarmup = products
+      .map(p => p.image)
+      .filter(url => url && url.includes('contabostorage.com'));
+    
+    if (imageUrlsToWarmup.length > 0) {
+      // No esperar, hacerlo en paralelo sin bloquear
+      imageUrlsToWarmup.forEach(imageUrl => {
+        const encoded = encodeURIComponent(imageUrl);
+        fetch(`/api/images/proxy?url=${encoded}`).catch(() => {});
+      });
+      
+      // ✅ LOG RESUMEN (sin ruido)
+      console.log(`📦 [PRODUCTOS] ${products.length} productos cargados | 🔥 ${imageUrlsToWarmup.length} imágenes en warmup`);
+    }
     
     return products;
   } catch (error) {

@@ -21,7 +21,7 @@
  */
 
 import { supabaseAdmin } from '../../../backend/supabase/config/supabase.client.config.js';
-import { invalidatePlazoletasCache } from '../../../lib/node-cache/dataCache.js';
+import { invalidatePlazoletasCache } from '../../../backend/node-cache/dataCache.js';
 
 export default async function handler(req, res) {
   // Solo permitir POST
