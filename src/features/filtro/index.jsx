@@ -310,18 +310,18 @@ export default function FiltrosPage() {
       )}
       
       {/* Grid Principal: Sidebar + Productos */}
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: windowSize.width > 1200 ? '260px minmax(0, 1100px)' : 
-                             windowSize.width > 768 ? '1fr' : '1fr',
-        gap: windowSize.width > 768 ? '3.5rem' : '1.5rem',
-        maxWidth: '100%', 
-        margin: '2rem 0', 
-        padding: windowSize.width > 1200 ? '0' : '0 1rem',
-        alignItems: 'start',
-        position: 'relative',
-        transition: 'filter 0.3s ease'
-      }}>
+<div style={{ 
+  display: 'grid', 
+  gridTemplateColumns: windowSize.width > 1200
+    ? '260px minmax(0, 1fr)'
+    : '1fr',
+  gap: windowSize.width > 768 ? '2rem' : '1.5rem',
+  width: '100%',
+  paddingLeft: '1.5rem',   // 👈 AIRE A LA IZQUIERDA
+  paddingRight: '1.5rem',  // 👈 equilibrio
+  margin: '2rem 0',
+  alignItems: 'start'
+}}>
 
         {/* Sidebar - Hidden on mobile, normal on tablet/desktop */}
         {windowSize.width > 768 && (
@@ -340,7 +340,8 @@ export default function FiltrosPage() {
         )}
         
         {/* Sección de Productos */}
-        <section style={{ padding: '0' }}>
+        <section style={{ padding: '0', width: '100%', minWidth: 0 }}>
+
           {/* Sidebar en mobile - collapse */}
           {windowSize.width <= 768 && (
             <div style={{ marginBottom: '1.5rem' }}>
