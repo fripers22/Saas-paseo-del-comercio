@@ -7,10 +7,11 @@ import styled from '@emotion/styled';
    ============================================ */
 
 const FilterSidebarContainer = styled.aside(({ isMobile }) => ({
+  width: '100%',
   backgroundColor: 'var(--color-bg-secondary)',
   border: '1px solid var(--color-border-primary)',
-  borderRadius: 'var(--radius-lg)',
-  padding: isMobile ? 'var(--space-3)' : 'var(--space-5)',
+  borderRadius: isMobile ? '0' : 'var(--radius-lg)',
+  padding: isMobile ? '12px' : 'var(--space-5)',
   boxShadow: 'var(--shadow-gtk-sm)',
   color: 'var(--color-text-primary)',
   height: isMobile ? 'auto' : 'fit-content',
