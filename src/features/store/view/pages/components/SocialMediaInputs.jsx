@@ -29,12 +29,15 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErr
   };
   return (
     <div className={styles["form-section"]}>
-      <h2>
-        <span className={styles['title-content']}>
-          <IconBrandWhatsapp size={24} />
-          <span>Redes Sociales (WhatsApp requerido)</span>
-        </span>
-      </h2>
+      <div className={styles["section-header"]}>
+        <h2>
+          <span className={styles['title-content']}>
+            <IconBrandWhatsapp size={24} />
+            <span>Redes Sociales</span>
+          </span>
+        </h2>
+        <span className={styles["whatsapp-required"]}>WhatsApp requerido</span>
+      </div>
       <p className={styles["section-subtitle"]}>Conecta tus redes sociales para que los clientes puedan seguirte</p>
       
       {/* WhatsApp PRIMERO */}

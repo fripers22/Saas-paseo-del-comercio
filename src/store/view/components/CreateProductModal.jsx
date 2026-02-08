@@ -159,6 +159,8 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
   const [showGuides, setShowGuides] = useState(true);
   const [isGuideSwitchPulsing, setIsGuideSwitchPulsing] = useState(false);
   const [showGuideHint, setShowGuideHint] = useState(false);
+  const [showImageWarning, setShowImageWarning] = useState(false);
+  const [imageWarningMessage, setImageWarningMessage] = useState('');
   const guideHintTimeoutRef = useRef(null);
 
   useEffect(() => {
@@ -355,22 +357,31 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === 'Escape' && isOpen) {
+        clearForm();
         onClose();
       }
     };
     
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, clearForm]);
 
   // Manejar cuando el producto se crea exitosamente
   useEffect(() => {
     if (showSuccessModal && onProductCreated) {
       onProductCreated();
       setShowSuccessModal(false);
+      clearForm();
       onClose();
     }
-  }, [showSuccessModal, onProductCreated, onClose, setShowSuccessModal]);
+  }, [showSuccessModal, onProductCreated, onClose, setShowSuccessModal, clearForm]);
+
+  // Limpiar formulario cuando el modal se cierra
+  useEffect(() => {
+    if (!isOpen && !editMode) {
+      clearForm();
+    }
+  }, [isOpen, editMode, clearForm]);
 
   if (!isOpen) return null;
 
@@ -555,7 +566,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                   {!fieldErrors.precio_base && (
                     <small className="form-help">
                       {productData.precio_base
-                        ? `$${parseInt(productData.precio_base || '0', 10).toLocaleString('es-CO')}`
+                        ? `$${parseInt(productData.precio_base || '0', 10).toLocaleString('es-CO')} COP`
                         : 'Ingresa el precio base'}
                       {` • Máx. ${LIMITS?.PRICE?.maxDigits || 12} dígitos`}
                     </small>
@@ -616,14 +627,18 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                 <input
                   type="file"
                   id="images"
-                  accept="image/*"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                   multiple
                   onChange={handleImageUpload}
                   disabled={imagePreviews.length >= 5}
                   className={fieldErrors.images ? 'input-error' : ''}
                 />
                 {fieldErrors.images && (
-                  <small className="error-text">{fieldErrors.images}</small>
+                  <div className="image-validation-error-container">
+                    <div className="image-validation-error-content">
+                      {fieldErrors.images}
+                    </div>
+                  </div>
                 )}
               </div>
 
@@ -892,9 +907,14 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
 
             {/* Botones de acción */}
             <div className="form-actions">
+              {/* Botón invisible para equilibrio visual (móviles) */}
+              <span className="btn-spacer" aria-hidden="true"></span>
               <button 
                 type="button" 
-                onClick={onClose}
+                onClick={() => {
+                  clearForm();
+                  onClose();
+                }}
                 className="btn-cancel"
               >
                 Cancelar

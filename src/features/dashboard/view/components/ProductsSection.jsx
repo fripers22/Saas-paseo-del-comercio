@@ -20,6 +20,7 @@ export default function ProductsSection({ onProductClick }) {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
+  const [isTabletOrMobile, setIsTabletOrMobile] = useState(false); // Para modal fullscreen
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -89,6 +90,8 @@ export default function ProductsSection({ onProductClick }) {
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
+      // Incluir tablets (hasta 1024px) para modal fullscreen de notificaciones
+      setIsTabletOrMobile(window.innerWidth < 1024);
     };
     checkMobile();
     window.addEventListener('resize', checkMobile);
@@ -117,7 +120,59 @@ export default function ProductsSection({ onProductClick }) {
     }
   };
 
-  const getPageNumbers = () => Array.from({ length: totalPages }, (_, i) => i + 1);
+  /**
+   * Genera números de página escalables con puntos suspensivos
+   * Muestra: [1] ... [4] [5] [6] ... [10] cuando hay muchas páginas
+   */
+  const getPageNumbers = () => {
+    const delta = 2; // Número de páginas a mostrar alrededor de la actual
+    const pages = [];
+    
+    if (totalPages <= 7) {
+      // Si hay 7 o menos páginas, mostrar todas
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    
+    // Siempre mostrar primera página
+    pages.push(1);
+    
+    // Calcular rango de páginas a mostrar
+    let rangeStart = Math.max(2, currentPage - delta);
+    let rangeEnd = Math.min(totalPages - 1, currentPage + delta);
+    
+    // Ajustar rango si estamos cerca del inicio
+    if (currentPage <= delta + 2) {
+      rangeEnd = Math.min(totalPages - 1, 5);
+    }
+    
+    // Ajustar rango si estamos cerca del final
+    if (currentPage >= totalPages - delta - 1) {
+      rangeStart = Math.max(2, totalPages - 4);
+    }
+    
+    // Agregar "..." si hay gap después de la primera página
+    if (rangeStart > 2) {
+      pages.push('...');
+    }
+    
+    // Agregar páginas del rango
+    for (let i = rangeStart; i <= rangeEnd; i++) {
+      pages.push(i);
+    }
+    
+    // Agregar "..." si hay gap antes de la última página
+    if (rangeEnd < totalPages - 1) {
+      pages.push('...');
+    }
+    
+    // Siempre mostrar última página
+    if (totalPages > 1) {
+      pages.push(totalPages);
+    }
+    
+    return pages;
+  };
+  
   const formatPrice = (price) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(price);
   
   const handleCreateProduct = () => {
@@ -278,7 +333,7 @@ export default function ProductsSection({ onProductClick }) {
           >
             {isDark ? <IconSun size={20} /> : <IconMoon size={20} />}
           </button>
-          <NotificationBell />
+          <NotificationBell useFullscreenModal={isTabletOrMobile} />
         </div>
       </div>
       
@@ -536,11 +591,41 @@ export default function ProductsSection({ onProductClick }) {
       
       {totalPages > 1 && (
         <div className="pagination-container">
-          <button className="pagination-btn pagination-btn-prev" disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}>Anterior</button>
-          {getPageNumbers().map((page) => (
-            <button key={page} className={`pagination-btn${page === currentPage ? ' active' : ''}`} onClick={() => handlePageChange(page)}>{page}</button>
-          ))}
-          <button className="pagination-btn pagination-btn-next" disabled={currentPage === totalPages} onClick={() => handlePageChange(currentPage + 1)}>Siguiente</button>
+          <button 
+            className="pagination-btn pagination-btn-prev" 
+            disabled={currentPage === 1} 
+            onClick={() => handlePageChange(currentPage - 1)}
+          >
+            Anterior
+          </button>
+          
+          {getPageNumbers().map((page, index) => {
+            if (page === '...') {
+              return (
+                <span key={`ellipsis-${index}`} className="pagination-ellipsis">
+                  ...
+                </span>
+              );
+            }
+            
+            return (
+              <button 
+                key={page} 
+                className={`pagination-btn${page === currentPage ? ' active' : ''}`} 
+                onClick={() => handlePageChange(page)}
+              >
+                {page}
+              </button>
+            );
+          })}
+          
+          <button 
+            className="pagination-btn pagination-btn-next" 
+            disabled={currentPage === totalPages} 
+            onClick={() => handlePageChange(currentPage + 1)}
+          >
+            Siguiente
+          </button>
         </div>
       )}
     </div>

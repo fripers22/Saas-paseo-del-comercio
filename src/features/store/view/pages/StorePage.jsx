@@ -18,7 +18,7 @@ import Header from '../../../../shared/components/Header';
 import { ProductDetailModal } from '../../../products';
 import useStoreViewModel from '../../viewmodel/useStoreViewModel';
 import { useTracking } from '@/shared/hooks/useTracking';
-import { toProxyUrl } from '../../../../shared/utils/imageProxy';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
 // Importar iconos de Tabler para las etiquetas
 import * as TablerIcons from '@tabler/icons-react';
 // CSS importado en _app.jsx
@@ -167,14 +167,12 @@ const StorePage = () => {
     error
   } = useStoreViewModel(parseInt(storeId), categoryType);
 
-  // Retrasar la renderización del contenido para crear transición más suave
+  // Renderizar contenido inmediatamente cuando esté disponible
   useEffect(() => {
-    setShowContent(false);
     if (!isLoading && store) {
-      const timer = setTimeout(() => {
-        setShowContent(true);
-      }, 800); // 800ms de transición
-      return () => clearTimeout(timer);
+      setShowContent(true);
+    } else {
+      setShowContent(false);
     }
   }, [isLoading, store]);
 
@@ -252,17 +250,29 @@ const StorePage = () => {
     }).format(price);
   };
   // Loading y error
-  if (isLoading || !showContent) {
-    return null;
-  }
-  if (error || !store) {
+  if (error || (!store && !isLoading)) {
     return (
       <div className="store-page store-page--error">
+        <Header />
+        <button onClick={() => navigate(`/plazoleta/${categoryType}`)} className="store-back-btn" aria-label="Volver">
+          <span>←</span>
+        </button>
         <div className="error-icon">🏪</div>
         <h2>Tienda no encontrada</h2>
         <p>Lo sentimos, no pudimos encontrar esta tienda.</p>
         <button onClick={() => navigate(`/plazoleta/${categoryType}`)} className="back-button">
           Volver
+        </button>
+      </div>
+    );
+  }
+
+  if (isLoading || !store) {
+    return (
+      <div className="store-page store-page--loading">
+        <Header />
+        <button onClick={() => navigate(`/plazoleta/${categoryType}`)} className="store-back-btn" aria-label="Volver">
+          <span>←</span>
         </button>
       </div>
     );

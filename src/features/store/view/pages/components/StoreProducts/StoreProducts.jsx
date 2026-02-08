@@ -13,7 +13,7 @@
  */
 
 import React from 'react';
-import { toProxyUrl } from '../../../../../../shared/utils/imageProxy';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
 // CSS importado en _app.jsx
 
 const StoreProducts = ({ products = [], onProductClick }) => {

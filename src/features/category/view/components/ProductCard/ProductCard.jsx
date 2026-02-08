@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { useTracking } from '@/shared/hooks/useTracking';
-import { toProxyUrl } from '../../../../../shared/utils/imageProxy';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
 // CSS importado en _app.jsx
 
 export function ProductCard({ product, formatPrice, onClick }) {

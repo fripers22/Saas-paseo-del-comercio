@@ -5,6 +5,70 @@
 /* ESTILOS ESPECÍFICOS PARA CREATE STORE PAGE */
 /* =========================================== */
 
+/* Botón back en la parte superior izquierda */
+.store-back-btn {
+  position: fixed;
+  left: 1.5rem;
+  top: 90px;
+  z-index: 100;
+  background: rgba(26, 26, 26, 0.9);
+  border: 2px solid #c9a227;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #c9a227;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.store-back-btn:hover {
+  background-color: #c9a227;
+  color: #000;
+  transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(201, 162, 39, 0.5);
+}
+
+/* Tema claro - Ajustar colores del botón back */
+[data-theme="light"] .store-back-btn {
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid #c9a227;
+  color: #c9a227;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] .store-back-btn:hover {
+  background-color: #c9a227;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(201, 162, 39, 0.4);
+}
+
+/* Desktop - Mover a la derecha y arriba */
+@media (min-width: 1024px) {
+  .store-back-btn {
+    left: auto;
+    right: 1420px;
+    top: 50px;
+  }
+}
+
+/* Responsive - Móvil */
+@media (max-width: 768px) {
+  .store-back-btn {
+    top: 1.2rem;
+    left: 0.5rem;
+    width: 45px;
+    height: 45px;
+    font-size: 1.3rem;
+  }
+}
+
 /* Estilos base del contenedor principal */
 .create-store-page-background {
   min-height: 100vh;
@@ -72,7 +136,24 @@
 .theme-toggle-container {
   position: absolute;
   top: 15px; /* Reducido de 20px */
-  right: 15px; /* Reducido de 20px */
+  left: 360px;
+}
+
+/* Desktop - Posicionar en esquina opuesta al back button */
+@media (min-width: 1024px) {
+  .theme-toggle-container {
+    position: fixed;
+    left: auto;
+    right: 20px;
+    top: 20px;
+    z-index: 100;
+    margin: 0;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 .header-actions {
@@ -82,6 +163,7 @@
   margin-top: 20px; /* Reducido de 25px */
   flex-wrap: wrap;
 }
+
 
 /* Botones del header */
 .btn-example, .btn-clear {
@@ -348,6 +430,7 @@
   .create-store-header h1 {
     font-size: 1.8rem; /* Ajustado para móvil */
     padding-right: 60px;
+    margin-left: 45px;
   }
   
   .theme-toggle-container {
@@ -355,6 +438,7 @@
     top: 0;
     right: 0;
     margin-bottom: 12px; /* Reducido de 15px */
+    margin-right: 200px;
     text-align: right;
   }
   
@@ -731,4 +815,62 @@
 [data-theme="light"] .create-store-form > .form-actions {
   background: #ffffff !important;
   transition: none !important;
+}
+
+/* Ajustes específicos por dispositivo para theme-toggle-container */
+@media (max-width: 380px) {
+  .theme-toggle-container {
+    position: fixed !important;
+    right: 10px !important;
+    top: 10px !important;
+    left: auto !important;
+    margin: 0 !important;
+    width: 55px !important;
+    height: 55px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 100 !important;
+  }
+}
+
+@media (min-width: 381px) and (max-width: 420px) {
+  .theme-toggle-container {
+    position: fixed !important;
+    right: 15px !important;
+    top: 12px !important;
+    left: auto !important;
+    margin: 0 !important;
+    width: 55px !important;
+    height: 55px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 100 !important;
+  }
+}
+
+@media (min-width: 421px) and (max-width: 768px) {
+  .theme-toggle-container {
+    position: fixed !important;
+    right: 20px !important;
+    top: 20px !important;
+    left: auto !important;
+    margin: 0 !important;
+    width: 60px !important;
+    height: 60px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 100 !important;
+  }
+}
+
+/* Ajuste específico para iPhone 14 Pro Max (430px) */
+@media (min-width: 428px) and (max-width: 432px) {
+  .theme-toggle-container {
+    top: 10px !important;
+    width: 65px !important;
+    height: 65px !important;
+  }
 }

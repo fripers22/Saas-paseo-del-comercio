@@ -19,7 +19,7 @@
  * @component
  */
 
-import { toProxyUrl } from '../../../../../../shared/utils/imageProxy';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
 
 import React from 'react';
 // CSS importado en _app.jsx

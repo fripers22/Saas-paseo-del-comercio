@@ -13,7 +13,7 @@
 
 import { useRouter } from 'next/router';
 import { useState, useEffect, useRef } from 'react';
-import { toProxyUrl } from '../../../../../shared/utils/imageProxy';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
 import styles from './StoreShowcase.module.css';
 
 const StoreShowcase = ({ stores, categoryId }) => {

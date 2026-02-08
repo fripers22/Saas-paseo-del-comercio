@@ -26,6 +26,7 @@ const isPublicRoute = createRouteMatcher([
   "/sign-up(.*)",
   "/plazoleta/(.*)",
   "/tienda/(.*)",
+  "/store/(.*)",
   "/producto/(.*)",
   "/filtros(.*)",
   "/organizacion/(.*)",
@@ -51,7 +52,6 @@ const isPrivateRoute = createRouteMatcher([
   "/crear-producto(.*)",        // Agregada ruta de crear producto
   "/dashboard(.*)",
   "/organizaciones(.*)",
-  "/store(.*)",
   "/admin(.*)",
 ]);
 
@@ -59,14 +59,14 @@ const isPrivateRoute = createRouteMatcher([
 export default clerkMiddleware(async (auth, request) => {
   const { pathname } = request.nextUrl;
   
-  // ⚠️ IMPORTANTE: auth() debe ser await en Next.js 16
-  const authData = await auth();
-  const userId = authData?.userId;
-
   // ✅ RUTA PÚBLICA: Permitir acceso sin autenticación
   if (isPublicRoute(request)) {
     return NextResponse.next();
   }
+
+  // ⚠️ IMPORTANTE: auth() debe ser await en Next.js 16
+  const authData = await auth();
+  const userId = authData?.userId;
 
   // 🔒 RUTA PRIVADA: Requiere autenticación
   if (isPrivateRoute(request)) {
@@ -81,13 +81,7 @@ export default clerkMiddleware(async (auth, request) => {
     return NextResponse.next();
   }
 
-  // Para otras rutas, proteger con autenticación si no es pública
-  if (!userId) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirect_url", pathname);
-    return NextResponse.redirect(loginUrl);
-  }
-
+  // Para otras rutas, permitir acceso (por defecto público)
   return NextResponse.next();
 });
 

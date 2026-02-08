@@ -11,7 +11,7 @@
  */
 
 import React, { useState, useRef } from 'react';
-import { toProxyUrl } from '../../../../../shared/utils/imageProxy';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
 // CSS importado en _app.jsx
 
 export function ProductGallery({ images = [], productName = 'Producto', category = '' }) {

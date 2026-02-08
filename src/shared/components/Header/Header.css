@@ -1943,7 +1943,7 @@ body:has(.category-page) .site-header {
 
 .viewed-products-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(2, 1fr); /* 👈 siempre 2 por fila */
   gap: 12px;
   width: 100%;
 }
@@ -2035,7 +2035,6 @@ height: auto;
   background: #d4af37;
   border-radius: 10px;
 }
-
 @media (max-width: 768px), (max-aspect-ratio: 1/1.5), (max-aspect-ratio: 1/1.5) {
 
   /* Cualquier contenedor de detalle de producto */
@@ -2172,4 +2171,39 @@ height: auto;
     align-items: center;
     justify-content: center;
   }
+}
+/* ================================
+   FIX: Dropdown del buscador por encima de todo
+   (Vistos recientemente / sugerencias)
+   ================================ */
+.site-header {
+  z-index: 20000 !important;
+}
+
+.header-center,
+.header-search,
+.search-form {
+  position: relative;
+  z-index: 20001 !important;
+}
+
+.search-history-dropdown {
+  position: absolute;
+  z-index: 25000 !important;
+}
+
+/* Si algún contenedor crea stacking context, esto ayuda */
+.header-container {
+  position: relative;
+  z-index: 20000 !important;
+}
+/* FIX: Dropdown del buscador siempre por encima */
+.header-search {
+  position: relative;
+  z-index: 30000;
+}
+
+.search-history-dropdown {
+  position: absolute;
+  z-index: 40000 !important;
 }

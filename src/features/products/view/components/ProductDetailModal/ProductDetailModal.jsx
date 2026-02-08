@@ -231,13 +231,12 @@ export function ProductDetailModal({
 
   // Formatear precio
   const formatPrice = (price) => {
-    if (!price) return "$0";
-    return new Intl.NumberFormat("es-CO", {
-      style: "currency",
-      currency: "COP",
+    if (!price) return "$0 COP";
+    const formatted = new Intl.NumberFormat("es-CO", {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(price);
+    return `$${formatted} COP`;
   };
 
   // Efecto para detectar viewport móvil

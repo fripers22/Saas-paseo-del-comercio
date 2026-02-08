@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { toProxyUrl } from '../../../../../shared/utils/imageProxy';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
 // CSS importado en _app.jsx
 
 export function ProductsSlider({ products, formatPrice, onProductClick, title = 'Productos' }) {

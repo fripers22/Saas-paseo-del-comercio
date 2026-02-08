@@ -96,14 +96,30 @@
   min-height: 100vh;
   font-family: var(--shein-font-family);
   background: linear-gradient(135deg, var(--shein-dark) 0%, var(--shein-darker) 100%);
+  overflow-x: hidden; /* Ocultar scroll horizontal */
+  /* Ocultar scrollbar */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE y Edge antiguo */
+}
+
+.dashboard-layout-with-sidebar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }
 
 .dashboard-main-content {
   flex: 1;
   margin-left: 280px;
   padding: 1.5rem;
-  overflow-x: hidden;
+  overflow-x: hidden; /* Ocultar scroll horizontal */
+  overflow-y: auto; /* Permitir scroll vertical */
   min-height: 100vh;
+  /* Ocultar scrollbar en navegadores webkit (Chrome, Safari, Edge) */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE y Edge antiguo */
+}
+
+.dashboard-main-content::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }
 
 /* 🌟 HEADER DE MARCA SHEIN */
@@ -147,6 +163,14 @@
   font-family: var(--shein-font-family);
   background: linear-gradient(135deg, var(--shein-dark) 0%, var(--shein-darker) 100%);
   color: white;
+  overflow-x: hidden; /* Ocultar scroll horizontal */
+  /* Ocultar scrollbar */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE y Edge antiguo */
+}
+
+.shein-dashboard-responsive::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }
 
 /* 📊 SECCIONES DEL DASHBOARD */
