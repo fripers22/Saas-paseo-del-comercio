@@ -4,6 +4,8 @@ import "../styles/theme-variables.css";
 import "../src/index.css";
 import "../src/shared/styles/design-system.css"; // GTK Design System
 import "../src/shared/styles/Pagination.css";
+import "../styles/form-styles-global.css";
+import "../styles/guide-system-global.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { PlazoletasProvider } from "../src/shared/context/PlazoletasContext";
 import { ContactosEmpresaProvider } from "../src/shared/context/ContactosEmpresaContext";
