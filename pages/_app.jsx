@@ -1,4 +1,4 @@
-// Importar todos los estilos globales aquí (requerido por Next.js)
+// Importar todos los estilos globales aquí (requerido por Next.js).
 import "../styles/globals.css";
 import "../styles/theme-variables.css";
 import "../src/index.css";
