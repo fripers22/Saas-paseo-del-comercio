@@ -50,7 +50,7 @@
 @media (max-width: 767px) {
   .store-back-btn {
     left: 0.75rem;
-    top: 80px;
+    top: 95px;
     width: 42px;
     height: 42px;
     font-size: 1.25rem;
@@ -2186,3 +2186,44 @@
   }
 }
 
+/* === FIX FORZADO BOTÓN VOLVER (RESPONSIVE) === */
+@media (max-width: 1024px) {
+  .store-back-btn {
+    top: 125px !important; /* AJUSTA 95–115px a gusto */
+  }
+}
+
+/* === BOTÓN VOLVER: OCULTAR AL SCROLL === */
+.store-back-btn {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.store-back-btn.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-10px);
+}
+/* === BOTÓN VOLVER: STICKY + DESAPARECE AL BAJAR === */
+.store-back-btn {
+  position: sticky !important;
+  top: 100px !important; /* punto donde se “pega” */
+  opacity: 1;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Cuando el botón ya no está en su zona */
+.store-header + * .store-back-btn {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-10px);
+}
+/* === CENTRAR SHOWCASE DE PRODUCTOS === */
+.showcase-container {
+  left: 50% !important;
+  transform: translateX(-50%);
+  max-width: 90%;
+}
+.showcase-grid,
+.showcase-grid--scroll {
+  justify-content: center;
+}
