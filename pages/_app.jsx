@@ -55,7 +55,7 @@ import "../src/store/view/components/dashboard/DashboardHeader/DashboardHeader.c
 import "../src/store/view/components/dashboard/CategoryFilter/CategoryFilter.css";
 // 🎯 NUEVO: Header responsivo del dashboard
 import "../src/store/view/components/DashboardResponsiveHeader.css";
-
+import "../src/features/organization/view/pages/OrganizationPage.module.css";
 // 🔥 NUEVO: Estilos de CreateProduct - IMPORTARLOS AQUÍ
 import "../src/features/store/view/pages/CreateProductPage.module.css";
 
