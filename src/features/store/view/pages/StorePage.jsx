@@ -375,7 +375,7 @@ const StorePage = () => {
             <div className="store-hours-title-container">
               <h2 className="store-hours-title">
                 <TablerIcons.IconClock size={24} />
-                Horarios de Atención
+                Horarios de Atensdción
               </h2>
             </div>
             <div className="hours-grid">
