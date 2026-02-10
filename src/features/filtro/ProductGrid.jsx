@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
 
 export default function ProductGrid({ productos, isDark, cargando, error, onProductClick }) {
   const [isMobile, setIsMobile] = useState(false);
@@ -175,7 +176,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
         >
           {producto.imagen ? (
             <img
-              src={producto.imagen}
+              src={toProxyUrl(producto.imagen)}
               alt={producto.nombre}
               style={{
                 position: 'absolute',
@@ -359,14 +360,15 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
       </article>
     );
   };
-const MAX_DOTS = 7;
 
-const activeDot =
-  totalPages <= MAX_DOTS
-    ? activePage
-    : Math.round((activePage / (totalPages - 1)) * (MAX_DOTS - 1));
+  const MAX_DOTS = 7;
 
-const dotsToShow = Math.min(totalPages, MAX_DOTS);
+  const activeDot =
+    totalPages <= MAX_DOTS
+      ? activePage
+      : Math.round((activePage / (totalPages - 1)) * (MAX_DOTS - 1));
+
+  const dotsToShow = Math.min(totalPages, MAX_DOTS);
 
   return (
     <div style={{ width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>

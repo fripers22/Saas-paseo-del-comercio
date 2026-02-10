@@ -2,10 +2,12 @@
  * API Route: /api/tiendas/[id]/update
  * 
  * Actualiza una tienda existente con todas sus relaciones
+ * Invalida el cache de tienda y productos después de actualizar
  */
 
 import { createClient } from '@supabase/supabase-js';
 import { S3Client, DeleteObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
+import { invalidateStoreCache, invalidateStoreProductsCache } from '../../../../backend/node-cache/dataCache.js';
 
 // Cliente admin de Supabase
 const supabaseAdmin = createClient(
@@ -260,6 +262,11 @@ export default async function handler(req, res) {
         console.log('⏭️ Logo no cambió, manteniendo el actual');
       }
     }
+
+    // ✅ INVALIDAR CACHE: La tienda y sus productos han sido actualizados
+    invalidateStoreCache(parseInt(id));
+    invalidateStoreProductsCache(parseInt(id));
+    console.log(`✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`);
 
     return res.status(200).json({
       success: true,

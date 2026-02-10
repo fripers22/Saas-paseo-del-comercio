@@ -40,7 +40,7 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
     organization,
     members,
     stores,
-    logoUrl,
+    logoData,
     anfitrionName,
     isAnfitrion,
     isLoading,
@@ -281,7 +281,7 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
       {/* Header de Organización (componente modular) */}
       <OrganizationHeader
         organization={organization}
-        logoUrl={logoUrl}
+        logoData={logoData}
         anfitrionName={anfitrionName}
         isAnfitrion={isAnfitrion}
         isMobile={isMobile}
@@ -345,7 +345,7 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
             onClose={() => setShowEditModal(false)}
             onSuccess={handleEditSuccess}
             organization={organization}
-            logoUrl={logoUrl}
+            logoData={logoData}
           />
 
           {/* Modal de confirmación - Expulsar miembro */}

@@ -148,19 +148,41 @@ const HomePage = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  // ✅ Cargar script de diagnóstico de textos
-  useEffect(() => {
-    if (typeof window === "undefined") return;
+  // ✅ DESACTIVADO: Script de diagnóstico de textos (archivo no existe - causa 404)
+  // useEffect(() => {
+  //   if (typeof window === "undefined") return;
 
-    const existing = document.querySelector('script[data-diagnose="card-text-overrides"]');
-    if (existing) return;
+  //   const existing = document.querySelector('script[data-diagnose="card-text-overrides"]');
+  //   if (existing) return;
 
-    const script = document.createElement("script");
-    script.src = "/diagnose-card-text-overrides.js";
-    script.async = true;
-    script.setAttribute("data-diagnose", "card-text-overrides");
-    document.head.appendChild(script);
-  }, []);
+  //   const script = document.createElement("script");
+  //   script.src = "/diagnose-card-text-overrides.js";
+  //   script.async = true;
+  //   script.setAttribute("data-diagnose", "card-text-overrides");
+  //   document.head.appendChild(script);
+  // }, []);
+
+  // ✅ DESACTIVADO: Script de diagnóstico de imágenes (interfería con renderizado)
+  // useEffect(() => {
+  //   if (typeof window === "undefined") return;
+
+  //   const existing = document.querySelector('script[data-diagnose="home-images"]');
+  //   if (existing) return;
+
+  //   const script = document.createElement("script");
+  //   script.src = "/diagnose-home-images.js";
+  //   script.async = true;
+  //   script.setAttribute("data-diagnose", "home-images");
+    
+  //   script.onload = () => {
+  //     setTimeout(() => {
+  //       console.log('%c🔍 Script de diagnóstico de imágenes cargado', 'color: #3584e4; font-weight: bold;');
+  //       console.log('Las imágenes están siendo analizadas...');
+  //     }, 2000);
+  //   };
+    
+  //   document.head.appendChild(script);
+  // }, [pisoActual]);
 
   // ✅ Cargar plazoletas solo cuando se necesitan
   useEffect(() => {
@@ -627,7 +649,7 @@ const HomePage = () => {
       {/* Imagen de fondo o gradiente */}
       <div style={backgroundStyle} aria-hidden="true" />
 
-      {/* Vista intermedia con fondo difuminado (solo móvil) */}
+      {/* Vista de transicion con fondo difuminado (solo movil) */}
       <div style={elevatorOverlayStyle} aria-hidden={!showElevator || !isMobile}>
         <div style={elevatorOverlayCardStyle}>
           <div style={elevatorOverlayButtonStyle(pisoActual === 2)}>2</div>
@@ -1121,7 +1143,7 @@ const HomePage = () => {
           }
         }
 
-        /* Animaciones del ascensor en vista intermedia (mobile) */
+        /* Animaciones del ascensor en vista de transicion (mobile) */
         @keyframes elevatorPulse {
           0% {
             transform: scale(1);

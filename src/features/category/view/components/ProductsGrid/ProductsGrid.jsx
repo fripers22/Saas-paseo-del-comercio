@@ -9,18 +9,22 @@
  * @param {Function} props.formatPrice - Formatter function for currency display
  * @param {Function} props.onProductClick - Callback when a product is clicked
  * @param {string} props.title - Optional section title (default: 'Productos destacados')
- * @param {string} props.backgroundImage - Optional background image URL for the section
+ * @param {string|Object} props.backgroundImage - Background image URL or object with variants
  */
 
 import ProductCard from '../ProductCard';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 // CSS importado en _app.jsx
 
 export function ProductsGrid({ products, formatPrice, onProductClick, title = 'Productos destacados', backgroundImage }) {
+  // Fondo de sección usa 'large' (1600px) para calidad óptima
+  const optimizedBgUrl = selectBestImageUrl(backgroundImage, 'large');
+  
   return (
     <section 
       className="products-grid-section"
-      style={backgroundImage ? {
-        backgroundImage: `url(${backgroundImage})`,
+      style={optimizedBgUrl ? {
+        backgroundImage: `url(${optimizedBgUrl})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat',

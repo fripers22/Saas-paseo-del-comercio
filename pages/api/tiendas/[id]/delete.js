@@ -7,11 +7,14 @@
  * - Etiquetas
  * - Imágenes (BD y Contabo S3)
  * - Registro de la tienda
+ * 
+ * Invalida el cache de tienda y productos después de eliminar
  */
 
 import { createClient } from '@supabase/supabase-js';
 import { S3Client, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { getUsuarioByClerkId } from "../../lib/getUsuarioByClerkId.js";
+import { invalidateStoreCache, invalidateStoreProductsCache } from '../../../../backend/node-cache/dataCache.js';
 
 // Cliente admin de Supabase
 const supabaseAdmin = createClient(
@@ -160,6 +163,11 @@ export default async function handler(req, res) {
         details: deleteTiendaError.message
       });
     }
+
+    // ✅ INVALIDAR CACHE: La tienda ha sido eliminada
+    invalidateStoreCache(parseInt(id));
+    invalidateStoreProductsCache(parseInt(id));
+    console.log(`✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`);
 
     return res.status(200).json({
       success: true,

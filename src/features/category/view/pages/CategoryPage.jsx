@@ -46,14 +46,6 @@ export function CategoryPage({
   const { isModalOpen, selectedProduct, openProductModal, closeProductModal } =
     useProductModal();
 
-  // Debug: Log modal state changes
-  useEffect(() => {
-    console.log("🔍 [CategoryPage] Modal state updated:", {
-      isModalOpen,
-      selectedProduct,
-    });
-  }, [isModalOpen, selectedProduct]);
-
   // Obtener plazoletas dinámicamente desde Context
   const {
     plazoletas,
@@ -72,7 +64,6 @@ export function CategoryPage({
   // ✅ Forzar recarga de plazoletas cuando cambia el categoryId (fix para navegación hacia atrás)
   useEffect(() => {
     if (categoryId && hasLoaded) {
-      console.log(`🔄 [CategoryPage] CategoryId cambió a: ${categoryId}, recargando plazoletas...`);
       // Force refresh to get fresh images when category changes
       refetchPlazoletas(true); // force=true para bypass cache
     }
@@ -111,18 +102,6 @@ export function CategoryPage({
   const categoryProductsBackground =
     currentPlazoleta?.productsBackgroundImage || "";
 
-  // 🐛 Debug: Mostrar información de la plazoleta actual
-  console.log(`🏬 [CategoryPage] Plazoleta actual (${categoryId}):`, {
-    found: !!currentPlazoleta,
-    name: categoryName,
-    icon: categoryIcon,
-    hasIcon: !!currentPlazoleta?.iconoPlaza,
-    backgroundImage: categoryBackgroundImage,
-    hasBackground: !!categoryBackgroundImage,
-    totalPlazoletas: plazoletas.length,
-    plazoletaSlugs: plazoletas.map(p => p.slug),
-  });
-
   const {
     stores,
     products,
@@ -136,13 +115,6 @@ export function CategoryPage({
 
   // Modificar handleProductClick para pasar el objeto completo
   const handleProductClickWithId = (product) => {
-    console.log(
-      "🔄 [CategoryPage] handleProductClickWithId called with product:",
-      product,
-    );
-    console.log("📦 Product properties:", Object.keys(product));
-    console.log("🆔 Product ID:", product?.id);
-    console.log("📝 Product name:", product?.name);
     // ✅ Pasar objeto completo en lugar de solo el ID para evitar llamada adicional a API
     openProductModal(product);
   };
@@ -219,26 +191,6 @@ export function CategoryPage({
 
   // Encontrar la tienda del producto seleccionado (si selectedProduct es un ID)
   const selectedProductStore = findStoreForProduct(selectedProduct, stores);
-
-  console.log("[CategoryPage] selectedProductStore search:", {
-    selectedProduct,
-    selectedProductFields: selectedProduct
-      ? Object.keys(selectedProduct).filter(
-          (k) => k.includes("store") || k.includes("tienda"),
-        )
-      : [],
-    selectedProductStoreId: selectedProduct?.storeId,
-    storesCount: stores?.length,
-    storeIds: stores?.map((s) => ({ id: s.id, name: s.name })),
-    selectedProductStore,
-    storeMatchDetails: selectedProductStore
-      ? {
-          id: selectedProductStore.id,
-          name: selectedProductStore.name,
-          nombre_tienda: selectedProductStore.nombre_tienda,
-        }
-      : null,
-  });
 
   // Función para extraer número de teléfono de un valor que puede ser URL o número
   const extractPhoneNumber = (phoneValue) => {
@@ -433,13 +385,6 @@ export function CategoryPage({
       />
 
       {/* Modal de producto avanzado - Ahora recibe solo el ID */}
-      {console.log("🔍 [CategoryPage] Rendering ProductDetailModal:", {
-        isModalOpen,
-        selectedProductId: selectedProduct?.id,
-        selectedProductType: typeof selectedProduct,
-        adaptedStoreExists: !!adaptedStore,
-        adaptedStoreId: adaptedStore?.id,
-      })}
       <ProductDetailModal
         product={selectedProduct}
         store={adaptedStore}

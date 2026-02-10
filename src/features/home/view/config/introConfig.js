@@ -26,14 +26,12 @@ const getAPIImageUrl = (relativePath) => {
 // Se sirven a través del API para aprovechar Node-cache
 export const MOBILE_IMAGES = {
   dron: getAPIImageUrl(`${IMAGE_BASE_PATH}/mobile/dron.jpg`),
-  intermedia: getAPIImageUrl(`${IMAGE_BASE_PATH}/mobile/intermedia.jpg`),
   transeunte: getAPIImageUrl(`${IMAGE_BASE_PATH}/mobile/transeunte.jpg`),
 };
 
 // Rutas específicas para imágenes desktop (landscape 16:9)
 export const DESKTOP_IMAGES = {
   dron: getAPIImageUrl(`${IMAGE_BASE_PATH}/desktop/dron.jpg`),
-  intermedia: getAPIImageUrl(`${IMAGE_BASE_PATH}/desktop/intermedia.jpg`),
   transeunte: getAPIImageUrl(`${IMAGE_BASE_PATH}/desktop/transeunte.jpg`),
 };
 
@@ -55,7 +53,7 @@ export const PRELOAD_CONFIG = {
 };
 
 // Secuencia de imágenes (orden de aparición)
-export const IMAGE_SEQUENCE = ['dron', 'intermedia', 'transeunte'];
+export const IMAGE_SEQUENCE = ['dron', 'transeunte'];
 
 // Configuración de accesibilidad
 export const ACCESSIBILITY = {

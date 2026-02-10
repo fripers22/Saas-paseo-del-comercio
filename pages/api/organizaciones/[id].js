@@ -17,7 +17,7 @@ import organizacionService from "../../../backend/supabase/services/organizacion
 import * as MiembroOrganizacionModel from '../../../backend/supabase/models/organizacion/MiembroOrganizacion.model.js';
 import * as NotificacionModel from '../../../backend/supabase/models/notificacion/Notificacion.model.js';
 import * as UsuarioModel from '../../../backend/supabase/models/usuario/Usuario.model.js';
-import { invalidateOrganizacionesCache } from '../../../lib/node-cache/dataCache.js';
+import { invalidateOrganizacionesCache } from '../../../backend/node-cache/dataCache.js';
 
 /**
  * Handler principal de la API

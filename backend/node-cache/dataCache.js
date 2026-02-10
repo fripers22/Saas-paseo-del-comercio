@@ -4,9 +4,9 @@
  * =========================================
  * 
  * Cache en memoria para datos de plazoletas y organizaciones
- * con TTL de 1 hora e invalidación automática vía triggers SQL.
+ * con TTL de 1 hora e invalidación manual desde endpoints API.
  * 
- * @module lib/node-cache/dataCache
+ * @module backend/node-cache/dataCache
  */
 
 import NodeCache from 'node-cache';
@@ -16,7 +16,7 @@ const dataCache = new NodeCache({
   stdTTL: 3600,        // 1 hora de vida
   checkperiod: 600,    // Verificar cada 10 minutos
   useClones: false,    // No clonar objetos (mejor performance)
-  maxKeys: 50,         // Máximo 50 claves en cache
+  maxKeys: 500,        // Aumentado para tiendas, productos, etc.
 });
 
 // =========================================
@@ -25,6 +25,8 @@ const dataCache = new NodeCache({
 const CACHE_KEYS = {
   PLAZOLETAS: 'plazoletas_all',
   ORGANIZACIONES: 'organizaciones_all',
+  TIENDA: (storeId) => `tienda_${storeId}`,
+  PRODUCTOS: (filters) => `productos_${JSON.stringify(filters)}`,
 };
 
 // Colores ANSI para logs
@@ -144,6 +146,155 @@ export function invalidateOrganizacionesCache() {
 }
 
 // =========================================
+// FUNCIONES DE CACHE PARA TIENDAS
+// =========================================
+
+/**
+ * Obtener tienda del cache o ejecutar función de fetch
+ * @param {number} storeId - ID de la tienda
+ * @param {Function} fetchFunction - Función async que obtiene datos de BD
+ * @returns {Promise<{data: Object, cacheStatus: 'HIT'|'MISS'}>}
+ */
+export async function getCachedStore(storeId, fetchFunction) {
+  const cacheKey = CACHE_KEYS.TIENDA(storeId);
+  
+  // Verificar si existe en cache
+  const cached = dataCache.get(cacheKey);
+  
+  if (cached) {
+    console.log(
+      `${COLORS.GREEN}[DATA_CACHE] TIENDA #${storeId} - HIT${COLORS.RESET}`
+    );
+    return { data: cached, cacheStatus: 'HIT' };
+  }
+  
+  // Cache MISS - obtener de BD
+  console.log(
+    `${COLORS.RED}[DATA_CACHE] TIENDA #${storeId} - MISS (obteniendo de BD)${COLORS.RESET}`
+  );
+  
+  try {
+    const data = await fetchFunction();
+    
+    // Guardar en cache solo si se encontró la tienda
+    if (data) {
+      dataCache.set(cacheKey, data);
+    }
+    
+    return { data, cacheStatus: 'MISS' };
+  } catch (error) {
+    console.error(`${COLORS.RED}[DATA_CACHE_ERROR] Error al cachear tienda #${storeId}:${COLORS.RESET}`, error);
+    throw error;
+  }
+}
+
+/**
+ * Invalidar cache de una tienda específica
+ * @param {number} storeId - ID de la tienda a invalidar
+ * @returns {boolean} true si se invalidó correctamente
+ */
+export function invalidateStoreCache(storeId) {
+  const cacheKey = CACHE_KEYS.TIENDA(storeId);
+  const deleted = dataCache.del(cacheKey);
+  if (deleted > 0) {
+    console.log(
+      `${COLORS.YELLOW}[DATA_CACHE_INVALIDATE] Cache de TIENDA #${storeId} invalidado${COLORS.RESET}`
+    );
+  }
+  return deleted > 0;
+}
+
+// =========================================
+// FUNCIONES DE CACHE PARA PRODUCTOS
+// =========================================
+
+/**
+ * Obtener productos del cache o ejecutar función de fetch
+ * @param {Object} filters - Filtros de búsqueda (category, storeId, status, etc.)
+ * @param {Function} fetchFunction - Función async que obtiene datos de BD
+ * @returns {Promise<{data: Array, cacheStatus: 'HIT'|'MISS'}>}
+ */
+export async function getCachedProducts(filters, fetchFunction) {
+  const cacheKey = CACHE_KEYS.PRODUCTOS(filters);
+  
+  // Verificar si existe en cache
+  const cached = dataCache.get(cacheKey);
+  
+  if (cached) {
+    console.log(
+      `${COLORS.GREEN}[DATA_CACHE] PRODUCTOS (${Object.keys(filters).length} filtros) - HIT${COLORS.RESET}`
+    );
+    return { data: cached, cacheStatus: 'HIT' };
+  }
+  
+  // Cache MISS - obtener de BD
+  console.log(
+    `${COLORS.RED}[DATA_CACHE] PRODUCTOS (${Object.keys(filters).length} filtros) - MISS (obteniendo de BD)${COLORS.RESET}`
+  );
+  
+  try {
+    const data = await fetchFunction();
+    
+    // Guardar en cache
+    dataCache.set(cacheKey, data);
+    
+    return { data, cacheStatus: 'MISS' };
+  } catch (error) {
+    console.error(`${COLORS.RED}[DATA_CACHE_ERROR] Error al cachear productos:${COLORS.RESET}`, error);
+    throw error;
+  }
+}
+
+/**
+ * Invalidar cache de productos por tienda
+ * @param {number} storeId - ID de la tienda
+ * @returns {number} Cantidad de entradas invalidadas
+ */
+export function invalidateStoreProductsCache(storeId) {
+  let deleted = 0;
+  
+  // Buscar todas las claves que contengan este storeId
+  dataCache.keys().forEach(key => {
+    if (key.includes(`"storeId":${storeId}`) || key.includes(`"storeId":"${storeId}"`)) {
+      const removed = dataCache.del(key);
+      if (removed > 0) deleted += removed;
+    }
+  });
+  
+  if (deleted > 0) {
+    console.log(
+      `${COLORS.YELLOW}[DATA_CACHE_INVALIDATE] Cache de PRODUCTOS de tienda #${storeId} invalidado (${deleted} entradas)${COLORS.RESET}`
+    );
+  }
+  
+  return deleted;
+}
+
+/**
+ * Invalidar todo el cache de productos
+ * @returns {number} Cantidad de entradas invalidadas
+ */
+export function invalidateAllProductsCache() {
+  let deleted = 0;
+  
+  // Buscar todas las claves que contengan "productos_"
+  dataCache.keys().forEach(key => {
+    if (key.startsWith('productos_')) {
+      const removed = dataCache.del(key);
+      if (removed > 0) deleted += removed;
+    }
+  });
+  
+  if (deleted > 0) {
+    console.log(
+      `${COLORS.YELLOW}[DATA_CACHE_INVALIDATE] TODO el cache de PRODUCTOS invalidado (${deleted} entradas)${COLORS.RESET}`
+    );
+  }
+  
+  return deleted;
+}
+
+// =========================================
 // FUNCIONES GENERALES
 // =========================================
 
@@ -180,8 +331,13 @@ export function getDataCacheInstance() {
 export default {
   getCachedPlazoletas,
   getCachedOrganizaciones,
+  getCachedStore,
+  getCachedProducts,
   invalidatePlazoletasCache,
   invalidateOrganizacionesCache,
+  invalidateStoreCache,
+  invalidateStoreProductsCache,
+  invalidateAllProductsCache,
   invalidateAllDataCache,
   getDataCacheStats,
   getDataCacheInstance,

@@ -2,7 +2,7 @@
  * Plazoletas Service
  *
  * Servicio centralizado para obtener plazoletas desde Supabase.
- * Cache gestionado en servidor (Node-cache 1h + triggers SQL).
+ * Cache gestionado en servidor (Node-cache 1h, invalidación manual desde endpoints).
  *
  * @module shared/data/Plazoletas/service
  */
@@ -11,7 +11,7 @@
 
 /**
  * Obtiene todas las plazoletas activas desde el servidor
- * El servidor maneja cache (1h) con invalidación automática vía triggers SQL
+ * El servidor maneja cache (1h) con invalidación manual desde endpoints API
  * @returns {Promise<Array>} Array de plazoletas mapeadas al formato del frontend
  */
 export const getAllPlazoletas = async () => {
@@ -28,14 +28,8 @@ export const getAllPlazoletas = async () => {
     }
 
     const result = await response.json();
-    console.log("[SERVICE] Respuesta API recibida:", {
-      success: result.success,
-      count: result.data?.length || 0,
-      message: result.message,
-    });
 
     if (!result.success || !result.data) {
-      console.error("[SERVICE] Respuesta API inválida:", result);
       throw new Error(result.message || "Respuesta inválida de la API");
     }
 
@@ -45,14 +39,14 @@ export const getAllPlazoletas = async () => {
       name: plazoleta.nombre,
       description: plazoleta.descripcion || "",
       slug: plazoleta.slug,
-      iconoPlaza:
-        plazoleta.url_imagen || "/assets/IconsButtonsHome/default.avif",
-      imagenFondo:
-        plazoleta.backgroundImage || "/assets/fondocards/default.avif",
+      // ✅ Pasar objetos completos con variantes para optimización de imágenes
+      iconoPlaza: plazoleta.url_imagen || "/assets/IconsButtonsHome/default.avif",
+      imagenFondo: plazoleta.backgroundImage || "/assets/fondocards/default.avif",
       productsBackgroundImage: plazoleta.productsBackgroundImage || "",
     }));
 
-    console.log(`[SERVICE] ${plazoletas.length} plazoletas obtenidas desde API (cache en servidor)`);
+    // ✅ LOG RESUMEN
+    console.log(`📦 [PLAZOLETAS] ${plazoletas.length} plazas cargadas`);
 
     return plazoletas;
   } catch (error) {

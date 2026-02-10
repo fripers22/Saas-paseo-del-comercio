@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 import {
   getOrganizationMembers,
   getOrganizationLogo,
@@ -16,7 +17,7 @@ export const useOrganizationData = (organizationProp, dbUser) => {
   const [organization, setOrganization] = useState(null);
   const [members, setMembers] = useState([]);
   const [stores, setStores] = useState([]);
-  const [logoUrl, setLogoUrl] = useState(null);
+  const [logoData, setLogoData] = useState(null);
   const [anfitrionName, setAnfitrionName] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [searchMember, setSearchMember] = useState('');
@@ -44,19 +45,19 @@ export const useOrganizationData = (organizationProp, dbUser) => {
     }
   };
 
-  // Cargar logo
+  // Cargar logo con variantes
   const loadLogo = async (organizacionId) => {
     try {
       const result = await getOrganizationLogo(organizacionId);
       if (result.success && result.data) {
         const logo = result.data.find(img => img.tipo_imagen === 'logo');
         if (logo) {
-          setLogoUrl(logo.url_imagen);
+          setLogoData(logo);
         }
       }
     } catch (error) {
       console.error('Error cargando logo:', error);
-      setLogoUrl(null);
+      setLogoData(null);
     }
   };
 
@@ -144,7 +145,7 @@ export const useOrganizationData = (organizationProp, dbUser) => {
     } else {
       setOrganization(null);
       setMembers([]);
-      setLogoUrl(null);
+      setLogoData(null);
       setStores([]);
       setIsLoading(false);
     }
@@ -167,7 +168,7 @@ export const useOrganizationData = (organizationProp, dbUser) => {
     organization,
     members,
     stores,
-    logoUrl,
+    logoData,
     anfitrionName,
     isLoading,
     isAnfitrion,

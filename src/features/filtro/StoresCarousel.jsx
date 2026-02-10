@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
 
 export default function StoresCarousel({ tiendas, isDark, onTiendaClick, tiendaActiva, screenWidth = 0 }) {
   const [scrollPosition, setScrollPosition] = useState(0);

@@ -16,7 +16,7 @@
 
 import organizacionService from '../../../backend/supabase/services/organizacion/organizacion.service.js';
 import { hasOrganizacion, getOrganizacionesByAnfitrion } from '../../../backend/supabase/models/organizacion/Organizacion.model.js';
-import { getCachedOrganizaciones, invalidateOrganizacionesCache } from '../../../lib/node-cache/dataCache.js';
+import { getCachedOrganizaciones, invalidateOrganizacionesCache } from '../../../backend/node-cache/dataCache.js';
 
 /**
  * Handler principal de la API

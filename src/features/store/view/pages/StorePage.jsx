@@ -18,6 +18,8 @@ import Header from '../../../../shared/components/Header';
 import { ProductDetailModal } from '../../../products';
 import useStoreViewModel from '../../viewmodel/useStoreViewModel';
 import { useTracking } from '@/shared/hooks/useTracking';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 // Importar iconos de Tabler para las etiquetas
 import * as TablerIcons from '@tabler/icons-react';
 // CSS importado en _app.jsx
@@ -110,6 +112,53 @@ const StorePage = () => {
     }
   }, [storeId, trackStoreVisit]);
 
+  const {
+    store,
+    products,
+    featuredProducts,
+    isLoading,
+    error
+  } = useStoreViewModel(parseInt(storeId), categoryType);
+
+  // Renderizar contenido inmediatamente cuando esté disponible
+  useEffect(() => {
+    if (!isLoading && store) {
+      setShowContent(true);
+    } else {
+      setShowContent(false);
+    }
+  }, [isLoading, store]);
+
+  // useEffect para detectar viewport y ajustar items por página
+  useEffect(() => {
+    const handleResize = () => {
+      const width = window.innerWidth;
+      if (width <= 767) {
+        // Móvil: 2 productos
+        setShowcaseItemsPerPage(2);
+        setIsMobile(true);
+        setIsTablet(false);
+      } else if (width >= 768 && width <= 1024) {
+        // Tablet: 3 productos
+        setShowcaseItemsPerPage(3);
+        setIsMobile(false);
+        setIsTablet(true);
+      } else {
+        // PC: 4 productos
+        setShowcaseItemsPerPage(4);
+        setIsMobile(false);
+        setIsTablet(false);
+      }
+    };
+
+    // Ejecutar al montar
+    handleResize();
+    
+    // Listener para cambios de tamaño
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   /**
    * Registra visualización de producto de forma silenciosa
    * No afecta la UI, se ejecuta en background
@@ -158,13 +207,6 @@ const StorePage = () => {
     // Limpiar producto seleccionado después de la animación
     setTimeout(() => setSelectedProduct(null), 200);
   };
-  const {
-    store,
-    products,
-    featuredProducts,
-    isLoading,
-    error
-  } = useStoreViewModel(parseInt(storeId), categoryType);
 
   // Renderizar contenido inmediatamente cuando esté disponible
   useEffect(() => {
@@ -289,7 +331,7 @@ const StorePage = () => {
         <div className="store-header-container">
           {/* Contenedor agrupado para logo y banner - mantiene relación con zoom */}
           <div className="store-brand-group">
-            <div className="store-logo-wrapper" style={{ backgroundImage: (store.image || store.logo) ? `url(${store.image || store.logo})` : 'none' }}>
+            <div className="store-logo-wrapper" style={{ backgroundImage: (store.image || store.logo) ? `url(${selectBestImageUrl(store.image || store.logo, 'thumb')})` : 'none' }}>
               {!store.image && !store.logo && <span>🏪</span>}
             </div>
             <div className="store-name-banner">
@@ -315,7 +357,7 @@ const StorePage = () => {
                     className="showcase-product" 
                     onClick={() => handleProductClick(product)}
                   >
-                    <div className="showcase-product-image" style={{ backgroundImage: product.image ? `url(${product.image})` : 'none' }}>
+                    <div className="showcase-product-image" style={{ backgroundImage: product.image ? `url(${selectBestImageUrl(product.image, 'thumb')})` : 'none' }}>
                       {!product.image && <span className="showcase-placeholder">+</span>}
                     </div>
                     <div className="showcase-product-info">
@@ -515,7 +557,7 @@ const StorePage = () => {
                   className="featured-product" 
                   onClick={() => handleProductClick(product)}
                 >
-                  <div className="featured-product-image" style={{ backgroundImage: product.image ? `url(${product.image})` : "none" }}>
+                  <div className="featured-product-image" style={{ backgroundImage: product.image ? `url(${selectBestImageUrl(product.image, 'medium')})` : "none" }}>
                     {!product.image && <span className="showcase-placeholder">+</span>}
                   </div>
                   <div className="featured-product-info">
