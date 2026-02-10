@@ -3,19 +3,45 @@
  * UTILITY: IMAGE URL CONVERTER
  * =========================================
  *
- * Convierte URLs de Contabo para ser servidas a través del proxy
- * automáticamente desde componentes.
+ * Convierte URLs de almacenamiento externo (Contabo, Cloudflare R2, etc.)
+ * para ser servidas a través del proxy interno de Next.js.
+ * 
+ * NOTA: Este archivo se ejecuta en el cliente (browser).
+ * Para lógica de servidor, usa ImageStorageService (lib/storage/)
  *
  * @module src/shared/utils/imageProxy
  * @description Funciones para manejar URLs de imágenes con proxy
  * @author Comercio en Santander
  * @created 2026-02-07
+ * @updated 2026-02-09 (refactor: almacenamiento centralizado)
  */
 
-const CONTABO_DOMAIN = 'usc1.contabostorage.com';
+// Dominios de almacenamiento externo (agregar nuevos providers aquí)
+const EXTERNAL_STORAGE_DOMAINS = [
+  'usc1.contabostorage.com', // Contabo S3 (actual)
+  // 'r2.dev',                // Cloudflare R2 (futuro)
+  // 'b-cdn.net',             // Bunny CDN (futuro)
+  // 'digitaloceanspaces.com' // DigitalOcean Spaces (futuro)
+];
 
 /**
- * Detecta si una URL es de Contabo
+ * Detecta si una URL es de almacenamiento externo
+ * @param {string} url - URL a verificar
+ * @returns {boolean} True si es URL de storage externo
+ */
+export function isExternalStorageUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  try {
+    const u = new URL(url);
+    return EXTERNAL_STORAGE_DOMAINS.some(domain => u.hostname.includes(domain));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Detecta si una URL es de Contabo (retrocompatibilidad)
+ * @deprecated Use isExternalStorageUrl() en su lugar
  * @param {string} url - URL a verificar
  * @returns {boolean} True si es URL de Contabo
  */
@@ -23,19 +49,19 @@ export function isContaboUrl(url) {
   if (!url || typeof url !== 'string') return false;
   try {
     const u = new URL(url);
-    return u.hostname === CONTABO_DOMAIN;
+    return u.hostname === 'usc1.contabostorage.com';
   } catch {
     return false;
   }
 }
 
 /**
- * Convierte una URL de Contabo al proxy
- * @param {string} url - URL de Contabo
- * @returns {string} URL del proxy o URL original si no es Contabo
+ * Convierte una URL de almacenamiento externo al proxy
+ * @param {string} url - URL de almacenamiento
+ * @returns {string} URL del proxy o URL original si no es almacenamiento externo
  */
 export function toProxyUrl(url) {
-  if (!url || !isContaboUrl(url)) {
+  if (!url || !isExternalStorageUrl(url)) {
     return url;
   }
   
@@ -55,7 +81,7 @@ export function toProxyUrls(urls) {
 }
 
 /**
- * Obtiene una imagen con fallback si Contabo no está disponible
+ * Obtiene una imagen con fallback si el storage externo no está disponible
  * @param {string} url - URL original
  * @param {Object} options - Opciones
  * @param {string} options.fallback - URL de fallback
@@ -68,7 +94,7 @@ export async function getImageUrlWithFallback(url, options = {}) {
     timeout = 3000 
   } = options;
 
-  if (!isContaboUrl(url)) {
+  if (!isExternalStorageUrl(url)) {
     return url;
   }
 

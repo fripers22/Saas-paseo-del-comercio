@@ -120,8 +120,7 @@ export default async function handler(req, res) {
         (a, b) => (a.orden || 999) - (b.orden || 999),
       );
 
-      const primeraImagen =
-        imagenes[0]?.url_imagen || "/assets/placeholder-product.jpg";
+      const imagenPrincipal = imagenes[0] || null;
 
       return {
         id: product.id,
@@ -129,7 +128,13 @@ export default async function handler(req, res) {
         price: product.precio_base,
         rating: product.calificacion_promedio || 0,
         reviewCount: product.total_valoracion || 0,
-        image: primeraImagen,
+        // ✅ Devolver objeto completo con variantes para optimización
+        image: imagenPrincipal ? {
+          url_imagen: imagenPrincipal.url_imagen,
+          url_thumb: imagenPrincipal.url_thumb,
+          url_medium: imagenPrincipal.url_medium,
+          url_large: imagenPrincipal.url_large,
+        } : "/assets/placeholder-product.jpg",
         storeId: product.tienda_id, // Necesario para filtrar por tienda
         // Campos de descuento en null para uso futuro
         originalPrice: null,

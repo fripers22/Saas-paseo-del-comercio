@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Select from 'react-select';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 import { 
   getOrganization, 
   updateOrganization, 
@@ -25,7 +26,7 @@ import styles from './EditOrganizationModal.module.css';
  * EditOrganizationModal - Modal para editar organización existente
  * Usa datos centralizados de @/shared/data/CrearOrganizacion/organizationFormData
  */
-const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoUrl }) => {
+const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoData }) => {
   const { isDark } = useTheme();
   const [formData, setFormData] = useState({
     nombre: '',
@@ -315,11 +316,11 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoU
         descripcion: organization.descripcion || '',
         logo: null
       });
-      setLogoPreview(logoUrl || null);
+      setLogoPreview(logoData ? selectBestImageUrl(logoData, 'thumb') : null);
       setErrors({});
       setIsLoading(false);
     }
-  }, [isOpen, organization, logoUrl]);
+  }, [isOpen, organization, logoData]);
 
   // Cerrar con Escape
   useEffect(() => {

@@ -5,6 +5,7 @@
  * 
  * Endpoint para crear un producto completo con todas sus relaciones
  * Maneja: producto base, imágenes, etiquetas y características
+ * Invalida el cache de productos después de crear
  * 
  * @method POST
  * @auth Required
@@ -12,6 +13,7 @@
 
 import { createProductComplete } from '../../../backend/supabase/services/products.service.js';
 import { VALIDATION_LIMITS } from '../../../backend/supabase/config/validation.limits.js';
+import { invalidateStoreProductsCache } from '../../../backend/node-cache/dataCache.js';
 
 export default async function handler(req, res) {
   // Solo permitir POST
@@ -137,6 +139,10 @@ export default async function handler(req, res) {
       etiquetas || [],
       caracteristicas || []
     );
+
+    // ✅ INVALIDAR CACHE: Nuevos productos en esta tienda
+    invalidateStoreProductsCache(tienda_id);
+    console.log(`✅ [CACHE INVALIDATE] Productos de tienda #${tienda_id} invalidados`);
 
     // 5. Respuesta exitosa
     return res.status(201).json({

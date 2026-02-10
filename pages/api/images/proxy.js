@@ -4,63 +4,34 @@
  * =========================================
  *
  * Proxy unificado para servir tanto imágenes locales (intro) 
- * como remotas (Contabo S3) con:
- * - Cache unificado Node-Cache (1 hora TTL, 500 imágenes máximo)
- * - Limpieza automática cada 10 minutos
+ * como remotas (almacenamiento externo) con:
+ * - Control de concurrencia y rate limiting
  * - CORS habilitado
- * - Reintentos automáticos para Contabo (3 intentos, backoff exponencial)
+ * - Reintentos automáticos con backoff exponencial
  * - Fallbacks seguros
  * - Validación de URLs
- * - Soporte para imágenes locales y remotas
+ * 
+ * ARQUITECTURA CENTRALIZADA:
+ * Usa ImageStorageService para abstraer el proveedor de almacenamiento.
+ * Para migrar de Contabo a otro servicio (Cloudflare R2, Bunny CDN, etc.),
+ * solo cambia el adaptador en lib/storage/
  *
- * @route GET /api/images/proxy?url=<encoded_url> (Contabo S3)
+ * @route GET /api/images/proxy?url=<encoded_url> (almacenamiento externo)
  * @route GET /api/images/proxy?path=<encoded_path> (imágenes locales/intro)
- * @returns {Buffer} Imagen con headers optimizados
+ * @returns {Buffer} Imagen sin cache (solo cache de datos en servidor)
  * @author Comercio en Santander
  * @created 2026-02-07
- * @updated 2026-02-08 (consolidación a Node-Cache unificado)
+ * @updated 2026-02-10 (eliminado cache de imágenes)
  */
 
-import https from 'https';
 import { URL } from 'url';
-import { getCachedImageWithStatus, getCache } from '../../../backend/node-cache/imageCache.js';
+import { getCachedImageWithStatus } from '../../../backend/node-cache/imageCache.js';
 import path from 'path';
-import fs from 'fs';
-
-// =========================================
-// CONFIGURACIÓN
-// =========================================
-
-const CONTABO_DOMAIN = 'usc1.contabostorage.com';
-const MAX_RETRIES = 3;
-const TIMEOUT_MS = 8000; // 8 segundos timeout
-const CACHE_TTL = 3600; // 1 hora (manejado automáticamente por Node-Cache stdTTL)
-
-const LOG_COLORS = {
-  reset: '\x1b[0m',
-  red: '\x1b[31m',
-  green: '\x1b[32m',
-  orange: '\x1b[33m'
-};
-
-// Obtener instancia única de Node-Cache (compartida con imágenes locales)
-const imageCache = getCache();
+import ImageStorage from '../../../lib/storage/ImageStorageService.js';
 
 // =========================================
 // UTILIDADES
 // =========================================
-
-/**
- * Valida que la URL sea de Contabo
- */
-function isValidContaboUrl(url) {
-  try {
-    const parsed = new URL(url);
-    return parsed.hostname === CONTABO_DOMAIN && parsed.protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Obtiene extension del archivo
@@ -91,99 +62,6 @@ function getMimeType(ext) {
   return types[ext] || 'image/jpeg';
 }
 
-/**
- * Descarga imagen desde Contabo con reintentos y cache
- * Usa Node-Cache para almacenamiento unificado
- */
-async function fetchImageFromContabo(url, retryCount = 0) {
-  // Verificar cache primero
-  const cachedData = imageCache.get(url);
-  if (cachedData) {
-    console.log(LOG_COLORS.orange + `[IMAGE_PROXY] HIT EN CACHE (Contabo): ${url}` + LOG_COLORS.reset);
-    return cachedData;
-  }
-
-  console.log(LOG_COLORS.red + `[IMAGE_PROXY] PRIMERA CARGA (Contabo): ${url}` + LOG_COLORS.reset);
-
-  return new Promise((resolve, reject) => {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-    https.get(url, { timeout: TIMEOUT_MS }, (res) => {
-      clearTimeout(timeoutId);
-
-      // Si es redirect, seguirlo
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        if (retryCount < MAX_RETRIES) {
-          return fetchImageFromContabo(res.headers.location, retryCount + 1)
-            .then(resolve)
-            .catch(reject);
-        }
-      }
-
-      // Si no es 200, rechazar
-      if (res.statusCode !== 200) {
-        return reject(new Error(`HTTP ${res.statusCode}`));
-      }
-
-      const chunks = [];
-      let size = 0;
-
-      res.on('data', (chunk) => {
-        size += chunk.length;
-        // Limitar a 10MB
-        if (size > 10 * 1024 * 1024) {
-          res.destroy();
-          reject(new Error('Imagen demasiado grande'));
-        } else {
-          chunks.push(chunk);
-        }
-      });
-
-      res.on('end', () => {
-        clearTimeout(timeoutId);
-        const buffer = Buffer.concat(chunks);
-        
-        // Guardar en Node-Cache (con TTL automático)
-        imageCache.set(url, buffer);
-
-        console.log(LOG_COLORS.green + `[IMAGE_PROXY] GUARDADO EN CACHE (Contabo): ${url} - Size: ${buffer.length}B` + LOG_COLORS.reset);
-        resolve(buffer);
-      });
-
-      res.on('error', (err) => {
-        clearTimeout(timeoutId);
-        reject(err);
-      });
-    }).on('error', (err) => {
-      clearTimeout(timeoutId);
-      if (retryCount < MAX_RETRIES) {
-        // Reintentar con espera exponencial
-        const delay = Math.pow(2, retryCount) * 1000;
-        console.log(`[IMAGE_PROXY] Reintento ${retryCount + 1}/${MAX_RETRIES} en ${delay}ms: ${url}`);
-        setTimeout(() => {
-          fetchImageFromContabo(url, retryCount + 1)
-            .then(resolve)
-            .catch(reject);
-        }, delay);
-      } else {
-        reject(err);
-      }
-    });
-  });
-}
-
-/**
- * Crea placeholder PNG 1x1 transparente
- */
-function createPlaceholder() {
-  // PNG 1x1 pixel transparente (95 bytes)
-  return Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-    'base64'
-  );
-}
-
 // =========================================
 // HANDLER PRINCIPAL
 // =========================================
@@ -202,9 +80,9 @@ export default async function handler(req, res) {
       return handleLocalImage(imagePath, res);
     }
 
-    // ===== CASO 2: IMÁGENES CONTABO =====
+    // ===== CASO 2: IMÁGENES REMOTAS (almacenamiento externo) =====
     if (url) {
-      return handleContaboImage(url, res);
+      return handleRemoteImage(url, res);
     }
 
     return res.status(400).json({ error: 'URL o path requerido' });
@@ -256,12 +134,13 @@ async function handleLocalImage(imagePath, res) {
       return res.status(404).json({ error: 'Imagen no encontrada', path: normalizedPath });
     }
 
-    // Headers optimizados
+    // Headers sin cache del navegador
     res.setHeader('Content-Type', 'image/jpeg');
     res.setHeader('Content-Length', imageBuffer.length);
-    res.setHeader('Cache-Control', 'public, max-age=604800, immutable'); // 7 días
-    res.setHeader('ETag', `"${normalizedPath}-${imageBuffer.length}"`);
+    res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('X-Cache', cacheStatus || 'MISS');
+    
+    // CORS y security headers
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
@@ -285,9 +164,10 @@ async function handleLocalImage(imagePath, res) {
 }
 
 /**
- * Maneja imágenes de Contabo S3
+ * Maneja imágenes del almacenamiento externo (Contabo, Cloudflare R2, etc.)
+ * Usa ImageStorageService para abstraer el proveedor
  */
-async function handleContaboImage(urlParam, res) {
+async function handleRemoteImage(urlParam, res) {
   try {
     // Decodificar URL
     let decodedUrl;
@@ -297,32 +177,69 @@ async function handleContaboImage(urlParam, res) {
       return res.status(400).json({ error: 'URL inválida' });
     }
 
-    // Validar que sea URL de Contabo
-    if (!isValidContaboUrl(decodedUrl)) {
-      return res.status(403).json({ error: 'Solo URLs de Contabo permitidas' });
+    // Validar que sea URL válida del proveedor activo
+    if (!ImageStorage.isValidUrl(decodedUrl)) {
+      return res.status(403).json({ error: 'URL no permitida para el proveedor de almacenamiento' });
     }
 
-    // Descargar desde Contabo
+    // Si la URL no tiene parámetros de signed URL (X-Amz-*), generar uno
+    let finalUrl = decodedUrl;
+    
+    if (!decodedUrl.includes('X-Amz-Algorithm')) {
+      try {
+        // Generar signed URL con 6 horas TTL
+        finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
+        console.log(`[IMAGE_PROXY] ✅ Signed URL generada: ${decodedUrl.substring(0, 80)}...`);
+      } catch (signError) {
+        console.error('[IMAGE_PROXY] ❌ Error generando signed URL:', signError.message);
+        // Continuar con la URL original si falla la firma
+      }
+    }
+
+    // Descargar usando ImageStorageService (maneja cache, reintentos, rate limiting)
     let imageBuffer;
+    
     try {
-      imageBuffer = await fetchImageFromContabo(decodedUrl);
+      imageBuffer = await ImageStorage.downloadImage(finalUrl);
+      console.log(`[IMAGE_PROXY] ✅ Imagen descargada: ${imageBuffer.length} bytes`);
     } catch (error) {
-      console.error('[IMAGE_PROXY] Error descargando Contabo:', decodedUrl, error.message);
-      // Retornar placeholder en lugar de error
-      const ext = getFileExtension(decodedUrl);
-      res.setHeader('Content-Type', getMimeType(ext));
-      res.setHeader('Cache-Control', 'public, max-age=60');
-      res.setHeader('X-Error', 'Contabo unavailable');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      return res.status(200).send(createPlaceholder());
+      console.error('[IMAGE_PROXY] ❌ Error descargando imagen:', error.message || error.statusCode);
+      
+      // Si falla, intentar regenerar signed URL y reintentar UNA vez más
+      if (!decodedUrl.includes('X-Amz-Algorithm')) {
+        try {
+          console.log('[IMAGE_PROXY] 🔄 Regenerando Signed URL por fallo...');
+          finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
+          imageBuffer = await ImageStorage.downloadImage(finalUrl);
+          console.log(`[IMAGE_PROXY] ✅ Imagen descargada después de regenerar signed URL`);
+        } catch (retryError) {
+          console.error('[IMAGE_PROXY] ❌ Fallo definitivo:', retryError.message || retryError.statusCode);
+          
+          // Retornar placeholder en lugar de error
+          const ext = getFileExtension(decodedUrl);
+          res.setHeader('Content-Type', getMimeType(ext));
+          res.setHeader('Cache-Control', 'no-cache');
+          res.setHeader('X-Error', 'Storage temporarily unavailable');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          return res.status(200).send(ImageStorage.createPlaceholder());
+        }
+      } else {
+        // No hay signed URL para regenerar, retornar placeholder
+        const ext = getFileExtension(decodedUrl);
+        res.setHeader('Content-Type', getMimeType(ext));
+        res.setHeader('Cache-Control', 'no-cache');
+        res.setHeader('X-Error', 'Storage temporarily unavailable');
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        return res.status(200).send(ImageStorage.createPlaceholder());
+      }
     }
 
-    // Headers optimizados
+    // Headers sin cache del navegador
     const ext = getFileExtension(decodedUrl);
+    
     res.setHeader('Content-Type', getMimeType(ext));
     res.setHeader('Content-Length', imageBuffer.length);
-    res.setHeader('Cache-Control', `public, max-age=${CACHE_TTL}, immutable`);
-    res.setHeader('X-Cache', 'MISS');
+    res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('X-Image-Size', imageBuffer.length);
     
     // CORS headers
@@ -335,11 +252,11 @@ async function handleContaboImage(urlParam, res) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
 
-    console.log(`[IMAGE_PROXY] Imagen Contabo: ${decodedUrl} - Size: ${imageBuffer.length} bytes`);
+    console.log(`[IMAGE_PROXY] Imagen servida: ${decodedUrl.substring(0, 80)}... - Size: ${imageBuffer.length} bytes`);
     return res.status(200).send(imageBuffer);
 
   } catch (error) {
-    console.error('[IMAGE_PROXY] Error imagen Contabo:', error);
+    console.error('[IMAGE_PROXY] Error general:', error);
     res.setHeader('Access-Control-Allow-Origin', '*');
     return res.status(500).json({ error: 'Error interno del servidor' });
   }

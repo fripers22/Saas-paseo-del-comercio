@@ -22,6 +22,7 @@ import { useUser } from '@clerk/nextjs';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { useTracking } from '@/shared/hooks/useTracking';
 import { useToast } from '@/shared/components/Toast/Toast';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 import * as TablerIcons from '@tabler/icons-react';
 // CSS importado en _app.jsx
 
@@ -90,17 +91,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   // Estado para el botón de compartir
   const [copied, setCopied] = React.useState(false);
   
-  // 🔍 DEBUG: Log para diagnóstico móvil
-  console.log('🔍 ProductInfo Debug:', {
-    hasProduct: !!product,
-    productId: product?.id,
-    showOnlyBasicInfo,
-    showOnlyTabs,
-    productData: product
-  });
-  
 if (!product || !product.id) {
-  console.log('❌ ProductInfo: No product o no product.id');
   return null;
 }
 
@@ -146,8 +137,6 @@ if (!product || !product.id) {
       });
       // Continuar con renderizado en lugar de return null
     }
-  } else {
-    console.log('✅ ProductInfo: Modo básico (móvil) - saltando validación estricta');
   }
 
   
@@ -513,13 +502,6 @@ const productStock = cantidad ?? stock ?? null;
 
   // Si showOnlyBasicInfo es true, solo mostrar la información de precio, stock y WhatsApp
   if (showOnlyBasicInfo) {
-    console.log('✅ Renderizando modo básico (móvil)', {
-      productName,
-      productPrice,
-      productStock,
-      storeName: product.tienda?.nombre || product.tienda?.nombre_tienda
-    });
-    
     return (
       <div className="product-info" style={{ 
         display: 'flex',
@@ -891,7 +873,7 @@ const productStock = cantidad ?? stock ?? null;
                   {/* Logo de la Tienda */}
                   {storeLogo ? (
                     <img 
-                      src={storeLogo} 
+                      src={selectBestImageUrl(storeLogo, 'thumb')}
                       alt={storeName}
                       style={{
                         width: '100%',

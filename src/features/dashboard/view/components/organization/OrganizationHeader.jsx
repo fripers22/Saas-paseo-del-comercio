@@ -3,6 +3,7 @@ import styles from './OrganizationHeader.module.css';
 import sharedStyles from './shared.module.css';
 import { formatDate } from '@/shared/data/GestionOrganizacion';
 import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 
 /**
  * Componente: Header de Organización
@@ -10,7 +11,7 @@ import { toProxyUrl } from '@/shared/utils/imageProxy';
  */
 const OrganizationHeader = ({
   organization,
-  logoUrl,
+  logoData,
   anfitrionName,
   isAnfitrion,
   isMobile,
@@ -78,12 +79,16 @@ const OrganizationHeader = ({
       <div className={styles['org-header-content']}>
         {/* Logo */}
         <div className={styles['org-logo-container']}>
-          {logoUrl ? (
-            <img 
-              src={logoUrl} 
-              alt={`Logo de ${organization.nombre}`}
-              className={styles['org-logo']}
-            />
+        {logoData ? (
+          <img 
+            src={selectBestImageUrl(logoData, 'thumb')}
+            alt={`Logo de ${organization.nombre}`}
+            className={styles['org-logo']}
+            onError={(e) => {
+              if (logoData.url_imagen && e.target.src !== logoData.url_imagen) {
+                e.target.src = logoData.url_imagen;
+              }
+            }}
           ) : (
             <div className={styles['org-logo-placeholder']}>
               🏢

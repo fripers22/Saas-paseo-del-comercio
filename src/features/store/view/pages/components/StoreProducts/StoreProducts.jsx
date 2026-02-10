@@ -14,6 +14,7 @@
 
 import React from 'react';
 import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 // CSS importado en _app.jsx
 
 const StoreProducts = ({ products = [], onProductClick }) => {
@@ -55,7 +56,7 @@ const StoreProducts = ({ products = [], onProductClick }) => {
           >
             <div className="product-image-container">
               <img 
-                src={toProxyUrl(product.image)} 
+                src={selectBestImageUrl(product.image, 'thumb')} 
                 alt={product.name}
                 className="product-image"
                 loading="lazy"

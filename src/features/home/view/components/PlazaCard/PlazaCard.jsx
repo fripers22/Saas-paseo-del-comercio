@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTheme } from "../../../../../shared/context/ThemeContext";
-import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { selectBestImageUrl } from "@/components/OptimizedImage";
+import { toProxyUrl } from "@/shared/utils/imageProxy";
 // CSS importado en _app.jsx
 
 /**
  * PlazaCard - Card cuadrada minimalista para representar una plaza
  * Muestra imagen de fondo representativa de la categoría
- * Con manejo automático de proxy para imágenes de Contabo S3
+ * Con soporte de variantes optimizadas (thumb/medium/large)
  */
 const PlazaCard = ({
   id,
@@ -25,8 +26,20 @@ const PlazaCard = ({
   const [isMobile, setIsMobile] = useState(false);
   const [isLoading, setIsLoading] = useState(!!image);
   const [fallbackAttempt, setFallbackAttempt] = useState(0);
-  // Convertir URL de Contabo a proxy automáticamente
-  const [currentImageSrc, setCurrentImageSrc] = useState(toProxyUrl(image) || "");
+  
+  // Seleccionar mejor variante usando el sistema de optimización
+  // Para Home cards usamos 'thumb' (300px) para máxima performance
+  const optimizedImageUrl = React.useMemo(() => 
+    selectBestImageUrl(image, 'thumb'), 
+    [image]
+  );
+  
+  const optimizedBackgroundUrl = React.useMemo(() => 
+    selectBestImageUrl(backgroundImage, isOrganization ? 'thumb' : 'medium'), 
+    [backgroundImage, isOrganization]
+  );
+
+  const [currentImageSrc, setCurrentImageSrc] = useState(optimizedImageUrl || "");
 
   // Detectar si es dispositivo móvil
   useEffect(() => {
@@ -44,10 +57,11 @@ const PlazaCard = ({
 
   // Reiniciar estados cuando cambia la imagen prop
   useEffect(() => {
-    setCurrentImageSrc(toProxyUrl(image) || "");
+    const newUrl = selectBestImageUrl(image, 'thumb');
+    setCurrentImageSrc(newUrl || "");
     setImageError(false);
     setFallbackAttempt(0);
-    setIsLoading(!!image);
+    setIsLoading(!!newUrl);
 
     // Limpiar timeout anterior si existe
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -56,6 +70,14 @@ const PlazaCard = ({
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, [image, name]);
+
+  useEffect(() => {
+    if (!optimizedBackgroundUrl) return;
+
+    // Precargar imagen de fondo para mejor UX
+    const img = new Image();
+    img.src = optimizedBackgroundUrl;
+  }, [optimizedBackgroundUrl, name]);
 
   // Generar posibles fallbacks para una imagen
   const getImageFallbacks = (imgUrl) => {
@@ -106,7 +128,7 @@ const PlazaCard = ({
   };
 
   // Manejar carga exitosa de imagen
-  const handleImageLoad = () => {
+  const handleImageLoad = (e) => {
     // Limpiar timeout inmediatamente cuando carga
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
@@ -141,8 +163,8 @@ const PlazaCard = ({
         backgroundColor: isDark
           ? "rgba(26, 26, 26, 0.92)"
           : "rgba(255, 255, 255, 0.85)",
-        backgroundImage: backgroundImage
-          ? `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url(${toProxyUrl(backgroundImage)})`
+        backgroundImage: optimizedBackgroundUrl
+          ? `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url(${optimizedBackgroundUrl})`
           : "none",
         backgroundSize: "cover",
         backgroundPosition: "center",

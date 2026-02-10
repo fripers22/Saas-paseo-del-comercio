@@ -183,7 +183,7 @@ const StoreStand = ({ store, colorPalette = 'turquoise' }) => {
         <div className="sign-frame">
           {store?.image || store?.logo ? (
             <img 
-              src={toProxyUrl(store.image || store.logo)} 
+              src={selectBestImageUrl(store.image || store.logo, 'thumb')} 
               alt={store.name} 
               className="sign-logo"
             />

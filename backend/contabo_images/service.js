@@ -20,6 +20,8 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { s3Client, bucketConfig, buildPublicUrl } from './config.js';
 import crypto from 'crypto';
 import path from 'path';
+import imageProcessor from './image-processor.js';
+import { shouldSkipProcessing, buildVariantKey } from './image-config.js';
 
 // =========================================
 // CLASE DE SERVICIO
@@ -236,6 +238,226 @@ class ImageStorageService {
     }
   }
 
+  /**
+   * Genera una URL firmada temporal para una imagen (para buckets privados)
+   * @param {string} key - Key del archivo en S3
+   * @param {number} expiresIn - Tiempo de expiración en segundos (default: 3600 = 1 hora)
+   * @returns {Promise<Object>} URL firmada temporal
+   */
+  async getSignedImageUrl(key, expiresIn = 3600) {
+    try {
+      const command = new GetObjectCommand({
+        Bucket: bucketConfig.name,
+        Key: key
+      });
+
+      const signedUrl = await getSignedUrl(s3Client, command, { expiresIn });
+
+      return {
+        success: true,
+        url: signedUrl,
+        key: key,
+        expiresIn: expiresIn,
+        expiresAt: new Date(Date.now() + expiresIn * 1000).toISOString()
+      };
+
+    } catch (error) {
+      console.error('Error al generar signed URL:', error);
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  }
+
+  /**
+   * Genera una signed URL desde una URL completa de Contabo
+   * @param {string} url - URL completa de la imagen
+   * @param {number} expiresIn - Tiempo de expiración en segundos
+   * @returns {Promise<Object>} URL firmada temporal
+   */
+  async getSignedImageUrlFromUrl(url, expiresIn = 3600) {
+    try {
+      const key = this._extractKeyFromUrl(url);
+      if (!key) {
+        throw new Error('No se pudo extraer el key de la URL');
+      }
+
+      return await this.getSignedImageUrl(key, expiresIn);
+
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  }
+
+  /**
+   * Sube una imagen generando variantes optimizadas
+   * 
+   * NUEVO (FASE 2): Método que procesa imágenes y genera variantes (thumb, medium, large)
+   * 
+   * PROTECCIÓN DE GIFs ANIMADOS:
+   * - Solo aplica a folder 'plazoletas' con tipo_imagen 'principal' o 'icono'
+   * - Para otras carpetas (productos, tiendas, organizaciones), procesa SIEMPRE
+   * 
+   * @param {Buffer|File} file - Archivo a subir
+   * @param {string} folder - Carpeta destino ('tiendas', 'productos', 'plazoletas', 'organizaciones')
+   * @param {Object} options - Opciones adicionales
+   * @param {string} options.tipoImagen - Tipo de imagen (principal, producto, logo, etc.)
+   * @param {string} options.fileName - Nombre del archivo
+   * @param {string} options.mimeType - Tipo MIME
+   * @returns {Promise<Object>} URLs de original y variantes
+   */
+  async uploadImageWithVariants(file, folder = 'uploads', options = {}) {
+    try {
+      const { tipoImagen, fileName, mimeType } = options;
+
+      // 1. Si es tipo "principal" o "icono" Y es de plazoletas, usar método original (NO procesar)
+      // SOLO proteger GIFs animados en imagen_plazoleta
+      if (folder === 'plazoletas' && shouldSkipProcessing(tipoImagen)) {
+        console.log(`⏭️ Tipo "${tipoImagen}" en plazoletas no se procesa (GIF animado protegido)`);
+        const result = await this.uploadImage(file, folder, options);
+        
+        if (result.success) {
+          return {
+            ...result,
+            processed: false,
+            reason: `Tipo "${tipoImagen}" en plazoletas no requiere procesamiento (GIF animado)`,
+            variants: null
+          };
+        }
+        return result;
+      }
+
+      // 2. Obtener buffer del archivo
+      const fileBuffer = file.buffer || file;
+      const fileMimeType = mimeType || file.mimetype || file.type || 'image/jpeg';
+      const originalFileName = fileName || file.originalname || file.name || 'image';
+
+      // 3. Validar tamaño original (antes de procesar)
+      if (fileBuffer.length > bucketConfig.maxFileSize) {
+        throw new Error(`Archivo muy grande. Máximo: ${bucketConfig.maxFileSize / 1024 / 1024}MB`);
+      }
+
+      // 4. Generar nombre base único (sin extensión aún)
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      const extension = path.extname(originalFileName) || this._getExtensionFromMime(fileMimeType);
+      const baseKey = `${bucketConfig.folders[folder] || 'uploads'}/${uniqueSuffix}`;
+      const originalKey = `${baseKey}${extension}`;
+
+      // 5. Generar variantes con el procesador
+      console.log(`🔄 Procesando imagen: ${originalFileName} (${(fileBuffer.length / 1024).toFixed(2)} KB)`);
+      
+      // NO pasar tipoImagen al procesador - la protección ya se verificó arriba
+      // Esto fuerza el procesamiento de TODAS las imágenes que llegaron aquí
+      const processingResult = await imageProcessor.generateVariants(fileBuffer, {
+        mimetype: fileMimeType,
+        originalKey: originalKey
+      });
+
+      // 6. Si no se procesó (error o formato no soportado), subir original
+      if (!processingResult.processed) {
+        console.warn(`⚠️ No se procesaron variantes: ${processingResult.reason}`);
+        const result = await this.uploadImage(file, folder, options);
+        
+        if (result.success) {
+          return {
+            ...result,
+            processed: false,
+            reason: processingResult.reason,
+            variants: null
+          };
+        }
+        return result;
+      }
+
+      // 7. Subir variantes procesadas a S3
+      const uploadedVariants = {};
+      const uploadPromises = [];
+
+      for (const [variantName, variantData] of Object.entries(processingResult.variants)) {
+        const uploadPromise = this._uploadBuffer(
+          variantData.buffer,
+          variantData.key,
+          fileMimeType,
+          {
+            originalName: originalFileName,
+            variant: variantName,
+            width: variantData.width,
+            height: variantData.height,
+            originalSize: fileBuffer.length,
+            processedSize: variantData.size,
+            ...options.metadata
+          }
+        ).then(url => {
+          uploadedVariants[variantName] = {
+            url,
+            key: variantData.key,
+            size: variantData.size,
+            width: variantData.width,
+            height: variantData.height
+          };
+        });
+
+        uploadPromises.push(uploadPromise);
+      }
+
+      // Esperar a que suban todas las variantes
+      await Promise.all(uploadPromises);
+
+      // 8. Calcular estadísticas de compresión
+      const totalOriginalSize = fileBuffer.length;
+      const totalProcessedSize = Object.values(processingResult.variants)
+        .reduce((sum, v) => sum + v.size, 0);
+      const compressionRatio = imageProcessor.calculateCompressionRatio(
+        totalOriginalSize, 
+        totalProcessedSize
+      );
+
+      console.log(`✅ Variantes subidas: ${Object.keys(uploadedVariants).length}`);
+      console.log(`📊 Compresión: ${compressionRatio}% (${(totalOriginalSize / 1024).toFixed(2)} KB → ${(totalProcessedSize / 1024).toFixed(2)} KB)`);
+
+      // 9. Retornar URLs de todas las variantes
+      return {
+        success: true,
+        processed: true,
+        fileName: originalFileName,
+        mimeType: fileMimeType,
+        folder: folder,
+        tipoImagen: tipoImagen,
+        
+        // URL original (la variante "large" o primera disponible)
+        url: uploadedVariants.large?.url || uploadedVariants.medium?.url || uploadedVariants.thumb?.url,
+        key: uploadedVariants.large?.key || uploadedVariants.medium?.key || uploadedVariants.thumb?.key,
+        
+        // URLs de variantes
+        variants: {
+          thumb: uploadedVariants.thumb || null,
+          medium: uploadedVariants.medium || null,
+          large: uploadedVariants.large || null
+        },
+        
+        // Estadísticas
+        stats: {
+          originalSize: totalOriginalSize,
+          processedSize: totalProcessedSize,
+          compressionRatio: compressionRatio,
+          variantsCount: Object.keys(uploadedVariants).length
+        }
+      };
+
+    } catch (error) {
+      console.error('❌ Error en uploadImageWithVariants:', error);
+      return {
+        success: false,
+        processed: false,
+        error: error.message
+      };
+    }
+  }
+
   // =========================================
   // MÉTODOS PRIVADOS
   // =========================================
@@ -246,8 +468,15 @@ class ImageStorageService {
    */
   _extractKeyFromUrl(url) {
     try {
-      // Formato: https://usc1.contabostorage.com/TENANT:BUCKET/FOLDER/key
-      const parts = url.split(`/${bucketConfig.folderName}/`);
+      // Formato path-style: https://usc1.contabostorage.com/bucket/folder/key
+      // Necesitamos extraer todo después del bucket name
+      const bucketPath = `${bucketConfig.baseUrl}/${bucketConfig.name}/`;
+      if (url.startsWith(bucketPath)) {
+        return url.replace(bucketPath, '');
+      }
+      
+      // Si no coincide, intentar con el formato antiguo (para compatibilidad)
+      const parts = url.split(`${bucketConfig.name}/`);
       return parts[1] || null;
     } catch (error) {
       return null;
@@ -268,6 +497,26 @@ class ImageStorageService {
       'image/gif': '.gif'
     };
     return mimeMap[mimeType] || '.jpg';
+  }
+
+  /**
+   * Sube un buffer directamente a S3 (usado por uploadImageWithVariants)
+   * @private
+   */
+  async _uploadBuffer(buffer, key, mimeType, metadata = {}) {
+    const command = new PutObjectCommand({
+      Bucket: bucketConfig.name,
+      Key: key,
+      Body: buffer,
+      ContentType: mimeType,
+      Metadata: {
+        uploadedAt: new Date().toISOString(),
+        ...metadata
+      }
+    });
+
+    await s3Client.send(command);
+    return buildPublicUrl(key);
   }
 }
 

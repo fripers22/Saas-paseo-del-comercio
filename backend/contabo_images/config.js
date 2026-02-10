@@ -72,12 +72,32 @@ export const bucketConfig = {
 };
 
 /**
- * Construye la URL pública de Contabo
+ * Construye la URL pública de Contabo (path-style)
+ * NOTA: Si el bucket es privado, usar getSignedUrl() en su lugar
  * @param {string} key - Key del archivo en S3
  * @returns {string} URL pública completa
  */
 export function buildPublicUrl(key) {
-  return `${bucketConfig.baseUrl}/${bucketConfig.tenantId}:${bucketConfig.name}/${key}`;
+  // Formato path-style: https://usc1.contabostorage.com/bucket/key
+  return `${bucketConfig.baseUrl}/${bucketConfig.name}/${key}`;
+}
+
+/**
+ * Genera una URL firmada temporal (signed URL) para buckets privados
+ * @param {string} key - Key del archivo en S3
+ * @param {number} expiresIn - Tiempo de expiración en segundos (default: 3600 = 1 hora)
+ * @returns {Promise<string>} URL firmada temporal
+ */
+export async function getSignedUrl(key, expiresIn = 3600) {
+  const { getSignedUrl: awsGetSignedUrl } = await import('@aws-sdk/s3-request-presigner');
+  const { GetObjectCommand } = await import('@aws-sdk/client-s3');
+  
+  const command = new GetObjectCommand({
+    Bucket: bucketConfig.name,
+    Key: key
+  });
+  
+  return await awsGetSignedUrl(s3Client, command, { expiresIn });
 }
 
 // =========================================
@@ -133,5 +153,6 @@ export default {
   s3Config,
   bucketConfig,
   buildPublicUrl,
+  getSignedUrl,
   testS3Connection
 };

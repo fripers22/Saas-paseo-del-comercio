@@ -18,6 +18,7 @@ import LoadingTransition from "../../../../shared/components/LoadingTransition";
 import { getProductDetails } from "../../../../../shared/data/ModalProductos";
 import { useTheme } from "../../../../../shared/context/ThemeContext";
 import { useTracking } from "@/shared/hooks/useTracking";
+import { selectBestImageUrl } from "@/components/OptimizedImage";
 // CSS importado en _app.jsx
 
 export function ProductDetailModal({
@@ -26,14 +27,6 @@ export function ProductDetailModal({
   isOpen,
   onClose,
 }) {
-  console.log("🔍 [ProductDetailModal] Props received:", {
-    productProp,
-    store,
-    isOpen,
-    onClose: typeof onClose,
-    productId: typeof productProp === "object" ? productProp?.id : productProp,
-  });
-
   // Hook de tracking para estadísticas
   const { trackView } = useTracking();
 
@@ -54,13 +47,6 @@ export function ProductDetailModal({
 
   // Efecto para cargar datos completos del producto si solo se recibe ID
   useEffect(() => {
-    console.log(
-      "🔍 [ProductDetailModal useEffect] productProp:",
-      productProp,
-      "isOpen:",
-      isOpen,
-    );
-
     // Si product es solo un ID (número o string), hacer fetch
     const productId =
       typeof productProp === "object" ? productProp?.id : productProp;
@@ -72,7 +58,6 @@ export function ProductDetailModal({
     }
 
     const fetchProductDetails = async () => {
-      console.log("🔍 Intentando cargar producto con ID:", productId);
       setIsLoadingProduct(true);
       setIsInitialLoad(true); // Marcar que estamos en carga inicial
       setProductError(null);
@@ -98,15 +83,11 @@ export function ProductDetailModal({
           return;
         }
 
-        console.log("✅ Producto cargado desde API:", product);
         setProductData(product);
       } catch (error) {
         console.error("❌ Error al cargar detalles del producto:", error);
         // Si hay error pero tenemos el objeto original, usarlo como fallback
         if (productProp && typeof productProp === "object") {
-          console.log(
-            "🔄 Usando producto del prop como fallback después de error",
-          );
           setProductData(productProp);
           setProductError(null);
         } else {
@@ -292,7 +273,6 @@ export function ProductDetailModal({
   };
 
   // No renderizar si el modal está cerrado
-  console.log("🔍 [ProductDetailModal] isOpen:", isOpen, "product:", product);
   if (!isOpen) return null;
 
   // Mostrar pantalla de carga completa durante la carga inicial
@@ -597,7 +577,7 @@ export function ProductDetailModal({
                         }}
                       >
                         <img
-                          src={suggestedProduct.image || "/placeholder.png"}
+                          src={selectBestImageUrl(suggestedProduct.image, 'thumb')}
                           alt={suggestedProduct.name || "Producto"}
                           onError={(e) => {
                             e.target.src = "/placeholder.png";

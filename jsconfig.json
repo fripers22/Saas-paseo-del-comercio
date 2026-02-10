@@ -3,6 +3,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
+      "@/backend/*": ["backend/*"],
       "@/features/*": ["src/features/*"],
       "@/shared/*": ["src/shared/*"],
       "@/lib/*": ["lib/*"],

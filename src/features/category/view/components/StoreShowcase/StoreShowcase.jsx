@@ -14,6 +14,7 @@
 import { useRouter } from 'next/router';
 import { useState, useEffect, useRef } from 'react';
 import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 import styles from './StoreShowcase.module.css';
 
 const StoreShowcase = ({ stores, categoryId }) => {
@@ -213,7 +214,7 @@ const StoreShowcase = ({ stores, categoryId }) => {
                 <div className={styles.storeLogoContainer}>
                   {store.image || store.logo ? (
                     <img
-                      src={toProxyUrl(store.image || store.logo)}
+                      src={selectBestImageUrl(store.image || store.logo, 'thumb')}
                       alt={`${store.name} logo`}
                       className={styles.storeLogo}
                       loading="lazy"
