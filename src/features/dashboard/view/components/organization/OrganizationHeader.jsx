@@ -89,7 +89,8 @@ const OrganizationHeader = ({
                 e.target.src = logoData.url_imagen;
               }
             }}
-          ) : (
+          />
+        ) : (
             <div className={styles['org-logo-placeholder']}>
               🏢
             </div>
