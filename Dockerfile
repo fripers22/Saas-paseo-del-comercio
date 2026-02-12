@@ -3,20 +3,22 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # Instalar dependencias para sharp en Alpine
-RUN apk add --no-cache libc6-compat
+RUN apk add --no-cache libc6-compat python3 make g++
 
 ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 ARG CLERK_SECRET_KEY
 
-ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
 ENV CLERK_SECRET_KEY=${CLERK_SECRET_KEY}
 
 COPY package.json package-lock.json ./
+# Instalar todas las dependencias (incluyendo sharp)
 RUN npm ci
 COPY . .
 
+# Ahora sí, build en modo producción
+ENV NODE_ENV=production
 RUN npm run build
 
 FROM node:20-alpine AS runner
