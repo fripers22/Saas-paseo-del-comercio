@@ -351,18 +351,18 @@ const StorePage = () => {
         <div className="store-header-container">
           {/* Contenedor agrupado para logo y banner - mantiene relación con zoom */}
           <div className="store-brand-group">
-            <div
-              className="store-logo-wrapper"
-              style={{
-                backgroundImage:
-                  store.image || store.logo
-                    ? `url(${selectBestImageUrl(store.image || store.logo, "thumb")})`
-                    : "none",
-              }}
-            >
-              {!store.image && !store.logo && <span>🏪</span>}
-            </div>
             <div className="store-name-banner">
+              <div
+                className="store-logo-wrapper"
+                style={{
+                  backgroundImage:
+                    store.image || store.logo
+                      ? `url(${selectBestImageUrl(store.image || store.logo, "thumb")})`
+                      : "none",
+                }}
+              >
+                {!store.image && !store.logo && <span>🏪</span>}
+              </div>
               <h1>{store.name}</h1>
             </div>
           </div>
