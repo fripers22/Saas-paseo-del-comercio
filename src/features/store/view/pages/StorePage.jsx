@@ -301,7 +301,7 @@ const StorePage = () => {
       <div className="store-page store-page--error">
         <Header />
         <button
-          onClick={() => navigate(`/plazoleta/${categoryType}`)}
+          onClick={() => window.history.back()}
           className="store-back-btn"
           aria-label="Volver"
         >
@@ -325,7 +325,7 @@ const StorePage = () => {
       <div className="store-page store-page--loading">
         <Header />
         <button
-          onClick={() => navigate(`/plazoleta/${categoryType}`)}
+          onClick={() => window.history.back()}
           className="store-back-btn"
           aria-label="Volver"
         >
@@ -340,7 +340,7 @@ const StorePage = () => {
     <div className="store-page-clean">
       <Header />
       <button
-        onClick={() => navigate(`/plazoleta/${categoryType}`)}
+        onClick={() => window.history.back()}
         className="store-back-btn"
         aria-label="Volver"
       >
