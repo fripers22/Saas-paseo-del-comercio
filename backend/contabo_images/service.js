@@ -38,6 +38,14 @@ class ImageStorageService {
    */
   async uploadImage(file, folder = 'uploads', options = {}) {
     try {
+      console.log('📤 [uploadImage] Iniciando...', {
+        hasFile: !!file,
+        isBuffer: Buffer.isBuffer(file),
+        hasBufferProp: !!(file && file.buffer),
+        folder,
+        options: Object.keys(options)
+      });
+      
       // Validar carpeta
       if (!bucketConfig.folders[folder]) {
         console.warn(`Carpeta '${folder}' no está configurada, usando 'uploads'`);
@@ -45,9 +53,40 @@ class ImageStorageService {
       }
 
       // Obtener datos del archivo
-      const fileBuffer = file.buffer || file;
+      // El parámetro 'file' puede ser un Buffer directo o un objeto con .buffer
+      let fileBuffer;
+      if (Buffer.isBuffer(file)) {
+        fileBuffer = file;
+        console.log('📤 [uploadImage] Recibido como Buffer directo');
+      } else if (file && Buffer.isBuffer(file.buffer)) {
+        fileBuffer = file.buffer;
+        console.log('📤 [uploadImage] Extraído de file.buffer');
+      } else if (file && file.data && Buffer.isBuffer(file.data)) {
+        fileBuffer = file.data;
+        console.log('📤 [uploadImage] Extraído de file.data');
+      } else {
+        console.error('❌ [uploadImage] No se pudo extraer buffer:', {
+          isBuffer: Buffer.isBuffer(file),
+          hasBuffer: !!(file && file.buffer),
+          hasData: !!(file && file.data)
+        });
+        fileBuffer = file;
+      }
+      
       const fileName = options.fileName || file.originalname || file.name || 'image';
       const mimeType = options.mimeType || file.mimetype || file.type || 'image/jpeg';
+
+      console.log('📤 [uploadImage] Buffer final:', {
+        bufferLength: fileBuffer?.length,
+        isBuffer: Buffer.isBuffer(fileBuffer),
+        fileName,
+        mimeType
+      });
+
+      // Validar que fileBuffer es realmente un buffer
+      if (!fileBuffer || !Buffer.isBuffer(fileBuffer)) {
+        throw new Error('El archivo no es un Buffer válido');
+      }
 
       // Validar tipo de archivo
       if (!bucketConfig.allowedMimeTypes.includes(mimeType)) {
@@ -64,13 +103,15 @@ class ImageStorageService {
       const extension = path.extname(fileName) || this._getExtensionFromMime(mimeType);
       const key = `${bucketConfig.folders[folder]}/${uniqueSuffix}${extension}`;
 
+      console.log('📤 [uploadImage] Subiendo a S3:', { key, size: fileBuffer.length });
+
       // Subir a S3
       const command = new PutObjectCommand({
         Bucket: bucketConfig.name,
         Key: key,
         Body: fileBuffer,
         ContentType: mimeType,
-        // ACL: 'public-read', // Comentado: Contabo requiere configuración de bucket público
+        ACL: 'public-read', // ✅ Habilitar acceso público a las imágenes
         Metadata: {
           originalName: fileName,
           uploadedAt: new Date().toISOString(),
@@ -83,6 +124,8 @@ class ImageStorageService {
       // Construir URL pública usando el formato de Contabo
       const publicUrl = buildPublicUrl(key);
 
+      console.log('✅ [uploadImage] Subida exitosa:', publicUrl);
+
       return {
         success: true,
         url: publicUrl,
@@ -93,7 +136,7 @@ class ImageStorageService {
       };
 
     } catch (error) {
-      console.error('Error al subir imagen:', error);
+      console.error('❌ [uploadImage] Error:', error);
       return {
         success: false,
         error: error.message
@@ -314,6 +357,16 @@ class ImageStorageService {
     try {
       const { tipoImagen, fileName, mimeType } = options;
 
+      console.log('🖼️ [uploadImageWithVariants] Iniciando...', {
+        hasFile: !!file,
+        isBuffer: Buffer.isBuffer(file),
+        hasBufferProp: !!(file && file.buffer),
+        folder,
+        tipoImagen,
+        fileName,
+        mimeType
+      });
+
       // 1. Si es tipo "principal" o "icono" Y es de plazoletas, usar método original (NO procesar)
       // SOLO proteger GIFs animados en imagen_plazoleta
       if (folder === 'plazoletas' && shouldSkipProcessing(tipoImagen)) {
@@ -332,9 +385,48 @@ class ImageStorageService {
       }
 
       // 2. Obtener buffer del archivo
-      const fileBuffer = file.buffer || file;
+      // El parámetro 'file' puede ser:
+      // - Un Buffer directamente
+      // - Un objeto con propiedad .buffer
+      // - Un objeto File con .buffer
+      let fileBuffer;
+      if (Buffer.isBuffer(file)) {
+        // Es un Buffer directamente
+        fileBuffer = file;
+        console.log('🖼️ [uploadImageWithVariants] Recibido como Buffer directo');
+      } else if (file && Buffer.isBuffer(file.buffer)) {
+        // Es un objeto con propiedad .buffer
+        fileBuffer = file.buffer;
+        console.log('🖼️ [uploadImageWithVariants] Extraído de file.buffer');
+      } else if (file && file.data && Buffer.isBuffer(file.data)) {
+        // Algunos sistemas usan .data
+        fileBuffer = file.data;
+        console.log('🖼️ [uploadImageWithVariants] Extraído de file.data');
+      } else {
+        console.error('❌ [uploadImageWithVariants] No se pudo extraer buffer válido:', {
+          isBuffer: Buffer.isBuffer(file),
+          hasBufferProp: !!(file && file.buffer),
+          hasDataProp: !!(file && file.data),
+          type: typeof file
+        });
+        fileBuffer = file; // Intento fallback
+      }
+      
       const fileMimeType = mimeType || file.mimetype || file.type || 'image/jpeg';
       const originalFileName = fileName || file.originalname || file.name || 'image';
+
+      console.log('🖼️ [uploadImageWithVariants] Buffer final:', {
+        bufferLength: fileBuffer?.length,
+        isBuffer: Buffer.isBuffer(fileBuffer),
+        fileMimeType,
+        originalFileName
+      });
+
+      // Validar que el buffer es válido ANTES de procesar
+      if (!fileBuffer || !Buffer.isBuffer(fileBuffer)) {
+        console.error('❌ [uploadImageWithVariants] Buffer inválido, usando fallback');
+        return await this.uploadImage(file, folder, options);
+      }
 
       // 3. Validar tamaño original (antes de procesar)
       if (fileBuffer.length > bucketConfig.maxFileSize) {
@@ -509,6 +601,7 @@ class ImageStorageService {
       Key: key,
       Body: buffer,
       ContentType: mimeType,
+      ACL: 'public-read', // ✅ Habilitar acceso público para variantes
       Metadata: {
         uploadedAt: new Date().toISOString(),
         ...metadata

@@ -21,6 +21,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useTracking } from '@/shared/hooks/useTracking';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
 // CSS importado en _app.jsx
 
 /**
@@ -573,9 +574,25 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
                         </span>
                       </div>
                       <p className="review-comment">{review.comentario}</p>
+                      
+                      {/* Galería de imágenes de la reseña */}
+                      {review.imagenes && review.imagenes.length > 0 && (
+                        <div className="review-images-gallery">
+                          {review.imagenes.map((imgUrl, idx) => (
+                            <div key={idx} className="review-image-wrapper">
+                              <img 
+                                src={toProxyUrl(imgUrl)} 
+                                alt={`Foto ${idx + 1} de la reseña`}
+                                className="review-image"
+                                loading="lazy"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   ))
-                )}
+                )}  
               </div>
             </div>
 

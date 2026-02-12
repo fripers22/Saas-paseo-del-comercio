@@ -48,3 +48,4 @@ next-env.d.ts
 # Archivos de documentación interna (no subir a GitHub)
 AGENTS.md
 NEXTJS16_REACT19_BEST_PRACTICES.md
+output-consola.md

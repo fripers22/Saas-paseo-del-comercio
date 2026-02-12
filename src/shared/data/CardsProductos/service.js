@@ -22,9 +22,22 @@
  */
 export const getAllProducts = async (filters = {}) => {
   try {
+    // NO agregar _cacheBust - interfiere con la invalidación del servidor
+    console.log('🔍 [CardsProductos Service] Fetching products with filters:', {
+      storeId: filters.storeId,
+      status: filters.status,
+      limit: filters.limit
+    });
+    
     const response = await fetch('/api/cardsproductos', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      },
+      cache: 'no-store', // Evitar cache del navegador
       body: JSON.stringify(filters),
     });
     
@@ -36,6 +49,8 @@ export const getAllProducts = async (filters = {}) => {
     
     const data = await response.json();
     const products = data.products || [];
+    
+    console.log(`✅ [CardsProductos Service] ${products.length} productos obtenidos (cacheStatus: ${data._cacheStatus || 'unknown'})`);
     
     return products;
   } catch (error) {

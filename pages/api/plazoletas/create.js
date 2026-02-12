@@ -23,6 +23,26 @@
 import { supabaseAdmin } from '../../../backend/supabase/config/supabase.client.config.js';
 import { invalidatePlazoletasCache } from '../../../backend/node-cache/dataCache.js';
 
+const normalizeImageData = (imageData, fallbackUrl) => {
+  if (imageData && typeof imageData === 'object') {
+    const url = imageData.url_imagen || imageData.url;
+    if (!url) return null;
+    return {
+      url_imagen: url,
+      url_thumb: imageData.url_thumb || null,
+      url_medium: imageData.url_medium || null,
+      url_large: imageData.url_large || null,
+      variantes: imageData.variantes || imageData.variants || null
+    };
+  }
+
+  if (fallbackUrl) {
+    return { url_imagen: fallbackUrl };
+  }
+
+  return null;
+};
+
 export default async function handler(req, res) {
   // Solo permitir POST
   if (req.method !== 'POST') {
@@ -33,7 +53,18 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { nombre, descripcion, slug, tipo_ubicacion, iconoUrl, fondoUrl, productosFondoUrl } = req.body;
+    const {
+      nombre,
+      descripcion,
+      slug,
+      tipo_ubicacion,
+      iconoUrl,
+      fondoUrl,
+      productosFondoUrl,
+      iconoData,
+      fondoData,
+      productosFondoData
+    } = req.body;
 
     // Validaciones
     if (!nombre || !slug) {
@@ -62,10 +93,18 @@ export default async function handler(req, res) {
     // 2. Crear imágenes asociadas
     const imagesToInsert = [];
 
-    if (iconoUrl) {
+    const normalizedIcono = normalizeImageData(iconoData, iconoUrl);
+    const normalizedFondo = normalizeImageData(fondoData, fondoUrl);
+    const normalizedProductos = normalizeImageData(productosFondoData, productosFondoUrl);
+
+    if (normalizedIcono) {
       imagesToInsert.push({
         id_ubicacion: plazoleta.id,
-        url_imagen: iconoUrl,
+        url_imagen: normalizedIcono.url_imagen,
+        url_thumb: normalizedIcono.url_thumb || null,
+        url_medium: normalizedIcono.url_medium || null,
+        url_large: normalizedIcono.url_large || null,
+        variantes: normalizedIcono.variantes || null,
         tipo_imagen: 'principal',
         orden: 1,
         activa: true,
@@ -73,10 +112,14 @@ export default async function handler(req, res) {
       });
     }
 
-    if (fondoUrl) {
+    if (normalizedFondo) {
       imagesToInsert.push({
         id_ubicacion: plazoleta.id,
-        url_imagen: fondoUrl,
+        url_imagen: normalizedFondo.url_imagen,
+        url_thumb: normalizedFondo.url_thumb || null,
+        url_medium: normalizedFondo.url_medium || null,
+        url_large: normalizedFondo.url_large || null,
+        variantes: normalizedFondo.variantes || null,
         tipo_imagen: 'detalle',
         orden: 2,
         activa: true,
@@ -84,10 +127,14 @@ export default async function handler(req, res) {
       });
     }
 
-    if (productosFondoUrl) {
+    if (normalizedProductos) {
       imagesToInsert.push({
         id_ubicacion: plazoleta.id,
-        url_imagen: productosFondoUrl,
+        url_imagen: normalizedProductos.url_imagen,
+        url_thumb: normalizedProductos.url_thumb || null,
+        url_medium: normalizedProductos.url_medium || null,
+        url_large: normalizedProductos.url_large || null,
+        variantes: normalizedProductos.variantes || null,
         tipo_imagen: 'plazoleta_productos_fondo',
         orden: 3,
         activa: true,

@@ -162,7 +162,8 @@ export default async function handler(req, res) {
 
     // 4. Manejar actualización del logo
     if (logo) {
-      console.log('� [UPDATE] Logo recibido:', logo);
+      console.log('🖼️ [UPDATE] Logo recibido:', logo);
+      console.log('🖼️ [UPDATE] Tipo de logo:', typeof logo);
       console.log('🖼️ Procesando actualización de logo...');
       
       // Obtener logo actual de la base de datos
@@ -175,83 +176,129 @@ export default async function handler(req, res) {
 
       console.log('🔍 [UPDATE] Imagen actual en BD:', imagenActual);
 
+      // Determinar URL del logo (puede ser string o objeto con variantes)
+      const logoUrl = typeof logo === 'object' ? (logo.url_imagen || logo.url) : logo;
+      
       // Si hay un logo nuevo diferente al actual
-      const logoHaCambiado = imagenActual && imagenActual.url_imagen !== logo;
+      const logoHaCambiado = imagenActual && imagenActual.url_imagen !== logoUrl;
       
       console.log('🔍 [UPDATE] ¿Logo ha cambiado?:', logoHaCambiado);
       console.log('🔍 [UPDATE] URL actual:', imagenActual?.url_imagen);
-      console.log('🔍 [UPDATE] URL nueva:', logo);
+      console.log('🔍 [UPDATE] URL nueva:', logoUrl);
       
       if (logoHaCambiado) {
         console.log('🔄 El logo ha cambiado, actualizando...');
         
-        // Extraer la key del logo anterior de Contabo para eliminarlo
+        // Extraer la key del logo anterior de Contabo para eliminarlo (incluyendo variantes)
         try {
           const urlAnterior = imagenActual.url_imagen;
-          // URL format: https://usc1.contabostorage.com/{tenant_id}:{bucket_name}/{key}
-          // Ejemplo: https://usc1.contabostorage.com/12552a4c7eec483c95e0775164233023:paseocomercio/tiendas/1768871858111-996450790.png
+          // URL format puede ser:
+          // Formato 1: https://usc1.contabostorage.com/paseocomercio/tiendas/...
+          // Formato 2: https://usc1.contabostorage.com/{tenant_id}:{bucket_name}/tiendas/...
           
           const urlParts = urlAnterior.split('/');
-          // urlParts[3] = "12552a4c7eec483c95e0775164233023:paseocomercio"
-          const tenantAndBucket = urlParts[3];
-          const [tenantId, bucketName] = tenantAndBucket.split(':');
+          let bucketName = process.env.S3_BUCKET_NAME || 'paseocomercio';
+          let key;
           
-          // El key es todo después del bucket
-          const key = urlParts.slice(4).join('/');
+          // Detectar formato de URL
+          if (urlParts[3] && urlParts[3].includes(':')) {
+            // Formato con tenant:bucket
+            const tenantAndBucket = urlParts[3];
+            const parts = tenantAndBucket.split(':');
+            bucketName = parts[1] || bucketName;
+            key = urlParts.slice(4).join('/');
+          } else {
+            // Formato simple: bucket/path
+            key = urlParts.slice(4).join('/');
+          }
           
-          console.log('🗑️ Intentando eliminar imagen anterior de Contabo:');
+          console.log('🗑️ Intentando eliminar imágenes anteriores de Contabo:');
           console.log('   - URL completa:', urlAnterior);
           console.log('   - Bucket:', bucketName);
-          console.log('   - Key:', key);
+          console.log('   - Key original:', key);
           
-          // Eliminar imagen anterior de Contabo
-          const deleteCommand = new DeleteObjectCommand({
-            Bucket: bucketName,
-            Key: key
-          });
+          // Eliminar imagen original y todas sus variantes
+          const keysToDelete = [
+            key,                    // Original
+            `${key}-thumb`,        // Thumbnail
+            `${key}-medium`,       // Medium
+            `${key}-large`         // Large
+          ];
           
-          const deleteResult = await s3Client.send(deleteCommand);
-          console.log('✅ Comando DELETE enviado a Contabo');
-          console.log('📋 Respuesta de Contabo:', JSON.stringify(deleteResult, null, 2));
-          console.log('📋 DeleteMarker:', deleteResult.DeleteMarker);
-          console.log('📋 VersionId:', deleteResult.VersionId);
+          for (const keyToDelete of keysToDelete) {
+            try {
+              const deleteCommand = new DeleteObjectCommand({
+                Bucket: bucketName,
+                Key: keyToDelete
+              });
+              
+              await s3Client.send(deleteCommand);
+              console.log('   ✅ Eliminado:', keyToDelete);
+            } catch (delError) {
+              // Algunas variantes pueden no existir, es normal
+              console.log('   ⏭️ No existe o no se pudo eliminar:', keyToDelete);
+            }
+          }
           
-          // Verificar si realmente se eliminó intentando acceder
-          console.log('🔍 Verificando eliminación...');
+          console.log('✅ Limpieza de archivos anteriores completada');
         } catch (deleteError) {
-          console.error('❌ Error al eliminar logo anterior de Contabo:', deleteError);
-          console.error('❌ Error name:', deleteError.name);
-          console.error('❌ Error message:', deleteError.message);
-          console.error('❌ Error code:', deleteError.Code);
+          console.error('⚠️ Error al eliminar imágenes anteriores:', deleteError.name);
           // Continuar aunque falle la eliminación
         }
         
-        // ACTUALIZAR el registro existente en lugar de eliminarlo y crear uno nuevo
-        console.log('🔄 Actualizando URL del logo en la base de datos...');
+        // ACTUALIZAR el registro en BD con variantes si están disponibles
+        console.log('🔄 Actualizando registro de logo en BD...');
+        
+        // 🆕 Preparar datos de actualización
+        const updateData = {
+          url_imagen: logoUrl,
+          fecha_subida: new Date().toISOString()
+        };
+        
+        // Si el logo es un objeto con variantes, incluirlas
+        if (typeof logo === 'object') {
+          updateData.url_thumb = logo.url_thumb || null;
+          updateData.url_medium = logo.url_medium || null;
+          updateData.url_large = logo.url_large || null;
+          updateData.variantes = logo.variants || null;
+          console.log('✅ Logo actualizado CON variantes');
+        } else {
+          // Si es solo URL (string), mantener variantes existentes
+          console.log('⏭️ Logo actualizado solo URL, se preservan variantes existentes');
+        }
+        
         const { error: updateError } = await supabaseAdmin
           .from('imagen_tienda')
-          .update({
-            url_imagen: logo,
-            fecha_subida: new Date().toISOString()
-          })
+          .update(updateData)
           .eq('id_imagen', imagenActual.id_imagen);
         
         if (updateError) {
           console.error('⚠️ Error al actualizar logo:', updateError);
         } else {
-          console.log('✅ URL del logo actualizada en la base de datos');
+          console.log('✅ Logo actualizado en BD correctamente');
         }
       } else if (!imagenActual) {
         // Si no existe un logo, crear uno nuevo
         console.log('🆕 Creando nuevo registro de logo...');
+        
+        const insertData = {
+          tienda_id: id,
+          url_imagen: logoUrl,
+          tipo_imagen: 'logo',
+          activa: true
+        };
+        
+        // Si el logo tiene variantes, incluirlas
+        if (typeof logo === 'object') {
+          insertData.url_thumb = logo.url_thumb || null;
+          insertData.url_medium = logo.url_medium || null;
+          insertData.url_large = logo.url_large || null;
+          insertData.variantes = logo.variants || null;
+        }
+        
         const { error: insertError } = await supabaseAdmin
           .from('imagen_tienda')
-          .insert({
-            tienda_id: id,
-            url_imagen: logo,
-            tipo_imagen: 'logo',
-            activa: true
-          });
+          .insert(insertData);
         
         if (insertError) {
           console.error('⚠️ Error al insertar nuevo logo:', insertError);
@@ -267,6 +314,11 @@ export default async function handler(req, res) {
     invalidateStoreCache(parseInt(id));
     invalidateStoreProductsCache(parseInt(id));
     console.log(`✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`);
+
+    // Agregar headers para prevenir cache del navegador
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
 
     return res.status(200).json({
       success: true,

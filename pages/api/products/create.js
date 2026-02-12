@@ -13,7 +13,7 @@
 
 import { createProductComplete } from '../../../backend/supabase/services/products.service.js';
 import { VALIDATION_LIMITS } from '../../../backend/supabase/config/validation.limits.js';
-import { invalidateStoreProductsCache } from '../../../backend/node-cache/dataCache.js';
+import { invalidateStoreProductsCache, invalidateAllProductsCache } from '../../../backend/node-cache/dataCache.js';
 
 export default async function handler(req, res) {
   // Solo permitir POST
@@ -140,9 +140,10 @@ export default async function handler(req, res) {
       caracteristicas || []
     );
 
-    // ✅ INVALIDAR CACHE: Nuevos productos en esta tienda
+    // ✅ INVALIDAR CACHE: Productos de esta tienda Y cache general
     invalidateStoreProductsCache(tienda_id);
-    console.log(`✅ [CACHE INVALIDATE] Productos de tienda #${tienda_id} invalidados`);
+    invalidateAllProductsCache(); // 👈 Importante: Para que se vea en vista de plazoleta
+    console.log(`✅ [CACHE INVALIDATE] Productos de tienda #${tienda_id} y cache general invalidados`);
 
     // 5. Respuesta exitosa
     return res.status(201).json({

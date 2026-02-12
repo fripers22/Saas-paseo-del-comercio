@@ -110,14 +110,30 @@ async function fetchProductsFromDatabase(filters) {
     throw error;
   }
 
+  // 🔍 DEBUG: Mostrar lo que se obtiene de la BD antes del mapeo
+  console.log(`📊 [fetchProductsFromDatabase] ${data?.length || 0} productos obtenidos de BD`);
+  
+  if (data && data.length > 0) {
+    // Mostrar detalles del primer producto
+    const primerProducto = data[0];
+    console.log(`📦 Primer producto: ID=${primerProducto.id}, nombre=${primerProducto.nombre}, estado=${primerProducto.estado_producto}, imágenes=${primerProducto.imagen_productos?.length || 0}`);
+  }
+
   // Mapear datos al formato camelCase para frontend
   const products = data.map(product => {
-    // Filtrar imágenes activas, ordenar por 'orden' y tomar la primera
-    const imagenes = (product.imagen_productos || [])
-      .filter(img => img.activa !== false)
+    // 📌 IMPORTANTE: Retornar TODAS las imágenes del producto, incluso si activa = false
+    // Esto es especialmente importante para el dashboard donde queremos ver imágenes 
+    // de productos inactivos/agotados
+    const todasLasImagenes = (product.imagen_productos || [])
       .sort((a, b) => (a.orden || 999) - (b.orden || 999));
     
-    const primeraImagen = imagenes[0];
+    // Intentar la primera imagen. Si no la hay, usar null explícitamente
+    const primeraImagen = todasLasImagenes[0] || null;
+    
+    // 🔍 DEBUG: Mostrar si hay problemas
+    if (!primeraImagen && todasLasImagenes.length > 0) {
+      console.warn(`⚠️ [Mapeo] Producto ${product.id} tiene ${todasLasImagenes.length} imágenes pero primeraImagen es null`);
+    }
 
     return {
       id: product.id,
@@ -131,7 +147,7 @@ async function fetchProductsFromDatabase(filters) {
         url_thumb: primeraImagen.url_thumb,
         url_medium: primeraImagen.url_medium,
         url_large: primeraImagen.url_large,
-      } : '/assets/placeholder-product.jpg',
+      } : null, // null para que selectBestImageUrl muestre placeholder correcto
       storeId: product.tienda_id,
       categoria: product.categoria?.nombre || 'sin-categoria',
       clicks: product.total_visualizaciones || 0, // Vistas del producto
@@ -179,6 +195,19 @@ export default async function handler(req, res) {
 
     // ✅ LOG RESUMEN
     console.log(`📄 [API/PRODUCTOS] ${products.length} productos devueltos (${cacheStatus})`);
+    
+    // 🔍 DEBUG: Mostrar si hay productos sin imágenes
+    const productsWithoutImages = products.filter(p => !p.image);
+    if (productsWithoutImages.length > 0) {
+      console.warn(`⚠️ [API/PRODUCTOS] ${productsWithoutImages.length} productos sin imágenes:`, 
+        productsWithoutImages.map(p => ({ id: p.id, name: p.name, storeId: p.storeId }))
+      );
+    }
+
+    // Agregar headers para prevenir cache del navegador
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
 
     return res.status(200).json({ 
       success: true,

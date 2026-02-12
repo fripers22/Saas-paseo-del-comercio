@@ -11,6 +11,7 @@ import {
 import { AVAILABLE_ICONS, DEFAULT_TAG_COLOR } from '../../../../../shared/data/CreateStore/storeData';
 import { uploadMultipleImages } from '../../../services/imageUploadService';
 import { getCategoryIdByName, setCachedCategories } from '../../../utils/categoryHelper';
+import { toProxyUrl } from '../../../../../shared/utils/imageProxy';
 
 // LÍMITES DE VALIDACIÓN
 const LIMITS = {
@@ -36,6 +37,12 @@ export const useProductForm = (initialProduct = null) => {
   const [showClearFormModal, setShowClearFormModal] = useState(false);
   const [showSecurityModal, setShowSecurityModal] = useState(false);
   const [showErrorModal, setShowErrorModal] = useState(false);
+  
+  // 🆕 FLAG: Rastrear si las imágenes fueron modificadas por el usuario en modo edición
+  // Inicialmente FALSE hasta que el usuario agregue/elimine imágenes explícitamente
+  const [imagesModified, setImagesModified] = useState(false);
+  // 🆕 Almacenar datos originales de imágenes (con variantes) para pasarlos a uploadMultipleImages
+  const [originalImages, setOriginalImages] = useState([]);
   const [errorMessages, setErrorMessages] = useState([]);
   const [errorSuggestion, setErrorSuggestion] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
@@ -81,7 +88,8 @@ export const useProductForm = (initialProduct = null) => {
               : ''
         ),
         categoria_principal: initialProduct.category || initialProduct.categoria || initialProduct.categoria_principal || '',
-        estado: initialProduct.status || initialProduct.estado || initialProduct.estado_producto || 'disponible'
+        estado: initialProduct.status || initialProduct.estado || initialProduct.estado_producto || 'disponible',
+        images: [] // ✅ Inicializar array de imágenes
       };
       
       setProductData(prefilledBasicData);
@@ -92,11 +100,39 @@ export const useProductForm = (initialProduct = null) => {
       const allImages = images.length > 0 ? images : (singleImage ? [singleImage] : []);
       
       if (allImages.length > 0) {
-        setImagePreviews(allImages);
+        // Normalizar imágenes a URLs string - puede venir como objetos o strings
+        // Preferir url_medium sobre url_large para mejor compatibilidad
+        const normalizedImages = allImages.map(img => {
+          let rawUrl = '';
+          // Si es un objeto con url_imagen, extraer el campo
+          if (typeof img === 'object' && img !== null) {
+            // Intentar obtener la URL en este orden de preferencia
+            rawUrl = img.url_medium || img.url_imagen || img.url_large || img.url_thumb || img.url || img.src || '';
+          } else {
+            // Si ya es string (URL), usarlo directamente
+            rawUrl = typeof img === 'string' ? img : '';
+          }
+          
+          // ✅ Convertir a proxy URL para que funcione con Contabo
+          return toProxyUrl(rawUrl);
+        }).filter(url => url); // Filtrar URLs vacías
+        
+        console.log('🖼️ Imágenes normalizadas para preview:', normalizedImages);
+        console.log('🔍 Detalles de imágenes originales:', allImages);
+        
+        // 🆕 IMPORTANTE: Almacenar los datos originales completos (con variantes)
+        // para pasarlos a uploadMultipleImages y preservar las variantes
+        setOriginalImages(allImages);
+        
+        setImagePreviews(normalizedImages);
         setProductData(prev => ({
           ...prev,
-          images: allImages
+          images: normalizedImages
         }));
+        
+        // 🆕 IMPORTANTE: Imágenes cargadas desde BD = NO modificadas aún
+        // Solo marcar como modificadas si el usuario las agrega/elimina después
+        setImagesModified(false);
       }
 
       // Pre-poblar tags
@@ -402,8 +438,9 @@ export const useProductForm = (initialProduct = null) => {
         errors.push(`Tamaño excedido: ${sizeMB}MB (máximo 5MB)`);
       }
 
-      // Validar límite de imágenes
-      if (productData.images.length + validFiles.length >= LIMITS.IMAGES.max) {
+      // Validar límite de imágenes (validación defensiva)
+      const existingImages = productData.images || [];
+      if (existingImages.length + validFiles.length >= LIMITS.IMAGES.max) {
         errors.push(`Límite alcanzado: ${LIMITS.IMAGES.max} imágenes máximo`);
       }
 
@@ -456,18 +493,24 @@ export const useProductForm = (initialProduct = null) => {
     validFiles.forEach((file) => {
       const reader = new FileReader();
       reader.onloadend = () => {
-        const newImage = reader.result;
+        const previewBase64 = reader.result;
         
-        // Actualizar ambos estados: productData.images e imagePreviews
+        // ✅ OPTIMIZACIÓN: Solo guardar File object en productData (ligero)
+        // Base64 solo para preview visual (imagePreviews)
         setProductData(prev => ({
           ...prev,
-          images: [...prev.images, newImage]
+          images: [...prev.images, file]  // File object en lugar de base64
         }));
         
-        setImagePreviews(prev => [...prev, newImage]);
+        // Preview separado para mostrar la imagen
+        setImagePreviews(prev => [...prev, previewBase64]);
       };
       reader.readAsDataURL(file);
     });
+    
+    // 🆕 IMPORTANTE: Marcar imágenes como modificadas cuando se agregan nuevas
+    // El usuario explícitamente está cambiando las imágenes
+    setImagesModified(true);
     
     // Limpiar el input
     e.target.value = '';
@@ -479,6 +522,10 @@ export const useProductForm = (initialProduct = null) => {
       images: prev.images.filter((_, i) => i !== index)
     }));
     setImagePreviews(imagePreviews.filter((_, i) => i !== index));
+    
+    // 🆕 IMPORTANTE: Marcar imágenes como modificadas cuando se eliminan
+    // El usuario explícitamente está cambiando las imágenes
+    setImagesModified(true);
   };
 
   // Validaciones
@@ -552,8 +599,9 @@ export const useProductForm = (initialProduct = null) => {
       newFieldErrors.estado = 'Debes seleccionar un estado';
     }
     
-    // Validar imágenes
-    if (productData.images.length > LIMITS.IMAGES.max) {
+    // Validar imágenes (validación defensiva)
+    const images = productData.images || [];
+    if (images.length > LIMITS.IMAGES.max) {
       errors.push(`No puedes subir más de ${LIMITS.IMAGES.max} imágenes`);
       newFieldErrors.images = `Máximo ${LIMITS.IMAGES.max} imágenes`;
     }
@@ -616,6 +664,34 @@ export const useProductForm = (initialProduct = null) => {
     return isProductDataExample && isSimpleTagsExample && isCustomDetailsExample;
   };
 
+  // Helper: Convertir File objects a base64 para upload
+  const convertFilesToBase64 = async (images) => {
+    return Promise.all(images.map(async (image) => {
+      // Si ya es string (URL o base64), retornar sin cambios
+      if (typeof image === 'string') {
+        return image;
+      }
+      
+      // Si es File object, convertir a base64
+      if (image instanceof File || image instanceof Blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(image);
+        });
+      }
+      
+      // Si es objeto con url_imagen, retornar la URL
+      if (typeof image === 'object' && image?.url_imagen) {
+        return image.url_imagen;
+      }
+      
+      // Fallback: retornar sin cambios
+      return image;
+    }));
+  };
+
   // Función principal de envío
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -658,23 +734,41 @@ export const useProductForm = (initialProduct = null) => {
       console.log('🔢 Total de imágenes:', productData.images?.length || 0);
       
       let imagenesData = [];
-      if (productData.images && productData.images.length > 0) {
+      // 🆕 CRÍTICO: Solo procesar imágenes si el usuario realmente las modificó
+      // Si imagesModified = false, NO LLAMAR A uploadMultipleImages
+      // Para edición sin cambios, dejar imagenesData vacío para que NO se incluya en payload
+      const debenProcesarseImagenes = !isEditMode || imagesModified;
+      
+      if (productData.images && productData.images.length > 0 && debenProcesarseImagenes) {
         try {
           const { uploadMultipleImages } = await import('../../../services/imageUploadService');
           
-          console.log('⬆️ Llamando a uploadMultipleImages con:', {
+          console.log('⬆️ Preparando imágenes para upload:', {
             cantidad: productData.images.length,
             tipos: productData.images.map(img => 
               typeof img === 'string' ? 'URL' : 
               img instanceof File ? 'File' : 
               img?.url_imagen ? 'Objeto URL' : 'Desconocido'
-            )
+            ),
+            // 🆕 Información sobre datos originales
+            tieneOrigenales: originalImages.length > 0,
+            cantidadOrigenales: originalImages.length
           });
           
+          // ✅ OPTIMIZACIÓN: Convertir File objects a base64 solo aquí (no en el estado)
+          const imagesToUpload = await convertFilesToBase64(productData.images);
+          
+          console.log('🔄 Imágenes convertidas para upload:', {
+            antes: productData.images.length,
+            después: imagesToUpload.length
+          });
+          
+          // 🆕 Pasar datos originales a uploadMultipleImages para preservar variantes
           imagenesData = await uploadMultipleImages(
-            productData.images, 
+            imagesToUpload,  // ✅ Usar imágenes convertidas
             `temp_${Date.now()}`,
-            productData.nombre_producto
+            productData.nombre_producto,
+            originalImages  // 🆕 Enviar datos originales con variantes
           );
           
           console.log('✅ uploadMultipleImages retornó:', imagenesData);
@@ -683,6 +777,9 @@ export const useProductForm = (initialProduct = null) => {
           console.error('❌ Error al subir imágenes:', imgError);
           // Continuar sin imágenes
         }
+      } else if (productData.images && productData.images.length > 0 && isEditMode && !imagesModified) {
+        // 🆕 Modo edición SIN cambios en imágenes: No procesar
+        console.log('✏️ Modo edición sin cambios en imágenes - omitiendo procesamiento para preservar variantes');
       } else {
         console.log('⚠️ No hay imágenes para procesar');
       }
@@ -709,19 +806,51 @@ export const useProductForm = (initialProduct = null) => {
         precio_base: parseFloat(productData.precio_base),
         cantidad: parseInt(productData.cantidad),
         estado_producto: productData.estado || 'publicado',
-        imagenes: imagenesData,
         etiquetas: etiquetasData,
         caracteristicas: caracteristicasData
       };
+      
+      // ⚠️ IMPORTANTE: Solo incluir imágenes si hay cambios
+      // En modo edición, si el usuario no modificó imágenes (imagesModified=false), 
+      // NO incluir el campo imagenes en el payload
+      // Esto previene que el backend procese imágenes cuando solo se cambió estado/nombre
+      
+      console.log(`[DEBUG] Decisión de imágenes en payload:`, {
+        isEditMode,
+        imagesModified,
+        imagenesData_length: imagenesData.length,
+        decision: isEditMode && !imagesModified ? 'NO ENVIAR (edit sin cambios)' : 'ENVIAR'
+      });
+      
+      if (imagenesData.length > 0) {
+        // Caso 1: SIEMPRE incluir si hay imágenes procesadas (nuevo o cambios recientes)
+        productPayload.imagenes = imagenesData;
+        console.log('📤 Incluyendo imágenes en payload:', imagenesData.length);
+      } else if (!isEditMode) {
+        // Caso 2: Modo CREAR sin imágenes = incluir array vacío (es normal)
+        productPayload.imagenes = imagenesData;
+        console.log('🆕 Modo crear sin imágenes (permitido)');
+      } else if (isEditMode && !imagesModified) {
+        // Caso 3: Modo EDITAR sin cambios en imágenes = NO incluir campo
+        // 🆕 Esta es la FIX crítica: si el usuario no modificó imágenes, NO enviamos nada
+        // El backend así sabrá que no debe tocar las imágenes existentes
+        console.log('✏️ Modo edición sin cambios en imágenes - NO se envían (protegiendo datos existentes)');
+      } else {
+        // Caso 4: Modo EDITAR con cambios pero imagesData vacío (eliminó todas) = no incluir
+        // Es responsabilidad del usuario no hacer esto sin intención
+        console.log('⚠️ Modo edición con cambios pero sin imágenes finales');
+      }
 
       console.log('📦 Payload que se enviará al API:', {
-        ...productPayload,
-        imagenes: `${imagenesData.length} imágenes`,
-        imagenesDetalle: imagenesData.map(img => ({
+        estado_producto: productPayload.estado_producto,
+        nombre: productPayload.nombre,
+        imagenEs_field_present: 'imagenes' in productPayload,
+        imagenes_count: productPayload.imagenes?.length || 'NO_ENVIADO',
+        imagenesDetalle: imagenesData.length > 0 ? imagenesData.map(img => ({
           url: img.url_imagen?.substring(0, 50) + '...',
           tipo: img.tipo_imagen,
           orden: img.orden
-        }))
+        })) : 'SIN_CAMBIOS'
       });
 
       // 6. Llamar al API (crear o actualizar según el modo)
@@ -739,6 +868,14 @@ export const useProductForm = (initialProduct = null) => {
       });
 
       const result = await response.json();
+      
+      console.log(`📬 [useProductForm] Respuesta del API:`, {
+        ok: response.ok,
+        status: response.status,
+        success: result.success,
+        productId: result.product?.id,
+        productName: result.product?.nombre || result.product?.name
+      });
 
       if (!response.ok || !result.success) {
         // Errores específicos del backend

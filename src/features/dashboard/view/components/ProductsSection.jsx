@@ -201,13 +201,17 @@ export default function ProductsSection({ onProductClick }) {
 
   const reloadProducts = async () => {
     try {
+      console.log('🔄 [ProductsSection] Iniciando recarga de productos...');
+      
       if (!user?.id) {
+        console.warn('⚠️ [ProductsSection] No hay usuario, cancelando recarga');
         return;
       }
 
       // Limpiar cache ANTES de recargar
       if (typeof window !== 'undefined') {
         const cacheKeys = Object.keys(localStorage).filter(key => key.startsWith('products_cache_'));
+        console.log(`🧹 [ProductsSection] Limpiando ${cacheKeys.length} entradas de cache de localStorage`);
         cacheKeys.forEach(key => localStorage.removeItem(key));
       }
       
@@ -216,20 +220,41 @@ export default function ProductsSection({ onProductClick }) {
       const storeData = await storeResponse.json();
       
       if (!storeData.success || !storeData.data || storeData.data.length === 0) {
+        console.warn('⚠️ [ProductsSection] No se encontró tienda para el usuario');
         setProducts([]);
         return;
       }
 
       const storeId = storeData.data[0].id;
+      console.log(`🏪 [ProductsSection] Recargando productos de tienda #${storeId}...`);
+      
+      // ✅ SOLUCIÓN: Invalidar cache del servidor ANTES de consultar
+      console.log('🚨 [ProductsSection] Invalidando cache del servidor...');
+      try {
+        const invalidateResponse = await fetch(`/api/cardsproductos?invalidateStore=${storeId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const invalidateResult = await invalidateResponse.json();
+        console.log('✅ [ProductsSection] Cache del servidor invalidado:', invalidateResult);
+      } catch (cacheError) {
+        console.warn('⚠️ [ProductsSection] Error al invalidar cache (continuando):', cacheError);
+      }
+      
+      // Esperar un momento para que la invalidación se propague (aumentado a 200ms)
+      console.log('⏳ [ProductsSection] Esperando 200ms para que la invalidación se propague...');
+      await new Promise(resolve => setTimeout(resolve, 200));
       
       const productsData = await getProductsByStore(storeId, { 
         limit: 100,
         status: null, // No filtrar por estado en dashboard
-        _t: Date.now() // Timestamp para evitar cache
       });
+      
+      console.log(`✅ [ProductsSection] ${productsData?.length || 0} productos obtenidos, actualizando estado...`);
       setProducts(productsData || []);
+      console.log('✅ [ProductsSection] Estado actualizado correctamente');
     } catch (error) {
-      console.error('❌ Error recargando productos:', error);
+      console.error('❌ [ProductsSection] Error recargando productos:', error);
       toast.error('Error al recargar productos');
     }
   };
@@ -251,9 +276,12 @@ export default function ProductsSection({ onProductClick }) {
   };
 
   const handleProductUpdated = () => {
+    console.log('📝 [ProductsSection] Producto actualizado, iniciando proceso de recarga...');
+    
     // Limpiar cache de productos
     if (typeof window !== 'undefined') {
       const cacheKeys = Object.keys(localStorage).filter(key => key.startsWith('products_cache_'));
+      console.log(`🧹 [ProductsSection] Limpiando ${cacheKeys.length} entradas de cache`);
       cacheKeys.forEach(key => localStorage.removeItem(key));
     }
     
@@ -261,10 +289,11 @@ export default function ProductsSection({ onProductClick }) {
     setShowEditModal(false);
     setSelectedProduct(null);
     
-    // Recargar productos inmediatamente
+    // ✅ SOLUCIÓN: Esperar más tiempo para que la actualización se propague en Supabase
+    console.log('⏱️ [ProductsSection] Programando recarga en 500ms para asegurar propagación...');
     setTimeout(() => {
       reloadProducts();
-    }, 100);
+    }, 500); // Aumentado de 100ms a 500ms
   };
   
   const handleDeleteProduct = (e, product) => {

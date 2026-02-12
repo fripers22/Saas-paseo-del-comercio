@@ -7,6 +7,7 @@ export const useFileUpload = () => {
 
   /**
    * Sube imagen a Contabo S3 mediante API
+   * @returns {Object} Resultado con URL y variantes (url_thumb, url_medium, url_large)
    */
   const uploadToContabo = async (file, folder = 'tiendas') => {
     const formData = new FormData();
@@ -25,7 +26,15 @@ export const useFileUpload = () => {
         throw new Error(result.error || 'Error al subir imagen');
       }
 
-      return result.url;
+      // 🆕 Retornar objeto completo con variantes
+      return {
+        url: result.url,
+        url_thumb: result.url_thumb || null,
+        url_medium: result.url_medium || null,
+        url_large: result.url_large || null,
+        variants: result.variants || null,
+        processed: result.processed || false
+      };
     } catch (error) {
       console.error('Error al subir a Contabo:', error);
       throw error;
@@ -56,12 +65,13 @@ export const useFileUpload = () => {
         reader.readAsDataURL(file);
 
         // Subir a Contabo S3
-        const contaboUrl = await uploadToContabo(file, 'tiendas');
+        const uploadResult = await uploadToContabo(file, 'tiendas');
         
-        // Guardar URL de Contabo en storeData
+        // 🆕 Guardar objeto completo con variantes, NO solo URL
         setStoreData(prev => ({
           ...prev,
-          logo: contaboUrl
+          logo: uploadResult.url, // URL principal para visualización
+          logoData: uploadResult // Objeto completo con variantes para guardado en BD
         }));
       } catch (error) {
         alert('❌ Error al subir el logo. Intenta nuevamente.');
@@ -96,12 +106,13 @@ export const useFileUpload = () => {
         reader.readAsDataURL(file);
 
         // Subir a Contabo S3
-        const contaboUrl = await uploadToContabo(file, 'tiendas');
+        const uploadResult = await uploadToContabo(file, 'tiendas');
         
-        // Guardar URL de Contabo en storeData
+        // 🆕 Guardar objeto completo con variantes, NO solo URL
         setStoreData(prev => ({
           ...prev,
-          banner: contaboUrl
+          banner: uploadResult.url, // URL principal para visualización
+          bannerData: uploadResult // Objeto completo con variantes para guardado en BD
         }));
       } catch (error) {
         alert('❌ Error al subir el banner. Intenta nuevamente.');

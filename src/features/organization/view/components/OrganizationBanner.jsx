@@ -10,15 +10,18 @@
  */
 
 import styles from "./OrganizationBanner.module.css";
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 
 export default function OrganizationBanner({ organization, children }) {
   if (!organization) return null;
 
-  // Support both API formats: 'banner' and 'bannerImage'
-  const bannerUrl =
+  // Support both API formats: bannerData/banner and bannerImage
+  const bannerSource =
+    organization.bannerData ||
     organization.banner ||
     organization.bannerImage ||
     "/assets/backgrounds/default-banner.jpg";
+  const bannerUrl = selectBestImageUrl(bannerSource, "large");
 
   // Extract organization name
   const organizationName =

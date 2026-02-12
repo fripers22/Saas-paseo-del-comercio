@@ -643,15 +643,27 @@ export const mapFormDataToDatabase = (formData) => {
       redes_sociales: Object.keys(redesSocialesJSON).length > 0 ? redesSocialesJSON : null
     },
     imagenes: [
-      formData.logo && {
-        url_imagen: formData.logo,
+      // 🆕 Usar logoData si existe (tiene variantes), sino formData.logo como fallback
+      (formData.logoData || formData.logo) && {
+        url_imagen: formData.logoData?.url || formData.logo,
+        // 🆕 Incluir variantes si están disponibles
+        url_thumb: formData.logoData?.url_thumb || null,
+        url_medium: formData.logoData?.url_medium || null,
+        url_large: formData.logoData?.url_large || null,
+        variantes: formData.logoData?.variants || null,
         tipo_imagen: 'logo',
         orden: 1,
         alt_text: `Logo de ${sanitizarTexto(formData.name)}`,
         activa: true
       },
-      formData.banner && {
-        url_imagen: formData.banner,
+      // 🆕 Usar bannerData si existe (tiene variantes), sino formData.banner como fallback
+      (formData.bannerData || formData.banner) && {
+        url_imagen: formData.bannerData?.url || formData.banner,
+        // 🆕 Incluir variantes si están disponibles
+        url_thumb: formData.bannerData?.url_thumb || null,
+        url_medium: formData.bannerData?.url_medium || null,
+        url_large: formData.bannerData?.url_large || null,
+        variantes: formData.bannerData?.variants || null,
         tipo_imagen: 'banner',
         orden: 2,
         alt_text: `Banner de ${sanitizarTexto(formData.name)}`,

@@ -41,7 +41,13 @@ export default function StoreHeader({
 
   // Seleccionar mejor variante para logo
   // Dashboard header usa 'medium' (800px) para balancear calidad/performance
-  const logoUrl = logoImagen ? selectBestImageUrl(logoImagen, 'medium') : null;
+  let logoUrl = logoImagen ? selectBestImageUrl(logoImagen, 'medium') : null;
+  
+  // Agregar timestamp para evitar cache del navegador
+  if (logoUrl) {
+    const separator = logoUrl.includes('?') ? '&' : '?';
+    logoUrl = `${logoUrl}${separator}t=${Date.now()}`;
+  }
 
   return (
     <div className={styles.headerContainer}>

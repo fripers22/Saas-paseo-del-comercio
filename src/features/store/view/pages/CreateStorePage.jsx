@@ -8,6 +8,7 @@ import { IconPackage, IconTrash, IconX, IconCheck } from '@tabler/icons-react';
 import { useTheme } from '../../../../shared/context/ThemeContext';
 import { useUser } from '@clerk/nextjs';
 import { validateAndFormatWhatsApp } from '../../../../shared/utils/whatsappHelpers';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 
 // Hooks
 import { useStoreForm } from './hooks/useStoreForm';
@@ -148,9 +149,32 @@ export function CreateStorePage({ initialData = null }) {
         businessDaysHook.setBusinessDays(updatedBusinessDays);
       }
       
-      // Cargar logo
+      // Cargar logo - procesar con selectBestImageUrl para manejar objetos con variantes
       if (initialData.logo) {
-        fileUploadHook.setLogoPreview(initialData.logo);
+        const logoUrl = selectBestImageUrl(initialData.logo, 'medium');
+        if (logoUrl) {
+          fileUploadHook.setLogoPreview(logoUrl);
+          
+          // IMPORTANTE: También actualizar storeData.logo con la URL original
+          // initialData.logo puede ser un string simple o un objeto con variantes
+          // Si es objeto, extraer url_imagen; si es string, usar directamente
+          let originalLogoUrl;
+          if (typeof initialData.logo === 'object' && initialData.logo !== null) {
+            // Es un objeto con variantes (url_imagen, url_thumb, url_medium, etc.)
+            originalLogoUrl = initialData.logo.url_imagen || logoUrl;
+          } else {
+            // Es un string simple
+            originalLogoUrl = initialData.logo;
+          }
+          
+          setStoreData(prev => ({
+            ...prev,
+            logo: originalLogoUrl
+          }));
+          
+          console.log('🖼️ [LOGO INIT] Preview:', logoUrl?.substring(0, 50));
+          console.log('🖼️ [LOGO INIT] Original URL guardada en storeData:', originalLogoUrl?.substring(0, 50));
+        }
       }
     }
   }, [initialData]);
@@ -521,8 +545,20 @@ export function CreateStorePage({ initialData = null }) {
         const result = await updateTiendaWithRelations(storeDataToSave, initialData.storeId, user.id);
         
         if (result.success) {
+          // Invalidar explícitamente la cache del servidor
+          try {
+            await fetch(`/api/tiendas/${initialData.storeId}?invalidate=true`, {
+              method: 'POST'
+            });
+            console.log('✅ Cache de tienda invalidada explícitamente');
+          } catch (e) {
+            console.warn('⚠️ No se pudo invalidar cache:', e);
+          }
+          
           toast.success('Tienda actualizada exitosamente', 5000);
-          navigate(`/dashboard`);
+          
+          // Forzar navegación con timestamp para evitar cache del navegador
+          navigate(`/dashboard?refresh=${Date.now()}`);
         } else {
           toast.error(`Error al actualizar la tienda: ${result.error || result.message}`, 5000);
         }
@@ -568,8 +604,21 @@ export function CreateStorePage({ initialData = null }) {
       
       console.log('🔍 Logo a enviar (preview):', fileUploadHook.logoPreview?.substring(0, 50));
       console.log('🔍 Logo a enviar (URL Contabo):', storeData.logo);
+      console.log('🔍 Logo a enviar (substring para debug):', storeData.logo?.substring?.(0, 100));
+      console.log('🔍 LogoData (con variantes):', storeData.logoData);
       console.log('🔍 Tags a enviar:', storeData.tags);
       console.log('🔍 BusinessDays a enviar:', storeData.businessDays);
+      
+      // 🆕 Preparar datos del logo con variantes
+      // Si logoData existe (logo recién subido), enviar completo
+      // Si no, enviar solo la URL (logo no cambió)
+      const logoPayload = storeData.logoData ? {
+        url_imagen: storeData.logoData.url || storeData.logo,
+        url_thumb: storeData.logoData.url_thumb || null,
+        url_medium: storeData.logoData.url_medium || null,
+        url_large: storeData.logoData.url_large || null,
+        variants: storeData.logoData.variants || null
+      } : storeData.logo; // Solo URL si no cambió
       
       // Actualizar tienda
       const response = await fetch(`/api/tiendas/${storeId}/update`, {
@@ -581,7 +630,7 @@ export function CreateStorePage({ initialData = null }) {
           tiendaData,
           tags: storeData.tags,
           businessDays: storeData.businessDays,
-          logo: storeData.logo // Usar la URL de Contabo, no el preview
+          logo: logoPayload
         })
       });
       

@@ -24,7 +24,7 @@ const dataCache = new NodeCache({
 // =========================================
 const CACHE_KEYS = {
   PLAZOLETAS: 'plazoletas_all',
-  ORGANIZACIONES: 'organizaciones_all',
+  ORGANIZACIONES: (filters) => `organizaciones_${JSON.stringify(filters || {})}`,
   TIENDA: (storeId) => `tienda_${storeId}`,
   PRODUCTOS: (filters) => `productos_${JSON.stringify(filters)}`,
 };
@@ -98,10 +98,11 @@ export function invalidatePlazoletasCache() {
 /**
  * Obtener organizaciones del cache o ejecutar función de fetch
  * @param {Function} fetchFunction - Función async que obtiene datos de BD
+ * @param {Object} filters - Filtros aplicados (tipo, limit, anfitrion_id, etc.)
  * @returns {Promise<{data: Array, cacheStatus: 'HIT'|'MISS'}>}
  */
-export async function getCachedOrganizaciones(fetchFunction) {
-  const cacheKey = CACHE_KEYS.ORGANIZACIONES;
+export async function getCachedOrganizaciones(fetchFunction, filters = {}) {
+  const cacheKey = CACHE_KEYS.ORGANIZACIONES(filters);
   
   // Verificar si existe en cache
   const cached = dataCache.get(cacheKey);
@@ -133,16 +134,29 @@ export async function getCachedOrganizaciones(fetchFunction) {
 
 /**
  * Invalidar cache de organizaciones
- * @returns {boolean} true si se invalidó correctamente
+ * @param {Object} filters - Filtros específicos a invalidar (opcional, si no se pasa invalida todas)
+ * @returns {number} Cantidad de claves invalidadas
  */
-export function invalidateOrganizacionesCache() {
-  const deleted = dataCache.del(CACHE_KEYS.ORGANIZACIONES);
+export function invalidateOrganizacionesCache(filters = null) {
+  let deleted = 0;
+  
+  if (filters) {
+    // Invalidar solo la clave específica con esos filtros
+    const cacheKey = CACHE_KEYS.ORGANIZACIONES(filters);
+    deleted = dataCache.del(cacheKey);
+  } else {
+    // Invalidar TODAS las claves de organizaciones
+    const allKeys = dataCache.keys();
+    const orgKeys = allKeys.filter(key => key.startsWith('organizaciones_'));
+    deleted = dataCache.del(orgKeys);
+  }
+  
   if (deleted > 0) {
     console.log(
-      `${COLORS.YELLOW}[DATA_CACHE_INVALIDATE] Cache de ORGANIZACIONES invalidado${COLORS.RESET}`
+      `${COLORS.YELLOW}[DATA_CACHE_INVALIDATE] ${deleted} clave(s) de ORGANIZACIONES invalidada(s)${COLORS.RESET}`
     );
   }
-  return deleted > 0;
+  return deleted;
 }
 
 // =========================================
