@@ -10,6 +10,7 @@ import SecurityModal from '../../../features/store/view/pages/components/modals/
 import SuccessModal from '../../../features/store/view/pages/components/modals/SuccessModal';
 import ClearFormModal from '../../../features/store/view/pages/components/modals/ClearFormModal';
 import ErrorModal from '../../../features/store/view/pages/components/modals/ErrorModal';
+import { toProxyUrl } from '../../../shared/utils/imageProxy';
 import {
   productCategories,
   productStatusOptions,
@@ -165,9 +166,17 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
 
   useEffect(() => {
     if (editMode) {
-      
+      console.log('🔧 [Modal] Modo edición activado');
+      console.log('📦 [Modal] initialProduct:', initialProduct);
+      console.log('🖼️ [Modal] imagePreviews actual:', imagePreviews);
     }
   }, [editMode, initialProduct]);
+  
+  // Log cuando cambian las imágenes
+  useEffect(() => {
+    console.log('📸 [Modal] imagePreviews actualizado:', imagePreviews);
+    console.log('📸 [Modal] Tipos:', imagePreviews?.map(img => typeof img));
+  }, [imagePreviews]);
 
   const clearGuideHintTimeout = useCallback(() => {
     if (guideHintTimeoutRef.current) {
@@ -644,18 +653,53 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
 
               {imagePreviews.length > 0 && (
                 <div className="image-previews">
-                  {imagePreviews.map((preview, index) => (
-                    <div key={index} className="image-preview">
-                      <img src={preview} alt={`Preview ${index + 1}`} />
-                      <button
-                        type="button"
-                        onClick={() => removeImage(index)}
-                        className="remove-image-btn"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  ))}
+                  {imagePreviews.map((preview, index) => {
+                    // Ya viene con proxy URL desde useProductForm, pero por seguridad verificar
+                    const imageUrl = toProxyUrl(preview);
+                    
+                    console.log(`🖼️ [Modal] Preview ${index}:`, imageUrl);
+                    console.log(`🔍 [Modal] Preview ${index} original:`, preview);
+                    
+                    return (
+                      <div key={index} className="image-preview">
+                        {imageUrl ? (
+                          <img 
+                            src={imageUrl} 
+                            alt={`Preview ${index + 1}`}
+                            onError={(e) => {
+                              console.error(`❌ [Modal] Error cargando imagen ${index}:`, imageUrl);
+                              e.target.style.display = 'none';
+                              const errorDiv = document.createElement('div');
+                              errorDiv.className = 'image-error-placeholder';
+                              errorDiv.textContent = '⚠️ Error al cargar';
+                              errorDiv.style.cssText = 'display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: #f3f4f6; color: #6b7280; font-size: 14px;';
+                              e.target.parentElement.appendChild(errorDiv);
+                            }}
+                          />
+                        ) : (
+                          <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '100%',
+                            height: '100%',
+                            background: '#f3f4f6',
+                            color: '#6b7280',
+                            fontSize: '14px'
+                          }}>
+                            ⚠️ URL inválida
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index)}
+                          className="remove-image-btn"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

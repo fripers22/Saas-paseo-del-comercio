@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import DashboardStarRating from './DashboardStarRating';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 
 export default function ProductModal({ product, onClose }) {
   useEffect(() => {
@@ -16,11 +17,14 @@ export default function ProductModal({ product, onClose }) {
     };
   }, [onClose]);
 
+  // Modal de producto usa 'large' (1600px) para máxima calidad visual
+  const imageUrl = selectBestImageUrl(product.image, 'large');
+
   return (
     <div className="product-modal-overlay" onClick={onClose}>
       <div className="product-modal-container" onClick={e => e.stopPropagation()}>
         <div className="product-modal-header">
-          <img src={product.image} alt={product.name} className="product-modal-image" />
+          <img src={imageUrl} alt={product.name} className="product-modal-image" />
           <button onClick={onClose} className="product-modal-close">✕</button>
         </div>
         <div className="product-modal-content">

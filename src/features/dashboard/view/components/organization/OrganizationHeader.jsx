@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import styles from './OrganizationHeader.module.css';
 import sharedStyles from './shared.module.css';
 import { formatDate } from '@/shared/data/GestionOrganizacion';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 
 /**
  * Componente: Header de Organización
@@ -9,7 +11,7 @@ import { formatDate } from '@/shared/data/GestionOrganizacion';
  */
 const OrganizationHeader = ({
   organization,
-  logoUrl,
+  logoData,
   anfitrionName,
   isAnfitrion,
   isMobile,
@@ -20,6 +22,22 @@ const OrganizationHeader = ({
   isLeaving
 }) => {
   const [showCreatedDate, setShowCreatedDate] = useState(true);
+  const [logoError, setLogoError] = useState(false);
+  const [logoImageUrl, setLogoImageUrl] = useState(null);
+
+  // Calcular URL de la imagen al montar o cuando cambia logoData
+  useEffect(() => {
+    console.log('🖼️ [OrganizationHeader] logoData cambió:', logoData);
+    if (logoData) {
+      const imageUrl = selectBestImageUrl(logoData, 'thumb');
+      console.log('🖼️ [OrganizationHeader] URL seleccionada:', imageUrl);
+      setLogoImageUrl(imageUrl);
+      setLogoError(false);
+    } else {
+      console.warn('⚠️ [OrganizationHeader] logoData es null/undefined');
+      setLogoImageUrl(null);
+    }
+  }, [logoData]);
 
   // Ocultar fecha después de 5 segundos
   useEffect(() => {
@@ -77,11 +95,25 @@ const OrganizationHeader = ({
       <div className={styles['org-header-content']}>
         {/* Logo */}
         <div className={styles['org-logo-container']}>
-          {logoUrl ? (
+          {logoImageUrl && !logoError ? (
             <img 
-              src={logoUrl} 
+              src={logoImageUrl}
               alt={`Logo de ${organization.nombre}`}
               className={styles['org-logo']}
+              onError={(e) => {
+                console.error('❌ [OrganizationHeader] Error cargando imagen:', e.target.src);
+                // Intentar con url_imagen directa si existe
+                if (logoData?.url_imagen && e.target.src !== logoData.url_imagen) {
+                  console.log('🔄 [OrganizationHeader] Intentando con url_imagen fallback:', logoData.url_imagen);
+                  e.target.src = logoData.url_imagen;
+                } else {
+                  console.log('⚠️ [OrganizationHeader] Sin más fallbacks, ocultando imagen');
+                  setLogoError(true);
+                }
+              }}
+              onLoad={() => {
+                console.log('✅ [OrganizationHeader] Imagen cargada correctamente:', logoImageUrl);
+              }}
             />
           ) : (
             <div className={styles['org-logo-placeholder']}>

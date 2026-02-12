@@ -3,6 +3,7 @@ import StoreActionsMenu from './StoreActionsMenu';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../../../shared/components/Notifications';
 import { IconSun, IconMoon } from '@tabler/icons-react';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 import styles from './StoreHeader.module.css';
 
 export default function StoreHeader({ 
@@ -37,6 +38,16 @@ export default function StoreHeader({
     const year = date.getFullYear();
     return `${day} de ${month} de ${year}`;
   };
+
+  // Seleccionar mejor variante para logo
+  // Dashboard header usa 'medium' (800px) para balancear calidad/performance
+  let logoUrl = logoImagen ? selectBestImageUrl(logoImagen, 'medium') : null;
+  
+  // Agregar timestamp para evitar cache del navegador
+  if (logoUrl) {
+    const separator = logoUrl.includes('?') ? '&' : '?';
+    logoUrl = `${logoUrl}${separator}t=${Date.now()}`;
+  }
 
   return (
     <div className={styles.headerContainer}>
@@ -83,15 +94,12 @@ export default function StoreHeader({
             height: isMobile ? '160px' : (isTablet ? '200px' : '260px'),
             minWidth: isMobile ? '160px' : (isTablet ? '200px' : '260px'),
             marginTop: isMobile ? '60px' : '0',
-            background: logoImagen 
-              ? (isDarkMode ? '#ffffff' : 'transparent') 
-              : 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)'
           }}
         >
-          {logoImagen ? (
+          {logoUrl ? (
             <img 
-              src={logoImagen.url_imagen} 
-              alt={logoImagen.alt_text || storeData.nombre_tienda}
+              src={logoUrl}
+              alt={logoImagen?.alt_text || storeData.nombre_tienda}
               className={styles.logoImage}
               onError={(e) => {
                 console.error('❌ Error al cargar imagen del logo:', e);

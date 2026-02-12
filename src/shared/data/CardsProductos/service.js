@@ -1,71 +1,17 @@
 /**
  * Productos Service
  * 
- * Servicio centralizado para obtener productos desde Supabase
- * con cache de 15 minutos
+ * Servicio centralizado para obtener productos desde Supabase.
+ * El cache es manejado EXCLUSIVAMENTE por el servidor mediante Node-Cache (1 hora TTL).
+ * NO se usa cache en cliente (localStorage/sessionStorage).
+ * 
+ * Invalidación:
+ * - Automática: TTL de 1 hora
+ * - Manual: POST /api/cardsproductos?invalidate=true (todos)
+ *          POST /api/cardsproductos?invalidateStore={id} (una tienda)
  * 
  * @module shared/data/CardsProductos/service
  */
-
-// ========== CONSTANTES ==========
-
-/**
- * Tiempo de cache en localStorage (15 minutos)
- * Productos cambian con frecuencia moderada
- */
-const CACHE_DURATION = 15 * 60 * 1000; // 15 minutos
-
-// ========== HELPERS DE CACHE ==========
-
-/**
- * Genera una clave única para el cache basada en filtros
- */
-const getCacheKey = (filters) => {
-  return `products_cache_${JSON.stringify(filters)}`;
-};
-
-/**
- * Obtiene datos del cache si son válidos
- */
-const getFromCache = (cacheKey) => {
-  if (typeof window === 'undefined') return null;
-  
-  try {
-    const cached = localStorage.getItem(cacheKey);
-    if (!cached) return null;
-    
-    const { data, timestamp } = JSON.parse(cached);
-    const now = Date.now();
-    
-    // Verificar si el cache expiró
-    if (now - timestamp > CACHE_DURATION) {
-      localStorage.removeItem(cacheKey);
-      return null;
-    }
-    
-    return data;
-  } catch (error) {
-    console.error('Error leyendo cache de productos:', error);
-    return null;
-  }
-};
-
-/**
- * Guarda datos en el cache
- */
-const saveToCache = (cacheKey, data) => {
-  if (typeof window === 'undefined') return;
-  
-  try {
-    const cacheData = {
-      data,
-      timestamp: Date.now()
-    };
-    localStorage.setItem(cacheKey, JSON.stringify(cacheData));
-  } catch (error) {
-    console.error('Error guardando cache de productos:', error);
-  }
-};
 
 // ========== FUNCIONES DE CONSULTA ==========
 
@@ -75,19 +21,23 @@ const saveToCache = (cacheKey, data) => {
  * @returns {Promise<Array>} Array de productos
  */
 export const getAllProducts = async (filters = {}) => {
-  // ✅ Intentar obtener del cache primero
-  const cacheKey = getCacheKey(filters);
-  const cachedData = getFromCache(cacheKey);
-  
-  if (cachedData) {
-    return cachedData;
-  }
-  
-  // Si no hay cache válido, hacer la petición
   try {
+    // NO agregar _cacheBust - interfiere con la invalidación del servidor
+    console.log('🔍 [CardsProductos Service] Fetching products with filters:', {
+      storeId: filters.storeId,
+      status: filters.status,
+      limit: filters.limit
+    });
+    
     const response = await fetch('/api/cardsproductos', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      },
+      cache: 'no-store', // Evitar cache del navegador
       body: JSON.stringify(filters),
     });
     
@@ -100,8 +50,7 @@ export const getAllProducts = async (filters = {}) => {
     const data = await response.json();
     const products = data.products || [];
     
-    // ✅ Guardar en cache
-    saveToCache(cacheKey, products);
+    console.log(`✅ [CardsProductos Service] ${products.length} productos obtenidos (cacheStatus: ${data._cacheStatus || 'unknown'})`);
     
     return products;
   } catch (error) {
@@ -116,14 +65,6 @@ export const getAllProducts = async (filters = {}) => {
  * @returns {Promise<Object|null>} Producto encontrado o null
  */
 export const getProductById = async (productId) => {
-  // ✅ Intentar obtener del cache primero
-  const cacheKey = `product_detail_${productId}`;
-  const cachedData = getFromCache(cacheKey);
-  
-  if (cachedData) {
-    return cachedData;
-  }
-  
   try {
     const response = await fetch(`/api/products/${productId}`);
     
@@ -134,11 +75,6 @@ export const getProductById = async (productId) => {
     const data = await response.json();
     const product = data.product || null;
     
-    // ✅ Guardar en cache
-    if (product) {
-      saveToCache(cacheKey, product);
-    }
-    
     return product;
   } catch (error) {
     console.error(`Error al obtener producto ${productId}:`, error);
@@ -146,20 +82,4 @@ export const getProductById = async (productId) => {
   }
 };
 
-/**
- * Limpia el cache de productos (útil tras actualizar datos)
- */
-export const clearProductsCache = () => {
-  if (typeof window === 'undefined') return;
-  
-  try {
-    const keys = Object.keys(localStorage);
-    keys.forEach(key => {
-      if (key.startsWith('products_cache_') || key.startsWith('product_detail_')) {
-        localStorage.removeItem(key);
-      }
-    });
-  } catch (error) {
-    console.error('Error limpiando cache de productos:', error);
-  }
-};
+

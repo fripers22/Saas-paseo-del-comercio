@@ -7,6 +7,7 @@ import { createClient } from '@supabase/supabase-js';
 import formidable from 'formidable';
 import imageStorageService from '../../../../backend/contabo_images/service.js';
 import { createMultipleImagenesValoracion } from '../../../../backend/supabase/models/imagenes/ImagenValoracionProducto.model.js';
+import imageStorage from '../../../../lib/storage/ImageStorageService.js';
 import fs from 'fs';
 
 // Estados válidos para valoraciones
@@ -85,7 +86,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ 
           review: { 
             ...userReview, 
-            imagenes: (imagenes || []).map(img => img.url_imagen) 
+            imagenes: (imagenes || []).map(img => imageStorage.getProxyUrl(img.url_imagen)) 
           } 
         });
       }
@@ -123,12 +124,14 @@ export default async function handler(req, res) {
           .order('orden', { ascending: true });
 
         if (!imgError && imagenes) {
-          // Agrupar imágenes por valoracion_id
+          // Agrupar imágenes por valoracion_id y convertir URLs al proxy
           imagenes.forEach(img => {
             if (!imagenesMap[img.valoracion_id]) {
               imagenesMap[img.valoracion_id] = [];
             }
-            imagenesMap[img.valoracion_id].push(img.url_imagen);
+            // Convertir URL de Contabo a URL del proxy
+            const proxyUrl = imageStorage.getProxyUrl(img.url_imagen);
+            imagenesMap[img.valoracion_id].push(proxyUrl);
           });
         }
       }

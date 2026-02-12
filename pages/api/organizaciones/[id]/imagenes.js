@@ -16,6 +16,7 @@ import fs from 'fs';
 import imageStorageService from '../../../../backend/contabo_images/service.js';
 import ImagenOrganizacionModel from '../../../../backend/supabase/models/organizacion/ImagenOrganizacion.model.js';
 import OrganizacionModel from '../../../../backend/supabase/models/organizacion/Organizacion.model.js';
+import { invalidateOrganizacionesCache } from '../../../../backend/node-cache/dataCache.js';
 
 // Configuración para desactivar bodyParser (necesario para formidable)
 export const config = {
@@ -48,6 +49,8 @@ async function handleGet(req, res) {
   try {
     const { id } = req.query;
 
+    console.log('🔍 [GET /api/organizaciones/:id/imagenes] ID:', id);
+
     if (!id || isNaN(Number(id))) {
       return res.status(400).json({
         success: false,
@@ -56,6 +59,18 @@ async function handleGet(req, res) {
     }
 
     const imagenes = await ImagenOrganizacionModel.getByOrganizacion(Number(id));
+    
+    console.log('📸 [GET /api/organizaciones/:id/imagenes] Imágenes encontradas:', {
+      cantidad: imagenes?.length || 0,
+      imagenes: imagenes?.map(img => ({
+        tipo: img.tipo_imagen,
+        url_imagen: img.url_imagen?.substring(0, 80),
+        url_thumb: img.url_thumb ? 'SÍ' : 'NO',
+        url_medium: img.url_medium ? 'SÍ' : 'NO',
+        url_large: img.url_large ? 'SÍ' : 'NO',
+        variantes: img.variantes ? 'SÍ' : 'NO'
+      }))
+    });
 
     return res.status(200).json({
       success: true,
@@ -158,14 +173,24 @@ export default async function handler(req, res) {
     // Leer archivo
     const fileBuffer = fs.readFileSync(file.filepath);
 
-    // Subir a Contabo S3 en carpeta 'organizaciones'
-    const uploadResult = await imageStorageService.uploadImage(fileBuffer, 'organizaciones', {
+    // 🆕 Subir a Contabo S3 en carpeta 'organizaciones' CON VARIANTES
+    // Esto genera url_thumb (300px), url_medium (800px), url_large (1600px)
+    const uploadResult = await imageStorageService.uploadImageWithVariants(fileBuffer, 'organizaciones', {
       fileName: file.originalFilename || file.newFilename,
-      mimeType: file.mimetype
+      mimeType: file.mimetype,
+      tipoImagen: tipoImagen
     });
 
     // Limpiar archivo temporal
     fs.unlinkSync(file.filepath);
+
+    console.log('📤 [imagenes.js] uploadResult:', {
+      success: uploadResult.success,
+      processed: uploadResult.processed,
+      hasVariants: !!uploadResult.variants,
+      variantKeys: uploadResult.variants ? Object.keys(uploadResult.variants) : [],
+      url: uploadResult.url
+    });
 
     if (!uploadResult.success) {
       return res.status(500).json({
@@ -180,46 +205,84 @@ export default async function handler(req, res) {
       const logoAnterior = await ImagenOrganizacionModel.getLogo(organizacionId);
       
       if (logoAnterior) {
-        // Eliminar del bucket S3
+        // Eliminar del bucket S3 (todas las variantes)
         await imageStorageService.deleteImageByUrl(logoAnterior.url_imagen);
+        if (logoAnterior.url_thumb) await imageStorageService.deleteImageByUrl(logoAnterior.url_thumb);
+        if (logoAnterior.url_medium) await imageStorageService.deleteImageByUrl(logoAnterior.url_medium);
+        if (logoAnterior.url_large) await imageStorageService.deleteImageByUrl(logoAnterior.url_large);
         // Eliminar de la base de datos
         await ImagenOrganizacionModel.delete(logoAnterior.id);
       }
     }
 
-    // Guardar referencia en la base de datos
+    // 🆕 Guardar referencia en la base de datos CON VARIANTES
     const imagenData = {
-      url_imagen: uploadResult.url,
+      url_imagen: uploadResult.url || uploadResult.variants?.large?.url,  // URL principal
+      url_thumb: uploadResult.variants?.thumb?.url || null,
+      url_medium: uploadResult.variants?.medium?.url || null,
+      url_large: uploadResult.variants?.large?.url || null,
       tipo_imagen: tipoImagen,
       alt: alt,
       organizacion_id: organizacionId
     };
 
+    // Solo agregar variantes si está procesado y si existen
+    if (uploadResult.processed && uploadResult.variants) {
+      // Supabase maneja automáticamente JSONB, no necesitamos stringify
+      imagenData.variantes = uploadResult.variants;
+    }
+
+    console.log('💾 [imagenes.js] Guardando imagen con datos:', {
+      url_imagen: imagenData.url_imagen,
+      url_thumb: imagenData.url_thumb,
+      url_medium: imagenData.url_medium,
+      url_large: imagenData.url_large,
+      hasVariantes: !!imagenData.variantes,
+      tipo_imagen: imagenData.tipo_imagen,
+      organizacion_id: imagenData.organizacion_id
+    });
+
     const imagenCreada = await ImagenOrganizacionModel.create(imagenData);
+
+    // 🆕 Invalidar cache después de guardar
+    invalidateOrganizacionesCache();
 
     // Respuesta exitosa
     return res.status(201).json({
       success: true,
       data: {
         id: imagenCreada.id,
-        url: imagenCreada.url_imagen,
+        url_imagen: imagenCreada.url_imagen,
+        url_thumb: imagenCreada.url_thumb,
+        url_medium: imagenCreada.url_medium,
+        url_large: imagenCreada.url_large,
+        variantes: imagenCreada.variantes,
         tipo: imagenCreada.tipo_imagen,
         alt: imagenCreada.alt,
         organizacion_id: imagenCreada.organizacion_id,
         created_at: imagenCreada.created_at,
         // Info adicional del upload
-        key: uploadResult.key,
-        size: uploadResult.size,
+        processed: uploadResult.processed,
         fileName: uploadResult.fileName
       },
-      message: `Imagen de tipo '${tipoImagen}' subida exitosamente`,
+      message: `Imagen de tipo '${tipoImagen}' subida exitosamente${uploadResult.processed ? ' (con variantes optimizadas)' : ''}`,
       metadata: {
         organizacionId: organizacionId,
+        variantsGenerated: uploadResult.processed,
         timestamp: new Date().toISOString()
       }
     });
 
   } catch (error) {
+    console.error('❌ [imagenes.js] Error completo:', error);
+    console.error('❌ [imagenes.js] Error stack:', error.stack);
+    console.error('❌ [imagenes.js] Error details:', {
+      message: error.message,
+      code: error.code,
+      hint: error.hint,
+      details: error.details
+    });
+    
     return res.status(500).json({
       success: false,
       error: error.message || 'Error al subir imagen',

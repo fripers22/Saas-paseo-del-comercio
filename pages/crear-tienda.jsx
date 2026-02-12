@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import CreateStorePage from '../src/features/store/view/pages/CreateStorePage';
 import { useTheme } from '../src/shared/context/ThemeContext';
+import { extractPhoneFromURL } from '../src/shared/utils/whatsappHelpers';
 
 export default function CrearTienda() {
   const router = useRouter();
@@ -22,14 +23,33 @@ export default function CrearTienda() {
         try {
           console.log('🔍 [CREAR-TIENDA] Cargando tienda ID:', storeId);
           
-          // Obtener datos de la tienda
-          const storeResponse = await fetch(`/api/tiendas/${storeId}`);
+          // Obtener datos de la tienda con cache-busting
+          const timestamp = Date.now();
+          const storeResponse = await fetch(`/api/tiendas/${storeId}?_t=${timestamp}`);
           const storeResult = await storeResponse.json();
           
           console.log('🔍 [CREAR-TIENDA] Respuesta de API:', storeResult);
           
           if (storeResult.success && storeResult.store) {
             const tienda = storeResult.store;
+            
+            // Procesar redes sociales: convertir URLs de WhatsApp a números
+            const redesSociales = tienda.redesSociales || {
+              whatsapp: '',
+              facebook: '',
+              instagram: '',
+              tiktok: '',
+              x: ''
+            };
+            
+            // Si WhatsApp es una URL, extraer el número
+            if (redesSociales.whatsapp && redesSociales.whatsapp.includes('wa.me/')) {
+              const phoneNumber = extractPhoneFromURL(redesSociales.whatsapp);
+              if (phoneNumber) {
+                redesSociales.whatsapp = phoneNumber;
+                console.log('📞 [CREAR-TIENDA] WhatsApp convertido de URL a número:', phoneNumber);
+              }
+            }
             
             // Estructurar datos para el formulario
             const formattedData = {
@@ -43,13 +63,7 @@ export default function CrearTienda() {
                   enabled: !!(tienda.direccion),
                   address: tienda.direccion || ''
                 },
-                socialMedia: tienda.redesSociales || {
-                  whatsapp: '',
-                  facebook: '',
-                  instagram: '',
-                  tiktok: '',
-                  x: ''
-                }
+                socialMedia: redesSociales
               },
               tags: tienda.tags || [],
               businessDays: tienda.businessDays || [],

@@ -55,10 +55,19 @@ export default async function handler(req, res) {
     // Leer archivo
     const fileBuffer = fs.readFileSync(file.filepath);
     
-    // Subir a Contabo S3
-    const result = await imageService.uploadImage(fileBuffer, folder, {
+    // Crear objeto File-like para el servicio
+    const fileObject = {
+      buffer: fileBuffer,
+      originalname: file.originalFilename || file.newFilename,
+      mimetype: file.mimetype,
+      size: fileBuffer.length
+    };
+    
+    // 🆕 Subir a Contabo S3 CON VARIANTES (thumb, medium, large)
+    const result = await imageService.uploadImageWithVariants(fileObject, folder, {
       fileName: file.originalFilename || file.newFilename,
-      mimeType: file.mimetype
+      mimeType: file.mimetype,
+      tipoImagen: 'principal' // Tipo de imagen por defecto
     });
 
     // Limpiar archivo temporal
@@ -76,7 +85,14 @@ export default async function handler(req, res) {
       url: result.url,
       key: result.key,
       fileName: result.fileName,
-      size: result.size
+      size: result.size,
+      // 🆕 Agregar URLs de variantes generadas
+      processed: result.processed || false,
+      variants: result.variants || null,
+      url_thumb: result.variants?.thumb?.url || null,
+      url_medium: result.variants?.medium?.url || null,
+      url_large: result.variants?.large?.url || null,
+      stats: result.stats || null
     });
 
   } catch (error) {

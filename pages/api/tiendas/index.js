@@ -45,6 +45,9 @@ export default async function handler(req, res) {
         id_propietario,
         imagen_tienda!imagen_tienda_tienda_id_fkey (
           url_imagen,
+          url_thumb,
+          url_medium,
+          url_large,
           tipo_imagen,
           activa
         )
@@ -155,10 +158,29 @@ export default async function handler(req, res) {
         fechaCreacion: t.fecha_creacion,
         organizacion_id: t.organizacion_id,
         id_propietario: t.id_propietario,
-        logo: logoImage?.url_imagen || null,
-        image: logoImage?.url_imagen || null // Alias para compatibilidad
+        // ✅ Devolver objeto completo con variantes para optimización
+        logo: logoImage ? {
+          url_imagen: logoImage.url_imagen,
+          url_thumb: logoImage.url_thumb,
+          url_medium: logoImage.url_medium,
+          url_large: logoImage.url_large,
+        } : null,
+        image: logoImage ? {
+          url_imagen: logoImage.url_imagen,
+          url_thumb: logoImage.url_thumb,
+          url_medium: logoImage.url_medium,
+          url_large: logoImage.url_large,
+        } : null // Alias para compatibilidad
       };
     });
+
+    // ✅ LOG RESUMEN
+    console.log(`📄 [API/TIENDAS] ${stores.length} tiendas devueltas`);
+
+    // Agregar headers para prevenir cache del navegador
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
 
     return res.status(200).json({ 
       success: true,

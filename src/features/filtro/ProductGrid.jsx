@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 
 export default function ProductGrid({ productos, isDark, cargando, error, onProductClick }) {
   const [isMobile, setIsMobile] = useState(false);
@@ -175,7 +177,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
         >
           {producto.imagen ? (
             <img
-              src={producto.imagen}
+              src={selectBestImageUrl(producto.imagen, 'medium')}
               alt={producto.nombre}
               style={{
                 position: 'absolute',
@@ -184,22 +186,28 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
                 height: '100%',
                 objectFit: 'cover'
               }}
-            />
-          ) : (
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '2.5rem',
-                opacity: 0.5
+              onError={(e) => {
+                // Si falla la carga, mostrar placeholder
+                e.target.style.display = 'none';
+                const placeholder = e.target.parentElement.querySelector('.placeholder');
+                if (placeholder) placeholder.style.display = 'flex';
               }}
-            >
-              🛍️
-            </div>
-          )}
+            />
+          ) : null}
+          <div
+            className="placeholder"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: producto.imagen ? 'none' : 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '2.5rem',
+              opacity: 0.5
+            }}
+          >
+            📦
+          </div>
         </div>
 
         {/* CONTENIDO */}
@@ -359,14 +367,15 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
       </article>
     );
   };
-const MAX_DOTS = 7;
 
-const activeDot =
-  totalPages <= MAX_DOTS
-    ? activePage
-    : Math.round((activePage / (totalPages - 1)) * (MAX_DOTS - 1));
+  const MAX_DOTS = 7;
 
-const dotsToShow = Math.min(totalPages, MAX_DOTS);
+  const activeDot =
+    totalPages <= MAX_DOTS
+      ? activePage
+      : Math.round((activePage / (totalPages - 1)) * (MAX_DOTS - 1));
+
+  const dotsToShow = Math.min(totalPages, MAX_DOTS);
 
   return (
     <div style={{ width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>

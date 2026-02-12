@@ -1,12 +1,22 @@
 import React from 'react';
 import Link from 'next/link';
 import styles from './AssociatedStoresSection.module.css';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 
 /**
  * Componente: Sección de tiendas asociadas
  * Muestra las tiendas vinculadas a la organización en formato cards tipo plazoletas
  */
 const AssociatedStoresSection = ({ tiendas, organizationId }) => {
+  const [storeImageErrors, setStoreImageErrors] = React.useState({});
+  
+  const handleImageError = (tiendaId, src, hasFallback) => {
+    console.error('❌ [AssociatedStores] Error cargando logo de tienda ID:', tiendaId, 'src:', src);
+    if (!hasFallback) {
+      setStoreImageErrors(prev => ({ ...prev, [tiendaId]: true }));
+    }
+  };
+  
   if (!tiendas || tiendas.length === 0) {
     return (
       <div className={styles.emptyState}>
@@ -42,19 +52,38 @@ const AssociatedStoresSection = ({ tiendas, organizationId }) => {
             className={styles.storeCard}
           >
             <div className={styles.storeHeader}>
-              {tienda.logo_url ? (
-                <img
-                  src={tienda.logo_url}
-                  alt={tienda.nombre}
-                  className={styles.storeLogo}
-                />
-              ) : (
-                <div className={styles.logoPlaceholder}>
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                  </svg>
-                </div>
-              )}
+              {(() => {
+                console.log('🏪 [AssociatedStores] Tienda:', tienda.nombre, 'logo_url:', tienda.logo_url);
+                const logoUrl = tienda.logo_url ? selectBestImageUrl(tienda.logo_url, 'thumb') : null;
+                console.log('🏪 [AssociatedStores] URL procesada:', logoUrl);
+                const hasError = storeImageErrors[tienda.id];
+                
+                return (logoUrl && !hasError) ? (
+                  <img
+                    src={logoUrl}
+                    alt={`Logo de ${tienda.nombre}`}
+                    className={styles.storeLogo}
+                    onError={(e) => {
+                      // Intentar con url original si es un objeto
+                      if (typeof tienda.logo_url === 'object' && tienda.logo_url?.url_imagen && e.target.src !== tienda.logo_url.url_imagen) {
+                        console.log('🔄 [AssociatedStores] Intentando fallback para:', tienda.nombre);
+                        e.target.src = tienda.logo_url.url_imagen;
+                      } else {
+                        handleImageError(tienda.id, e.target.src, false);
+                      }
+                    }}
+                    onLoad={() => {
+                      console.log('✅ [AssociatedStores] Logo de tienda cargado:', tienda.nombre);
+                    }}
+                  />
+                ) : (
+                  <div className={styles.logoPlaceholder}>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    </svg>
+                  </div>
+                );
+              })()}
             </div>
             
             <div className={styles.storeBody}>

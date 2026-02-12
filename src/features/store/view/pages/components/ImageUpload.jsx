@@ -45,7 +45,11 @@ export const ImageUpload = ({
               </>
             ) : logoPreview ? (
               <>
-                <img src={logoPreview} alt="Logo preview" className={styles["image-preview"]} />
+                <img 
+                  src={logoPreview} 
+                  alt="Logo preview" 
+                  className={styles["image-preview"]}
+                />
                 <p className={styles["upload-success"]}>
                   <IconCheck size={16} style={{ marginRight: '5px' }} />
                   Logo subido a Contabo S3

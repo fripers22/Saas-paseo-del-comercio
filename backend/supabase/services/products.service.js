@@ -149,11 +149,18 @@ export async function fetchProductComplete(productId) {
       createdAt: producto.fecha_creacion,
       updatedAt: producto.fecha_actualizacion,
       
-      // RELACIONES - Imágenes
+      // RELACIONES - Imágenes (con variantes para edición)
       images: imagenes
         .filter(img => img.activa)
         .sort((a, b) => a.orden - b.orden)
-        .map(img => img.url_imagen),
+        .map(img => ({
+          url_imagen: img.url_imagen,
+          url_thumb: img.url_thumb,
+          url_medium: img.url_medium,
+          url_large: img.url_large,
+          tipo_imagen: img.tipo_imagen,
+          orden: img.orden
+        })),
       image: imagenes.find(img => img.activa && img.orden === 1)?.url_imagen || 
              imagenes.find(img => img.activa)?.url_imagen || 
              null,
@@ -386,12 +393,17 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
 
     const productoId = productoCreado.id;
 
-    // 13. Insertar imágenes (si existen)
+    // 13. Insertar imágenes (si existen) CON VARIANTES
     if (imagenes && imagenes.length > 0) {
       const imagenesInsert = imagenes.map((img, index) => {
         const imagenData = {
           id_producto: productoId,
           url_imagen: img.url_imagen || img.url || img.publicUrl,
+          // ✅ GUARDAR VARIANTES (thumb, medium, large)
+          url_thumb: img.url_thumb || null,
+          url_medium: img.url_medium || null,
+          url_large: img.url_large || img.url_imagen || img.url,
+          variantes: img.variantes ? JSON.stringify(img.variantes) : null,
           tipo_imagen: img.tipo_imagen || (index === 0 ? 'principal' : 'galeria'),
           orden: img.orden !== undefined ? img.orden : index + 1,
           alt_text: img.alt_text || `Imagen del producto ${productoCreado.nombre}`,
@@ -408,6 +420,8 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
 
       if (errorImagenes) {
         logger.error('Error al insertar imágenes', errorImagenes);
+      } else {
+        logger.info(`${imagenesInsert.length} imágenes insertadas exitosamente CON VARIANTES`);
       }
     }
 
@@ -533,7 +547,22 @@ export async function updateProductComplete(productId, productData) {
     }
 
     // 4. GESTIÓN DE IMÁGENES (con Contabo)
-    if (productData.imagenes !== undefined) {
+    // ⚠️ IMPORTANTE: Solo procesar imágenes si se envían explícitamente Y no están vacías
+    // Si productData.imagenes es undefined, NO tocar las imágenes existentes
+    // Si productData.imagenes es [], tampoco tocar (el usuario no modificó imágenes)
+    const tieneImagenesParaProcesar = productData.imagenes !== undefined && 
+                                      Array.isArray(productData.imagenes) && 
+                                      productData.imagenes.length > 0;
+    
+    console.log('[productsService] 🖼️ Control de imágenes:', {
+      tieneImagenesParaProcesar,
+      imagenesEnPayload: productData.imagenes?.length || 0,
+      definido: productData.imagenes !== undefined,
+      TIMESTAMP: new Date().toISOString(),
+      IMPORTANTE: productData.imagenes !== undefined && productData.imagenes.length === 0 ? '⚠️ ARRAY VACÍO DETECTADO - NO PROCESAR' : 'OK'
+    });
+    
+    if (tieneImagenesParaProcesar) {
       // Logs removidos para rendimiento
       // Logs removidos para rendimiento
       
@@ -548,7 +577,7 @@ export async function updateProductComplete(productId, productData) {
       } else {
         // Logs removidos para rendimiento
         
-        const imagenesNuevas = productData.imagenes || [];
+        const imagenesNuevas = productData.imagenes;
         const urlsNuevas = imagenesNuevas
           .filter(img => img && img.url_imagen)
           .map(img => img.url_imagen);
@@ -565,17 +594,35 @@ export async function updateProductComplete(productId, productData) {
         console.log(`[productsService] 🗑️  Imágenes a eliminar: ${imagenesAEliminar.length}`, 
           imagenesAEliminar.map(img => img.url_imagen?.substring(0, 60)));
 
-        // Eliminar de Contabo y de BD
+        // ✅ Eliminar de Contabo Y sus variantes
         for (const imagen of imagenesAEliminar) {
           try {
-            console.log(`[productsService] 🗑️  Eliminando imagen: ${imagen.url_imagen?.substring(0, 60)}`);
+            console.log(`[productsService] 🗑️  Eliminando imagen y variantes: ${imagen.url_imagen?.substring(0, 60)}`);
             
             // Importar servicio de Contabo (es una instancia singleton)
             const imageStorageService = (await import('../../contabo_images/service.js')).default;
             
-            // Eliminar de Contabo
-            const resultContabo = await imageStorageService.deleteImageByUrl(imagen.url_imagen);
-            console.log(`[productsService] ✅ Eliminada de Contabo:`, resultContabo);
+            // ✅ Eliminar imagen principal
+            if (imagen.url_imagen) {
+              await imageStorageService.deleteImageByUrl(imagen.url_imagen);
+              console.log(`[productsService] ✅ Principal eliminada de Contabo`);
+            }
+            
+            // ✅ Eliminar VARIANTES (thumb, medium, large)
+            if (imagen.url_thumb) {
+              await imageStorageService.deleteImageByUrl(imagen.url_thumb);
+              console.log(`[productsService] ✅ Thumb eliminada de Contabo`);
+            }
+            
+            if (imagen.url_medium) {
+              await imageStorageService.deleteImageByUrl(imagen.url_medium);
+              console.log(`[productsService] ✅ Medium eliminada de Contabo`);
+            }
+            
+            if (imagen.url_large && imagen.url_large !== imagen.url_imagen) {
+              await imageStorageService.deleteImageByUrl(imagen.url_large);
+              console.log(`[productsService] ✅ Large eliminada de Contabo`);
+            }
             
             // Eliminar de BD
             const { error: errorDelete } = await supabaseAdmin
@@ -600,11 +647,16 @@ export async function updateProductComplete(productId, productData) {
 
         logger.debug(`Imágenes a agregar: ${imagenesAAgregar.length}`);
 
-        // Insertar nuevas imágenes en BD
+        // ✅ Insertar nuevas imágenes en BD CON VARIANTES
         if (imagenesAAgregar.length > 0) {
           const imagenesInsert = imagenesAAgregar.map((img, index) => ({
             id_producto: productId,
             url_imagen: img.url_imagen,
+            // ✅ GUARDAR VARIANTES (thumb, medium, large)
+            url_thumb: img.url_thumb || null,
+            url_medium: img.url_medium || null,
+            url_large: img.url_large || img.url_imagen,
+            variantes: img.variantes ? JSON.stringify(img.variantes) : null,
             tipo_imagen: img.tipo_imagen || 'galeria',
             orden: img.orden !== undefined ? img.orden : index + 1,
             alt_text: img.alt_text || `Imagen del producto`,
@@ -619,26 +671,46 @@ export async function updateProductComplete(productId, productData) {
           if (errorInsertImagenes) {
             logger.error('Error al insertar nuevas imágenes', errorInsertImagenes);
           } else {
-            logger.info(`${imagenesAAgregar.length} imágenes agregadas exitosamente`);
+            logger.info(`${imagenesAAgregar.length} imágenes agregadas exitosamente CON VARIANTES`);
           }
         }
 
         // Actualizar orden y tipo de imágenes existentes
+        // ⚠️ IMPORTANTE: Preserve variantes (url_thumb, url_medium, url_large, variantes)
+        // Solo actualizar campos que el cliente envía, no sobrescribir con null
         const imagenesExistentes = imagenesNuevas.filter(
           img => img.url_imagen && urlsActuales.includes(img.url_imagen)
         );
 
+        console.log(`[productsService] 🔄 Actualizando ${imagenesExistentes.length} imágenes existentes (preservando variantes)`);
+
         for (const img of imagenesExistentes) {
           const imagenBD = imagenesActuales.find(i => i.url_imagen === img.url_imagen);
           if (imagenBD) {
+            // ✅ Construir objeto de actualización SOLO con campos enviados
+            const updateData = {};
+            
+            // Siempre actualizar estos
+            updateData.tipo_imagen = img.tipo_imagen || imagenBD.tipo_imagen;
+            updateData.orden = img.orden !== undefined ? img.orden : imagenBD.orden;
+            updateData.alt_text = img.alt_text || imagenBD.alt_text;
+            updateData.activa = img.activa !== undefined ? img.activa : imagenBD.activa;
+            
+            // ✅ PRESERVE variantes SOLO si no vienen explícitamente en el payload
+            // Si vienen vacías/null, significa "no cambiar"
+            if (img.url_thumb !== undefined) updateData.url_thumb = img.url_thumb;
+            if (img.url_medium !== undefined) updateData.url_medium = img.url_medium;
+            if (img.url_large !== undefined) updateData.url_large = img.url_large;
+            if (img.variantes !== undefined) updateData.variantes = img.variantes ? JSON.stringify(img.variantes) : img.variantes;
+            
+            console.log(`[productsService] 📝 Actualizando imagen ID ${imagenBD.id}:`, {
+              campos_actualizados: Object.keys(updateData),
+              variantes_preservadas: !img.url_thumb && !img.url_medium && !img.url_large && !img.variantes
+            });
+            
             await supabaseAdmin
               .from('imagen_productos')
-              .update({
-                tipo_imagen: img.tipo_imagen || imagenBD.tipo_imagen,
-                orden: img.orden !== undefined ? img.orden : imagenBD.orden,
-                alt_text: img.alt_text || imagenBD.alt_text,
-                activa: img.activa !== undefined ? img.activa : imagenBD.activa
-              })
+              .update(updateData)
               .eq('id', imagenBD.id);
           }
         }
@@ -740,18 +812,36 @@ export async function deleteProductComplete(productId) {
       .eq('id_producto', productId);
 
     if (!errorImagenes && imagenesProducto && imagenesProducto.length > 0) {
-      console.log(`[productsService] 🖼️ Eliminando ${imagenesProducto.length} imágenes de Contabo...`);
+      console.log(`[productsService] 🖼️ Eliminando ${imagenesProducto.length} imágenes de Contabo (con variantes)...`);
       
       // Eliminar imágenes de Contabo
       const imageStorageService = (await import('../../contabo_images/service.js')).default;
       
       for (const imagen of imagenesProducto) {
         try {
+          // ✅ Eliminar imagen principal
           if (imagen.url_imagen) {
-            console.log(`[productsService] 🗑️ Eliminando de Contabo: ${imagen.url_imagen.substring(0, 60)}`);
-            const result = await imageStorageService.deleteImageByUrl(imagen.url_imagen);
-            console.log(`[productsService] ✅ Eliminada de Contabo:`, result);
+            console.log(`[productsService] 🗑️ Eliminando principal: ${imagen.url_imagen.substring(0, 60)}`);
+            await imageStorageService.deleteImageByUrl(imagen.url_imagen);
           }
+          
+          // ✅ Eliminar VARIANTES (thumb, medium, large)
+          if (imagen.url_thumb) {
+            console.log(`[productsService] 🗑️ Eliminando thumb: ${imagen.url_thumb.substring(0, 60)}`);
+            await imageStorageService.deleteImageByUrl(imagen.url_thumb);
+          }
+          
+          if (imagen.url_medium) {
+            console.log(`[productsService] 🗑️ Eliminando medium: ${imagen.url_medium.substring(0, 60)}`);
+            await imageStorageService.deleteImageByUrl(imagen.url_medium);
+          }
+          
+          if (imagen.url_large && imagen.url_large !== imagen.url_imagen) {
+            console.log(`[productsService] 🗑️ Eliminando large: ${imagen.url_large.substring(0, 60)}`);
+            await imageStorageService.deleteImageByUrl(imagen.url_large);
+          }
+          
+          console.log(`[productsService] ✅ Imagen y variantes eliminadas de Contabo`);
         } catch (error) {
           console.error(`[productsService] ⚠️ Error al eliminar imagen de Contabo:`, error);
           // Continuar con la siguiente imagen

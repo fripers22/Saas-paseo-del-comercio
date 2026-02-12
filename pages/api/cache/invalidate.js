@@ -7,7 +7,8 @@
  * Útil para debugging y control manual del cache.
  * 
  * @route POST /api/cache/invalidate
- * @body {string} tipo - 'plazoletas', 'organizaciones', o 'all'
+ * @body {string} tipo - 'plazoletas', 'organizaciones', 'tiendas', 'productos', o 'all'
+ * @body {number} id - ID de tienda/producto (opcional, requerido para invalidar uno específico)
  * @returns {Object} Resultado de la invalidación
  * @author Comercio en Santander
  * @created 2026-02-06
@@ -15,10 +16,13 @@
 
 import { 
   invalidatePlazoletasCache, 
-  invalidateOrganizacionesCache, 
+  invalidateOrganizacionesCache,
+  invalidateStoreCache,
+  invalidateStoreProductsCache,
+  invalidateAllProductsCache,
   invalidateAllDataCache,
   getDataCacheStats 
-} from '../../../lib/node-cache/dataCache.js';
+} from '../../../backend/node-cache/dataCache.js';
 
 /**
  * Handler principal de la API
@@ -36,10 +40,10 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { tipo } = req.body;
+    const { tipo, id } = req.body;
 
     // Validar parámetro
-    const tiposValidos = ['plazoletas', 'organizaciones', 'all'];
+    const tiposValidos = ['plazoletas', 'organizaciones', 'tiendas', 'productos', 'all'];
     if (!tipo || !tiposValidos.includes(tipo)) {
       return res.status(400).json({
         success: false,
@@ -72,6 +76,44 @@ export default async function handler(req, res) {
             ? 'Cache de organizaciones invalidado correctamente' 
             : 'No había cache de organizaciones para invalidar'
         };
+        break;
+
+      case 'tiendas':
+        if (!id) {
+          return res.status(400).json({
+            success: false,
+            error: 'ID requerido',
+            message: 'Se requiere el parámetro "id" para invalidar una tienda específica'
+          });
+        }
+        const storeInvalidated = invalidateStoreCache(parseInt(id));
+        resultado = {
+          invalidated: `tienda_${id}`,
+          success: storeInvalidated,
+          message: storeInvalidated 
+            ? `Cache de tienda #${id} invalidado correctamente` 
+            : `No había cache para la tienda #${id}`
+        };
+        break;
+
+      case 'productos':
+        if (id) {
+          // Invalidar productos de una tienda específica
+          const productsInvalidated = invalidateStoreProductsCache(parseInt(id));
+          resultado = {
+            invalidated: `productos_tienda_${id}`,
+            success: productsInvalidated > 0,
+            message: `${productsInvalidated} entradas de cache de productos de tienda #${id} invalidadas`
+          };
+        } else {
+          // Invalidar todos los productos
+          const allProductsInvalidated = invalidateAllProductsCache();
+          resultado = {
+            invalidated: 'productos_all',
+            success: allProductsInvalidated > 0,
+            message: `${allProductsInvalidated} entradas de cache de productos invalidadas`
+          };
+        }
         break;
 
       case 'all':

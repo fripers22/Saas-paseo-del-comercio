@@ -10,12 +10,17 @@
 import styles from "./StoreCard.module.css";
 import { getBrandIcon } from "../../../../shared/data/organizaciones";
 import { useNavigate } from "@/lib/navigation";
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 
 export default function StoreCard({ store, onClick }) {
   const navigate = useNavigate();
 
   // Obtener la ruta del icono desde la data centralizada
   const iconPath = getBrandIcon(store);
+  const storeLogoSource = store.logo || store.brandIcon || iconPath;
+  const storeLogoUrl = storeLogoSource
+    ? selectBestImageUrl(storeLogoSource, 'thumb')
+    : null;
 
   const handleCardClick = (e) => {
     e.preventDefault();
@@ -44,12 +49,15 @@ export default function StoreCard({ store, onClick }) {
         </div>
 
         {/* Brand Icon - Always visible in center */}
-        {store.showBrandIcon && (
+        {(store.showBrandIcon && storeLogoUrl) && (
           <div className={styles.brandIconCenter}>
             <img
-              src={iconPath}
+              src={storeLogoUrl}
               alt={`${store.name} icon`}
               style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              onError={(e) => {
+                e.target.style.display = 'none';
+              }}
             />
           </div>
         )}
