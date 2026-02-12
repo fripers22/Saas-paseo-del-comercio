@@ -85,7 +85,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   const { isDark } = useTheme();
   const router = useRouter();
   const { user, isSignedIn, isLoaded } = useUser();
-  const { trackContact, trackShare } = useTracking();
+  const { trackContact, trackShare, trackInstagram, trackFacebook } = useTracking();
   const toast = useToast();
   
   // Estado para el botón de compartir
@@ -984,7 +984,16 @@ const productStock = cantidad ?? stock ?? null;
               {/* Botón Instagram */}
               {storeRedesSociales?.instagram && (
               <a
-                href={storeRedesSociales.instagram}
+                href={(() => {
+                  const ig = storeRedesSociales.instagram;
+                  if (ig.startsWith('http://') || ig.startsWith('https://')) {
+                    return ig;
+                  }
+                  return `https://instagram.com/${ig.replace('@', '')}`;
+                })()}
+                onClick={() => {
+                  trackInstagram(product?.id, product?.tienda?.id);
+                }}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -1018,7 +1027,16 @@ const productStock = cantidad ?? stock ?? null;
               {/* Botón Facebook */}
               {storeRedesSociales?.facebook && (
               <a
-                href={storeRedesSociales.facebook}
+                href={(() => {
+                  const fb = storeRedesSociales.facebook;
+                  if (fb.startsWith('http://') || fb.startsWith('https://')) {
+                    return fb;
+                  }
+                  return `https://facebook.com/${fb}`;
+                })()}
+                onClick={() => {
+                  trackFacebook(product?.id, product?.tienda?.id);
+                }}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -1052,7 +1070,13 @@ const productStock = cantidad ?? stock ?? null;
               {/* Botón TikTok */}
               {storeRedesSociales?.tiktok && (
               <a
-                href={storeRedesSociales.tiktok}
+                href={(() => {
+                  const tk = storeRedesSociales.tiktok;
+                  if (tk.startsWith('http://') || tk.startsWith('https://')) {
+                    return tk;
+                  }
+                  return `https://tiktok.com/@${tk.replace('@', '')}`;
+                })()}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
