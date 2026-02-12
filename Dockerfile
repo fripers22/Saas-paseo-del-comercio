@@ -2,6 +2,9 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 
+# Instalar dependencias para sharp en Alpine
+RUN apk add --no-cache libc6-compat
+
 ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 ARG CLERK_SECRET_KEY
 
@@ -18,6 +21,9 @@ RUN npm run build
 
 FROM node:20-alpine AS runner
 WORKDIR /app
+
+# Instalar dependencias para sharp en Alpine
+RUN apk add --no-cache libc6-compat
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1

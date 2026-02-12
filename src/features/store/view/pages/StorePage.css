@@ -228,7 +228,7 @@
   pointer-events: auto;  /* Reactivar eventos en hijos */
 }
 
-/* Banner del nombre (flotante) - DEBAJO del logo */
+/* Banner del nombre - CON LOGO DENTRO */
 .store-name-banner {
   position: absolute;
   top: -1em;
@@ -236,25 +236,52 @@
   transform: translateX(-50%);
   z-index: 10;
   background: linear-gradient(135deg, #2b2b2b 0%, #ffffff 90%);
-  padding: 0 2em;  /* Solo padding horizontal */
+  padding: 0 2em 0 1em;
   border-radius: 0.75em;
   border: 0.2em solid #c9a227;
   box-shadow: 0 0.5em 1.5em rgba(0, 0, 0, 0.4);
   min-width: min(100%, 86rem);
-  height: 12em;  /* Altura fija controlable */
+  height: 6em;  /* Altura reducida proporcional al logo */
   
-  /* Flexbox para centrar contenido verticalmente */
+  /* Flexbox horizontal: logo + nombre */
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1em;
+  overflow: visible;
+}
+
+/* Logo DENTRO del banner - tamaño proporcional */
+.store-name-banner .store-logo-wrapper {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  width: 4em;
+  height: 4em;
+  min-width: 4em;
+  flex-shrink: 0;
+  z-index: 25;
+  border-radius: 50%;
+  background-color: #1a1a1a;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 0.15em solid #c9a227;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;  /* Oculta texto que sobrepase */
+  font-size: 1.5em;
+  margin-left: 1em;
 }
 
 .store-name-banner h1 {
-  margin: 0;  /* Sin margin para control preciso */
-  padding: 0 1em;  /* Padding horizontal interno */
+  margin: 0;
+  padding: 0 1em;
   color: #fff;
-  font-size: 4em;  /* Tamaño base ajustable */
+  font-size: 2.5em;  /* Reducido para banner más pequeño */
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.125em;
@@ -262,12 +289,11 @@
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;  /* Puntos suspensivos si es muy largo */
-  width: 100%;
-  
+  text-overflow: ellipsis;
+  flex: 1;
 }
 
-/* Responsive para banner de nombre */
+/* Responsive para banner de nombre - LOGO DENTRO */
 @media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .store-brand-group {
     top: -3em;
@@ -277,21 +303,26 @@
   .store-name-banner {
     min-width: auto;
     width: 93%;
-    height: 4.5em;  /* Altura fija para tablet */
-    padding: 0 1.5em;
+    height: 5em;  /* Altura reducida */
+    padding: 0 1.5em 0 0.8em;
     top: 0;
+    gap: 0.8em;
+  }
+  
+  /* Logo dentro del banner - tablet */
+  .store-name-banner .store-logo-wrapper {
+    width: 3em !important;
+    height: 3em !important;
+    min-width: 3em !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    margin-left: 0.5em;
   }
   
   .store-name-banner h1 {
-    font-size: 1.4em;
+    font-size: 2em;
     padding: 0 0.8em;
-  }
-  
-  .store-logo-wrapper {
-    width: 9em;
-    height: 9em;
-    top: 4.5em;
-    left: 4em;
   }
 }
 
@@ -304,23 +335,29 @@
   .store-name-banner {
     min-width: auto;
     width: 90%;
-    height: 4em;  /* Altura fija para móvil */
-    padding: 0 1em;
+    height: 4em;  /* Altura reducida */
+    padding: 0 1em 0 0.5em;
     top: 0;
+    gap: 0.6em;
+  }
+  
+  /* Logo dentro del banner - móvil */
+  .store-name-banner .store-logo-wrapper {
+    width: 2.5em !important;
+    height: 2.5em !important;
+    min-width: 2.5em !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    margin-left: 0.3em;
+    border-width: 2px !important;
   }
   
   .store-name-banner h1 {
-    font-size: 1.1em;
+    font-size: 1.4em;
     padding: 0 0.5em;
-    white-space: normal;  /* Permite que el texto haga wrap en móvil */
+    white-space: normal;
     line-height: 1.3;
-  }
-  
-  .store-logo-wrapper {
-    width: 7em;
-    height: 7em;
-    top: 3em;
-    left: 2em;
   }
 }
 
@@ -332,22 +369,27 @@
   
   .store-name-banner {
     min-width: 95%;
-    height: 4.5em;  /* Altura fija para móvil pequeño */
-    padding: 0 0.7em;
+    height: 3.5em;  /* Altura reducida */
+    padding: 0 0.7em 0 0.3em;
     top: 40;
+    gap: 0.4em;
+  }
+  
+  /* Logo dentro del banner - móvil pequeño */
+  .store-name-banner .store-logo-wrapper {
+    width: 2em !important;
+    height: 2em !important;
+    min-width: 2em !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    margin-left: 0.2em;
   }
   
   .store-name-banner h1 {
     font-size: 1.2em;
     padding: 0 0.5em;
     letter-spacing: 0.06em;
-  }
-  
-  .store-logo-wrapper {
-    width: 6em;
-    height: 6em;
-    top: 2.5em;
-    left: 1.5em;
   }
 }
 
@@ -400,7 +442,7 @@
   position: relative !important;
 }
 
-/* Responsive para logo */
+/* Responsive para logo - SOLO cuando está FUERA del banner */
 @media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .store-header {
     padding: 0 !important;
@@ -420,9 +462,10 @@
     margin-top: -110px; /* Espacio superior para tablet */
   }
   
-  .store-logo,
-  .store-logo-wrapper,
-  .store-logo-circle {
+  /* Solo para logos FUERA del banner */
+  .store-brand-group > .store-logo,
+  .store-brand-group > .store-logo-wrapper,
+  .store-brand-group > .store-logo-circle {
     width: 130px !important;
     height: 130px !important;
     left: 60px !important;
@@ -449,9 +492,10 @@
     margin-top: 90px; /* Espacio superior para móvil */
   }
   
-  .store-logo,
-  .store-logo-wrapper,
-  .store-logo-circle {
+  /* Solo para logos FUERA del banner */
+  .store-brand-group > .store-logo,
+  .store-brand-group > .store-logo-wrapper,
+  .store-brand-group > .store-logo-circle {
     width: 80px !important;
     height: 80px !important;
     left: 15px !important;
@@ -775,6 +819,7 @@
   .showcase-container {
     width: 95%;
     bottom: 54px;
+    top: 18%;  /* Más espacio arriba para el banner */
     gap: 0;
     left: 2%;
   }
@@ -789,6 +834,7 @@
     width: 100%;
     padding: 0 10px;
     scrollbar-width: none;
+    gap: 15px;  /* Más separación entre productos */
   }
   
   .showcase-grid::-webkit-scrollbar,
@@ -798,8 +844,8 @@
   
   .showcase-grid .product-card,
   .showcase-grid--scroll .product-card {
-    min-width: 240px;
-    max-width: 240px;
+    min-width: 220px;
+    max-width: 220px;
   }
 }
 
@@ -808,6 +854,7 @@
   .showcase-container {
     width: 95%;
     bottom: 60px !important;
+    top: 20%;  /* Más espacio arriba para el banner */
     gap: 0;
   }
   
@@ -819,46 +866,8 @@
   .showcase-grid,
   .showcase-grid--scroll {
     width: 100%;
-    padding: 0 5px;
-    gap: 10px;
-    scrollbar-width: none;
-  }
-  
-  .showcase-grid::-webkit-scrollbar,
-  .showcase-grid--scroll::-webkit-scrollbar {
-    display: none;
-  }
-  
-  .showcase-grid .product-card,
-  .showcase-grid--scroll .product-card {
-    min-width: 180px;
-    max-width: 180px;
-  }
-  
-  .showcase-container::before,
-  .showcase-container::after {
-    width: 50px;
-  }
-}
-
-@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
-  .showcase-container {
-    width: 95%;
-    bottom: 70px;
-    gap: 0;
-    left: 2%;
-  }
-  
-  /* Ocultar flechas y scrollbar en móvil pequeño */
-  .showcase-arrow {
-    display: none !important;
-  }
-  
-  .showcase-grid,
-  .showcase-grid--scroll {
-    width: 100%;
-    padding: 0 3px;
-    gap: 8px;
+    padding: 0 8px;
+    gap: 12px;  /* Más separación entre productos */
     scrollbar-width: none;
   }
   
@@ -871,6 +880,45 @@
   .showcase-grid--scroll .product-card {
     min-width: 160px;
     max-width: 160px;
+  }
+  
+  .showcase-container::before,
+  .showcase-container::after {
+    width: 50px;
+  }
+}
+
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
+  .showcase-container {
+    width: 95%;
+    bottom: 70px;
+    top: 22%;  /* Más espacio arriba para el banner */
+    gap: 0;
+    left: 2%;
+  }
+  
+  /* Ocultar flechas y scrollbar en móvil pequeño */
+  .showcase-arrow {
+    display: none !important;
+  }
+  
+  .showcase-grid,
+  .showcase-grid--scroll {
+    width: 100%;
+    padding: 0 5px;
+    gap: 10px;  /* Más separación entre productos */
+    scrollbar-width: none;
+  }
+  
+  .showcase-grid::-webkit-scrollbar,
+  .showcase-grid--scroll::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .showcase-grid .product-card,
+  .showcase-grid--scroll .product-card {
+    min-width: 140px;
+    max-width: 140px;
   }
   
   .showcase-container::before,
