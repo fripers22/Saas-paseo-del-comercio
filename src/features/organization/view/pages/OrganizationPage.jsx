@@ -9,7 +9,7 @@
  * - Grid of associated stores (3x3 with pagination)
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/router";
 import styles from "./OrganizationPage.module.css";
 import { Header } from "../../../../shared/components/Header";
@@ -22,6 +22,8 @@ import Pagination from "../components/Pagination";
 
 export default function OrganizationPage({ organizationId }) {
   const router = useRouter();
+  const [showBackBtn, setShowBackBtn] = useState(true);
+  const lastScrollRef = useRef(0);
 
   const {
     organization,
@@ -46,6 +48,26 @@ export default function OrganizationPage({ organizationId }) {
     }
   }, [notFound, organizationId, router]);
 
+  // Detectar scroll para mostrar/ocultar botón de volver
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScroll = window.scrollY || document.documentElement.scrollTop;
+      
+      // Si scrolleamos hacia abajo más de 100px, ocultar botón
+      if (currentScroll > lastScrollRef.current && currentScroll > 100) {
+        setShowBackBtn(false);
+      } else {
+        // Si scrolleamos hacia arriba, mostrar botón
+        setShowBackBtn(true);
+      }
+      
+      lastScrollRef.current = currentScroll;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   // Early returns in order of priority to prevent flash
   // 1. If organization not found, show nothing (redirect will happen in useEffect)
   if (notFound) {
@@ -62,6 +84,13 @@ export default function OrganizationPage({ organizationId }) {
     return (
       <>
         <Header />
+        <button
+          onClick={() => window.history.back()}
+          className={`${styles.backBtn} ${!showBackBtn ? styles.isHidden : ""}`}
+          aria-label="Volver"
+        >
+          <span>←</span>
+        </button>
         <div className={styles.page}>
           <div
             style={{
@@ -87,6 +116,13 @@ export default function OrganizationPage({ organizationId }) {
     return (
       <>
         <Header />
+        <button
+          onClick={() => window.history.back()}
+          className={`${styles.backBtn} ${!showBackBtn ? styles.isHidden : ""}`}
+          aria-label="Volver"
+        >
+          <span>←</span>
+        </button>
         <div className={styles.errorContainer}>
           <h1 className={styles.errorTitle}>Error al cargar la organización</h1>
           <p className={styles.errorMessage}>{error.message || error}</p>
@@ -134,6 +170,15 @@ export default function OrganizationPage({ organizationId }) {
     <>
       {/* Header Global */}
       <Header />
+      
+      {/* Botón de volver */}
+      <button
+        onClick={() => window.history.back()}
+        className={`${styles.backBtn} ${!showBackBtn ? styles.isHidden : ""}`}
+        aria-label="Volver"
+      >
+        <span>←</span>
+      </button>
 
       <div className={styles.page}>
         {/* Banner con logo superpuesto */}
