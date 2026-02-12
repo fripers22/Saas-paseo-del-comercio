@@ -99,6 +99,15 @@ export default async function handler(req, res) {
         const logo = Array.isArray(tienda.imagen_tienda)
           ? tienda.imagen_tienda.find(img => img.activa && img.tipo_imagen === 'logo')
           : null;
+        
+        console.log('🏪 [tiendas-miembros] Procesando tienda:', {
+          id: tienda.id,
+          nombre: tienda.nombre_tienda,
+          tieneImagenes: Array.isArray(tienda.imagen_tienda),
+          cantidadImagenes: tienda.imagen_tienda?.length || 0,
+          tipoLogo: logo ? 'Encontrado' : 'No encontrado',
+          logo_url: logo?.url_imagen?.substring(0, 80)
+        });
 
         tiendas.push({
           id: tienda.id,

@@ -83,7 +83,8 @@ async function handleGet(req, res) {
 
     // Obtener organizaciones desde el servicio usando cache
     const { data: organizaciones, cacheStatus } = await getCachedOrganizaciones(
-      () => organizacionService.getAllOrganizacionesConImagenes(options)
+      () => organizacionService.getAllOrganizacionesConImagenes(options),
+      options  // 🔑 Pasar filtros para cache diferenciado
     );
 
     // Respuesta exitosa

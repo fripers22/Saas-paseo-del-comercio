@@ -70,6 +70,8 @@ export default function StoreInfoSection() {
 
     const fetchStoreData = async () => {
       try {
+        setLoading(true); // Agregar loading al inicio
+        
         const result = await getStoresByUser(user.id);
         
         if (result.success && result.data.length > 0) {
@@ -94,7 +96,7 @@ export default function StoreInfoSection() {
     };
 
     fetchStoreData();
-  }, [user]);
+  }, [user, router.query.refresh]); // Agregar router.query.refresh como dependencia
 
   // Función para eliminar la tienda
   const handleDeleteStore = async () => {

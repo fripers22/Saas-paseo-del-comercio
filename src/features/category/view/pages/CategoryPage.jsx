@@ -41,6 +41,7 @@ export function CategoryPage({
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
+  const [forceRefresh, setForceRefresh] = useState(0); // Trigger para forzar recarga
 
   // Hook del modal de productos avanzado
   const { isModalOpen, selectedProduct, openProductModal, closeProductModal } =
@@ -61,15 +62,30 @@ export function CategoryPage({
     }
   }, [hasLoaded, refetchPlazoletas]);
 
-  // ✅ Forzar recarga de plazoletas cuando cambia el categoryId (fix para navegación hacia atrás)
+  // ✅ Forzar recarga de plazoletas cuando cambia el categoryId o refresh (fix para navegación hacia atrás)
   useEffect(() => {
     if (categoryId && hasLoaded) {
       // Force refresh to get fresh images when category changes
       refetchPlazoletas(true); // force=true para bypass cache
     }
-  }, [categoryId]); // Ejecutar cuando cambia el categoryId
+  }, [categoryId, params.refresh]); // Ejecutar cuando cambia el categoryId o refresh
 
-  // Detectar si es móvil/tablet
+  // ✅ IMPORTANTE: Invalidar cache de productos cuando se llega a plazoletas
+  // Esto asegura que productos eliminados NO aparezcan
+  useEffect(() => {
+    if (categoryId) {
+      console.log('🔥 [CategoryPage] Invalidando cache de productos al entrar a plazoleta...');
+      // Invalidar TODO el cache de productos para asegurar datos frescos
+      fetch('/api/cardsproductos?invalidate=true', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+          console.log('✅ [CategoryPage] Cache de productos invalidado:', data);
+          // Trigger refresh para que useCategoryViewModel vuelva a cargar
+          setForceRefresh(prev => prev + 1);
+        })
+        .catch(err => console.warn('⚠️ [CategoryPage] Error invalidando cache:', err));
+    }
+  }, [categoryId]); // Ejecutar cuando cambia de plazoleta
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
@@ -111,7 +127,7 @@ export function CategoryPage({
     handleStoreSelect,
     handleProductClick,
     formatPrice,
-  } = useCategoryViewModel(categoryName, categoryIcon);
+  } = useCategoryViewModel(categoryName, categoryIcon, forceRefresh);
 
   // Modificar handleProductClick para pasar el objeto completo
   const handleProductClickWithId = (product) => {

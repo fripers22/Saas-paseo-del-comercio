@@ -53,6 +53,7 @@ export const bucketConfig = {
     tiendas: 'tiendas',
     productos: 'productos',
     plazoletas: 'plazoletas',
+    organizaciones: 'organizaciones', // Para imágenes de organizaciones (logo/banner)
     usuarios: 'usuarios',
     categorias: 'categorias',
     reviews: 'reviews', // Para imágenes de reseñas

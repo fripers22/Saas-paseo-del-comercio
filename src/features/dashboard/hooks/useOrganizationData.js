@@ -47,16 +47,31 @@ export const useOrganizationData = (organizationProp, dbUser) => {
 
   // Cargar logo con variantes
   const loadLogo = async (organizacionId) => {
+    console.log('🔍 [useOrganizationData] loadLogo iniciado para ID:', organizacionId);
     try {
       const result = await getOrganizationLogo(organizacionId);
+      console.log('📦 [useOrganizationData] getOrganizationLogo result:', result);
+      
       if (result.success && result.data) {
+        console.log('📊 [useOrganizationData] Imágenes encontradas:', result.data.length);
         const logo = result.data.find(img => img.tipo_imagen === 'logo');
+        
         if (logo) {
+          console.log('✅ [useOrganizationData] Logo encontrado:', {
+            url_imagen: logo.url_imagen,
+            url_thumb: logo.url_thumb,
+            url_medium: logo.url_medium,
+            url_large: logo.url_large
+          });
           setLogoData(logo);
+        } else {
+          console.warn('⚠️ [useOrganizationData] No se encontró imagen tipo logo');
         }
+      } else {
+        console.warn('⚠️ [useOrganizationData] API no retornó imágenes:', result);
       }
     } catch (error) {
-      console.error('Error cargando logo:', error);
+      console.error('❌ [useOrganizationData] Error cargando logo:', error);
       setLogoData(null);
     }
   };
@@ -118,6 +133,20 @@ export const useOrganizationData = (organizationProp, dbUser) => {
 
   // Efecto principal: cargar datos cuando cambia la organización
   useEffect(() => {
+    console.log('🔄 [useOrganizationData] organizationProp cambió:', {
+      tieneOrg: !!organizationProp,
+      orgId: organizationProp?.id,
+      orgName: organizationProp?.name,
+      tieneLogoData: !!organizationProp?.logoData,
+      logoDataPreview: organizationProp?.logoData ? {
+        url_imagen: organizationProp.logoData.url_imagen,
+        url_thumb: organizationProp.logoData.url_thumb,
+        url_medium: organizationProp.logoData.url_medium,
+        url_large: organizationProp.logoData.url_large
+      } : null,
+      tieneLogoImage: !!organizationProp?.logoImage
+    });
+    
     if (organizationProp) {
       const transformedOrg = {
         id: organizationProp.id,
@@ -133,9 +162,28 @@ export const useOrganizationData = (organizationProp, dbUser) => {
       setOrganization(transformedOrg);
       setIsLoading(false);
       
+      // 🆕 Usar logoData del prop si viene disponible (con variantes)
+      if (organizationProp.logoData) {
+        console.log('📸 [useOrganizationData] Usando logoData del organizationProp:', organizationProp.logoData);
+        setLogoData(organizationProp.logoData);
+      } else if (organizationProp.logoImage) {
+        // Fallback a logoImage si existe (para compatibilidad)
+        console.log('📸 [useOrganizationData] Usando logoImage del organizationProp (sin variantes)');
+        setLogoData({
+          url_imagen: organizationProp.logoImage,
+          alt: `Logo de ${transformedOrg.nombre}`
+        });
+      }
+      
       if (organizationProp.id) {
         loadMembers(organizationProp.id);
-        loadLogo(organizationProp.id);
+        // Solo recargar logo si no lo tenemos del prop
+        if (!organizationProp.logoData && !organizationProp.logoImage) {
+          console.log('⚠️ [useOrganizationData] No hay logoData en prop, cargando desde API...');
+          loadLogo(organizationProp.id);
+        } else {
+          console.log('✅ [useOrganizationData] Logo ya disponible en prop, no se recarga desde API');
+        }
         loadMemberStores(organizationProp.id);
         
         if (transformedOrg.anfitrion_id || transformedOrg.email_anfitrion) {

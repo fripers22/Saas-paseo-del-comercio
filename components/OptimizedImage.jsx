@@ -23,19 +23,44 @@ import { toProxyUrl } from '@/shared/utils/imageProxy';
 
 /**
  * Selecciona la mejor URL según el tamaño requerido y las variantes disponibles
+ * IMPORTANTE: Para archivos .gif, siempre retorna la imagen original para preservar animación
  * @param {Object|string} imageData - Objeto imagen con variantes o URL string
  * @param {string} preferredSize - Tamaño preferido (thumb/medium/large/original)
  * @returns {string} URL de la mejor variante disponible
  */
 function selectBestImageUrl(imageData, preferredSize = 'medium') {
+  console.log('[selectBestImageUrl] INPUT:', {
+    imageData: typeof imageData === 'object' ? {
+      url_imagen: imageData?.url_imagen,
+      url_thumb: imageData?.url_thumb,
+      url_medium: imageData?.url_medium,
+      url_large: imageData?.url_large
+    } : imageData,
+    preferredSize,
+    typeOf: typeof imageData
+  });
+  
   // Si es solo un string, retornar directamente
   if (typeof imageData === 'string') {
-    return toProxyUrl(imageData);
+    const result = toProxyUrl(imageData);
+    console.log('[selectBestImageUrl] STRING → PROXY:', result);
+    return result;
   }
 
   // Si no es un objeto o es null, retornar null
   if (!imageData || typeof imageData !== 'object') {
+    console.warn('[selectBestImageUrl] NULL/INVALID INPUT:', imageData);
     return null;
+  }
+
+  // ✅ DETECCIÓN DE GIF: Usar siempre la imagen original para preservar animación
+  if (imageData.url_imagen) {
+    const extension = imageData.url_imagen.toLowerCase().split('.').pop().split('?')[0];
+    if (extension === 'gif') {
+      const gifUrl = toProxyUrl(imageData.url_imagen);
+      console.log('[selectBestImageUrl] GIF DETECTED → ORIGINAL:', gifUrl);
+      return gifUrl;
+    }
   }
 
   // Mapeo de tamaño a nombre de propiedad
@@ -65,7 +90,11 @@ function selectBestImageUrl(imageData, preferredSize = 'medium') {
   // Buscar primera URL disponible en orden de prioridad
   for (const prop of priority) {
     if (imageData[prop] && imageData[prop].trim() !== '') {
-      return toProxyUrl(imageData[prop]);
+      const finalUrl = toProxyUrl(imageData[prop]);
+      console.log('[selectBestImageUrl] FOUND:', { prop, original: imageData[prop], proxied: finalUrl });
+      return finalUrl;
+    } else {
+      console.log('[selectBestImageUrl] SKIP:', { prop, value: imageData[prop] });
     }
   }
 
@@ -73,10 +102,13 @@ function selectBestImageUrl(imageData, preferredSize = 'medium') {
   const possibleUrls = ['url_imagen', 'url_large', 'url_medium', 'url_thumb'];
   for (const prop of possibleUrls) {
     if (imageData[prop] && imageData[prop].trim() !== '') {
-      return toProxyUrl(imageData[prop]);
+      const finalUrl = toProxyUrl(imageData[prop]);
+      console.warn('[selectBestImageUrl] FALLBACK:', { prop, original: imageData[prop], proxied: finalUrl });
+      return finalUrl;
     }
   }
 
+  console.error('[selectBestImageUrl] NO URLS FOUND:', imageData);
   return null;
 }
 

@@ -82,6 +82,18 @@ const DEFAULT_SOCIAL_MEDIA = [
 function transformarOrganizacionParaFrontend(organizacionDB, imagenesDB) {
   if (!organizacionDB) return null;
 
+  console.log('🔄 [transformarOrganizacionParaFrontend] Iniciando transformación para:', organizacionDB.nombre);
+  console.log('📸 [transformarOrganizacionParaFrontend] Imágenes recibidas:', {
+    cantidad: imagenesDB?.length || 0,
+    imagenesDB: imagenesDB?.map(img => ({
+      tipo: img.tipo_imagen,
+      url_imagen: img.url_imagen?.substring(0, 80),
+      url_thumb: img.url_thumb ? 'SÍ' : 'NO',
+      url_medium: img.url_medium ? 'SÍ' : 'NO',
+      url_large: img.url_large ? 'SÍ' : 'NO'
+    }))
+  });
+
   // Filtrar y obtener imágenes específicas
   const imagenesFiltradas = imagenesDB || [];
   const logo = imagenesFiltradas.find(
@@ -90,13 +102,55 @@ function transformarOrganizacionParaFrontend(organizacionDB, imagenesDB) {
   const banner = imagenesFiltradas.find(
     (img) => img.tipo_imagen === IMAGEN_TIPOS_FRONTEND.BANNER,
   );
+  
+  console.log('🏷️ [transformarOrganizacionParaFrontend] Logo encontrado:', logo ? 'SÍ' : 'NO');
+  if (logo) {
+    console.log('   Logo URLs:', {
+      url_imagen: logo.url_imagen?.substring(0, 80),
+      url_thumb: logo.url_thumb?.substring(0, 80) || 'NULL',
+      url_medium: logo.url_medium?.substring(0, 80) || 'NULL',
+      url_large: logo.url_large?.substring(0, 80) || 'NULL'
+    });
+  }
 
-  return {
+  // 🆕 Preparar objeto de logo con todas las variantes
+  const logoObject = logo ? {
+    url_imagen: logo.url_imagen || DEFAULT_IMAGES.LOGO,
+    url_thumb: logo.url_thumb || null,
+    url_medium: logo.url_medium || null,
+    url_large: logo.url_large || null,
+    variantes: logo.variantes || null,
+    alt: logo.alt || `Logo de ${organizacionDB.nombre || "organización"}`
+  } : null;
+  
+  console.log('📦 [transformarOrganizacionParaFrontend] logoObject construido:', logoObject ? {
+    url_imagen: logoObject.url_imagen?.substring(0, 80),
+    url_thumb: logoObject.url_thumb?.substring(0, 80) || 'NULL',
+    url_medium: logoObject.url_medium?.substring(0, 80) || 'NULL',
+    url_large: logoObject.url_large?.substring(0, 80) || 'NULL',
+    tieneVariantes: !!logoObject.variantes
+  } : 'NULL');
+
+  // 🆕 Preparar objeto de banner con todas las variantes
+  const bannerObject = banner ? {
+    url_imagen: banner.url_imagen || DEFAULT_IMAGES.BANNER,
+    url_thumb: banner.url_thumb || null,
+    url_medium: banner.url_medium || null,
+    url_large: banner.url_large || null,
+    variantes: banner.variantes || null,
+    alt: banner.alt || `Banner de ${organizacionDB.nombre || "organización"}`
+  } : null;
+
+  const resultado = {
     id: organizacionDB.id.toString(), // Convertir bigint a string
     name: organizacionDB.nombre || "Organización sin nombre",
     description: organizacionDB.descripcion || "Sin descripción disponible",
-    bannerImage: banner?.url_imagen || DEFAULT_IMAGES.BANNER,
-    logoImage: logo?.url_imagen || DEFAULT_IMAGES.LOGO,
+    // 🆕 URLs simples para compatibilidad
+    bannerImage: bannerObject?.url_imagen || DEFAULT_IMAGES.BANNER,
+    logoImage: logoObject?.url_imagen || DEFAULT_IMAGES.LOGO,
+    // 🆕 Objetos completos con variantes para optimización
+    bannerData: bannerObject,
+    logoData: logoObject,
     socialMedia: DEFAULT_SOCIAL_MEDIA, // Mock por ahora
     metadata: {
       tipo: organizacionDB.tipo,
@@ -105,6 +159,15 @@ function transformarOrganizacionParaFrontend(organizacionDB, imagenesDB) {
       anfitrionId: organizacionDB.anfitrion_id,
     },
   };
+  
+  console.log('✅ [transformarOrganizacionParaFrontend] Resultado final:', {
+    id: resultado.id,
+    name: resultado.name,
+    tieneLogoData: !!resultado.logoData,
+    tieneBannerData: !!resultado.bannerData
+  });
+  
+  return resultado;
 }
 
 /**

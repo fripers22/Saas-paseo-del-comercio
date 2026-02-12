@@ -177,6 +177,11 @@ export default async function handler(req, res) {
     // ✅ LOG RESUMEN
     console.log(`📄 [API/TIENDAS] ${stores.length} tiendas devueltas`);
 
+    // Agregar headers para prevenir cache del navegador
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
     return res.status(200).json({ 
       success: true,
       stores,

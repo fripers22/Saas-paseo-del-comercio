@@ -122,7 +122,7 @@ export async function getPlazoletaByCategoriaId(categoriaId) {
  */
 export async function createPlazoleta(plazoletaData) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .insert(plazoletaData)
       .select()
@@ -141,7 +141,7 @@ export async function createPlazoleta(plazoletaData) {
  */
 export async function updatePlazoleta(id, updates) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .update(updates)
       .eq(PLAZOLETA_COLUMNS.ID, id)
@@ -161,7 +161,7 @@ export async function updatePlazoleta(id, updates) {
  */
 export async function deletePlazoleta(id) {
   try {
-    const { error } = await supabaseClient
+    const { error } = await supabaseAdmin
       .from(TABLE_NAME)
       .delete()
       .eq(PLAZOLETA_COLUMNS.ID, id);

@@ -5,6 +5,10 @@ const ImagesSection = ({ imagePreviews, onImageUpload, onRemoveImage, LIMITS, fi
   const maxImages = LIMITS?.IMAGES?.max || 5;
   const maxSizeMB = LIMITS?.IMAGES?.sizeInMB || 5;
   
+  // 🐛 Debug: Verificar qué datos están llegando
+  console.log('📸 ImagesSection - imagePreviews:', imagePreviews);
+  console.log('📸 ImagesSection - tipo de datos:', imagePreviews.map(img => typeof img));
+  
   return (
     <div className={styles.section} id="images-section">
       <h2> Imágenes del Producto ({imagePreviews.length}/{maxImages}) *</h2>
@@ -47,21 +51,43 @@ const ImagesSection = ({ imagePreviews, onImageUpload, onRemoveImage, LIMITS, fi
         {imagePreviews.length > 0 && (
           <div className={styles.imagePreviewsContainer}>
             <div className={styles.imagesGrid}>
-              {imagePreviews.map((image, index) => (
-                <div key={index} className={styles.imageCard}>
-                  <img src={image} alt={`Preview ${index + 1}`} />
-                  <button 
-                    type="button" 
-                    onClick={() => onRemoveImage(index)}
-                    className={styles.btnRemoveImage}
-                  >
-                    ×
-                  </button>
-                  {index === 0 && (
-                    <div className={styles.imagePrimaryBadge}>Principal</div>
-                  )}
-                </div>
-              ))}
+              {imagePreviews.map((image, index) => {
+                // Obtener URL segura (normalizar si es objeto)
+                const imageUrl = typeof image === 'object' && image !== null
+                  ? (image.url_imagen || image.url_medium || image.url || image.src || '')
+                  : (typeof image === 'string' ? image : '');
+                
+                console.log(`🖼️ Preview ${index}:`, imageUrl);
+                
+                return (
+                  <div key={index} className={styles.imageCard}>
+                    {imageUrl ? (
+                      <img 
+                        src={imageUrl} 
+                        alt={`Preview ${index + 1}`}
+                        onError={(e) => {
+                          console.error(`❌ Error cargando imagen ${index}:`, imageUrl);
+                          e.target.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="%23ddd"/><text x="50%" y="50%" text-anchor="middle" fill="%23999">Error</text></svg>';
+                        }}
+                      />
+                    ) : (
+                      <div className={styles.imagePlaceholder}>
+                        ⚠️ URL inválida
+                      </div>
+                    )}
+                    <button 
+                      type="button" 
+                      onClick={() => onRemoveImage(index)}
+                      className={styles.btnRemoveImage}
+                    >
+                      ×
+                    </button>
+                    {index === 0 && (
+                      <div className={styles.imagePrimaryBadge}>Principal</div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
             {imagePreviews.length >= 5 && (
               <p className={styles.imageUploadWarning}>⚠️ Límite de 5 imágenes alcanzado</p>

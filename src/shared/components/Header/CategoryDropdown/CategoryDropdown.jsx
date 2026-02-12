@@ -4,6 +4,7 @@ import { useNavigate } from '../../../../lib/navigation';
 import { mapCategoriesToDropdown } from '../../../data/Plazoletas/categoryIcons';
 import { useFlexibleTheme } from '../../../context/useFlexibleTheme';
 import { CATEGORIES_ARRAY } from '../../../data/Plazoletas/categories';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 // CSS importado en _app.jsx
 
 /**
@@ -276,15 +277,20 @@ const CategoryDropdown = ({ onNavigate, inMobileMenu = false }) => {
               
               <div className="mega-menu-grid">
                 {categoryTree && categoryTree.length > 0 && (
-                  categoryTree.map((category) => (
+                  categoryTree.map((category) => {
+                    const iconUrl = category.icon
+                      ? selectBestImageUrl(category.icon, 'thumb')
+                      : '';
+
+                    return (
                     <button
                       key={category.id}
                       className="mega-menu-card"
                       onClick={() => handleCategoryClick(category.path)}
                     >
-                      {category.icon && (
+                      {iconUrl && (
                         <div className="mega-menu-icon">
-                          <img src={category.icon} alt="" />
+                          <img src={iconUrl} alt="" />
                         </div>
                       )}
                       <div className="mega-menu-content">
@@ -294,7 +300,8 @@ const CategoryDropdown = ({ onNavigate, inMobileMenu = false }) => {
                         )}
                       </div>
                     </button>
-                  ))
+                  );
+                })
                 )}
                 {/* Espaciador invisible para generar margen en móviles */}
                 <div className="mega-menu-spacer-mobile" />

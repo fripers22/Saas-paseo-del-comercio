@@ -189,7 +189,34 @@ function transformarParaFrontend(organizacion, imagenes, nombreAnfitrion = 'No e
     },
   ];
 
-  return {
+  // 🆕 Preparar objeto de logo con todas las variantes
+  const logoObject = logo ? {
+    url_imagen: logo.url_imagen || "/assets/StoreLogos/default-logo.svg",
+    url_thumb: logo.url_thumb || null,
+    url_medium: logo.url_medium || null,
+    url_large: logo.url_large || null,
+    variantes: logo.variantes || null,
+    alt: logo.alt || `Logo de ${organizacion.nombre || "organización"}`
+  } : null;
+  
+  console.log('🏷️ [transformarParaFrontend API] logoObject:', logoObject ? {
+    url_imagen: logoObject.url_imagen?.substring(0, 80),
+    url_thumb: logoObject.url_thumb ? 'SÍ' : 'NO',
+    url_medium: logoObject.url_medium ? 'SÍ' : 'NO',
+    url_large: logoObject.url_large ? 'SÍ' : 'NO'
+  } : 'NULL');
+
+  // 🆕 Preparar objeto de banner con todas las variantes
+  const bannerObject = banner ? {
+    url_imagen: banner.url_imagen || "/assets/backgrounds/default-banner.jpg",
+    url_thumb: banner.url_thumb || null,
+    url_medium: banner.url_medium || null,
+    url_large: banner.url_large || null,
+    variantes: banner.variantes || null,
+    alt: banner.alt || `Banner de ${organizacion.nombre || "organización"}`
+  } : null;
+
+  const resultado = {
     id: organizacion.id.toString(),
     nombre: organizacion.nombre || "Organización sin nombre",
     name: organizacion.nombre || "Organización sin nombre",
@@ -198,8 +225,12 @@ function transformarParaFrontend(organizacion, imagenes, nombreAnfitrion = 'No e
     tipo: tipoMap[organizacion.tipo] || organizacion.tipo || "Otro",
     type: tipoMap[organizacion.tipo] || organizacion.tipo || "Otro",
     tipo_original: organizacion.tipo, // Valor original de la BD para edición
-    banner: banner?.url_imagen || "/assets/backgrounds/default-banner.jpg",
-    logo: logo?.url_imagen || "/assets/StoreLogos/default-logo.svg",
+    // 🆕 URLs simples para compatibilidad (fallback a la URL principal)
+    banner: bannerObject?.url_imagen || "/assets/backgrounds/default-banner.jpg",
+    logo: logoObject?.url_imagen || "/assets/StoreLogos/default-logo.svg",
+    // 🆕 Objetos completos con variantes para optimización
+    bannerData: bannerObject,
+    logoData: logoObject,
     socialMedia: redesSociales,
     nombre_anfitrion: nombreAnfitrion,
     email_anfitrion: organizacion.email_anfitrion || "contacto@organizacion.com",
@@ -221,6 +252,20 @@ function transformarParaFrontend(organizacion, imagenes, nombreAnfitrion = 'No e
       rating: 4.5,
     },
   };
+  
+  console.log('✅ [GET /api/organizaciones/:id] Respuesta transformada:', {
+    id: resultado.id,
+    nombre: resultado.nombre,
+    tieneLogoData: !!resultado.logoData,
+    logoData: resultado.logoData ? {
+      url_imagen: resultado.logoData.url_imagen?.substring(0, 80),
+      url_thumb: resultado.logoData.url_thumb ? 'SÍ' : 'NO',
+      url_medium: resultado.logoData.url_medium ? 'SÍ' : 'NO',
+      url_large: resultado.logoData.url_large ? 'SÍ' : 'NO'
+    } : 'NULL'
+  });
+  
+  return resultado;
 }
 
 /**

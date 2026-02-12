@@ -28,7 +28,7 @@ import PendingInvitationsCollapsible from './organization/PendingInvitationsColl
  * ManageOrganizationPanel - Panel de gestión de organización modularizado
  * Vista responsive con componentes optimizados para móvil y desktop
  */
-const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }) => {
+const ManageOrganizationPanel = ({ organization: organizationProp, currentUser, onUpdate }) => {
   const { dbUser } = useAuthUser();
   const toast = useToast();
   
@@ -94,6 +94,10 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
 
   const handleEditSuccess = async () => {
     toast.success(messages.organizationUpdated, 5000);
+    // Recargar datos de la organización después de editar
+    if (onUpdate) {
+      await onUpdate();
+    }
   };
   // Expulsar miembro
   const handleRemoveMember = (member) => {
