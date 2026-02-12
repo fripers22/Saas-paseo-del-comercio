@@ -236,19 +236,19 @@
   transform: translateX(-50%);
   z-index: 10;
   background: linear-gradient(135deg, #2b2b2b 0%, #ffffff 90%);
-  padding: 0 2em 0 1em;
+  padding: 0 2.5em 0 1.25em;
   border-radius: 0.75em;
   border: 0.2em solid #c9a227;
   box-shadow: 0 0.5em 1.5em rgba(0, 0, 0, 0.4);
   min-width: min(100%, 86rem);
-  height: 6em;  /* Altura reducida proporcional al logo */
+  height: 7.5em;  /* Altura ajustada proporcional al logo */
   
   /* Flexbox horizontal: logo + nombre */
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 1em;
+  gap: 1.25em;
   overflow: visible;
 }
 
@@ -258,9 +258,9 @@
   top: auto !important;
   left: auto !important;
   transform: none !important;
-  width: 4em;
-  height: 4em;
-  min-width: 4em;
+  width: 5em;
+  height: 5em;
+  min-width: 5em;
   flex-shrink: 0;
   z-index: 25;
   border-radius: 50%;
@@ -268,23 +268,23 @@
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  border: 0.15em solid #c9a227;
+  border: 0.2em solid #c9a227;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5em;
-  margin-left: 1em;
+  font-size: 1.9em;
+  margin-left: 1.25em;
 }
 
 .store-name-banner h1 {
   margin: 0;
-  padding: 0 1em;
+  padding: 0 1.25em;
   color: #fff;
-  font-size: 2.5em;  /* Reducido para banner más pequeño */
+  font-size: 3.1em;  /* Ajustado para banner más grande */
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.125em;
+  letter-spacing: 0.15em;
   text-shadow: 0.125em 0.125em 0.25em rgba(0, 0, 0, 0.3);
   text-align: center;
   white-space: nowrap;
@@ -303,26 +303,26 @@
   .store-name-banner {
     min-width: auto;
     width: 93%;
-    height: 5em;  /* Altura reducida */
-    padding: 0 1.5em 0 0.8em;
+    height: 6.25em;  /* Altura ajustada */
+    padding: 0 1.9em 0 1em;
     top: 0;
-    gap: 0.8em;
+    gap: 1em;
   }
   
   /* Logo dentro del banner - tablet */
   .store-name-banner .store-logo-wrapper {
-    width: 3em !important;
-    height: 3em !important;
-    min-width: 3em !important;
+    width: 3.75em !important;
+    height: 3.75em !important;
+    min-width: 3.75em !important;
     position: relative !important;
     top: auto !important;
     left: auto !important;
-    margin-left: 0.5em;
+    margin-left: 0.65em;
   }
   
   .store-name-banner h1 {
-    font-size: 2em;
-    padding: 0 0.8em;
+    font-size: 2.5em;
+    padding: 0 1em;
   }
 }
 
@@ -335,27 +335,27 @@
   .store-name-banner {
     min-width: auto;
     width: 90%;
-    height: 4em;  /* Altura reducida */
-    padding: 0 1em 0 0.5em;
+    height: 5em;  /* Altura ajustada */
+    padding: 0 1.25em 0 0.65em;
     top: 0;
-    gap: 0.6em;
+    gap: 0.75em;
   }
   
   /* Logo dentro del banner - móvil */
   .store-name-banner .store-logo-wrapper {
-    width: 2.5em !important;
-    height: 2.5em !important;
-    min-width: 2.5em !important;
+    width: 3.1em !important;
+    height: 3.1em !important;
+    min-width: 3.1em !important;
     position: relative !important;
     top: auto !important;
     left: auto !important;
-    margin-left: 0.3em;
-    border-width: 2px !important;
+    margin-left: 0.4em;
+    border-width: 3px !important;
   }
   
   .store-name-banner h1 {
-    font-size: 1.4em;
-    padding: 0 0.5em;
+    font-size: 1.75em;
+    padding: 0 0.6em;
     white-space: normal;
     line-height: 1.3;
   }
@@ -369,27 +369,27 @@
   
   .store-name-banner {
     min-width: 95%;
-    height: 3.5em;  /* Altura reducida */
-    padding: 0 0.7em 0 0.3em;
+    height: 4.4em;  /* Altura ajustada */
+    padding: 0 0.9em 0 0.4em;
     top: 40;
-    gap: 0.4em;
+    gap: 0.5em;
   }
   
   /* Logo dentro del banner - móvil pequeño */
   .store-name-banner .store-logo-wrapper {
-    width: 2em !important;
-    height: 2em !important;
-    min-width: 2em !important;
+    width: 2.5em !important;
+    height: 2.5em !important;
+    min-width: 2.5em !important;
     position: relative !important;
     top: auto !important;
     left: auto !important;
-    margin-left: 0.2em;
+    margin-left: 0.25em;
   }
   
   .store-name-banner h1 {
-    font-size: 1.2em;
-    padding: 0 0.5em;
-    letter-spacing: 0.06em;
+    font-size: 1.5em;
+    padding: 0 0.6em;
+    letter-spacing: 0.075em;
   }
 }
 
