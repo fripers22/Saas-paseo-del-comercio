@@ -29,27 +29,14 @@ import { toProxyUrl } from '@/shared/utils/imageProxy';
  * @returns {string} URL de la mejor variante disponible
  */
 function selectBestImageUrl(imageData, preferredSize = 'medium') {
-  console.log('[selectBestImageUrl] INPUT:', {
-    imageData: typeof imageData === 'object' ? {
-      url_imagen: imageData?.url_imagen,
-      url_thumb: imageData?.url_thumb,
-      url_medium: imageData?.url_medium,
-      url_large: imageData?.url_large
-    } : imageData,
-    preferredSize,
-    typeOf: typeof imageData
-  });
-  
   // Si es solo un string, retornar directamente
   if (typeof imageData === 'string') {
     const result = toProxyUrl(imageData);
-    console.log('[selectBestImageUrl] STRING → PROXY:', result);
     return result;
   }
 
   // Si no es un objeto o es null, retornar null
   if (!imageData || typeof imageData !== 'object') {
-    console.warn('[selectBestImageUrl] NULL/INVALID INPUT:', imageData);
     return null;
   }
 
@@ -58,7 +45,6 @@ function selectBestImageUrl(imageData, preferredSize = 'medium') {
     const extension = imageData.url_imagen.toLowerCase().split('.').pop().split('?')[0];
     if (extension === 'gif') {
       const gifUrl = toProxyUrl(imageData.url_imagen);
-      console.log('[selectBestImageUrl] GIF DETECTED → ORIGINAL:', gifUrl);
       return gifUrl;
     }
   }
@@ -91,10 +77,7 @@ function selectBestImageUrl(imageData, preferredSize = 'medium') {
   for (const prop of priority) {
     if (imageData[prop] && imageData[prop].trim() !== '') {
       const finalUrl = toProxyUrl(imageData[prop]);
-      console.log('[selectBestImageUrl] FOUND:', { prop, original: imageData[prop], proxied: finalUrl });
       return finalUrl;
-    } else {
-      console.log('[selectBestImageUrl] SKIP:', { prop, value: imageData[prop] });
     }
   }
 
@@ -103,7 +86,6 @@ function selectBestImageUrl(imageData, preferredSize = 'medium') {
   for (const prop of possibleUrls) {
     if (imageData[prop] && imageData[prop].trim() !== '') {
       const finalUrl = toProxyUrl(imageData[prop]);
-      console.warn('[selectBestImageUrl] FALLBACK:', { prop, original: imageData[prop], proxied: finalUrl });
       return finalUrl;
     }
   }

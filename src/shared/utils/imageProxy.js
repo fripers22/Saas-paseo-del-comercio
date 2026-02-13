@@ -61,17 +61,13 @@ export function isContaboUrl(url) {
  * @returns {string} URL del proxy o URL original si no es almacenamiento externo
  */
 export function toProxyUrl(url) {
-  console.log('[toProxyUrl] INPUT:', url);
-  
   if (!url || !isExternalStorageUrl(url)) {
-    console.log('[toProxyUrl] NOT EXTERNAL, RETURN AS-IS:', url);
     return url;
   }
   
   // Codificar URL para parámetro query
   const encoded = encodeURIComponent(url);
   const result = `/api/images/proxy?url=${encoded}`;
-  console.log('[toProxyUrl] CONTABO DETECTED, PROXIED:', { original: url, proxied: result });
   return result;
 }
 

@@ -18,6 +18,7 @@ import * as MiembroOrganizacionModel from '../../../backend/supabase/models/orga
 import * as NotificacionModel from '../../../backend/supabase/models/notificacion/Notificacion.model.js';
 import * as UsuarioModel from '../../../backend/supabase/models/usuario/Usuario.model.js';
 import { invalidateOrganizacionesCache } from '../../../backend/node-cache/dataCache.js';
+import { invalidateImages } from '../../../backend/cache/contaboImageCache.js';
 
 /**
  * Handler principal de la API
@@ -381,6 +382,25 @@ async function handlePut(req, res) {
 
     // Invalidar cache de organizaciones después de actualizar
     invalidateOrganizacionesCache();
+    
+    // ✅ Invalidar cache de imágenes (si hay imágenes en updates)
+    if (organizacionActualizada) {
+      const imagenesToInvalidate = [];
+      if (organizacionActualizada.logoData?.url_imagen) {
+        imagenesToInvalidate.push(organizacionActualizada.logoData.url_imagen);
+      }
+      if (organizacionActualizada.bannerData?.url_imagen) {
+        imagenesToInvalidate.push(organizacionActualizada.bannerData.url_imagen);
+      }
+      
+      if (imagenesToInvalidate.length > 0) {
+        try {
+          invalidateImages(imagenesToInvalidate);
+        } catch (cacheError) {
+          console.warn('[ORGANIZACIONES UPDATE] Advertencia invalidando cache de imágenes:', cacheError.message);
+        }
+      }
+    }
 
     // Respuesta exitosa
     return res.status(200).json({
@@ -558,6 +578,20 @@ async function handleDelete(req, res) {
 
     // Invalidar cache de organizaciones después de eliminar
     invalidateOrganizacionesCache();
+
+    // ✅ Invalidar cache de imágenes de la organización eliminada
+    try {
+      const imagesToInvalidate = [];
+      if (orgData?.logo_url) imagesToInvalidate.push(orgData.logo_url);
+      if (orgData?.banner_url) imagesToInvalidate.push(orgData.banner_url);
+      
+      if (imagesToInvalidate.length > 0) {
+        invalidateImages(imagesToInvalidate);
+        console.log(`✅ [CACHE INVALIDATE] ${imagesToInvalidate.length} imágenes de organización invalidadas`);
+      }
+    } catch (error) {
+      console.warn('[ORGANIZACIONES DELETE] Advertencia invalidando imágenes:', error.message);
+    }
 
     // Respuesta exitosa
     return res.status(200).json({

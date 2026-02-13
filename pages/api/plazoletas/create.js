@@ -22,6 +22,7 @@
 
 import { supabaseAdmin } from '../../../backend/supabase/config/supabase.client.config.js';
 import { invalidatePlazoletasCache } from '../../../backend/node-cache/dataCache.js';
+import { invalidateImages } from '../../../backend/cache/contaboImageCache.js';
 
 const normalizeImageData = (imageData, fallbackUrl) => {
   if (imageData && typeof imageData === 'object') {
@@ -157,6 +158,20 @@ export default async function handler(req, res) {
     // Respuesta exitosa
     // Invalidar cache de plazoletas después de crear
     invalidatePlazoletasCache();
+    
+    // ✅ Invalidar cache de imágenes (nuevas imágenes creadas)
+    const imagenesToInvalidate = imagesToInsert
+      .map(img => img.url_imagen)
+      .filter(Boolean);
+    
+    if (imagenesToInvalidate.length > 0) {
+      try {
+        invalidateImages(imagenesToInvalidate);
+      } catch (cacheError) {
+        console.warn('[PLAZOLETAS CREATE] Advertencia invalidando cache de imágenes:', cacheError.message);
+        // No bloquear respuesta si falla invalidación
+      }
+    }
     
     return res.status(201).json({
       success: true,

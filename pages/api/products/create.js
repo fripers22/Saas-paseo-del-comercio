@@ -14,6 +14,7 @@
 import { createProductComplete } from '../../../backend/supabase/services/products.service.js';
 import { VALIDATION_LIMITS } from '../../../backend/supabase/config/validation.limits.js';
 import { invalidateStoreProductsCache, invalidateAllProductsCache } from '../../../backend/node-cache/dataCache.js';
+import { invalidateImages } from '../../../backend/cache/contaboImageCache.js';
 
 export default async function handler(req, res) {
   // Solo permitir POST
@@ -144,6 +145,21 @@ export default async function handler(req, res) {
     invalidateStoreProductsCache(tienda_id);
     invalidateAllProductsCache(); // 👈 Importante: Para que se vea en vista de plazoleta
     console.log(`✅ [CACHE INVALIDATE] Productos de tienda #${tienda_id} y cache general invalidados`);
+
+    // ✅ Invalidar cache de imágenes (nuevas imágenes de producto creadas)
+    if (imagenes && Array.isArray(imagenes)) {
+      const imagenesToInvalidate = imagenes
+        .map(img => img.url_imagen || img.url)
+        .filter(Boolean);
+      
+      if (imagenesToInvalidate.length > 0) {
+        try {
+          invalidateImages(imagenesToInvalidate);
+        } catch (cacheError) {
+          console.warn('[PRODUCTS CREATE] Advertencia invalidando cache de imágenes:', cacheError.message);
+        }
+      }
+    }
 
     // 5. Respuesta exitosa
     return res.status(201).json({
