@@ -41,7 +41,8 @@ const isPublicRoute = createRouteMatcher([
   "/api/categorias(.*)",
   "/api/etiquetas(.*)",
   "/api/horarios(.*)",
-  "/api/usuarios(.*)",         // Para sync de usuarios
+  "/api/usuarios/sync(.*)",     // Sync es público (para registrar usuarios)
+  "/api/usuarios/is-admin(.*)", // is-admin manejará autenticación manualmente
   "/api/intro-images(.*)",
   "/api/auth/logout(.*)",
 ]);

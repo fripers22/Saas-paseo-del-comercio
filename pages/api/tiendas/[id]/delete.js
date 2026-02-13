@@ -14,8 +14,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { S3Client, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { getUsuarioByClerkId } from "../../lib/getUsuarioByClerkId.js";
-import { invalidateStoreCache, invalidateStoreProductsCache } from '../../../../backend/node-cache/dataCache.js';
-
+import { invalidateStoreCache, invalidateStoreProductsCache } from '../../../../backend/node-cache/dataCache.js';import { invalidateImages } from "../../../backend/cache/contaboImageCache.js";
 // Cliente admin de Supabase
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -72,7 +71,7 @@ export default async function handler(req, res) {
     // 1. Verificar que la tienda pertenece al usuario
     const { data: tienda, error: tiendaError } = await supabaseAdmin
       .from('tienda')
-      .select('id, id_propietario, nombre_tienda')
+      .select('id, id_propietario, nombre_tienda, logo_url, imagen_portada_url')
       .eq('id', id)
       .single();
 
@@ -168,6 +167,20 @@ export default async function handler(req, res) {
     invalidateStoreCache(parseInt(id));
     invalidateStoreProductsCache(parseInt(id));
     console.log(`✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`);
+
+    // ✅ Invalidar cache de imágenes de la tienda eliminada
+    try {
+      const imagesToInvalidate = [];
+      if (tienda?.logo_url) imagesToInvalidate.push(tienda.logo_url);
+      if (tienda?.imagen_portada_url) imagesToInvalidate.push(tienda.imagen_portada_url);
+      
+      if (imagesToInvalidate.length > 0) {
+        invalidateImages(imagesToInvalidate);
+        console.log(`✅ [CACHE INVALIDATE] ${imagesToInvalidate.length} imágenes invalidadas`);
+      }
+    } catch (error) {
+      console.warn('[TIENDAS DELETE] Advertencia invalidando imágenes:', error.message);
+    }
 
     return res.status(200).json({
       success: true,

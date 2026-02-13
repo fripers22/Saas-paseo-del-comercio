@@ -82,18 +82,6 @@ const DEFAULT_SOCIAL_MEDIA = [
 function transformarOrganizacionParaFrontend(organizacionDB, imagenesDB) {
   if (!organizacionDB) return null;
 
-  console.log('🔄 [transformarOrganizacionParaFrontend] Iniciando transformación para:', organizacionDB.nombre);
-  console.log('📸 [transformarOrganizacionParaFrontend] Imágenes recibidas:', {
-    cantidad: imagenesDB?.length || 0,
-    imagenesDB: imagenesDB?.map(img => ({
-      tipo: img.tipo_imagen,
-      url_imagen: img.url_imagen?.substring(0, 80),
-      url_thumb: img.url_thumb ? 'SÍ' : 'NO',
-      url_medium: img.url_medium ? 'SÍ' : 'NO',
-      url_large: img.url_large ? 'SÍ' : 'NO'
-    }))
-  });
-
   // Filtrar y obtener imágenes específicas
   const imagenesFiltradas = imagenesDB || [];
   const logo = imagenesFiltradas.find(
@@ -103,15 +91,7 @@ function transformarOrganizacionParaFrontend(organizacionDB, imagenesDB) {
     (img) => img.tipo_imagen === IMAGEN_TIPOS_FRONTEND.BANNER,
   );
   
-  console.log('🏷️ [transformarOrganizacionParaFrontend] Logo encontrado:', logo ? 'SÍ' : 'NO');
-  if (logo) {
-    console.log('   Logo URLs:', {
-      url_imagen: logo.url_imagen?.substring(0, 80),
-      url_thumb: logo.url_thumb?.substring(0, 80) || 'NULL',
-      url_medium: logo.url_medium?.substring(0, 80) || 'NULL',
-      url_large: logo.url_large?.substring(0, 80) || 'NULL'
-    });
-  }
+
 
   // 🆕 Preparar objeto de logo con todas las variantes
   const logoObject = logo ? {
@@ -123,13 +103,7 @@ function transformarOrganizacionParaFrontend(organizacionDB, imagenesDB) {
     alt: logo.alt || `Logo de ${organizacionDB.nombre || "organización"}`
   } : null;
   
-  console.log('📦 [transformarOrganizacionParaFrontend] logoObject construido:', logoObject ? {
-    url_imagen: logoObject.url_imagen?.substring(0, 80),
-    url_thumb: logoObject.url_thumb?.substring(0, 80) || 'NULL',
-    url_medium: logoObject.url_medium?.substring(0, 80) || 'NULL',
-    url_large: logoObject.url_large?.substring(0, 80) || 'NULL',
-    tieneVariantes: !!logoObject.variantes
-  } : 'NULL');
+
 
   // 🆕 Preparar objeto de banner con todas las variantes
   const bannerObject = banner ? {
@@ -160,12 +134,7 @@ function transformarOrganizacionParaFrontend(organizacionDB, imagenesDB) {
     },
   };
   
-  console.log('✅ [transformarOrganizacionParaFrontend] Resultado final:', {
-    id: resultado.id,
-    name: resultado.name,
-    tieneLogoData: !!resultado.logoData,
-    tieneBannerData: !!resultado.bannerData
-  });
+
   
   return resultado;
 }

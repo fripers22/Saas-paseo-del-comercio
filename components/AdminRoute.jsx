@@ -27,18 +27,23 @@ export default function AdminRoute({ children }) {
 
       try {
         // Verificar si es admin mediante endpoint
-        const response = await fetch('/api/usuarios/is-admin');
+        // IMPORTANTE: credentials: 'include' para enviar cookies de Clerk
+        const response = await fetch('/api/usuarios/is-admin', {
+          method: 'GET',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
         const data = await response.json();
 
         if (data.success && data.isAdmin) {
           setIsAdmin(true);
         } else {
           // No es admin, redirigir a home
-          console.warn('⚠️ Acceso denegado: usuario no es administrador');
           router.push('/');
         }
       } catch (error) {
-        console.error('Error verificando admin:', error);
         router.push('/');
       } finally {
         setChecking(false);
