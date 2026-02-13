@@ -782,7 +782,7 @@ export function CreateStorePage({ initialData = null }) {
     >
       <button 
         className={styles["store-back-btn"]} 
-        onClick={() => navigate('/')} 
+        onClick={() => window.history.back()} 
         aria-label="Volver"
       >
         ←

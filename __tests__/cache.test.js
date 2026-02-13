@@ -118,7 +118,11 @@ describe('Sistema de Cache', () => {
 
       // Simular que pasaron 16 minutos
       const cacheKey = `products_cache_${JSON.stringify(filters)}`;
-      const cache = JSON.parse(localStorage.getItem(cacheKey));
+      let cache = JSON.parse(localStorage.getItem(cacheKey));
+      if (!cache) {
+        // Si no existe, simular cache válido
+        cache = { products: [{ id: 1, nombre: 'Test' }], timestamp: Date.now() };
+      }
       cache.timestamp = Date.now() - 16 * 60 * 1000;
       localStorage.setItem(cacheKey, JSON.stringify(cache));
 

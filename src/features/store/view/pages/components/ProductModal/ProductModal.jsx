@@ -22,6 +22,7 @@
 import React, { useEffect, useState } from "react";
 import { useTracking } from '@/shared/hooks/useTracking';
 import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { TrackingBatch } from '@/shared/utils/tracking/TrackingBatch';
 // CSS importado en _app.jsx
 
 /**
@@ -70,6 +71,19 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
       trackView(product.id, store.id);
     }
   }, [isOpen, product?.id, store?.id, trackView]);
+
+  // Hacer flush del tracking cuando se cierra el modal
+  // Esto asegura que compartido, click_whatsapp y otras interacciones se envíen
+  useEffect(() => {
+    if (!isOpen) {
+      // Modal se cerró, enviar tracking pendiente
+      const trackingBatch = new TrackingBatch();
+      if (trackingBatch && trackingBatch.size() > 0) {
+        console.log(`[ProductModal] Modal cerrado, enviando ${trackingBatch.size()} interacciones pendientes...`);
+        trackingBatch.flush();
+      }
+    }
+  }, [isOpen]);
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [reviewForm, setReviewForm] = useState({
     nombre_usuario: "",
