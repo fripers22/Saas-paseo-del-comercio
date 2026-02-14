@@ -189,7 +189,7 @@ async function handleRemoteImage(urlParam, res) {
       try {
         // Generar signed URL con 6 horas TTL
         finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
-        console.log(`[IMAGE_PROXY] ✅ Signed URL generada: ${decodedUrl.substring(0, 80)}...`);
+        // Signed URL generada (logging removido por spam)
       } catch (signError) {
         console.error('[IMAGE_PROXY] ❌ Error generando signed URL:', signError.message);
         // Continuar con la URL original si falla la firma
@@ -201,7 +201,7 @@ async function handleRemoteImage(urlParam, res) {
     
     try {
       imageBuffer = await ImageStorage.downloadImage(finalUrl);
-      console.log(`[IMAGE_PROXY] ✅ Imagen descargada: ${imageBuffer.length} bytes`);
+      // Imagen descargada (logging removido por spam)
     } catch (error) {
       console.error('[IMAGE_PROXY] ❌ Error descargando imagen:', error.message || error.statusCode);
       
@@ -252,7 +252,7 @@ async function handleRemoteImage(urlParam, res) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
 
-    console.log(`[IMAGE_PROXY] Imagen servida: ${decodedUrl.substring(0, 80)}... - Size: ${imageBuffer.length} bytes`);
+    // Imagen servida (logging removido por spam)
     return res.status(200).send(imageBuffer);
 
   } catch (error) {

@@ -12,6 +12,7 @@ import * as PlazoletaModel from '../../../backend/supabase/models/plazoleta/Plaz
 import * as ImagenPlazoletaModel from '../../../backend/supabase/models/imagenes/ImagenPlazoleta.model.js';
 import imageStorageService from '../../../backend/contabo_images/service.js';
 import { invalidatePlazoletasCache } from '../../../backend/node-cache/dataCache.js';
+import { invalidateImages } from '../../../backend/cache/contaboImageCache.js';
 
 const normalizeImageData = (imageData, fallbackUrl) => {
   if (imageData && typeof imageData === 'object') {
@@ -159,6 +160,21 @@ async function handlePut(req, res, plazoletaId) {
 
     invalidatePlazoletasCache();
 
+    // ✅ Invalidar cache de imágenes (imágenes actualizadas)
+    const imagenesToInvalidate = [
+      normalizedIcono?.url_imagen,
+      normalizedFondo?.url_imagen,
+      normalizedProductos?.url_imagen
+    ].filter(Boolean);
+    
+    if (imagenesToInvalidate.length > 0) {
+      try {
+        invalidateImages(imagenesToInvalidate);
+      } catch (cacheError) {
+        console.warn('[PLAZOLETAS UPDATE] Advertencia invalidando cache de imágenes:', cacheError.message);
+      }
+    }
+
     return res.status(200).json({
       success: true,
       data: updated,
@@ -177,8 +193,14 @@ async function handleDelete(req, res, plazoletaId) {
   try {
     const imagenes = await ImagenPlazoletaModel.getImagenesByPlazoleta(plazoletaId);
 
+    // ✅ Recolectar URLs antes de eliminar
+    const imagenesToInvalidate = [];
+    
     for (const imagen of imagenes || []) {
-      if (imagen.url_imagen) await imageStorageService.deleteImageByUrl(imagen.url_imagen);
+      if (imagen.url_imagen) {
+        imagenesToInvalidate.push(imagen.url_imagen);
+        await imageStorageService.deleteImageByUrl(imagen.url_imagen);
+      }
       if (imagen.url_thumb) await imageStorageService.deleteImageByUrl(imagen.url_thumb);
       if (imagen.url_medium) await imageStorageService.deleteImageByUrl(imagen.url_medium);
       if (imagen.url_large) await imageStorageService.deleteImageByUrl(imagen.url_large);
@@ -191,6 +213,15 @@ async function handleDelete(req, res, plazoletaId) {
 
     await PlazoletaModel.deletePlazoleta(plazoletaId);
     invalidatePlazoletasCache();
+    
+    // ✅ Invalidar cache de imágenes (imágenes eliminadas)
+    if (imagenesToInvalidate.length > 0) {
+      try {
+        invalidateImages(imagenesToInvalidate);
+      } catch (cacheError) {
+        console.warn('[PLAZOLETAS DELETE] Advertencia invalidando cache de imágenes:', cacheError.message);
+      }
+    }
 
     return res.status(200).json({
       success: true,

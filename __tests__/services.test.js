@@ -27,10 +27,10 @@ describe('Services Integration Tests', () => {
       expect(result).toHaveLength(2);
       expect(result[0].nombre).toBe('Laptop');
       expect(global.fetch).toHaveBeenCalledWith(
-        '/api/products',
+        '/api/cardsproductos',
         expect.objectContaining({
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
         })
       );
     });

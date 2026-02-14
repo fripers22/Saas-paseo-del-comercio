@@ -7,8 +7,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { S3Client, DeleteObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
-import { invalidateStoreCache, invalidateStoreProductsCache } from '../../../../backend/node-cache/dataCache.js';
-
+import { invalidateStoreCache, invalidateStoreProductsCache } from '../../../../backend/node-cache/dataCache.js';import { invalidateImages } from "../../../backend/cache/contaboImageCache.js";
 // Cliente admin de Supabase
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -314,6 +313,20 @@ export default async function handler(req, res) {
     invalidateStoreCache(parseInt(id));
     invalidateStoreProductsCache(parseInt(id));
     console.log(`✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`);
+
+    // ✅ Invalidar cache de imágenes (logo e imagen de portada actualizadas)
+    try {
+      const imagesToInvalidate = [];
+      if (logo_url) imagesToInvalidate.push(logo_url);
+      if (imagen_portada_url) imagesToInvalidate.push(imagen_portada_url);
+      
+      if (imagesToInvalidate.length > 0) {
+        invalidateImages(imagesToInvalidate);
+        console.log(`✅ [CACHE INVALIDATE] ${imagesToInvalidate.length} imágenes invalidadas`);
+      }
+    } catch (error) {
+      console.warn('[TIENDAS UPDATE] Advertencia invalidando imágenes:', error.message);
+    }
 
     // Agregar headers para prevenir cache del navegador
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');

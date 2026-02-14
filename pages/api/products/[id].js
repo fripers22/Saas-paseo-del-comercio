@@ -10,6 +10,7 @@
 
 import productsService from '../../../backend/supabase/services/products.service.js';
 import { invalidateStoreProductsCache, invalidateAllProductsCache } from '../../../backend/node-cache/dataCache.js';
+import { invalidateImages } from '../../../backend/cache/contaboImageCache.js';
 import { createClient } from '@supabase/supabase-js';
 
 export default async function handler(req, res) {
@@ -94,6 +95,21 @@ export default async function handler(req, res) {
         console.log(`✅ [CACHE INVALIDATE] Productos de tienda #${product.tienda_id} y cache general invalidados`);
       }
       
+      // ✅ Invalidar cache de imágenes (si se actualizaron)
+      if (updatedProduct?.images && Array.isArray(updatedProduct.images)) {
+        const imagenesToInvalidate = updatedProduct.images
+          .map(img => img.url_imagen || img.url)
+          .filter(Boolean);
+        
+        if (imagenesToInvalidate.length > 0) {
+          try {
+            invalidateImages(imagenesToInvalidate);
+          } catch (cacheError) {
+            console.warn('[PRODUCTS UPDATE] Advertencia invalidando cache de imágenes:', cacheError.message);
+          }
+        }
+      }
+      
       return res.status(200).json({ 
         success: true,
         product: updatedProduct
@@ -117,12 +133,18 @@ export default async function handler(req, res) {
         process.env.SUPABASE_SERVICE_ROLE_KEY
       );
 
-      // Obtener storeId del producto antes de eliminarlo
+      // Obtener storeId y imágenes del producto antes de eliminarlo
       const { data: product } = await supabaseAdmin
         .from('producto')
         .select('tienda_id')
         .eq('id', parseInt(id))
         .single();
+
+      // ✅ Obtener imágenes antes de eliminar
+      const { data: productImages } = await supabaseAdmin
+        .from('imagen_producto')
+        .select('url_imagen')
+        .eq('id_producto', parseInt(id));
 
       const result = await productsService.delete(parseInt(id));
       
@@ -138,6 +160,21 @@ export default async function handler(req, res) {
         invalidateStoreProductsCache(product.tienda_id);
         invalidateAllProductsCache(); // 👈 Importante: Para que se vea en vista de plazoleta
         console.log(`✅ [CACHE INVALIDATE] Productos de tienda #${product.tienda_id} y cache general invalidados`);
+      }
+      
+      // ✅ Invalidar cache de imágenes (imágenes del producto eliminado)
+      if (productImages && Array.isArray(productImages)) {
+        const imagenesToInvalidate = productImages
+          .map(img => img.url_imagen)
+          .filter(Boolean);
+        
+        if (imagenesToInvalidate.length > 0) {
+          try {
+            invalidateImages(imagenesToInvalidate);
+          } catch (cacheError) {
+            console.warn('[PRODUCTS DELETE] Advertencia invalidando cache de imágenes:', cacheError.message);
+          }
+        }
       }
       
       return res.status(200).json(result);

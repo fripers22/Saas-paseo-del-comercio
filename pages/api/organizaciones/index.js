@@ -17,6 +17,7 @@
 import organizacionService from '../../../backend/supabase/services/organizacion/organizacion.service.js';
 import { hasOrganizacion, getOrganizacionesByAnfitrion } from '../../../backend/supabase/models/organizacion/Organizacion.model.js';
 import { getCachedOrganizaciones, invalidateOrganizacionesCache } from '../../../backend/node-cache/dataCache.js';
+import { invalidateImages } from '../../../backend/cache/contaboImageCache.js';
 
 /**
  * Handler principal de la API
@@ -203,6 +204,19 @@ async function handlePost(req, res) {
 
     // Invalidar cache de organizaciones después de crear
     invalidateOrganizacionesCache();
+
+    // ✅ Invalidar cache de imágenes si se incluyen en la respuesta
+    try {
+      const imagesToInvalidate = [];
+      if (nuevaOrganizacion?.logo_url) imagesToInvalidate.push(nuevaOrganizacion.logo_url);
+      if (nuevaOrganizacion?.banner_url) imagesToInvalidate.push(nuevaOrganizacion.banner_url);
+      
+      if (imagesToInvalidate.length > 0) {
+        invalidateImages(imagesToInvalidate);
+      }
+    } catch (error) {
+      console.warn('[ORGANIZACIONES POST] Advertencia invalidando imágenes:', error.message);
+    }
 
     // Respuesta exitosa
     return res.status(201).json({

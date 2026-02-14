@@ -89,7 +89,7 @@ const StorePage = () => {
   const navigate = useNavigate();
 
   // Hook de tracking para estadísticas
-  const { trackStoreVisit } = useTracking();
+  const { trackStoreVisit, trackInstagram, trackFacebook } = useTracking();
 
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -301,7 +301,7 @@ const StorePage = () => {
       <div className="store-page store-page--error">
         <Header />
         <button
-          onClick={() => navigate(`/plazoleta/${categoryType}`)}
+          onClick={() => window.history.back()}
           className="store-back-btn"
           aria-label="Volver"
         >
@@ -325,7 +325,7 @@ const StorePage = () => {
       <div className="store-page store-page--loading">
         <Header />
         <button
-          onClick={() => navigate(`/plazoleta/${categoryType}`)}
+          onClick={() => window.history.back()}
           className="store-back-btn"
           aria-label="Volver"
         >
@@ -340,7 +340,7 @@ const StorePage = () => {
     <div className="store-page-clean">
       <Header />
       <button
-        onClick={() => navigate(`/plazoleta/${categoryType}`)}
+        onClick={() => window.history.back()}
         className="store-back-btn"
         aria-label="Volver"
       >
@@ -725,7 +725,19 @@ const StorePage = () => {
         {/* Instagram */}
         {store.redesSociales?.instagram && (
           <a
-            href={store.redesSociales.instagram}
+            href={(() => {
+              const ig = store.redesSociales.instagram;
+              // Si ya es una URL completa, usarla tal cual
+              if (ig.startsWith('http://') || ig.startsWith('https://')) {
+                return ig;
+              }
+              // Si es solo un username, construir la URL
+              return `https://instagram.com/${ig.replace('@', '')}`;
+            })()}
+            onClick={() => {
+              // Trackear el click en Instagram
+              trackInstagram(null, Number(storeId));
+            }}
             target="_blank"
             rel="noopener noreferrer"
             className="social-btn social-btn--instagram"
@@ -744,7 +756,19 @@ const StorePage = () => {
         {/* Facebook */}
         {store.redesSociales?.facebook && (
           <a
-            href={store.redesSociales.facebook}
+            href={(() => {
+              const fb = store.redesSociales.facebook;
+              // Si ya es una URL completa, usarla tal cual
+              if (fb.startsWith('http://') || fb.startsWith('https://')) {
+                return fb;
+              }
+              // Si es solo un username, construir la URL
+              return `https://facebook.com/${fb}`;
+            })()}
+            onClick={() => {
+              // Trackear el click en Facebook
+              trackFacebook(null, Number(storeId));
+            }}
             target="_blank"
             rel="noopener noreferrer"
             className="social-btn social-btn--facebook"
@@ -763,7 +787,15 @@ const StorePage = () => {
         {/* TikTok */}
         {store.redesSociales?.tiktok && (
           <a
-            href={store.redesSociales.tiktok}
+            href={(() => {
+              const tk = store.redesSociales.tiktok;
+              // Si ya es una URL completa, usarla tal cual
+              if (tk.startsWith('http://') || tk.startsWith('https://')) {
+                return tk;
+              }
+              // Si es solo un username, construir la URL
+              return `https://tiktok.com/@${tk.replace('@', '')}`;
+            })()}
             target="_blank"
             rel="noopener noreferrer"
             className="social-btn social-btn--tiktok"

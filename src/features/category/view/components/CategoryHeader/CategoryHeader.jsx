@@ -31,13 +31,20 @@ export function CategoryHeader({ categoryName, categoryIcon, backgroundImage, on
     : (categoryIcon && typeof categoryIcon === 'object');
   const iconImageUrl = isImageIcon ? selectBestImageUrl(categoryIcon, 'thumb') : null;
 
+  // Función para volver: usa onBack si existe, sino window.history.back()
+  const handleBack = () => {
+    if (typeof onBack === 'function') {
+      onBack();
+    } else {
+      window.history.back();
+    }
+  };
+
   return (
     <header className="category-header" style={headerStyle}>
-      {onBack && (
-        <button className="category-back-btn" onClick={onBack} aria-label="Volver">
-          ←
-        </button>
-      )}
+      <button className="category-back-btn" onClick={handleBack} aria-label="Volver">
+        ←
+      </button>
       <div className="category-header-content">
         {categoryIcon && (
           <div className="category-icon-container">

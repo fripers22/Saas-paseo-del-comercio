@@ -12,6 +12,8 @@ import EtiquetaTiendaModel from "../../../backend/supabase/models/etiquetas/Etiq
 import { createHorario } from "../../../backend/supabase/models/horario/Horario.model.js";
 import { getUsuarioByClerkId } from "../../../backend/supabase/models/usuario/Usuario.model.js";
 import { supabaseAdmin } from "../../../backend/supabase/config/supabase.client.config.js";
+import { invalidateStoreCache, invalidateStoreProductsCache } from "../../../backend/node-cache/dataCache.js";
+import { invalidateImages } from "../../../backend/cache/contaboImageCache.js";
 
 // Configurar límite de body a 10MB
 export const config = {
@@ -271,6 +273,26 @@ export default async function handler(req, res) {
         await supabaseAdmin.from("tienda").delete().eq("id", tiendaId);
         throw new Error("Error al procesar horarios: " + error.message);
       }
+    }
+
+    // ✅ Invalidar cache después de crear tienda exitosamente
+    try {
+      invalidateStoreCache(parseInt(tiendaId));
+      invalidateStoreProductsCache(parseInt(tiendaId));
+      
+      // ✅ Invalidar cache de imágenes (nuevas imágenes creadas)
+      if (imagenesCreadas.length > 0) {
+        const imagenesToInvalidate = imagenesCreadas
+          .map(img => img.url_imagen)
+          .filter(Boolean);
+        
+        if (imagenesToInvalidate.length > 0) {
+          invalidateImages(imagenesToInvalidate);
+        }
+      }
+    } catch (cacheError) {
+      console.warn('[TIENDAS CREATE] Advertencia invalidando cache:', cacheError.message);
+      // No bloquear respuesta si falla invalidación
     }
 
     return res.status(201).json({
