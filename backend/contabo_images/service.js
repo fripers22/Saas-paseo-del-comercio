@@ -341,9 +341,9 @@ class ImageStorageService {
    * 
    * NUEVO (FASE 2): Método que procesa imágenes y genera variantes (thumb, medium, large)
    * 
-   * PROTECCIÓN DE GIFs ANIMADOS:
-   * - Solo aplica a folder 'plazoletas' con tipo_imagen 'principal' o 'icono'
-   * - Para otras carpetas (productos, tiendas, organizaciones), procesa SIEMPRE
+  * PROTECCIÓN DE GIFs ANIMADOS:
+  * - Solo aplica a folder 'plazoletas' con tipo_imagen 'principal'
+  * - Mantiene GIF animado sin compresión ni variantes
    * 
    * @param {Buffer|File} file - Archivo a subir
    * @param {string} folder - Carpeta destino ('tiendas', 'productos', 'plazoletas', 'organizaciones')
@@ -367,17 +367,19 @@ class ImageStorageService {
         mimeType
       });
 
-      // 1. Si es tipo "principal" o "icono" Y es de plazoletas, usar método original (NO procesar)
-      // SOLO proteger GIFs animados en imagen_plazoleta
-      if (folder === 'plazoletas' && shouldSkipProcessing(tipoImagen)) {
-        console.log(`⏭️ Tipo "${tipoImagen}" en plazoletas no se procesa (GIF animado protegido)`);
+      const fileMimeType = mimeType || file.mimetype || file.type || 'image/jpeg';
+      const originalFileName = fileName || file.originalname || file.name || 'image';
+
+      // 1. Si es GIF principal en plazoletas, usar método original (NO procesar)
+      if (folder === 'plazoletas' && shouldSkipProcessing(tipoImagen, fileMimeType)) {
+        console.log(`⏭️ Tipo "${tipoImagen}" en plazoletas no se procesa (GIF principal protegido)`);
         const result = await this.uploadImage(file, folder, options);
         
         if (result.success) {
           return {
             ...result,
             processed: false,
-            reason: `Tipo "${tipoImagen}" en plazoletas no requiere procesamiento (GIF animado)`,
+            reason: `Tipo "${tipoImagen}" en plazoletas no requiere procesamiento (GIF principal)`,
             variants: null
           };
         }
@@ -412,9 +414,6 @@ class ImageStorageService {
         fileBuffer = file; // Intento fallback
       }
       
-      const fileMimeType = mimeType || file.mimetype || file.type || 'image/jpeg';
-      const originalFileName = fileName || file.originalname || file.name || 'image';
-
       console.log('🖼️ [uploadImageWithVariants] Buffer final:', {
         bufferLength: fileBuffer?.length,
         isBuffer: Buffer.isBuffer(fileBuffer),
