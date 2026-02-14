@@ -1,13 +1,18 @@
 /**
  * API Route: /api/tiendas/[id]/update
- * 
+ *
  * Actualiza una tienda existente con todas sus relaciones
  * Invalida el cache de tienda y productos después de actualizar
  */
 
-import { createClient } from '@supabase/supabase-js';
-import { S3Client, DeleteObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
-import { invalidateStoreCache, invalidateStoreProductsCache } from '../../../../backend/node-cache/dataCache.js';import { invalidateImages } from "../../../backend/cache/contaboImageCache.js";
+import { createClient } from "@supabase/supabase-js";
+import {
+  S3Client,
+  DeleteObjectCommand,
+  PutObjectCommand,
+} from "@aws-sdk/client-s3";
+import { invalidateImages } from "../../../../backend/cache/contaboImageCache.js";
+
 // Cliente admin de Supabase
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -15,96 +20,97 @@ const supabaseAdmin = createClient(
   {
     auth: {
       autoRefreshToken: false,
-      persistSession: false
-    }
-  }
+      persistSession: false,
+    },
+  },
 );
 
 // Cliente S3 de Contabo
 const s3Client = new S3Client({
-  region: process.env.AWS_REGION || 'us-central-1',
-  endpoint: process.env.S3_ENDPOINT_URL || 'https://usc1.contabostorage.com',
+  region: process.env.AWS_REGION || "us-central-1",
+  endpoint: process.env.S3_ENDPOINT_URL || "https://usc1.contabostorage.com",
   forcePathStyle: true, // Necesario para Contabo
   credentials: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
-  }
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  },
 });
 
 export default async function handler(req, res) {
-  if (req.method !== 'PUT') {
-    return res.status(405).json({ success: false, error: 'Método no permitido' });
+  if (req.method !== "PUT") {
+    return res
+      .status(405)
+      .json({ success: false, error: "Método no permitido" });
   }
 
   const { id } = req.query;
   const { tiendaData, tags, businessDays, logo } = req.body;
 
   if (!id) {
-    return res.status(400).json({ success: false, error: 'ID de tienda requerido' });
+    return res
+      .status(400)
+      .json({ success: false, error: "ID de tienda requerido" });
   }
 
   try {
-    console.log('📝 Iniciando actualización de tienda:', id);
-    
+    console.log("📝 Iniciando actualización de tienda:", id);
+
     // 1. Actualizar datos básicos de la tienda
     const { data: tiendaActualizada, error: tiendaError } = await supabaseAdmin
-      .from('tienda')
+      .from("tienda")
       .update({
         nombre_tienda: tiendaData.nombre_tienda,
         descripcion: tiendaData.descripcion,
         email_contacto: tiendaData.email_contacto,
         telefono_contacto: tiendaData.telefono_contacto,
         direccion: tiendaData.direccion,
-        redes_sociales: tiendaData.redes_sociales
+        redes_sociales: tiendaData.redes_sociales,
       })
-      .eq('id', id)
+      .eq("id", id)
       .select()
       .single();
 
     if (tiendaError) {
-      console.error('❌ Error al actualizar tienda:', tiendaError);
-      return res.status(500).json({ 
-        success: false, 
-        error: 'Error al actualizar tienda',
-        details: tiendaError.message 
+      console.error("❌ Error al actualizar tienda:", tiendaError);
+      return res.status(500).json({
+        success: false,
+        error: "Error al actualizar tienda",
+        details: tiendaError.message,
       });
     }
 
-    console.log('✅ Tienda actualizada:', tiendaActualizada);
+    console.log("✅ Tienda actualizada:", tiendaActualizada);
 
     // 2. Actualizar etiquetas (solo si se envían en el request)
     // Si tags es undefined, no se tocan las etiquetas existentes
     // Si tags es un array (vacío o con datos), se reemplazan todas
     if (tags !== undefined) {
       // Eliminar etiquetas existentes
-      await supabaseAdmin
-        .from('etiqueta_tienda')
-        .delete()
-        .eq('tienda_id', id);
+      await supabaseAdmin.from("etiqueta_tienda").delete().eq("tienda_id", id);
 
       // Insertar nuevas etiquetas (si hay)
       if (tags.length > 0) {
-        const etiquetasToInsert = tags.map(tag => ({
+        const etiquetasToInsert = tags.map((tag) => ({
           tienda_id: id,
           nombre: tag.text,
           icono: tag.icon.id,
-          color: tag.color
+          color: tag.color,
         }));
 
         const { error: etiquetasError } = await supabaseAdmin
-          .from('etiqueta_tienda')
+          .from("etiqueta_tienda")
           .insert(etiquetasToInsert);
 
         if (etiquetasError) {
-          console.error('⚠️ Error al actualizar etiquetas:', etiquetasError);
+          console.error("⚠️ Error al actualizar etiquetas:", etiquetasError);
         } else {
-          console.log('✅ Etiquetas actualizadas');
+          console.log("✅ Etiquetas actualizadas");
         }
       } else {
-        console.log('✅ Etiquetas eliminadas (array vacío)');
+        console.log("✅ Etiquetas eliminadas (array vacío)");
       }
     } else {
-      console.log('⏭️ Etiquetas no modificadas (no enviadas en request)');
+      console.log("⏭️ Etiquetas no modificadas (no enviadas en request)");
     }
 
     // 3. Actualizar horarios (solo si se envían en el request)
@@ -112,239 +118,254 @@ export default async function handler(req, res) {
     // Si businessDays es un array (vacío o con datos), se reemplazan todos
     if (businessDays !== undefined) {
       // Eliminar horarios existentes
-      await supabaseAdmin
-        .from('horario')
-        .delete()
-        .eq('tienda_id', id);
+      await supabaseAdmin.from("horario").delete().eq("tienda_id", id);
 
       // Mapeo de nombres de días a números (1-7)
       const dayNameToNumber = {
-        'Lunes': 1,
-        'Martes': 2,
-        'Miércoles': 3,
-        'Jueves': 4,
-        'Viernes': 5,
-        'Sábado': 6,
-        'Domingo': 7
+        Lunes: 1,
+        Martes: 2,
+        Miércoles: 3,
+        Jueves: 4,
+        Viernes: 5,
+        Sábado: 6,
+        Domingo: 7,
       };
 
       // Insertar nuevos horarios
-      const horariosToInsert = businessDays
-        .map(day => {
-          const diaSemana = dayNameToNumber[day.label];
-          
-          return {
-            tienda_id: id,
-            dia_semana: diaSemana,
-            apertura: day.openTime,
-            cierre: day.closeTime,
-            cerrado: day.closed || !day.selected
-          };
-        });
+      const horariosToInsert = businessDays.map((day) => {
+        const diaSemana = dayNameToNumber[day.label];
+
+        return {
+          tienda_id: id,
+          dia_semana: diaSemana,
+          apertura: day.openTime,
+          cierre: day.closeTime,
+          cerrado: day.closed || !day.selected,
+        };
+      });
 
       if (horariosToInsert.length > 0) {
         const { error: horariosError } = await supabaseAdmin
-          .from('horario')
+          .from("horario")
           .insert(horariosToInsert);
 
         if (horariosError) {
-          console.error('⚠️ Error al actualizar horarios:', horariosError);
+          console.error("⚠️ Error al actualizar horarios:", horariosError);
         } else {
-          console.log('✅ Horarios actualizados');
+          console.log("✅ Horarios actualizados");
         }
       } else {
-        console.log('✅ Horarios eliminados (array vacío)');
+        console.log("✅ Horarios eliminados (array vacío)");
       }
     } else {
-      console.log('⏭️ Horarios no modificados (no enviados en request)');
+      console.log("⏭️ Horarios no modificados (no enviados en request)");
     }
 
     // 4. Manejar actualización del logo
     if (logo) {
-      console.log('🖼️ [UPDATE] Logo recibido:', logo);
-      console.log('🖼️ [UPDATE] Tipo de logo:', typeof logo);
-      console.log('🖼️ Procesando actualización de logo...');
-      
+      console.log("🖼️ [UPDATE] Logo recibido:", logo);
+      console.log("🖼️ [UPDATE] Tipo de logo:", typeof logo);
+      console.log("🖼️ Procesando actualización de logo...");
+
       // Obtener logo actual de la base de datos
       const { data: imagenActual, error: imagenError } = await supabaseAdmin
-        .from('imagen_tienda')
-        .select('*')
-        .eq('tienda_id', id)
-        .eq('tipo_imagen', 'logo')
+        .from("imagen_tienda")
+        .select("*")
+        .eq("tienda_id", id)
+        .eq("tipo_imagen", "logo")
         .single();
 
-      console.log('🔍 [UPDATE] Imagen actual en BD:', imagenActual);
+      console.log("🔍 [UPDATE] Imagen actual en BD:", imagenActual);
 
       // Determinar URL del logo (puede ser string o objeto con variantes)
-      const logoUrl = typeof logo === 'object' ? (logo.url_imagen || logo.url) : logo;
-      
+      const logoUrl =
+        typeof logo === "object" ? logo.url_imagen || logo.url : logo;
+
       // Si hay un logo nuevo diferente al actual
-      const logoHaCambiado = imagenActual && imagenActual.url_imagen !== logoUrl;
-      
-      console.log('🔍 [UPDATE] ¿Logo ha cambiado?:', logoHaCambiado);
-      console.log('🔍 [UPDATE] URL actual:', imagenActual?.url_imagen);
-      console.log('🔍 [UPDATE] URL nueva:', logoUrl);
-      
+      const logoHaCambiado =
+        imagenActual && imagenActual.url_imagen !== logoUrl;
+
+      console.log("🔍 [UPDATE] ¿Logo ha cambiado?:", logoHaCambiado);
+      console.log("🔍 [UPDATE] URL actual:", imagenActual?.url_imagen);
+      console.log("🔍 [UPDATE] URL nueva:", logoUrl);
+
       if (logoHaCambiado) {
-        console.log('🔄 El logo ha cambiado, actualizando...');
-        
+        console.log("🔄 El logo ha cambiado, actualizando...");
+
         // Extraer la key del logo anterior de Contabo para eliminarlo (incluyendo variantes)
         try {
           const urlAnterior = imagenActual.url_imagen;
           // URL format puede ser:
           // Formato 1: https://usc1.contabostorage.com/paseocomercio/tiendas/...
           // Formato 2: https://usc1.contabostorage.com/{tenant_id}:{bucket_name}/tiendas/...
-          
-          const urlParts = urlAnterior.split('/');
-          let bucketName = process.env.S3_BUCKET_NAME || 'paseocomercio';
+
+          const urlParts = urlAnterior.split("/");
+          let bucketName = process.env.S3_BUCKET_NAME || "paseocomercio";
           let key;
-          
+
           // Detectar formato de URL
-          if (urlParts[3] && urlParts[3].includes(':')) {
+          if (urlParts[3] && urlParts[3].includes(":")) {
             // Formato con tenant:bucket
             const tenantAndBucket = urlParts[3];
-            const parts = tenantAndBucket.split(':');
+            const parts = tenantAndBucket.split(":");
             bucketName = parts[1] || bucketName;
-            key = urlParts.slice(4).join('/');
+            key = urlParts.slice(4).join("/");
           } else {
             // Formato simple: bucket/path
-            key = urlParts.slice(4).join('/');
+            key = urlParts.slice(4).join("/");
           }
-          
-          console.log('🗑️ Intentando eliminar imágenes anteriores de Contabo:');
-          console.log('   - URL completa:', urlAnterior);
-          console.log('   - Bucket:', bucketName);
-          console.log('   - Key original:', key);
-          
+
+          console.log("🗑️ Intentando eliminar imágenes anteriores de Contabo:");
+          console.log("   - URL completa:", urlAnterior);
+          console.log("   - Bucket:", bucketName);
+          console.log("   - Key original:", key);
+
           // Eliminar imagen original y todas sus variantes
           const keysToDelete = [
-            key,                    // Original
-            `${key}-thumb`,        // Thumbnail
-            `${key}-medium`,       // Medium
-            `${key}-large`         // Large
+            key, // Original
+            `${key}-thumb`, // Thumbnail
+            `${key}-medium`, // Medium
+            `${key}-large`, // Large
           ];
-          
+
           for (const keyToDelete of keysToDelete) {
             try {
               const deleteCommand = new DeleteObjectCommand({
                 Bucket: bucketName,
-                Key: keyToDelete
+                Key: keyToDelete,
               });
-              
+
               await s3Client.send(deleteCommand);
-              console.log('   ✅ Eliminado:', keyToDelete);
+              console.log("   ✅ Eliminado:", keyToDelete);
             } catch (delError) {
               // Algunas variantes pueden no existir, es normal
-              console.log('   ⏭️ No existe o no se pudo eliminar:', keyToDelete);
+              console.log(
+                "   ⏭️ No existe o no se pudo eliminar:",
+                keyToDelete,
+              );
             }
           }
-          
-          console.log('✅ Limpieza de archivos anteriores completada');
+
+          console.log("✅ Limpieza de archivos anteriores completada");
         } catch (deleteError) {
-          console.error('⚠️ Error al eliminar imágenes anteriores:', deleteError.name);
+          console.error(
+            "⚠️ Error al eliminar imágenes anteriores:",
+            deleteError.name,
+          );
           // Continuar aunque falle la eliminación
         }
-        
+
         // ACTUALIZAR el registro en BD con variantes si están disponibles
-        console.log('🔄 Actualizando registro de logo en BD...');
-        
+        console.log("🔄 Actualizando registro de logo en BD...");
+
         // 🆕 Preparar datos de actualización
         const updateData = {
           url_imagen: logoUrl,
-          fecha_subida: new Date().toISOString()
+          fecha_subida: new Date().toISOString(),
         };
-        
+
         // Si el logo es un objeto con variantes, incluirlas
-        if (typeof logo === 'object') {
+        if (typeof logo === "object") {
           updateData.url_thumb = logo.url_thumb || null;
           updateData.url_medium = logo.url_medium || null;
           updateData.url_large = logo.url_large || null;
           updateData.variantes = logo.variants || null;
-          console.log('✅ Logo actualizado CON variantes');
+          console.log("✅ Logo actualizado CON variantes");
         } else {
           // Si es solo URL (string), mantener variantes existentes
-          console.log('⏭️ Logo actualizado solo URL, se preservan variantes existentes');
+          console.log(
+            "⏭️ Logo actualizado solo URL, se preservan variantes existentes",
+          );
         }
-        
+
         const { error: updateError } = await supabaseAdmin
-          .from('imagen_tienda')
+          .from("imagen_tienda")
           .update(updateData)
-          .eq('id_imagen', imagenActual.id_imagen);
-        
+          .eq("id_imagen", imagenActual.id_imagen);
+
         if (updateError) {
-          console.error('⚠️ Error al actualizar logo:', updateError);
+          console.error("⚠️ Error al actualizar logo:", updateError);
         } else {
-          console.log('✅ Logo actualizado en BD correctamente');
+          console.log("✅ Logo actualizado en BD correctamente");
         }
       } else if (!imagenActual) {
         // Si no existe un logo, crear uno nuevo
-        console.log('🆕 Creando nuevo registro de logo...');
-        
+        console.log("🆕 Creando nuevo registro de logo...");
+
         const insertData = {
           tienda_id: id,
           url_imagen: logoUrl,
-          tipo_imagen: 'logo',
-          activa: true
+          tipo_imagen: "logo",
+          activa: true,
         };
-        
+
         // Si el logo tiene variantes, incluirlas
-        if (typeof logo === 'object') {
+        if (typeof logo === "object") {
           insertData.url_thumb = logo.url_thumb || null;
           insertData.url_medium = logo.url_medium || null;
           insertData.url_large = logo.url_large || null;
           insertData.variantes = logo.variants || null;
         }
-        
+
         const { error: insertError } = await supabaseAdmin
-          .from('imagen_tienda')
+          .from("imagen_tienda")
           .insert(insertData);
-        
+
         if (insertError) {
-          console.error('⚠️ Error al insertar nuevo logo:', insertError);
+          console.error("⚠️ Error al insertar nuevo logo:", insertError);
         } else {
-          console.log('✅ Nuevo logo registrado en la base de datos');
+          console.log("✅ Nuevo logo registrado en la base de datos");
         }
       } else {
-        console.log('⏭️ Logo no cambió, manteniendo el actual');
+        console.log("⏭️ Logo no cambió, manteniendo el actual");
       }
     }
 
     // ✅ INVALIDAR CACHE: La tienda y sus productos han sido actualizados
     invalidateStoreCache(parseInt(id));
     invalidateStoreProductsCache(parseInt(id));
-    console.log(`✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`);
+    console.log(
+      `✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`,
+    );
 
     // ✅ Invalidar cache de imágenes (logo e imagen de portada actualizadas)
     try {
       const imagesToInvalidate = [];
       if (logo_url) imagesToInvalidate.push(logo_url);
       if (imagen_portada_url) imagesToInvalidate.push(imagen_portada_url);
-      
+
       if (imagesToInvalidate.length > 0) {
         invalidateImages(imagesToInvalidate);
-        console.log(`✅ [CACHE INVALIDATE] ${imagesToInvalidate.length} imágenes invalidadas`);
+        console.log(
+          `✅ [CACHE INVALIDATE] ${imagesToInvalidate.length} imágenes invalidadas`,
+        );
       }
     } catch (error) {
-      console.warn('[TIENDAS UPDATE] Advertencia invalidando imágenes:', error.message);
+      console.warn(
+        "[TIENDAS UPDATE] Advertencia invalidando imágenes:",
+        error.message,
+      );
     }
 
     // Agregar headers para prevenir cache del navegador
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
+    res.setHeader(
+      "Cache-Control",
+      "no-store, no-cache, must-revalidate, proxy-revalidate",
+    );
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
 
     return res.status(200).json({
       success: true,
-      message: 'Tienda actualizada exitosamente',
-      data: tiendaActualizada
+      message: "Tienda actualizada exitosamente",
+      data: tiendaActualizada,
     });
-
   } catch (error) {
-    console.error('❌ Error en la actualización:', error);
+    console.error("❌ Error en la actualización:", error);
     return res.status(500).json({
       success: false,
-      error: 'Error al actualizar la tienda',
-      details: error.message
+      error: "Error al actualizar la tienda",
+      details: error.message,
     });
   }
 }
