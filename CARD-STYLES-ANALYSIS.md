@@ -14,6 +14,7 @@
 - **Tamaños hardcodeados:** 12 instancias
 - **Flags !important:** 4 instancias
 
+
 #### FloatingPlanosButton.css
 - **Tamaños hardcodeados:** 4 instancias
 
