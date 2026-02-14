@@ -1,110 +1,135 @@
 /**
  * API Route: /api/tiendas/[id]/delete
- * 
+ *
  * Elimina una tienda y todos sus datos relacionados
  * - Productos asociados
  * - Horarios
  * - Etiquetas
  * - Imágenes (BD y Contabo S3)
  * - Registro de la tienda
- * 
+ *
  * Invalida el cache de tienda y productos después de eliminar
  */
 
-import { createClient } from '@supabase/supabase-js';
-import { S3Client, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { createClient } from "@supabase/supabase-js";
+import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getUsuarioByClerkId } from "../../lib/getUsuarioByClerkId.js";
-import { invalidateStoreCache, invalidateStoreProductsCache } from '../../../../backend/node-cache/dataCache.js';import { invalidateImages } from "../../../backend/cache/contaboImageCache.js";
-// Cliente admin de Supabase
+import {
+  invalidateStoreCache,
+  invalidateStoreProductsCache,
+} from "../../../../backend/node-cache/dataCache.js";
+import { invalidateImages } from "../../../../backend/cache/contaboImageCache.js";
+
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY,
   {
     auth: {
       autoRefreshToken: false,
-      persistSession: false
-    }
-  }
+      persistSession: false,
+    },
+  },
 );
 
 // Cliente S3 de Contabo
 const s3Client = new S3Client({
-  region: process.env.AWS_REGION || 'us-central-1',
-  endpoint: process.env.S3_ENDPOINT_URL || 'https://usc1.contabostorage.com',
+  region: process.env.AWS_REGION || "us-central-1",
+  endpoint: process.env.S3_ENDPOINT_URL || "https://usc1.contabostorage.com",
   forcePathStyle: true,
   credentials: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
-  }
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  },
 });
 
 export default async function handler(req, res) {
-  if (req.method !== 'DELETE') {
-    return res.status(405).json({ success: false, error: 'Método no permitido' });
+  if (req.method !== "DELETE") {
+    return res
+      .status(405)
+      .json({ success: false, error: "Método no permitido" });
   }
 
   const { id } = req.query;
   let { userId } = req.body; // Puede ser string (Clerk/Supabase) o numérico
 
   if (!id) {
-    return res.status(400).json({ success: false, error: 'ID de tienda requerido' });
+    return res
+      .status(400)
+      .json({ success: false, error: "ID de tienda requerido" });
   }
 
   if (!userId) {
-    return res.status(400).json({ success: false, error: 'ID de usuario requerido' });
+    return res
+      .status(400)
+      .json({ success: false, error: "ID de usuario requerido" });
   }
 
   let userIdNumeric = userId;
-  if (typeof userId === 'string' && userId.startsWith('user_')) {
+  if (typeof userId === "string" && userId.startsWith("user_")) {
     try {
       const usuario = await getUsuarioByClerkId(userId);
       if (!usuario) {
-        return res.status(403).json({ success: false, error: 'Usuario no encontrado' });
+        return res
+          .status(403)
+          .json({ success: false, error: "Usuario no encontrado" });
       }
       userIdNumeric = usuario.id;
     } catch (error) {
-      return res.status(500).json({ success: false, error: 'Error buscando usuario', details: error.message });
+      return res
+        .status(500)
+        .json({
+          success: false,
+          error: "Error buscando usuario",
+          details: error.message,
+        });
     }
   }
 
   try {
     // 1. Verificar que la tienda pertenece al usuario
     const { data: tienda, error: tiendaError } = await supabaseAdmin
-      .from('tienda')
-      .select('id, id_propietario, nombre_tienda, logo_url, imagen_portada_url')
-      .eq('id', id)
+      .from("tienda")
+      .select("id, id_propietario, nombre_tienda, logo_url, imagen_portada_url")
+      .eq("id", id)
       .single();
 
     if (tiendaError || !tienda) {
-      return res.status(404).json({ success: false, error: 'Tienda no encontrada' });
+      return res
+        .status(404)
+        .json({ success: false, error: "Tienda no encontrada" });
     }
 
     if (tienda.id_propietario !== Number(userIdNumeric)) {
-      return res.status(403).json({ success: false, error: 'No tienes permisos para eliminar esta tienda' });
+      return res
+        .status(403)
+        .json({
+          success: false,
+          error: "No tienes permisos para eliminar esta tienda",
+        });
     }
 
     // 2. Eliminar imágenes de Contabo S3 y registros de BD
-    console.log('🖼️ [DEBUG] Eliminando imágenes...');
+    console.log("🖼️ [DEBUG] Eliminando imágenes...");
     const { data: imagenes } = await supabaseAdmin
-      .from('imagen_tienda')
-      .select('*')
-      .eq('tienda_id', id);
+      .from("imagen_tienda")
+      .select("*")
+      .eq("tienda_id", id);
 
-    console.log('🟢 [DEBUG] Imágenes encontradas:', imagenes?.length || 0);
+    console.log("🟢 [DEBUG] Imágenes encontradas:", imagenes?.length || 0);
 
     if (imagenes && imagenes.length > 0) {
       for (const imagen of imagenes) {
         try {
           // Extraer bucket y key de la URL
-          const urlParts = imagen.url_imagen.split('/');
+          const urlParts = imagen.url_imagen.split("/");
           const tenantAndBucket = urlParts[3];
-          const [, bucketName] = tenantAndBucket.split(':');
-          const key = urlParts.slice(4).join('/');
+          const [, bucketName] = tenantAndBucket.split(":");
+          const key = urlParts.slice(4).join("/");
 
           // Eliminar de Contabo
           const deleteCommand = new DeleteObjectCommand({
             Bucket: bucketName,
-            Key: key
+            Key: key,
           });
           await s3Client.send(deleteCommand);
         } catch (error) {
@@ -113,84 +138,89 @@ export default async function handler(req, res) {
       }
 
       // Eliminar registros de imágenes de la BD
-      await supabaseAdmin
-        .from('imagen_tienda')
-        .delete()
-        .eq('tienda_id', id);
+      await supabaseAdmin.from("imagen_tienda").delete().eq("tienda_id", id);
     }
 
     // 3. Eliminar productos asociados
     const { error: productosError } = await supabaseAdmin
-      .from('producto')
+      .from("producto")
       .delete()
-      .eq('tienda_id', id);
+      .eq("tienda_id", id);
 
     // 4. Eliminar horarios
     const { error: horariosError } = await supabaseAdmin
-      .from('horario')
+      .from("horario")
       .delete()
-      .eq('tienda_id', id);
+      .eq("tienda_id", id);
 
     // 5. Eliminar etiquetas
     const { error: etiquetasError } = await supabaseAdmin
-      .from('etiqueta_tienda')
+      .from("etiqueta_tienda")
       .delete()
-      .eq('tienda_id', id);
+      .eq("tienda_id", id);
 
     // 6. Eliminar estadísticas históricas de la tienda
     const { error: estadisticasError } = await supabaseAdmin
-      .from('estadisticas_diarias')
+      .from("estadisticas_diarias")
       .delete()
-      .eq('tienda_id', id);
+      .eq("tienda_id", id);
 
     // 7. Eliminar miembros de la tienda
     const { error: miembrosError } = await supabaseAdmin
-      .from('miembros_tienda')
+      .from("miembros_tienda")
       .delete()
-      .eq('tienda_id', id);
+      .eq("tienda_id", id);
 
     // 8. Eliminar registro de la tienda
     const { error: deleteTiendaError } = await supabaseAdmin
-      .from('tienda')
+      .from("tienda")
       .delete()
-      .eq('id', id);
+      .eq("id", id);
 
     if (deleteTiendaError) {
       return res.status(500).json({
         success: false,
-        error: 'Error al eliminar la tienda',
-        details: deleteTiendaError.message
+        error: "Error al eliminar la tienda",
+        details: deleteTiendaError.message,
       });
     }
 
     // ✅ INVALIDAR CACHE: La tienda ha sido eliminada
     invalidateStoreCache(parseInt(id));
     invalidateStoreProductsCache(parseInt(id));
-    console.log(`✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`);
+    console.log(
+      `✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`,
+    );
 
     // ✅ Invalidar cache de imágenes de la tienda eliminada
     try {
       const imagesToInvalidate = [];
       if (tienda?.logo_url) imagesToInvalidate.push(tienda.logo_url);
-      if (tienda?.imagen_portada_url) imagesToInvalidate.push(tienda.imagen_portada_url);
-      
+      if (tienda?.imagen_portada_url)
+        imagesToInvalidate.push(tienda.imagen_portada_url);
+
       if (imagesToInvalidate.length > 0) {
         invalidateImages(imagesToInvalidate);
-        console.log(`✅ [CACHE INVALIDATE] ${imagesToInvalidate.length} imágenes invalidadas`);
+        console.log(
+          `✅ [CACHE INVALIDATE] ${imagesToInvalidate.length} imágenes invalidadas`,
+        );
       }
     } catch (error) {
-      console.warn('[TIENDAS DELETE] Advertencia invalidando imágenes:', error.message);
+      console.warn(
+        "[TIENDAS DELETE] Advertencia invalidando imágenes:",
+        error.message,
+      );
     }
 
     return res.status(200).json({
       success: true,
-      message: 'Tienda eliminada exitosamente'
+      message: "Tienda eliminada exitosamente",
     });
   } catch (error) {
     return res.status(500).json({
       success: false,
-      error: 'Error interno del servidor',
-      details: error.message
+      error: "Error interno del servidor",
+      details: error.message,
     });
   }
 }
