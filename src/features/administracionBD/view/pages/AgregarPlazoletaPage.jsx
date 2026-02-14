@@ -93,11 +93,11 @@ const AgregarPlazoletaPage = () => {
     if (!file) return;
 
     // Validar tipo de archivo
-    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif'];
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
     if (!validTypes.includes(file.type)) {
       setMessage({ 
         type: 'error', 
-        text: '❌ Solo se permiten imágenes (JPG, PNG, WEBP, AVIF)' 
+        text: '❌ Solo se permiten imágenes (JPG, PNG, WEBP, AVIF, GIF)' 
       });
       return;
     }
@@ -487,7 +487,7 @@ const AgregarPlazoletaPage = () => {
               <input
                 type="file"
                 id="iconoFile"
-                accept="image/jpeg,image/jpg,image/png,image/webp,image/avif"
+                accept="image/jpeg,image/jpg,image/png,image/webp,image/avif,image/gif"
                 onChange={(e) => handleFileChange(e, 'icono')}
                 style={styles.fileInput}
               />
@@ -511,7 +511,7 @@ const AgregarPlazoletaPage = () => {
               </div>
             )}
             <small style={styles.hint}>
-              Formatos: JPG, PNG, WEBP, AVIF. Máximo 5MB. Se subirá automáticamente a Contabo S3.
+              Formatos: JPG, PNG, WEBP, AVIF, GIF. Máximo 5MB. Se subirá automáticamente a Contabo S3.
             </small>
           </div>
 
@@ -522,7 +522,7 @@ const AgregarPlazoletaPage = () => {
               <input
                 type="file"
                 id="fondoFile"
-                accept="image/jpeg,image/jpg,image/png,image/webp,image/avif"
+                accept="image/jpeg,image/jpg,image/png,image/webp,image/avif,image/gif"
                 onChange={(e) => handleFileChange(e, 'fondo')}
                 style={styles.fileInput}
               />
@@ -546,7 +546,7 @@ const AgregarPlazoletaPage = () => {
               </div>
             )}
             <small style={styles.hint}>
-              Formatos: JPG, PNG, WEBP, AVIF. Máximo 5MB. Se subirá automáticamente a Contabo S3.
+              Formatos: JPG, PNG, WEBP, AVIF, GIF. Máximo 5MB. Se subirá automáticamente a Contabo S3.
             </small>
           </div>
 
@@ -587,7 +587,7 @@ const AgregarPlazoletaPage = () => {
                   <input
                     type="file"
                     id="productosFondoFile"
-                    accept="image/jpeg,image/jpg,image/png,image/webp,image/avif"
+                    accept="image/jpeg,image/jpg,image/png,image/webp,image/avif,image/gif"
                     onChange={(e) => handleFileChange(e, 'productos_fondo')}
                     style={styles.fileInput}
                   />

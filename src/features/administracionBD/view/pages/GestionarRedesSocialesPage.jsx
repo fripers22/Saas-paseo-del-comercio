@@ -11,6 +11,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import { clearRedesSocialesCache } from '../../../../shared/utils/cacheInvalidation';
+import { toProxyUrl } from '../../../../shared/utils/imageProxy';
 
 const GestionarRedesSocialesPage = () => {
   const router = useRouter();
@@ -29,6 +31,7 @@ const GestionarRedesSocialesPage = () => {
   const [iconoFile, setIconoFile] = useState(null);
   const [iconoPreview, setIconoPreview] = useState('');
   const [editingId, setEditingId] = useState(null);
+  const [iconoRemovidoUrl, setIconoRemovidoUrl] = useState(null); // 🗑️ Track icono eliminado manualmente
 
   // Cargar redes sociales existentes
   useEffect(() => {
@@ -126,10 +129,27 @@ const GestionarRedesSocialesPage = () => {
 
     try {
       let iconoUrl = formData.urlIcono;
+      const iconoAnterior = formData.urlIcono; // 🗑️ Guardar referencia al icono anterior
 
       // Si hay archivo de icono, subirlo primero
       if (iconoFile) {
         iconoUrl = await uploadIconoToContabo(iconoFile);
+        
+        // 🗑️ Eliminar icono anterior de Contabo si existe y es una URL válida
+        if (editingId && iconoAnterior && iconoAnterior.includes('contabostorage.com')) {
+          try {
+            console.log('🗑️ [LIMPIAR] Eliminando icono anterior:', iconoAnterior);
+            await fetch('/api/imagenes/delete', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url: iconoAnterior })
+            });
+            console.log('✅ [LIMPIAR] Icono anterior eliminado exitosamente');
+          } catch (deleteError) {
+            console.warn('⚠️ [LIMPIAR] Error eliminando icono anterior (no crítico):', deleteError);
+            // No lanzar error - continuar con la actualización
+          }
+        }
       }
 
       // Crear o actualizar red social
@@ -161,11 +181,30 @@ const GestionarRedesSocialesPage = () => {
             : '✅ Red social creada exitosamente!' 
         });
         
+        // 🔄 Invalidar caché del footer para que obtenga datos frescos
+        clearRedesSocialesCache();
+        
+        // 🗑️ Si el usuario quitó un icono de Contabo manualmente, eliminarlo ahora
+        if (iconoRemovidoUrl) {
+          try {
+            console.log('🗑️ [LIMPIAR] Eliminando icono removido manualmente:', iconoRemovidoUrl);
+            await fetch('/api/imagenes/delete', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url: iconoRemovidoUrl })
+            });
+            console.log('✅ [LIMPIAR] Icono removido eliminado exitosamente');
+          } catch (deleteError) {
+            console.warn('⚠️ [LIMPIAR] Error eliminando icono removido (no crítico):', deleteError);
+          }
+        }
+        
         // Resetear formulario
         setFormData({ nombre: '', linkRed: '', urlIcono: '' });
         setIconoFile(null);
         setIconoPreview('');
         setEditingId(null);
+        setIconoRemovidoUrl(null); // 🗑️ Reset tracking
 
         // Recargar lista de redes sociales
         await fetchRedesSociales();
@@ -196,7 +235,13 @@ const GestionarRedesSocialesPage = () => {
     });
     setEditingId(redSocial.id);
     setIconoFile(null);
-    setIconoPreview('');
+    setIconoRemovidoUrl(null); // 🗑️ Reset tracking al editar
+    // 🔄 Mostrar preview de la imagen existente si es una URL (no emoji)
+    setIconoPreview(
+      redSocial.urlIcono && redSocial.urlIcono.startsWith('http') 
+        ? redSocial.urlIcono 
+        : ''
+    );
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -205,6 +250,7 @@ const GestionarRedesSocialesPage = () => {
     setEditingId(null);
     setIconoFile(null);
     setIconoPreview('');
+    setIconoRemovidoUrl(null); // 🗑️ Reset tracking
   };
 
   const handleDelete = async (id) => {
@@ -219,6 +265,10 @@ const GestionarRedesSocialesPage = () => {
 
       if (result.success) {
         setMessage({ type: 'success', text: 'Red social eliminada' });
+        
+        // 🔄 Invalidar caché del footer para que obtenga datos frescos
+        clearRedesSocialesCache();
+        
         await fetchRedesSociales();
         setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       } else {
@@ -293,12 +343,21 @@ const GestionarRedesSocialesPage = () => {
             </div>
             {iconoPreview && (
               <div style={styles.imagePreview}>
-                <img src={iconoPreview} alt="Vista previa icono" style={styles.previewImage} />
+                <img 
+                  src={iconoPreview.startsWith('blob:') ? iconoPreview : toProxyUrl(iconoPreview)} 
+                  alt="Vista previa icono" 
+                  style={styles.previewImage} 
+                />
                 <button
                   type="button"
                   onClick={() => {
+                    // 🗑️ Si estamos editando y hay un icono de Contabo, guardarlo para eliminarlo después
+                    if (editingId && formData.urlIcono && formData.urlIcono.includes('contabostorage.com')) {
+                      setIconoRemovidoUrl(formData.urlIcono);
+                    }
                     setIconoFile(null);
                     setIconoPreview('');
+                    setFormData(prev => ({ ...prev, urlIcono: '' }));
                   }}
                   style={styles.removeButton}
                 >
@@ -368,7 +427,7 @@ const GestionarRedesSocialesPage = () => {
                     <div style={styles.socialInfo}>
                       {red.urlIcono ? (
                         <img 
-                          src={red.urlIcono} 
+                          src={toProxyUrl(red.urlIcono)} 
                           alt={red.nombre}
                           style={styles.socialIcon}
                           onLoad={() => console.log(`✅ [IMG LOADED] Icono red social ${red.id}`)}

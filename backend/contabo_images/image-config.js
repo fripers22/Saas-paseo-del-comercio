@@ -67,21 +67,23 @@ export const SIZE_LIMITS = {
 
 /**
  * Tipos de imagen que NO deben procesarse (mantener originales)
- * Incluye iconos animados, SVG, etc.
+ * SOLO aplica a GIFs animados de plazoletas con tipo principal
  */
 export const SKIP_PROCESSING_TYPES = [
-  'principal',  // Iconos de plazoletas (pueden ser GIF animados)
-  'icono'       // Por si se usa en otros contextos
+  'principal'
 ];
 
 /**
  * Verifica si un tipo de imagen debe saltear el procesamiento
  * @param {string} tipoImagen - Tipo de imagen
+ * @param {string} mimeType - Tipo MIME
  * @returns {boolean} true si debe saltearse
  */
-export function shouldSkipProcessing(tipoImagen) {
+export function shouldSkipProcessing(tipoImagen, mimeType) {
   if (!tipoImagen) return false;
-  return SKIP_PROCESSING_TYPES.includes(tipoImagen.toLowerCase());
+  const tipo = tipoImagen.toLowerCase();
+  const mime = (mimeType || '').toLowerCase();
+  return SKIP_PROCESSING_TYPES.includes(tipo) && mime === 'image/gif';
 }
 
 // =========================================

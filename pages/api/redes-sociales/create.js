@@ -50,6 +50,9 @@ export default async function handler(req, res) {
     });
 
     // Respuesta exitosa
+    // 🔄 Notificar al cliente que debe invalidar caché (opcional)
+    res.setHeader('X-Invalidate-Cache', 'redes');
+    
     return res.status(201).json({
       success: true,
       data: nuevaRedSocial,

@@ -73,8 +73,14 @@ export default async function handler(req, res) {
       size: fileBuffer.length
     };
 
+    const metadata = JSON.parse(metadataStr);
+
     // PASO 1: Subir a Contabo con variantes
-    const uploadResult = await imageStorageService.uploadImageWithVariants(fileObject, folder);
+    const uploadResult = await imageStorageService.uploadImageWithVariants(fileObject, folder, {
+      tipoImagen: metadata.tipo || 'principal',
+      fileName,
+      mimeType
+    });
 
     if (!uploadResult.success) {
       return res.status(500).json({
@@ -84,7 +90,6 @@ export default async function handler(req, res) {
     }
 
     // PASO 2: Guardar en Supabase
-    const metadata = JSON.parse(metadataStr);
     
     // Determinar tabla según carpeta
     const tableMap = {
