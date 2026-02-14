@@ -739,7 +739,11 @@ const HomePage = () => {
                 ? (isDark ? "linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)" : "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)") 
                 : (isDark ? "linear-gradient(135deg, #b8860b 0%, #9a7210 100%)" : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)"),
             }}
-            onClick={undefined}
+            onClick={() => {
+              if (pisoActual !== 2) {
+                startElevatorTransition(2, "up");
+              }
+            }}
             title="Piso 2"
             onMouseEnter={(e) => {
               if (pisoActual !== 2) {
@@ -856,7 +860,11 @@ const HomePage = () => {
                 ? (isDark ? "linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)" : "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)") 
                 : (isDark ? "linear-gradient(135deg, #b8860b 0%, #9a7210 100%)" : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)"),
             }}
-            onClick={undefined}
+            onClick={() => {
+              if (pisoActual !== 1) {
+                startElevatorTransition(1, "down");
+              }
+            }}
             title="Piso 1"
             onMouseEnter={(e) => {
               if (pisoActual !== 1) {
