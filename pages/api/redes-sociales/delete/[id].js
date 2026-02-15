@@ -44,6 +44,9 @@ export default async function handler(req, res) {
     await redesSocialesService.deleteRedSocial(parseInt(id));
 
     // Respuesta exitosa
+    // 🔄 Notificar al cliente que debe invalidar caché (opcional)
+    res.setHeader('X-Invalidate-Cache', 'redes');
+    
     return res.status(200).json({
       success: true,
       message: 'Red social eliminada exitosamente'

@@ -658,8 +658,8 @@ const HomePage = () => {
               width: "2px",
               height: isIphoneSE ? "16px" : "20px",
               background: isDark 
-                ? "linear-gradient(to bottom, rgba(245, 158, 11, 0.6), rgba(245, 158, 11, 0.2))"
-                : "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
+                ? "linear-gradient(to top, rgba(245, 158, 11, 0.6), rgba(245, 158, 11, 0.2))"
+                : "linear-gradient(to top, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
               borderRadius: "999px",
             }}
           />
@@ -678,8 +678,8 @@ const HomePage = () => {
             }}
           >
             <img
-              src={moveDirection === "down" ? "/assets/brand-icons/arriba.png" : "/assets/brand-icons/abajo.png"}
-              alt={moveDirection === "up" ? "Subiendo" : "Bajando"}
+              src={moveDirection === "down" ? "/assets/brand-icons/abajo.png" : "/assets/brand-icons/arriba.png"}
+              alt={moveDirection === "down" ? "Bajando" : "Subiendo"}
               style={{
                 width: "70%",
                 height: "70%",
@@ -739,7 +739,11 @@ const HomePage = () => {
                 ? (isDark ? "linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)" : "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)") 
                 : (isDark ? "linear-gradient(135deg, #b8860b 0%, #9a7210 100%)" : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)"),
             }}
-            onClick={undefined}
+            onClick={() => {
+              if (pisoActual !== 2) {
+                startElevatorTransition(2, "up");
+              }
+            }}
             title="Piso 2"
             onMouseEnter={(e) => {
               if (pisoActual !== 2) {
@@ -761,9 +765,9 @@ const HomePage = () => {
               style={{
                 width: "2px",
                 height: "1px",
-                background: isDark 
-                  ? `linear-gradient(to bottom, rgba(245, 158, 11, 0.5), rgba(245, 158, 11, 0.2))`
-                  : `linear-gradient(to bottom, rgba(244, 197, 66, 0.5), rgba(244, 197, 66, 0.2))`,
+                  background: isDark 
+                    ? `linear-gradient(to top, rgba(245, 158, 11, 0.5), rgba(245, 158, 11, 0.2))`
+                    : `linear-gradient(to top, rgba(244, 197, 66, 0.5), rgba(244, 197, 66, 0.2))`,
               }}
             />
           ) : showElevator ? (
@@ -794,8 +798,8 @@ const HomePage = () => {
                 }}
               >
                 <img
-                  src={moveDirection === "down" ? "/assets/brand-icons/arriba.png" : "/assets/brand-icons/abajo.png"}
-                  alt={moveDirection === "up" ? "Subiendo" : "Bajando"}
+                  src={moveDirection === "down" ? "/assets/brand-icons/abajo.png" : "/assets/brand-icons/arriba.png"}
+                  alt={moveDirection === "down" ? "Bajando" : "Subiendo"}
                   style={{
                     width: "70%",
                     height: "70%",
@@ -809,8 +813,8 @@ const HomePage = () => {
                   width: "2px",
                   height: isCompactDesktop ? "12px" : "16px",
                   background: isDark 
-                    ? "linear-gradient(to bottom, rgba(245, 158, 11, 0.6), rgba(245, 158, 11, 0.2))"
-                    : "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
+                    ? "linear-gradient(to top, rgba(245, 158, 11, 0.6), rgba(245, 158, 11, 0.2))"
+                    : "linear-gradient(to top, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
                   borderRadius: "999px",
                 }}
               />
@@ -821,8 +825,8 @@ const HomePage = () => {
                 width: "2px",
                 height: "32px",
                 background: isDark 
-                  ? "linear-gradient(to bottom, rgba(245, 158, 11, 0.6), rgba(245, 158, 11, 0.2))"
-                  : "linear-gradient(to bottom, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
+                  ? "linear-gradient(to top, rgba(245, 158, 11, 0.6), rgba(245, 158, 11, 0.2))"
+                  : "linear-gradient(to top, rgba(244, 197, 66, 0.6), rgba(244, 197, 66, 0.2))",
                 borderRadius: "999px",
               }}
             />
@@ -856,7 +860,11 @@ const HomePage = () => {
                 ? (isDark ? "linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)" : "linear-gradient(135deg, #f4c542 0%, #e5b939 100%)") 
                 : (isDark ? "linear-gradient(135deg, #b8860b 0%, #9a7210 100%)" : "linear-gradient(135deg, #b8941f 0%, #9f7f1b 100%)"),
             }}
-            onClick={undefined}
+            onClick={() => {
+              if (pisoActual !== 1) {
+                startElevatorTransition(1, "down");
+              }
+            }}
             title="Piso 1"
             onMouseEnter={(e) => {
               if (pisoActual !== 1) {
