@@ -12,7 +12,7 @@
  */
 
 import React, { useState, useEffect, useRef } from "react";
-import { useParams, useNavigate } from "../../../../lib/navigation";
+import { useNavigate } from "../../../../lib/navigation";
 import { useRouter } from "next/router";
 import Header from "../../../../shared/components/Header";
 import { ProductDetailModal } from "../../../products";
@@ -84,7 +84,6 @@ const ICON_MAP = {
 };
 
 const StorePage = () => {
-  const { storeId } = useParams();
   const router = useRouter();
   const navigate = useNavigate();
 
@@ -102,8 +101,18 @@ const StorePage = () => {
   // Referencias para scroll
   const showcaseScrollRef = useRef(null);
   const featuredScrollRef = useRef(null);
-  // Definir categoryType antes de usarlo
+  
+  // Obtener storeId y categoryType de router.query (Next.js)
+  const storeId = router.query.storeId;
   const categoryType = router.query.category || "technology";
+
+  // ✅ Función auxiliar para extraer valor como string
+  const getValueAsString = (value) => {
+    if (!value) return null;
+    if (typeof value === 'string') return value.trim();
+    if (typeof value === 'object' && value.url_imagen) return value.url_imagen.trim();
+    return null;
+  };
 
   // Trackear visita a la tienda
   useEffect(() => {
@@ -113,7 +122,7 @@ const StorePage = () => {
   }, [storeId, trackStoreVisit]);
 
   const { store, products, featuredProducts, isLoading, error } =
-    useStoreViewModel(parseInt(storeId), categoryType);
+    useStoreViewModel(storeId ? parseInt(storeId) : null, categoryType);
 
   // Renderizar contenido inmediatamente cuando esté disponible
   useEffect(() => {
@@ -704,11 +713,11 @@ const StorePage = () => {
         {(store.phone || store.redesSociales?.whatsapp) && (
           <a
             href={(() => {
-              const whatsappUrl = store.redesSociales?.whatsapp;
+              const whatsappUrl = getValueAsString(store.redesSociales?.whatsapp);
               if (whatsappUrl && (whatsappUrl.startsWith('http://') || whatsappUrl.startsWith('https://'))) {
                 return whatsappUrl;
               }
-              const phone = store.phone?.replace(/^\+/, "") || store.redesSociales?.whatsapp;
+              const phone = store.phone?.replace(/^\+/, "") || whatsappUrl;
               return phone ? `https://wa.me/${phone}` : '#';
             })()}
             onClick={() => {
@@ -734,13 +743,13 @@ const StorePage = () => {
         {store.redesSociales?.instagram && (
           <a
             href={(() => {
-              const ig = store.redesSociales.instagram;
+              const ig = getValueAsString(store.redesSociales.instagram);
               // Si ya es una URL completa, usarla tal cual
-              if (ig.startsWith('http://') || ig.startsWith('https://')) {
+              if (ig && (ig.startsWith('http://') || ig.startsWith('https://'))) {
                 return ig;
               }
               // Si es solo un username, construir la URL
-              return `https://instagram.com/${ig.replace('@', '')}`;
+              return ig ? `https://instagram.com/${ig.replace('@', '')}` : '#';
             })()}
             onClick={() => {
               // Trackear el click en Instagram
@@ -765,13 +774,13 @@ const StorePage = () => {
         {store.redesSociales?.facebook && (
           <a
             href={(() => {
-              const fb = store.redesSociales.facebook;
+              const fb = getValueAsString(store.redesSociales.facebook);
               // Si ya es una URL completa, usarla tal cual
-              if (fb.startsWith('http://') || fb.startsWith('https://')) {
+              if (fb && (fb.startsWith('http://') || fb.startsWith('https://'))) {
                 return fb;
               }
               // Si es solo un username, construir la URL
-              return `https://facebook.com/${fb}`;
+              return fb ? `https://facebook.com/${fb}` : '#';
             })()}
             onClick={() => {
               // Trackear el click en Facebook
@@ -796,13 +805,13 @@ const StorePage = () => {
         {store.redesSociales?.tiktok && (
           <a
             href={(() => {
-              const tk = store.redesSociales.tiktok;
+              const tk = getValueAsString(store.redesSociales.tiktok);
               // Si ya es una URL completa, usarla tal cual
-              if (tk.startsWith('http://') || tk.startsWith('https://')) {
+              if (tk && (tk.startsWith('http://') || tk.startsWith('https://'))) {
                 return tk;
               }
               // Si es solo un username, construir la URL
-              return `https://tiktok.com/@${tk.replace('@', '')}`;
+              return tk ? `https://tiktok.com/@${tk.replace('@', '')}` : '#';
             })()}
             target="_blank"
             rel="noopener noreferrer"
