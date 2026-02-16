@@ -1,0 +1,556 @@
+/**
+ * 🎯 SIDEBAR DASHBOARD MODERNO
+ * Diseño inspirado en marketplaces como Amazon, MercadoLibre, etc.
+ * Paleta elegante: Negro, Dorado y Blanco
+ */
+
+.sidebar-dashboard {
+  width: 280px;
+  background: #ffffff;
+  color: black;
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* Altura completa de la pantalla */
+  padding: 0;
+  box-shadow: none; /* Sin sombra */
+  border-right: none; /* Sin borde derecho */
+  border-radius: 0; /* Sin bordes redondeados */
+  margin: 0;
+  overflow-y: hidden; /* Sin scroll vertical */
+  overflow-x: hidden;
+  position: fixed;
+  top: 0; /* Desde la parte superior */
+  left: 0;
+  z-index: 100;
+  transition: background-color var(--theme-transition),
+              color var(--theme-transition),
+              border-color var(--theme-transition);
+}
+
+/* Modo oscuro para sidebar - Consistente con category/food */
+[data-theme="dark"] .sidebar-dashboard {
+  background: #1a1a1a;  /* Color sólido consistente */
+  color: #ffffff;
+  border-right: none; /* Sin borde derecho */
+  box-shadow: none; /* Sin sombra */
+  transition: background-color var(--theme-transition),
+              color var(--theme-transition),
+              border-color var(--theme-transition);
+}
+
+/* 👤 SECCIÓN DE PERFIL */
+.sidebar-profile {
+  background: linear-gradient(135deg, var(--shein-primary) 0%, var(--shein-secondary) 100%);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  transition: background-color var(--theme-transition),
+              color var(--theme-transition),
+              border-color var(--theme-transition);
+}
+
+/* Modo oscuro para sección de perfil */
+[data-theme="dark"] .sidebar-profile {
+  background: #2d2d2d;  /* Fondo terciario consistente */
+  transition: background-color var(--theme-transition),
+              color var(--theme-transition),
+              border-color var(--theme-transition);
+}
+
+.store-info {
+  color: var(--shein-black);
+}
+
+/* Modo oscuro para información de tienda */
+[data-theme="dark"] .store-info {
+  color: #ffffff;
+  transition: color var(--theme-transition);
+}
+
+.sidebar-dashboard .store-name,
+.sidebar-dashboard h2.store-name {
+  font-size: 1.4rem !important;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  color: var(--shein-black);
+  cursor: pointer;
+  border: 2px solid transparent;
+  padding: 0.25rem;
+  border-radius: 6px;
+  transition: var(--shein-transition-normal);
+  position: relative;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  text-shadow: none !important;
+  line-height: 1.4 !important;
+}
+
+.sidebar-dashboard .store-name::after {
+  content: "✎";
+  position: absolute;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  color: #6b7280;
+}
+
+.sidebar-dashboard .store-name:hover::after {
+  opacity: 1;
+}
+
+.sidebar-dashboard .store-name[contenteditable="true"] {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: #3b82f6;
+  outline: none;
+}
+
+.sidebar-dashboard .store-name[contenteditable="true"]::after {
+  display: none;
+}
+
+/* Modo oscuro para nombre de tienda */
+[data-theme="dark"] .sidebar-dashboard .store-name,
+[data-theme="dark"] .sidebar-dashboard h2.store-name {
+  color: #f9fafb;
+}
+
+.sidebar-dashboard .store-name:hover,
+.sidebar-dashboard .store-name:focus {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+  outline: none;
+}
+
+.sidebar-dashboard .store-tagline,
+.sidebar-dashboard p.store-tagline {
+  font-size: 0.85rem !important;
+  margin: 0 0 0.75rem 0;
+  color: black;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  transition: var(--shein-transition-normal);
+  border: 2px solid transparent;
+  position: relative;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  line-height: 1.4 !important;
+}
+
+.sidebar-dashboard .store-tagline::after {
+  content: "✎";
+  position: absolute;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.7rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  color: #6b7280;
+}
+
+.sidebar-dashboard .store-tagline:hover::after {
+  opacity: 1;
+}
+
+.sidebar-dashboard .store-tagline[contenteditable="true"] {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: #3b82f6;
+  outline: none;
+}
+
+.sidebar-dashboard .store-tagline[contenteditable="true"]::after {
+  display: none;
+}
+
+/* Modo oscuro para tagline de tienda */
+[data-theme="dark"] .store-tagline {
+  color: #d1d5db;
+}
+
+.store-tagline:hover,
+.store-tagline:focus {
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+
+.store-rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.rating-stars {
+  font-size: 1rem;
+}
+
+.rating-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: black;
+}
+
+/* 📊 SECCIONES DE NAVEGACIÓN */
+.sidebar-section {
+  padding: 1rem 1rem;
+  border-bottom: none; /* Sin borde inferior */
+}
+
+.sidebar-section--dashboard {
+  padding-top: 0.5rem;
+}
+
+.sidebar-section--social {
+  margin-top: auto;
+  border-bottom: none;
+  padding: 1rem 1rem;
+}
+
+.sidebar-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  color: black;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* 🎯 ESTILOS PARA TÍTULOS DE SECCIONES EN MODO OSCURO */
+
+/* Modo oscuro para títulos de secciones */
+[data-theme="dark"] .sidebar-title {
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .sidebar-section--dashboard .sidebar-title {
+  color: #ffffff !important;
+}
+
+/* Centrar específicamente la palabra "Conecta" */
+.sidebar-section--social .sidebar-title {
+  text-align: center;
+  width: 100%;
+  display: block;
+  margin-bottom: 1.5rem;
+}
+
+/* Asegurar que en modo oscuro "Conecta" esté centrada y blanca */
+[data-theme="dark"] .sidebar-section--social .sidebar-title {
+  color: #ffffff !important;
+  text-align: center;
+}
+
+/* Si hay algún h3 o título específico, también aplicar estilos */
+[data-theme="dark"] .sidebar-section h3,
+[data-theme="dark"] .sidebar-section .section-title {
+  color: #ffffff !important;
+}
+
+/* Mejorar el espaciado para que se vea más centrado */
+.sidebar-section--social {
+  text-align: center;
+}
+
+.sidebar-section--social .social-links {
+  align-items: center;
+}
+
+.sidebar-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-item {
+  padding: 0.75rem 1rem;
+  border-radius: var(--shein-radius-sm);
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  transition: var(--shein-transition-normal);
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebar-item:hover {
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--shein-primary);
+  transform: translateX(4px);
+}
+
+.sidebar-item--active {
+  background: linear-gradient(135deg, var(--shein-primary) 0%, var(--shein-secondary) 100%);
+  color: var(--shein-black);
+  font-weight: 700;
+  box-shadow: var(--shein-shadow-md);
+}
+
+/* 🌐 REDES SOCIALES */
+.social-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.social-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--shein-radius-sm);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: var(--shein-transition-normal);
+  color: black;
+}
+
+.social-icon {
+  font-size: 1.1rem;
+}
+
+.social-link.whatsapp {
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+}
+
+.social-link.instagram {
+  background: linear-gradient(135deg, #e4405f 0%, #833ab4 100%);
+}
+
+.social-link.facebook {
+  background: linear-gradient(135deg, #1877f2 0%, #42a5f5 100%);
+}
+
+.social-link:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shein-shadow-md);
+}
+
+/* 🚪 LOGOUT */
+.sidebar-logout {
+  margin: 0.75rem 1rem;
+  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+  color: black;
+  border: none;
+  border-radius: var(--shein-radius-sm);
+  padding: 0.65rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--shein-transition-normal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.sidebar-logout:hover {
+  background: linear-gradient(135deg, #c82333 0%, #a71e2a 100%);
+  transform: translateY(-2px);
+  box-shadow: var(--shein-shadow-md);
+}
+
+.logout-icon {
+  font-size: 1.1rem;
+}
+
+/* 📱 RESPONSIVE DESIGN */
+@media (max-width: 968px) {
+  .sidebar-dashboard {
+    width: 260px;
+    transform: translateX(-100%);
+    transition: transform var(--shein-transition-normal);
+  }
+  
+  .sidebar-dashboard.open {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .sidebar-dashboard {
+    width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .sidebar-dashboard {
+    width: 100vw;
+    height: auto;
+    flex-direction: row;
+    padding: 0.5rem;
+    box-shadow: none;
+    min-width: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .sidebar-section {
+    margin-bottom: 0;
+    margin-right: 1.5rem;
+  }
+  .sidebar-logout {
+    margin-top: 0;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .sidebar-dashboard {
+    flex-direction: column;
+    width: 100vw;
+    height: auto;
+    padding: 0.5rem 0.5rem 1rem 0.5rem;
+    min-width: 0;
+  }
+  .sidebar-section {
+    margin-bottom: 1rem;
+    margin-right: 0;
+  }
+  .sidebar-logout {
+    margin-top: 1rem;
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+/* 📊 NAVEGACIÓN DASHBOARD */
+.sidebar-section--dashboard {
+  margin-bottom: 20px;
+}
+
+.sidebar-section--dashboard .sidebar-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: black;
+  margin-bottom: 12px;
+  padding: 0 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* 🍔 BOTÓN HAMBURGUESA PARA MÓVILES */
+.dashboard-hamburger-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 2100;
+  background: var(--shein-primary);
+  border: none;
+  border-radius: 8px;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-theme="dark"] .dashboard-hamburger-btn {
+  background: #374151;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.dashboard-hamburger-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.dashboard-hamburger-icon {
+  font-size: 20px;
+  color: black;
+  font-weight: bold;
+}
+
+[data-theme="dark"] .dashboard-hamburger-icon {
+  color: #f9fafb;
+}
+
+/* 🌫️ BACKDROP PARA CERRAR DRAWER */
+.sidebar-dashboard__backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 2000;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+/* 📱 RESPONSIVE MEJORADO dasdsa */
+@media (max-width: 900px) {
+  .sidebar-dashboard {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100vh;
+    z-index: 2050;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    flex-direction: column;
+    padding: 1rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin: 0;
+    border-radius: 0;
+    visibility: hidden; /* Ocultar completamente cuando está cerrado */
+  }
+  
+  .sidebar-dashboard.open {
+    transform: translateX(0);
+    visibility: visible; /* Mostrar cuando está abierto */
+  }
+  
+  /* Ocultar scrollbar completamente en móvil cuando está cerrado */
+  .sidebar-dashboard::-webkit-scrollbar {
+    width: 0;
+    display: none;
+  }
+  
+  .sidebar-dashboard.open::-webkit-scrollbar {
+    width: 6px;
+    display: block;
+  }
+  
+  .sidebar-dashboard.open::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.3);
+  }
+  
+  [data-theme="dark"] .sidebar-dashboard.open::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+  }
+  
+  .sidebar-section {
+    margin-bottom: 1.5rem;
+    margin-right: 0;
+  }
+  
+  .sidebar-logout {
+    margin-top: auto;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  /* ===== OCULTAR SIDEBAR EN MOBILE - Se reemplaza por bottom navigation ===== */
+  .sidebar-dashboard {
+    display: none !important; /* Completamente oculto en mobile */
+  }
+}
+
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
+  .sidebar-dashboard {
+    display: none !important;
+  }
+}

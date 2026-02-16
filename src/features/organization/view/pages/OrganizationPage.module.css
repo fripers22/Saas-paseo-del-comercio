@@ -1,0 +1,102 @@
+.page {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--color-bg-primary);
+}
+
+.errorContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 20px;
+  text-align: center;
+}
+
+.errorTitle {
+  color: #d32f2f;
+  margin-bottom: 10px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.errorMessage {
+  color: #666;
+  font-size: 1.1rem;
+}
+
+/* Botón de volver - Estandarizado con CategoryHeader y StorePage */
+.backBtn {
+  position: sticky;
+  left: 1.5rem;
+  top: 100px;
+  z-index: 100;
+  background: rgba(26, 26, 26, 0.9);
+  border: 2px solid #c9a227;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #c9a227;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  opacity: 1;
+}
+
+.backBtn:hover {
+  background-color: #c9a227;
+  color: #000;
+  transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(201, 162, 39, 0.5);
+}
+
+.backBtn span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ocultar botón al hacer scroll */
+.isHidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-10px);
+}
+
+/* Responsive para botón de volver */
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
+  .backBtn {
+    left: 1rem;
+    top: 85px;
+    width: 45px;
+    height: 45px;
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .backBtn {
+    left: 0.75rem;
+    top: 95px;
+    width: 42px;
+    height: 42px;
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
+  .backBtn {
+    left: 0.5rem;
+    top: 85px;
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+  }
+}

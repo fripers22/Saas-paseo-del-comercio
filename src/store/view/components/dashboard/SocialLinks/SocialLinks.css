@@ -1,0 +1,94 @@
+/**
+ * 📱 ESTILOS PARA SOCIAL LINKS
+ * Estilos elegantes para enlaces de redes sociales
+ * Paleta: Negro, Dorado y Blanco
+ */
+
+.social-links-responsive {
+  background: linear-gradient(135deg, var(--shein-dark) 0%, var(--shein-light) 100%);
+  padding: 1.5rem;
+  border-radius: var(--shein-radius-md);
+  border: 1px solid var(--shein-primary);
+  box-shadow: var(--shein-shadow-md);
+  margin-bottom: 1rem;
+}
+
+.social-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--shein-primary);
+  margin: 0 0 1rem 0;
+  text-align: center;
+}
+
+.social-buttons-responsive {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.social-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--shein-radius-sm);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: var(--shein-transition-normal);
+  border: 1px solid transparent;
+}
+
+.social-icon {
+  font-size: 1.2rem;
+}
+
+.social-btn.whatsapp {
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: var(--shein-white);
+}
+
+.social-btn.whatsapp:hover {
+  background: linear-gradient(135deg, #128c7e 0%, #075e54 100%);
+  transform: translateY(-2px);
+  box-shadow: var(--shein-shadow-md);
+}
+
+.social-btn.instagram {
+  background: linear-gradient(135deg, #e4405f 0%, #833ab4 100%);
+  color: var(--shein-white);
+}
+
+.social-btn.instagram:hover {
+  background: linear-gradient(135deg, #833ab4 0%, #405de6 100%);
+  transform: translateY(-2px);
+  box-shadow: var(--shein-shadow-md);
+}
+
+.social-btn.facebook {
+  background: linear-gradient(135deg, #1877f2 0%, #42a5f5 100%);
+  color: var(--shein-white);
+}
+
+.social-btn.facebook:hover {
+  background: linear-gradient(135deg, #166fe5 0%, #1565c0 100%);
+  transform: translateY(-2px);
+  box-shadow: var(--shein-shadow-md);
+}
+
+/* Responsive Design */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .social-links-responsive {
+    padding: 1rem;
+  }
+  
+  .social-buttons-responsive {
+    gap: 0.5rem;
+  }
+  
+  .social-btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+  }
+}

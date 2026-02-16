@@ -1,0 +1,73 @@
+/* Estilos para botones interactivos del plano arquitectónico */
+
+.plano-interactive-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.plano-button {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.9);
+  background: #E8DCC8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  padding: 0;
+}
+
+.plano-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  border-color: #fff;
+}
+
+.plano-button:active {
+  transform: scale(0.95);
+}
+
+.plano-button-icon {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  display: block;
+}
+
+.plano-button-label {
+  padding: 4px 10px;
+  background: linear-gradient(135deg, rgba(20,20,20,0.95), rgba(10,10,10,0.95));
+  border-radius: 6px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.2);
+  pointer-events: none;
+}
+
+/* Responsive para móviles */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .plano-button {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .plano-button-icon {
+    width: 50px;
+    height: 50px;
+  }
+  
+  .plano-button-label {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+}

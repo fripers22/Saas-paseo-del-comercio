@@ -1,0 +1,42 @@
+.star-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stars-container {
+  display: flex;
+  gap: 2px;
+}
+
+.star {
+  color: #333;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.star.filled {
+  color: #c9a227;
+  text-shadow: 0 0 4px rgba(201, 162, 39, 0.4);
+}
+
+.star.half {
+  position: relative;
+  color: #333;
+}
+
+.star.half::before {
+  content: '★';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  overflow: hidden;
+  color: #c9a227;
+}
+
+.review-count {
+  font-size: 0.875rem;
+  color: #2b2b2b;
+  margin-left: 4px;
+}

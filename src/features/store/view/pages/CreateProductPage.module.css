@@ -1,0 +1,102 @@
+/* CreateProductPage.module.css */
+/* Variables CSS ahora están disponibles globalmente en globals.css */
+/* No usar @import en archivos .module.css */
+
+.background {
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    padding: var(--spacing-md);
+}
+
+.background::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    pointer-events: none;
+    transition: all 0.5s ease;
+    background-image: url("/assets/ImagesBackgroundHome/difuminada2.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* Modo claro */
+:global([data-theme="light"]) .background::before {
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.9)),
+        url("/assets/ImagesBackgroundHome/difuminada2.png");
+}
+
+/* Modo oscuro */
+:global([data-theme="dark"]) .background::before {
+    background-image:
+        linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)),
+        url("/assets/ImagesBackgroundHome/difuminada2.png");
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-xl);
+    box-shadow: var(--shadow-elevated);
+    border: 1px solid var(--border-color-light);
+    animation: fadeIn 0.4s ease-out;
+    position: relative;
+    z-index: 1;
+}
+
+/* Scroll suave en iOS */
+.background {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Evitar zoom en inputs en iOS - CORREGIDO */
+/* Opción 1: Crear una clase específica para formularios */
+.formInputsContainer input,
+.formInputsContainer select,
+.formInputsContainer textarea {
+    font-size: 16px !important;
+}
+
+/* O Opción 2: Usar clases más específicas */
+.formInput,
+.formSelect,
+.formTextarea {
+    font-size: 16px !important;
+}
+
+/* O Opción 3: Si usas un formulario con clase "form" */
+.form input,
+.form select,
+.form textarea {
+    font-size: 16px !important;
+}
+
+/* Aplica solo en móviles */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+    .formInputsContainer input,
+    .formInputsContainer select,
+    .formInputsContainer textarea {
+        font-size: 16px !important;
+    }
+
+    /* O si prefieres clases específicas */
+    .formInput,
+    .formSelect,
+    .formTextarea {
+        font-size: 16px !important;
+    }
+    .form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+}

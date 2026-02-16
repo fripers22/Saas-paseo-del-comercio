@@ -1,0 +1,528 @@
+/**
+ * 🎨 SHEIN DASHBOARD - CSS OPTIMIZADO PARA PRODUCCIÓN
+ * Archivo principal que importa solo los módulos necesarios
+ * Optimizado para rendimiento y escalabilidad
+ */
+
+/* 🌟 Variables y tokens de diseño */
+@import './css/variables.css';
+
+/* 📱 Layout y componentes principales */
+@import './css/layout.css';
+
+/* 🎴 Productos y grid responsivo */
+@import './css/products.css';
+
+/* 🎯 BOTONES Y ACCIONES */
+.header-actions {
+  display: flex;
+  gap: var(--shein-spacing-md);
+}
+
+.add-product-btn {
+  background: linear-gradient(135deg, var(--shein-primary) 0%, var(--shein-secondary) 100%);
+  color: white;
+  border: none;
+  padding: var(--shein-spacing-md) var(--shein-spacing-lg);
+  border-radius: var(--shein-radius-md);
+  font-weight: 600;
+  font-size: var(--shein-font-size-md);
+  cursor: pointer;
+  transition: all var(--shein-transition-normal);
+  display: flex;
+  align-items: center;
+  gap: var(--shein-spacing-sm);
+  box-shadow: var(--shein-shadow-sm);
+}
+
+.add-product-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shein-shadow-md);
+  background: linear-gradient(135deg, var(--shein-secondary) 0%, var(--shein-primary) 100%);
+}
+
+.add-product-btn:active {
+  transform: translateY(0);
+}
+
+.btn-icon {
+  font-size: 1.1rem;
+}
+
+.add-product-btn-responsive {
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  border: none;
+  background: linear-gradient(135deg, var(--shein-primary) 0%, var(--shein-secondary) 100%);
+  color: white;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all var(--shein-transition-normal);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.add-product-btn-responsive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shein-shadow-md);
+  filter: brightness(1.1);
+}
+
+/* 📋 HEADERS RESPONSIVOS */
+.section-header-responsive {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.section-title-responsive {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--shein-primary);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 🏷️ FILTROS DE CATEGORÍA */
+.category-filter-responsive {
+  background: rgba(255, 107, 157, 0.05);
+  border: 1px solid rgba(255, 107, 157, 0.1);
+  border-radius: var(--shein-radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.filter-title-responsive {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--shein-primary);
+  margin: 0 0 1rem 0;
+  text-align: center;
+}
+
+.category-chips-responsive {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.category-chip-responsive {
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--shein-transition-normal);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.category-chip-responsive:hover {
+  background: rgba(255, 107, 157, 0.2);
+  transform: translateY(-2px);
+}
+
+.category-chip-responsive.active {
+  background: linear-gradient(135deg, var(--shein-primary) 0%, var(--shein-accent) 100%);
+  color: white;
+  box-shadow: var(--shein-shadow-md);
+}
+
+/* 📱 REDES SOCIALES */
+.social-links-responsive {
+  background: rgba(255, 107, 157, 0.05);
+  border: 1px solid rgba(255, 107, 157, 0.1);
+  border-radius: var(--shein-radius-lg);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.social-links-responsive h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--shein-primary);
+  margin: 0 0 1rem 0;
+}
+
+.social-buttons-responsive {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.social-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: all var(--shein-transition-normal);
+  color: white;
+}
+
+.social-btn.whatsapp {
+  background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+}
+
+.social-btn.instagram {
+  background: linear-gradient(135deg, #E4405F 0%, #833AB4 50%, #F77737 100%);
+}
+
+.social-btn.facebook {
+  background: linear-gradient(135deg, #1877F2 0%, #42A5F5 100%);
+}
+
+.social-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shein-shadow-md);
+  filter: brightness(1.1);
+}
+
+/* 🔍 FOCUS VISIBLE PARA MEJOR ACCESIBILIDAD */
+.add-product-btn:focus-visible,
+.social-btn:focus-visible,
+.category-chip-responsive:focus-visible {
+  outline: 3px solid var(--shein-primary);
+  outline-offset: 2px;
+}
+
+/* 🎭 MODALES PROFESIONALES - DISEÑO MEJORADO */
+.product-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+  animation: fadeInOverlay 0.2s ease-out;
+}
+
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSlideUp {
+  from { 
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to { 
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ➕ MODAL PARA AGREGAR/EDITAR PRODUCTOS */
+.product-modal-responsive {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 2rem;
+  max-width: 500px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 107, 157, 0.1);
+  animation: modalSlideUp 0.3s ease-out;
+  position: relative;
+}
+
+[data-theme="dark"] .product-modal-responsive {
+  background: #1a1a1a;
+  border-color: rgba(201, 162, 39, 0.2);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+}
+
+.product-modal-responsive h2 {
+  color: var(--shein-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 1.5rem 0;
+  text-align: center;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--shein-lighter);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+[data-theme="dark"] .product-modal-responsive h2 {
+  color: #d4af37;
+  border-bottom-color: rgba(212, 175, 55, 0.3);
+}
+
+.product-modal-responsive form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* 📝 INPUTS MEJORADOS */
+.product-modal-responsive input,
+.product-modal-responsive select,
+.product-modal-responsive textarea {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  background: #ffffff;
+  color: #1f2937;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+[data-theme="dark"] .product-modal-responsive input,
+[data-theme="dark"] .product-modal-responsive select,
+[data-theme="dark"] .product-modal-responsive textarea {
+  background: #2d2d2d;
+  color: #ffffff;
+  border-color: #374151;
+}
+
+.product-modal-responsive input:focus,
+.product-modal-responsive select:focus,
+.product-modal-responsive textarea:focus {
+  outline: none;
+  border-color: var(--shein-primary);
+  box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.1);
+  background: #fefefe;
+}
+
+[data-theme="dark"] .product-modal-responsive input:focus,
+[data-theme="dark"] .product-modal-responsive select:focus,
+[data-theme="dark"] .product-modal-responsive textarea:focus {
+  background: #3a3a3a;
+  border-color: #d4af37;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+.product-modal-responsive input::placeholder {
+  color: #9ca3af;
+  font-weight: 400;
+}
+
+.product-modal-responsive button {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 2px solid transparent;
+  min-width: 120px;
+  justify-content: center;
+}
+
+.product-modal-responsive button[type="submit"] {
+  background: linear-gradient(135deg, var(--shein-primary) 0%, var(--shein-secondary) 100%);
+  color: white;
+  border-color: var(--shein-primary);
+}
+
+.product-modal-responsive button[type="submit"]:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 107, 157, 0.4);
+  filter: brightness(1.05);
+}
+
+.product-modal-responsive button[type="button"] {
+  background: #f3f4f6;
+  color: #6b7280;
+  border-color: #d1d5db;
+}
+
+.product-modal-responsive button[type="button"]:hover {
+  background: #e5e7eb;
+  color: #4b5563;
+  transform: translateY(-1px);
+}
+
+/* 👁️ MODAL DE DETALLES DEL PRODUCTO */
+.product-detail-modal {
+  background: #ffffff;
+  border-radius: 16px;
+  max-width: 700px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 107, 157, 0.1);
+  animation: modalSlideUp 0.3s ease-out;
+}
+
+[data-theme="dark"] .product-detail-modal {
+  background: #1a1a1a;
+  border-color: rgba(201, 162, 39, 0.2);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+}
+
+.product-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 2rem;
+  border-bottom: 2px solid var(--shein-lighter);
+  background: linear-gradient(135deg, #fef7ff 0%, #fdf4ff 100%);
+  border-radius: 16px 16px 0 0;
+}
+
+.product-detail-header h2 {
+  color: var(--shein-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal-close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.modal-close-btn:hover {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.product-detail-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  padding: 2rem;
+}
+
+.product-detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.product-detail-name {
+  color: #1f2937;
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.product-detail-price {
+  color: var(--shein-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.product-detail-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.stat-label {
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.stat-value {
+  color: #1f2937;
+  font-weight: 700;
+}
+
+.product-detail-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: auto;
+}
+
+.action-btn-detail {
+  flex: 1;
+  padding: 0.875rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.action-btn-detail.edit {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: white;
+  border: none;
+}
+
+.action-btn-detail.edit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.action-btn-detail.delete {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  border: none;
+}
+
+.action-btn-detail.delete:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+/* 📱 RESPONSIVE PARA MODALES */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .product-modal-responsive {
+    margin: 0.5rem;
+    padding: 1.5rem;
+  }
+  
+  .product-detail-content {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .product-detail-actions {
+    flex-direction: column;
+  }
+}

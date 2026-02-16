@@ -1,0 +1,315 @@
+/**
+ * Dashboard Product Modal Styles
+ * Estilos para el modal de productos del dashboard
+ */
+
+/* ===== OVERLAY DEL MODAL ===== */
+.product-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  backdrop-filter: blur(8px);
+}
+
+/* ===== CONTENEDOR DEL MODAL ===== */
+.product-modal-container {
+  background-color: #ffffff;
+  border-radius: 20px;
+  max-width: 550px;
+  width: 100%;
+  max-height: 85vh;
+  overflow: auto;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+  transform: scale(1);
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+[data-theme="dark"] .product-modal-container {
+  background-color: #1a1a1a;
+}
+
+/* ===== HEADER CON IMAGEN ===== */
+.product-modal-header {
+  position: relative;
+  padding: 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+[data-theme="dark"] .product-modal-header {
+  border-bottom-color: #374151;
+}
+
+.product-modal-image {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 20px 20px 0 0;
+}
+
+.product-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(10px);
+}
+
+.product-modal-close:hover {
+  background: rgba(0, 0, 0, 0.7);
+  transform: scale(1.1);
+}
+
+/* ===== CONTENIDO DEL MODAL ===== */
+.product-modal-content {
+  padding: 32px;
+}
+
+.product-modal-title {
+  margin: 0 0 16px 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.3;
+}
+
+[data-theme="dark"] .product-modal-title {
+  color: #ffffff;
+}
+
+/* ===== RATING Y VISTAS ===== */
+.product-modal-meta {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.product-modal-views-badge {
+  font-size: 14px;
+  color: #6b7280;
+  padding: 4px 12px;
+  background: #f3f4f6;
+  border-radius: 20px;
+}
+
+[data-theme="dark"] .product-modal-views-badge {
+  background: #2d2d2d;
+  color: #a0a0a0;
+}
+
+/* ===== DESCRIPCIÓN ===== */
+.product-modal-description {
+  margin-bottom: 32px;
+}
+
+.product-modal-description-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 12px;
+}
+
+[data-theme="dark"] .product-modal-description-title {
+  color: #d1d5db;
+}
+
+.product-modal-description-text {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #6b7280;
+  margin: 0;
+}
+
+[data-theme="dark"] .product-modal-description-text {
+  color: #9ca3af;
+}
+
+/* ===== ESTADÍSTICAS ===== */
+.product-modal-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.product-modal-stat-card {
+  text-align: center;
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.product-modal-stat-card.blue {
+  background: #f8fafc;
+}
+
+.product-modal-stat-card.green {
+  background: #f0fdf4;
+}
+
+.product-modal-stat-card.yellow {
+  background: #fffbeb;
+}
+
+[data-theme="dark"] .product-modal-stat-card {
+  background: #2d2d2d !important;
+}
+
+.product-modal-stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.product-modal-stat-value.blue {
+  color: #3b82f6;
+}
+
+.product-modal-stat-value.green {
+  color: #16a34a;
+}
+
+.product-modal-stat-value.yellow {
+  color: #d97706;
+}
+
+[data-theme="dark"] .product-modal-stat-value {
+  color: #f4d03f !important;
+}
+
+.product-modal-stat-label {
+  font-size: 12px;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+[data-theme="dark"] .product-modal-stat-label {
+  color: #9ca3af;
+}
+
+/* ===== BOTONES DE ACCIÓN ===== */
+.product-modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.product-modal-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.product-modal-btn.secondary {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.product-modal-btn.secondary:hover {
+  background: #e5e7eb;
+}
+
+[data-theme="dark"] .product-modal-btn.secondary {
+  background: #2d2d2d;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .product-modal-btn.secondary:hover {
+  background: #374151;
+}
+
+.product-modal-btn.primary {
+  background: #3b82f6;
+  color: white;
+}
+
+.product-modal-btn.primary:hover {
+  background: #2563eb;
+}
+
+/* ===== ANIMACIONES ===== */
+@keyframes modalSlideIn {
+  from {
+    transform: scale(0.95) translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .product-modal-content {
+    padding: 24px;
+  }
+  
+  .product-modal-title {
+    font-size: 24px;
+  }
+  
+  .product-modal-image {
+    height: 200px;
+  }
+  
+  .product-modal-stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
+  .product-modal-container {
+    border-radius: 12px;
+  }
+  
+  .product-modal-content {
+    padding: 20px;
+  }
+  
+  .product-modal-title {
+    font-size: 20px;
+  }
+  
+  .product-modal-image {
+    height: 180px;
+    border-radius: 12px 12px 0 0;
+  }
+  
+  .product-modal-actions {
+    flex-direction: column;
+  }
+  
+  .product-modal-btn {
+    width: 100%;
+  }
+  
+  .product-modal-stats {
+    grid-template-columns: 1fr;
+  }
+}

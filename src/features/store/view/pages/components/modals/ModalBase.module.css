@@ -1,0 +1,112 @@
+/* ModalBase.module.css */
+@import '../../../shared/styles/variables.css';
+
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-md);
+}
+
+.modalContent {
+  background: var(--card-bg);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-elevated);
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideDown 0.3s ease-out;
+}
+
+.modalHeader {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.modalIcon {
+  font-size: 24px;
+}
+
+.modalTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.modalBody {
+  padding: var(--spacing-lg);
+}
+
+.modalMessage {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.modalFooter {
+  padding: var(--spacing-lg);
+  border-top: 1px solid var(--border-primary);
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: flex-end;
+}
+
+.modalButton {
+  padding: 10px 20px;
+  border-radius: var(--border-radius-sm);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  border: none;
+}
+
+.modalButtonPrimary {
+  background: linear-gradient(180deg, var(--color-primary-light), var(--color-primary));
+  color: var(--text-primary);
+}
+
+.modalButtonSecondary {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-primary);
+}
+
+.modalButton:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-card-small);
+}
+
+/* Modal types */
+.modalWarning .modalIcon { color: var(--color-warning); }
+.modalSuccess .modalIcon { color: var(--color-success); }
+.modalInfo .modalIcon { color: var(--color-info); }
+.modalError .modalIcon { color: var(--color-error); }
+
+/* Responsive */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .modalContent {
+    max-width: 100%;
+  }
+  
+  .modalFooter {
+    flex-direction: column;
+  }
+  
+  .modalButton {
+    width: 100%;
+  }
+}

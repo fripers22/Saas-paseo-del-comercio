@@ -1,0 +1,156 @@
+@media (max-width: 900px) {
+  .sidebar-dashboard {
+    font-size: 1.13rem;
+    padding: 2.2rem 1.2rem 2.2rem 1.2rem;
+  }
+  .sidebar-profile {
+    padding: 2.2rem 1.2rem 1.2rem 1.2rem;
+  }
+  .store-name {
+    font-size: 1.5rem !important;
+    padding: 0.4rem 0.2rem;
+  }
+  .store-tagline {
+    font-size: 1.08rem !important;
+    padding: 0.3rem 0.2rem;
+  }
+  .sidebar-section {
+    padding: 1.5rem 0.7rem;
+  }
+  .sidebar-title {
+    font-size: 1.08rem !important;
+    margin-bottom: 1.2rem;
+  }
+  .sidebar-item, .sidebar-logout, .social-link {
+    font-size: 1.08rem !important;
+    padding: 1.1rem 1rem !important;
+    border-radius: 10px !important;
+  }
+  .sidebar-logout {
+    margin: 1.5rem 0 0 0;
+    width: 100%;
+  }
+  .social-links {
+    gap: 0.9rem;
+  }
+}
+/* Mostrar líneas divisorias entre secciones también en móvil/tablet */
+.sidebar-section {
+  border-bottom: 1px solid rgba(255,255,255,0.18) !important;
+}
+.sidebar-section--social {
+  border-bottom: none !important;
+}
+/* Sidebar responsive tipo drawer para dashboard */
+
+
+@media (max-width: 900px) {
+  .sidebar-dashboard {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    z-index: 2000;
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%) !important;
+    box-shadow: none;
+    transform: translateX(-100%);
+    transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  
+  [data-theme="light"] .sidebar-dashboard {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%) !important;
+  }
+  
+  [data-theme="dark"] .sidebar-dashboard {
+    background: #1a1a1a !important;
+  }
+  .sidebar-dashboard.open {
+    transform: translateX(0);
+  }
+  .sidebar-dashboard__backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.45);
+    z-index: 1999;
+    display: block;
+    transition: background 0.3s;
+  }
+  .dashboard-hamburger-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 2100;
+    width: 44px;
+    height: 44px;
+    background: rgba(32,32,32,0.92);
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .dashboard-hamburger-btn:hover {
+    background: #232323;
+  }
+  .dashboard-hamburger-icon {
+    width: 26px;
+    height: 26px;
+    color: #c9a227;
+    font-size: 2rem;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .sidebar-dashboard {
+    width: 100vw;
+    max-width: 100vw;
+    border-radius: 0;
+    padding: 0;
+  }
+}
+
+/* Botón hamburguesa flotante */
+.dashboard-hamburger-btn {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 2100;
+  width: 44px;
+  height: 44px;
+  background: rgba(32,32,32,0.92);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.dashboard-hamburger-btn:hover {
+  background: #232323;
+}
+.dashboard-hamburger-icon {
+  width: 26px;
+  height: 26px;
+  color: #c9a227;
+  font-size: 2rem;
+  pointer-events: none;
+}

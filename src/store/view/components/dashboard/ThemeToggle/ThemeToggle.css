@@ -1,0 +1,94 @@
+/* 🎨 ESTILOS PARA THEME TOGGLE */
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--mode-border);
+  border-radius: var(--dashboard-radius-lg);
+  background: var(--mode-bg-primary);
+  color: var(--mode-text-primary);
+  cursor: pointer;
+  transition: all var(--dashboard-transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-toggle:hover {
+  border-color: var(--mode-border-hover);
+  background: var(--mode-bg-accent);
+  transform: translateY(-1px);
+  box-shadow: var(--dashboard-shadow-md);
+}
+
+.theme-toggle:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.3);
+}
+
+.theme-toggle:active {
+  transform: translateY(0);
+}
+
+.theme-toggle-icon {
+  width: 20px;
+  height: 20px;
+  transition: all var(--dashboard-transition-fast);
+}
+
+/* Animación de rotación al cambiar */
+.theme-toggle:hover .theme-toggle-icon {
+  transform: rotate(15deg);
+}
+
+.theme-toggle.dark .theme-toggle-icon {
+  color: #fbbf24; /* Color dorado para el sol */
+}
+
+.theme-toggle.light .theme-toggle-icon {
+  color: var(--dashboard-medium-gray);
+}
+
+/* Skeleton para evitar layout shift */
+.theme-toggle-skeleton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--mode-border);
+  border-radius: var(--dashboard-radius-lg);
+  background: var(--mode-bg-primary);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Responsive */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .theme-toggle {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .theme-toggle-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Reducir movimiento si el usuario lo prefiere */
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle {
+    transition: none;
+  }
+  
+  .theme-toggle:hover {
+    transform: none;
+  }
+  
+  .theme-toggle:hover .theme-toggle-icon {
+    transform: none;
+  }
+}

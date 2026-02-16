@@ -1,0 +1,142 @@
+/**
+ * 📱 BOTTOM NAVIGATION - Barra inferior para mobile
+ * Solo visible en dispositivos móviles (≤767px)
+ */
+
+.bottom-navigation {
+  display: none; /* Oculto por defecto en desktop */
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #1a1a1a;
+  border-top: 1px solid #2d2d2d;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  z-index: 1000;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+[data-theme="dark"] .bottom-navigation {
+  background: #1a1a1a;
+  border-top-color: #2d2d2d;
+}
+
+/* Layout de items */
+.bottom-navigation {
+  display: none; /* Oculto en desktop */
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #6b7280;
+  position: relative;
+  min-height: 56px;
+}
+
+/* Hover effect */
+.bottom-nav-item:hover {
+  color: #9ca3af;
+}
+
+/* Estado activo */
+.bottom-nav-item.active {
+  color: var(--color-accent-gold, #f4d03f);
+}
+
+.bottom-nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 3px;
+  background: var(--color-accent-gold, #f4d03f);
+  border-radius: 0 0 3px 3px;
+}
+
+/* Ícono */
+.bottom-nav-icon {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.bottom-nav-item.active .bottom-nav-icon {
+  transform: scale(1.1);
+}
+
+/* Label */
+.bottom-nav-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.2;
+  transition: all 0.2s ease;
+}
+
+.bottom-nav-item.active .bottom-nav-label {
+  font-weight: 600;
+}
+
+/* ===== RESPONSIVE - Solo visible en mobile ===== */
+@media (max-width: 767px) {
+  .bottom-navigation {
+    display: grid; /* Mostrar en mobile */
+  }
+}
+
+/* Ajuste para pantallas muy pequeñas */
+@media (max-width: 360px) {
+  .bottom-nav-label {
+    font-size: 10px;
+  }
+  
+  .bottom-nav-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Animación de entrada */
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .bottom-navigation {
+    animation: slideUp 0.3s ease-out;
+  }
+}
+
+/* Modo claro (si lo necesitas en el futuro) */
+[data-theme="light"] .bottom-navigation {
+  background: #ffffff;
+  border-top-color: #e5e7eb;
+}
+
+[data-theme="light"] .bottom-nav-item {
+  color: #6b7280;
+}
+
+[data-theme="light"] .bottom-nav-item.active {
+  color: var(--color-accent-gold, #f4d03f);
+}
