@@ -429,11 +429,11 @@ export const initialAdvancedTags = [
 ];
 
 export const exampleStoreData = {
-  name: 'Boutique ',
+  name: 'Boutique Elegante',
   description: 'Tienda especializada en moda contemporánea y accesorios exclusivos.',
   logo: '',
   banner: '',
-  contactEmail: 'ventas@boutiqueelegante.comm',
+  contactEmail: 'ventas@boutiqueelegante.com',
   contactPhone: '+34 912 345 678',
   socialMedia: {
     instagram: 'boutique_elegante',
@@ -543,6 +543,42 @@ export const exampleBusinessDays = [
 // ========== FUNCIONES DE MAPEO Y TRANSFORMACIÓN ==========
 
 /**
+ * Convierte un nombre de usuario o URL parcial a una URL válida de red social
+ * @param {string} input - Nombre de usuario (ej: "boutique_elegante") o URL parcial
+ * @param {string} platform - Plataforma (instagram, facebook, tiktok)
+ * @returns {string|null} - URL válida o null si no es válido
+ */
+export const convertToValidURL = (input, platform) => {
+  if (!input || typeof input !== 'string') return null;
+  
+  input = input.trim();
+  if (!input) return null;
+
+  // Si ya es una URL completa, retornarla tal cual
+  if (/^https?:\/\/.+/i.test(input)) {
+    return input;
+  }
+
+  // Mapear plataformas a sus URLs base
+  const platformURLs = {
+    instagram: 'https://instagram.com/',
+    facebook: 'https://facebook.com/',
+    tiktok: 'https://tiktok.com/@',
+    youtube: 'https://youtube.com/',
+    linkedin: 'https://linkedin.com/in/'
+  };
+
+  const baseURL = platformURLs[platform.toLowerCase()];
+  
+  if (!baseURL) {
+    console.warn(`⚠️ Plataforma no reconocida: ${platform}`);
+    return input; // Retornar como está si no se reconoce la plataforma
+  }
+
+  return `${baseURL}${input}`;
+};
+
+/**
  * Mapea el ID del día en español a su número correspondiente (1-7)
  * PostgreSQL: 1 = Lunes, 7 = Domingo
  */
@@ -598,11 +634,14 @@ export const mapFormDataToDatabase = (formData) => {
           // No agregar si no es válido
         }
       } else {
-        // Para otras redes sociales, validar que sea URL válida
-        if (!/^https?:\/\/.+/i.test(url)) {
-          console.warn(`⚠️ URL de ${key} no comienza con http:// o https://`);
+        // Para otras redes sociales, convertir a URL válida si no lo es
+        const validURL = convertToValidURL(url, key);
+        if (validURL) {
+          redesSocialesJSON[key] = validURL;
+          console.log(`✅ ${key} convertida a: ${validURL}`);
+        } else {
+          console.warn(`⚠️ No se pudo procesar ${key}: ${url}`);
         }
-        redesSocialesJSON[key] = url;
       }
     }
   });
