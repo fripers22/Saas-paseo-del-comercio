@@ -8,7 +8,6 @@ Este documento describe cómo configurar y ejecutar la aplicación Paseo del Com
 - **Docker Compose**: Versión 2.0 o superior
 - **Node.js**: 20.9 o superior (solo para desarrollo local opcional)
 
-
 ### Verificar instalación:
 ```bash
 docker --version
