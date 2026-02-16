@@ -89,7 +89,7 @@ const StorePage = () => {
   const navigate = useNavigate();
 
   // Hook de tracking para estadísticas
-  const { trackStoreVisit, trackInstagram, trackFacebook } = useTracking();
+  const { trackStoreVisit, trackInstagram, trackFacebook, trackContact } = useTracking();
 
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -703,10 +703,18 @@ const StorePage = () => {
         {/* WhatsApp - usa el teléfono o whatsapp del JSON */}
         {(store.phone || store.redesSociales?.whatsapp) && (
           <a
-            href={
-              store.redesSociales?.whatsapp ||
-              `https://wa.me/${store.phone?.replace(/^\+/, "")}`
-            }
+            href={(() => {
+              const whatsappUrl = store.redesSociales?.whatsapp;
+              if (whatsappUrl && (whatsappUrl.startsWith('http://') || whatsappUrl.startsWith('https://'))) {
+                return whatsappUrl;
+              }
+              const phone = store.phone?.replace(/^\+/, "") || store.redesSociales?.whatsapp;
+              return phone ? `https://wa.me/${phone}` : '#';
+            })()}
+            onClick={() => {
+              // Trackear el click en WhatsApp (no prevenir el comportamiento del link)
+              trackContact(null, Number(storeId));
+            }}
             target="_blank"
             rel="noopener noreferrer"
             className="social-btn social-btn--whatsapp"

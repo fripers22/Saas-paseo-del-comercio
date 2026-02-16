@@ -81,44 +81,97 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Error al obtener históricos', details: error.message });
     }
 
-    // Si no hay datos en estadisticas_diarias, obtener de tabla producto
+    // Si no hay datos en estadisticas_diarias, obtener de tabla interaccion
     if (!data || data.length === 0) {
+      console.log(`[Histórico] RPC vacía, usando fallback de interacciones para tienda ${tiendaId}`);
+
+      // Primero obtener los IDs de productos de esta tienda
       const { data: productos, error: errorProductos } = await supabaseAdmin
         .from('producto')
-        .select('id, total_visualizaciones, total_clicks_whatsapp, total_compartidos, fecha_creacion')
-        .eq('tienda_id', tiendaId);
+        .select('id')
+        .eq('tienda_id', parseInt(tiendaId));
 
       if (errorProductos) {
         console.error('❌ Error al obtener productos:', errorProductos);
         return res.status(500).json({ error: 'Error al obtener productos', details: errorProductos.message });
       }
 
-      // Agrupar por fecha de creación
+      const productosIds = (productos || []).map(p => p.id);
+      console.log(`[Histórico] Productos de tienda ${tiendaId}: ${productosIds.length}`);
+
+      // Obtener interacciones de la tienda DONDE tienda_id = tiendaId O producto_id está en la lista
+      const { data: interacciones, error: errorInteracciones } = await supabaseAdmin
+        .from('interaccion')
+        .select('fecha_creacion, tipo_interaccion')
+        .gte('fecha_creacion', `${inicio}T00:00:00`)
+        .lte('fecha_creacion', `${fin}T23:59:59`)
+        .or(`tienda_id.eq.${parseInt(tiendaId)},producto_id.in.(${productosIds.join(',')})`)
+        .order('fecha_creacion', { ascending: true });
+
+      if (errorInteracciones) {
+        console.error('❌ Error al obtener interacciones:', errorInteracciones);
+        return res.status(500).json({ error: 'Error al obtener interacciones', details: errorInteracciones.message });
+      }
+
+      console.log(`[Histórico] Interacciones encontradas (tienda + productos): ${interacciones?.length || 0}`);
+
+      // Agrupar por fecha
       const datosAgrupados = {};
-      (productos || []).forEach(producto => {
-        const fecha = producto.fecha_creacion?.split('T')[0] || new Date().toISOString().split('T')[0];
+      (interacciones || []).forEach(inter => {
+        const fecha = inter.fecha_creacion?.split('T')[0];
+        if (!fecha) return;
+        
         if (!datosAgrupados[fecha]) {
           datosAgrupados[fecha] = {
             fecha,
             visualizaciones: 0,
             clicks_whatsapp: 0,
-            compartidos: 0
+            compartidos: 0,
+            clicks_instagram: 0,
+            clicks_facebook: 0
           };
         }
-        datosAgrupados[fecha].visualizaciones += producto.total_visualizaciones || 0;
-        datosAgrupados[fecha].clicks_whatsapp += producto.total_clicks_whatsapp || 0;
-        datosAgrupados[fecha].compartidos += producto.total_compartidos || 0;
+        
+        // Mapear tipo_interaccion a nuestras categorías
+        const tipo = inter.tipo_interaccion?.toLowerCase();
+        if (tipo === 'visualizacion') {
+          datosAgrupados[fecha].visualizaciones++;
+        } else if (tipo === 'click_whatsapp') {
+          datosAgrupados[fecha].clicks_whatsapp++;
+        } else if (tipo === 'compartido') {
+          datosAgrupados[fecha].compartidos++;
+        } else if (tipo === 'click_instagram') {
+          datosAgrupados[fecha].clicks_instagram++;
+        } else if (tipo === 'click_facebook') {
+          datosAgrupados[fecha].clicks_facebook++;
+        }
       });
 
-      const datosArray = Object.values(datosAgrupados).sort((a, b) => 
-        new Date(a.fecha) - new Date(b.fecha)
-      );
+      // Generar array con TODOS los días del rango, aunque sean ceros
+      const datosArray = [];
+      const fechaActual = new Date(inicio);
+      const fechaFinal = new Date(fin);
+      
+      while (fechaActual <= fechaFinal) {
+        const fechaStr = fechaActual.toISOString().split('T')[0];
+        datosArray.push(datosAgrupados[fechaStr] || {
+          fecha: fechaStr,
+          visualizaciones: 0,
+          clicks_whatsapp: 0,
+          compartidos: 0,
+          clicks_instagram: 0,
+          clicks_facebook: 0
+        });
+        fechaActual.setDate(fechaActual.getDate() + 1);
+      }
+
+      console.log(`[Histórico] Datos procesados: ${datosArray.length} días, primer día: ${datosArray[0]?.fecha}, último día: ${datosArray[datosArray.length - 1]?.fecha}`);
 
       return res.status(200).json({
         success: true,
         data: datosArray,
         periodo: { inicio, fin },
-        fuente: 'productos'
+        fuente: 'interacciones'
       });
     }
 
