@@ -459,11 +459,10 @@ function formatFecha(fecha) {
     return fecha;
   }
   
-  // Si es un objeto Date, formatearlo
-  const year = fecha.getFullYear();
-  const month = String(fecha.getMonth() + 1).padStart(2, '0');
-  const day = String(fecha.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  // Si es un objeto Date, usar UTC para evitar problemas de zona horaria
+  // toISOString() retorna formato UTC (YYYY-MM-DDTHH:MM:SS.sssZ)
+  // split('T')[0] extrae solo la parte de la fecha
+  return fecha.toISOString().split('T')[0];
 }
 
 /**
@@ -561,19 +560,23 @@ export async function getKPIsPrincipales(tiendaId, periodo = '30d', fechas = nul
     }
     
     const data = await response.json();
+    
+    console.log('📊 [getKPIsPrincipales] Respuesta del API:', data);
 
     if (!data.success) {
       console.warn('⚠️ [getKPIsPrincipales] API error:', data.error, '- Retornando KPIs vacíos');
       return getKPIsVacios();
     }
 
-    // La API retorna data.data como array con un objeto: [{total_visualizaciones: ..., total_clicks_whatsapp: ...}]
-    // Necesitamos transformarlo al formato esperado por el componente
+    // La API retorna data.data como objeto: {total_visualizaciones: ..., total_clicks_whatsapp: ...}
+    // Puede ser array o objeto dependiendo de la fuente (RPC o fallback)
     const rawData = Array.isArray(data.data) ? data.data[0] : data.data;
+    
+    console.log('📊 [getKPIsPrincipales] rawData:', rawData);
     
     // Si no hay datos, retornar KPIs vacíos
     if (!rawData) {
-      console.warn('⚠️ [getKPIsPrincipales] Sin datos - Retornando KPIs vacíos');
+      console.warn('⚠️ [getKPIsPrincipales] Sin datos (rawData es null/undefined) - Retornando KPIs vacíos');
       return getKPIsVacios();
     }
     
@@ -583,6 +586,8 @@ export async function getKPIsPrincipales(tiendaId, periodo = '30d', fechas = nul
     const tasaContacto = visualizaciones > 0
       ? ((contactos / visualizaciones) * 100).toFixed(2)
       : 0;
+
+    console.log('📊 [getKPIsPrincipales] KPIs calculados:', { visualizaciones, contactos, tasaContacto });
 
     // Transformar al formato esperado por el componente
     return [
