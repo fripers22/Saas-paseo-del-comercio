@@ -39,6 +39,7 @@ import {
   getUserStores,
   deleteUserStore,
   createTiendaWithRelations,
+  convertToValidURL,
   AVAILABLE_ICONS
 } from '../../../../shared/data/CreateStore/storeData';
 
@@ -591,6 +592,31 @@ export function CreateStorePage({ initialData = null }) {
   // Función para actualizar tienda existente
   const updateTiendaWithRelations = async (storeData, storeId, userId) => {
     try {
+      // 🆕 Convertir redes sociales a URLs válidas
+      const redesSocialesConvertidas = {};
+      if (storeData.socialMedia) {
+        Object.entries(storeData.socialMedia).forEach(([key, value]) => {
+          if (value && value.trim() !== '') {
+            const url = value.trim();
+            
+            // Para WhatsApp, usar la función de validación existente
+            if (key === 'whatsapp') {
+              const formattedURL = validateAndFormatWhatsApp(url);
+              if (formattedURL) {
+                redesSocialesConvertidas[key] = formattedURL;
+              }
+            } else {
+              // Para otras redes, convertir a URL válida
+              const urlValida = convertToValidURL(url, key);
+              if (urlValida) {
+                redesSocialesConvertidas[key] = urlValida;
+                console.log(`✅ Cliente: ${key} convertida a: ${urlValida}`);
+              }
+            }
+          }
+        });
+      }
+      
       // Preparar datos de la tienda
       const tiendaData = {
         nombre_tienda: storeData.name,
@@ -598,7 +624,7 @@ export function CreateStorePage({ initialData = null }) {
         email_contacto: storeData.contactEmail,
         telefono_contacto: storeData.contactPhone,
         direccion: storeData.location?.enabled ? storeData.location.address : null,
-        redes_sociales: storeData.socialMedia,
+        redes_sociales: Object.keys(redesSocialesConvertidas).length > 0 ? redesSocialesConvertidas : null,
         id_propietario: userId
       };
       
