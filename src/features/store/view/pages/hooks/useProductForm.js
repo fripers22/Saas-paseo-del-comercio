@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@clerk/nextjs';
 import {
@@ -11,25 +11,23 @@ import {
 import { AVAILABLE_ICONS, DEFAULT_TAG_COLOR } from '../../../../../shared/data/CreateStore/storeData';
 import { uploadMultipleImages } from '../../../services/imageUploadService';
 import { getCategoryIdByName, setCachedCategories } from '../../../utils/categoryHelper';
+import { toProxyUrl } from '../../../../../shared/utils/imageProxy';
 
 // LÍMITES DE VALIDACIÓN
 const LIMITS = {
   PRODUCT_NAME: { min: 3, max: 100 },
   DESCRIPTION: { min: 10, max: 1000 },
-  PRICE: { min: 100, max: 100000000 },
-  QUANTITY: { min: 0, max: 10000 },
+  PRICE: { min: 100, max: 99999999999, maxDigits: 11 },
+  QUANTITY: { min: 0, max: 99999, maxDigits: 5 },
   IMAGES: { min: 0, max: 5, sizeInMB: 5 },
   TAGS: { min: 0, max: 10, contentMax: 100 },
-  DETAILS: { min: 0, max: 15, titleMax: 100, descMax: 500 }
+  DETAILS: { min: 0, max: 15, titleMax: 50, descMax: 500 }
 };
 
 export const useProductForm = (initialProduct = null) => {
   const router = useRouter();
   const { user } = useUser();
-  
-  console.log('👤 Hook inicializado. Usuario Clerk:', user?.id || 'NO HAY USUARIO');
-  console.log('📝 Modo edición:', initialProduct ? 'SÍ' : 'NO', initialProduct);
-  
+
   // Estados principales
   const [productData, setProductData] = useState(initialProductData);
   const [imagePreviews, setImagePreviews] = useState([]);
@@ -39,6 +37,12 @@ export const useProductForm = (initialProduct = null) => {
   const [showClearFormModal, setShowClearFormModal] = useState(false);
   const [showSecurityModal, setShowSecurityModal] = useState(false);
   const [showErrorModal, setShowErrorModal] = useState(false);
+  
+  // 🆕 FLAG: Rastrear si las imágenes fueron modificadas por el usuario en modo edición
+  // Inicialmente FALSE hasta que el usuario agregue/elimine imágenes explícitamente
+  const [imagesModified, setImagesModified] = useState(false);
+  // 🆕 Almacenar datos originales de imágenes (con variantes) para pasarlos a uploadMultipleImages
+  const [originalImages, setOriginalImages] = useState([]);
   const [errorMessages, setErrorMessages] = useState([]);
   const [errorSuggestion, setErrorSuggestion] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
@@ -64,46 +68,96 @@ export const useProductForm = (initialProduct = null) => {
   // Pre-poblar datos en modo edición
   useEffect(() => {
     if (initialProduct) {
-      console.log('📝 Pre-poblando producto para edición:', initialProduct);
+      const prefilledBasicData = {
+        nombre_producto: initialProduct.name || initialProduct.nombre || initialProduct.nombre_producto || '',
+        descripcion: initialProduct.description || initialProduct.descripcion || '',
+        precio_base: (
+          initialProduct.price !== undefined && initialProduct.price !== null
+            ? String(initialProduct.price)
+            : initialProduct.precio_base !== undefined && initialProduct.precio_base !== null
+              ? String(initialProduct.precio_base)
+              : ''
+        ),
+        precio_original: initialProduct.originalPrice || initialProduct.precio_original || 0,
+        descuento: initialProduct.discount || initialProduct.descuento || 0,
+        cantidad: (
+          initialProduct.stock !== undefined && initialProduct.stock !== null
+            ? String(initialProduct.stock)
+            : initialProduct.cantidad !== undefined && initialProduct.cantidad !== null
+              ? String(initialProduct.cantidad)
+              : ''
+        ),
+        categoria_principal: initialProduct.category || initialProduct.categoria || initialProduct.categoria_principal || '',
+        estado: initialProduct.status || initialProduct.estado || initialProduct.estado_producto || 'disponible',
+        images: [] // ✅ Inicializar array de imágenes
+      };
       
-      // Datos básicos
-      setProductData({
-        nombre_producto: initialProduct.name || '',
-        descripcion: initialProduct.description || '',
-        precio_base: initialProduct.price || 0,
-        precio_original: initialProduct.originalPrice || 0,
-        descuento: initialProduct.discount || 0,
-        cantidad: initialProduct.stock || 0,
-        categoria_principal: initialProduct.category || '',
-        estado: initialProduct.status || 'disponible',
-        detalles_adicionales: initialProduct.additionalDetails || ''
-      });
+      setProductData(prefilledBasicData);
 
       // Pre-poblar imágenes
-      if (initialProduct.images && initialProduct.images.length > 0) {
-        setImagePreviews(initialProduct.images);
+      const images = initialProduct.images || initialProduct.imagenes || [];
+      const singleImage = initialProduct.image || initialProduct.imagen;
+      const allImages = images.length > 0 ? images : (singleImage ? [singleImage] : []);
+      
+      if (allImages.length > 0) {
+        // Normalizar imágenes a URLs string - puede venir como objetos o strings
+        // Preferir url_medium sobre url_large para mejor compatibilidad
+        const normalizedImages = allImages.map(img => {
+          let rawUrl = '';
+          // Si es un objeto con url_imagen, extraer el campo
+          if (typeof img === 'object' && img !== null) {
+            // Intentar obtener la URL en este orden de preferencia
+            rawUrl = img.url_medium || img.url_imagen || img.url_large || img.url_thumb || img.url || img.src || '';
+          } else {
+            // Si ya es string (URL), usarlo directamente
+            rawUrl = typeof img === 'string' ? img : '';
+          }
+          
+          // ✅ Convertir a proxy URL para que funcione con Contabo
+          return toProxyUrl(rawUrl);
+        }).filter(url => url); // Filtrar URLs vacías
+        
+        console.log('🖼️ Imágenes normalizadas para preview:', normalizedImages);
+        console.log('🔍 Detalles de imágenes originales:', allImages);
+        
+        // 🆕 IMPORTANTE: Almacenar los datos originales completos (con variantes)
+        // para pasarlos a uploadMultipleImages y preservar las variantes
+        setOriginalImages(allImages);
+        
+        setImagePreviews(normalizedImages);
+        setProductData(prev => ({
+          ...prev,
+          images: normalizedImages
+        }));
+        
+        // 🆕 IMPORTANTE: Imágenes cargadas desde BD = NO modificadas aún
+        // Solo marcar como modificadas si el usuario las agrega/elimina después
+        setImagesModified(false);
       }
 
       // Pre-poblar tags
-      if (initialProduct.tags && initialProduct.tags.length > 0) {
-        const mappedTags = initialProduct.tags.map((tag, idx) => ({
+      const tags = initialProduct.tags || initialProduct.etiquetas || [];
+      if (tags.length > 0) {
+        const mappedTags = tags.map((tag, idx) => ({
           id: `tag_${idx}_${Date.now()}`,
-          content: typeof tag === 'string' ? tag : (tag.content || tag.text || ''),
+          content: typeof tag === 'string' ? tag : (tag.content || tag.text || tag.nombre || tag.name || ''),
           color: tag.color || DEFAULT_TAG_COLOR,
-          icon: tag.icon || AVAILABLE_ICONS[0]
+          icon: tag.icon || tag.icono || AVAILABLE_ICONS[0]
         }));
         setSimpleTags(mappedTags);
       }
 
       // Pre-poblar detalles personalizados
-      if (initialProduct.customDetails && initialProduct.customDetails.length > 0) {
-        const mappedDetails = initialProduct.customDetails.map((detail, idx) => ({
+      const details = initialProduct.customDetails || initialProduct.caracteristicas || initialProduct.detalles || [];
+      if (details.length > 0) {
+        const mappedDetails = details.map((detail, idx) => ({
           id: `detail_${idx}_${Date.now()}`,
-          title: detail.title || detail.nombre || '',
-          description: detail.description || detail.valor || '',
+          title: detail.title || detail.nombre || detail.name || '',
+          description: detail.description || detail.valor || detail.descripcion || detail.value || '',
           iconType: detail.iconType || 'default'
         }));
         setCustomDetails(mappedDetails);
+        setNextDetailId(details.length + 1);
       }
 
       // Store ID si está disponible
@@ -117,27 +171,19 @@ export const useProductForm = (initialProduct = null) => {
   useEffect(() => {
     const fetchUserStore = async () => {
       if (!user?.id) {
-        console.log('⏳ Sin usuario, no se puede obtener tienda');
         return;
       }
 
       try {
-        console.log('🏪 Buscando tienda para usuario:', user.id);
         const response = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
         const result = await response.json();
         
-        console.log('📦 Respuesta de tiendas:', result);
-        
         if (result.success && result.data.length > 0) {
-          console.log('✅ Tienda encontrada:', result.data[0].id);
           setStoreId(result.data[0].id);
-          // Actualizar localStorage para compatibilidad
           localStorage.setItem('userStores', JSON.stringify(result.data));
-        } else {
-          console.log('❌ No se encontraron tiendas para este usuario');
         }
       } catch (error) {
-        console.error('❌ Error al obtener tiendas:', error);
+        console.error('Error al obtener tiendas:', error);
       }
     };
 
@@ -183,25 +229,28 @@ export const useProductForm = (initialProduct = null) => {
   const addSimpleTag = (icon) => {
     // Validar límite de etiquetas
     if (simpleTags.length >= LIMITS.TAGS.max) {
-      setErrorMessages([`Solo puedes agregar un máximo de ${LIMITS.TAGS.max} etiquetas informativas`]);
-      setErrorSuggestion('Elimina alguna etiqueta existente si necesitas agregar una nueva.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        simpleTags: `Solo puedes agregar un máximo de ${LIMITS.TAGS.max} etiquetas informativas`
+      }));
       return;
     }
     
     // Validar contenido
     if (newSimpleTagContent.trim() === '') {
-      setErrorMessages(['El texto de la etiqueta no puede estar vacío']);
-      setErrorSuggestion('Escribe un texto descriptivo para la etiqueta.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        simpleTags: 'El texto de la etiqueta no puede estar vacío'
+      }));
       return;
     }
     
     // Validar longitud
     if (newSimpleTagContent.trim().length > LIMITS.TAGS.contentMax) {
-      setErrorMessages([`El texto de la etiqueta no puede superar ${LIMITS.TAGS.contentMax} caracteres`]);
-      setErrorSuggestion('Intenta resumir el texto de la etiqueta.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        simpleTags: `El texto de la etiqueta no puede superar ${LIMITS.TAGS.contentMax} caracteres`
+      }));
       return;
     }
     
@@ -216,6 +265,15 @@ export const useProductForm = (initialProduct = null) => {
     setNewSimpleTagContent('');
     setNewSimpleTagColor(DEFAULT_TAG_COLOR);
     setTagIcon(AVAILABLE_ICONS[0]);
+    
+    // Limpiar error de etiquetas
+    if (fieldErrors.simpleTags) {
+      setFieldErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors.simpleTags;
+        return newErrors;
+      });
+    }
   };
 
   const removeSimpleTag = (id) => {
@@ -244,39 +302,44 @@ export const useProductForm = (initialProduct = null) => {
   const addCustomDetail = () => {
     // Validar límite de detalles
     if (customDetails.length >= LIMITS.DETAILS.max) {
-      setErrorMessages([`Solo puedes agregar un máximo de ${LIMITS.DETAILS.max} características personalizadas`]);
-      setErrorSuggestion('Elimina alguna característica existente si necesitas agregar una nueva.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        customDetails: `Solo puedes agregar un máximo de ${LIMITS.DETAILS.max} características personalizadas`
+      }));
       return;
     }
     
     // Validar título
     if (newDetailTitle.trim() === '') {
-      setErrorMessages(['El título de la característica no puede estar vacío']);
-      setErrorSuggestion('Escribe un título descriptivo como "Ingredientes", "Material", etc.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        detailTitle: 'El título de la característica no puede estar vacío'
+      }));
       return;
     }
     
     if (newDetailTitle.trim().length > LIMITS.DETAILS.titleMax) {
-      setErrorMessages([`El título no puede superar ${LIMITS.DETAILS.titleMax} caracteres`]);
-      setErrorSuggestion('Intenta resumir el título de la característica.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        detailTitle: `El título no puede superar ${LIMITS.DETAILS.titleMax} caracteres`
+      }));
       return;
     }
     
     // Validar descripción
     if (newDetailDescription.trim() === '') {
-      setErrorMessages(['La descripción de la característica no puede estar vacía']);
-      setErrorSuggestion('Agrega una descripción detallada para esta característica.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        detailDescription: 'La descripción de la característica no puede estar vacía'
+      }));
       return;
     }
     
     if (newDetailDescription.trim().length > LIMITS.DETAILS.descMax) {
-      setErrorMessages([`La descripción no puede superar ${LIMITS.DETAILS.descMax} caracteres`]);
-      setErrorSuggestion('Intenta resumir la descripción de la característica.');
-      setShowErrorModal(true);
+      setFieldErrors(prev => ({
+        ...prev,
+        detailDescription: `La descripción no puede superar ${LIMITS.DETAILS.descMax} caracteres`
+      }));
       return;
     }
     
@@ -291,6 +354,17 @@ export const useProductForm = (initialProduct = null) => {
     setNewDetailTitle('');
     setNewDetailDescription('');
     setNextDetailId(prev => prev + 1);
+    
+    // Limpiar errores de detalles
+    if (fieldErrors.customDetails || fieldErrors.detailTitle || fieldErrors.detailDescription) {
+      setFieldErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors.customDetails;
+        delete newErrors.detailTitle;
+        delete newErrors.detailDescription;
+        return newErrors;
+      });
+    }
   };
 
   const removeCustomDetail = (id) => {
@@ -316,9 +390,19 @@ export const useProductForm = (initialProduct = null) => {
   // Funciones de manejo del formulario
   const handleChange = (e) => {
     const { name, value } = e.target;
+    let sanitizedValue = value;
+
+    if (name === 'precio_base' || name === 'cantidad') {
+      const digitsOnly = (value ?? '').toString().replace(/\D/g, '');
+      const maxDigits = name === 'precio_base'
+        ? LIMITS.PRICE.maxDigits
+        : LIMITS.QUANTITY.maxDigits;
+      sanitizedValue = digitsOnly.slice(0, maxDigits);
+    }
+
     setProductData(prev => ({
       ...prev,
-      [name]: value
+      [name]: sanitizedValue
     }));
     
     // Limpiar error del campo cuando el usuario empieza a escribir
@@ -332,52 +416,104 @@ export const useProductForm = (initialProduct = null) => {
   };
 
   const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      // Validar límite de imágenes
-      if (productData.images.length >= LIMITS.IMAGES.max) {
-        setErrorMessages([`Solo puedes subir un máximo de ${LIMITS.IMAGES.max} imágenes`]);
-        setErrorSuggestion('Elimina alguna imagen existente antes de agregar una nueva.');
-        setShowErrorModal(true);
-        return;
+    const files = Array.from(e.target.files);
+    
+    // Constantes de validación
+    const ALLOWED_FORMATS = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB en bytes
+    const invalidFiles = [];
+    const validFiles = [];
+
+    files.forEach((file) => {
+      const errors = [];
+
+      // Validar formato
+      if (!ALLOWED_FORMATS.includes(file.type)) {
+        errors.push(`Formato no permitido: ${file.type || 'desconocido'}`);
       }
-      
+
       // Validar tamaño
-      if (file.size > LIMITS.IMAGES.sizeInMB * 1024 * 1024) {
-        setErrorMessages([`La imagen es demasiado grande. Máximo ${LIMITS.IMAGES.sizeInMB}MB`]);
-        setErrorSuggestion('Intenta comprimir la imagen antes de subirla o usa una de menor resolución.');
-        setShowErrorModal(true);
+      if (file.size > MAX_FILE_SIZE) {
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        errors.push(`Tamaño excedido: ${sizeMB}MB (máximo 5MB)`);
+      }
+
+      // Validar límite de imágenes (validación defensiva)
+      const existingImages = productData.images || [];
+      if (existingImages.length + validFiles.length >= LIMITS.IMAGES.max) {
+        errors.push(`Límite alcanzado: ${LIMITS.IMAGES.max} imágenes máximo`);
+      }
+
+      if (errors.length > 0) {
+        invalidFiles.push({
+          name: file.name,
+          errors: errors,
+        });
+      } else {
+        validFiles.push(file);
+      }
+    });
+
+    // Mostrar advertencia si hay archivos inválidos
+    if (invalidFiles.length > 0) {
+      const errorMessages = invalidFiles.map((file) => 
+        `📄 ${file.name}:\n${file.errors.map(err => `  • ${err}`).join('\n')}`
+      ).join('\n\n');
+
+      const warningMessage = 
+        `⚠️ No se pudieron agregar ${invalidFiles.length} archivo(s):\n\n${errorMessages}\n\n` +
+        `✅ Formatos permitidos: JPG, PNG, WEBP\n` +
+        `✅ Tamaño máximo: 5MB por imagen\n` +
+        `✅ Máximo ${LIMITS.IMAGES.max} imágenes`;
+
+      setFieldErrors(prev => ({
+        ...prev,
+        images: warningMessage
+      }));
+
+      // Limpiar el input
+      e.target.value = '';
+      
+      // Si no hay archivos válidos, retornar
+      if (validFiles.length === 0) {
         return;
       }
-      
-      // Validar tipo
-      if (!file.type.startsWith('image/')) {
-        setErrorMessages(['Solo puedes subir archivos de imagen (JPG, PNG, GIF, WebP)']);
-        setErrorSuggestion('Verifica que el archivo sea una imagen válida.');
-        setShowErrorModal(true);
-        return;
-      }
-        
-        // Limpiar error de imágenes
-        if (fieldErrors.images) {
-          setFieldErrors(prev => {
-            const newErrors = { ...prev };
-            delete newErrors.images;
-            return newErrors;
-          });
-        }
-      
+    }
+    
+    // Limpiar error de imágenes si hay archivos válidos
+    if (validFiles.length > 0 && fieldErrors.images) {
+      setFieldErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors.images;
+        return newErrors;
+      });
+    }
+    
+    // Procesar archivos válidos
+    validFiles.forEach((file) => {
       const reader = new FileReader();
       reader.onloadend = () => {
-        const newImage = reader.result;
+        const previewBase64 = reader.result;
+        
+        // ✅ OPTIMIZACIÓN: Solo guardar File object en productData (ligero)
+        // Base64 solo para preview visual (imagePreviews)
         setProductData(prev => ({
           ...prev,
-          images: [...prev.images, newImage]
+          images: [...prev.images, file]  // File object en lugar de base64
         }));
-        setImagePreviews([...imagePreviews, newImage]);
+        
+        // Preview separado para mostrar la imagen
+        setImagePreviews(prev => [...prev, previewBase64]);
       };
       reader.readAsDataURL(file);
-    }
+    });
+    
+    // 🆕 IMPORTANTE: Marcar imágenes como modificadas cuando se agregan nuevas
+    // El usuario explícitamente está cambiando las imágenes
+    setImagesModified(true);
+    
+    // Limpiar el input
+    e.target.value = '';
   };
 
   const removeImage = (index) => {
@@ -386,22 +522,16 @@ export const useProductForm = (initialProduct = null) => {
       images: prev.images.filter((_, i) => i !== index)
     }));
     setImagePreviews(imagePreviews.filter((_, i) => i !== index));
+    
+    // 🆕 IMPORTANTE: Marcar imágenes como modificadas cuando se eliminan
+    // El usuario explícitamente está cambiando las imágenes
+    setImagesModified(true);
   };
 
   // Validaciones
   const validateForm = () => {
     const errors = [];
     const newFieldErrors = {};
-    
-    console.log('📋 Validando formulario con datos:', {
-      nombre: productData.nombre_producto,
-      descripcion: productData.descripcion?.substring(0, 50) + '...',
-      precio: productData.precio_base,
-      cantidad: productData.cantidad,
-      categoria: productData.categoria,
-      estado: productData.estado,
-      imagesCount: productData.images?.length || 0
-    });
     
     // Validar nombre
     if (!productData.nombre_producto.trim()) {
@@ -458,7 +588,7 @@ export const useProductForm = (initialProduct = null) => {
     }
     
     // Validar categoría
-    if (!productData.categoria) {
+    if (!productData.categoria_principal) {
       errors.push('La categoría es requerida');
       newFieldErrors.categoria = 'Debes seleccionar una categoría';
     }
@@ -469,19 +599,14 @@ export const useProductForm = (initialProduct = null) => {
       newFieldErrors.estado = 'Debes seleccionar un estado';
     }
     
-    // Validar imágenes
-    if (productData.images.length > LIMITS.IMAGES.max) {
+    // Validar imágenes (validación defensiva)
+    const images = productData.images || [];
+    if (images.length > LIMITS.IMAGES.max) {
       errors.push(`No puedes subir más de ${LIMITS.IMAGES.max} imágenes`);
       newFieldErrors.images = `Máximo ${LIMITS.IMAGES.max} imágenes`;
     }
     
     setFieldErrors(newFieldErrors);
-    
-    console.log('🔍 Resultado de validación:', {
-      hasErrors: Object.keys(newFieldErrors).length > 0,
-      fieldErrors: newFieldErrors,
-      allErrors: errors
-    });
     
     // Scroll al primer campo con error
     if (Object.keys(newFieldErrors).length > 0) {
@@ -539,11 +664,37 @@ export const useProductForm = (initialProduct = null) => {
     return isProductDataExample && isSimpleTagsExample && isCustomDetailsExample;
   };
 
+  // Helper: Convertir File objects a base64 para upload
+  const convertFilesToBase64 = async (images) => {
+    return Promise.all(images.map(async (image) => {
+      // Si ya es string (URL o base64), retornar sin cambios
+      if (typeof image === 'string') {
+        return image;
+      }
+      
+      // Si es File object, convertir a base64
+      if (image instanceof File || image instanceof Blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(image);
+        });
+      }
+      
+      // Si es objeto con url_imagen, retornar la URL
+      if (typeof image === 'object' && image?.url_imagen) {
+        return image.url_imagen;
+      }
+      
+      // Fallback: retornar sin cambios
+      return image;
+    }));
+  };
+
   // Función principal de envío
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    console.log('🚀 HandleSubmit iniciado, storeId actual:', storeId);
     
     // Verificar si hay datos de ejemplo
     if (isExampleData()) {
@@ -555,14 +706,10 @@ export const useProductForm = (initialProduct = null) => {
     const isValid = validateForm();
     if (!isValid) {
       // Los errores ya se muestran inline, no mostrar modal
-      console.log('❌ Validación fallida. Errores encontrados.');
       return;
     }
     
-    console.log('🏢 Verificando storeId:', storeId, '| Vacío?', !storeId);
-    
     if (!storeId) {
-      console.log('❌ storeId vacío - Usuario no tiene tienda');
       setErrorMessages(['No tienes una tienda creada']);
       setErrorSuggestion('Primero debes crear una tienda antes de poder agregar productos.');
       setShowErrorModal(true);
@@ -571,30 +718,70 @@ export const useProductForm = (initialProduct = null) => {
     }
     
     setLoading(true);
-    console.log('✅ Iniciando creación de producto...');
     
     try {
       // 1. Obtener categoria_id desde el nombre
-      const categoria_id = getCategoryIdByName(productData.categoria);
+      const categoria_id = getCategoryIdByName(productData.categoria_principal);
       
       if (!categoria_id) {
-        throw new Error(`Categoría "${productData.categoria}" no encontrada`);
+        throw new Error(`Categoría "${productData.categoria_principal}" no encontrada`);
       }
 
       // 2. Subir imágenes a Contabo y obtener URLs
+      const isEditMode = initialProduct && initialProduct.id;
+      console.log(`🖼️ [${isEditMode ? 'EDITAR' : 'CREAR'}] Procesando imágenes...`);
+      console.log('📥 Imágenes recibidas del formulario:', productData.images);
+      console.log('🔢 Total de imágenes:', productData.images?.length || 0);
+      
       let imagenesData = [];
-      if (productData.images && productData.images.length > 0) {
+      // 🆕 CRÍTICO: Solo procesar imágenes si el usuario realmente las modificó
+      // Si imagesModified = false, NO LLAMAR A uploadMultipleImages
+      // Para edición sin cambios, dejar imagenesData vacío para que NO se incluya en payload
+      const debenProcesarseImagenes = !isEditMode || imagesModified;
+      
+      if (productData.images && productData.images.length > 0 && debenProcesarseImagenes) {
         try {
           const { uploadMultipleImages } = await import('../../../services/imageUploadService');
+          
+          console.log('⬆️ Preparando imágenes para upload:', {
+            cantidad: productData.images.length,
+            tipos: productData.images.map(img => 
+              typeof img === 'string' ? 'URL' : 
+              img instanceof File ? 'File' : 
+              img?.url_imagen ? 'Objeto URL' : 'Desconocido'
+            ),
+            // 🆕 Información sobre datos originales
+            tieneOrigenales: originalImages.length > 0,
+            cantidadOrigenales: originalImages.length
+          });
+          
+          // ✅ OPTIMIZACIÓN: Convertir File objects a base64 solo aquí (no en el estado)
+          const imagesToUpload = await convertFilesToBase64(productData.images);
+          
+          console.log('🔄 Imágenes convertidas para upload:', {
+            antes: productData.images.length,
+            después: imagesToUpload.length
+          });
+          
+          // 🆕 Pasar datos originales a uploadMultipleImages para preservar variantes
           imagenesData = await uploadMultipleImages(
-            productData.images, 
+            imagesToUpload,  // ✅ Usar imágenes convertidas
             `temp_${Date.now()}`,
-            productData.nombre_producto
+            productData.nombre_producto,
+            originalImages  // 🆕 Enviar datos originales con variantes
           );
+          
+          console.log('✅ uploadMultipleImages retornó:', imagenesData);
+          console.log('🔢 Total de imágenes procesadas:', imagenesData.length);
         } catch (imgError) {
-          console.error('Error al subir imágenes:', imgError);
+          console.error('❌ Error al subir imágenes:', imgError);
           // Continuar sin imágenes
         }
+      } else if (productData.images && productData.images.length > 0 && isEditMode && !imagesModified) {
+        // 🆕 Modo edición SIN cambios en imágenes: No procesar
+        console.log('✏️ Modo edición sin cambios en imágenes - omitiendo procesamiento para preservar variantes');
+      } else {
+        console.log('⚠️ No hay imágenes para procesar');
       }
 
       // 3. Preparar etiquetas con color e icono
@@ -619,17 +806,58 @@ export const useProductForm = (initialProduct = null) => {
         precio_base: parseFloat(productData.precio_base),
         cantidad: parseInt(productData.cantidad),
         estado_producto: productData.estado || 'publicado',
-        imagenes: imagenesData,
         etiquetas: etiquetasData,
         caracteristicas: caracteristicasData
       };
+      
+      // ⚠️ IMPORTANTE: Solo incluir imágenes si hay cambios
+      // En modo edición, si el usuario no modificó imágenes (imagesModified=false), 
+      // NO incluir el campo imagenes en el payload
+      // Esto previene que el backend procese imágenes cuando solo se cambió estado/nombre
+      
+      console.log(`[DEBUG] Decisión de imágenes en payload:`, {
+        isEditMode,
+        imagesModified,
+        imagenesData_length: imagenesData.length,
+        decision: isEditMode && !imagesModified ? 'NO ENVIAR (edit sin cambios)' : 'ENVIAR'
+      });
+      
+      if (imagenesData.length > 0) {
+        // Caso 1: SIEMPRE incluir si hay imágenes procesadas (nuevo o cambios recientes)
+        productPayload.imagenes = imagenesData;
+        console.log('📤 Incluyendo imágenes en payload:', imagenesData.length);
+      } else if (!isEditMode) {
+        // Caso 2: Modo CREAR sin imágenes = incluir array vacío (es normal)
+        productPayload.imagenes = imagenesData;
+        console.log('🆕 Modo crear sin imágenes (permitido)');
+      } else if (isEditMode && !imagesModified) {
+        // Caso 3: Modo EDITAR sin cambios en imágenes = NO incluir campo
+        // 🆕 Esta es la FIX crítica: si el usuario no modificó imágenes, NO enviamos nada
+        // El backend así sabrá que no debe tocar las imágenes existentes
+        console.log('✏️ Modo edición sin cambios en imágenes - NO se envían (protegiendo datos existentes)');
+      } else {
+        // Caso 4: Modo EDITAR con cambios pero imagesData vacío (eliminó todas) = no incluir
+        // Es responsabilidad del usuario no hacer esto sin intención
+        console.log('⚠️ Modo edición con cambios pero sin imágenes finales');
+      }
+
+      console.log('📦 Payload que se enviará al API:', {
+        estado_producto: productPayload.estado_producto,
+        nombre: productPayload.nombre,
+        imagenEs_field_present: 'imagenes' in productPayload,
+        imagenes_count: productPayload.imagenes?.length || 'NO_ENVIADO',
+        imagenesDetalle: imagenesData.length > 0 ? imagenesData.map(img => ({
+          url: img.url_imagen?.substring(0, 50) + '...',
+          tipo: img.tipo_imagen,
+          orden: img.orden
+        })) : 'SIN_CAMBIOS'
+      });
 
       // 6. Llamar al API (crear o actualizar según el modo)
-      const isEditMode = initialProduct && initialProduct.id;
       const apiUrl = isEditMode ? `/api/products/${initialProduct.id}` : '/api/products/create';
       const method = isEditMode ? 'PUT' : 'POST';
       
-      console.log(`${isEditMode ? '📝 Actualizando' : '🆕 Creando'} producto en:`, apiUrl);
+      console.log(`📡 Enviando ${method} a ${apiUrl}`);
       
       const response = await fetch(apiUrl, {
         method,
@@ -640,6 +868,14 @@ export const useProductForm = (initialProduct = null) => {
       });
 
       const result = await response.json();
+      
+      console.log(`📬 [useProductForm] Respuesta del API:`, {
+        ok: response.ok,
+        status: response.status,
+        success: result.success,
+        productId: result.product?.id,
+        productName: result.product?.nombre || result.product?.name
+      });
 
       if (!response.ok || !result.success) {
         // Errores específicos del backend
@@ -676,7 +912,6 @@ export const useProductForm = (initialProduct = null) => {
       }
 
       // 7. Éxito!
-      console.log(`✅ Producto ${isEditMode ? 'actualizado' : 'creado'} exitosamente:`, result.data);
       setShowSuccessModal(true);
       
     } catch (error) {
@@ -707,15 +942,15 @@ export const useProductForm = (initialProduct = null) => {
   };
 
   // Funciones auxiliares
-  const fillExampleData = () => {
+  const fillExampleData = useCallback(() => {
     setProductData(exampleProductData);
     setSimpleTags(exampleSimpleTags);
     setCustomDetails(exampleCustomDetails);
     setNextDetailId(4);
     setImagePreviews([]);
-  };
+  }, []);
 
-  const clearForm = () => {
+  const clearForm = useCallback(() => {
     setProductData(initialProductData);
     setSimpleTags([]);
     setCustomDetails([]);
@@ -726,7 +961,7 @@ export const useProductForm = (initialProduct = null) => {
     setNextDetailId(1);
     setImagePreviews([]);
     setShowClearFormModal(false);
-  };
+  }, []);
 
   const handleGoToDashboard = () => {
     setShowSuccessModal(false);
@@ -823,6 +1058,7 @@ export const useProductForm = (initialProduct = null) => {
     
     // Otros
     fieldErrors,
+    setFieldErrors,
     handleGoToDashboard,
     handleAddAnotherProduct,
     handleCloseSecurityModal,

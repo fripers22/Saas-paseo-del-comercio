@@ -90,7 +90,6 @@ export async function syncUserWithDatabase(clerkUser) {
   }
 
   try {
-    console.log('🔄 Sincronizando usuario con Clerk ID:', clerkUser.id);
 
     const userData = transformClerkUserData(clerkUser);
 
@@ -104,22 +103,19 @@ export async function syncUserWithDatabase(clerkUser) {
     });
 
     if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message || 'Error sincronizando usuario');
+      // Retornar objeto usuario básico de Clerk para que la app continúe
+      return {
+        clerk_user_id: clerkUser.id,
+        nombre_completo: clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim(),
+        email: clerkUser.primaryEmailAddress?.emailAddress
+      };
     }
 
     const { usuario, isNewUser } = await response.json();
-    
-    if (isNewUser) {
-      console.log('✅ Usuario creado exitosamente con rol "cliente":', usuario.id);
-    } else {
-      console.log('✅ Usuario actualizado, último login registrado');
-    }
 
     return usuario;
 
   } catch (error) {
-    console.error('❌ Error sincronizando usuario:', error);
     throw error;
   }
 }
@@ -149,7 +145,6 @@ export async function getAuthenticatedUserData(clerkUserId) {
     return usuario;
 
   } catch (error) {
-    console.error('❌ Error obteniendo datos de usuario:', error);
     return null;
   }
 }
@@ -158,7 +153,7 @@ export async function getAuthenticatedUserData(clerkUserId) {
  * Verifica si el usuario tiene un rol específico
  * 
  * @param {string} clerkUserId - ID de usuario de Clerk
- * @param {string} roleName - Nombre del rol ('admin', 'propietario', 'cliente')
+ * @param {string} roleName - Nombre del rol ('cliente')
  * @returns {Promise<boolean>}
  */
 export async function hasRole(clerkUserId, roleName) {
@@ -167,7 +162,6 @@ export async function hasRole(clerkUserId, roleName) {
     if (!userData) return false;
     return userData.rol === roleName;
   } catch (error) {
-    console.error('❌ Error verificando rol:', error);
     return false;
   }
 }

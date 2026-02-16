@@ -714,9 +714,9 @@ body:has(.product-modal-overlay) .global-header {
   padding: calc(14px * var(--modal-zoom)) calc(28px * var(--modal-zoom)) !important;
 }
 
-/* Título principal del rating (5.0) */
+/* Título principal del producto */
 .product-modal-content .product-info h2 {
-  font-size: calc(48px * var(--modal-zoom)) !important;
+  font-size: calc(30px * var(--modal-zoom)) !important;
 }
 
 /* Texto "1 reseña", "4 reseñas", etc */
@@ -984,6 +984,46 @@ body:has(.product-modal-overlay) .global-header {
   color: #d1d5db;
 }
 
+/* Galería de imágenes de la reseña */
+.review-images-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+[data-theme="dark"] .review-images-gallery {
+  border-top-color: #444;
+}
+
+.review-image-wrapper {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f8f9fa;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .review-image-wrapper {
+  background: #1a1a1a;
+}
+
+.review-image-wrapper:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.review-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 /* ========== ACCIONES ========== */
 .product-modal-actions {
   display: flex;
@@ -1071,7 +1111,7 @@ body:has(.product-modal-overlay) .global-header {
 }
 
 /* ========== RESPONSIVE ========== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .product-modal-overlay {
     padding: 20px;
   }
@@ -1102,7 +1142,7 @@ body:has(.product-modal-overlay) .global-header {
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .product-modal-overlay {
     padding: 0.5rem;
   }

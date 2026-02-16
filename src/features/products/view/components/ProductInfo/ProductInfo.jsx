@@ -20,6 +20,9 @@ import React from 'react';
 import { useRouter } from 'next/router';
 import { useUser } from '@clerk/nextjs';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
+import { useTracking } from '@/shared/hooks/useTracking';
+import { useToast } from '@/shared/components/Toast/Toast';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 import * as TablerIcons from '@tabler/icons-react';
 // CSS importado en _app.jsx
 
@@ -82,17 +85,15 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   const { isDark } = useTheme();
   const router = useRouter();
   const { user, isSignedIn, isLoaded } = useUser();
+  const { trackContact, trackShare, trackInstagram, trackFacebook } = useTracking();
+  const toast = useToast();
   
-  if (!product) {
-    return (
-      <div className="product-info">
-        <div className="product-info-placeholder">
-          <h2>Información del Producto</h2>
-          <p>No hay información disponible</p>
-        </div>
-      </div>
-    );
-  }
+  // Estado para el botón de compartir
+  const [copied, setCopied] = React.useState(false);
+  
+if (!product || !product.id) {
+  return null;
+}
 
   // Soportar ambas nomenclaturas (camelCase y snake_case)
   const {
@@ -121,14 +122,32 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
     etiquetas = [],
     tienda
   } = product;
+
+  // ✅ Validación suavizada: advertir pero continuar renderizando
+  if (!showOnlyBasicInfo) {
+    if (
+      (!nombre_producto && !name) ||
+      (precio_base === undefined && price === undefined) ||
+      (cantidad === undefined && stock === undefined)
+    ) {
+      console.warn('⚠️ ProductInfo: Datos incompletos - renderizando con valores por defecto', {
+        hasNombre: !!(nombre_producto || name),
+        hasPrecio: precio_base !== undefined || price !== undefined,
+        hasCantidad: cantidad !== undefined || stock !== undefined
+      });
+      // Continuar con renderizado en lugar de return null
+    }
+  }
+
   
   // Usar la nomenclatura disponible (prioridad a snake_case)
   const productName = nombre_producto || name || 'Producto sin nombre';
   const productDescription = descripcion || description || '';
-  const productPrice = precio_base || price || 0;
+  const productPrice = Number(precio_base || price || 0);
   const productOriginalPrice = precio_original || originalPrice || null;
   const productDiscount = descuento || discount || 0;
-  const productStock = cantidad !== undefined ? cantidad : (stock !== undefined ? stock : 0);
+const productStock = cantidad ?? stock ?? null;
+
   const productStatus = estado || 'PUBLICADO';
   const productRating = calificacion_promedio || rating || 0;
   const productReviewCount = total_valoraciones || reviewCount || 0;
@@ -161,12 +180,42 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   });
   const [hoverRating, setHoverRating] = React.useState(0);
   const [imagePreview, setImagePreview] = React.useState([]);
+  const [existingImages, setExistingImages] = React.useState([]); // URLs de imágenes existentes en BD
+  
+  // Estado para controlar visibilidad de redes sociales (solo desktop)
+  const [showSocial, setShowSocial] = React.useState(true);
+  const [isDesktop, setIsDesktop] = React.useState(false);
   
   // Estado para modal de imágenes
   const [showImageModal, setShowImageModal] = React.useState(false);
   const [currentImageGallery, setCurrentImageGallery] = React.useState([]);
   const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
 
+  // Detectar si es desktop y configurar auto-ocultado de redes sociales
+  React.useEffect(() => {
+    const checkIfDesktop = () => {
+      const desktop = window.innerWidth >= 1024;
+      setIsDesktop(desktop);
+      return desktop;
+    };
+    
+    const desktop = checkIfDesktop();
+    window.addEventListener('resize', checkIfDesktop);
+    
+    // Auto-ocultar redes sociales después de 5 segundos (solo desktop)
+    let timer;
+    if (desktop) {
+      timer = setTimeout(() => {
+        setShowSocial(false);
+      }, 5000);
+    }
+    
+    return () => {
+      window.removeEventListener('resize', checkIfDesktop);
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
+  
   // Cargar reseñas al montar el componente
   React.useEffect(() => {
     if (product?.id) {
@@ -200,8 +249,9 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
           setExistingReviewId(data.review.id);
           setHasReviewed(true);
           
-          // Si hay imágenes existentes, mostrarlas como preview (URLs)
+          // Si hay imágenes existentes, guardarlas y mostrarlas
           if (data.review.imagenes && data.review.imagenes.length > 0) {
+            setExistingImages(data.review.imagenes); // Guardar URLs existentes
             setImagePreview(data.review.imagenes);
           }
         }
@@ -231,13 +281,12 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
 
   // Formatear precio en pesos colombianos
   const formatPrice = (price) => {
-    if (!price) return '$0';
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
+    if (!price) return '$0 COP';
+    const formatted = new Intl.NumberFormat('es-CO', {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(price);
+    return `$${formatted} COP`;
   };
 
   // Determinar disponibilidad
@@ -246,18 +295,18 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
   const isOutOfStock = productStock === 0 || productStatus === 'AGOTADO';
 
   // Renderizar estrellas de calificación
-  const renderStars = (rating) => {
+  const renderStars = (rating, size = 20) => {
     const stars = [];
     const fullStars = Math.floor(rating);
     const hasHalfStar = rating % 1 >= 0.5;
 
     for (let i = 0; i < 5; i++) {
       if (i < fullStars) {
-        stars.push(<span key={i} style={{ fontSize: '20px', color: '#FFD700' }}>★</span>);
+        stars.push(<span key={i} style={{ fontSize: `${size}px`, color: '#FFD700' }}>★</span>);
       } else if (i === fullStars && hasHalfStar) {
-        stars.push(<span key={i} style={{ fontSize: '20px', color: '#FFD700' }}>★</span>);
+        stars.push(<span key={i} style={{ fontSize: `${size}px`, color: '#FFD700' }}>★</span>);
       } else {
-        stars.push(<span key={i} style={{ fontSize: '20px', color: '#d1d5db' }}>☆</span>);
+        stars.push(<span key={i} style={{ fontSize: `${size}px`, color: '#d1d5db' }}>☆</span>);
       }
     }
     return stars;
@@ -307,6 +356,9 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
       formData.append('nombre_usuario', user.fullName || user.firstName || 'Usuario');
       formData.append('calificacion', reviewForm.rating);
       formData.append('comentario', reviewForm.comment);
+      
+      // Enviar URLs de imágenes existentes que se mantienen
+      formData.append('existing_images', JSON.stringify(existingImages));
 
       // Agregar imágenes si existen
       reviewForm.images.forEach((image, index) => {
@@ -325,7 +377,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
           ? '¡Reseña actualizada correctamente!' 
           : '¡Gracias por tu reseña! Ha sido enviada correctamente.';
         
-        alert(successMessage);
+        toast.success(successMessage, 5000);
         
         // Recargar reseñas y reseña del usuario
         await loadReviews();
@@ -333,11 +385,11 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
           await loadUserExistingReview();
         }
       } else {
-        alert(data.error || 'Error al enviar la reseña. Intenta nuevamente.');
+        toast.error(data.error || 'Error al enviar la reseña. Intenta nuevamente.', 5000);
       }
     } catch (error) {
       console.error('Error al enviar reseña:', error);
-      alert('Error al conectar con el servidor. Intenta nuevamente.');
+      toast.error('Error al conectar con el servidor. Intenta nuevamente.', 5000);
     } finally {
       setSubmittingReview(false);
     }
@@ -365,10 +417,23 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
 
   // Eliminar imagen
   const handleRemoveImage = (index) => {
-    const newImages = reviewForm.images.filter((_, i) => i !== index);
-    const newPreviews = imagePreview.filter((_, i) => i !== index);
+    const imageToRemove = imagePreview[index];
     
-    setReviewForm({ ...reviewForm, images: newImages });
+    // Verificar si es una imagen existente (URL) o nueva (blob)
+    const isExistingImage = existingImages.includes(imageToRemove);
+    
+    if (isExistingImage) {
+      // Remover de existingImages
+      setExistingImages(existingImages.filter(img => img !== imageToRemove));
+    } else {
+      // Es una imagen nueva (archivo), calcular índice correcto en el array de archivos
+      const newImageIndex = index - existingImages.length;
+      const newImages = reviewForm.images.filter((_, i) => i !== newImageIndex);
+      setReviewForm({ ...reviewForm, images: newImages });
+    }
+    
+    // Remover del preview
+    const newPreviews = imagePreview.filter((_, i) => i !== index);
     setImagePreview(newPreviews);
   };
 
@@ -447,8 +512,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
       }}>
         {/* CONTENEDOR DE INFORMACIÓN RÁPIDA */}
         <div style={{
-          backgroundColor: isDark ? 'var(--color-bg-secondary)' : '#ffffff',
-          padding: '24px',
+          backgroundColor: isDark ? 'transparent' : '#ffffff',
           borderRadius: '0',
           border: 'none',
           boxShadow: 'none',
@@ -459,39 +523,20 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
           color: isDark ? '#ffffff' : 'inherit',
           minHeight: 'fit-content'
         }}>
-          {/* Título y Estado */}
+          {/* Título del Producto */}
           <div style={{ 
-            display: 'flex', 
-            alignItems: 'flex-start', 
-            justifyContent: 'space-between',
-            gap: '16px',
-            marginBottom: '8px' 
+            marginBottom: '8px',
+            width: '100%'
           }}>
             <h2 className="product-info-title" style={{ 
               marginBottom: '0',
-              flex: '1',
-              fontSize: '20px',
               color: isDark ? '#ffffff' : '#1f1f1f',
               lineHeight: '1.3',
-              wordBreak: 'break-word'
+              wordBreak: 'break-word',
+              width: '100%'
             }}>
               {productName}
             </h2>
-            
-            {productStatus && productStatus !== 'PUBLICADO' && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-                <span style={{ 
-                  fontSize: '15px', 
-                  fontWeight: 700, 
-                  color: productStatus === 'AGOTADO' ? '#e53935' : '#6b7280',
-                  backgroundColor: productStatus === 'AGOTADO' ? '#ffecec' : '#f3f4f6',
-                  padding: '8px 16px',
-                  borderRadius: '6px'
-                }}>
-                  {productStatus}
-                </span>
-              </div>
-            )}
           </div>
 
           {/* Precios - Diseño Centrado y Llamativo */}
@@ -500,20 +545,20 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '20px 20px',
-            marginBottom: '20px',
-            marginTop: '12px',
+            padding: '12px 8px',
+            marginBottom: '8px',
+            marginTop: '6px',
             gap: '6px'
           }}>
             {/* Precio Anterior */}
-            {productOriginalPrice && productOriginalPrice > productPrice && (
+          {productOriginalPrice > productPrice && (
               <div style={{ 
                 fontSize: '18px', 
                 color: '#9ca3af',
                 textDecoration: 'line-through',
                 fontWeight: 500
               }}>
-                {formatPrice(productOriginalPrice)}
+                ${Number(productOriginalPrice).toLocaleString('es-CO')} COP
               </div>
             )}
             
@@ -525,18 +570,19 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
               flexWrap: 'wrap',
               justifyContent: 'center'
             }}>
-              {/* Precio Actual */}
-              <div style={{
-                fontSize: '38px',
-                fontWeight: 800,
-                color: isDark ? '#25D366' : '#10b981',
-                letterSpacing: '-1px'
-              }}>
-                {formatPrice(productPrice)}
-              </div>
-              
+              {/* Precio Actual - Siempre visible */}
+<div style={{
+  fontSize: '32px',
+  fontWeight: 800,
+  color: productPrice > 0 ? (isDark ? '#25D366' : '#10b981') : (isDark ? '#9ca3af' : '#6b7280'),
+  fontVariantNumeric: 'tabular-nums',
+}}>
+{productPrice > 0 ? `$${productPrice.toLocaleString('es-CO')} COP` : 'Precio no disponible'}
+</div>
+
               {/* Badge de Descuento */}
-              {productDiscount && productOriginalPrice && productOriginalPrice > productPrice && (
+              {productDiscount > 0 && productOriginalPrice > productPrice && (
+
                 <span style={{
                   fontSize: '14px',
                   fontWeight: 700,
@@ -551,61 +597,83 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
             </div>
           </div>
 
-          {/* Etiqueta de Disponibilidad de stock */}
+          {/* Indicador de stock - Siempre visible */}
           <div style={{
             display: 'flex',
-            flexDirection: 'column',
-            gap: '12px',
-            marginBottom: '20px'
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '10px',
+            marginBottom: '20px',
+            fontWeight: 600,
+            fontSize: '15px',
+            width: '100%',
+            color: productStock === null
+              ? (isDark ? '#9ca3af' : '#6b7280')
+              : isOutOfStock
+              ? '#ef4444'
+              : isLowStock
+              ? '#f59e0b'
+              : '#22c55e'
           }}>
-            {/* Etiqueta Disponibilidad */}
-            <div style={{
+            {/* Icono animado */}
+            <span style={{
+              fontSize: '20px',
               display: 'flex',
               alignItems: 'center',
-              gap: '8px',
-              padding: '12px 18px',
-              borderRadius: '8px',
-              backgroundColor: 'transparent',
-              border: isDark ? '1px solid #ffffff' : '1px solid #000000'
+              animation: isLowStock && productStock !== null ? 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite' : 'none'
             }}>
-              <span style={{
-                fontSize: '15px',
-                fontWeight: 600,
-                color: isOutOfStock ? '#e53935' : (isDark ? '#ffffff' : '#000000'),
-                whiteSpace: 'nowrap'
-              }}>
-                {isOutOfStock ? '❌ Producto agotado' : 
-                 isLowStock ? `⚠️ Solo quedan ${productStock} unidades disponibles` : 
-                 `✅ ${productStock} unidades disponibles`}
-              </span>
-            </div>
+              {productStock === null ? 'ℹ️' : isOutOfStock ? '❌' : isLowStock ? '⚠️' : '✓'}
+            </span>
+            
+            {/* Texto del stock */}
+            <span>
+              {productStock === null
+                ? 'Stock no disponible'
+                : isOutOfStock 
+                ? 'Producto agotado' 
+                : isLowStock 
+                ? `¡Últimas ${productStock} unidades!`
+                : `${productStock.toLocaleString('es-ES')} unidades disponibles`}
+            </span>
           </div>
+          
+          {/* Animación para stock bajo */}
+          <style jsx>{`
+            @keyframes pulse {
+              0%, 100% {
+                opacity: 1;
+              }
+              50% {
+                opacity: 0.5;
+              }
+            }
+          `}</style>
 
           {/* Rating */}
           {productRating > 0 && (
             <div className="product-info-rating" style={{ 
-              marginTop: '16px', 
+              marginTop: '0px', 
               marginBottom: '0px',
               display: 'flex', 
               justifyContent: 'center',
-              padding: '12px',
+              padding: '0px',
               backgroundColor: 'transparent',
               borderRadius: '8px',
               border: 'none'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {renderStars(productRating)}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                {renderStars(productRating, 18)}
                 <span style={{ 
-                  fontSize: '17px', 
+                  fontSize: '15px', 
                   fontWeight: 700, 
-                  marginLeft: '5px',
+                  marginLeft: '4px',
                   color: isDark ? '#ffffff' : '#1f2937'
                 }}>
                   {productRating.toFixed(1)}
                 </span>
                 {productReviewCount > 0 && (
                   <span style={{ 
-                    fontSize: '14px', 
+                    fontSize: '13px', 
                     color: isDark ? '#9ca3af' : '#6b7280',
                     fontWeight: 500
                   }}>
@@ -616,16 +684,136 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
             </div>
           )}
 
+          {/* Botón Comprar - Ancho completo */}
+          <button
+            style={{
+              width: '100%',
+              padding: '14px 20px',
+              marginTop: '20px',
+              marginBottom: '12px',
+              backgroundColor: '#25D366',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '8px',
+              fontSize: '15px',
+              fontWeight: 700,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '10px',
+              boxShadow: '0 3px 10px rgba(37, 211, 102, 0.3)',
+              transition: 'all 0.3s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#20BA5A';
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.boxShadow = '0 5px 14px rgba(37, 211, 102, 0.4)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#25D366';
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 3px 10px rgba(37, 211, 102, 0.3)';
+            }}
+           onClick={() => {
+  // Trackear click en WhatsApp
+  trackContact(product?.id, product?.tienda?.id || storeRedesSociales?.id);
+
+  const raw = storeRedesSociales?.whatsapp || '';
+
+  // Extrae SOLO el número aunque venga como link, texto, wa.me, etc
+  const match = raw.match(/(\d{10,15})/);
+  const phoneNumber = match ? match[1] : null;
+
+  if (!phoneNumber) {
+    toast.error('La tienda no tiene WhatsApp configurado correctamente');
+    return;
+  }
+
+  const message = encodeURIComponent(`Hola, quiero comprar: ${productName}`);
+  window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
+}}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+            </svg>
+            <span>Comprar</span>
+          </button>
+
+          {/* Botón Compartir */}
+          <button
+            style={{
+              width: '100%',
+              padding: '4px 0',
+              marginBottom: '4px',
+              backgroundColor: 'transparent',
+              color: isDark ? '#60a5fa' : '#3b82f6',
+              border: 'none',
+              borderRadius: '0',
+              fontSize: '15px',
+              fontWeight: 500,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transition: 'all 0.3s ease',
+              textDecoration: 'none'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.textDecoration = 'underline';
+              e.currentTarget.style.color = isDark ? '#93c5fd' : '#2563eb';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.textDecoration = 'none';
+              e.currentTarget.style.color = isDark ? '#60a5fa' : '#3b82f6';
+            }}
+            onClick={async () => {
+              // Trackear compartir producto
+              trackShare(product?.id, product?.tienda?.id || storeId);
+
+              // Generar URL única del producto para compartir
+              const productUrl = `${window.location.origin}/producto/${product.id}`;
+              try {
+                // Método moderno usando Clipboard API
+                await navigator.clipboard.writeText(productUrl);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000); // Ocultar confirmación después de 2s
+              } catch (err) {
+                // Fallback para navegadores que no soportan Clipboard API
+                const textArea = document.createElement("textarea");
+                textArea.value = productUrl;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy"); // Método legacy
+                document.body.removeChild(textArea);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }
+            }}
+          >
+            <span>{copied ? 'Enlace copiado' : 'Compartir producto'}</span>
+          </button>
+
           {/* Tarjeta de Tienda con Redes Sociales */}
           <div 
             className="product-store-social-container"
             style={{
-              marginTop: '20px',
+              marginTop: '0px',
               backgroundColor: 'transparent',
               border: 'none',
               borderRadius: '12px',
               padding: '20px',
               boxShadow: 'none'
+            }}
+            onMouseEnter={() => {
+              if (isDesktop) {
+                setShowSocial(true);
+              }
+            }}
+            onMouseLeave={() => {
+              if (isDesktop) {
+                setShowSocial(false);
+              }
             }}
           >
             {/* Header con Logo y Nombre de Tienda - Clickeable */}
@@ -666,31 +854,32 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                 height: '60px',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'flex-start',
-                backgroundColor: isDark ? '#374151' : '#f3f4f6',
-                borderRadius: '8px',
-                padding: '8px'
+                justifyContent: 'center',
+                backgroundColor: 'transparent',
+                borderRadius: '50%',
+                padding: '0'
               }}>
                 <div style={{
                   width: '44px',
                   height: '44px',
                   borderRadius: '50%',
-                  backgroundColor: '#ffffff',
+                  backgroundColor: 'transparent',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   overflow: 'hidden',
-                  padding: '4px'
+                  padding: '0'
                 }}>
                   {/* Logo de la Tienda */}
                   {storeLogo ? (
                     <img 
-                      src={storeLogo} 
+                      src={selectBestImageUrl(storeLogo, 'thumb')}
                       alt={storeName}
                       style={{
                         width: '100%',
                         height: '100%',
-                        objectFit: 'contain'
+                        objectFit: 'cover',
+                        borderRadius: '50%'
                       }}
                       onError={(e) => {
                         console.error('[ProductInfo] Error al cargar logo de tienda:', storeLogo);
@@ -726,7 +915,9 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                         justifyContent: 'center',
                         fontSize: '20px',
                         fontWeight: 'bold',
-                        color: '#8b5cf6'
+                        color: '#8b5cf6',
+                        borderRadius: '50%',
+                        backgroundColor: isDark ? 'rgba(139, 92, 246, 0.1)' : 'rgba(139, 92, 246, 0.1)'
                       }}
                     >
                       {storeName.charAt(0).toUpperCase()}
@@ -736,16 +927,19 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
               </div>
               
               {/* Nombre de la Tienda */}
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: 1, overflow: 'hidden' }}>
                 <h3 style={{
                   margin: 0,
                   fontSize: '20px',
                   fontWeight: 800,
                   color: '#ffffff',
                   fontFamily: '"Poppins", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-                  letterSpacing: '-0.02em'
+                  letterSpacing: '-0.02em',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis'
                 }}>
-                  {storeName}
+                  {storeName.length > 9 ? `${storeName.substring(0, 9)}...` : storeName}
                 </h3>
               </div>
               
@@ -763,187 +957,160 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
               </div>
             </div>
 
-            {/* Botón Comprar - Ancho completo */}
-            <button
-              style={{
-                width: '100%',
-                padding: '14px 20px',
-                marginBottom: '12px',
-                backgroundColor: '#25D366',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '8px',
-                fontSize: '15px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '10px',
-                boxShadow: '0 3px 10px rgba(37, 211, 102, 0.3)',
-                transition: 'all 0.3s ease'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#20BA5A';
-                e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = '0 5px 14px rgba(37, 211, 102, 0.4)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#25D366';
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 3px 10px rgba(37, 211, 102, 0.3)';
-              }}
-              onClick={() => {
-                const phoneNumber = '573001234567';
-                const message = encodeURIComponent(`Hola, quiero comprar: ${productName}`);
-                window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
-              }}
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
-              </svg>
-              <span>Comprar</span>
-            </button>
-
             {/* Texto Síguenos en redes sociales */}
-            <p style={{
-              margin: 0,
-              fontSize: '13px',
-              color: isDark ? '#9ca3af' : '#6b7280',
-              textAlign: 'center',
-              marginBottom: '12px'
-            }}>
-              Síguenos en redes sociales
-            </p>
-
-            {/* Botones de Redes Sociales */}
             <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: '10px'
+              height: isDesktop ? '120px' : 'auto',
+              overflow: 'hidden',
+              paddingBottom: '16px'
             }}>
+              <p style={{
+                margin: 0,
+                fontSize: '13px',
+                color: isDark ? '#9ca3af' : '#6b7280',
+                textAlign: 'center',
+                marginBottom: '12px'
+              }}>
+                Síguenos en redes sociales
+              </p>
+
+              {/* Botones de Redes Sociales - Solo activas */}
+              <div style={{
+                display: 'flex',
+                gap: '16px',
+                justifyContent: 'center',
+                alignItems: 'center',
+                padding: '8px 0'
+              }}>
               {/* Botón Instagram */}
               {storeRedesSociales?.instagram && (
-              <button
+              <a
+                href={(() => {
+                  const ig = storeRedesSociales.instagram;
+                  if (ig.startsWith('http://') || ig.startsWith('https://')) {
+                    return ig;
+                  }
+                  return `https://instagram.com/${ig.replace('@', '')}`;
+                })()}
+                onClick={() => {
+                  trackInstagram(product?.id, product?.tienda?.id);
+                }}
+                target="_blank"
+                rel="noopener noreferrer"
                 style={{
-                  padding: '12px',
-                  background: 'linear-gradient(45deg, #F58529, #DD2A7B, #8134AF, #515BD4)',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '8px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
+                  width: '44px',
+                  height: '44px',
+                  borderRadius: '50%',
+                  background: 'transparent',
                   display: 'flex',
-                  flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '6px',
-                  boxShadow: '0 2px 8px rgba(221, 42, 123, 0.3)',
-                  transition: 'all 0.3s ease'
+                  transition: 'all 0.3s ease',
+                  cursor: 'pointer',
+                  border: 'none',
+                  padding: 0
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(221, 42, 123, 0.4)';
+                  e.currentTarget.style.transform = 'scale(1.15)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(221, 42, 123, 0.3)';
-                }}
-                onClick={() => {
-                  window.open(storeRedesSociales.instagram, '_blank');
+                  e.currentTarget.style.transform = 'scale(1)';
                 }}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"/>
-                </svg>
-                <span>Instagram</span>
-              </button>
+                <img 
+                  src="/assets/redes_sociales/instagram.png" 
+                  alt="Instagram" 
+                  style={{ width: '100%', height: '100%', borderRadius: '50%' }} 
+                />
+              </a>
               )}
 
               {/* Botón Facebook */}
               {storeRedesSociales?.facebook && (
-              <button
+              <a
+                href={(() => {
+                  const fb = storeRedesSociales.facebook;
+                  if (fb.startsWith('http://') || fb.startsWith('https://')) {
+                    return fb;
+                  }
+                  return `https://facebook.com/${fb}`;
+                })()}
+                onClick={() => {
+                  trackFacebook(product?.id, product?.tienda?.id);
+                }}
+                target="_blank"
+                rel="noopener noreferrer"
                 style={{
-                  padding: '12px',
-                  backgroundColor: '#1877F2',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '8px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
+                  width: '44px',
+                  height: '44px',
+                  borderRadius: '50%',
+                  background: 'transparent',
                   display: 'flex',
-                  flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '6px',
-                  boxShadow: '0 2px 8px rgba(24, 119, 242, 0.3)',
-                  transition: 'all 0.3s ease'
+                  transition: 'all 0.3s ease',
+                  cursor: 'pointer',
+                  border: 'none',
+                  padding: 0
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#1564C0';
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(24, 119, 242, 0.4)';
+                  e.currentTarget.style.transform = 'scale(1.15)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#1877F2';
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(24, 119, 242, 0.3)';
-                }}
-                onClick={() => {
-                  window.open(storeRedesSociales.facebook, '_blank');
+                  e.currentTarget.style.transform = 'scale(1)';
                 }}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                </svg>
-                <span>Facebook</span>
-              </button>
+                <img 
+                  src="/assets/redes_sociales/facebook.png" 
+                  alt="Facebook" 
+                  style={{ width: '100%', height: '100%', borderRadius: '50%' }} 
+                />
+              </a>
               )}
 
               {/* Botón TikTok */}
               {storeRedesSociales?.tiktok && (
-              <button
+              <a
+                href={(() => {
+                  const tk = storeRedesSociales.tiktok;
+                  if (tk.startsWith('http://') || tk.startsWith('https://')) {
+                    return tk;
+                  }
+                  return `https://tiktok.com/@${tk.replace('@', '')}`;
+                })()}
+                target="_blank"
+                rel="noopener noreferrer"
                 style={{
-                  padding: '12px',
-                  backgroundColor: '#000000',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '8px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
+                  width: '44px',
+                  height: '44px',
+                  borderRadius: '50%',
+                  background: 'transparent',
                   display: 'flex',
-                  flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '6px',
-                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
-                  transition: 'all 0.3s ease'
+                  transition: 'all 0.3s ease',
+                  cursor: 'pointer',
+                  border: 'none',
+                  padding: 0
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#1a1a1a';
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.4)';
+                  e.currentTarget.style.transform = 'scale(1.15)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#000000';
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.3)';
-                }}
-                onClick={() => {
-                  window.open(storeRedesSociales.tiktok, '_blank');
+                  e.currentTarget.style.transform = 'scale(1)';
                 }}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
-                </svg>
-                <span>TikTok</span>
-              </button>
+                <img 
+                  src="/assets/redes_sociales/tiktok.png" 
+                  alt="TikTok" 
+                  style={{ width: '100%', height: '100%', borderRadius: '50%' }} 
+                />
+              </a>
               )}
+              </div>
             </div>
           </div>
+
+          {/* Tabs de Información y Reseñas */}
         </div>
       </div>
     );
@@ -1006,7 +1173,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
           </div>
 
           {/* Contenido de Tabs */}
-          <div className="product-info-tabs-content" style={{ padding: '32px' }}>
+          <div className="product-info-tabs-content" style={{ padding: '15px' }}>
             {/* Tab: Información del Producto */}
             {activeTab === 'informacion' && (
             <div style={{ 
@@ -1016,7 +1183,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
             }}>
               {/* Descripción */}
               {descripcion && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1033,7 +1200,10 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                     fontSize: '17px', 
                     lineHeight: '1.8', 
                     color: isDark ? '#e5e7eb' : '#374151',
-                    margin: 0
+                    margin: 0,
+                    wordWrap: 'break-word',
+                    overflowWrap: 'break-word',
+                    wordBreak: 'break-word'
                   }}>
                     {productDescription}
                   </p>
@@ -1042,7 +1212,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
 
               {/* Especificaciones */}
               {detalles_adicionales && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1066,7 +1236,10 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                       lineHeight: '1.9', 
                       color: isDark ? '#d1d5db' : '#4b5563',
                       margin: 0,
-                      whiteSpace: 'pre-line'
+                      whiteSpace: 'pre-line',
+                      wordWrap: 'break-word',
+                      overflowWrap: 'break-word',
+                      wordBreak: 'break-word'
                     }}>
                       {detalles_adicionales}
                     </p>
@@ -1076,7 +1249,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
               
               {/* Información Destacada - Todas las etiquetas */}
               {simpleTags && simpleTags.length > 0 && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1110,34 +1283,46 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '0.5rem',
-                            backgroundColor: isDark ? '#374151' : '#f3f4f6',
-                            color: isDark ? '#e5e7eb' : '#374151',
-                            padding: '0.5rem 1rem',
-                            borderRadius: '20px',
-                            fontSize: '0.9rem',
-                            fontWeight: 600,
-                            border: `2px solid ${isDark ? '#4b5563' : '#e5e7eb'}`,
-                            transition: 'all 0.2s ease',
-                            cursor: 'default'
+                            gap: '8px',
+                            background: `linear-gradient(135deg, ${tagColor}15 0%, ${tagColor}25 100%)`,
+                            color: tagColor,
+                            padding: '10px 18px',
+                            borderRadius: '10px',
+                            fontSize: '14px',
+                            fontWeight: 700,
+                            border: `2px solid ${tagColor}40`,
+                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                            cursor: 'default',
+                            boxShadow: `0 2px 8px ${tagColor}20`
                           }}
                           onMouseEnter={(e) => {
-                            e.currentTarget.style.transform = 'translateY(-2px)';
-                            e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+                            e.currentTarget.style.transform = 'translateY(-3px) scale(1.02)';
+                            e.currentTarget.style.boxShadow = `0 6px 20px ${tagColor}35`;
+                            e.currentTarget.style.borderColor = `${tagColor}70`;
                           }}
                           onMouseLeave={(e) => {
-                            e.currentTarget.style.transform = 'translateY(0)';
-                            e.currentTarget.style.boxShadow = 'none';
+                            e.currentTarget.style.transform = 'translateY(0) scale(1)';
+                            e.currentTarget.style.boxShadow = `0 2px 8px ${tagColor}20`;
+                            e.currentTarget.style.borderColor = `${tagColor}40`;
                           }}
                         >
                           <IconComponent 
-                            size={18} 
+                            size={20} 
                             style={{ 
                               flexShrink: 0,
-                              color: tagColor
+                              color: tagColor,
+                              strokeWidth: 2.5
                             }} 
                           />
-                          <span style={{ lineHeight: 1 }}>{tag.content}</span>
+                          <span style={{ 
+                            lineHeight: 1,
+                            maxWidth: '100%',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap'
+                          }}>
+                            {tag.content.length > 40 ? `${tag.content.substring(0, 40)}...` : tag.content}
+                          </span>
                         </span>
                       );
                     })}
@@ -1147,7 +1332,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
 
               {/* Detalles Adicionales */}
               {customDetails && customDetails.length > 0 && (
-                <div>
+                <div className="product-info-section">
                   <h3 style={{ 
                     fontSize: '22px', 
                     fontWeight: 700, 
@@ -1187,7 +1372,11 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                             margin: 0, 
                             fontSize: '19px', 
                             fontWeight: 600,
-                            color: isDark ? '#ffffff' : '#1f2937'
+                            color: isDark ? '#ffffff' : '#1f2937',
+                            wordWrap: 'break-word',
+                            overflowWrap: 'break-word',
+                            wordBreak: 'break-word',
+                            maxWidth: '100%'
                           }}>
                             {detail.title || detail.label || 'Característica'}
                           </h4>
@@ -1197,7 +1386,11 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                           fontSize: '16px', 
                           lineHeight: '1.8', 
                           color: isDark ? '#9ca3af' : '#6b7280',
-                          paddingLeft: '40px'
+                          paddingLeft: '40px',
+                          wordWrap: 'break-word',
+                          overflowWrap: 'break-word',
+                          wordBreak: 'break-word',
+                          maxWidth: '100%'
                         }}>
                           {detail.description || detail.value || ''}
                         </p>
@@ -1219,7 +1412,7 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
               {/* Contenedor Superior: Estadísticas + Formulario */}
               <div className="product-reviews-grid" style={{
                 display: 'grid',
-                gridTemplateColumns: '700px 600px',
+                gridTemplateColumns: '1fr 1fr',
                 gap: '32px'
               }}>
                 {/* Subcontenedor 1: Resumen de Calificaciones */}
@@ -1291,7 +1484,8 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                   borderRadius: '12px',
                   padding: '20px',
                   height: 'auto',
-                  maxHeight: '530px'
+                  maxHeight: 'none',
+                  overflowY: 'auto'
                 }}>
                   <h4 style={{
                     fontSize: '18px',
@@ -1370,9 +1564,14 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                         </label>
                         <textarea
                           value={reviewForm.comment}
-                          onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
+                          onChange={(e) => {
+                            if (e.target.value.length <= 500) {
+                              setReviewForm({ ...reviewForm, comment: e.target.value });
+                            }
+                          }}
                           placeholder="Cuéntanos sobre tu experiencia con este producto..."
                           rows={4}
+                          maxLength={500}
                           style={{
                             width: '100%',
                             padding: '10px 14px',
@@ -1396,6 +1595,14 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                           onFocus={(e) => e.target.style.borderColor = '#10b981'}
                           onBlur={(e) => e.target.style.borderColor = isDark ? '#374151' : '#d1d5db'}
                         />
+                        <div style={{
+                          fontSize: '12px',
+                          color: isDark ? '#9ca3af' : '#6b7280',
+                          marginTop: '4px',
+                          textAlign: 'right'
+                        }}>
+                          {reviewForm.comment.length} / 500 caracteres
+                        </div>
                       </div>
 
                       {/* Subir Imágenes */}
@@ -1612,7 +1819,16 @@ export function ProductInfo({ product, showOnlyBasicInfo = false, showOnlyTabs =
                             })}
                           </div>
                         </div>
-                        <p style={{ fontSize: '14px', lineHeight: '1.6', color: isDark ? '#d1d5db' : '#4b5563', margin: 0, marginBottom: '12px' }}>
+                        <p style={{ 
+                          fontSize: '14px', 
+                          lineHeight: '1.6', 
+                          color: isDark ? '#d1d5db' : '#4b5563', 
+                          margin: 0, 
+                          marginBottom: '12px',
+                          wordWrap: 'break-word',
+                          overflowWrap: 'break-word',
+                          wordBreak: 'break-word'
+                        }}>
                           {review.comentario}
                         </p>
                         

@@ -73,8 +73,14 @@ export default async function handler(req, res) {
       size: fileBuffer.length
     };
 
-    // PASO 1: Subir a Contabo
-    const uploadResult = await imageStorageService.uploadImage(fileObject, folder);
+    const metadata = JSON.parse(metadataStr);
+
+    // PASO 1: Subir a Contabo con variantes
+    const uploadResult = await imageStorageService.uploadImageWithVariants(fileObject, folder, {
+      tipoImagen: metadata.tipo || 'principal',
+      fileName,
+      mimeType
+    });
 
     if (!uploadResult.success) {
       return res.status(500).json({
@@ -84,7 +90,6 @@ export default async function handler(req, res) {
     }
 
     // PASO 2: Guardar en Supabase
-    const metadata = JSON.parse(metadataStr);
     
     // Determinar tabla según carpeta
     const tableMap = {
@@ -102,6 +107,10 @@ export default async function handler(req, res) {
       return res.status(200).json({
         success: true,
         url: uploadResult.url,
+        url_thumb: uploadResult.variants?.thumb?.url || null,
+        url_medium: uploadResult.variants?.medium?.url || null,
+        url_large: uploadResult.variants?.large?.url || null,
+        variantes: uploadResult.variants || null,
         contabo: uploadResult,
         supabase: null,
         message: 'Imagen subida a Contabo (sin guardar en Supabase por falta de id_ubicacion)'
@@ -112,6 +121,10 @@ export default async function handler(req, res) {
     const insertData = {
       id_ubicacion: metadata.id_ubicacion,
       url_imagen: uploadResult.url,
+      url_thumb: uploadResult.variants?.thumb?.url || null,
+      url_medium: uploadResult.variants?.medium?.url || null,
+      url_large: uploadResult.variants?.large?.url || null,
+      variantes: uploadResult.variants || null,
       tipo_imagen: metadata.tipo || 'principal',
       orden: metadata.orden || 1,
       activa: metadata.activa !== undefined ? metadata.activa : true,
@@ -137,6 +150,10 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       url: uploadResult.url,
+      url_thumb: uploadResult.variants?.thumb?.url || null,
+      url_medium: uploadResult.variants?.medium?.url || null,
+      url_large: uploadResult.variants?.large?.url || null,
+      variantes: uploadResult.variants || null,
       contabo: uploadResult,
       supabase: data,
       message: 'Imagen subida y guardada exitosamente'

@@ -1,0 +1,470 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+/* ============================================
+   LOADING STATE - Spinner y barra de progreso
+   ============================================ */
+
+.loadingContainer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--color-bg-primary);
+  gap: var(--space-5);
+  z-index: 9999;
+}
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--color-border-primary);
+  border-top-color: var(--color-accent-primary);
+  border-radius: var(--radius-full);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loadingText {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+  margin: 0;
+}
+
+.progressBar {
+  width: 240px;
+  height: 4px;
+  background-color: var(--color-bg-tertiary);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background-color: var(--color-accent-primary);
+  transition: width 0.3s ease;
+  border-radius: var(--radius-full);
+}
+
+.retryButton {
+  padding: var(--space-3) var(--space-5);
+  background-color: var(--color-error);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.retryButton:hover {
+  background-color: #c41620;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ============================================
+   INTRO CONTAINER - Layout principal
+   ============================================ */
+
+.introContainer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--color-bg-primary);
+  overflow: hidden;
+  z-index: 9999;
+}
+
+/* ============================================
+   3D PERSPECTIVE - Contenedor de imágenes
+   ============================================ */
+
+.perspectiveContainer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 1200px;
+  perspective-origin: center;
+  overflow: hidden;
+}
+
+.imageWrapper {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  height: 100%;
+  max-height: 1000px;
+  transform-style: preserve-3d;
+}
+
+/* Animación de entrada: fade-in rápido desde arriba (0.5s) */
+.imageWrapper {
+  animation: fadeInDown 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Estado de transición: fade-out lento hacia abajo (2s) */
+.imageWrapper.transitioning {
+  animation: fadeOutDown 2s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeOutDown {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+}
+
+.introImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ============================================
+   INDICATORS - Puntos de progreso
+   ============================================ */
+
+.indicators {
+  position: absolute;
+  bottom: 160px;
+  display: flex;
+  gap: var(--space-3);
+  z-index: 10;
+}
+
+.indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-border-secondary);
+  transition: all 0.3s ease;
+}
+
+.indicatorActive {
+  background-color: var(--color-accent-primary);
+  transform: scale(1.3);
+}
+
+/* ============================================
+   BUTTON CONTAINER - Contenedor de botón + GIF
+   ============================================ */
+
+.buttonContainer {
+  position: absolute;
+  bottom: 80px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  justify-content: center;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+/* ============================================
+   EXPLORE BUTTON - Botón con animación pulse
+   ============================================ */
+
+.exploreButton {
+  position: relative;
+  padding: var(--space-4) var(--space-6);
+  background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
+  background-size: 300% 300%;
+  color: #000000;
+  border: 2px solid #ffffff;
+  border-radius: var(--radius-lg);
+  font-family: 'Poppins', sans-serif;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.exploreButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4);
+}
+
+.exploreButton:active {
+  transform: translateY(0);
+}
+
+/* ============================================
+   CALENDAR GIF - Fecha animada al lado del botón
+   ============================================ */
+
+.calendarGif {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  background-color: transparent;
+  mix-blend-mode: multiply;
+  filter: contrast(1.2) drop-shadow(0 2px 8px rgba(251, 191, 36, 0.3));
+  transition: all 0.3s ease;
+}
+
+.calendarGif:hover {
+  filter: contrast(1.2) drop-shadow(0 4px 12px rgba(251, 191, 36, 0.4));
+}
+
+[data-theme='dark'] .calendarGif {
+  mix-blend-mode: lighten;
+}
+
+/* Animación pulse */
+.pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.02);
+  }
+}
+
+/* Animación shimmer - Efecto de titiliteo secuencial */
+@keyframes shimmer {
+  0% {
+    box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+  }
+  25% {
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.6), 0 0 30px rgba(251, 191, 36, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(251, 191, 36, 0.8), 0 0 40px rgba(251, 191, 36, 0.5);
+  }
+  75% {
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.6), 0 0 30px rgba(251, 191, 36, 0.4);
+  }
+  100% {
+    box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+  }
+}
+
+
+/* ============================================
+   DESCRIPTION - Etiqueta de perspectiva
+   ============================================ */
+
+.descriptionContainer {
+  position: absolute;
+  top: 60px;
+  background-color: rgba(0, 0, 0, 0.6);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.perspectiveLabel {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: white;
+  text-transform: capitalize;
+  text-align: center;
+}
+
+/* ============================================
+   RESPONSIVE - Ajustes para móvil
+   ============================================ */
+
+/* Estilos base para todos los móviles */
+@media (max-width: 768px) {
+  .imageWrapper {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+  }
+
+  .introImage {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .zoomedImage {
+    transform: scale(1.2);
+  }
+
+  /* Imagen final (sin zoom): alinear al lado derecho para mostrar letrero */
+  .introImage:not(.zoomedImage) {
+    object-position: right center;
+  }
+
+  .indicators {
+    bottom: 140px;
+  }
+
+  .buttonContainer {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .exploreButton {
+    border: none;
+    animation: shimmer 2s ease-in-out infinite;
+  }
+
+  .calendarGif {
+    display: block;
+  }
+
+  .descriptionContainer {
+    top: 40px;
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .perspectiveLabel {
+    font-size: var(--font-size-lg);
+  }
+}
+
+/* Móviles pequeños (iPhone SE, Android pequeños) */
+@media (max-width: 375px) {
+  .buttonContainer {
+    bottom: 130px;
+  }
+
+  .exploreButton {
+    padding: var(--space-3) var(--space-5);
+    font-size: 1.21rem;
+  }
+
+  .calendarGif {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+/* Móviles medianos (iPhone estándar, mayoría Android) */
+@media (min-width: 376px) and (max-width: 414px) {
+  .buttonContainer {
+    bottom: 190px;
+  }
+
+  .exploreButton {
+    padding: var(--space-4) var(--space-6);
+    font-size: 1.2rem;
+  }
+
+  .calendarGif {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+/* Móviles grandes (iPhone Plus/Max, tablets pequeñas) */
+@media (min-width: 415px) and (max-width: 768px) {
+  .buttonContainer {
+    bottom: 210px;
+  }
+
+  .exploreButton {
+    padding: var(--space-4) var(--space-6);
+    font-size: var(--font-size-lg);
+  }
+
+  .calendarGif {
+    width: 70px;
+    height: 70px;
+  }
+}
+
+/* ============================================
+   RESPONSIVE - Ajustes para DESKTOP (pantallas grandes)
+   ============================================ */
+
+@media (min-width: 769px) {
+  .imageWrapper {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+  }
+
+  .introImage {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .zoomedImage {
+    transform: scale(1.2);
+  }
+
+  .buttonContainer {
+    flex-direction: row-reverse;
+    gap: var(--space-6);
+  }
+
+  .exploreButton {
+    border: none;
+    animation: shimmer 2s ease-in-out infinite;
+  }
+
+  .calendarGif {
+    display: block;
+  }
+}
+
+/* ============================================
+   DARK MODE - Ajustes para tema oscuro
+   ============================================ */
+
+[data-theme='dark'] .loadingContainer {
+  background-color: var(--color-bg-primary);
+}
+
+[data-theme='dark'] .spinner {
+  border-color: var(--color-border-primary);
+  border-top-color: var(--color-accent-gold);
+}
+
+[data-theme='dark'] .indicatorActive {
+  background-color: var(--color-accent-gold);
+}

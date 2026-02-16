@@ -11,6 +11,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import { clearContactosCache } from '../../../../shared/utils/cacheInvalidation';
+import { toProxyUrl } from '../../../../shared/utils/imageProxy';
 
 const GestionarContactosPage = () => {
   const router = useRouter();
@@ -29,6 +31,7 @@ const GestionarContactosPage = () => {
   const [iconoFile, setIconoFile] = useState(null);
   const [iconoPreview, setIconoPreview] = useState('');
   const [editingId, setEditingId] = useState(null);
+  const [iconoRemovidoUrl, setIconoRemovidoUrl] = useState(null); // 🗑️ Track icono eliminado manualmente
 
   // Opciones de iconos predefinidos (emojis)
   const iconosPredefinidos = [
@@ -147,10 +150,27 @@ const GestionarContactosPage = () => {
 
     try {
       let iconoUrl = formData.urlIcono;
+      const iconoAnterior = formData.urlIcono; // 🗑️ Guardar referencia al icono anterior
 
       // Si hay archivo de icono, subirlo primero
       if (iconoFile) {
         iconoUrl = await uploadIconoToContabo(iconoFile);
+        
+        // 🗑️ Eliminar icono anterior de Contabo si existe y es una URL válida
+        if (editingId && iconoAnterior && iconoAnterior.includes('contabostorage.com')) {
+          try {
+            console.log('🗑️ [LIMPIAR] Eliminando icono anterior:', iconoAnterior);
+            await fetch('/api/imagenes/delete', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url: iconoAnterior })
+            });
+            console.log('✅ [LIMPIAR] Icono anterior eliminado exitosamente');
+          } catch (deleteError) {
+            console.warn('⚠️ [LIMPIAR] Error eliminando icono anterior (no crítico):', deleteError);
+            // No lanzar error - continuar con la actualización
+          }
+        }
       }
 
       // Crear o actualizar contacto
@@ -182,11 +202,30 @@ const GestionarContactosPage = () => {
             : '✅ Contacto creado exitosamente!' 
         });
         
+        // 🔄 Invalidar caché del footer para que obtenga datos frescos
+        clearContactosCache();
+        
+        // 🗑️ Si el usuario quitó un icono de Contabo manualmente, eliminarlo ahora
+        if (iconoRemovidoUrl) {
+          try {
+            console.log('🗑️ [LIMPIAR] Eliminando icono removido manualmente:', iconoRemovidoUrl);
+            await fetch('/api/imagenes/delete', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url: iconoRemovidoUrl })
+            });
+            console.log('✅ [LIMPIAR] Icono removido eliminado exitosamente');
+          } catch (deleteError) {
+            console.warn('⚠️ [LIMPIAR] Error eliminando icono removido (no crítico):', deleteError);
+          }
+        }
+        
         // Resetear formulario
         setFormData({ nombre: '', valor: '', urlIcono: '' });
         setIconoFile(null);
         setIconoPreview('');
         setEditingId(null);
+        setIconoRemovidoUrl(null); // 🗑️ Reset tracking
 
         // Recargar lista de contactos
         await fetchContactos();
@@ -217,7 +256,13 @@ const GestionarContactosPage = () => {
     });
     setEditingId(contacto.id);
     setIconoFile(null);
-    setIconoPreview('');
+    setIconoRemovidoUrl(null); // 🗑️ Reset tracking al editar
+    // 🔄 Mostrar preview de la imagen existente si es una URL (no emoji)
+    setIconoPreview(
+      contacto.urlIcono && contacto.urlIcono.startsWith('http') 
+        ? contacto.urlIcono 
+        : ''
+    );
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -226,6 +271,7 @@ const GestionarContactosPage = () => {
     setEditingId(null);
     setIconoFile(null);
     setIconoPreview('');
+    setIconoRemovidoUrl(null); // 🗑️ Reset tracking
   };
 
   const handleDelete = async (id) => {
@@ -239,14 +285,18 @@ const GestionarContactosPage = () => {
       const result = await response.json();
 
       if (result.success) {
-        setMessage({ type: 'success', text: '✅ Contacto eliminado' });
+        setMessage({ type: 'success', text: 'Contacto eliminado' });
+        
+        // 🔄 Invalidar caché del footer para que obtenga datos frescos
+        clearContactosCache();
+        
         await fetchContactos();
         setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       } else {
-        setMessage({ type: 'error', text: `❌ Error: ${result.message}` });
+        setMessage({ type: 'error', text: `Error: ${result.message}` });
       }
     } catch (error) {
-      setMessage({ type: 'error', text: `❌ Error: ${error.message}` });
+      setMessage({ type: 'error', text: `Error: ${error.message}` });
     }
   };
 
@@ -335,12 +385,21 @@ const GestionarContactosPage = () => {
             </div>
             {iconoPreview && (
               <div style={styles.imagePreview}>
-                <img src={iconoPreview} alt="Vista previa icono" style={styles.previewImage} />
+                <img 
+                  src={iconoPreview.startsWith('blob:') ? iconoPreview : toProxyUrl(iconoPreview)} 
+                  alt="Vista previa icono" 
+                  style={styles.previewImage} 
+                />
                 <button
                   type="button"
                   onClick={() => {
+                    // 🗑️ Si estamos editando y hay un icono de Contabo, guardarlo para eliminarlo después
+                    if (editingId && formData.urlIcono && formData.urlIcono.includes('contabostorage.com')) {
+                      setIconoRemovidoUrl(formData.urlIcono);
+                    }
                     setIconoFile(null);
                     setIconoPreview('');
+                    setFormData(prev => ({ ...prev, urlIcono: '' }));
                   }}
                   style={styles.removeButton}
                 >
@@ -415,7 +474,7 @@ const GestionarContactosPage = () => {
                         <span style={styles.contactIcon}>{contacto.urlIcono}</span>
                       ) : (
                         <img 
-                          src={contacto.urlIcono} 
+                          src={toProxyUrl(contacto.urlIcono)} 
                           alt={contacto.nombre}
                           style={styles.contactIconImg}
                           onLoad={() => console.log(`✅ [IMG LOADED] Icono de contacto ${contacto.id}`)}

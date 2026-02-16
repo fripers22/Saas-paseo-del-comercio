@@ -40,19 +40,13 @@ export const PlazoletasProvider = ({ children }) => {
     
     setIsLoading(true);
     try {
-      // Si force=true, limpiar cache primero
-      if (force && typeof window !== 'undefined') {
-        localStorage.removeItem('plazoletas_cache');
-      }
-      
-      // ✅ Usar servicio centralizado con cache de 24 horas
+      // ✅ Obtener plazoletas desde servidor (cache gestionado en servidor)
       const dynamicPlazoletas = await getAllPlazoletas();
       
       setPlazoletas(dynamicPlazoletas);
       setHasLoaded(true);
       setError(null);
     } catch (err) {
-      console.error('Error cargando plazoletas:', err);
       setError(err);
     } finally {
       setIsLoading(false);

@@ -142,7 +142,7 @@
 }
 
 /* Tablet */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .categoryPlazaSliderTitle {
     font-size: 1.75rem;
   }
@@ -171,7 +171,7 @@
 }
 
 /* Mobile */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .categoryPlazaSliderSection {
     padding: 3rem 0;
   }
@@ -201,7 +201,7 @@
 }
 
 /* Small mobile */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .categoryPlazaSliderSection {
     padding: 2rem 0;
   }

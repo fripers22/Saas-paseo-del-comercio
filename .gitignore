@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Variables de entorno SENSIBLES
+.env
+.env.local
+.env.production
+.env.production.local
+backend/.env.local
+backend/.env
+
 # Next.js
 /.next/
 /out/
@@ -36,3 +44,8 @@ next-env.d.ts
 # Environment
 .env*.local
 .env
+
+# Archivos de documentación interna (no subir a GitHub)
+AGENTS.md
+NEXTJS16_REACT19_BEST_PRACTICES.md
+output-consola.md

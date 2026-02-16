@@ -13,6 +13,7 @@
  */
 
 import plazoletasService from '../../../backend/supabase/services/plazoletas.service.js';
+import { getCachedPlazoletas } from '../../../backend/node-cache/dataCache.js';
 
 /**
  * Handler principal de la API
@@ -57,7 +58,13 @@ export default async function handler(req, res) {
       tipoUbicacion: tipo_ubicacion || null,
     };
     
-    const plazoletas = await plazoletasService.getPlazoletasWithImages(options);
+    // Usar cache de Node
+    const { data: plazoletas, cacheStatus } = await getCachedPlazoletas(
+      () => plazoletasService.getPlazoletasWithImages(options)
+    );
+
+    // ✅ LOG RESUMEN
+    console.log(`📄 [API/PLAZOLETAS] ${plazoletas.length} plazas devueltas | Cache: ${cacheStatus}`);
 
     // Respuesta exitosa
     return res.status(200).json({
@@ -69,6 +76,7 @@ export default async function handler(req, res) {
         includeImages: options.includeImages,
         onlyActive: options.onlyActive,
         filteredByTipo: !!tipo_ubicacion,
+        cache: cacheStatus,
       }
     });
 

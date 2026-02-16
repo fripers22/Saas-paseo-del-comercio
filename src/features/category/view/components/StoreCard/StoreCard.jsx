@@ -1,4 +1,6 @@
 import { useNavigate } from '../../../../../lib/navigation';
+import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 // CSS importado en _app.jsx
 
 export function StoreCard({ store, isSelected, onClick, categoryType = 'technology' }) {
@@ -28,7 +30,7 @@ export function StoreCard({ store, isSelected, onClick, categoryType = 'technolo
           {store.banner ? (
             <img src={store.banner} alt={`Banner de ${store.name}`} className="store-banner-img" />
           ) : store.image || store.logo ? (
-            <img src={store.image || store.logo} alt={`Logo de ${store.name}`} className="store-logo-img" />
+            <img src={selectBestImageUrl(store.image || store.logo, 'thumb')} alt={`Logo de ${store.name}`} className="store-logo-img" />
           ) : (
             <div className="store-banner-placeholder">
               <span className="store-name-placeholder">{store.name}</span>

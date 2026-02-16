@@ -9,6 +9,7 @@
 import SidebarDashboard from "../components/SidebarDashboard";
 import ProfileImageUploader from "../components/ProfileImageUploader";
 import CategoryFilter from "../components/dashboard/CategoryFilter/CategoryFilter";
+import { CreateProductModal } from "../components/CreateProductModal";
 import { sheinProducts, sheinCategories } from "../../data";
 // CSS importado en _app.jsx
 import React, { useState, useCallback, useMemo } from "react";
@@ -165,52 +166,6 @@ const AddProductModal = ({ open, onClose, onAdd }) => {
   );
 };
 
-// ✏️ MODAL SIMPLE PARA EDITAR PRODUCTOS  
-const EditProductModal = ({ product, onSubmit, onClose }) => {
-  const [form, setForm] = useState({ ...product });
-  
-  const handleFormChange = useCallback((field, value) => {
-    setForm(f => ({ ...f, [field]: value }));
-  }, []);
-
-  const handleSubmit = useCallback((e) => { 
-    e.preventDefault(); 
-    onSubmit({ ...form, price: Number(form.price), stock: Number(form.stock) }); 
-  }, [form, onSubmit]);
-
-  const handleModalClick = useCallback((e) => {
-    e.stopPropagation();
-  }, []);
-
-  return (
-    <div className="product-modal-overlay" onClick={onClose}>
-      <div className="product-modal-responsive" onClick={handleModalClick}>
-        <h2>✏️ Editar: {product.name}</h2>
-        <form onSubmit={handleSubmit}>
-          <input 
-            value={form.name} 
-            onChange={e => handleFormChange('name', e.target.value)} 
-          />
-          <input 
-            type="number" 
-            value={form.price} 
-            onChange={e => handleFormChange('price', e.target.value)} 
-          />
-          <input 
-            type="number" 
-            value={form.stock} 
-            onChange={e => handleFormChange('stock', e.target.value)} 
-          />
-          <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
-            <button type="submit">💾 Guardar</button>
-            <button type="button" onClick={onClose}>❌ Cancelar</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-};
-
 // 👁️ MODAL PARA VER DETALLES DEL PRODUCTO
 const ProductDetailModal = ({ product, onClose, onEdit, onDelete }) => {
   const handleModalClick = useCallback((e) => {
@@ -229,12 +184,12 @@ const ProductDetailModal = ({ product, onClose, onEdit, onDelete }) => {
     }
   }, [product, onDelete, onClose]);
 
-  const formatPrice = useCallback((price) => 
-    new Intl.NumberFormat('es-CO', { 
-      style: 'currency', 
-      currency: 'COP', 
+  const formatPrice = useCallback((price) => {
+    const formatted = new Intl.NumberFormat('es-CO', { 
       minimumFractionDigits: 0 
-    }).format(price), []);
+    }).format(price);
+    return `$${formatted} COP`;
+  }, []);
 
   const getStockStatus = useCallback((stock) => {
     if (stock === 0) return { text: 'Agotado', class: 'out-of-stock', color: '#dc3545' };
@@ -395,9 +350,47 @@ const DashboardHomePage = () => {
     setShowDetailModal(true);
   }, []);
 
-  const handleEditFromDetail = useCallback((product) => {
-    setEditingProduct(product);
-    setShowEditModal(true);
+  const handleEditFromDetail = useCallback(async (product) => {
+    try {
+      console.log('🔄 Cargando producto completo para edición. ID:', product.id);
+      console.log('📦 Producto resumido actual:', product);
+      
+      const url = `/api/products/${product.id}`;
+      console.log('🌐 URL de petición:', url);
+      
+      const response = await fetch(url);
+      console.log('📡 Respuesta HTTP status:', response.status);
+      
+      const result = await response.json();
+      console.log('📥 Respuesta completa de la API:', result);
+      
+      if (result.success && result.product) {
+        console.log('✅ Producto completo recibido de la API');
+        console.log('🔍 Campos del producto completo:', Object.keys(result.product));
+        console.log('📋 Detalles del producto:', {
+          nombre: result.product.name || result.product.nombre,
+          descripcion: result.product.description || result.product.descripcion,
+          precio: result.product.price || result.product.precio_base,
+          stock: result.product.stock || result.product.cantidad,
+          estado: result.product.status || result.product.estado,
+          imagenes: result.product.images?.length || 0,
+          etiquetas: result.product.etiquetas?.length || result.product.simpleTags?.length || 0,
+          caracteristicas: result.product.caracteristicas?.length || result.product.customDetails?.length || 0
+        });
+        setEditingProduct(result.product);
+      } else {
+        console.warn('⚠️ No se pudo cargar el producto completo, usando datos resumidos');
+        console.warn('❌ result.success:', result.success);
+        console.warn('❌ result.product:', result.product);
+        setEditingProduct(product);
+      }
+      setShowEditModal(true);
+    } catch (error) {
+      console.error('❌ Error al cargar producto completo:', error);
+      console.error('❌ Stack:', error.stack);
+      setEditingProduct(product);
+      setShowEditModal(true);
+    }
   }, []);
 
   const handleEditSubmit = useCallback((updatedProduct) => {
@@ -525,11 +518,18 @@ const DashboardHomePage = () => {
         )}
 
         {/* ✏️ MODAL PARA EDITAR PRODUCTOS */}
-        {showEditModal && (
-          <EditProductModal
-            product={editingProduct}
-            onSubmit={handleEditSubmit}
+        {showEditModal && editingProduct && (
+          <CreateProductModal
+            isOpen={showEditModal}
             onClose={handleCloseEditModal}
+            editMode={true}
+            initialProduct={editingProduct}
+            onProductCreated={() => {
+              // Recargar productos después de editar
+              console.log('✅ Producto editado exitosamente');
+              handleCloseEditModal();
+              // Aquí podrías agregar lógica para recargar la lista
+            }}
           />
         )}
       </div>

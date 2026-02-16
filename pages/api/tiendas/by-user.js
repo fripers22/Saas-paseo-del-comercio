@@ -30,35 +30,32 @@ export default async function handler(req, res) {
       });
     }
 
-    console.log('🔍 [API /api/tiendas/by-user] Buscando usuario con Clerk ID:', clerkUserId);
-
-    // Obtener usuario por Clerk ID
     const usuario = await getUsuarioByClerkId(clerkUserId);
 
     if (!usuario) {
-      console.warn('⚠️ Usuario no encontrado con Clerk ID:', clerkUserId);
       return res.status(200).json({
         success: true,
         data: [],
-        count: 0
+        count: 0,
+        message: 'Usuario no encontrado en base de datos'
       });
     }
 
-    console.log('✅ Usuario encontrado, ID:', usuario.id);
-
-    // Obtener tiendas del usuario
     const { data: tiendas, error } = await supabaseAdmin
       .from('tienda')
-      .select('id, nombre_tienda, descripcion, fecha_creacion')
+      .select('*')
       .eq('id_propietario', usuario.id)
       .order('fecha_creacion', { ascending: false });
 
     if (error) {
       throw error;
     }
-
-    console.log('✅ Tiendas encontradas:', tiendas.length);
-
+    
+    // Agregar headers para prevenir cache del navegador
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    
     return res.status(200).json({
       success: true,
       data: tiendas || [],

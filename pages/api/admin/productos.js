@@ -1,16 +1,18 @@
 /**
  * API Route: /api/admin/productos
  * 
- * Endpoint para crear productos desde el panel de administración.
+ * Endpoint PROTEGIDO para crear productos desde el panel de administración.
+ * Solo accesible por usuarios con rol admin.
  * Maneja subida de imágenes a Contabo y guarda en Supabase.
  */
 
+import { requireAdmin } from "../_middleware/auth.js";
 import { createClient } from '@supabase/supabase-js';
 import formidable from 'formidable';
 import fs from 'fs';
 import path from 'path';
 
-// Cliente admin de Supabase (bypasea RLS)
+// Cliente admin de Supabase (bypasea RLS - solo para operaciones admin)
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -22,20 +24,8 @@ const supabaseAdmin = createClient(
   }
 );
 
-// Mapeo de categorías (ID string -> nombre en español)
-const CATEGORY_MAPPING = {
-  'technology': 'Tecnología',
-  'automotive': 'Automotriz',
-  'fashion': 'Moda',
-  'food': 'Alimentos',
-  'toys': 'Juguetería',
-  'beauty': 'Belleza',
-  'sports': 'Deportes',
-  'home': 'Hogar',
-  'health': 'Salud',
-  'services': 'Servicios',
-  'professional': 'Profesionales'
-};
+// Ya no usamos mapeo hardcodeado, las plazoletas crean categorías con su propio nombre
+// El trigger de la BD sincroniza automáticamente plazoleta.nombre → categoria.nombre
 
 export const config = {
   api: {
@@ -43,7 +33,7 @@ export const config = {
   },
 };
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Método no permitido' });
   }
@@ -66,14 +56,6 @@ export default async function handler(req, res) {
       });
     });
 
-    console.log('2. Datos recibidos:', {
-      fields: Object.keys(fields).reduce((acc, key) => {
-        acc[key] = fields[key];
-        return acc;
-      }, {}),
-      filesCount: Object.keys(files).length
-    });
-
     // Extraer datos del producto
     const categoriaString = fields.categoria_id[0]; // 'technology', 'food', etc.
     
@@ -90,8 +72,6 @@ export default async function handler(req, res) {
       estado_producto: fields.estado_producto[0]
     };
 
-    console.log('4. Datos del producto extraídos:', productData);
-
     // Validaciones básicas
     if (!productData.nombre || !productData.precio_base || !productData.cantidad || !categoriaString || !productData.tienda_id) {
       console.error('5. VALIDACIÓN FALLIDA - Faltan campos requeridos');
@@ -100,16 +80,14 @@ export default async function handler(req, res) {
 
     console.log('5. Validación básica OK');
 
-    // 1. Obtener o crear la categoría
-    const categoriaNombre = CATEGORY_MAPPING[categoriaString] || categoriaString;
+    // 1. Obtener o crear la categoría (usando nombre exacto)
+    console.log('6. Buscando categoría:', categoriaString);
     
-    console.log('6. Buscando categoría:', { categoriaString, categoriaNombre });
-    
-    // Buscar si la categoría existe
+    // Buscar si la categoría existe usando el nombre exacto (case-insensitive)
     let { data: categoriaExistente, error: categoriaSearchError } = await supabaseAdmin
       .from('categoria')
       .select('id')
-      .eq('nombre', categoriaNombre)
+      .ilike('nombre', categoriaString)
       .eq('activa', true)
       .limit(1)
       .single();
@@ -135,13 +113,13 @@ export default async function handler(req, res) {
       categoriaId = categoriaExistente.id;
       console.log('8. Categoría existente encontrada, ID:', categoriaId);
     } else {
-      // Crear nueva categoría
+      // Crear nueva categoría con el nombre exacto recibido
       console.log('8. Categoría no existe, creando nueva...');
       const { data: nuevaCategoria, error: categoriaCreateError } = await supabaseAdmin
         .from('categoria')
         .insert([{
-          nombre: categoriaNombre,
-          descripcion: `Categoría de ${categoriaNombre}`,
+          nombre: categoriaString,
+          descripcion: `Categoría de ${categoriaString}`,
           activa: true
         }])
         .select('id')
@@ -166,8 +144,6 @@ export default async function handler(req, res) {
 
     // Agregar categoria_id al productData
     productData.categoria_id = categoriaId;
-    
-    console.log('10. Datos finales del producto a insertar:', productData);
 
     // 2. Insertar producto en Supabase
     console.log('11. Insertando producto en Supabase...');
@@ -346,7 +322,13 @@ export default async function handler(req, res) {
     
     return res.status(500).json({ 
       error: 'Error interno del servidor',
-      details: error.message 
+      message: process.env.NODE_ENV === 'production'
+        ? 'Error al procesar la solicitud'
+        : error.message
+      // NUNCA incluir stack en respuesta
     });
   }
 }
+
+// Exportar handler protegido con middleware requireAdmin
+export default requireAdmin(handler);

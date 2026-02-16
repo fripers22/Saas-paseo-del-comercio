@@ -1,51 +1,57 @@
 /**
  * =========================================
- * API EJEMPLO: RUTA PROTEGIDA SOLO PARA ADMINS
+ * API: Dashboard de Administrador
  * =========================================
- * 
- * Este es un ejemplo de cómo proteger rutas API usando el middleware
  * Solo usuarios con rol 'admin' pueden acceder
- * 
  * @route GET /api/admin/dashboard
  */
 
-import { withRole } from '../../../middleware/auth';
+import { requireAdmin } from "../_middleware/auth.js";
+import { getAuth } from "@clerk/nextjs/server";
 
 /**
- * Handler principal - solo ejecuta si el usuario es admin
+ * Handler principal - solo admin puede acceder
  */
 async function handler(req, res) {
-  // req.user y req.userRole ya están disponibles gracias al middleware
-  
+  if (req.method !== 'GET') {
+    return res.status(405).json({
+      success: false,
+      error: 'Método no permitido'
+    });
+  }
+
   try {
-    // Aquí va tu lógica de admin
+    const auth = getAuth(req);
+
+    // Aquí va tu lógica de admin dashboard
     return res.status(200).json({
       success: true,
-      message: 'Bienvenido al panel de administración',
+      message: "Bienvenido al panel de administración",
       user: {
-        id: req.user.id,
-        nombre: req.user.nombre_completo,
-        email: req.user.email,
-        rol: req.userRole
+        id: auth.userId,
+        // Nota: Para obtener más información del usuario, necesitarías
+        // consultar la base de datos usando el clerk_user_id
       },
       data: {
         // Tus datos de admin aquí
         stats: {
           totalUsuarios: 150,
           totalTiendas: 45,
-          totalProductos: 1200
-        }
-      }
+          totalProductos: 1200,
+        },
+      },
     });
-
   } catch (error) {
-    console.error('❌ Error en admin dashboard:', error);
-    return res.status(500).json({ 
-      error: 'Error del servidor',
-      message: error.message
+    console.error("❌ Error en dashboard admin:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Error del servidor",
+      message: process.env.NODE_ENV === 'production' 
+        ? 'Error en el servidor' 
+        : error.message
     });
   }
 }
 
-// Exportar handler protegido - solo admins pueden acceder
-export default withRole(handler, 'admin');
+// Exportar handler protegido con middleware requireAdmin
+export default requireAdmin(handler);

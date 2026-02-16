@@ -1,0 +1,43 @@
+services:
+  # Servicio principal para desarrollo
+  app:
+    image: node:20-alpine
+    container_name: paseo-del-comercio-dev
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_TELEMETRY_DISABLED=1
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    env_file:
+      - .env.local
+    command: sh -c "npm ci && npm run dev"
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+  # Servicio para producción (opcional)
+  app-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: paseo-del-comercio-prod
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_TELEMETRY_DISABLED=1
+      - HOSTNAME=0.0.0.0
+    env_file:
+      - .env.production
+    restart: unless-stopped
+    profiles:
+      - prod

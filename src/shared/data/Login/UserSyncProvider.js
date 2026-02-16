@@ -26,7 +26,14 @@ export function UserSyncProvider({ children }) {
 
   useEffect(() => {
     async function syncUser() {
+      // Validar que todo esté listo antes de sincronizar
       if (!isLoaded || !isSignedIn || !user || isSyncing) {
+        return;
+      }
+
+      // Validar que el usuario tenga ID (evita 401 durante hidratación)
+      if (!user.id) {
+        console.warn('⚠️ User ID no disponible aún');
         return;
       }
 
@@ -34,13 +41,13 @@ export function UserSyncProvider({ children }) {
         setIsSyncing(true);
         setSyncError(null);
         
-        console.log('🔄 Sincronizando usuario con base de datos...');
         await syncUserWithDatabase(user);
-        console.log('✅ Usuario sincronizado correctamente');
         
       } catch (error) {
-        console.error('❌ Error sincronizando usuario:', error);
-        setSyncError(error.message);
+        // Solo mostrar error si no es 401 (401 es esperado en algunos casos)
+        if (error.status !== 401) {
+          setSyncError(error.message);
+        }
       } finally {
         setIsSyncing(false);
       }
@@ -49,11 +56,8 @@ export function UserSyncProvider({ children }) {
     syncUser();
   }, [user?.id, isLoaded, isSignedIn]);
 
-  // Opcional: Mostrar error si la sincronización falla
-  if (syncError) {
-    console.warn('⚠️ Error de sincronización:', syncError);
-    // Puedes mostrar un mensaje al usuario si lo deseas
-  }
+  // Opcional: Mostrar error si la sincronización falla (silencioso)
+  // syncError está disponible si necesitas mostrarlo al usuario
 
   return children;
 }

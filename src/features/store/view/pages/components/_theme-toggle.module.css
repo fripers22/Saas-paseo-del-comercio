@@ -1,11 +1,8 @@
 /* _theme-toggle.css - Botón de cambio de tema */
 
-@import '../../../../../shared/styles/variable.css';
 @import '../../../../../shared/styles/animationes.css';
-
 @import '../../../../../shared/styles/containers.css';
-@import '../../../../../shared/styles/reset.css';
-@import '../../../../../shared/styles/responsive.css';
+
 .theme-toggle-container {
   position: fixed;
   bottom: 25px;
@@ -17,82 +14,79 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 50px;
-  height: 50px;
+  gap: 0;
   padding: 0;
-  background: linear-gradient(135deg, var(--gold-accent-light), var(--gold-accent));
-  border: 2px solid rgba(212, 175, 55, 0.3);
+  margin: 0;
+  background: linear-gradient(135deg, #1a1a1a, #000000);
+  border: 2px solid #333333;
   border-radius: 50%;
-  color: var(--text-primary);
-  font-size: 0.95rem;
+  color: #ffffff;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 15px rgba(0, 0, 0, 0.2);
+  width: 40px;
+  height: 40px;
+  position: relative;
+  z-index: 2;
 }
 
 .theme-toggle-btn:hover {
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: var(--shadow-md);
-  border-color: var(--gold-accent);
+  background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+  border-color: #444444;
+  transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 0, 0, 0.3);
 }
 
-.theme-icon {
-  width: 24px;
-  height: 24px;
-  transition: all 0.3s ease;
+.theme-toggle-btn:active {
+  transform: scale(0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-.light-icon {
-  color: #FFD700;
-  display: var(--light-display, block);
+/* En modo oscuro, el botón tiene fondo blanco con icono negro */
+[data-theme='dark'] .theme-toggle-btn {
+  color: #000000;
+  background: linear-gradient(135deg, #ffffff, #f0f0f0);
+  border-color: #e0e0e0;
+  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.3), 0 0 15px rgba(255, 255, 255, 0.2);
 }
 
-.dark-icon {
-  color: #F0E68C;
-  display: var(--dark-display, none);
+[data-theme='dark'] .theme-toggle-btn:hover {
+  border-color: #d0d0d0;
+  background: linear-gradient(135deg, #ffffff, #fafafa);
+  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.4), 0 0 25px rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
 }
 
-[data-theme="dark"] .light-icon {
-  display: none;
+.theme-toggle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  transition: transform 0.3s ease;
 }
 
-[data-theme="dark"] .dark-icon {
-  display: block;
+.theme-toggle-btn:hover .theme-toggle-icon {
+  transform: rotate(20deg) scale(1.1);
 }
 
+/* Ocultar el texto del botón de tema (solo mostrar icono) */
 .theme-text {
   display: none;
 }
 
-.theme-toggle-btn:active .theme-icon {
-  animation: themeSwitch 0.5s ease;
+.theme-toggle-icon svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));
+  color: inherit;
 }
 
-.theme-toggle-btn::after {
-  content: 'Cambiar tema';
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 6px 12px;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  font-size: 0.8rem;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transition: all 0.3s ease;
-  pointer-events: none;
-  z-index: 1000;
-  box-shadow: var(--shadow-sm);
-}
-
-.theme-toggle-btn:hover::after {
-  opacity: 1;
-  visibility: visible;
-  top: calc(100% + 8px);
+/* Animación del icono en modo oscuro - icono negro sin sombra */
+[data-theme='dark'] .theme-toggle-icon svg {
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.2));
 }

@@ -38,6 +38,22 @@ export const TIPOS_ROL = {
 };
 
 // =========================================
+// IDs DE ROLES (basados en base de datos)
+// =========================================
+// ESTRUCTURA:
+// ID 1 = cliente (usuarios normales)
+// ID 3 = propietario (dueños de tiendas físicas)
+// ID 4 = admin (administradores del sistema) ← NUEVO
+// ID 5 = emprendedor (vendedores con tienda virtual)
+
+export const ROLES_IDS = {
+  ADMIN: 4,          // 🔴 Acceso total al sistema (administrador)
+  CLIENTE: 1,        // Usuario regular (solo compras)
+  PROPIETARIO: 3,    // Dueño de tienda física
+  EMPRENDEDOR: 5,    // Vendedor con tienda virtual
+};
+
+// =========================================
 // OPERACIONES DE BASE DE DATOS
 // =========================================
 

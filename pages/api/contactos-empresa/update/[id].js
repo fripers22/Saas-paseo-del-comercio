@@ -63,6 +63,9 @@ export default async function handler(req, res) {
     );
 
     // Respuesta exitosa
+    // 🔄 Notificar al cliente que debe invalidar caché (opcional)
+    res.setHeader('X-Invalidate-Cache', 'contactos');
+    
     return res.status(200).json({
       success: true,
       data: contactoActualizado,

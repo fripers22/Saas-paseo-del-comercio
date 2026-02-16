@@ -78,7 +78,7 @@
 }
 
 /* Responsive Design */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .social-links-responsive {
     padding: 1rem;
   }

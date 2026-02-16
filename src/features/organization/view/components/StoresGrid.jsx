@@ -11,8 +11,7 @@ export default function StoresGrid({ stores, loading, onStoreClick }) {
   if (loading) {
     return (
       <div className={styles.container}>
-        <div className={styles.loadingMessage}>
-          <p>Cargando tiendas...</p>
+        <div className={styles.loadingMessage} style={{ minHeight: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         </div>
       </div>
     );

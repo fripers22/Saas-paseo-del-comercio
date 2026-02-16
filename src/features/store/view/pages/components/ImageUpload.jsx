@@ -26,12 +26,12 @@ export const ImageUpload = ({
     <div className={styles["form-section"]}>
       <h2>
         <IconPhoto size={24} style={{ marginRight: '10px' }} />
-        Imágenes de la Tienda
+        imagenes
       </h2>
       <p className={styles["section-subtitle"]}>Sube el logo de tu tienda (obligatorio) y un banner (opcional)</p>
       
       <div className={styles["image-upload-group"]}>
-        <div className={styles["image-upload"]}>
+        <div className={styles["image-upload"]} style={{ gridColumn: '1 / -1' }}>
           <label>Logo de la Tienda *</label>
           <div 
             id="logo-upload"
@@ -45,7 +45,11 @@ export const ImageUpload = ({
               </>
             ) : logoPreview ? (
               <>
-                <img src={logoPreview} alt="Logo preview" className={styles["image-preview"]} />
+                <img 
+                  src={logoPreview} 
+                  alt="Logo preview" 
+                  className={styles["image-preview"]}
+                />
                 <p className={styles["upload-success"]}>
                   <IconCheck size={16} style={{ marginRight: '5px' }} />
                   Logo subido a Contabo S3
@@ -84,7 +88,7 @@ export const ImageUpload = ({
           )}
         </div>
 
-        <div className={styles["image-upload"]}>
+        <div className={styles["image-upload"]} style={{ display: 'none' }}>
           <label>Banner de la Tienda (opcional)</label>
           <div className={styles["upload-area"]}>
             {uploading ? (

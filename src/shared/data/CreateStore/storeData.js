@@ -149,11 +149,14 @@ import {
   IconYoga,
 } from '@tabler/icons-react';
 
+// Importar utilidad de formateo de WhatsApp
+import { formatToWhatsAppURL } from '../../utils/whatsappHelpers';
+
 // ========== ESTRUCTURA PARA GUARDAR DATOS DE USUARIOS ==========
 let userStoresData = [];
 
 // ========== CONSTANTES DE ICONOS Y COLORES ==========
-export const DEFAULT_TAG_COLOR = '#000000';
+export const DEFAULT_TAG_COLOR = '#3b82f6'; // Azul - visible en ambos temas
 
 export const AVAILABLE_ICONS = [
   { id: 'truck-delivery', name: 'Envío Rápido', component: IconTruckDelivery, defaultColor: '#4CAF50' },
@@ -583,12 +586,24 @@ export const mapFormDataToDatabase = (formData) => {
   const redesSocialesJSON = {};
   Object.entries(formData.socialMedia || {}).forEach(([key, value]) => {
     if (value && value.trim() !== '') {
-      // Validar que sea una URL válida
       const url = value.trim();
-      if (!/^https?:\/\/.+/i.test(url)) {
-        console.warn(`⚠️ URL de ${key} no comienza con http:// o https://`);
+      
+      // Si es WhatsApp, formatear automáticamente a URL wa.me
+      if (key === 'whatsapp') {
+        const formattedURL = formatToWhatsAppURL(url);
+        if (formattedURL) {
+          redesSocialesJSON[key] = formattedURL;
+        } else {
+          console.warn(`⚠️ Número de WhatsApp inválido: ${url}`);
+          // No agregar si no es válido
+        }
+      } else {
+        // Para otras redes sociales, validar que sea URL válida
+        if (!/^https?:\/\/.+/i.test(url)) {
+          console.warn(`⚠️ URL de ${key} no comienza con http:// o https://`);
+        }
+        redesSocialesJSON[key] = url;
       }
-      redesSocialesJSON[key] = url;
     }
   });
 
@@ -628,15 +643,27 @@ export const mapFormDataToDatabase = (formData) => {
       redes_sociales: Object.keys(redesSocialesJSON).length > 0 ? redesSocialesJSON : null
     },
     imagenes: [
-      formData.logo && {
-        url_imagen: formData.logo,
+      // 🆕 Usar logoData si existe (tiene variantes), sino formData.logo como fallback
+      (formData.logoData || formData.logo) && {
+        url_imagen: formData.logoData?.url || formData.logo,
+        // 🆕 Incluir variantes si están disponibles
+        url_thumb: formData.logoData?.url_thumb || null,
+        url_medium: formData.logoData?.url_medium || null,
+        url_large: formData.logoData?.url_large || null,
+        variantes: formData.logoData?.variants || null,
         tipo_imagen: 'logo',
         orden: 1,
         alt_text: `Logo de ${sanitizarTexto(formData.name)}`,
         activa: true
       },
-      formData.banner && {
-        url_imagen: formData.banner,
+      // 🆕 Usar bannerData si existe (tiene variantes), sino formData.banner como fallback
+      (formData.bannerData || formData.banner) && {
+        url_imagen: formData.bannerData?.url || formData.banner,
+        // 🆕 Incluir variantes si están disponibles
+        url_thumb: formData.bannerData?.url_thumb || null,
+        url_medium: formData.bannerData?.url_medium || null,
+        url_large: formData.bannerData?.url_large || null,
+        variantes: formData.bannerData?.variants || null,
         tipo_imagen: 'banner',
         orden: 2,
         alt_text: `Banner de ${sanitizarTexto(formData.name)}`,

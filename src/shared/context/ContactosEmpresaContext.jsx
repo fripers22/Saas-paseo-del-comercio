@@ -70,9 +70,7 @@ export const ContactosEmpresaProvider = ({ children }) => {
         setError(null);
       }
     } catch (err) {
-      console.error('Error cargando contactos empresa:', err);
       setError(err);
-      console.warn('Usando datos de contacto estáticos como fallback');
     } finally {
       setIsLoading(false);
       loadingRef.current = false; // 🔒 Liberar el lock

@@ -1,10 +1,7 @@
 /* _tags.css - Sistema de etiquetas (tags) */
 
-@import '../../../../../shared/styles/variable.css';
 @import '../../../../../shared/styles/animationes.css';
 @import '../../../../../shared/styles/containers.css';
-@import '../../../../../shared/styles/reset.css';
-@import '../../../../../shared/styles/responsive.css';
 
 .tags-section {
   margin: 40px 0;
@@ -68,14 +65,39 @@
 }
 
 .section-title-with-icon {
-  margin: 30px 0 20px 0;
+  margin: 0 0 25px 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   color: var(--text-primary);
-  font-size: 1.8rem;
+  font-size: 1.9rem;
+  font-weight: 700;
   position: relative;
   padding-bottom: 15px;
+  flex-wrap: nowrap;
+  width: 100%;
+  min-width: 0;
+}
+
+.section-title-with-icon .title-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.section-title-with-icon .title-content span {
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.section-title-with-icon svg,
+.section-title-with-icon [class*="Icon"] {
+  flex-shrink: 0;
+  min-width: 22px;
+  min-height: 22px;
 }
 
 .section-title-with-icon::after {
@@ -101,7 +123,18 @@
 }
 
 /* Responsive para móviles - tag creator */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .tags-section {
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 18px;
+  }
+
+  .section-title-with-icon {
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+  }
+
   .tag-creator {
     flex-direction: column;
     gap: 12px;
@@ -109,8 +142,8 @@
   
   .tag-selectors-container {
     width: 100%;
-    flex-direction: row;
-    gap: 10px;
+    flex-direction: column;
+    gap: 12px;
   }
   
   .tag-text-input {
@@ -128,11 +161,37 @@
     min-height: 50px;
     max-height: 50px;
     padding: 12px 16px;
+    width: 100%;
+  }
+  
+  .icon-selector-container,
+  .color-selector-container {
+    width: 100%;
+    flex: 1;
+    min-width: 100%;
   }
   
   .tag-input {
     min-height: 50px;
     padding: 12px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tag-selectors-container {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .icon-selector-container,
+  .color-selector-container {
+    width: 100%;
+    min-width: 100%;
+  }
+  
+  .icon-selector,
+  .color-selector {
+    width: 100%;
   }
 }
 
@@ -178,6 +237,25 @@
   box-sizing: border-box;
 }
 
+.icon-selector-content,
+.color-selector-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.icon-selector-label,
+.color-selector-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Popup flotante del selector de iconos */
 .icon-picker-popup {
   position: fixed;
@@ -187,15 +265,15 @@
   border-radius: 16px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
   padding: 20px;
-  min-width: 450px;
-  max-width: 450px;
+  min-width: 350px;
+  max-width: 350px;
   animation: popupAppear 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   max-height: 80vh;
   overflow-y: auto;
 }
 
 /* Responsive para móviles */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .icon-picker-popup {
     position: fixed !important;
     top: 50% !important;
@@ -386,8 +464,8 @@
 
 .btn-add-tag {
   padding: 16px 30px;
-  background: linear-gradient(135deg, var(--gold-accent), var(--gold-accent-light));
-  color: var(--text-primary);
+  background: linear-gradient(135deg, #26a269 0%, #1e8c5a 100%) !important;
+  color: white !important;
   border: none;
   border-radius: 12px;
   font-size: 1rem;
@@ -401,12 +479,13 @@
   flex-shrink: 0;
   min-width: 140px;
   min-height: 56px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 4px 12px rgba(38, 162, 105, 0.4) !important;
 }
 
 .btn-add-tag:hover {
+  background: linear-gradient(135deg, #2db975 0%, #22a166 100%) !important;
   transform: translateY(-3px);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 6px 20px rgba(38, 162, 105, 0.5) !important;
 }
 
 .btn-add-tag:active {
@@ -455,7 +534,7 @@
 
 .icons-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   max-height: 350px;
   overflow-y: auto;
@@ -467,7 +546,7 @@
 }
 
 /* Responsive para móviles - grid de iconos */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .icons-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;

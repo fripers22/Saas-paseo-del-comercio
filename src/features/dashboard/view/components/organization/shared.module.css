@@ -1,0 +1,142 @@
+/* Estilos compartidos para componentes de organización */
+
+/* Variables responsive */
+.sharedModule {
+    --org-logo-desktop: 160px;
+    --org-logo-tablet: 140px;
+    --org-logo-mobile: 120px;
+    --org-logo-mobile-sm: 100px;
+
+    --store-logo-desktop: 160px;
+    --store-logo-tablet: 120px;
+    --store-logo-mobile: 80px;
+    --store-logo-mobile-sm: 60px;
+
+    --padding-desktop: 2rem;
+    --padding-tablet: 1.5rem;
+    --padding-mobile: 1rem;
+
+    --gap-desktop: 2rem;
+    --gap-tablet: 1.5rem;
+    --gap-mobile: 1rem;
+}
+
+/* Clases utilitarias */
+.text-ellipsis {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.word-break {
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+.touch-target {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.responsive-padding {
+    padding: var(--padding-desktop);
+}
+
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
+    .responsive-padding {
+        padding: var(--padding-tablet);
+    }
+}
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+    .responsive-padding {
+        padding: var(--padding-mobile);
+    }
+}
+
+.responsive-gap {
+    gap: var(--gap-desktop);
+}
+
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
+    .responsive-gap {
+        gap: var(--gap-tablet);
+    }
+}
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+    .responsive-gap {
+        gap: var(--gap-mobile);
+    }
+}
+
+/* Contenedor responsivo general */
+.container-responsive {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: var(--padding-desktop);
+}
+
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
+    .container-responsive {
+        padding: var(--padding-tablet);
+    }
+}
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+    .container-responsive {
+        padding: var(--padding-mobile);
+    }
+}
+
+/* Scrollbar personalizado */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+[data-theme="dark"] .custom-scrollbar::-webkit-scrollbar-track {
+    background: #2d2d2d;
+}
+
+[data-theme="dark"] .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #555;
+}
+
+[data-theme="dark"] .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #888;
+}

@@ -90,9 +90,25 @@ export async function getPlazoletasWithImages(options = {}) {
             imagen_principal: imagenPrincipal,
             imagen_fondo: imagenFondo,
             imagen_productos_fondo: imagenProductosFondo,
-            url_imagen: imagenPrincipal?.url_imagen || null,
-            backgroundImage: imagenFondo?.url_imagen || null,
-            productsBackgroundImage: imagenProductosFondo?.url_imagen || null,
+            // Devolver objeto completo con variantes para optimización de imágenes
+            url_imagen: imagenPrincipal ? {
+              url_imagen: imagenPrincipal.url_imagen,
+              url_thumb: imagenPrincipal.url_thumb,
+              url_medium: imagenPrincipal.url_medium,
+              url_large: imagenPrincipal.url_large,
+            } : null,
+            backgroundImage: imagenFondo ? {
+              url_imagen: imagenFondo.url_imagen,
+              url_thumb: imagenFondo.url_thumb,
+              url_medium: imagenFondo.url_medium,
+              url_large: imagenFondo.url_large,
+            } : null,
+            productsBackgroundImage: imagenProductosFondo ? {
+              url_imagen: imagenProductosFondo.url_imagen,
+              url_thumb: imagenProductosFondo.url_thumb,
+              url_medium: imagenProductosFondo.url_medium,
+              url_large: imagenProductosFondo.url_large,
+            } : null,
             alt_text: imagenPrincipal?.alt_text || plazoleta.nombre,
           };
         } catch (error) {
@@ -105,8 +121,10 @@ export async function getPlazoletasWithImages(options = {}) {
             imagenes: [],
             imagen_principal: null,
             imagen_fondo: null,
+            imagen_productos_fondo: null,
             url_imagen: null,
             backgroundImage: null,
+            productsBackgroundImage: null,
             alt_text: plazoleta.nombre,
           };
         }
@@ -160,9 +178,25 @@ export async function getPlazoletaByIdWithImages(plazoletaId) {
       imagen_principal: imagenPrincipal,
       imagen_fondo: imagenFondo,
       imagen_productos_fondo: imagenProductosFondo,
-      url_imagen: imagenPrincipal?.url_imagen || null,
-      backgroundImage: imagenFondo?.url_imagen || null,
-      productsBackgroundImage: imagenProductosFondo?.url_imagen || null,
+      // Devolver objeto completo con variantes para optimización de imágenes
+      url_imagen: imagenPrincipal ? {
+        url_imagen: imagenPrincipal.url_imagen,
+        url_thumb: imagenPrincipal.url_thumb,
+        url_medium: imagenPrincipal.url_medium,
+        url_large: imagenPrincipal.url_large,
+      } : null,
+      backgroundImage: imagenFondo ? {
+        url_imagen: imagenFondo.url_imagen,
+        url_thumb: imagenFondo.url_thumb,
+        url_medium: imagenFondo.url_medium,
+        url_large: imagenFondo.url_large,
+      } : null,
+      productsBackgroundImage: imagenProductosFondo ? {
+        url_imagen: imagenProductosFondo.url_imagen,
+        url_thumb: imagenProductosFondo.url_thumb,
+        url_medium: imagenProductosFondo.url_medium,
+        url_large: imagenProductosFondo.url_large,
+      } : null,
       alt_text: imagenPrincipal?.alt_text || plazoleta.nombre,
     };
   } catch (error) {

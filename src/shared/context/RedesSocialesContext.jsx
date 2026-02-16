@@ -68,9 +68,7 @@ export const RedesSocialesProvider = ({ children }) => {
         setError(null);
       }
     } catch (err) {
-      console.error('Error cargando redes sociales:', err);
       setError(err);
-      console.warn('Usando datos de redes sociales estáticos como fallback');
     } finally {
       setIsLoading(false);
       loadingRef.current = false; // 🔒 Liberar el lock

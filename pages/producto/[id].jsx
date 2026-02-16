@@ -22,11 +22,34 @@ import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Header from '../../src/shared/components/Header';
 import { ProductDetailModal } from '../../src/features/products';
+import { useTracking } from '../../src/shared/hooks/useTracking';
 
 export default function ProductPage({ product, store }) {
   const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const { trackShare } = useTracking();
+
+  // ✅ TRACKING PASIVO: Detectar cuando un usuario entra directamente a la URL
+  // Esto indica que el producto fue compartido (por URL copiada de la barra de navegación)
+  useEffect(() => {
+    // Solo trackear si llegamos a esta página desde una fuente externa
+    // (no desde navegación interna de la app)
+    const referrer = document.referrer;
+    const isExternalShare = !referrer || !referrer.includes(window.location.hostname);
+    
+    // Trackear como compartido si:
+    // 1. No hay referrer (URL pegada directamente)
+    // 2. Viene de otro sitio (WhatsApp, Facebook, etc.)
+    if (isExternalShare && product?.id && store?.id) {
+      // Trackear después de un breve delay para asegurar que el producto cargó
+      const timer = setTimeout(() => {
+        trackShare(product.id, store.id);
+      }, 500);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [product?.id, store?.id, trackShare]);
 
   // Si no hay producto (error en SSR), mostrar loading
   if (router.isFallback || !product) {
@@ -90,7 +113,7 @@ export default function ProductPage({ product, store }) {
     <>
       <Head>
         {/* Título y descripción básica */}
-        <title>{productName} - Paseo del Comercio</title>
+        <title>{`${productName} - Paseo del Comercio`}</title>
         <meta name="description" content={productDescription} />
 
         {/* Open Graph para Facebook y WhatsApp */}

@@ -103,7 +103,7 @@ export const productConfig = {
     descripcion: 500,
     simpleTag: 100,
     detailTitle: 50,
-    detailDescription: 200
+    detailDescription: 500
   },
   
   // Límites numéricos
@@ -152,7 +152,7 @@ export const helpTexts = {
   // CustomDetailsSection
   customDetails: 'Crea cajitas con título y descripción para agregar información adicional',
   detailTitle: (length) => `${length}/50`,
-  detailDescription: (length) => `${length}/200`
+  detailDescription: (length) => `${length}/500`
 };
 
 // ==========================================
@@ -205,7 +205,7 @@ export const labels = {
   sections: {
     basicInfo: 'Información Básica',
     simpleTags: 'Etiquetas Informativas',
-    customDetails: 'Información Extra',
+    customDetails: 'Características del producto',
     images: 'Imágenes del Producto',
     summary: 'Resumen del Producto'
   },

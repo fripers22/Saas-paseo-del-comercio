@@ -7,6 +7,7 @@ import { createClient } from '@supabase/supabase-js';
 import formidable from 'formidable';
 import imageStorageService from '../../../../backend/contabo_images/service.js';
 import { createMultipleImagenesValoracion } from '../../../../backend/supabase/models/imagenes/ImagenValoracionProducto.model.js';
+import imageStorage from '../../../../lib/storage/ImageStorageService.js';
 import fs from 'fs';
 
 // Estados válidos para valoraciones
@@ -85,7 +86,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ 
           review: { 
             ...userReview, 
-            imagenes: (imagenes || []).map(img => img.url_imagen) 
+            imagenes: (imagenes || []).map(img => imageStorage.getProxyUrl(img.url_imagen)) 
           } 
         });
       }
@@ -123,12 +124,14 @@ export default async function handler(req, res) {
           .order('orden', { ascending: true });
 
         if (!imgError && imagenes) {
-          // Agrupar imágenes por valoracion_id
+          // Agrupar imágenes por valoracion_id y convertir URLs al proxy
           imagenes.forEach(img => {
             if (!imagenesMap[img.valoracion_id]) {
               imagenesMap[img.valoracion_id] = [];
             }
-            imagenesMap[img.valoracion_id].push(img.url_imagen);
+            // Convertir URL de Contabo a URL del proxy
+            const proxyUrl = imageStorage.getProxyUrl(img.url_imagen);
+            imagenesMap[img.valoracion_id].push(proxyUrl);
           });
         }
       }
@@ -154,6 +157,7 @@ export default async function handler(req, res) {
       const form = formidable({
         multiples: true,
         maxFileSize: 5 * 1024 * 1024, // 5MB por imagen
+        maxTotalFileSize: 20 * 1024 * 1024, // 20MB total (4 imágenes x 5MB)
         maxFiles: 4,
         keepExtensions: true,
       });
@@ -169,14 +173,8 @@ export default async function handler(req, res) {
       const calificacion = parseInt(fields.calificacion?.[0] || fields.calificacion);
       const comentario = fields.comentario?.[0] || fields.comentario;
       const nombre_usuario = fields.nombre_usuario?.[0] || fields.nombre_usuario;
-
-      console.log('📝 POST Review - Datos recibidos:', { 
-        producto_id: productId, 
-        clerk_user_id, 
-        calificacion, 
-        nombre_usuario,
-        comentario_length: comentario?.length 
-      });
+      const existing_images_str = fields.existing_images?.[0] || fields.existing_images || '[]';
+      const existingImages = JSON.parse(existing_images_str); // URLs que se mantienen
 
       // Validar autenticación
       if (!clerk_user_id) {
@@ -193,7 +191,6 @@ export default async function handler(req, res) {
       }
 
       // Obtener usuario de la BD usando clerk_user_id
-      console.log('🔍 Buscando usuario con clerk_user_id:', clerk_user_id);
       
       const { data: usuarios, error: userError } = await supabaseAdmin
         .from('usuario')
@@ -211,7 +208,6 @@ export default async function handler(req, res) {
       }
 
       const usuario = usuarios[0];
-      console.log('✅ Usuario encontrado:', { id: usuario.id, nombre: usuario.nombre_completo });
 
       // Verificar si el usuario ya tiene una reseña para este producto
       const { data: existingReview } = await supabaseAdmin
@@ -226,7 +222,6 @@ export default async function handler(req, res) {
 
       if (existingReview) {
         // Actualizar reseña existente
-        console.log('🔄 Actualizando reseña existente:', existingReview.id);
         isUpdate = true;
         reviewId = existingReview.id;
 
@@ -246,11 +241,129 @@ export default async function handler(req, res) {
 
         console.log('✅ Reseña actualizada');
 
-        // Desactivar imágenes anteriores
-        await supabaseAdmin
+        // Gestión inteligente de imágenes: reutilizar registros existentes
+        // 1. Obtener registros de imágenes actuales en BD (activas)
+        const { data: currentImagesData } = await supabaseAdmin
           .from('imagen_valoracion_producto')
-          .update({ activa: false })
-          .eq('valoracion_id', reviewId);
+          .select('id, url_imagen')
+          .eq('valoracion_id', reviewId)
+          .eq('activa', true)
+          .order('id', { ascending: true });
+
+        const currentImages = currentImagesData || [];
+        console.log('🔍 Imágenes actuales en BD:', currentImages.length);
+        console.log('🔍 Imágenes que se mantienen:', existingImages.length);
+
+        // 2. Identificar imágenes a eliminar (están en BD pero no en existingImages)
+        const imagesToDelete = currentImages.filter(img => !existingImages.includes(img.url_imagen));
+        
+        console.log('🗑️ Imágenes a eliminar:', imagesToDelete.length);
+
+        // 3. Eliminar físicamente de S3 y BD las imágenes que se quitaron
+        for (const imageToDelete of imagesToDelete) {
+          try {
+            // Extraer el key de la URL de S3
+            const url = new URL(imageToDelete.url_imagen);
+            const key = url.pathname.substring(1); // Remover el '/' inicial
+            
+            // Eliminar de S3
+            await imageStorageService.deleteImage(key);
+            console.log('✅ Imagen eliminada de S3:', key);
+            
+            // Eliminar físicamente el registro de BD
+            await supabaseAdmin
+              .from('imagen_valoracion_producto')
+              .delete()
+              .eq('id', imageToDelete.id);
+            
+            console.log('✅ Registro eliminado de BD:', imageToDelete.id);
+          } catch (error) {
+            console.error('❌ Error eliminando imagen:', error);
+          }
+        }
+
+        // 4. Procesar imágenes nuevas si existen
+        if (files.images) {
+          const imageFiles = Array.isArray(files.images) ? files.images : [files.images];
+          console.log(`📸 Subiendo ${imageFiles.length} imágenes nuevas...`);
+
+          // Obtener registros disponibles (los que se eliminaron pueden reutilizarse)
+          const { data: remainingRecords } = await supabaseAdmin
+            .from('imagen_valoracion_producto')
+            .select('id, url_imagen')
+            .eq('valoracion_id', reviewId)
+            .eq('activa', true)
+            .order('id', { ascending: true });
+
+          const availableRecords = remainingRecords || [];
+          const recordsToReuse = availableRecords.filter(rec => !existingImages.includes(rec.url_imagen));
+
+          console.log('♻️ Registros disponibles para reutilizar:', recordsToReuse.length);
+
+          let newImageUrls = [];
+          for (let i = 0; i < imageFiles.length; i++) {
+            const imageFile = imageFiles[i];
+            try {
+              // Leer el archivo
+              const fileBuffer = fs.readFileSync(imageFile.filepath);
+              
+              // Subir usando el servicio de Contabo
+              const result = await imageStorageService.uploadImage(
+                fileBuffer,
+                'reviews',
+                {
+                  fileName: `review_${reviewId}_${Date.now()}_${i}`,
+                  mimeType: imageFile.mimetype,
+                  makePublic: true
+                }
+              );
+              
+              if (result.success && result.url) {
+                newImageUrls.push(result.url);
+                console.log('✅ Imagen subida:', result.url);
+
+                // Si hay un registro para reutilizar, actualizar su URL
+                if (recordsToReuse.length > i) {
+                  const recordToUpdate = recordsToReuse[i];
+                  
+                  // Eliminar la imagen antigua de S3
+                  try {
+                    const oldUrl = new URL(recordToUpdate.url_imagen);
+                    const oldKey = oldUrl.pathname.substring(1);
+                    await imageStorageService.deleteImage(oldKey);
+                    console.log('✅ Imagen antigua eliminada de S3:', oldKey);
+                  } catch (deleteError) {
+                    console.error('⚠️ No se pudo eliminar imagen antigua:', deleteError);
+                  }
+
+                  // Actualizar el registro con la nueva URL
+                  await supabaseAdmin
+                    .from('imagen_valoracion_producto')
+                    .update({ url_imagen: result.url })
+                    .eq('id', recordToUpdate.id);
+                  
+                  console.log('♻️ Registro reutilizado (ID:', recordToUpdate.id, ')');
+                } else {
+                  // No hay registros para reutilizar, crear uno nuevo
+                  await supabaseAdmin
+                    .from('imagen_valoracion_producto')
+                    .insert({
+                      valoracion_id: reviewId,
+                      url_imagen: result.url,
+                      activa: true
+                    });
+                  
+                  console.log('➕ Nuevo registro creado para:', result.url);
+                }
+              }
+              
+              // Limpiar archivo temporal
+              fs.unlinkSync(imageFile.filepath);
+            } catch (imgError) {
+              console.error('❌ Error subiendo imagen:', imgError);
+            }
+          }
+        }
 
       } else {
         // Insertar nueva reseña
@@ -274,57 +387,47 @@ export default async function handler(req, res) {
 
         console.log('✅ Reseña insertada:', newReview);
         reviewId = newReview[0].id;
-      }
 
-      // 2. Subir imágenes a Contabo si existen
-      const imageUrls = [];
-      if (files.images) {
-        const imageFiles = Array.isArray(files.images) ? files.images : [files.images];
-        console.log(`📸 Subiendo ${imageFiles.length} imágenes a Contabo...`);
+        // Para reseñas nuevas, simplemente insertar las imágenes
+        if (files.images) {
+          const imageFiles = Array.isArray(files.images) ? files.images : [files.images];
+          console.log(`📸 Subiendo ${imageFiles.length} imágenes para reseña nueva...`);
 
-        for (const imageFile of imageFiles) {
-          try {
-            // Leer el archivo
-            const fileBuffer = fs.readFileSync(imageFile.filepath);
-            
-            // Subir usando el servicio de Contabo
-            const result = await imageStorageService.uploadImage(
-              fileBuffer,
-              'reviews', // Carpeta para reviews
-              {
-                fileName: `review_${reviewId}_${Date.now()}`,
-                mimeType: imageFile.mimetype,
-                makePublic: true
+          for (let i = 0; i < imageFiles.length; i++) {
+            const imageFile = imageFiles[i];
+            try {
+              const fileBuffer = fs.readFileSync(imageFile.filepath);
+              
+              const result = await imageStorageService.uploadImage(
+                fileBuffer,
+                'reviews',
+                {
+                  fileName: `review_${reviewId}_${Date.now()}_${i}`,
+                  mimeType: imageFile.mimetype,
+                  makePublic: true
+                }
+              );
+              
+              if (result.success && result.url) {
+                await supabaseAdmin
+                  .from('imagen_valoracion_producto')
+                  .insert({
+                    valoracion_id: reviewId,
+                    url_imagen: result.url,
+                    activa: true
+                  });
+                console.log('✅ Imagen insertada:', result.url);
               }
-            );
-            
-            if (result.success && result.url) {
-              imageUrls.push(result.url);
-              console.log('✅ Imagen subida:', result.url);
-            } else {
-              console.error('❌ Error en resultado:', result.error);
+              
+              fs.unlinkSync(imageFile.filepath);
+            } catch (imgError) {
+              console.error('❌ Error subiendo imagen:', imgError);
             }
-            
-            // Limpiar archivo temporal
-            fs.unlinkSync(imageFile.filepath);
-          } catch (imgError) {
-            console.error('❌ Error subiendo imagen:', imgError);
-            // Continuar con las demás imágenes
-          }
-        }
-
-        // Guardar URLs en la BD
-        if (imageUrls.length > 0) {
-          try {
-            await createMultipleImagenesValoracion(reviewId, imageUrls);
-            console.log(`✅ ${imageUrls.length} imágenes guardadas en BD`);
-          } catch (imgError) {
-            console.error('❌ Error guardando imágenes en BD:', imgError);
           }
         }
       }
 
-      // 3. Calcular nuevo promedio y total
+      // 3. Recalcular calificación promedio del producto
       const { data: stats, error: statsError } = await supabaseAdmin
         .from('valoracion_producto')
         .select('calificacion')
@@ -364,9 +467,18 @@ export default async function handler(req, res) {
         .eq('id', reviewId)
         .single();
 
+      // Obtener las URLs de las imágenes finales
+      const { data: finalImages } = await supabaseAdmin
+        .from('imagen_valoracion_producto')
+        .select('url_imagen')
+        .eq('valoracion_id', reviewId)
+        .eq('activa', true);
+
+      const finalImageUrls = finalImages ? finalImages.map(img => img.url_imagen) : [];
+
       return res.status(201).json({
         success: true,
-        review: { ...finalReview, imagenes: imageUrls },
+        review: { ...finalReview, imagenes: finalImageUrls },
         stats: {
           totalReviews,
           avgRating: parseFloat(avgRating.toFixed(1))

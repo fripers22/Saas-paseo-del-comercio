@@ -1,10 +1,7 @@
 /* _location.css - Ubicación y mapa */
 
-@import '../../../../../shared/styles/variable.css';
 @import '../../../../../shared/styles/animationes.css';
 @import '../../../../../shared/styles/containers.css';
-@import '../../../../../shared/styles/reset.css';
-@import '../../../../../shared/styles/responsive.css';
 
 /* ========== UBICACIÓN ========== */
 .location-section {
@@ -46,23 +43,47 @@
 
 .location-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   margin-bottom: 25px;
-  flex-wrap: wrap;
   gap: 15px;
   width: 100%;
 }
 
 .location-header h3 {
-  margin: 0;
+  margin: 0 0 25px 0;
   font-size: 1.9rem;
   color: var(--text-primary);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  font-weight: 700;
   position: relative;
   padding-bottom: 15px;
+  flex-wrap: nowrap;
+  width: 100%;
+  min-width: 0;
+}
+
+.location-header h3 .title-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.location-header h3 .title-content span {
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.location-header h3 svg,
+.location-header h3 [class*="Icon"] {
+  flex-shrink: 0;
+  min-width: 20px;
+  min-height: 20px;
 }
 
 .location-header h3::after {
@@ -94,11 +115,9 @@
   border-radius: 10px;
   background: var(--bg-tertiary);
   border: 2px solid var(--border-color);
-  min-width: 180px;
+  width: 100%;
   box-sizing: border-box;
   transition: all 0.3s ease;
-  flex: 1;
-  max-width: 250px;
 }
 
 /* Eliminamos el hover del toggle */
@@ -156,7 +175,7 @@
   gap: 12px;
   margin-bottom: 15px;
   width: 100%;
-  flex-wrap: wrap;
+  flex-direction: column;
 }
 
 .address-search input {
@@ -168,7 +187,7 @@
   font-size: 1rem;
   color: var(--text-primary);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  min-width: 200px;
+  width: 100%;
   box-sizing: border-box;
   font-family: inherit;
 }
@@ -200,8 +219,7 @@
   gap: 8px;
   white-space: nowrap;
   min-height: 48px;
-  flex: 1;
-  max-width: 200px;
+  width: 100%;
   box-shadow: var(--shadow-sm);
 }
 
@@ -241,4 +259,22 @@
   text-align: center;
   font-size: 0.8rem;
   color: var(--text-tertiary);
+}
+
+/* Media queries para mobile */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .location-section {
+    padding: 25px;
+    margin: 20px 0;
+    border-radius: 18px;
+  }
+
+  .location-header h3 {
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+  }
+
+  .map-container iframe {
+    height: 250px;
+  }
 }

@@ -1,6 +1,4 @@
 /* CustomDetailsSection.module.css */
-@import '../../../../../shared/styles/variables.css';
-@import '../../../../../shared/styles/animations.css';
 
 .section {
   background: var(--card-bg);
@@ -180,7 +178,7 @@
 
 .customDetailsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--spacing-md);
   margin-top: var(--spacing-md);
   overflow-y: hidden; /* Evita el scroll vertical */
@@ -361,8 +359,20 @@
   line-height: 1.5;
 }
 
+@media (max-width: 1400px) {
+  .customDetailsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
+  .customDetailsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .section {
   width: calc(100% + 60px);
   margin-left: -32px; 
@@ -395,7 +405,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .section {
     padding: var(--spacing-sm);
   }

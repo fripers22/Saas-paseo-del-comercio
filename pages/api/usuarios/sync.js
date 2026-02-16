@@ -17,9 +17,12 @@ export default async function handler(req, res) {
     const { userId } = getAuth(req);
 
     if (!userId) {
-      return res.status(401).json({ 
-        error: 'No autenticado',
-        message: 'Debes iniciar sesión para acceder a este recurso'
+      // Retornar 200 con respuesta neutral para no generar errores en consola
+      // durante SSR/hidratación cuando Clerk aún no está completamente listo
+      return res.status(200).json({ 
+        success: false,
+        message: 'Usuario no autenticado',
+        authenticated: false
       });
     }
 
@@ -40,7 +43,7 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error en API de usuarios:', error);
+    console.error('❌ [Sync] Error:', error);
     return res.status(500).json({ 
       error: 'Error del servidor',
       message: error.message
@@ -79,7 +82,6 @@ async function handleGetUser(clerkUserId, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error obteniendo usuario:', error);
     throw error;
   }
 }
@@ -106,7 +108,7 @@ async function handleSyncUser(clerkUserId, userData, res) {
       if (updatedUser.roles_id) {
         rol = await RolesModel.getRolById(updatedUser.roles_id);
       }
-
+      
       return res.status(200).json({
         success: true,
         message: 'Usuario actualizado correctamente',
@@ -123,6 +125,7 @@ async function handleSyncUser(clerkUserId, userData, res) {
     const rolCliente = await RolesModel.getRolByTipo('cliente');
 
     if (!rolCliente) {
+      console.error('❌ [Sync] Rol cliente no existe en DB');
       return res.status(500).json({
         error: 'Error de configuración',
         message: 'El rol "cliente" no existe en la base de datos'
@@ -130,7 +133,7 @@ async function handleSyncUser(clerkUserId, userData, res) {
     }
 
     // Crear nuevo usuario con rol de cliente
-    const newUser = await UsuarioModel.createUsuario({
+    const newUserData = {
       clerk_user_id: clerkUserId,
       nombre_completo: userData.nombre_completo || userData.fullName || '',
       email: userData.email || '',
@@ -140,7 +143,9 @@ async function handleSyncUser(clerkUserId, userData, res) {
       ultimo_login: new Date().toISOString(),
       perfil_publico: true,
       estado_usuario: 'activo'
-    });
+    };
+    
+    const newUser = await UsuarioModel.createUsuario(newUserData);
 
     return res.status(201).json({
       success: true,
@@ -154,7 +159,7 @@ async function handleSyncUser(clerkUserId, userData, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error sincronizando usuario:', error);
+    console.error('❌ [Sync] Error al sincronizar usuario:', error);
     throw error;
   }
 }
