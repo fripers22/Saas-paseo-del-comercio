@@ -300,14 +300,23 @@
         backdrop-filter: none;
         opacity: 1;
         pointer-events: auto;
+        transform-origin: center center;
+        will-change: box-shadow, opacity;
     }
     
     .carousel-nav:hover {
         background: var(--header-bg) !important;
         background-color: var(--header-bg) !important;
         opacity: 1;
-        transform: scale(1.05);
         box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+    }
+    
+    .carousel-nav-prev:hover {
+        transform: translateX(-100%) scale(1.05);
+    }
+    
+    .carousel-nav-next:hover {
+        transform: translateX(0) scale(1.05);
     }
     
     .carousel-nav-prev {
@@ -356,10 +365,6 @@
         transform: translateX(0);
     }
 
-    .carousel-nav:hover {
-        transform: scale(1.05);
-    }
-
     .carousel-nav-prev:hover {
         transform: translateX(-100%) scale(1.05);
     }
@@ -390,10 +395,6 @@
         left: calc(50% + clamp(202.8px, 16.9vw, 304.2px));
         right: auto;
         transform: translateX(-50%);
-    }
-
-    .carousel-nav:hover {
-        transform: scale(1.05);
     }
 
     .carousel-nav-prev:hover {
