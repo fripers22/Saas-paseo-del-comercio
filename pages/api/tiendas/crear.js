@@ -285,9 +285,13 @@ export default async function handler(req, res) {
     if (etiquetas && etiquetas.length > 0) {
       try {
         for (const etiqueta of etiquetas) {
+          // Manejar tanto si icon es string como si es objeto
+          const iconId = typeof etiqueta.icono === 'string' ? etiqueta.icono : etiqueta.icono?.id;
+          
           const etiquetaCreada = await EtiquetaTiendaModel.create({
             ...etiqueta,
             tienda_id: tiendaId,
+            icono: iconId || etiqueta.icono // Usar iconId si está definido, si no usar el original
           });
           etiquetasCreadas.push(etiquetaCreada);
         }
