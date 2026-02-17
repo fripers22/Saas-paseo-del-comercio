@@ -14,6 +14,7 @@ docker --version
 docker-compose --version  # o docker compose version
 ```
 
+
 ## 🚀 Configuración Rápida
 
 ### 1. Clonar el repositorio
