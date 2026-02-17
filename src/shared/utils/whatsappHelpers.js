@@ -73,19 +73,27 @@ export function cleanPhoneNumber(phone) {
 
 /**
  * Extrae el número de teléfono de una URL de WhatsApp
- * @param {string} url - URL de WhatsApp (https://wa.me/...)
+ * @param {string|Object} url - URL de WhatsApp (https://wa.me/...) o {url_imagen: 'url'}
  * @returns {string|null} - Número extraído o null
  */
 export function extractPhoneFromURL(url) {
-  if (!url || !url.includes('wa.me/')) return null;
+  // Extraer string de forma segura (maneja objetos y strings)
+  let urlStr = null;
+  if (typeof url === 'string') {
+    urlStr = url.trim();
+  } else if (typeof url === 'object' && url?.url_imagen) {
+    urlStr = url.url_imagen.trim();
+  }
+  
+  if (!urlStr || !urlStr.includes('wa.me/')) return null;
   
   try {
     // Extraer la parte después de wa.me/
-    const match = url.match(/wa\.me\/([^?&#]+)/);
+    const match = urlStr.match(/wa\.me\/([^?&#]+)/);
     if (match && match[1]) {
       let phone = match[1];
-      // Asegurar que tenga + al inicio
-      if (!phone.startsWith('+')) {
+      // Asegurar que tenga + al inicio (verificar tipo primero)
+      if (typeof phone === 'string' && !phone.startsWith('+')) {
         phone = '+' + phone;
       }
       return phone;
@@ -103,7 +111,15 @@ export function extractPhoneFromURL(url) {
  * @returns {object} - { valid: boolean, phone: string|null, url: string|null, error: string|null }
  */
 export function validateAndFormatWhatsApp(input) {
-  if (!input || !input.trim()) {
+  // Extraer string de forma segura (maneja objetos y strings)
+  let inputStr = null;
+  if (typeof input === 'string') {
+    inputStr = input.trim();
+  } else if (typeof input === 'object' && input?.url_imagen) {
+    inputStr = input.url_imagen.trim();
+  }
+  
+  if (!inputStr) {
     return {
       valid: false,
       phone: null,
@@ -115,8 +131,8 @@ export function validateAndFormatWhatsApp(input) {
   let phone = null;
   
   // Caso 1: Es una URL de wa.me
-  if (input.includes('wa.me/')) {
-    phone = extractPhoneFromURL(input);
+  if (inputStr.includes('wa.me/')) {
+    phone = extractPhoneFromURL(inputStr);
     if (!phone) {
       return {
         valid: false,
@@ -129,8 +145,8 @@ export function validateAndFormatWhatsApp(input) {
     // Caso 2: Es un número de teléfono
     phone = cleanPhoneNumber(input);
     
-    // Asegurar que tenga + al inicio
-    if (!phone.startsWith('+')) {
+    // Asegurar que tenga + al inicio (verificar que sea string primero)
+    if (typeof phone === 'string' && phone && !phone.startsWith('+')) {
       phone = '+' + phone;
     }
   }
@@ -161,7 +177,7 @@ export function validateAndFormatWhatsApp(input) {
   }
   
   // Generar URL de WhatsApp (sin el símbolo + para evitar problemas de encoding)
-  const phoneForURL = phone.startsWith('+') ? phone.slice(1) : phone;
+  const phoneForURL = (typeof phone === 'string' && phone.startsWith('+')) ? phone.slice(1) : String(phone || '').replace(/[^\d]/g, '');
   const url = `https://wa.me/${phoneForURL}`;
   
   return {
