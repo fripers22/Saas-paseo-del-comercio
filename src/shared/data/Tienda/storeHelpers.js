@@ -11,8 +11,23 @@
 import { DIAS_SEMANA, SOCIAL_ICONS } from './storeTypes';
 
 // =========================================
-// FORMATEO DE DATOS
+// UTILIDADES
 // =========================================
+
+/**
+ * Extrae un string de valores que pueden ser string u objeto
+ * Maneja tanto strings como objetos {url_imagen: 'url'}
+ */
+const getValueAsString = (value) => {
+  if (!value) return null;
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'object' && value.url_imagen) return value.url_imagen.trim();
+  return null;
+};
+
+// =========================================
+// FORMATEO DE DATOS
+// ========================================
 
 /**
  * Formatear fecha en formato legible
@@ -135,9 +150,10 @@ export function getSocialUrl(network, handle) {
 export function hasRedesSociales(redesSociales) {
   if (!redesSociales) return false;
   
-  return Object.values(redesSociales).some(value => 
-    value && value.trim() !== ''
-  );
+  return Object.values(redesSociales).some(value => {
+    const strValue = getValueAsString(value);
+    return strValue && strValue !== '';
+  });
 }
 
 /**
@@ -149,14 +165,20 @@ export function getActiveRedesSociales(redesSociales) {
   if (!redesSociales) return [];
   
   return Object.entries(redesSociales)
-    .filter(([_, handle]) => handle && handle.trim() !== '')
-    .map(([network, handle]) => ({
-      network,
-      handle,
-      url: getSocialUrl(network, handle),
-      icon: SOCIAL_ICONS[network]?.icon,
-      color: SOCIAL_ICONS[network]?.color
-    }));
+    .filter(([_, handle]) => {
+      const strHandle = getValueAsString(handle);
+      return strHandle && strHandle !== '';
+    })
+    .map(([network, handle]) => {
+      const strHandle = getValueAsString(handle);
+      return {
+        network,
+        handle: strHandle,
+        url: getSocialUrl(network, strHandle),
+        icon: SOCIAL_ICONS[network]?.icon,
+        color: SOCIAL_ICONS[network]?.color
+      };
+    });
 }
 
 // =========================================

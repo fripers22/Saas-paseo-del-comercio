@@ -237,9 +237,10 @@ const GestionarRedesSocialesPage = () => {
     setIconoFile(null);
     setIconoRemovidoUrl(null); // 🗑️ Reset tracking al editar
     // 🔄 Mostrar preview de la imagen existente si es una URL (no emoji)
+    const urlIconoStr = typeof redSocial.urlIcono === 'string' ? redSocial.urlIcono : (redSocial.urlIcono?.url_imagen ? String(redSocial.urlIcono.url_imagen) : '');
     setIconoPreview(
-      redSocial.urlIcono && redSocial.urlIcono.startsWith('http') 
-        ? redSocial.urlIcono 
+      urlIconoStr && urlIconoStr.startsWith('http') 
+        ? urlIconoStr 
         : ''
     );
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -344,7 +345,7 @@ const GestionarRedesSocialesPage = () => {
             {iconoPreview && (
               <div style={styles.imagePreview}>
                 <img 
-                  src={iconoPreview.startsWith('blob:') ? iconoPreview : toProxyUrl(iconoPreview)} 
+                  src={typeof iconoPreview === 'string' && iconoPreview.startsWith('blob:') ? iconoPreview : toProxyUrl(String(iconoPreview))} 
                   alt="Vista previa icono" 
                   style={styles.previewImage} 
                 />

@@ -4,6 +4,18 @@ import CreateStorePage from '../src/features/store/view/pages/CreateStorePage';
 import { useTheme } from '../src/shared/context/ThemeContext';
 import { extractPhoneFromURL } from '../src/shared/utils/whatsappHelpers';
 
+/**
+ * Helper para extraer string de valores que pueden ser string o objeto
+ * @param {string|Object} value - Valor que puede ser string o {url_imagen: 'url'}
+ * @returns {string|null} - String limpio o null
+ */
+const getValueAsString = (value) => {
+  if (!value) return null;
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'object' && value.url_imagen) return value.url_imagen.trim();
+  return null;
+};
+
 export default function CrearTienda() {
   const router = useRouter();
   const { edit, storeId } = router.query;
@@ -43,12 +55,16 @@ export default function CrearTienda() {
             };
             
             // Si WhatsApp es una URL, extraer el número
-            if (redesSociales.whatsapp && redesSociales.whatsapp.includes('wa.me/')) {
-              const phoneNumber = extractPhoneFromURL(redesSociales.whatsapp);
+            const whatsappValue = getValueAsString(redesSociales.whatsapp);
+            if (whatsappValue && whatsappValue.includes('wa.me/')) {
+              const phoneNumber = extractPhoneFromURL(whatsappValue);
               if (phoneNumber) {
                 redesSociales.whatsapp = phoneNumber;
                 console.log('📞 [CREAR-TIENDA] WhatsApp convertido de URL a número:', phoneNumber);
               }
+            } else if (whatsappValue) {
+              // Si no es una URL, asegurarse de que sea un string limpio
+              redesSociales.whatsapp = whatsappValue;
             }
             
             // Estructurar datos para el formulario
@@ -63,7 +79,13 @@ export default function CrearTienda() {
                   enabled: !!(tienda.direccion),
                   address: tienda.direccion || ''
                 },
-                socialMedia: redesSociales
+                socialMedia: {
+                  whatsapp: getValueAsString(redesSociales.whatsapp) || '',
+                  facebook: getValueAsString(redesSociales.facebook) || '',
+                  instagram: getValueAsString(redesSociales.instagram) || '',
+                  tiktok: getValueAsString(redesSociales.tiktok) || '',
+                  x: getValueAsString(redesSociales.x) || ''
+                }
               },
               tags: tienda.tags || [],
               businessDays: tienda.businessDays || [],

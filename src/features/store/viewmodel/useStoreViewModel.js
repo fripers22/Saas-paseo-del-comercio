@@ -19,6 +19,15 @@ const useStoreViewModel = (storeId, categoryType = 'technology') => {
 
   // Cargar datos de la tienda y sus productos desde Supabase
   useEffect(() => {
+    // Verificar que storeId sea válido antes de hacer fetch
+    if (!storeId || isNaN(storeId)) {
+      setIsLoading(false);
+      setError('ID de tienda inválido');
+      setStore(null);
+      setStoreProducts([]);
+      return;
+    }
+
     const loadStoreData = async () => {
       setIsLoading(true);
       setError(null);
@@ -69,9 +78,7 @@ const useStoreViewModel = (storeId, categoryType = 'technology') => {
       }
     };
 
-    if (storeId) {
-      loadStoreData();
-    }
+    loadStoreData();
   }, [storeId]);
 
   // Productos destacados (primeros 6)
