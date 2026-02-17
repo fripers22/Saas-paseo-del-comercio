@@ -80,25 +80,53 @@ export default function StatsSectionNew() {
   // Detectar ID de tienda del usuario desde la BD
   useEffect(() => {
     const fetchTiendaId = async () => {
-      if (!user?.id) return;
+      if (!user?.id) {
+        console.log('⚠️ [StatsSectionNew] No user ID disponible');
+        return;
+      }
       
       try {
         // Primero intentar desde metadata de Clerk
         const storeIdFromMetadata = user?.publicMetadata?.storeId || user?.unsafeMetadata?.storeId;
         if (storeIdFromMetadata) {
+          console.log(`✅ [StatsSectionNew] StoreID encontrado en Clerk metadata: ${storeIdFromMetadata}`);
           setTiendaId(storeIdFromMetadata);
           return;
         }
         
         // Si no está en metadata, consultar desde la BD
+        console.log(`🔍 [StatsSectionNew] Buscando tienda para clerkUserId: ${user.id}`);
         const response = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
+        
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          console.error(`❌ [StatsSectionNew] Error al obtener tienda: ${response.status}`, errorData);
+          mostrarError(
+            '❌ Error al obtener tienda',
+            `No se pudo obtener la tienda (Error ${response.status}). ${errorData.message || ''}`
+          );
+          return;
+        }
+        
         const data = await response.json();
         
         if (data.success && data.data && data.data.length > 0) {
+          console.log(`✅ [StatsSectionNew] Tienda encontrada: ${data.data[0].id}`);
           setTiendaId(data.data[0].id);
+        } else {
+          console.log(`⚠️ [StatsSectionNew] Usuario sin tiendas registradas`);
+          mostrarError(
+            'ℹ️ Sin tienda',
+            'No se encontró una tienda asociada a tu cuenta. Crea una tienda para ver estadísticas.',
+            'info'
+          );
         }
       } catch (error) {
-        console.error('❌ Error al obtener tienda del usuario:', error);
+        console.error('❌ [StatsSectionNew] Error al obtener tienda del usuario:', error);
+        mostrarError(
+          '❌ Error al cargar datos',
+          `No se pudo cargar la información: ${error.message}`
+        );
       }
     };
     

@@ -151,12 +151,21 @@ export default async function handler(req, res) {
 
       // Insertar nuevas etiquetas (si hay)
       if (tags.length > 0) {
-        const etiquetasToInsert = tags.map((tag) => ({
-          tienda_id: id,
-          nombre: tag.text,
-          icono: tag.icon.id,
-          color: tag.color,
-        }));
+        const etiquetasToInsert = tags.map((tag) => {
+          // Manejar tanto si icon es string como si es objeto
+          const iconId = typeof tag.icon === 'string' ? tag.icon : tag.icon?.id;
+          
+          if (!iconId) {
+            throw new Error(`Icon inválido para etiqueta "${tag.text}". Debe ser un string o un objeto con propiedad 'id'`);
+          }
+
+          return {
+            tienda_id: id,
+            nombre: tag.text || tag.nombre,
+            icono: iconId,
+            color: tag.color,
+          };
+        });
 
         const { error: etiquetasError } = await supabaseAdmin
           .from("etiqueta_tienda")

@@ -52,20 +52,33 @@ export default function ProductsSection({ onProductClick }) {
         setLoading(true);
         
         if (!user?.id) {
+          console.log('⚠️ [ProductsSection] No user ID disponible');
           setProducts([]);
           return;
         }
         
         // Consultar tienda del usuario desde la BD usando clerk_user_id
+        console.log(`🔍 [ProductsSection] Fetching tienda para clerkUserId: ${user.id}`);
         const storeResponse = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
+        
+        if (!storeResponse.ok) {
+          const errorData = await storeResponse.json().catch(() => ({}));
+          console.error(`❌ [ProductsSection] Error al obtener tienda: ${storeResponse.status}`, errorData);
+          toast.error(`Error al obtener tienda: ${storeResponse.status}`);
+          setProducts([]);
+          return;
+        }
+        
         const storeData = await storeResponse.json();
 
         if (!storeData.success || !storeData.data || storeData.data.length === 0) {
+          console.log('ℹ️ [ProductsSection] No tiendas encontradas para usuario');
           setProducts([]);
           return;
         }
 
         const storeId = storeData.data[0].id;
+        console.log(`✅ [ProductsSection] Tienda encontrada: ${storeId}`);
         
         // En dashboard, mostrar TODOS los productos (no filtrar por estado)
         const productsData = await getProductsByStore(storeId, { 
@@ -74,8 +87,8 @@ export default function ProductsSection({ onProductClick }) {
         });
         setProducts(productsData || []);
       } catch (error) {
-        console.error('❌ Error al cargar productos:', error);
-        toast.error('Error al cargar productos');
+        console.error('❌ [ProductsSection] Error al cargar productos:', error);
+        toast.error(`Error al cargar productos: ${error.message}`);
         setProducts([]);
       } finally {
         setLoading(false);
