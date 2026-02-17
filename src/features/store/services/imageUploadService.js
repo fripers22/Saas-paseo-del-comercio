@@ -67,14 +67,17 @@ const base64ToFile = (base64String, filename) => {
  */
 export const uploadImageToContabo = async (base64Image, productId, index) => {
   try {
+    // Convertir a string de forma segura
+    const imageStr = typeof base64Image === 'string' ? base64Image : String(base64Image || '');
+    
     // Si ya es una URL, devolverla en el formato esperado
-    if (base64Image.startsWith('http://') || base64Image.startsWith('https://')) {
-      console.log('🔗 Imagen ya es URL, no se requiere subir:', base64Image.substring(0, 50) + '...');
+    if (imageStr.startsWith('http://') || imageStr.startsWith('https://')) {
+      console.log('🔗 Imagen ya es URL, no se requiere subir:', imageStr.substring(0, 50) + '...');
       return {
-        url_imagen: base64Image,
+        url_imagen: imageStr,
         url_thumb: null,
         url_medium: null,
-        url_large: base64Image,
+        url_large: imageStr,
         variantes: null,
         processed: false
       };
@@ -82,7 +85,7 @@ export const uploadImageToContabo = async (base64Image, productId, index) => {
     
     // Convertir base64 a File
     const filename = `producto_${productId}_${index}_${Date.now()}.jpg`;
-    const file = base64ToFile(base64Image, filename);
+    const file = base64ToFile(imageStr, filename);
     
     // Crear FormData
     const formData = new FormData();
@@ -200,8 +203,8 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
           const urlsToCheck = [orig.url_imagen, orig.url_medium, orig.url_large, orig.url_thumb];
           return urlsToCheck.some(url => url && (
             url === searchUrl || 
-            url.includes(searchUrl?.split('/').pop() || '') ||
-            searchUrl?.includes(url?.split('/').pop() || '')
+            url.includes(typeof searchUrl === 'string' ? searchUrl.split('/').pop() || '' : '') ||
+            (typeof searchUrl === 'string' && searchUrl.includes(typeof url === 'string' ? url.split('/').pop() || '' : ''))
           ));
         }
         return false;
@@ -219,7 +222,7 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
         
         // Si es URL de proxy, extraer la URL original de Contabo
         let originalUrl = image;
-        if (image.startsWith('/api/images/proxy?url=')) {
+        if (typeof image === 'string' && image.startsWith('/api/images/proxy?url=')) {
           try {
             const urlParam = new URL(image, typeof window !== 'undefined' ? window.location.origin : '').searchParams.get('url');
             originalUrl = decodeURIComponent(urlParam || image);

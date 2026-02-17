@@ -606,6 +606,17 @@ export const getDiaSemanaNumero = (diaId) => {
 };
 
 /**
+ * Extrae un string de valores que pueden ser string u objeto
+ * Maneja tanto strings como objetos {url_imagen: 'url'}
+ */
+const getValueAsString = (value) => {
+  if (!value) return null;
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'object' && value.url_imagen) return value.url_imagen.trim();
+  return null;
+};
+
+/**
  * Transforma los datos del formulario al formato esperado por la base de datos
  */
 export const mapFormDataToDatabase = (formData) => {
@@ -621,26 +632,27 @@ export const mapFormDataToDatabase = (formData) => {
   // Validar y preparar redes sociales como JSON
   const redesSocialesJSON = {};
   Object.entries(formData.socialMedia || {}).forEach(([key, value]) => {
-    if (value && value.trim() !== '') {
-      const url = value.trim();
-      
+    // Extraer string de forma segura (maneja objetos y strings)
+    const urlValue = getValueAsString(value);
+    
+    if (urlValue) {
       // Si es WhatsApp, formatear automáticamente a URL wa.me
       if (key === 'whatsapp') {
-        const formattedURL = formatToWhatsAppURL(url);
+        const formattedURL = formatToWhatsAppURL(urlValue);
         if (formattedURL) {
           redesSocialesJSON[key] = formattedURL;
         } else {
-          console.warn(`⚠️ Número de WhatsApp inválido: ${url}`);
+          console.warn(`⚠️ Número de WhatsApp inválido: ${urlValue}`);
           // No agregar si no es válido
         }
       } else {
         // Para otras redes sociales, convertir a URL válida si no lo es
-        const validURL = convertToValidURL(url, key);
+        const validURL = convertToValidURL(urlValue, key);
         if (validURL) {
           redesSocialesJSON[key] = validURL;
           console.log(`✅ ${key} convertida a: ${validURL}`);
         } else {
-          console.warn(`⚠️ No se pudo procesar ${key}: ${url}`);
+          console.warn(`⚠️ No se pudo procesar ${key}: ${urlValue}`);
         }
       }
     }

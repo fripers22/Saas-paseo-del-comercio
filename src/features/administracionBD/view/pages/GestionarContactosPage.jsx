@@ -62,11 +62,12 @@ const GestionarContactosPage = () => {
       if (result.success) {
         console.log('✅ [CONTACTOS PAGE] Contactos recibidos:', result.data?.length || 0);
         result.data?.forEach((c, idx) => {
+          const urlIconoStr = typeof c.urlIcono === 'string' ? c.urlIcono : (c.urlIcono?.url_imagen ? String(c.urlIcono.url_imagen) : '');
           console.log(`  📞 Contacto ${idx + 1}:`, {
             id: c.id,
             nombre: c.nombre,
             urlIcono: c.urlIcono || 'NO TIENE',
-            tipoIcono: c.urlIcono?.startsWith('http') ? 'URL' : 'EMOJI'
+            tipoIcono: urlIconoStr && urlIconoStr.startsWith('http') ? 'URL' : 'EMOJI'
           });
         });
         setContactos(result.data || []);
@@ -258,9 +259,10 @@ const GestionarContactosPage = () => {
     setIconoFile(null);
     setIconoRemovidoUrl(null); // 🗑️ Reset tracking al editar
     // 🔄 Mostrar preview de la imagen existente si es una URL (no emoji)
+    const urlIconoStr = typeof contacto.urlIcono === 'string' ? contacto.urlIcono : (contacto.urlIcono?.url_imagen ? String(contacto.urlIcono.url_imagen) : '');
     setIconoPreview(
-      contacto.urlIcono && contacto.urlIcono.startsWith('http') 
-        ? contacto.urlIcono 
+      urlIconoStr && urlIconoStr.startsWith('http') 
+        ? urlIconoStr 
         : ''
     );
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -386,7 +388,7 @@ const GestionarContactosPage = () => {
             {iconoPreview && (
               <div style={styles.imagePreview}>
                 <img 
-                  src={iconoPreview.startsWith('blob:') ? iconoPreview : toProxyUrl(iconoPreview)} 
+                  src={typeof iconoPreview === 'string' && iconoPreview.startsWith('blob:') ? iconoPreview : toProxyUrl(String(iconoPreview))} 
                   alt="Vista previa icono" 
                   style={styles.previewImage} 
                 />
@@ -464,7 +466,8 @@ const GestionarContactosPage = () => {
             <div style={styles.table}>
               {contactos.map((contacto) => {
                 console.log(`🖼️ [RENDER CONTACTO] ID: ${contacto.id}, Icono:`, contacto.urlIcono);
-                const esEmoji = !contacto.urlIcono?.startsWith('http');
+                const urlIconoStr = typeof contacto.urlIcono === 'string' ? contacto.urlIcono : (contacto.urlIcono?.url_imagen ? String(contacto.urlIcono.url_imagen) : '');
+                const esEmoji = !urlIconoStr || !urlIconoStr.startsWith('http');
                 console.log(`  Tipo: ${esEmoji ? 'EMOJI' : 'IMAGEN URL'}`);
                 
                 return (
