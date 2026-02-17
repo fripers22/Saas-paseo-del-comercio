@@ -12,9 +12,9 @@ import {
   PutObjectCommand,
 } from "@aws-sdk/client-s3";
 import { invalidateImages } from "../../../../backend/cache/contaboImageCache.js";
-import { 
-  invalidateStoreCache, 
-  invalidateStoreProductsCache 
+import {
+  invalidateStoreCache,
+  invalidateStoreProductsCache,
 } from "../../../../backend/node-cache/dataCache.js";
 
 // Cliente admin de Supabase
