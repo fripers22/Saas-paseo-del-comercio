@@ -719,7 +719,13 @@ const productStock = cantidad ?? stock ?? null;
   // Trackear click en WhatsApp
   trackContact(product?.id, product?.tienda?.id || storeRedesSociales?.id);
 
-  const raw = storeRedesSociales?.whatsapp || '';
+  // Convertir a string de forma segura (maneja objetos como {url_imagen: '...'})
+  let raw = storeRedesSociales?.whatsapp || '';
+  if (typeof raw === 'object' && raw.url_imagen) {
+    raw = String(raw.url_imagen);
+  } else if (typeof raw !== 'string') {
+    raw = String(raw || '');
+  }
 
   // Extrae SOLO el número aunque venga como link, texto, wa.me, etc
   const match = raw.match(/(\d{10,15})/);

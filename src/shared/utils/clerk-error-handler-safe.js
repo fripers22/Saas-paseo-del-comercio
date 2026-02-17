@@ -147,12 +147,13 @@ function installSafeFetchInterceptor() {
         try {
           const clonedResponse = response.clone();
           const text = await clonedResponse.text();
+          const textStr = typeof text === 'string' ? text : String(text || '');
 
           // Solo convertir si es HTML COMPLETO (página entera)
           // No convertir fragmentos HTML o respuestas de error de APIs
           const isCompleteHtml = (
-            (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) &&
-            (text.includes('</html>') || text.includes('</body>'))
+            (textStr.trim().startsWith('<!DOCTYPE') || textStr.trim().startsWith('<html')) &&
+            (textStr.includes('</html>') || textStr.includes('</body>'))
           );
 
           if (isCompleteHtml) {

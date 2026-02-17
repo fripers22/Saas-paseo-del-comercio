@@ -238,15 +238,18 @@ export const icons = {
  * @returns {object} { isValid: boolean, error: string }
  */
 export const validateNombre = (nombre) => {
-  if (!nombre || !nombre.trim()) {
+  // Extraer string de forma segura
+  const nombreStr = typeof nombre === 'string' ? nombre.trim() : String(nombre || '').trim();
+  
+  if (!nombreStr) {
     return { isValid: false, error: validationMessages.nombre.required };
   }
   
-  if (nombre.length < organizationConfig.minLength.nombre) {
+  if (nombreStr.length < organizationConfig.minLength.nombre) {
     return { isValid: false, error: validationMessages.nombre.tooShort(organizationConfig.minLength.nombre) };
   }
   
-  if (nombre.length > organizationConfig.maxLength.nombre) {
+  if (nombreStr.length > organizationConfig.maxLength.nombre) {
     return { isValid: false, error: validationMessages.nombre.tooLong(organizationConfig.maxLength.nombre) };
   }
   
@@ -259,15 +262,18 @@ export const validateNombre = (nombre) => {
  * @returns {object} { isValid: boolean, error: string }
  */
 export const validateTipo = (tipo) => {
-  if (!tipo || !tipo.trim()) {
+  // Extraer string de forma segura
+  const tipoStr = typeof tipo === 'string' ? tipo.trim() : String(tipo || '').trim();
+  
+  if (!tipoStr) {
     return { isValid: false, error: validationMessages.tipo.required };
   }
   
-  if (tipo.length < organizationConfig.minLength.tipo) {
+  if (tipoStr.length < organizationConfig.minLength.tipo) {
     return { isValid: false, error: validationMessages.tipo.tooShort(organizationConfig.minLength.tipo) };
   }
   
-  if (tipo.length > organizationConfig.maxLength.tipo) {
+  if (tipoStr.length > organizationConfig.maxLength.tipo) {
     return { isValid: false, error: validationMessages.tipo.tooLong(organizationConfig.maxLength.tipo) };
   }
   
@@ -280,15 +286,18 @@ export const validateTipo = (tipo) => {
  * @returns {object} { isValid: boolean, error: string }
  */
 export const validateDescripcion = (descripcion) => {
-  if (!descripcion || !descripcion.trim()) {
+  // Extraer string de forma segura
+  const descripcionStr = typeof descripcion === 'string' ? descripcion.trim() : String(descripcion || '').trim();
+  
+  if (!descripcionStr) {
     return { isValid: false, error: validationMessages.descripcion.required };
   }
   
-  if (descripcion.length < organizationConfig.minLength.descripcion) {
+  if (descripcionStr.length < organizationConfig.minLength.descripcion) {
     return { isValid: false, error: validationMessages.descripcion.tooShort(organizationConfig.minLength.descripcion) };
   }
   
-  if (descripcion.length > organizationConfig.maxLength.descripcion) {
+  if (descripcionStr.length > organizationConfig.maxLength.descripcion) {
     return { isValid: false, error: validationMessages.descripcion.tooLong(organizationConfig.maxLength.descripcion) };
   }
   
@@ -301,12 +310,15 @@ export const validateDescripcion = (descripcion) => {
  * @returns {object} { isValid: boolean, error: string }
  */
 export const validateEmail = (email) => {
-  if (!email || !email.trim()) {
+  // Extraer string de forma segura
+  const emailStr = typeof email === 'string' ? email.trim() : String(email || '').trim();
+  
+  if (!emailStr) {
     return { isValid: false, error: validationMessages.email_anfitrion.required };
   }
   
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
+  if (!emailRegex.test(emailStr)) {
     return { isValid: false, error: validationMessages.email_anfitrion.invalid };
   }
   
