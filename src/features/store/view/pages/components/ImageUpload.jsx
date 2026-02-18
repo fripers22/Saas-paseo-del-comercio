@@ -10,16 +10,17 @@ export const ImageUpload = ({
   setBannerPreview,
   setStoreData,
   uploading = false,
+  compressionProgress = '',
   fieldErrors = {}
 }) => {
   const removeLogo = () => {
     setLogoPreview('');
-    setStoreData(prev => ({ ...prev, logo: '' }));
+    setStoreData(prev => ({ ...prev, logo: '', logoData: undefined }));
   };
 
   const removeBanner = () => {
     setBannerPreview('');
-    setStoreData(prev => ({ ...prev, banner: '' }));
+    setStoreData(prev => ({ ...prev, banner: '', bannerData: undefined }));
   };
 
   return (
@@ -41,7 +42,7 @@ export const ImageUpload = ({
             {uploading ? (
               <>
                 <IconLoader size={48} color="var(--gold-accent)" style={{ marginBottom: '15px', animation: 'spin 1s linear infinite' }} />
-                <p>Subiendo imagen...</p>
+                <p>{compressionProgress || 'Subiendo imagen...'}</p>
               </>
             ) : logoPreview ? (
               <>

@@ -546,6 +546,9 @@ export function CreateStorePage({ initialData = null }) {
         const result = await updateTiendaWithRelations(storeDataToSave, initialData.storeId, user.id);
         
         if (result.success) {
+          // Limpiar datos temporales de upload
+          fileUploadHook.setLogoPreview('');
+          
           // Invalidar explícitamente la cache del servidor
           try {
             await fetch(`/api/tiendas/${initialData.storeId}?invalidate=true`, {
@@ -885,6 +888,7 @@ export function CreateStorePage({ initialData = null }) {
             setBannerPreview={fileUploadHook.setBannerPreview}
             setStoreData={setStoreData}
             uploading={fileUploadHook.uploading}
+            compressionProgress={fileUploadHook.compressionProgress}
             fieldErrors={fieldErrors}
           />
           
