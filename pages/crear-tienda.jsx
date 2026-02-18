@@ -2,7 +2,59 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import CreateStorePage from '../src/features/store/view/pages/CreateStorePage';
 import { useTheme } from '../src/shared/context/ThemeContext';
-import { extractPhoneFromURL } from '../src/shared/utils/whatsappHelpers';
+import { extractPhoneFromURL, extractCountryCode } from '../src/shared/utils/whatsappHelpers';
+
+/**
+ * Helper para extraer string de valores que pueden ser string u objeto
+ * Maneja múltiples formatos:
+ * - string: "https://wa.me/34123456789"
+ * - objeto antiguo: {url: "...", phone: "...", valid: true}
+ * - objeto con url_imagen: {url_imagen: "..."}
+ */
+const getValueAsString = (value) => {
+  if (!value) return null;
+  
+  if (typeof value === 'string') {
+    return value.trim();
+  }
+  
+  if (typeof value === 'object') {
+    // Formato antiguo: {url: '...', phone: '...', valid: true}
+    if (value.url && typeof value.url === 'string') {
+      return value.url.trim();
+    }
+    // Formato con url_imagen: {url_imagen: '...'}
+    if (value.url_imagen && typeof value.url_imagen === 'string') {
+      return value.url_imagen.trim();
+    }
+  }
+  
+  return null;
+};
+
+/**
+ * Remueve el código de país de un número de teléfono
+ * Ej: +573025524171 → 3025524171
+ * Ej: 573025524171 → 3025524171
+ */
+const removeCountryCode = (phone) => {
+  if (!phone) return '';
+  
+  const phoneStr = String(phone);
+  
+  // Remover + si existe
+  let cleaned = phoneStr.startsWith('+') ? phoneStr.slice(1) : phoneStr;
+  
+  // Extraer código de país
+  const countryCode = extractCountryCode(cleaned);
+  
+  if (countryCode) {
+    // Remover el código de país del inicio
+    cleaned = cleaned.slice(countryCode.length);
+  }
+  
+  return cleaned;
+};
 
 export default function CrearTienda() {
   const router = useRouter();
@@ -42,12 +94,38 @@ export default function CrearTienda() {
               x: ''
             };
             
-            // Si WhatsApp es una URL, extraer el número
-            if (redesSociales.whatsapp && redesSociales.whatsapp.includes('wa.me/')) {
-              const phoneNumber = extractPhoneFromURL(redesSociales.whatsapp);
-              if (phoneNumber) {
-                redesSociales.whatsapp = phoneNumber;
-                console.log('📞 [CREAR-TIENDA] WhatsApp convertido de URL a número:', phoneNumber);
+            // Si WhatsApp es un objeto antiguo validado, extraer el número limpio sin código de país
+            if (typeof redesSociales.whatsapp === 'object' && redesSociales.whatsapp?.valid === true && redesSociales.whatsapp?.url) {
+              // Extraer el número de la URL y limpiar
+              const urlWsp = redesSociales.whatsapp.url;
+              const match = urlWsp.match(/wa\.me\/(\+?[\d\s-]+)/);
+              if (match && match[1]) {
+                // Eliminar espacios, guiones y obtener solo dígitos
+                let cleanNumber = match[1].replace(/[\s\-]/g, '');
+                cleanNumber = cleanNumber.replace(/[^\d+]/g, ''); // Eliminar caracteres no válidos
+                // Remover código de país
+                cleanNumber = removeCountryCode(cleanNumber);
+                redesSociales.whatsapp = cleanNumber;
+                console.log('📞 [CREAR-TIENDA] WhatsApp (objeto antiguo):', redesSociales.whatsapp);
+              } else {
+                redesSociales.whatsapp = '';
+              }
+            } else {
+              // Si WhatsApp es una URL de wa.me, extraer el número
+              const whatsappValue = getValueAsString(redesSociales.whatsapp);
+              if (whatsappValue && whatsappValue.includes('wa.me/')) {
+                const phoneNumber = extractPhoneFromURL(whatsappValue);
+                if (phoneNumber) {
+                  // Remover código de país para mostrar en el campo
+                  let cleanNumber = removeCountryCode(phoneNumber);
+                  redesSociales.whatsapp = cleanNumber;
+                  console.log('📞 [CREAR-TIENDA] WhatsApp convertido de URL a número:', cleanNumber);
+                }
+              } else if (whatsappValue) {
+                // Si no es una URL, asegurarse de que sea un string limpio sin espacios ni código de país
+                let cleanNumber = whatsappValue.replace(/[\s\-]/g, '').replace(/[^\d+]/g, '');
+                cleanNumber = removeCountryCode(cleanNumber);
+                redesSociales.whatsapp = cleanNumber;
               }
             }
             
@@ -63,7 +141,13 @@ export default function CrearTienda() {
                   enabled: !!(tienda.direccion),
                   address: tienda.direccion || ''
                 },
-                socialMedia: redesSociales
+                socialMedia: {
+                  whatsapp: getValueAsString(redesSociales.whatsapp) || '',
+                  facebook: getValueAsString(redesSociales.facebook) || '',
+                  instagram: getValueAsString(redesSociales.instagram) || '',
+                  tiktok: getValueAsString(redesSociales.tiktok) || '',
+                  x: getValueAsString(redesSociales.x) || ''
+                }
               },
               tags: tienda.tags || [],
               businessDays: tienda.businessDays || [],

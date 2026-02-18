@@ -72,9 +72,12 @@ export const getAllCategories = () => {
  * @returns {Array} Array de plazoletas que coinciden con la búsqueda
  */
 export const searchCategories = (query) => {
-  if (!query || !query.trim()) return CATEGORIES_ARRAY;
+  // Extraer string de forma segura
+  const queryStr = typeof query === 'string' ? query.trim() : String(query || '').trim();
   
-  const lowerQuery = query.toLowerCase().trim();
+  if (!queryStr) return CATEGORIES_ARRAY;
+  
+  const lowerQuery = queryStr.toLowerCase();
   return CATEGORIES_ARRAY.filter(cat =>
     cat.name.toLowerCase().includes(lowerQuery) ||
     cat.description.toLowerCase().includes(lowerQuery)

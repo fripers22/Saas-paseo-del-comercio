@@ -16,10 +16,21 @@ export default function StoreSocialMedia({ redesSociales, isMobile }) {
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark';
 
+  // Función para extraer URL como string (maneja objetos y strings)
+  const getUrlAsString = (url) => {
+    if (!url) return null;
+    if (typeof url === 'string') return url.trim();
+    if (typeof url === 'object' && url.url_imagen) return url.url_imagen.trim();
+    return null;
+  };
+
   // Función para verificar si hay redes sociales activas
   const hasRedesSociales = (redes) => {
     if (!redes || typeof redes !== 'object') return false;
-    return Object.values(redes).some(url => url && url.trim() !== '');
+    return Object.values(redes).some(value => {
+      const urlStr = getUrlAsString(value);
+      return urlStr && urlStr !== '';
+    });
   };
 
   // Obtener redes sociales activas
@@ -27,12 +38,11 @@ export default function StoreSocialMedia({ redesSociales, isMobile }) {
     if (!redes || typeof redes !== 'object') return [];
     
     return Object.entries(redes)
-      .filter(([_, url]) => url && url.trim() !== '')
-      .map(([network, url]) => ({
-        network,
-        url,
-        icon: SOCIAL_ICONS[network.toLowerCase()] || '/assets/icons/default.svg'
-      }));
+      .map(([network, value]) => {
+        const url = getUrlAsString(value);
+        return url ? { network, url, icon: SOCIAL_ICONS[network.toLowerCase()] || '/assets/icons/default.svg' } : null;
+      })
+      .filter(Boolean);
   };
 
   if (!hasRedesSociales(redesSociales)) return null;

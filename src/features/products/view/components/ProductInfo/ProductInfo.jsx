@@ -23,6 +23,7 @@ import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { useTracking } from '@/shared/hooks/useTracking';
 import { useToast } from '@/shared/components/Toast/Toast';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
+import { validateAndFormatWhatsApp } from '@/shared/utils/whatsappHelpers';
 import * as TablerIcons from '@tabler/icons-react';
 // CSS importado en _app.jsx
 
@@ -719,19 +720,20 @@ const productStock = cantidad ?? stock ?? null;
   // Trackear click en WhatsApp
   trackContact(product?.id, product?.tienda?.id || storeRedesSociales?.id);
 
-  const raw = storeRedesSociales?.whatsapp || '';
-
-  // Extrae SOLO el número aunque venga como link, texto, wa.me, etc
-  const match = raw.match(/(\d{10,15})/);
-  const phoneNumber = match ? match[1] : null;
-
-  if (!phoneNumber) {
+  // Obtener WhatsApp de forma segura
+  const whatsappRaw = storeRedesSociales?.whatsapp;
+  
+  // Usar la función helper que maneja todos los formatos
+  const validation = validateAndFormatWhatsApp(whatsappRaw);
+  
+  if (!validation.valid) {
     toast.error('La tienda no tiene WhatsApp configurado correctamente');
+    console.warn('❌ [WhatsApp Validation] Error:', validation.error);
     return;
   }
 
   const message = encodeURIComponent(`Hola, quiero comprar: ${productName}`);
-  window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
+  window.open(`${validation.url}?text=${message}`, '_blank');
 }}
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">

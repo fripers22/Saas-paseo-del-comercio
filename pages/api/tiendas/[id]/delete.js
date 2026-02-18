@@ -49,10 +49,17 @@ export default async function handler(req, res) {
       .json({ success: false, error: "Método no permitido" });
   }
 
-  const { id } = req.query;
+  const { id: idString } = req.query;
+  const id = parseInt(idString, 10); // Convertir de string a número
   let { userId } = req.body; // Puede ser string (Clerk/Supabase) o numérico
 
-  if (!id) {
+  console.log("🔴 [DELETE] Iniciando eliminación de tienda");
+  console.log("🔴 [DELETE] idString (raw):", idString, "Tipo:", typeof idString);
+  console.log("🔴 [DELETE] id (parseInt):", id, "Tipo:", typeof id, "IsNaN:", isNaN(id));
+  console.log("🔴 [DELETE] userId (body):", userId, "Tipo:", typeof userId);
+
+  if (!id || !idString || isNaN(id)) {
+    console.error("❌ [DELETE] Validación fallida - ID inválido");
     return res
       .status(400)
       .json({ success: false, error: "ID de tienda requerido" });
@@ -87,13 +94,17 @@ export default async function handler(req, res) {
 
   try {
     // 1. Verificar que la tienda pertenece al usuario
+    console.log("🔴 [DELETE] Buscando tienda con ID:", id);
     const { data: tienda, error: tiendaError } = await supabaseAdmin
       .from("tienda")
-      .select("id, id_propietario, nombre_tienda, logo_url, imagen_portada_url")
+      .select("id, id_propietario, nombre_tienda")
       .eq("id", id)
       .single();
 
+    console.log("🔴 [DELETE] Resultado de búsqueda - tienda:", tienda, "error:", tiendaError);
+
     if (tiendaError || !tienda) {
+      console.error("❌ [DELETE] Tienda no encontrada - tiendaError:", tiendaError?.message);
       return res
         .status(404)
         .json({ success: false, error: "Tienda no encontrada" });
@@ -186,8 +197,8 @@ export default async function handler(req, res) {
     }
 
     // ✅ INVALIDAR CACHE: La tienda ha sido eliminada
-    invalidateStoreCache(parseInt(id));
-    invalidateStoreProductsCache(parseInt(id));
+    invalidateStoreCache(id);
+    invalidateStoreProductsCache(id);
     console.log(
       `✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`,
     );

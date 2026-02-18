@@ -121,15 +121,16 @@ async function fetchStoreFromDatabase(id) {
 }
 
 export default async function handler(req, res) {
-  const { id } = req.query;
+  const { id: idString } = req.query;
+  const id = parseInt(idString, 10); // Convertir a número
 
-  if (!id) {
+  if (!id || !idString) {
     return res.status(400).json({ error: 'ID de tienda requerido' });
   }
 
   // Manejar invalidación de cache (POST con ?invalidate=true)
   if (req.method === 'POST' && req.query.invalidate === 'true') {
-    invalidateStoreCache(parseInt(id));
+    invalidateStoreCache(id);
     return res.status(200).json({ success: true, message: 'Cache invalidado' });
   }
 
@@ -141,7 +142,7 @@ export default async function handler(req, res) {
   try {
     // Usar Node-Cache para obtener datos
     const { data: store, cacheStatus } = await getCachedStore(
-      parseInt(id),
+      id,
       () => fetchStoreFromDatabase(id)
     );
 
