@@ -53,21 +53,35 @@ export function PhoneInput({
   const extractPhoneNumber = (phoneValue, countryCode) => {
     if (!phoneValue) return '';
     
-    // Si el valor comienza con el código de país, eliminarlo
-    if (phoneValue.startsWith(countryCode)) {
-      return phoneValue.slice(countryCode.length).trim();
-    }
+    let cleanValue = String(phoneValue).trim();
     
-    // Si empieza con +, intentar extraer el número sin código
-    if (phoneValue.startsWith('+')) {
-      for (const { code } of COUNTRY_CODES) {
-        if (phoneValue.startsWith(code)) {
-          return phoneValue.slice(code.length).trim();
+    // Si empieza con +, buscar y eliminar el código de país
+    if (cleanValue.startsWith('+')) {
+      // Bucle de mayor a menor longitud para encontrar el código más largo primero
+      for (let length = 3; length >= 1; length--) {
+        for (const { code } of COUNTRY_CODES) {
+          if (code.length === length && cleanValue.startsWith(code)) {
+            return cleanValue.slice(code.length).trim();
+          }
+        }
+      }
+    } else {
+      // No empieza con +: intentar encontrar el código en los primeros dígitos
+      const digitsOnly = cleanValue.replace(/\D/g, '');
+      
+      // Probar códigos de 3, 2, luego 1 dígito
+      for (let length = 3; length >= 1; length--) {
+        for (const { code } of COUNTRY_CODES) {
+          const codeDigits = code.replace('+', '');
+          if (codeDigits.length === length && digitsOnly.startsWith(codeDigits)) {
+            // Encontrado: eliminar el código de los dígitos
+            return digitsOnly.slice(codeDigits.length);
+          }
         }
       }
     }
     
-    return phoneValue;
+    return cleanValue.replace(/[^\d\s]/g, ''); // Devolver solo dígitos y espacios
   };
 
   const [selectedCountry, setSelectedCountry] = useState(() => detectCountryCode(value));

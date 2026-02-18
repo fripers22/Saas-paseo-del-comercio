@@ -8,6 +8,7 @@ import fs from 'fs';
 
 // Importar servicio de imágenes (instancia singleton)
 import imageService from '../../../backend/contabo_images/service.js';
+import { getSizeLimit, SIZE_LIMITS } from '../../../backend/contabo_images/image-config.js';
 
 // Configuración para desactivar bodyParser (necesario para formidable)
 export const config = {
@@ -44,6 +45,7 @@ export default async function handler(req, res) {
     
     const file = files.image?.[0] || files.image;
     const folder = fields.folder?.[0] || fields.folder || 'tiendas';
+    const tipoImagen = fields.tipoImagen?.[0] || fields.tipoImagen || 'default';
 
     if (!file) {
       return res.status(400).json({ 
@@ -54,6 +56,18 @@ export default async function handler(req, res) {
 
     // Leer archivo
     const fileBuffer = fs.readFileSync(file.filepath);
+    
+    // Validar tamaño antes de procesar (según tipo)
+    const sizeLimit = getSizeLimit(tipoImagen);
+    if (fileBuffer.length > sizeLimit) {
+      fs.unlinkSync(file.filepath);
+      const limitMB = (sizeLimit / 1024 / 1024).toFixed(1);
+      const sizeMB = (fileBuffer.length / 1024 / 1024).toFixed(2);
+      return res.status(413).json({
+        success: false,
+        error: `Archivo demasiado grande: ${sizeMB}MB (máximo ${limitMB}MB para tipo "${tipoImagen}")`
+      });
+    }
     
     // Crear objeto File-like para el servicio
     const fileObject = {

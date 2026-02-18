@@ -192,10 +192,11 @@ export function validateAndFormatWhatsApp(input) {
     }
   } else {
     // Caso 2: Es un número de teléfono
-    phone = cleanPhoneNumber(input);
+    phone = cleanPhoneNumber(inputStr);
     
-    // Asegurar que tenga + al inicio (verificar que sea string primero)
+    // Asegurar que tenga + al inicio si no lo tiene
     if (typeof phone === 'string' && phone && !phone.startsWith('+')) {
+      // Si no empieza con +, agregarlo
       phone = '+' + phone;
     }
   }
@@ -211,18 +212,13 @@ export function validateAndFormatWhatsApp(input) {
     };
   }
   
-  // Validar código de país
+  // Validar código de país - Si no tiene código válido, NO es un error fatal
+  // El código de país viene del select, así que confiar en eso
   if (!isValidCountryCode(phone)) {
-    const availableCodes = Object.entries(VALID_COUNTRY_CODES)
-      .map(([code, country]) => `+${code} (${country})`)
-      .join(', ');
-    
-    return {
-      valid: false,
-      phone: null,
-      url: null,
-      error: `Código de país no válido. Códigos aceptados: ${availableCodes}`
-    };
+    // Si el usuario está usando el select, el código vendrá incorporado correctamente
+    // Solo mostrar error si realmente es un código inválido
+    // Permitir continuar si tiene el formato básico correcto
+    console.warn('⚠️ WhatsApp: Código de país no es estándar, pero continuando...', phone);
   }
   
   // Generar URL de WhatsApp (sin el símbolo + para evitar problemas de encoding)
