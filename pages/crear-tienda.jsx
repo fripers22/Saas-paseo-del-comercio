@@ -94,38 +94,40 @@ export default function CrearTienda() {
               x: ''
             };
             
-            // Si WhatsApp es un objeto antiguo validado, extraer el número limpio sin código de país
+            // Si WhatsApp es un objeto antiguo validado, extraer el número COMPLETO con código de país
             if (typeof redesSociales.whatsapp === 'object' && redesSociales.whatsapp?.valid === true && redesSociales.whatsapp?.url) {
               // Extraer el número de la URL y limpiar
               const urlWsp = redesSociales.whatsapp.url;
               const match = urlWsp.match(/wa\.me\/(\+?[\d\s-]+)/);
               if (match && match[1]) {
                 // Eliminar espacios, guiones y obtener solo dígitos
-                let cleanNumber = match[1].replace(/[\s\-]/g, '');
-                cleanNumber = cleanNumber.replace(/[^\d+]/g, ''); // Eliminar caracteres no válidos
-                // Remover código de país
-                cleanNumber = removeCountryCode(cleanNumber);
-                redesSociales.whatsapp = cleanNumber;
+                let phoneWithCode = match[1].replace(/[\s\-]/g, '');
+                phoneWithCode = phoneWithCode.replace(/[^\d+]/g, ''); // Eliminar caracteres no válidos
+                // Mantener el código de país para que PhoneInput lo procese correctamente
+                redesSociales.whatsapp = phoneWithCode;
                 console.log('📞 [CREAR-TIENDA] WhatsApp (objeto antiguo):', redesSociales.whatsapp);
               } else {
                 redesSociales.whatsapp = '';
               }
             } else {
-              // Si WhatsApp es una URL de wa.me, extraer el número
+              // Si WhatsApp es una URL de wa.me, extraer el número COMPLETO
               const whatsappValue = getValueAsString(redesSociales.whatsapp);
               if (whatsappValue && whatsappValue.includes('wa.me/')) {
                 const phoneNumber = extractPhoneFromURL(whatsappValue);
                 if (phoneNumber) {
-                  // Remover código de país para mostrar en el campo
-                  let cleanNumber = removeCountryCode(phoneNumber);
-                  redesSociales.whatsapp = cleanNumber;
-                  console.log('📞 [CREAR-TIENDA] WhatsApp convertido de URL a número:', cleanNumber);
+                  // Mantener el código de país completo
+                  redesSociales.whatsapp = phoneNumber;
+                  console.log('📞 [CREAR-TIENDA] WhatsApp convertido de URL a número:', phoneNumber);
                 }
               } else if (whatsappValue) {
-                // Si no es una URL, asegurarse de que sea un string limpio sin espacios ni código de país
-                let cleanNumber = whatsappValue.replace(/[\s\-]/g, '').replace(/[^\d+]/g, '');
-                cleanNumber = removeCountryCode(cleanNumber);
-                redesSociales.whatsapp = cleanNumber;
+                // Si no es una URL, asegurarse de que sea un string limpio
+                let phoneWithCode = whatsappValue.replace(/[\s\-]/g, '').replace(/[^\d+]/g, '');
+                // Si no tiene +, agregarlo
+                if (phoneWithCode && !phoneWithCode.startsWith('+')) {
+                  phoneWithCode = '+' + phoneWithCode;
+                }
+                redesSociales.whatsapp = phoneWithCode;
+                console.log('📞 [CREAR-TIENDA] WhatsApp procesado (string):', phoneWithCode);
               }
             }
             

@@ -21,7 +21,7 @@ import { s3Client, bucketConfig, buildPublicUrl } from './config.js';
 import crypto from 'crypto';
 import path from 'path';
 import imageProcessor from './image-processor.js';
-import { shouldSkipProcessing, buildVariantKey } from './image-config.js';
+import { shouldSkipProcessing, buildVariantKey, getSizeLimit, SIZE_LIMITS, validateImageConfig } from './image-config.js';
 
 // =========================================
 // CLASE DE SERVICIO
@@ -427,9 +427,18 @@ class ImageStorageService {
         return await this.uploadImage(file, folder, options);
       }
 
-      // 3. Validar tamaño original (antes de procesar)
-      if (fileBuffer.length > bucketConfig.maxFileSize) {
-        throw new Error(`Archivo muy grande. Máximo: ${bucketConfig.maxFileSize / 1024 / 1024}MB`);
+      // 3. Validar tamaño original (antes de procesar) - usar límite específico por tipo
+      const sizeLimit = getSizeLimit(tipoImagen);
+      if (fileBuffer.length > sizeLimit) {
+        const limitMB = (sizeLimit / 1024 / 1024).toFixed(1);
+        const sizeMB = (fileBuffer.length / 1024 / 1024).toFixed(2);
+        throw new Error(`Archivo demasiado grande: ${sizeMB}MB (máximo ${limitMB}MB para tipo "${tipoImagen}")`);
+      }
+      
+      // 3.1 Validar configuración de imagen completa
+      const validation = validateImageConfig({ buffer: fileBuffer, mimetype: fileMimeType, tipoImagen });
+      if (!validation.valid) {
+        throw new Error(validation.error);
       }
 
       // 4. Generar nombre base único (sin extensión aún)
