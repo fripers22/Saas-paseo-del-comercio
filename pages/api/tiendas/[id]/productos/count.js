@@ -22,9 +22,10 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método no permitido' });
   }
 
-  const { id } = req.query;
+  const { id: idString } = req.query;
+  const id = parseInt(idString, 10); // Convertir a número
 
-  if (!id) {
+  if (!id || !idString) {
     return res.status(400).json({ error: 'ID de tienda requerido' });
   }
 

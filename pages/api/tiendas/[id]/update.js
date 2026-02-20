@@ -12,9 +12,9 @@ import {
   PutObjectCommand,
 } from "@aws-sdk/client-s3";
 import { invalidateImages } from "../../../../backend/cache/contaboImageCache.js";
-import { 
-  invalidateStoreCache, 
-  invalidateStoreProductsCache 
+import {
+  invalidateStoreCache,
+  invalidateStoreProductsCache,
 } from "../../../../backend/node-cache/dataCache.js";
 
 // Cliente admin de Supabase
@@ -83,10 +83,11 @@ export default async function handler(req, res) {
       .json({ success: false, error: "Método no permitido" });
   }
 
-  const { id } = req.query;
+  const { id: idString } = req.query;
+  const id = parseInt(idString, 10); // Convertir a número
   const { tiendaData, tags, businessDays, logo } = req.body;
 
-  if (!id) {
+  if (!id || !idString) {
     return res
       .status(400)
       .json({ success: false, error: "ID de tienda requerido" });
@@ -392,8 +393,8 @@ export default async function handler(req, res) {
     }
 
     // ✅ INVALIDAR CACHE: La tienda y sus productos han sido actualizados
-    invalidateStoreCache(parseInt(id));
-    invalidateStoreProductsCache(parseInt(id));
+    invalidateStoreCache(id);
+    invalidateStoreProductsCache(id);
     console.log(
       `✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`,
     );

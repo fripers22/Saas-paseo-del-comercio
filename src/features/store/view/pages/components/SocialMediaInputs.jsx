@@ -13,7 +13,7 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErr
       const result = validateAndFormatWhatsApp(storeData.socialMedia.whatsapp);
       setWhatsappValidation({
         valid: result.valid,
-        error: result.error,
+        error: result.valid === false ? result.error : null, // Solo mostrar error si es inválido
         url: result.url
       });
     } else {
@@ -51,10 +51,10 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErr
           onChange={(value) => handleSocialMediaChange({ target: { name: 'whatsapp', value } })}
           placeholder="Número de teléfono"
           required
-          error={fieldErrors.whatsapp || (whatsappValidation.valid === false ? whatsappValidation.error : '')}
+          error={fieldErrors.whatsapp || (whatsappValidation.valid === false && whatsappValidation.error ? whatsappValidation.error : '')}
           showValidation={true}
         />
-        <small className={styles["form-help"]}>Número completo con código de país (ej: +57 1234567890)</small>
+        <small className={styles["form-help"]}>Selecciona el código de país a la izquierda y escribe tu número</small>
       </div>
 
       {/* Botón de verificación */}

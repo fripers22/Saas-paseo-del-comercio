@@ -13,6 +13,7 @@ o
 ↓ CACHE MISS - Tienda #5 desde BD
 ```
 
+
 ### 2️⃣ **ViewModel (useStoreViewModel)**
 Aparecerá uno o dos segundos después:
 ```
