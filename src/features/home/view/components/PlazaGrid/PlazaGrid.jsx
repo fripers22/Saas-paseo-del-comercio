@@ -8,7 +8,7 @@ import PlazaCard from "../PlazaCard";
  * Tamaños completamente controlados por CSS con unidades fluidas
  * Desktop: 5 columnas (±2) | Mobile: 3 columnas (±1)
  */
-const PlazaGrid = forwardRef(({ plazas = [], className = "", isOrganization = false, isTransitioning = false, moveDirection = 'down', transitionPhase = 'idle' }, ref) => {
+const PlazaGrid = forwardRef(({ plazas = [], className = "", isOrganization = false, isTransitioning = false, moveDirection = 'down', transitionPhase = 'idle', emptyMessage = "" }, ref) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
@@ -221,63 +221,103 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "", isOrganization = fa
       }}
     >
       <div className="plaza-carousel">
-        {/* Fila 1 */}
-        {renderRow(row1, 0, currentIndex)}
+        {plazas.length === 0 && emptyMessage ? (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: "100%",
+              height: "100%",
+              minHeight: "200px",
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+            }}
+          >
+            <div
+              style={{
+                backgroundColor: "var(--color-bg-primary, #ffffff)",
+                border: "1px solid var(--color-border-primary, #e0e0e0)",
+                borderRadius: "var(--radius-lg, 8px)",
+                padding: "24px 32px",
+                textAlign: "center",
+                color: "var(--color-text-primary, #1a1a1a)",
+                fontSize: "1.1rem",
+                fontWeight: 500,
+                boxShadow: "var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.07))",
+                maxWidth: "90%",
+              }}
+            >
+              {emptyMessage}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Fila 1 */}
+            {renderRow(row1, 0, currentIndex)}
 
-        {/* Fila 2 */}
-        {renderRow(row2, 1, currentIndex)}
-      </div>
-
-      {/* Botones de navegación */}
-      <button
-        className="carousel-nav carousel-nav-prev"
-        onClick={handlePrev}
-        aria-label="Plaza anterior"
-      >
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M15 18l-6-6 6-6" />
-        </svg>
-      </button>
-
-      <button
-        className="carousel-nav carousel-nav-next"
-        onClick={handleNext}
-        aria-label="Plaza siguiente"
-      >
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M9 18l6-6-6-6" />
-        </svg>
-      </button>
-
-      {/* Indicadores - basados en la fila más larga */}
-      <div className="carousel-indicators">
-        {Array.from({ length: Math.max(row1.length, row2.length) }).map(
-          (_, index) => (
-            <button
-              key={index}
-              className={`carousel-indicator ${
-                index === currentIndex ? "active" : ""
-              }`}
-              onClick={() => setCurrentIndex(index)}
-              aria-label={`Ir a columna ${index + 1}`}
-            />
-          ),
+            {/* Fila 2 */}
+            {renderRow(row2, 1, currentIndex)}
+          </>
         )}
       </div>
+
+      {/* Botones de navegación - solo si hay elementos */}
+      {plazas.length > 0 && (
+        <>
+          <button
+            className="carousel-nav carousel-nav-prev"
+            onClick={handlePrev}
+            aria-label="Plaza anterior"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+
+          <button
+            className="carousel-nav carousel-nav-next"
+            onClick={handleNext}
+            aria-label="Plaza siguiente"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+
+          {/* Indicadores - basados en la fila más larga */}
+          <div className="carousel-indicators">
+            {Array.from({ length: Math.max(row1.length, row2.length) }).map(
+              (_, index) => (
+                <button
+                  key={index}
+                  className={`carousel-indicator ${
+                    index === currentIndex ? "active" : ""
+                  }`}
+                  onClick={() => setCurrentIndex(index)}
+                  aria-label={`Ir a columna ${index + 1}`}
+                />
+              ),
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 });
