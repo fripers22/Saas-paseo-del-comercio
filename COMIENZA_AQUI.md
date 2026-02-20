@@ -12,7 +12,6 @@ Tu sistema de tracking está **100% implementado** en código. Solo falta **una 
 
 ```
 
-
 1. Abre: SETUP_INTERACCION_TABLE.sql
 2. Ctrl+A (selecciona todo)
 3. Ctrl+C (copia todo)
