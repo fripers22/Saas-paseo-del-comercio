@@ -1079,6 +1079,7 @@ const HomePage = () => {
             isTransitioning={isTransitioning}
             moveDirection={moveDirection}
             transitionPhase={transitionPhase}
+            emptyMessage={pisoActual === 2 ? "No se encuentran organizaciones registradas en el sistema" : ""}
           />
         </div>
       </div>
