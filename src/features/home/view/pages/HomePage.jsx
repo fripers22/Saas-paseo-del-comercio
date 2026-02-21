@@ -118,12 +118,12 @@ const HomePage = () => {
   // Handlers para los botones de navegación
   const handlePrevClick = () => {
     if (pisoActual === 1 && !showElevator) return;
-    startElevatorTransition(1, 'up');
+    startElevatorTransition(1, 'down');
   };
 
   const handleNextClick = () => {
     if (pisoActual === 2 && !showElevator) return;
-    startElevatorTransition(2, 'down');
+    startElevatorTransition(2, 'up');
   };
 
   // ✅ Guardar piso actual en localStorage
