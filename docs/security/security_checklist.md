@@ -99,10 +99,10 @@ sudo apt install -y \
 ### **Auditoría Rápida**
 ```bash
 # Ejecutar auditoría básica
-sudo ./security_audit.sh
+sudo ./backend/scripts/security/security_audit.sh
 
 # Auditoría completa con reporte
-sudo ./security_audit.sh --full --report
+sudo ./backend/scripts/security/security_audit.sh --full --report
 
 # Escaneo con Lynis
 sudo lynis audit system --quick
