@@ -86,3 +86,14 @@ Aquí se decide qué pasa cuando alguien paga, cancela o cuando llega una notifi
 ### shared/utils
 - `money.js`: ayuda con montos, conversiones y formato.
 - `dates.js`: ayuda con fechas de inicio, fin y vencimiento de suscripciones.
+
+## Por desarrollar
+
+- Implementar regla global de visibilidad pública por suscripción activa del usuario.
+- Objetivo funcional:
+	- Si la suscripción del usuario no está activa, su tienda y productos no deben aparecer en vistas públicas.
+- Alcance técnico inicial (coordinado con capa API):
+	- Filtrado en endpoints públicos de tiendas, productos y búsqueda.
+	- Uso de `tienda.suscripcion_activa` como cache derivado para lectura eficiente.
+- Restricción de arquitectura:
+	- La suscripción se mantiene por `usuario_id` (no por tienda).
