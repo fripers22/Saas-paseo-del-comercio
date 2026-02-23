@@ -3,17 +3,17 @@
  * API ROUTE: SUBIR IMÁGENES DE ORGANIZACIÓN
  * =========================================
  *
- * Endpoint para subir imágenes (logo/banner) de una organización a Contabo S3
+ * Endpoint para subir imágenes (logo/banner) de una organización al storage activo
  * y registrarlas en la tabla imagen_organizacion
  *
  * @route POST /api/organizaciones/[id]/imagenes
  * @param {string} id - ID numérico de la organización
- * @returns {Object} Imagen subida con su URL de Contabo
+ * @returns {Object} Imagen subida con su URL
  */
 
 import { IncomingForm } from 'formidable';
 import fs from 'fs';
-import imageStorageService from '../../../../backend/contabo_images/service.js';
+import ImageStorageService from '../../../../lib/storage/ImageStorageService.js';
 import ImagenOrganizacionModel from '../../../../backend/supabase/models/organizacion/ImagenOrganizacion.model.js';
 import OrganizacionModel from '../../../../backend/supabase/models/organizacion/Organizacion.model.js';
 import { invalidateOrganizacionesCache } from '../../../../backend/node-cache/dataCache.js';
@@ -173,9 +173,9 @@ export default async function handler(req, res) {
     // Leer archivo
     const fileBuffer = fs.readFileSync(file.filepath);
 
-    // 🆕 Subir a Contabo S3 en carpeta 'organizaciones' CON VARIANTES
+    // 🆕 Subir en carpeta 'organizaciones' con variantes
     // Esto genera url_thumb (300px), url_medium (800px), url_large (1600px)
-    const uploadResult = await imageStorageService.uploadImageWithVariants(fileBuffer, 'organizaciones', {
+    const uploadResult = await ImageStorageService.uploadImageWithVariants(fileBuffer, 'organizaciones', {
       fileName: file.originalFilename || file.newFilename,
       mimeType: file.mimetype,
       tipoImagen: tipoImagen
@@ -206,10 +206,10 @@ export default async function handler(req, res) {
       
       if (logoAnterior) {
         // Eliminar del bucket S3 (todas las variantes)
-        await imageStorageService.deleteImageByUrl(logoAnterior.url_imagen);
-        if (logoAnterior.url_thumb) await imageStorageService.deleteImageByUrl(logoAnterior.url_thumb);
-        if (logoAnterior.url_medium) await imageStorageService.deleteImageByUrl(logoAnterior.url_medium);
-        if (logoAnterior.url_large) await imageStorageService.deleteImageByUrl(logoAnterior.url_large);
+        await ImageStorageService.deleteImageByUrl(logoAnterior.url_imagen);
+        if (logoAnterior.url_thumb) await ImageStorageService.deleteImageByUrl(logoAnterior.url_thumb);
+        if (logoAnterior.url_medium) await ImageStorageService.deleteImageByUrl(logoAnterior.url_medium);
+        if (logoAnterior.url_large) await ImageStorageService.deleteImageByUrl(logoAnterior.url_large);
         // Eliminar de la base de datos
         await ImagenOrganizacionModel.delete(logoAnterior.id);
       }

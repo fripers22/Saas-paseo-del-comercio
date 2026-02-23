@@ -1,9 +1,9 @@
 /**
  * =========================================
- * SERVICIO: UPLOAD DE IMÁGENES A CONTABO S3
+ * SERVICIO: UPLOAD DE IMÁGENES A STORAGE
  * =========================================
  * 
- * Funciones para subir imágenes de productos a Contabo S3
+ * Funciones para subir imágenes de productos al storage activo
  * y obtener las URLs para guardar en la base de datos
  */
 
@@ -59,13 +59,13 @@ const base64ToFile = (base64String, filename) => {
 };
 
 /**
- * Sube una imagen a Contabo S3
+ * Sube una imagen al storage activo
  * @param {string} base64Image - Imagen en formato base64
  * @param {string} productId - ID del producto
  * @param {number} index - Índice de la imagen
- * @returns {Promise<string>} URL de la imagen en Contabo
+ * @returns {Promise<string>} URL de la imagen en storage
  */
-export const uploadImageToContabo = async (base64Image, productId, index) => {
+export const uploadImageToStorage = async (base64Image, productId, index) => {
   try {
     // Convertir a string de forma segura
     const imageStr = typeof base64Image === 'string' ? base64Image : String(base64Image || '');
@@ -146,7 +146,7 @@ export const uploadImageToContabo = async (base64Image, productId, index) => {
 };
 
 /**
- * Sube múltiples imágenes a Contabo
+ * Sube múltiples imágenes al storage activo
  * @param {Array<string>} base64Images - Array de imágenes en base64
  * @param {string} productId - ID del producto
  * @param {string} productName - Nombre del producto para el alt_text
@@ -220,7 +220,7 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
       if (isExistingUrl) {
         console.log(`♻️ [uploadMultipleImages] Imagen ${index} ya existe, no resubir:`, image.substring(0, 80));
         
-        // Si es URL de proxy, extraer la URL original de Contabo
+        // Si es URL de proxy, extraer la URL original
         let originalUrl = image;
         if (typeof image === 'string' && image.startsWith('/api/images/proxy?url=')) {
           try {
@@ -271,7 +271,7 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
       
       // Si es base64 o File, subirla (retornará objeto con variantes)
       console.log(`📤 [uploadMultipleImages] Imagen ${index} es nueva, subiéndola...`);
-      return await uploadImageToContabo(image, productId, index);
+      return await uploadImageToStorage(image, productId, index);
     });
     
     const uploadResults = await Promise.all(uploadPromises);
@@ -313,13 +313,13 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
 
 /**
  * Función temporal para desarrollo (retorna URLs de placeholder)
- * TODO: Reemplazar con uploadMultipleImages cuando Contabo esté configurado
+ * TODO: Reemplazar con uploadMultipleImages cuando storage esté configurado
  */
 export const mockUploadImages = async (base64Images, productId) => {
   // Simular delay de subida
   await new Promise(resolve => setTimeout(resolve, 1000));
   
-  // Retornar estructura como si hubieran subido a Contabo
+  // Retornar estructura como si hubieran subido a storage
   return base64Images.map((image, index) => ({
     url_imagen: `https://placeholder.com/producto_${productId}_${index}.jpg`,
     tipo_imagen: index === 0 ? 'principal' : 'galeria',
@@ -330,7 +330,7 @@ export const mockUploadImages = async (base64Images, productId) => {
 };
 
 export default {
-  uploadImageToContabo,
+  uploadImageToStorage,
   uploadMultipleImages,
   mockUploadImages
 };

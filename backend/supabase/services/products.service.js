@@ -28,6 +28,7 @@ import {
   sanitizeString 
 } from '../config/validation.limits.js';
 import { Logger } from '../../../lib/logger.js';
+import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
 
 // Logger específico para este servicio
 const logger = new Logger('productsService');
@@ -489,7 +490,7 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
 
 /**
  * Actualizar un producto COMPLETO con gestión de relaciones
- * Incluye: actualización de campos, gestión de imágenes (con Contabo), etiquetas y características
+ * Incluye: actualización de campos, gestión de imágenes, etiquetas y características
  * 
  * @param {number} productId - ID del producto a actualizar
  * @param {Object} productData - Datos del producto actualizados
@@ -546,7 +547,7 @@ export async function updateProductComplete(productId, productData) {
       throw new Error(`Error al actualizar producto: ${errorUpdate.message}`);
     }
 
-    // 4. GESTIÓN DE IMÁGENES (con Contabo)
+    // 4. GESTIÓN DE IMÁGENES
     // ⚠️ IMPORTANTE: Solo procesar imágenes si se envían explícitamente Y no están vacías
     // Si productData.imagenes es undefined, NO tocar las imágenes existentes
     // Si productData.imagenes es [], tampoco tocar (el usuario no modificó imágenes)
@@ -594,34 +595,31 @@ export async function updateProductComplete(productId, productData) {
         console.log(`[productsService] 🗑️  Imágenes a eliminar: ${imagenesAEliminar.length}`, 
           imagenesAEliminar.map(img => img.url_imagen?.substring(0, 60)));
 
-        // ✅ Eliminar de Contabo Y sus variantes
+        // ✅ Eliminar imagen principal y variantes
         for (const imagen of imagenesAEliminar) {
           try {
             console.log(`[productsService] 🗑️  Eliminando imagen y variantes: ${imagen.url_imagen?.substring(0, 60)}`);
             
-            // Importar servicio de Contabo (es una instancia singleton)
-            const imageStorageService = (await import('../../contabo_images/service.js')).default;
-            
             // ✅ Eliminar imagen principal
             if (imagen.url_imagen) {
-              await imageStorageService.deleteImageByUrl(imagen.url_imagen);
-              console.log(`[productsService] ✅ Principal eliminada de Contabo`);
+              await ImageStorageService.deleteImageByUrl(imagen.url_imagen);
+              console.log(`[productsService] ✅ Principal eliminada`);
             }
             
             // ✅ Eliminar VARIANTES (thumb, medium, large)
             if (imagen.url_thumb) {
-              await imageStorageService.deleteImageByUrl(imagen.url_thumb);
-              console.log(`[productsService] ✅ Thumb eliminada de Contabo`);
+              await ImageStorageService.deleteImageByUrl(imagen.url_thumb);
+              console.log(`[productsService] ✅ Thumb eliminada`);
             }
             
             if (imagen.url_medium) {
-              await imageStorageService.deleteImageByUrl(imagen.url_medium);
-              console.log(`[productsService] ✅ Medium eliminada de Contabo`);
+              await ImageStorageService.deleteImageByUrl(imagen.url_medium);
+              console.log(`[productsService] ✅ Medium eliminada`);
             }
             
             if (imagen.url_large && imagen.url_large !== imagen.url_imagen) {
-              await imageStorageService.deleteImageByUrl(imagen.url_large);
-              console.log(`[productsService] ✅ Large eliminada de Contabo`);
+              await ImageStorageService.deleteImageByUrl(imagen.url_large);
+              console.log(`[productsService] ✅ Large eliminada`);
             }
             
             // Eliminar de BD
@@ -783,7 +781,7 @@ export async function updateProductComplete(productId, productData) {
 
 /**
  * Eliminar un producto COMPLETO de forma jerárquica
- * Incluye: eliminación de imágenes (Contabo + BD), etiquetas, características y producto
+ * Incluye: eliminación de imágenes (storage + BD), etiquetas, características y producto
  * 
  * @param {number} productId - ID del producto a eliminar
  * @returns {Promise<Object>} Resultado de la operación
@@ -812,38 +810,35 @@ export async function deleteProductComplete(productId) {
       .eq('id_producto', productId);
 
     if (!errorImagenes && imagenesProducto && imagenesProducto.length > 0) {
-      console.log(`[productsService] 🖼️ Eliminando ${imagenesProducto.length} imágenes de Contabo (con variantes)...`);
-      
-      // Eliminar imágenes de Contabo
-      const imageStorageService = (await import('../../contabo_images/service.js')).default;
+      console.log(`[productsService] 🖼️ Eliminando ${imagenesProducto.length} imágenes (con variantes)...`);
       
       for (const imagen of imagenesProducto) {
         try {
           // ✅ Eliminar imagen principal
           if (imagen.url_imagen) {
             console.log(`[productsService] 🗑️ Eliminando principal: ${imagen.url_imagen.substring(0, 60)}`);
-            await imageStorageService.deleteImageByUrl(imagen.url_imagen);
+            await ImageStorageService.deleteImageByUrl(imagen.url_imagen);
           }
           
           // ✅ Eliminar VARIANTES (thumb, medium, large)
           if (imagen.url_thumb) {
             console.log(`[productsService] 🗑️ Eliminando thumb: ${imagen.url_thumb.substring(0, 60)}`);
-            await imageStorageService.deleteImageByUrl(imagen.url_thumb);
+            await ImageStorageService.deleteImageByUrl(imagen.url_thumb);
           }
           
           if (imagen.url_medium) {
             console.log(`[productsService] 🗑️ Eliminando medium: ${imagen.url_medium.substring(0, 60)}`);
-            await imageStorageService.deleteImageByUrl(imagen.url_medium);
+            await ImageStorageService.deleteImageByUrl(imagen.url_medium);
           }
           
           if (imagen.url_large && imagen.url_large !== imagen.url_imagen) {
             console.log(`[productsService] 🗑️ Eliminando large: ${imagen.url_large.substring(0, 60)}`);
-            await imageStorageService.deleteImageByUrl(imagen.url_large);
+            await ImageStorageService.deleteImageByUrl(imagen.url_large);
           }
           
-          console.log(`[productsService] ✅ Imagen y variantes eliminadas de Contabo`);
+          console.log(`[productsService] ✅ Imagen y variantes eliminadas`);
         } catch (error) {
-          console.error(`[productsService] ⚠️ Error al eliminar imagen de Contabo:`, error);
+          console.error(`[productsService] ⚠️ Error al eliminar imagen:`, error);
           // Continuar con la siguiente imagen
         }
       }

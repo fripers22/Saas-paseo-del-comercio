@@ -3,13 +3,13 @@
  * API ROUTE: /api/upload/producto-imagen
  * =========================================
  * 
- * Endpoint para subir imágenes de productos a Contabo S3
+ * Endpoint para subir imágenes de productos al storage activo
  * 
  * @method POST
  * @auth Required
  */
 
-import imageStorageService from '../../../backend/contabo_images/service.js';
+import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
 import formidable from 'formidable';
 import fs from 'fs';
 
@@ -107,7 +107,7 @@ export default async function handler(req, res) {
     });
 
     // ✅ INTENTAR subir con variantes - PASAR DIRECTAMENTE EL BUFFER
-    let result = await imageStorageService.uploadImageWithVariants(
+    let result = await ImageStorageService.uploadImageWithVariants(
       fileBuffer,  // 👈 Pasar el Buffer directamente (no como objeto)
       'productos',
       uploadOptions
@@ -126,7 +126,7 @@ export default async function handler(req, res) {
       
       try {
         // Fallback: Subir imagen original SIN procesar variantes
-        result = await imageStorageService.uploadImage(
+        result = await ImageStorageService.uploadImage(
           fileBuffer,
           'productos',
           uploadOptions

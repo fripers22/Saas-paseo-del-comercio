@@ -50,11 +50,11 @@ El sistema de tracking de estadísticas de productos está **COMPLETAMENTE IMPLE
 ### ✏️ ARCHIVOS MODIFICADOS
 
 #### 1. **`.env.local`** 🔧 CRÍTICO
-- **Problema:** Duplicación de configuración Contabo (línea 30 vs 58)
+- **Problema:** Duplicación de configuración legacy (línea 30 vs 58)
 - **Solución:** Eliminado duplicado, corregido endpoint S3
 - **Cambio:** 
-  - ❌ Antes: `S3_ENDPOINT_URL=https://usc1.contabostorage.com/paseocomercio`
-  - ✅ Después: `S3_ENDPOINT_URL=https://usc1.contabostorage.com`
+  - ❌ Antes: `S3_ENDPOINT_URL=https://legacy-storage.example.com/paseocomercio`
+  - ✅ Después: `S3_ENDPOINT_URL=https://legacy-storage.example.com`
 - **Impacto:** Resolvió todos los errores HTTP 404 de imágenes
 - **Estado:** ✅ Funciona
 

@@ -5,20 +5,20 @@
  * - Productos asociados
  * - Horarios
  * - Etiquetas
- * - Imágenes (BD y Contabo S3)
+ * - Imágenes (BD y almacenamiento)
  * - Registro de la tienda
  *
  * Invalida el cache de tienda y productos después de eliminar
  */
 
 import { createClient } from "@supabase/supabase-js";
-import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import ImageStorageService from "../../../../lib/storage/ImageStorageService.js";
 import { getUsuarioByClerkId } from "../../lib/getUsuarioByClerkId.js";
 import {
   invalidateStoreCache,
   invalidateStoreProductsCache,
 } from "../../../../backend/node-cache/dataCache.js";
-import { invalidateImages } from "../../../../backend/cache/contaboImageCache.js";
+import { invalidateImages } from "../../../../backend/cache/imageStorageCache.js";
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -30,17 +30,6 @@ const supabaseAdmin = createClient(
     },
   },
 );
-
-// Cliente S3 de Contabo
-const s3Client = new S3Client({
-  region: process.env.AWS_REGION || "us-central-1",
-  endpoint: process.env.S3_ENDPOINT_URL || "https://usc1.contabostorage.com",
-  forcePathStyle: true,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-  },
-});
 
 export default async function handler(req, res) {
   if (req.method !== "DELETE") {
@@ -119,7 +108,7 @@ export default async function handler(req, res) {
         });
     }
 
-    // 2. Eliminar imágenes de Contabo S3 y registros de BD
+    // 2. Eliminar imágenes del storage y registros de BD
     console.log("🖼️ [DEBUG] Eliminando imágenes...");
     const { data: imagenes } = await supabaseAdmin
       .from("imagen_tienda")
@@ -131,20 +120,11 @@ export default async function handler(req, res) {
     if (imagenes && imagenes.length > 0) {
       for (const imagen of imagenes) {
         try {
-          // Extraer bucket y key de la URL
-          const urlParts = imagen.url_imagen.split("/");
-          const tenantAndBucket = urlParts[3];
-          const [, bucketName] = tenantAndBucket.split(":");
-          const key = urlParts.slice(4).join("/");
-
-          // Eliminar de Contabo
-          const deleteCommand = new DeleteObjectCommand({
-            Bucket: bucketName,
-            Key: key,
-          });
-          await s3Client.send(deleteCommand);
+          // Eliminar del almacenamiento
+          await ImageStorageService.deleteImageByUrl(imagen.url_imagen);
         } catch (error) {
-          // Continuar con las demás
+          console.warn("Advertencia eliminando imagen:", error.message);
+          // Continuar con las demás imágenes
         }
       }
 

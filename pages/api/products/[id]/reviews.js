@@ -5,9 +5,8 @@
 
 import { createClient } from '@supabase/supabase-js';
 import formidable from 'formidable';
-import imageStorageService from '../../../../backend/contabo_images/service.js';
 import { createMultipleImagenesValoracion } from '../../../../backend/supabase/models/imagenes/ImagenValoracionProducto.model.js';
-import imageStorage from '../../../../lib/storage/ImageStorageService.js';
+import ImageStorageService from '../../../../lib/storage/ImageStorageService.js';
 import fs from 'fs';
 
 // Estados válidos para valoraciones
@@ -86,7 +85,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ 
           review: { 
             ...userReview, 
-            imagenes: (imagenes || []).map(img => imageStorage.getProxyUrl(img.url_imagen)) 
+            imagenes: (imagenes || []).map(img => ImageStorageService.getProxyUrl(img.url_imagen)) 
           } 
         });
       }
@@ -129,8 +128,8 @@ export default async function handler(req, res) {
             if (!imagenesMap[img.valoracion_id]) {
               imagenesMap[img.valoracion_id] = [];
             }
-            // Convertir URL de Contabo a URL del proxy
-            const proxyUrl = imageStorage.getProxyUrl(img.url_imagen);
+            // Convertir URL externa a URL del proxy
+            const proxyUrl = ImageStorageService.getProxyUrl(img.url_imagen);
             imagenesMap[img.valoracion_id].push(proxyUrl);
           });
         }
@@ -262,13 +261,8 @@ export default async function handler(req, res) {
         // 3. Eliminar físicamente de S3 y BD las imágenes que se quitaron
         for (const imageToDelete of imagesToDelete) {
           try {
-            // Extraer el key de la URL de S3
-            const url = new URL(imageToDelete.url_imagen);
-            const key = url.pathname.substring(1); // Remover el '/' inicial
-            
-            // Eliminar de S3
-            await imageStorageService.deleteImage(key);
-            console.log('✅ Imagen eliminada de S3:', key);
+            await ImageStorageService.deleteImageByUrl(imageToDelete.url_imagen);
+            console.log('✅ Imagen eliminada de storage:', imageToDelete.url_imagen);
             
             // Eliminar físicamente el registro de BD
             await supabaseAdmin
@@ -307,8 +301,8 @@ export default async function handler(req, res) {
               // Leer el archivo
               const fileBuffer = fs.readFileSync(imageFile.filepath);
               
-              // Subir usando el servicio de Contabo
-              const result = await imageStorageService.uploadImage(
+              // Subir usando el servicio de storage
+              const result = await ImageStorageService.uploadImage(
                 fileBuffer,
                 'reviews',
                 {
@@ -328,10 +322,8 @@ export default async function handler(req, res) {
                   
                   // Eliminar la imagen antigua de S3
                   try {
-                    const oldUrl = new URL(recordToUpdate.url_imagen);
-                    const oldKey = oldUrl.pathname.substring(1);
-                    await imageStorageService.deleteImage(oldKey);
-                    console.log('✅ Imagen antigua eliminada de S3:', oldKey);
+                    await ImageStorageService.deleteImageByUrl(recordToUpdate.url_imagen);
+                    console.log('✅ Imagen antigua eliminada de storage:', recordToUpdate.url_imagen);
                   } catch (deleteError) {
                     console.error('⚠️ No se pudo eliminar imagen antigua:', deleteError);
                   }
@@ -398,7 +390,7 @@ export default async function handler(req, res) {
             try {
               const fileBuffer = fs.readFileSync(imageFile.filepath);
               
-              const result = await imageStorageService.uploadImage(
+              const result = await ImageStorageService.uploadImage(
                 fileBuffer,
                 'reviews',
                 {

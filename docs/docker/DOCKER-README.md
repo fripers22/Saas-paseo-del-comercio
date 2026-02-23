@@ -113,11 +113,11 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
 
-# Contabo S3 Storage
+# Legacy S3 Storage
 AWS_ACCESS_KEY_ID=your-access-key-id-here
 AWS_SECRET_ACCESS_KEY=your-secret-access-key-here
 AWS_S3_BUCKET_NAME=paseocomercio
-S3_ENDPOINT_URL=https://usc1.contabostorage.com
+S3_ENDPOINT_URL=https://legacy-storage.example.com
 
 # Next.js
 NODE_ENV=development  # o production

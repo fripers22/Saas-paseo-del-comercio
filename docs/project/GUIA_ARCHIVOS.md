@@ -95,7 +95,7 @@
 
 ### Configuration
 - **[`.env.local`](.env.local)** 🔧 CORREGIDO
-  - Eliminado duplicado Contabo
+  - Eliminado duplicado de storage legacy
   - Resolvió errores 404 de imágenes
   - Línea 30: `S3_ENDPOINT_URL` correcta
 

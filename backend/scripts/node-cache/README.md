@@ -55,10 +55,10 @@ node backend/scripts/node-cache/measure-cache-performance.js
 **Propósito:** Diagnóstico exhaustivo de todo el sistema de cache.
 
 **Qué hace:**
-- Valida conectividad a Contabo S3
+- Valida conectividad a storage S3-compatible
 - Verifica URLs de imágenes en base de datos
 - Prueba endpoints principales (plazoletas, tiendas, productos, organizaciones)
-- Analiza flujo de cache en ContaboAdapter
+- Analiza flujo de cache en el adaptador de storage
 - Verifica cobertura de cache en todas las vistas
 - Detecta automáticamente problemas del sistema
 
@@ -69,7 +69,7 @@ node backend/scripts/node-cache/diagnose-cache-system.js
 
 **Resultado esperado:**
 ```
-✓ Contabo accesible
+✓ Storage accesible
 ✓ Imágenes activas en BD: 37
 ✓ Cache activo con 25 imágenes cacheadas
 ✓ No se detectaron problemas críticos
@@ -117,11 +117,11 @@ Tasa de éxito: 94.6%
 - ✅ `diagnose-cache-system.js` - Prueba endpoints locales (requiere npm run dev)
 
 ### Scripts que NO requieren servidor:
-- ❌ `bulk-download-cache-verification.js` - Descarga directamente de Contabo
+- ❌ `bulk-download-cache-verification.js` - Descarga directamente desde storage remoto
 
 **Todos requieren:**
 - Base de datos con imágenes activas en tablas imagen_*
-- Configuración de Contabo S3 en `.env.local`
+- Configuración de storage S3-compatible en `.env.local`
 
 ---
 
@@ -129,7 +129,7 @@ Tasa de éxito: 94.6%
 
 ### `verify-cache-functionality.js` - Usar cuando:
 - ✅ Después de modificar código del cache
-- ✅ Después de cambios en ContaboAdapter
+- ✅ Después de cambios en el adaptador de storage
 - ✅ Para verificar que invalidateImages() funciona
 - ✅ Debugging de problemas de cache
 
@@ -155,7 +155,7 @@ Tasa de éxito: 94.6%
 
 1. **Servidor corriendo:** `npm run dev`
 2. **Base de datos con imágenes activas** en tabla `imagen_plazoleta`
-3. **Configuración de Contabo S3** en `.env.local`
+3. **Configuración de storage S3-compatible** en `.env.local`
 
 ---
 
@@ -189,7 +189,7 @@ Speedup: >1.5x (mejora de velocidad)
 ```
 Keys: 0 (no se almacenan imágenes)
 Hits: 0 (no se sirve desde cache)
-Hit Rate: 0% (todo viene de Contabo)
+Hit Rate: 0% (todo viene del storage remoto)
 Speedup: <1.0x (sin mejora)
 ```
 

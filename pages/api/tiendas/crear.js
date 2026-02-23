@@ -13,7 +13,7 @@ import { createHorario } from "../../../backend/supabase/models/horario/Horario.
 import { getUsuarioByClerkId } from "../../../backend/supabase/models/usuario/Usuario.model.js";
 import { supabaseAdmin } from "../../../backend/supabase/config/supabase.client.config.js";
 import { invalidateStoreCache, invalidateStoreProductsCache } from "../../../backend/node-cache/dataCache.js";
-import { invalidateImages } from "../../../backend/cache/contaboImageCache.js";
+import { invalidateImages } from "../../../backend/cache/imageStorageCache.js";
 
 // Configurar límite de body a 10MB
 export const config = {

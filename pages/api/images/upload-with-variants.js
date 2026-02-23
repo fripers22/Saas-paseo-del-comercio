@@ -27,7 +27,7 @@
  *   - url: string (URL de variante large o fallback a original)
  *   - variants: { thumb, medium, large } (URLs de variantes)
  *   - stats: { originalSize, compressedSize, compressionRatio }
- *   - contabo: object (detalles de subida a S3)
+ *   - storage: object (detalles de subida a storage)
  *   - supabase: object (registro en BD)
  * 
  * @module api/images/upload-with-variants
@@ -36,7 +36,7 @@
  * @fase FASE 4 - Optimización de Imágenes
  */
 
-import imageStorageService from '../../../backend/contabo_images/service';
+import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
 import { supabaseAdmin } from '../../../backend/supabase/config/supabase.client.config';
 import formidable from 'formidable';
 import fs from 'fs';
@@ -100,8 +100,8 @@ export default async function handler(req, res) {
       size: fileBuffer.length
     };
 
-    // PASO 1: Subir a Contabo con variantes optimizadas
-    const uploadResult = await imageStorageService.uploadImageWithVariants(
+    // PASO 1: Subir al storage activo con variantes optimizadas
+    const uploadResult = await ImageStorageService.uploadImageWithVariants(
       fileObject, 
       folder,
       { tipoImagen }
@@ -125,7 +125,7 @@ export default async function handler(req, res) {
 
     const tableName = tableMap[folder];
     
-    // Si no hay tabla O no hay id_ubicacion, solo devolver resultado de Contabo
+    // Si no hay tabla O no hay id_ubicacion, solo devolver resultado de storage
     if (!tableName || !metadata.id_ubicacion) {
       return res.status(200).json({
         success: true,
@@ -133,9 +133,9 @@ export default async function handler(req, res) {
         url: uploadResult.url,
         variants: uploadResult.variants || null,
         stats: uploadResult.stats || null,
-        contabo: uploadResult,
+        storage: uploadResult,
         supabase: null,
-        message: 'Imagen subida a Contabo (sin guardar en Supabase por falta de id_ubicacion o tabla desconocida)'
+        message: 'Imagen subida al storage activo (sin guardar en Supabase por falta de id_ubicacion o tabla desconocida)'
       });
     }
 
@@ -153,9 +153,9 @@ export default async function handler(req, res) {
     if (uploadResult.processed && uploadResult.variants) {
       insertData = {
         ...insertData,
-        url_thumb: uploadResult.variants.thumb || null,
-        url_medium: uploadResult.variants.medium || null,
-        url_large: uploadResult.variants.large || null,
+        url_thumb: uploadResult.variants?.thumb?.url || null,
+        url_medium: uploadResult.variants?.medium?.url || null,
+        url_large: uploadResult.variants?.large?.url || null,
         variantes: uploadResult.stats ? {
           originalSize: uploadResult.stats.originalSize,
           compressedSize: uploadResult.stats.compressedSize,
@@ -178,7 +178,7 @@ export default async function handler(req, res) {
         error: `Error en Supabase: ${supabaseError.message}`,
         url: uploadResult.url,
         variants: uploadResult.variants,
-        contabo: uploadResult // Imágenes ya están en Contabo
+        storage: uploadResult // Imágenes ya están en storage
       });
     }
 
@@ -189,7 +189,7 @@ export default async function handler(req, res) {
       url: uploadResult.url,
       variants: uploadResult.variants || null,
       stats: uploadResult.stats || null,
-      contabo: uploadResult,
+      storage: uploadResult,
       supabase: data,
       message: uploadResult.processed 
         ? 'Imagen procesada con variantes y guardada exitosamente'

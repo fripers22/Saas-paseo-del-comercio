@@ -22,7 +22,7 @@
 
 import { supabaseAdmin } from '../../../backend/supabase/config/supabase.client.config.js';
 import { invalidatePlazoletasCache } from '../../../backend/node-cache/dataCache.js';
-import { invalidateImages } from '../../../backend/cache/contaboImageCache.js';
+import { invalidateImages } from '../../../backend/cache/imageStorageCache.js';
 
 const normalizeImageData = (imageData, fallbackUrl) => {
   if (imageData && typeof imageData === 'object') {

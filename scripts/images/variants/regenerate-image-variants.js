@@ -20,8 +20,8 @@
 import { createClient } from '@supabase/supabase-js';
 import fetch from 'node-fetch';
 import dotenv from 'dotenv';
-import { generateVariants } from '../backend/contabo_images/image-processor.js';
-import imageStorageService from '../backend/contabo_images/service.js';
+import { generateVariants } from '../../../backend/storage/image-processor.js';
+import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
 
 dotenv.config({ path: '.env.local' });
 
@@ -165,7 +165,7 @@ async function processImage(record, table) {
       return { processed: true, dryRun: true };
     }
 
-    // 3. Subir variantes a Contabo
+    // 3. Subir variantes al storage configurado
     const baseKey = extractBaseKey(url_imagen);
     const folder = baseKey.split('/')[0];
 
@@ -174,18 +174,18 @@ async function processImage(record, table) {
     const ext = url_imagen.split('.').pop();
 
     const uploadPromises = [
-      storageService.uploadImage(thumb.buffer, folder, { 
+      ImageStorageService.uploadImage(thumb.buffer, folder, {
         fileName: `${baseName}-thumb.${ext}`,
-        mimeType: mimetype 
-      imageStorageService.uploadImage(thumb.buffer, folder, { 
-        fileName: `${baseName}-thumb.${ext}`,
-        mimeType: mimetype 
+        mimeType: mimetype
       }),
-      imageStorageService.uploadImage(medium.buffer, folder, { 
+      ImageStorageService.uploadImage(medium.buffer, folder, {
         fileName: `${baseName}-medium.${ext}`,
-        mimeType: mimetype 
+        mimeType: mimetype
       }),
-      imageS)
+      ImageStorageService.uploadImage(large.buffer, folder, {
+        fileName: `${baseName}-large.${ext}`,
+        mimeType: mimetype
+      })
     ];
 
     const [thumbResult, mediumResult, largeResult] = await Promise.all(uploadPromises);
@@ -202,7 +202,7 @@ async function processImage(record, table) {
     const mediumUrl = mediumResult.url;
     const largeUrl = largeResult.url;
     
-    console.log(`      ✓ Variantes subidas a Contabo`);
+    console.log(`      ✓ Variantes subidas al storage configurado`);
 
     // 4. Actualizar base de datos
     const { error } = await supabase
@@ -347,7 +347,7 @@ async function main() {
   console.log(`   Total errores: ${totalErrors}`);
   
   if (DRY_RUN) {
-    console.log('\n⚠️  DRY-RUN: No se realizaron cambios en la BD ni en Contabo');
+    console.log('\n⚠️  DRY-RUN: No se realizaron cambios en la BD ni en el storage remoto');
   } else {
     console.log('\n✅ Proceso completado');
   }

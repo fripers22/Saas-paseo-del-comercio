@@ -632,7 +632,7 @@ export function CreateStorePage({ initialData = null }) {
       };
       
       console.log('🔍 Logo a enviar (preview):', fileUploadHook.logoPreview?.substring(0, 50));
-      console.log('🔍 Logo a enviar (URL Contabo):', storeData.logo);
+      console.log('🔍 Logo a enviar (URL):', storeData.logo);
       console.log('🔍 Logo a enviar (substring para debug):', storeData.logo?.substring?.(0, 100));
       console.log('🔍 LogoData (con variantes):', storeData.logoData);
       console.log('🔍 Tags a enviar:', storeData.tags);

@@ -16,7 +16,7 @@ administracionBD/
 
 ## Características
 - ✅ Crear plazoletas con imágenes
-- ✅ Upload directo a Contabo S3
+- ✅ Upload directo a storage remoto
 - ✅ Validación de archivos
 - ✅ Preview de imágenes
 - ✅ Auto-generación de slugs

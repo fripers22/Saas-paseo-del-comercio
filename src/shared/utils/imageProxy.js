@@ -3,7 +3,7 @@
  * UTILITY: IMAGE URL CONVERTER
  * =========================================
  *
- * Convierte URLs de almacenamiento externo (Contabo, Cloudflare R2, etc.)
+ * Convierte URLs de almacenamiento externo (Cloudflare R2 y compatibles)
  * para ser servidas a través del proxy interno de Next.js.
  * 
  * NOTA: Este archivo se ejecuta en el cliente (browser).
@@ -18,10 +18,19 @@
 
 // Dominios de almacenamiento externo (agregar nuevos providers aquí)
 const EXTERNAL_STORAGE_DOMAINS = [
-  'usc1.contabostorage.com', // Contabo S3 (actual)
-  // 'r2.dev',                // Cloudflare R2 (futuro)
+  '.r2.dev',                     // Cloudflare R2 public URL
+  '.r2.cloudflarestorage.com',   // Cloudflare R2 endpoint URL
+  process.env.NEXT_PUBLIC_LEGACY_STORAGE_HOST || '',
   // 'b-cdn.net',             // Bunny CDN (futuro)
   // 'digitaloceanspaces.com' // DigitalOcean Spaces (futuro)
+].filter(Boolean);
+
+// Patrones genéricos para hosts de storage remoto
+const STORAGE_HOST_PATTERNS = [
+  /\.r2\.dev$/i,
+  /\.r2\.cloudflarestorage\.com$/i,
+  /storage\.com$/i,
+  /cloudflarestorage\.com$/i
 ];
 
 /**
@@ -33,23 +42,10 @@ export function isExternalStorageUrl(url) {
   if (!url || typeof url !== 'string') return false;
   try {
     const u = new URL(url);
-    return EXTERNAL_STORAGE_DOMAINS.some(domain => u.hostname.includes(domain));
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Detecta si una URL es de Contabo (retrocompatibilidad)
- * @deprecated Use isExternalStorageUrl() en su lugar
- * @param {string} url - URL a verificar
- * @returns {boolean} True si es URL de Contabo
- */
-export function isContaboUrl(url) {
-  if (!url || typeof url !== 'string') return false;
-  try {
-    const u = new URL(url);
-    return u.hostname === 'usc1.contabostorage.com';
+    return (
+      EXTERNAL_STORAGE_DOMAINS.some(domain => u.hostname.includes(domain)) ||
+      STORAGE_HOST_PATTERNS.some(pattern => pattern.test(u.hostname))
+    );
   } catch {
     return false;
   }
@@ -61,7 +57,11 @@ export function isContaboUrl(url) {
  * @returns {string} URL del proxy o URL original si no es almacenamiento externo
  */
 export function toProxyUrl(url) {
-  if (!url || !isExternalStorageUrl(url)) {
+  if (!url) {
+    return url;
+  }
+
+  if (!isExternalStorageUrl(url)) {
     return url;
   }
   
@@ -162,12 +162,12 @@ export function createImageProps(url, options = {}) {
 
 /**
  * Genera srcset para Next.js Image con tamaños múltiples
- * @param {string} url - URL base de Contabo
+ * @param {string} url - URL base de storage externo
  * @param {Array<number>} widths - Array de anchos
  * @returns {string} String de srcset
  */
 export function generateSrcSet(url, widths = [320, 640, 1024, 1920]) {
-  if (!isContaboUrl(url)) {
+  if (!isExternalStorageUrl(url)) {
     return url;
   }
 
@@ -177,7 +177,7 @@ export function generateSrcSet(url, widths = [320, 640, 1024, 1920]) {
 }
 
 export default {
-  isContaboUrl,
+  isExternalStorageUrl,
   toProxyUrl,
   toProxyUrls,
   getImageUrlWithFallback,

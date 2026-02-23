@@ -1,4 +1,12 @@
 /** @type {import('next').NextConfig} */
+const r2PublicHost = (() => {
+  try {
+    return new URL(process.env.CLOUDFLARE_R2_PUBLIC_DOMAIN || '').hostname;
+  } catch {
+    return '';
+  }
+})();
+
 const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
@@ -30,10 +38,18 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "usc1.contabostorage.com",
+        hostname: "pub-5ac18bb135b54199bf43e5a95bdaf10f.r2.dev",
         port: "",
         pathname: "/**",
       },
+      ...(r2PublicHost
+        ? [{
+            protocol: "https",
+            hostname: r2PublicHost,
+            port: "",
+            pathname: "/**",
+          }]
+        : []),
       {
         protocol: "http",
         hostname: "localhost",

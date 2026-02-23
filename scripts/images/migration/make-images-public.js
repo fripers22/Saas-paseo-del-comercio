@@ -1,5 +1,5 @@
 /**
- * Script para hacer públicas todas las imágenes existentes en Contabo S3
+ * Script para hacer públicas todas las imágenes existentes en storage S3-compatible
  * 
  * Este script actualiza el ACL de todas las imágenes en la carpeta 'productos'
  * para que sean accesibles públicamente.
@@ -21,7 +21,7 @@ dotenv.config({ path: path.join(__dirname, '../.env.local') });
 // Cliente S3
 const s3Client = new S3Client({
   region: process.env.AWS_REGION || 'us-central-1',
-  endpoint: process.env.S3_ENDPOINT_URL || 'https://usc1.contabostorage.com',
+  endpoint: process.env.S3_ENDPOINT_URL || process.env.LEGACY_STORAGE_ENDPOINT || '',
   forcePathStyle: true,
   credentials: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
@@ -32,7 +32,7 @@ const s3Client = new S3Client({
 const bucketName = process.env.AWS_S3_BUCKET_NAME || 'paseocomercio';
 
 async function makeImagesPublic() {
-  console.log('🔓 Haciendo públicas todas las imágenes en Contabo S3...\n');
+  console.log('🔓 Haciendo públicas todas las imágenes en storage remoto...\n');
 
   try {
     // 1. Listar todas las imágenes en la carpeta 'productos'

@@ -255,8 +255,8 @@ const AgregarPlazoletaPage = () => {
     }
   };
 
-  // Subir imagen a Contabo S3
-  const uploadImageToContabo = async (file, tipo) => {
+  // Subir imagen al storage activo
+  const uploadImageToStorage = async (file, tipo) => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('folder', 'plazoletas');
@@ -277,13 +277,13 @@ const AgregarPlazoletaPage = () => {
       throw new Error(result.error || `Error al subir imagen ${tipo}`);
     }
 
-    const urlImagen = result.url || result.contabo?.url;
+    const urlImagen = result.url || result.storage?.url;
     return {
       url_imagen: urlImagen,
-      url_thumb: result.url_thumb || result.contabo?.variants?.thumb?.url || null,
-      url_medium: result.url_medium || result.contabo?.variants?.medium?.url || null,
-      url_large: result.url_large || result.contabo?.variants?.large?.url || null,
-      variantes: result.variantes || result.contabo?.variants || null
+      url_thumb: result.url_thumb || result.storage?.variants?.thumb?.url || null,
+      url_medium: result.url_medium || result.storage?.variants?.medium?.url || null,
+      url_large: result.url_large || result.storage?.variants?.large?.url || null,
+      variantes: result.variantes || result.storage?.variants || null
     };
   };
 
@@ -301,20 +301,20 @@ const AgregarPlazoletaPage = () => {
 
       // PASO 1: Subir imagen del icono si existe
       if (iconoFile) {
-        setUploadProgress('📤 Subiendo icono a Contabo...');
-        iconoData = await uploadImageToContabo(iconoFile, 'principal');
+        setUploadProgress('📤 Subiendo icono...');
+        iconoData = await uploadImageToStorage(iconoFile, 'principal');
       }
 
       // PASO 2: Subir imagen de fondo si existe
       if (fondoFile) {
-        setUploadProgress('📤 Subiendo imagen de fondo a Contabo...');
-        fondoData = await uploadImageToContabo(fondoFile, 'fondo');
+        setUploadProgress('📤 Subiendo imagen de fondo...');
+        fondoData = await uploadImageToStorage(fondoFile, 'fondo');
       }
 
       // PASO 3: Gestionar imagen de fondo de productos
       if (productosFondoSource === 'upload' && productosFondoFile) {
-        setUploadProgress('📤 Subiendo imagen de productos a Contabo...');
-        productosFondoData = await uploadImageToContabo(productosFondoFile, 'productos_fondo');
+        setUploadProgress('📤 Subiendo imagen de productos...');
+        productosFondoData = await uploadImageToStorage(productosFondoFile, 'productos_fondo');
       } else if (productosFondoSource === 'existing' && selectedExistingImage) {
         const shouldUpdate = !isEditing || selectedExistingImage !== originalImages.productos;
         if (shouldUpdate) {
@@ -511,7 +511,7 @@ const AgregarPlazoletaPage = () => {
               </div>
             )}
             <small style={styles.hint}>
-              Formatos: JPG, PNG, WEBP, AVIF, GIF. Máximo 5MB. Se subirá automáticamente a Contabo S3.
+              Formatos: JPG, PNG, WEBP, AVIF, GIF. Máximo 5MB. Se subirá automáticamente al almacenamiento.
             </small>
           </div>
 
@@ -546,7 +546,7 @@ const AgregarPlazoletaPage = () => {
               </div>
             )}
             <small style={styles.hint}>
-              Formatos: JPG, PNG, WEBP, AVIF, GIF. Máximo 5MB. Se subirá automáticamente a Contabo S3.
+              Formatos: JPG, PNG, WEBP, AVIF, GIF. Máximo 5MB. Se subirá automáticamente al almacenamiento.
             </small>
           </div>
 

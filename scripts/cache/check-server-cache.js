@@ -7,9 +7,9 @@ import imageCache from '../backend/node-cache/imageCache.js';
 
 console.log('\n🔍 VERIFICACIÓN DEL CACHE DE IMÁGENES DEL SERVIDOR\n');
 
-// ===== CACHE DE IMÁGENES REMOTAS (Contabo) =====
+// ===== CACHE DE IMÁGENES REMOTAS =====
 console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-console.log('📦 CACHE DE IMÁGENES REMOTAS (Contabo)');
+console.log('📦 CACHE DE IMÁGENES REMOTAS');
 console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
 const remoteStats = ImageStorageService.getCacheStats();
@@ -72,7 +72,7 @@ const totalMisses = remoteStats.misses + localStats.misses;
 const totalHitRate = totalHits / (totalHits + totalMisses) || 0;
 
 console.log(`Total imágenes en cache: ${totalImages}`);
-console.log(`  - Remotas (Contabo): ${remoteStats.keys}`);
+console.log(`  - Remotas: ${remoteStats.keys}`);
 console.log(`  - Locales (filesystem): ${localKeys.length}\n`);
 
 console.log(`Hit rate global: ${(totalHitRate * 100).toFixed(2)}%`);

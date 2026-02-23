@@ -13,7 +13,7 @@
  * 
  * ARQUITECTURA CENTRALIZADA:
  * Usa ImageStorageService para abstraer el proveedor de almacenamiento.
- * Para migrar de Contabo a otro servicio (Cloudflare R2, Bunny CDN, etc.),
+ * Para migrar entre proveedores (Cloudflare R2, Bunny CDN, etc.),
  * solo cambia el adaptador en lib/storage/
  *
  * @route GET /api/images/proxy?url=<encoded_url> (almacenamiento externo)
@@ -164,7 +164,7 @@ async function handleLocalImage(imagePath, res) {
 }
 
 /**
- * Maneja imágenes del almacenamiento externo (Contabo, Cloudflare R2, etc.)
+ * Maneja imágenes del almacenamiento externo (Cloudflare R2 y compatibles)
  * Usa ImageStorageService para abstraer el proveedor
  */
 async function handleRemoteImage(urlParam, res) {
