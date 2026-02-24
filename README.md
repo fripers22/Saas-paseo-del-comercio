@@ -498,6 +498,7 @@ git stash apply stash@{0}
 ```
 
 
+
 # Comandos necesarios para ejecutar sobre docker
 
 Tener instalado docker y docker-compose:
@@ -567,3 +568,4 @@ sudo ./docker-commands.sh build
 
 
 Si todos los comandos anteriores ejecutan sin problemas *Ya se puede subir al repositorio* o hacer *push a la rama*
+>>>>>>> e94f19a2bce704bb8d5b30dc79b2e4cc179d58e4
