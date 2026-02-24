@@ -506,11 +506,11 @@ export const getOrganizationLogo = () => {
 };
 
 /**
- * Sube/actualiza el logo de la organización a Contabo S3
+ * Sube/actualiza el logo de la organización al storage activo
  * @param {number|string} organizationId - ID de la organización (puede venir de newOrg.id)
  * @param {File|string} file - Archivo de imagen o URL base64
  * @param {string} alt - Texto alternativo
- * @returns {Promise<Object>} Imagen guardada con URL de Contabo
+ * @returns {Promise<Object>} Imagen guardada con URL
  */
 export const uploadOrganizationLogo = async (organizationId, file, alt = 'Logo de organización') => {
   try {

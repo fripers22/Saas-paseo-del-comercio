@@ -8,13 +8,13 @@ export const useFileUpload = () => {
   const [compressionProgress, setCompressionProgress] = useState('');
 
   /**
-   * Sube imagen a Contabo S3 mediante API
+  * Sube imagen a storage mediante API
    * @param {File} file - Archivo a subir
    * @param {string} folder - Carpeta destino
    * @param {string} tipoImagen - Tipo de imagen (logo, producto, banner, etc.)
    * @returns {Object} Resultado con URL y variantes (url_thumb, url_medium, url_large)
    */
-  const uploadToContabo = async (file, folder = 'tiendas', tipoImagen = 'default') => {
+  const uploadToStorage = async (file, folder = 'tiendas', tipoImagen = 'default') => {
     const formData = new FormData();
     formData.append('image', file);
     formData.append('folder', folder);
@@ -42,7 +42,7 @@ export const useFileUpload = () => {
         processed: result.processed || false
       };
     } catch (error) {
-      console.error('Error al subir a Contabo:', error);
+      console.error('Error al subir imagen:', error);
       throw error;
     }
   };
@@ -80,8 +80,8 @@ export const useFileUpload = () => {
         };
         reader.readAsDataURL(compressedFile);
 
-        // 4. Subir a Contabo S3
-        const uploadResult = await uploadToContabo(compressedFile, 'tiendas', 'logo');
+        // 4. Subir al storage activo
+        const uploadResult = await uploadToStorage(compressedFile, 'tiendas', 'logo');
 
         // 5. Guardar objeto completo con variantes, NO solo URL
         setStoreData(prev => ({
@@ -136,8 +136,8 @@ export const useFileUpload = () => {
         };
         reader.readAsDataURL(compressedFile);
 
-        // 4. Subir a Contabo S3
-        const uploadResult = await uploadToContabo(compressedFile, 'tiendas', 'banner');
+        // 4. Subir al storage activo
+        const uploadResult = await uploadToStorage(compressedFile, 'tiendas', 'banner');
 
         // 5. Guardar objeto completo con variantes, NO solo URL
         setStoreData(prev => ({

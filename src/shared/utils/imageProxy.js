@@ -3,7 +3,7 @@
  * UTILITY: IMAGE URL CONVERTER
  * =========================================
  *
- * Convierte URLs de almacenamiento externo (Contabo, Cloudflare R2, etc.)
+ * Convierte URLs de almacenamiento externo (Cloudflare R2 y compatibles)
  * para ser servidas a través del proxy interno de Next.js.
  * 
  * NOTA: Este archivo se ejecuta en el cliente (browser).
@@ -18,11 +18,128 @@
 
 // Dominios de almacenamiento externo (agregar nuevos providers aquí)
 const EXTERNAL_STORAGE_DOMAINS = [
-  'usc1.contabostorage.com', // Contabo S3 (actual)
-  // 'r2.dev',                // Cloudflare R2 (futuro)
+  '.r2.dev',                     // Cloudflare R2 public URL
+  '.r2.cloudflarestorage.com',   // Cloudflare R2 endpoint URL
+  process.env.NEXT_PUBLIC_LEGACY_STORAGE_HOST || '',
   // 'b-cdn.net',             // Bunny CDN (futuro)
   // 'digitaloceanspaces.com' // DigitalOcean Spaces (futuro)
+].filter(Boolean);
+
+// Patrones genéricos para hosts de storage remoto
+const STORAGE_HOST_PATTERNS = [
+  /\.r2\.dev$/i,
+  /\.r2\.cloudflarestorage\.com$/i,
+  /storage\.com$/i,
+  /cloudflarestorage\.com$/i
 ];
+
+const IMAGE_VERSION_STORAGE_KEY = 'image_url_versions_v1';
+
+function normalizeUrlKey(url) {
+  if (!url || typeof url !== 'string') return '';
+  try {
+    const parsed = new URL(url, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+    return `${parsed.origin}${parsed.pathname}`;
+  } catch {
+    return url.split('?')[0];
+  }
+}
+
+function loadVersionMap() {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(IMAGE_VERSION_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveVersionMap(versionMap) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(IMAGE_VERSION_STORAGE_KEY, JSON.stringify(versionMap));
+  } catch {
+    // Ignorar errores de almacenamiento para no romper render
+  }
+}
+
+function appendVersionParam(url, version) {
+  if (!version || !url) return url;
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}v=${encodeURIComponent(String(version))}`;
+}
+
+function looksLikeImageUrl(value) {
+  if (!value || typeof value !== 'string') return false;
+
+  if (value.startsWith('/assets/')) return true;
+  if (value.includes('/api/images/proxy?url=')) return true;
+  if (isExternalStorageUrl(value)) return true;
+
+  return /\.(jpg|jpeg|png|webp|avif|gif|svg)(\?.*)?$/i.test(value);
+}
+
+function collectImageUrlsFromAny(input, collector, visited) {
+  if (input == null) return;
+
+  if (typeof input === 'string') {
+    if (looksLikeImageUrl(input)) {
+      collector.add(input);
+    }
+    return;
+  }
+
+  if (typeof input !== 'object') return;
+  if (visited.has(input)) return;
+  visited.add(input);
+
+  if (Array.isArray(input)) {
+    input.forEach((item) => collectImageUrlsFromAny(item, collector, visited));
+    return;
+  }
+
+  Object.values(input).forEach((value) => {
+    collectImageUrlsFromAny(value, collector, visited);
+  });
+}
+
+export function getImageUrlVersion(url) {
+  const key = normalizeUrlKey(url);
+  if (!key) return null;
+  const versionMap = loadVersionMap();
+  return versionMap[key] || null;
+}
+
+export function touchImageUrlVersion(url) {
+  const key = normalizeUrlKey(url);
+  if (!key) return null;
+  const versionMap = loadVersionMap();
+  const nextVersion = Date.now();
+  versionMap[key] = nextVersion;
+  saveVersionMap(versionMap);
+  return nextVersion;
+}
+
+export function touchImageUrlVersions(urls = []) {
+  if (!Array.isArray(urls)) return;
+  urls.filter(Boolean).forEach((url) => touchImageUrlVersion(url));
+}
+
+export function touchImageUrlsFromData(...dataItems) {
+  const collector = new Set();
+  const visited = new WeakSet();
+
+  dataItems.forEach((item) => collectImageUrlsFromAny(item, collector, visited));
+
+  const urls = Array.from(collector);
+  if (urls.length === 0) return [];
+
+  touchImageUrlVersions(urls);
+  return urls;
+}
 
 /**
  * Detecta si una URL es de almacenamiento externo
@@ -33,23 +150,10 @@ export function isExternalStorageUrl(url) {
   if (!url || typeof url !== 'string') return false;
   try {
     const u = new URL(url);
-    return EXTERNAL_STORAGE_DOMAINS.some(domain => u.hostname.includes(domain));
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Detecta si una URL es de Contabo (retrocompatibilidad)
- * @deprecated Use isExternalStorageUrl() en su lugar
- * @param {string} url - URL a verificar
- * @returns {boolean} True si es URL de Contabo
- */
-export function isContaboUrl(url) {
-  if (!url || typeof url !== 'string') return false;
-  try {
-    const u = new URL(url);
-    return u.hostname === 'usc1.contabostorage.com';
+    return (
+      EXTERNAL_STORAGE_DOMAINS.some(domain => u.hostname.includes(domain)) ||
+      STORAGE_HOST_PATTERNS.some(pattern => pattern.test(u.hostname))
+    );
   } catch {
     return false;
   }
@@ -61,13 +165,30 @@ export function isContaboUrl(url) {
  * @returns {string} URL del proxy o URL original si no es almacenamiento externo
  */
 export function toProxyUrl(url) {
-  if (!url || !isExternalStorageUrl(url)) {
+  if (!url) {
     return url;
+  }
+
+  const version = getImageUrlVersion(url);
+
+  try {
+    const parsed = new URL(url);
+    // Si ya es dominio público de R2, servir directo para evitar salto extra por proxy
+    if (parsed.hostname.endsWith('.r2.dev')) {
+      return appendVersionParam(url, version);
+    }
+  } catch {
+    // Ignorar parse errors y continuar con flujo normal
+  }
+
+  if (!isExternalStorageUrl(url)) {
+    return appendVersionParam(url, version);
   }
   
   // Codificar URL para parámetro query
   const encoded = encodeURIComponent(url);
-  const result = `/api/images/proxy?url=${encoded}`;
+  const versionSuffix = version ? `&v=${encodeURIComponent(String(version))}` : '';
+  const result = `/api/images/proxy?url=${encoded}${versionSuffix}`;
   return result;
 }
 
@@ -162,12 +283,12 @@ export function createImageProps(url, options = {}) {
 
 /**
  * Genera srcset para Next.js Image con tamaños múltiples
- * @param {string} url - URL base de Contabo
+ * @param {string} url - URL base de storage externo
  * @param {Array<number>} widths - Array de anchos
  * @returns {string} String de srcset
  */
 export function generateSrcSet(url, widths = [320, 640, 1024, 1920]) {
-  if (!isContaboUrl(url)) {
+  if (!isExternalStorageUrl(url)) {
     return url;
   }
 
@@ -177,9 +298,13 @@ export function generateSrcSet(url, widths = [320, 640, 1024, 1920]) {
 }
 
 export default {
-  isContaboUrl,
+  isExternalStorageUrl,
   toProxyUrl,
   toProxyUrls,
+  getImageUrlVersion,
+  touchImageUrlVersion,
+  touchImageUrlVersions,
+  touchImageUrlsFromData,
   getImageUrlWithFallback,
   createImageProps,
   generateSrcSet

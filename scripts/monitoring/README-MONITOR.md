@@ -33,13 +33,13 @@ Abre tu navegador en `http://localhost:3000` y navega por:
 ```
 ✓ 5 HITs (imagen servida desde cache)
 ```
-La imagen ya estaba en cache del servidor. **Respuesta instantánea** sin descargar de Contabo.
+La imagen ya estaba en cache del servidor. **Respuesta instantánea** sin descarga remota.
 
 ### ❌ Cache MISS (Rojo)
 ```
-✗ 2 MISSes (imagen descargada de Contabo)
+✗ 2 MISSes (imagen descargada del storage remoto)
 ```
-La imagen NO estaba en cache. Se descargó desde Contabo S3 y **se guardó en cache** para futuras consultas.
+La imagen NO estaba en cache. Se descargó desde storage S3-compatible y **se guardó en cache** para futuras consultas.
 
 ### 📦 Imágenes en cache
 ```
@@ -140,7 +140,7 @@ Hit Rate: 88.5% ✅
 ## 🎨 Colores del monitor
 
 - 🟢 **Verde**: HITs, buenos resultados
-- 🔴 **Rojo**: MISSes, descargas desde Contabo
+- 🔴 **Rojo**: MISSes, descargas remotas
 - 🟡 **Amarillo**: Advertencias, cache casi lleno
 - 🔵 **Azul**: Información general
 - 🟣 **Magenta**: Métricas (Hit Rate)

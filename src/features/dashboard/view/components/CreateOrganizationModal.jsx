@@ -3,6 +3,7 @@ import Select from 'react-select';
 import { createOrganization, uploadOrganizationLogo } from '@/store/data/organizationData';
 import { useAuthUser } from '@/shared/data/Login/useAuthUser';
 import { useTheme } from '@/shared/context/ThemeContext';
+import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import {
   initialOrganizationData,
   organizationConfig,
@@ -424,11 +425,14 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
         descripcion: formData.descripcion,
         anfitrion_id: dbUser.id // ID real del usuario de Supabase
       });
+
+      touchImageUrlsFromData(newOrg);
       
       // Subir logo si hay
       if (formData.logo && logoPreview) {
         try {
-          await uploadOrganizationLogo(newOrg.id, logoPreview, `Logo de ${formData.nombre}`);
+          const logoResult = await uploadOrganizationLogo(newOrg.id, logoPreview, `Logo de ${formData.nombre}`);
+          touchImageUrlsFromData(logoResult, logoPreview);
         } catch (logoError) {
           // No lanzar el error para que la organización se cree de todos modos
           setErrorMessage(`Organización creada, pero hubo un error al subir el logo: ${logoError.message}`);

@@ -6,12 +6,8 @@
  */
 
 import { createClient } from "@supabase/supabase-js";
-import {
-  S3Client,
-  DeleteObjectCommand,
-  PutObjectCommand,
-} from "@aws-sdk/client-s3";
-import { invalidateImages } from "../../../../backend/cache/contaboImageCache.js";
+import ImageStorageService from "../../../../lib/storage/ImageStorageService.js";
+import { invalidateImages } from "../../../../backend/cache/imageStorageCache.js";
 import {
   invalidateStoreCache,
   invalidateStoreProductsCache,
@@ -28,17 +24,6 @@ const supabaseAdmin = createClient(
     },
   },
 );
-
-// Cliente S3 de Contabo
-const s3Client = new S3Client({
-  region: process.env.AWS_REGION || "us-central-1",
-  endpoint: process.env.S3_ENDPOINT_URL || "https://usc1.contabostorage.com",
-  forcePathStyle: true, // Necesario para Contabo
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-  },
-});
 
 /**
  * Convierte un nombre de usuario o URL parcial a una URL válida de red social
@@ -263,65 +248,38 @@ export default async function handler(req, res) {
       if (logoHaCambiado) {
         console.log("🔄 El logo ha cambiado, actualizando...");
 
-        // Extraer la key del logo anterior de Contabo para eliminarlo (incluyendo variantes)
+        // Eliminar imagen anterior y variantes en storage
         try {
           const urlAnterior = imagenActual.url_imagen;
-          // URL format puede ser:
-          // Formato 1: https://usc1.contabostorage.com/paseocomercio/tiendas/...
-          // Formato 2: https://usc1.contabostorage.com/{tenant_id}:{bucket_name}/tiendas/...
+          
+          console.log("🗑️ Intentando eliminar logo anterior:");
+          console.log("   - URL completa:", urlAnterior);
 
-          const urlParts = urlAnterior.split("/");
-          let bucketName = process.env.S3_BUCKET_NAME || "paseocomercio";
-          let key;
-
-          // Detectar formato de URL
-          if (urlParts[3] && urlParts[3].includes(":")) {
-            // Formato con tenant:bucket
-            const tenantAndBucket = urlParts[3];
-            const parts = tenantAndBucket.split(":");
-            bucketName = parts[1] || bucketName;
-            key = urlParts.slice(4).join("/");
+          // Eliminar imagen principal
+          const deleteResult = await ImageStorageService.deleteImageByUrl(urlAnterior);
+          
+          if (deleteResult.success) {
+            console.log("✅ Logo anterior eliminado correctamente");
           } else {
-            // Formato simple: bucket/path
-            key = urlParts.slice(4).join("/");
+            console.log("⏭️ No se pudo eliminar logo anterior:", deleteResult.error);
           }
 
-          console.log("🗑️ Intentando eliminar imágenes anteriores de Contabo:");
-          console.log("   - URL completa:", urlAnterior);
-          console.log("   - Bucket:", bucketName);
-          console.log("   - Key original:", key);
-
-          // Eliminar imagen original y todas sus variantes
-          const keysToDelete = [
-            key, // Original
-            `${key}-thumb`, // Thumbnail
-            `${key}-medium`, // Medium
-            `${key}-large`, // Large
-          ];
-
-          for (const keyToDelete of keysToDelete) {
-            try {
-              const deleteCommand = new DeleteObjectCommand({
-                Bucket: bucketName,
-                Key: keyToDelete,
-              });
-
-              await s3Client.send(deleteCommand);
-              console.log("   ✅ Eliminado:", keyToDelete);
-            } catch (delError) {
-              // Algunas variantes pueden no existir, es normal
-              console.log(
-                "   ⏭️ No existe o no se pudo eliminar:",
-                keyToDelete,
-              );
-            }
+          // Eliminar variantes de forma explícita si existen
+          if (imagenActual.url_thumb) {
+            await ImageStorageService.deleteImageByUrl(imagenActual.url_thumb);
+          }
+          if (imagenActual.url_medium) {
+            await ImageStorageService.deleteImageByUrl(imagenActual.url_medium);
+          }
+          if (imagenActual.url_large) {
+            await ImageStorageService.deleteImageByUrl(imagenActual.url_large);
           }
 
           console.log("✅ Limpieza de archivos anteriores completada");
         } catch (deleteError) {
           console.error(
-            "⚠️ Error al eliminar imágenes anteriores:",
-            deleteError.name,
+            "⚠️ Error al eliminar imagen anterior:",
+            deleteError.message,
           );
           // Continuar aunque falle la eliminación
         }

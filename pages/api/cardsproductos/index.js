@@ -61,7 +61,9 @@ async function fetchProductsFromDatabase(filters) {
     .select(`
       id,
       nombre,
+      descripcion,
       precio_base,
+      cantidad,
       calificacion_promedio,
       total_valoracion,
       total_visualizaciones,
@@ -138,7 +140,13 @@ async function fetchProductsFromDatabase(filters) {
     return {
       id: product.id,
       name: product.nombre,
+      description: product.descripcion || '',
+      descripcion: product.descripcion || '',
       price: product.precio_base,
+      stock: product.cantidad ?? 0,
+      cantidad: product.cantidad ?? 0,
+      status: product.estado_producto || 'publicado',
+      estado: product.estado_producto || 'publicado',
       rating: product.calificacion_promedio || 0,
       reviewCount: product.total_valoracion || 0,
       // ✅ Devolver objeto completo con variantes para optimización de imágenes
@@ -148,7 +156,17 @@ async function fetchProductsFromDatabase(filters) {
         url_medium: primeraImagen.url_medium,
         url_large: primeraImagen.url_large,
       } : null, // null para que selectBestImageUrl muestre placeholder correcto
+      // ✅ NUEVO: Exponer arreglo completo para fallback de edición
+      images: todasLasImagenes.map((img) => ({
+        url_imagen: img.url_imagen,
+        url_thumb: img.url_thumb,
+        url_medium: img.url_medium,
+        url_large: img.url_large,
+        orden: img.orden,
+        activa: img.activa,
+      })),
       storeId: product.tienda_id,
+      categoria_principal: product.categoria?.nombre || 'sin-categoria',
       categoria: product.categoria?.nombre || 'sin-categoria',
       clicks: product.total_visualizaciones || 0, // Vistas del producto
       // Campos de descuento en null para uso futuro

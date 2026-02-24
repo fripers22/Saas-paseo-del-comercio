@@ -547,7 +547,7 @@ curl http://localhost:3000/api/health
 - **Clerk** para autenticación de usuarios
 
 ### Almacenamiento de Imágenes
-- **Contabo S3** para almacenamiento de imágenes
+- **Storage S3-compatible** para almacenamiento de imágenes
 - Optimización automática de imágenes con `next/image`
 
 ### Estado

@@ -18,7 +18,7 @@ import * as MiembroOrganizacionModel from '../../../backend/supabase/models/orga
 import * as NotificacionModel from '../../../backend/supabase/models/notificacion/Notificacion.model.js';
 import * as UsuarioModel from '../../../backend/supabase/models/usuario/Usuario.model.js';
 import { invalidateOrganizacionesCache } from '../../../backend/node-cache/dataCache.js';
-import { invalidateImages } from '../../../backend/cache/contaboImageCache.js';
+import { invalidateImages } from '../../../backend/cache/imageStorageCache.js';
 
 /**
  * Handler principal de la API

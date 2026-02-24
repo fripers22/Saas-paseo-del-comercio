@@ -296,7 +296,7 @@ docker scout quickview tu_imagen:tag
 ### Acceso por VNC (Cuando SSH Falla)
 Situación: No puedes conectarte por SSH al puerto 2222.
 
-Procedimiento Contabo:
+Procedimiento del proveedor:
 
 Panel → Servidor → VNC/Console
 
@@ -338,7 +338,7 @@ Usar solo si:
 - El sistema no arranca
 - Necesitas montar disco para recuperar datos
 
-Procedimiento Contabo:
+Procedimiento del proveedor:
 
 Panel → Servidor → Rescue System
 
@@ -480,4 +480,4 @@ echo "==============================="
 **Esta documentación es viva. Actualízala con cada incidente y solución encontrada. La experiencia real es el mejor maestro en administración de sistemas.**
 
 **Última actualización**: $(date)
-**Basado en experiencia real de recuperación de servidor Contabo VPS**
+**Basado en experiencia real de recuperación de servidor VPS**

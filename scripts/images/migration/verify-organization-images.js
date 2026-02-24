@@ -70,9 +70,9 @@ async function verifyOrganizationImages() {
           }
         }
 
-        // Verificar si es URL de Contabo
-        const isContabo = img.url_imagen?.includes('usc1.contabostorage.com');
-        console.log(`    - Es URL Contabo: ${isContabo ? '✅' : '❌'}`);
+        // Verificar si es URL remota
+        const isRemoteUrl = /^https?:\/\//.test(img.url_imagen || '');
+        console.log(`    - Es URL remota: ${isRemoteUrl ? '✅' : '❌'}`);
 
         // Verificar si tiene las 3 resoluciones
         const hasAllVariants = img.url_thumb && img.url_medium && img.url_large;

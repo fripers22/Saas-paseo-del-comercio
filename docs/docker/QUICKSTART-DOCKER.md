@@ -86,7 +86,7 @@ NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-clave-anon-aqui
 SUPABASE_SERVICE_ROLE_KEY=tu-clave-service-role-aqui
 
-# Contabo S3 (obtener de panel de Contabo)
+# Legacy S3 (obtener del proveedor de almacenamiento)
 AWS_ACCESS_KEY_ID=tu-access-key-id-aqui
 AWS_SECRET_ACCESS_KEY=tu-secret-access-key-aqui
 AWS_S3_BUCKET_NAME=paseocomercio
@@ -176,7 +176,7 @@ sudo chmod -R 755 .
 - [Documentación de Docker](https://docs.docker.com/)
 - [Next.js con Docker](https://nextjs.org/docs/deployment#docker-image)
 - [Supabase Dashboard](https://supabase.com/dashboard)
-- [Contabo Object Storage](https://contabo.com/en/object-storage/)
+- [Storage S3-compatible](https://storage.example.com/)
 
 ## ❓ ¿Necesitas ayuda?
 

@@ -24,3 +24,51 @@ export async function getUsuarioByClerkId(clerkUserId) {
   if (error) throw error;
   return data;
 }
+
+/**
+ * Obtener usuario por Firebase ID (solo id numérico)
+ */
+export async function getUsuarioByFirebaseId(firebaseUserId) {
+  const { data, error } = await supabaseAdmin
+    .from('usuario')
+    .select('id')
+    .eq('firebase_user_id', firebaseUserId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Resolver usuario por identidad de autenticación (Clerk/Firebase)
+ */
+export async function getUsuarioByAuthId({ clerkUserId, firebaseUserId, authUserId, authProvider } = {}) {
+  const provider = typeof authProvider === 'string' ? authProvider.toLowerCase() : null;
+
+  if (provider === 'clerk') {
+    return getUsuarioByClerkId(clerkUserId || authUserId);
+  }
+
+  if (provider === 'firebase') {
+    return getUsuarioByFirebaseId(firebaseUserId || authUserId);
+  }
+
+  if (clerkUserId) {
+    const byClerk = await getUsuarioByClerkId(clerkUserId);
+    if (byClerk) return byClerk;
+  }
+
+  if (firebaseUserId) {
+    const byFirebase = await getUsuarioByFirebaseId(firebaseUserId);
+    if (byFirebase) return byFirebase;
+  }
+
+  if (authUserId) {
+    const byClerk = await getUsuarioByClerkId(authUserId);
+    if (byClerk) return byClerk;
+
+    const byFirebase = await getUsuarioByFirebaseId(authUserId);
+    if (byFirebase) return byFirebase;
+  }
+
+  return null;
+}

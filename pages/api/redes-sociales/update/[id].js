@@ -13,6 +13,11 @@
  */
 
 import redesSocialesService from '../../../../backend/supabase/services/redes-sociales.service.js';
+import { invalidateImages } from '../../../../backend/cache/imageStorageCache.js';
+
+function isHttpUrl(value) {
+  return typeof value === 'string' && /^https?:\/\//i.test(value.trim());
+}
 
 /**
  * Handler principal de la API
@@ -56,11 +61,35 @@ export default async function handler(req, res) {
       });
     }
 
+    let urlIconoAnterior = null;
+    if (urlIcono !== undefined) {
+      const redSocialActual = await redesSocialesService.getRedSocialById(parseInt(id));
+      urlIconoAnterior = redSocialActual?.urlIcono || null;
+    }
+
     // Actualizar red social
     const redSocialActualizada = await redesSocialesService.updateRedSocial(
       parseInt(id),
       updates
     );
+
+    if (urlIcono !== undefined) {
+      const urlsToInvalidate = [];
+      if (isHttpUrl(urlIcono) && urlIcono !== urlIconoAnterior) {
+        urlsToInvalidate.push(urlIcono);
+      }
+      if (isHttpUrl(urlIconoAnterior) && urlIconoAnterior !== urlIcono) {
+        urlsToInvalidate.push(urlIconoAnterior);
+      }
+
+      if (urlsToInvalidate.length > 0) {
+        try {
+          invalidateImages(urlsToInvalidate);
+        } catch (cacheError) {
+          console.warn('[REDES UPDATE] Advertencia invalidando cache de imagen:', cacheError.message);
+        }
+      }
+    }
 
     // Respuesta exitosa
     // 🔄 Notificar al cliente que debe invalidar caché (opcional)

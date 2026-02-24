@@ -99,6 +99,7 @@ sudo apt install -y \
 ### **Auditoría Rápida**
 ```bash
 # Ejecutar auditoría básica
+
 sudo ./backend/scripts/security/security_audit.sh
 
 # Auditoría completa con reporte

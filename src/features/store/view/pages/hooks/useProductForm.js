@@ -11,7 +11,7 @@ import {
 import { AVAILABLE_ICONS, DEFAULT_TAG_COLOR } from '../../../../../shared/data/CreateStore/storeData';
 import { uploadMultipleImages } from '../../../services/imageUploadService';
 import { getCategoryIdByName, setCachedCategories } from '../../../utils/categoryHelper';
-import { toProxyUrl } from '../../../../../shared/utils/imageProxy';
+import { toProxyUrl, touchImageUrlsFromData } from '../../../../../shared/utils/imageProxy';
 
 // LÍMITES DE VALIDACIÓN
 const LIMITS = {
@@ -113,7 +113,7 @@ export const useProductForm = (initialProduct = null) => {
             rawUrl = typeof img === 'string' ? img : '';
           }
           
-          // ✅ Convertir a proxy URL para que funcione con Contabo
+          // ✅ Convertir a proxy URL para que funcione con el almacenamiento remoto
           return toProxyUrl(rawUrl);
         }).filter(url => url); // Filtrar URLs vacías
         
@@ -727,7 +727,7 @@ export const useProductForm = (initialProduct = null) => {
         throw new Error(`Categoría "${productData.categoria_principal}" no encontrada`);
       }
 
-      // 2. Subir imágenes a Contabo y obtener URLs
+      // 2. Subir imágenes al storage remoto y obtener URLs
       const isEditMode = initialProduct && initialProduct.id;
       console.log(`🖼️ [${isEditMode ? 'EDITAR' : 'CREAR'}] Procesando imágenes...`);
       console.log('📥 Imágenes recibidas del formulario:', productData.images);
@@ -910,6 +910,8 @@ export const useProductForm = (initialProduct = null) => {
         setShowErrorModal(true);
         return;
       }
+
+      touchImageUrlsFromData(initialProduct, productPayload, result, imagenesData, originalImages);
 
       // 7. Éxito!
       setShowSuccessModal(true);

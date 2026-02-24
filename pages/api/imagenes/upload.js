@@ -3,7 +3,7 @@
  * API ROUTE: UPLOAD IMAGEN
  * =========================================
  * 
- * Endpoint para subir imágenes a Contabo y guardar en Supabase
+ * Endpoint para subir imágenes al storage activo y guardar en Supabase
  * 
  * POST /api/imagenes/upload
  * 
@@ -13,7 +13,7 @@
  *   - metadata: JSON string con datos adicionales
  */
 
-import imageStorageService from '../../../backend/contabo_images/service';
+import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
 import { supabaseAdmin } from '../../../backend/supabase/config/supabase.client.config';
 import formidable from 'formidable';
 import fs from 'fs';
@@ -75,8 +75,8 @@ export default async function handler(req, res) {
 
     const metadata = JSON.parse(metadataStr);
 
-    // PASO 1: Subir a Contabo con variantes
-    const uploadResult = await imageStorageService.uploadImageWithVariants(fileObject, folder, {
+    // PASO 1: Subir al storage activo con variantes
+    const uploadResult = await ImageStorageService.uploadImageWithVariants(fileObject, folder, {
       tipoImagen: metadata.tipo || 'principal',
       fileName,
       mimeType
@@ -85,7 +85,7 @@ export default async function handler(req, res) {
     if (!uploadResult.success) {
       return res.status(500).json({
         success: false,
-        error: `Error al subir a Contabo: ${uploadResult.error}`
+        error: `Error al subir imagen: ${uploadResult.error}`
       });
     }
 
@@ -102,7 +102,7 @@ export default async function handler(req, res) {
 
     const tableName = tableMap[folder];
     
-    // Si no hay tabla O no hay id_ubicacion, solo devolver resultado de Contabo
+    // Si no hay tabla O no hay id_ubicacion, solo devolver resultado de storage
     if (!tableName || !metadata.id_ubicacion) {
       return res.status(200).json({
         success: true,
@@ -111,9 +111,9 @@ export default async function handler(req, res) {
         url_medium: uploadResult.variants?.medium?.url || null,
         url_large: uploadResult.variants?.large?.url || null,
         variantes: uploadResult.variants || null,
-        contabo: uploadResult,
+        storage: uploadResult,
         supabase: null,
-        message: 'Imagen subida a Contabo (sin guardar en Supabase por falta de id_ubicacion)'
+        message: 'Imagen subida al storage activo (sin guardar en Supabase por falta de id_ubicacion)'
       });
     }
 
@@ -142,7 +142,7 @@ export default async function handler(req, res) {
         success: false,
         error: `Error en Supabase: ${supabaseError.message}`,
         url: uploadResult.url,
-        contabo: uploadResult // Imagen ya está en Contabo
+        storage: uploadResult // Imagen ya está en storage
       });
     }
 
@@ -154,7 +154,7 @@ export default async function handler(req, res) {
       url_medium: uploadResult.variants?.medium?.url || null,
       url_large: uploadResult.variants?.large?.url || null,
       variantes: uploadResult.variants || null,
-      contabo: uploadResult,
+      storage: uploadResult,
       supabase: data,
       message: 'Imagen subida y guardada exitosamente'
     });

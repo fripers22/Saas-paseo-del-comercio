@@ -41,3 +41,17 @@ Recibe peticiones desde frontend y las pasa al backend de pagos sin mezclar resp
 2. Ese endpoint pasa la petición al archivo correspondiente en `_bridge`.
 3. El bridge la envía al módulo backend en `backend/epayco`.
 4. El backend aplica reglas de negocio y devuelve la respuesta.
+
+## Por desarrollar
+
+- Aplicar filtro global de visibilidad pública por suscripción activa en endpoints de catálogo y búsqueda.
+- Alcance inicial propuesto:
+	- `pages/api/tiendas/index.js`
+	- `pages/api/tiendas/[id].js`
+	- `pages/api/cardsproductos/index.js`
+	- `pages/api/search/index.js`
+- Regla funcional esperada:
+	- Si la suscripción del usuario no está activa, su tienda y productos no deben aparecer en vistas públicas.
+- Nota de arquitectura:
+	- La suscripción seguirá siendo por `usuario_id`.
+	- `tienda.suscripcion_activa` se usará solo como cache derivado para lectura/visibilidad.

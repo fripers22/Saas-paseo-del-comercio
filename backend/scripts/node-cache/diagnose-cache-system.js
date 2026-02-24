@@ -2,7 +2,7 @@
  * COMPREHENSIVE CACHE VALIDATION SCRIPT
  * 
  * Valida:
- * 1. Conectividad del servidor a Contabo
+ * 1. Conectividad del servidor al storage legacy
  * 2. Flujo de cache en endpoints de imágenes
  * 3. Cobertura de cache en todas las vistas
  * 
@@ -12,7 +12,7 @@
 import https from 'https';
 import { supabaseAdmin } from '../../supabase/config/supabase.client.config.js';
 import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
-import { getCacheStats, getCache } from '../../cache/contaboImageCache.js';
+import { getCacheStats, getCache } from '../../cache/imageStorageCache.js';
 
 const COLORS = {
   reset: '\x1b[0m',
@@ -37,7 +37,7 @@ function log(level, message) {
 }
 
 // =========================================
-// PASO 1: VALIDAR CONECTIVIDAD CONTABO
+// PASO 1: VALIDAR CONECTIVIDAD STORAGE LEGACY
 // =========================================
 function makeHttpRequest(url, method = 'HEAD') {
   return new Promise((resolve, reject) => {
@@ -53,14 +53,16 @@ function makeHttpRequest(url, method = 'HEAD') {
   });
 }
 
-async function validateContaboConnectivity() {
-  log('ℹ', 'PASO 1: Validando conectividad a Contabo...\n');
+async function validateLegacyStorageConnectivity() {
+  log('ℹ', 'PASO 1: Validando conectividad a storage legacy...\n');
 
+  const legacyHost = process.env.LEGACY_STORAGE_HOST || process.env.LEGACY_STORAGE_ENDPOINT || '';
+  const base = legacyHost.replace(/\/+$/, '');
   const testUrls = [
-    'https://usc1.contabostorage.com/paseocomercio/plazoletas/',
-    'https://usc1.contabostorage.com/paseocomercio/productos/',
-    'https://usc1.contabostorage.com/paseocomercio/tiendas/',
-  ];
+    `${base}/paseocomercio/plazoletas/`,
+    `${base}/paseocomercio/productos/`,
+    `${base}/paseocomercio/tiendas/`,
+  ].filter((url) => /^https?:\/\//.test(url));
 
   let connectivityOk = false;
 
@@ -69,7 +71,7 @@ async function validateContaboConnectivity() {
       const status = await makeHttpRequest(url, 'HEAD');
 
       if (status === 200 || status === 403 || status === 404) {
-        log('✓', `Contabo accesible: ${url} (${status})`);
+        log('✓', `Storage legacy accesible: ${url} (${status})`);
         connectivityOk = true;
       } else if (status === 401) {
         log('✗', `Unauthorized (401): ${url}`);
@@ -278,7 +280,7 @@ async function validateEndpoints() {
 // PASO 4: VALIDAR FLUJO DE CACHE
 // =========================================
 async function validateCacheFlow() {
-  log('ℹ', 'PASO 4: Validando flujo de cache en ContaboAdapter...\n');
+  log('ℹ', 'PASO 4: Validando flujo de cache en adaptador de storage...\n');
 
   const cacheInstance = getCache();
   const initialStats = getCacheStats();
@@ -372,11 +374,11 @@ async function detectIssues(connectivity, dbStats, endpointResults, cacheStats) 
 
   const issues = [];
 
-  // Problema 1: Sin conectividad a Contabo
+  // Problema 1: Sin conectividad al storage legacy
   if (!connectivity) {
     issues.push({
       severity: 'CRÍTICO',
-      issue: 'No hay conectividad a Contabo S3',
+      issue: 'No hay conectividad a storage S3-compatible',
       impact: 'Las imágenes no se pueden descargar, por lo que no se cachean',
       solution: 'Verificar credenciales S3, permisos del bucket y conectividad de red',
     });
@@ -407,7 +409,7 @@ async function detectIssues(connectivity, dbStats, endpointResults, cacheStats) 
     issues.push({
       severity: 'ADVERTENCIA',
       issue: `Hit rate bajo (${(cacheStats.hitRate * 100).toFixed(2)}%)`,
-      impact: 'Muchas descargas redundantes desde Contabo',
+      impact: 'Muchas descargas redundantes desde storage remoto',
       solution: 'Aumentar TTL del cache o revisar si hay purgas accidentales',
     });
   }
@@ -433,11 +435,11 @@ async function detectIssues(connectivity, dbStats, endpointResults, cacheStats) 
 async function main() {
   console.log(`${COLORS.cyan}╔════════════════════════════════════════════════════════════════╗${COLORS.reset}`);
   console.log(`${COLORS.cyan}║          COMPREHENSIVE CACHE VALIDATION SYSTEM                  ║${COLORS.reset}`);
-  console.log(`${COLORS.cyan}║             Validating Image Cache to Contabo S3                ║${COLORS.reset}`);
+  console.log(`${COLORS.cyan}║         Validating Image Cache to Remote Storage                 ║${COLORS.reset}`);
   console.log(`${COLORS.cyan}╚════════════════════════════════════════════════════════════════╝${COLORS.reset}\n`);
 
   try {
-    const connectivity = await validateContaboConnectivity();
+    const connectivity = await validateLegacyStorageConnectivity();
     const dbStats = await validateImagesInDatabase();
     const endpointResults = await validateEndpoints();
     const cacheStats = await validateCacheFlow();

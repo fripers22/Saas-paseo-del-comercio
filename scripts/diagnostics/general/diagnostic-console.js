@@ -92,7 +92,7 @@
   console.log('\n%c5️⃣ TESTIENDO PROXY ENDPOINT', 'font-size: 14px; font-weight: bold; color: #3584e4;');
   
   try {
-    const testURL = '/api/images/proxy?url=https://usc1.contabostorage.com/paseocomercio/test.jpg';
+    const testURL = '/api/images/proxy?url=https://example.com/test.jpg';
     const response = await fetch(testURL, { method: 'HEAD' });
     console.log(`   Status Code: ${response.status}`);
     console.log(`   Content-Type: ${response.headers.get('content-type')}`);

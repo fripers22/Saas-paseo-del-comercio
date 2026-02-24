@@ -75,7 +75,7 @@ Estado: ✅ Completado
 **1. `.env.local`** 🔧 CRÍTICO
 ```
 Problema Detectado: Duplicación de configuración
-  Línea 30:  S3_ENDPOINT_URL=https://usc1.contabostorage.com ✅ CORRECTA
+   Línea 30:  S3_ENDPOINT_URL=https://legacy-storage.example.com ✅ CORRECTA
   Línea 58:  S3_ENDPOINT_URL=...paseocomercio/paseocomercio... ❌ DUPLICADA
 
 Solución: Eliminado duplicado, limpiado archivo
