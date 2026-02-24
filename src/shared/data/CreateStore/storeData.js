@@ -737,24 +737,30 @@ export const mapFormDataToDatabase = (formData) => {
 /**
  * Crea una tienda con todas sus relaciones en Supabase
  * @param {Object} formData - Datos del formulario
- * @param {string} userId - ID del usuario autenticado (Clerk)
+ * @param {string} userId - ID del usuario autenticado
+ * @param {string} authProvider - Proveedor de autenticación (clerk/firebase)
  * @returns {Promise<Object>} - Tienda creada con todas sus relaciones
  */
-export const createTiendaWithRelations = async (formData, userId) => {
+export const createTiendaWithRelations = async (formData, userId, authProvider = 'clerk') => {
   try {
     // Transformar datos del formulario (sin el userId ya que se obtendrá en el backend)
     const dbData = mapFormDataToDatabase(formData, userId);
 
-    // Llamar a la API route para crear la tienda, enviando el clerkUserId
+    const payload = {
+      ...dbData,
+      authUserId: userId,
+      authProvider,
+      clerkUserId: authProvider === 'clerk' ? userId : undefined,
+      firebaseUserId: authProvider === 'firebase' ? userId : undefined,
+    };
+
+    // Llamar a la API route para crear la tienda, enviando IDs compatibles
     const response = await fetch('/api/tiendas/crear', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        ...dbData,
-        clerkUserId: userId
-      })
+      body: JSON.stringify(payload)
     });
 
     const result = await response.json();

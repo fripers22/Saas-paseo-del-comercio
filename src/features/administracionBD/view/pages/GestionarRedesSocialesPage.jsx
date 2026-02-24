@@ -12,7 +12,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { clearRedesSocialesCache } from '../../../../shared/utils/cacheInvalidation';
-import { toProxyUrl } from '../../../../shared/utils/imageProxy';
+import { toProxyUrl, isExternalStorageUrl, touchImageUrlsFromData } from '../../../../shared/utils/imageProxy';
 
 const GestionarRedesSocialesPage = () => {
   const router = useRouter();
@@ -98,8 +98,8 @@ const GestionarRedesSocialesPage = () => {
     setIconoPreview(URL.createObjectURL(file));
   };
 
-  // Subir imagen de icono a Contabo
-  const uploadIconoToContabo = async (file) => {
+  // Subir imagen de icono al storage configurado
+  const uploadIconoToStorage = async (file) => {
     const formDataUpload = new FormData();
     formDataUpload.append('file', file);
     formDataUpload.append('folder', 'redes-sociales/iconos');
@@ -119,7 +119,7 @@ const GestionarRedesSocialesPage = () => {
       throw new Error(result.error || 'Error al subir imagen');
     }
 
-    return result.url || result.contabo?.url;
+    return result.url || result.storage?.url || null;
   };
 
   const handleSubmit = async (e) => {
@@ -133,10 +133,10 @@ const GestionarRedesSocialesPage = () => {
 
       // Si hay archivo de icono, subirlo primero
       if (iconoFile) {
-        iconoUrl = await uploadIconoToContabo(iconoFile);
+        iconoUrl = await uploadIconoToStorage(iconoFile);
         
-        // 🗑️ Eliminar icono anterior de Contabo si existe y es una URL válida
-        if (editingId && iconoAnterior && iconoAnterior.includes('contabostorage.com')) {
+        // 🗑️ Eliminar icono anterior de storage si existe y es una URL válida
+        if (editingId && iconoAnterior && isExternalStorageUrl(iconoAnterior)) {
           try {
             console.log('🗑️ [LIMPIAR] Eliminando icono anterior:', iconoAnterior);
             await fetch('/api/imagenes/delete', {
@@ -174,6 +174,8 @@ const GestionarRedesSocialesPage = () => {
       const result = await response.json();
 
       if (result.success) {
+        touchImageUrlsFromData(iconoAnterior, iconoUrl, result, redesSociales);
+
         setMessage({ 
           type: 'success', 
           text: editingId 
@@ -184,7 +186,7 @@ const GestionarRedesSocialesPage = () => {
         // 🔄 Invalidar caché del footer para que obtenga datos frescos
         clearRedesSocialesCache();
         
-        // 🗑️ Si el usuario quitó un icono de Contabo manualmente, eliminarlo ahora
+        // 🗑️ Si el usuario quitó un icono de storage manualmente, eliminarlo ahora
         if (iconoRemovidoUrl) {
           try {
             console.log('🗑️ [LIMPIAR] Eliminando icono removido manualmente:', iconoRemovidoUrl);
@@ -265,6 +267,8 @@ const GestionarRedesSocialesPage = () => {
       const result = await response.json();
 
       if (result.success) {
+        touchImageUrlsFromData(result, redesSociales);
+
         setMessage({ type: 'success', text: 'Red social eliminada' });
         
         // 🔄 Invalidar caché del footer para que obtenga datos frescos
@@ -352,8 +356,8 @@ const GestionarRedesSocialesPage = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    // 🗑️ Si estamos editando y hay un icono de Contabo, guardarlo para eliminarlo después
-                    if (editingId && formData.urlIcono && formData.urlIcono.includes('contabostorage.com')) {
+                    // 🗑️ Si estamos editando y hay un icono de storage, guardarlo para eliminarlo después
+                    if (editingId && formData.urlIcono && isExternalStorageUrl(formData.urlIcono)) {
                       setIconoRemovidoUrl(formData.urlIcono);
                     }
                     setIconoFile(null);
@@ -367,7 +371,7 @@ const GestionarRedesSocialesPage = () => {
               </div>
             )}
             <small style={styles.hint}>
-              Formatos: JPG, PNG, WEBP, SVG. Máximo 2MB. Se subirá a Contabo S3.
+              Formatos: JPG, PNG, WEBP, SVG. Máximo 2MB. Se subirá al almacenamiento configurado.
             </small>
           </div>
 

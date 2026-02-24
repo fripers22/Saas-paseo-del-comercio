@@ -53,7 +53,7 @@ export const ImageUpload = ({
                 />
                 <p className={styles["upload-success"]}>
                   <IconCheck size={16} style={{ marginRight: '5px' }} />
-                  Logo subido a Contabo S3
+                  Logo subido correctamente
                 </p>
                 <p className={styles["upload-hint"]}>Toca para cambiar</p>
               </>
@@ -102,7 +102,7 @@ export const ImageUpload = ({
                 <img src={bannerPreview} alt="Banner preview" className={styles["image-preview"]} />
                 <p className={styles["upload-success"]}>
                   <IconCheck size={16} style={{ marginRight: '5px' }} />
-                  Banner subido a Contabo S3
+                  Banner subido correctamente
                 </p>
                 <p className={styles["upload-hint"]}>Toca para cambiar</p>
               </>

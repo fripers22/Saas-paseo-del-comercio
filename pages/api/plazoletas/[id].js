@@ -10,9 +10,9 @@
 import { supabaseAdmin } from '../../../backend/supabase/config/supabase.client.config.js';
 import * as PlazoletaModel from '../../../backend/supabase/models/plazoleta/Plazoleta.model.js';
 import * as ImagenPlazoletaModel from '../../../backend/supabase/models/imagenes/ImagenPlazoleta.model.js';
-import imageStorageService from '../../../backend/contabo_images/service.js';
+import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
 import { invalidatePlazoletasCache } from '../../../backend/node-cache/dataCache.js';
-import { invalidateImages } from '../../../backend/cache/contaboImageCache.js';
+import { invalidateImages } from '../../../backend/cache/imageStorageCache.js';
 
 const normalizeImageData = (imageData, fallbackUrl) => {
   if (imageData && typeof imageData === 'object') {
@@ -199,11 +199,11 @@ async function handleDelete(req, res, plazoletaId) {
     for (const imagen of imagenes || []) {
       if (imagen.url_imagen) {
         imagenesToInvalidate.push(imagen.url_imagen);
-        await imageStorageService.deleteImageByUrl(imagen.url_imagen);
+        await ImageStorageService.deleteImageByUrl(imagen.url_imagen);
       }
-      if (imagen.url_thumb) await imageStorageService.deleteImageByUrl(imagen.url_thumb);
-      if (imagen.url_medium) await imageStorageService.deleteImageByUrl(imagen.url_medium);
-      if (imagen.url_large) await imageStorageService.deleteImageByUrl(imagen.url_large);
+      if (imagen.url_thumb) await ImageStorageService.deleteImageByUrl(imagen.url_thumb);
+      if (imagen.url_medium) await ImageStorageService.deleteImageByUrl(imagen.url_medium);
+      if (imagen.url_large) await ImageStorageService.deleteImageByUrl(imagen.url_large);
     }
 
     await supabaseAdmin

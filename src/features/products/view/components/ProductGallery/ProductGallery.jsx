@@ -3,7 +3,7 @@
  * 
  * Galería de imágenes interactiva para el modal de producto.
  * Permite navegar entre múltiples imágenes con botones o thumbnails.
- * Incluye indicadores visuales, transiciones suaves y proxy para Contabo.
+ * Incluye indicadores visuales, transiciones suaves y proxy de imágenes.
  * 
  * @param {Object} props - Propiedades del componente
  * @param {Array<string>} props.images - Array de URLs de imágenes

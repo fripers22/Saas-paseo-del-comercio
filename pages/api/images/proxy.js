@@ -13,7 +13,7 @@
  * 
  * ARQUITECTURA CENTRALIZADA:
  * Usa ImageStorageService para abstraer el proveedor de almacenamiento.
- * Para migrar de Contabo a otro servicio (Cloudflare R2, Bunny CDN, etc.),
+ * Para migrar entre proveedores (Cloudflare R2, Bunny CDN, etc.),
  * solo cambia el adaptador en lib/storage/
  *
  * @route GET /api/images/proxy?url=<encoded_url> (almacenamiento externo)
@@ -28,6 +28,10 @@ import { URL } from 'url';
 import { getCachedImageWithStatus } from '../../../backend/node-cache/imageCache.js';
 import path from 'path';
 import ImageStorage from '../../../lib/storage/ImageStorageService.js';
+
+const REMOTE_CACHE_HEADER = 'public, max-age=600, s-maxage=3600, stale-while-revalidate=60';
+const LOCAL_CACHE_HEADER = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=300';
+const SHORT_CACHE_HEADER = 'public, max-age=60, s-maxage=300, stale-while-revalidate=30';
 
 // =========================================
 // UTILIDADES
@@ -134,10 +138,10 @@ async function handleLocalImage(imagePath, res) {
       return res.status(404).json({ error: 'Imagen no encontrada', path: normalizedPath });
     }
 
-    // Headers sin cache del navegador
+    // Headers con cache moderado para assets locales (permite refresco en cambios)
     res.setHeader('Content-Type', 'image/jpeg');
     res.setHeader('Content-Length', imageBuffer.length);
-    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Cache-Control', LOCAL_CACHE_HEADER);
     res.setHeader('X-Cache', cacheStatus || 'MISS');
     
     // CORS y security headers
@@ -164,7 +168,7 @@ async function handleLocalImage(imagePath, res) {
 }
 
 /**
- * Maneja imágenes del almacenamiento externo (Contabo, Cloudflare R2, etc.)
+ * Maneja imágenes del almacenamiento externo (Cloudflare R2 y compatibles)
  * Usa ImageStorageService para abstraer el proveedor
  */
 async function handleRemoteImage(urlParam, res) {
@@ -218,7 +222,7 @@ async function handleRemoteImage(urlParam, res) {
           // Retornar placeholder en lugar de error
           const ext = getFileExtension(decodedUrl);
           res.setHeader('Content-Type', getMimeType(ext));
-          res.setHeader('Cache-Control', 'no-cache');
+          res.setHeader('Cache-Control', SHORT_CACHE_HEADER);
           res.setHeader('X-Error', 'Storage temporarily unavailable');
           res.setHeader('Access-Control-Allow-Origin', '*');
           return res.status(200).send(ImageStorage.createPlaceholder());
@@ -227,20 +231,21 @@ async function handleRemoteImage(urlParam, res) {
         // No hay signed URL para regenerar, retornar placeholder
         const ext = getFileExtension(decodedUrl);
         res.setHeader('Content-Type', getMimeType(ext));
-        res.setHeader('Cache-Control', 'no-cache');
+        res.setHeader('Cache-Control', SHORT_CACHE_HEADER);
         res.setHeader('X-Error', 'Storage temporarily unavailable');
         res.setHeader('Access-Control-Allow-Origin', '*');
         return res.status(200).send(ImageStorage.createPlaceholder());
       }
     }
 
-    // Headers sin cache del navegador
+    // Headers con cache moderado para permitir propagación rápida en cambios
     const ext = getFileExtension(decodedUrl);
     
     res.setHeader('Content-Type', getMimeType(ext));
     res.setHeader('Content-Length', imageBuffer.length);
-    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Cache-Control', REMOTE_CACHE_HEADER);
     res.setHeader('X-Image-Size', imageBuffer.length);
+    res.setHeader('Vary', 'Accept');
     
     // CORS headers
     res.setHeader('Access-Control-Allow-Origin', '*');

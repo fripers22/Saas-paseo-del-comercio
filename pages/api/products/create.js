@@ -14,7 +14,7 @@
 import { createProductComplete } from '../../../backend/supabase/services/products.service.js';
 import { VALIDATION_LIMITS } from '../../../backend/supabase/config/validation.limits.js';
 import { invalidateStoreProductsCache, invalidateAllProductsCache } from '../../../backend/node-cache/dataCache.js';
-import { invalidateImages } from '../../../backend/cache/contaboImageCache.js';
+import { invalidateImages } from '../../../backend/cache/imageStorageCache.js';
 
 export default async function handler(req, res) {
   // Solo permitir POST
