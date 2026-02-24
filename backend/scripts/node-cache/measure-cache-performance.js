@@ -2,7 +2,7 @@
  * TEST CACHE - MEDICIÓN DE PERFORMANCE
  * 
  * Valida que el cache funciona midiendo tiempos de descarga
- * Primera descarga = lenta (descarga de Contabo)
+ * Primera descarga = lenta (descarga remota)
  * Segunda descarga = rápida (desde cache)
  */
 
@@ -19,8 +19,8 @@ function log(icon, message) {
 /**
  * Hace una request al proxy y mide el tiempo
  */
-async function fetchWithTiming(contaboUrl) {
-  const encodedUrl = encodeURIComponent(contaboUrl);
+async function fetchWithTiming(imageUrl) {
+  const encodedUrl = encodeURIComponent(imageUrl);
   const proxyPath = `/api/images/proxy?url=${encodedUrl}`;
   
   const startTime = Date.now();
@@ -91,7 +91,7 @@ async function main() {
   const testUrl = plazoletas[0].url_imagen;
   log('✓', `URL: ${testUrl.substring(0, 70)}...\n`);
 
-  // TEST 1: Primera descarga (debería ser lenta - descarga de Contabo)
+  // TEST 1: Primera descarga (debería ser lenta - descarga remota)
   log('⏳', 'TEST 1: Primera descarga (sin cache)...');
   
   try {

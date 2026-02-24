@@ -6,10 +6,10 @@
  * Obtiene las tiendas de un usuario por su Clerk ID
  * 
  * @method GET
- * @query clerkUserId - ID de Clerk del usuario
+ * @query clerkUserId|firebaseUserId|authUserId - ID de autenticación del usuario
  */
 
-import { getUsuarioByClerkId } from '../lib/getUsuarioByClerkId.js';
+import { getUsuarioByAuthId } from '../lib/getUsuarioByClerkId.js';
 import { createClient } from '@supabase/supabase-js';
 
 // Crear cliente admin localmente
@@ -25,7 +25,34 @@ const supabaseAdmin = createClient(
 );
 
 export default async function handler(req, res) {
+  const requestId = `by-user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const inicio = Date.now();
+
+  const log = (nivel, mensaje, extra = {}) => {
+    const payload = {
+      requestId,
+      method: req.method,
+      url: req.url,
+      ...extra
+    };
+
+    if (nivel === 'error') {
+      console.error(`❌ [API/tiendas/by-user] ${mensaje}`, payload);
+      return;
+    }
+
+    if (nivel === 'warn') {
+      console.warn(`⚠️ [API/tiendas/by-user] ${mensaje}`, payload);
+      return;
+    }
+
+    console.log(`ℹ️ [API/tiendas/by-user] ${mensaje}`, payload);
+  };
+
+  res.setHeader('X-Debug-Request-Id', requestId);
+
   if (req.method !== 'GET') {
+    log('warn', 'Método no permitido', { allowed: ['GET'] });
     return res.status(405).json({ 
       success: false,
       error: 'Método no permitido' 
@@ -33,29 +60,53 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { clerkUserId } = req.query;
-    console.log(`🔍 [API/tiendas/by-user] Buscando tiendas para clerkUserId: ${clerkUserId}`);
+    const { clerkUserId, firebaseUserId, authUserId, authProvider } = req.query;
+    const cookieHeader = req.headers?.cookie || '';
 
-    if (!clerkUserId) {
+    log('info', 'Inicio de búsqueda de tiendas por usuario', {
+      clerkUserId,
+      firebaseUserId,
+      authUserId,
+      authProvider,
+      hasCookieHeader: cookieHeader.length > 0,
+      cookieNames: cookieHeader
+        ? cookieHeader.split(';').map((c) => c.trim().split('=')[0]).slice(0, 8)
+        : []
+    });
+
+    if (!clerkUserId && !firebaseUserId && !authUserId) {
+      log('warn', 'Falta identificador de autenticación en query string');
       return res.status(400).json({
         success: false,
-        error: 'clerkUserId es requerido'
+        error: 'Se requiere clerkUserId, firebaseUserId o authUserId'
       });
     }
 
-    // Paso 1: Obtener usuario por Clerk ID
-    console.log(`📝 [API/tiendas/by-user] Paso 1: Llamando getUsuarioByClerkId...`);
+    // Paso 1: Obtener usuario por identificador de autenticación
+    log('info', 'Paso 1: consultando usuario por autenticación');
     let usuario;
     try {
-      usuario = await getUsuarioByClerkId(clerkUserId);
-      console.log(`✅ [API/tiendas/by-user] Usuario encontrado:`, usuario?.id ? `ID=${usuario.id}` : 'NULL');
+      usuario = await getUsuarioByAuthId({
+        clerkUserId,
+        firebaseUserId,
+        authUserId,
+        authProvider,
+      });
+      log('info', 'Resultado consulta usuario', {
+        usuarioEncontrado: Boolean(usuario),
+        usuarioId: usuario?.id || null
+      });
     } catch (userError) {
-      console.error(`❌ [API/tiendas/by-user] Error al obtener usuario:`, userError.message);
+      log('error', 'Error al obtener usuario por identificador de autenticación', {
+        error: userError.message,
+        code: userError.code,
+        details: userError.details
+      });
       throw new Error(`Error al obtener usuario: ${userError.message}`);
     }
 
     if (!usuario) {
-      console.log(`⚠️ [API/tiendas/by-user] Usuario no encontrado en BD`);
+      log('warn', 'Usuario no encontrado en tabla usuario para el identificador recibido');
       return res.status(200).json({
         success: true,
         data: [],
@@ -65,7 +116,9 @@ export default async function handler(req, res) {
     }
 
     // Paso 2: Obtener tiendas del usuario
-    console.log(`📝 [API/tiendas/by-user] Paso 2: Consultando tiendas para usuario ID ${usuario.id}...`);
+    log('info', 'Paso 2: consultando tiendas por id_propietario', {
+      usuarioId: usuario.id
+    });
     let tiendas, error;
     try {
       const result = await supabaseAdmin
@@ -78,12 +131,30 @@ export default async function handler(req, res) {
       error = result.error;
       
       if (error) {
-        console.error(`❌ [API/tiendas/by-user] Error en Supabase query:`, error.message);
+        log('error', 'Error en query de tiendas', {
+          error: error.message,
+          code: error.code,
+          details: error.details
+        });
         throw error;
       }
-      console.log(`✅ [API/tiendas/by-user] ${tiendas?.length || 0} tiendas encontradas`);
+
+      const tiendasResumen = (tiendas || []).slice(0, 5).map((tienda) => ({
+        id: tienda.id,
+        id_propietario: tienda.id_propietario,
+        nombre: tienda.nombre || tienda.nombre_tienda || null
+      }));
+
+      log('info', 'Resultado consulta tiendas', {
+        count: tiendas?.length || 0,
+        muestra: tiendasResumen
+      });
     } catch (queryError) {
-      console.error(`❌ [API/tiendas/by-user] Error al consultar tiendas:`, queryError.message);
+      log('error', 'Error al consultar tiendas por propietario', {
+        error: queryError.message,
+        code: queryError.code,
+        details: queryError.details
+      });
       throw new Error(`Error al consultar tiendas: ${queryError.message}`);
     }
     
@@ -99,14 +170,20 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ [API/tiendas/by-user] Error general:', error.message);
-    console.error('Stack:', error.stack);
+    log('error', 'Error general del endpoint', {
+      error: error.message,
+      stack: error.stack
+    });
     
     return res.status(500).json({
       success: false,
       error: 'Error al obtener tiendas del usuario',
       message: error.message,
       details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+    });
+  } finally {
+    log('info', 'Fin de request', {
+      duracionMs: Date.now() - inicio
     });
   }
 }

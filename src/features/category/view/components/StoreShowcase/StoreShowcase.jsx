@@ -4,7 +4,7 @@
  * Muestra tiendas con fachada de centro comercial realista.
  * El banner superior es adaptativo según la tienda.
  * Usa imagen PNG con transparencia para integración perfecta.
- * Incluye proxy automático para imágenes de Contabo S3.
+ * Incluye proxy automático para imágenes remotas.
  * 
  * @param {Object} props
  * @param {Array} props.stores - Array de tiendas a mostrar

@@ -17,9 +17,9 @@ describe('Mapeo de Datos Backend → Frontend', () => {
             nombre: 'Tecnología',
             slug: 'tecnologia',
             descripcion: 'Plaza de tecnología',
-            url_imagen: 'https://contabo.com/tech-icon.png',
-            backgroundImage: 'https://contabo.com/tech-bg.png',
-            productsBackgroundImage: 'https://contabo.com/products-bg.png',
+            url_imagen: 'https://example.com/tech-icon.png',
+            backgroundImage: 'https://example.com/tech-bg.png',
+            productsBackgroundImage: 'https://example.com/products-bg.png',
           },
         ],
       };
@@ -36,9 +36,9 @@ describe('Mapeo de Datos Backend → Frontend', () => {
         name: 'Tecnología',
         slug: 'tecnologia',
         description: 'Plaza de tecnología',
-        iconoPlaza: 'https://contabo.com/tech-icon.png',
-        imagenFondo: 'https://contabo.com/tech-bg.png',
-        productsBackgroundImage: 'https://contabo.com/products-bg.png',
+        iconoPlaza: 'https://example.com/tech-icon.png',
+        imagenFondo: 'https://example.com/tech-bg.png',
+        productsBackgroundImage: 'https://example.com/products-bg.png',
       });
     });
 

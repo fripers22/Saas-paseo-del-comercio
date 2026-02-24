@@ -1,6 +1,6 @@
 import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
 import { supabaseAdmin } from '../../supabase/config/supabase.client.config.js';
-import { getCacheStats, getCache } from '../../cache/contaboImageCache.js';
+import { getCacheStats, getCache } from '../../cache/imageStorageCache.js';
 
 const DEFAULT_CONCURRENCY = 4;
 const DEFAULT_LIMIT = 0;
@@ -143,12 +143,12 @@ async function main() {
   }
 
   const imageStorage = ImageStorageService;
-  const contaboUrls = Array.from(allUrls).filter((url) => imageStorage.isValidUrl(url));
+  const validStorageUrls = Array.from(allUrls).filter((url) => imageStorage.isValidUrl(url));
 
-  const limitedUrls = limit > 0 ? contaboUrls.slice(0, limit) : contaboUrls;
+  const limitedUrls = limit > 0 ? validStorageUrls.slice(0, limit) : validStorageUrls;
 
   console.log(`Total urls: ${allUrls.size}`);
-  console.log(`Contabo urls: ${contaboUrls.length}`);
+  console.log(`Storage urls válidas: ${validStorageUrls.length}`);
   console.log(`Processing: ${limitedUrls.length}`);
 
   const limiter = createLimiter(concurrency);

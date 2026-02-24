@@ -2,13 +2,13 @@
  * imageCache.js
  * 
  * Sistema unificado de caché en memoria para todas las imágenes
- * Almacena tanto imágenes locales (filesystem) como remotas (Contabo S3)
+ * Almacena tanto imágenes locales (filesystem) como remotas (storage externo)
  * en un único cache con Node-Cache para consistencia y mantenibilidad
  * 
  * Características:
  * - TTL automático de 1 hora
  * - Limpieza automática cada 10 minutos
- * - Máximo 500 imágenes por defecto (local + Contabo)
+ * - Máximo 500 imágenes por defecto (local + remoto)
  * - HIT/MISS logging para debugging
  * - Invalidación manual disponible si necesario
  */
@@ -33,7 +33,7 @@ const CACHE_CONFIG = {
 };
 
 // Instancia única de cache (Singleton)
-// Compartida entre: imágenes locales y imágenes de Contabo S3
+// Compartida entre: imágenes locales y remotas
 const imageCache = new NodeCache(CACHE_CONFIG);
 
 /**
@@ -138,7 +138,7 @@ export const warmupCache = async (imagePaths) => {
 
 /**
  * Obtiene la instancia de Node-Cache
- * Usada por proxy.js para almacenar imágenes de Contabo
+ * Usada por proxy.js para almacenar imágenes remotas
  * 
  * @returns {NodeCache} - Instancia del cache
  */

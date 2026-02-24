@@ -6,7 +6,7 @@
  */
 
 import { supabaseAdmin } from '../../supabase/config/supabase.client.config.js';
-import { getCacheStats, getCache } from '../../cache/contaboImageCache.js';
+import { getCacheStats, getCache } from '../../cache/imageStorageCache.js';
 import http from 'http';
 
 const SERVER_PORT = process.env.PORT || 3000;
@@ -22,8 +22,8 @@ function log(icon, message) {
 /**
  * Hace una request al proxy interno
  */
-async function fetchThroughProxy(contaboUrl) {
-  const encodedUrl = encodeURIComponent(contaboUrl);
+async function fetchThroughProxy(storageUrl) {
+  const encodedUrl = encodeURIComponent(storageUrl);
   const proxyPath = `/api/images/proxy?url=${encodedUrl}`;
   
   return new Promise((resolve, reject) => {
@@ -129,12 +129,12 @@ async function main() {
 
   const testUrls = plazoletas
     .map(img => img.url_imagen)
-    .filter(url => url && url.includes('contabostorage.com'));
+    .filter(url => url && ImageStorageService.isValidUrl(url));
 
   log('✓', `Encontradas ${testUrls.length} URLs para probar\n`);
 
   if (testUrls.length === 0) {
-    log('✗', 'No hay URLs de Contabo para probar');
+    log('✗', 'No hay URLs válidas de storage para probar');
     process.exit(1);
   }
 
@@ -274,7 +274,7 @@ async function main() {
     log('→', 'Las imágenes se están almacenando y sirviendo desde cache');
   } else {
     log('❌', 'CACHE NO ESTÁ FUNCIONANDO');
-    log('→', 'Revisar configuración de contaboImageCache.js');
+    log('→', 'Revisar configuración de imageStorageCache.js');
   }
   
   console.log();

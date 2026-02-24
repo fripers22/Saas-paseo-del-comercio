@@ -11,6 +11,7 @@ import ProfessionalModal from '../../../../shared/components/Modal/ProfessionalM
 import { IconSun, IconMoon, IconBell } from '@tabler/icons-react';
 import { useTheme } from '../../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../../shared/components/Notifications';
+import { touchImageUrlsFromData } from '../../../../shared/utils/imageProxy';
 
 export default function ProductsSection({ onProductClick }) {
   const router = useRouter();
@@ -199,14 +200,23 @@ export default function ProductsSection({ onProductClick }) {
       const response = await fetch(`/api/products/${product.id}`);
       const result = await response.json();
       
-      if (result.success && result.product) {
+      if (response.ok && result.success && result.product) {
         setSelectedProduct(result.product);
       } else {
+        console.warn('⚠️ [ProductsSection] Fallback a datos de card para edición:', {
+          productId: product.id,
+          status: response.status,
+          success: result?.success,
+          error: result?.error,
+          details: result?.details
+        });
+        toast.warning('No se pudo obtener el detalle completo; usando datos de respaldo para editar', 5000);
         setSelectedProduct(product);
       }
       setShowEditModal(true);
     } catch (error) {
       console.error('❌ [ProductsSection] Error al cargar producto completo:', error);
+      toast.warning('Error de red al cargar detalle completo; usando datos de respaldo', 5000);
       setSelectedProduct(product);
       setShowEditModal(true);
     }
@@ -329,6 +339,8 @@ export default function ProductsSection({ onProductClick }) {
         toast.error(result.error || 'Error al eliminar el producto');
         return;
       }
+
+      touchImageUrlsFromData(productToDelete, result);
 
       toast.success(`Producto "${productToDelete.name}" eliminado exitosamente`);
       

@@ -3,13 +3,15 @@
  * API ENDPOINT: GENERAR SIGNED URLS
  * =========================================
  * 
- * Genera URLs firmadas temporales para imágenes en Contabo S3 (bucket privado)
+ * Genera URLs firmadas temporales para imágenes
+ * (Compatible con storage activo y URLs legacy)
  * 
- * @endpoint GET /api/images/signed?url=<contabo-url>&expires=<seconds>
+ * @endpoint GET /api/images/signed?url=<image-url>&expires=<seconds>
  * @returns {Object} URL firmada temporal
+ * @updated 2026-02-22 (migración a ImageStorageService)
  */
 
-import imageStorageService from '../../../backend/contabo_images/service.js';
+import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -41,16 +43,20 @@ export default async function handler(req, res) {
     }
 
     let result;
+    try {
+      // Generar signed URL desde key o url
+      // ImageStorageService.getSignedUrl() acepta ambos formatos
+      const urlOrKey = key || url;
+      const signedUrl = await ImageStorageService.getSignedUrl(urlOrKey, expiresIn);
 
-    // Generar signed URL desde key o url
-    if (key) {
-      result = await imageStorageService.getSignedImageUrl(key, expiresIn);
-    } else {
-      result = await imageStorageService.getSignedImageUrlFromUrl(url, expiresIn);
-    }
-
-    if (!result.success) {
-      return res.status(500).json(result);
+      result = {
+        success: true,
+        signedUrl: signedUrl,
+        expiresIn: expiresIn,
+        expiresAt: new Date(Date.now() + expiresIn * 1000).toISOString()
+      };
+    } catch (error) {
+      throw new Error(`Error generando signed URL: ${error.message}`);
     }
 
     // Cache la respuesta por 50 minutos (10 min antes de expirar)

@@ -3,7 +3,7 @@
  * 
  * Endpoint PROTEGIDO para crear productos desde el panel de administración.
  * Solo accesible por usuarios con rol admin.
- * Maneja subida de imágenes a Contabo y guarda en Supabase.
+ * Maneja subida de imágenes al storage activo y guarda en Supabase.
  */
 
 import { requireAdmin } from "../_middleware/auth.js";
@@ -189,7 +189,7 @@ async function handler(req, res) {
           const fileBuffer = fs.readFileSync(file.filepath);
           const fileName = `producto_${producto.id}_${i + 1}_${Date.now()}${path.extname(file.originalFilename || '.jpg')}`;
           
-          // Por ahora guardar localmente (puedes cambiar a Contabo después)
+          // Por ahora guardar localmente (puedes cambiar de proveedor después)
           const publicPath = path.join(process.cwd(), 'public', 'uploads', 'productos');
           
           // Crear directorio si no existe
