@@ -210,6 +210,18 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
         return false;
       });
     };
+
+    const normalizeVariantes = (variantes) => {
+      if (!variantes) return null;
+      if (typeof variantes === 'string') {
+        try {
+          return JSON.parse(variantes);
+        } catch {
+          return null;
+        }
+      }
+      return typeof variantes === 'object' ? variantes : null;
+    };
     
     // ✅ Procesar imágenes: Si es URL existente, mantenerla; si es nueva, subirla
     const uploadPromises = validImages.map(async (image, index) => {
@@ -236,13 +248,16 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
         const originalImageData = findOriginalImage(image);
         if (originalImageData) {
           console.log(`🔍 [uploadMultipleImages] Encontrado dato original con variantes para imagen ${index}`);
+          const variantesNormalizadas = normalizeVariantes(originalImageData.variantes);
+
           // ✅ Devolver imagen con sus variantes originales
           return {
-            url_imagen: originalUrl,
+            // Usar URL canónica de BD para evitar borrar/recrear por mismatch de variante mostrada
+            url_imagen: originalImageData.url_imagen || originalUrl,
             ...(originalImageData.url_thumb && { url_thumb: originalImageData.url_thumb }),
             ...(originalImageData.url_medium && { url_medium: originalImageData.url_medium }),
             ...(originalImageData.url_large && { url_large: originalImageData.url_large }),
-            ...(originalImageData.variantes && { variantes: originalImageData.variantes }),
+            ...(variantesNormalizadas && { variantes: variantesNormalizadas }),
             processed: false
           };
         }
@@ -257,6 +272,8 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
       
       if (image?.url_imagen) {
         console.log(`♻️ [uploadMultipleImages] Imagen ${index} es objeto con URL, no resubir`);
+        const variantesNormalizadas = normalizeVariantes(image.variantes);
+
         // ✅ IMPORTANTE: Solo retornar url_imagen, sin forzar variantes a null
         // Esto permite que el backend preserve las variantes existentes en la BD
         return {
@@ -264,7 +281,7 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
           ...(image.url_thumb && { url_thumb: image.url_thumb }),
           ...(image.url_medium && { url_medium: image.url_medium }),
           ...(image.url_large && { url_large: image.url_large }),
-          ...(image.variantes && { variantes: image.variantes }),
+          ...(variantesNormalizadas && { variantes: variantesNormalizadas }),
           processed: image.processed || false
         };
       }

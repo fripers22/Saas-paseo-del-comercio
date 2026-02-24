@@ -4,7 +4,7 @@
  */
 
 import { countStoresByPropietario } from '../../../backend/supabase/models/tienda/Store.model.js';
-import { getUsuarioByClerkId } from '../../../backend/supabase/models/usuario/Usuario.model.js';
+import { getUsuarioByAuthId } from '../../../backend/supabase/models/usuario/Usuario.model.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -12,17 +12,22 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { clerkUserId } = req.query;
+    const { clerkUserId, firebaseUserId, authUserId, authProvider } = req.query;
 
-    if (!clerkUserId) {
+    if (!clerkUserId && !firebaseUserId && !authUserId) {
       return res.status(400).json({ 
         success: false, 
-        error: 'clerkUserId es requerido' 
+        error: 'Se requiere clerkUserId, firebaseUserId o authUserId' 
       });
     }
 
     // Obtener el ID numérico del usuario
-    const usuario = await getUsuarioByClerkId(clerkUserId);
+    const usuario = await getUsuarioByAuthId({
+      clerkUserId,
+      firebaseUserId,
+      authUserId,
+      authProvider,
+    });
     
     if (!usuario) {
       return res.status(404).json({ 

@@ -12,7 +12,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { clearContactosCache } from '../../../../shared/utils/cacheInvalidation';
-import { toProxyUrl, isExternalStorageUrl } from '../../../../shared/utils/imageProxy';
+import { toProxyUrl, isExternalStorageUrl, touchImageUrlsFromData } from '../../../../shared/utils/imageProxy';
 
 const GestionarContactosPage = () => {
   const router = useRouter();
@@ -196,6 +196,8 @@ const GestionarContactosPage = () => {
       const result = await response.json();
 
       if (result.success) {
+        touchImageUrlsFromData(iconoAnterior, iconoUrl, result, contactos);
+
         setMessage({ 
           type: 'success', 
           text: editingId 
@@ -287,6 +289,8 @@ const GestionarContactosPage = () => {
       const result = await response.json();
 
       if (result.success) {
+        touchImageUrlsFromData(result, contactos);
+
         setMessage({ type: 'success', text: 'Contacto eliminado' });
         
         // 🔄 Invalidar caché del footer para que obtenga datos frescos

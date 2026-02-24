@@ -17,6 +17,7 @@ import ImageStorageService from '../../../../lib/storage/ImageStorageService.js'
 import ImagenOrganizacionModel from '../../../../backend/supabase/models/organizacion/ImagenOrganizacion.model.js';
 import OrganizacionModel from '../../../../backend/supabase/models/organizacion/Organizacion.model.js';
 import { invalidateOrganizacionesCache } from '../../../../backend/node-cache/dataCache.js';
+import { invalidateImages } from '../../../../backend/cache/imageStorageCache.js';
 
 // Configuración para desactivar bodyParser (necesario para formidable)
 export const config = {
@@ -173,6 +174,12 @@ export default async function handler(req, res) {
     // Leer archivo
     const fileBuffer = fs.readFileSync(file.filepath);
 
+    const urlsToInvalidate = new Set();
+
+    const addUrlToInvalidate = (url) => {
+      if (url) urlsToInvalidate.add(url);
+    };
+
     // 🆕 Subir en carpeta 'organizaciones' con variantes
     // Esto genera url_thumb (300px), url_medium (800px), url_large (1600px)
     const uploadResult = await ImageStorageService.uploadImageWithVariants(fileBuffer, 'organizaciones', {
@@ -200,6 +207,11 @@ export default async function handler(req, res) {
       });
     }
 
+    addUrlToInvalidate(uploadResult.url);
+    addUrlToInvalidate(uploadResult.variants?.thumb?.url);
+    addUrlToInvalidate(uploadResult.variants?.medium?.url);
+    addUrlToInvalidate(uploadResult.variants?.large?.url);
+
     // Si es logo, eliminar logo anterior (solo puede haber uno)
     if (tipoImagen === 'logo') {
       const logoAnterior = await ImagenOrganizacionModel.getLogo(organizacionId);
@@ -212,6 +224,11 @@ export default async function handler(req, res) {
         if (logoAnterior.url_large) await ImageStorageService.deleteImageByUrl(logoAnterior.url_large);
         // Eliminar de la base de datos
         await ImagenOrganizacionModel.delete(logoAnterior.id);
+
+        addUrlToInvalidate(logoAnterior.url_imagen);
+        addUrlToInvalidate(logoAnterior.url_thumb);
+        addUrlToInvalidate(logoAnterior.url_medium);
+        addUrlToInvalidate(logoAnterior.url_large);
       }
     }
 
@@ -246,6 +263,14 @@ export default async function handler(req, res) {
 
     // 🆕 Invalidar cache después de guardar
     invalidateOrganizacionesCache();
+
+    if (urlsToInvalidate.size > 0) {
+      try {
+        invalidateImages(Array.from(urlsToInvalidate));
+      } catch (cacheError) {
+        console.warn('[ORGANIZACIONES IMAGENES] Advertencia invalidando cache de imágenes:', cacheError.message);
+      }
+    }
 
     // Respuesta exitosa
     return res.status(201).json({

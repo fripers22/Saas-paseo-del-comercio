@@ -5,6 +5,7 @@
  */
 
 import NodeCache from 'node-cache';
+import { STORAGE_PROVIDER, PROVIDER_CONFIGS } from '../../lib/storage/config.js';
 
 const CACHE_CONFIG = {
   stdTTL: 14400,
@@ -22,10 +23,81 @@ const LOG_COLORS = {
   yellow: '\x1b[33m',
 };
 
+function normalizeHost(value = '') {
+  if (!value) return '';
+  try {
+    return new URL(value).hostname;
+  } catch {
+    return value.replace(/^https?:\/\//, '').split('/')[0];
+  }
+}
+
+function readEnv(parts = []) {
+  const key = parts.join('_');
+  return process.env[key] || '';
+}
+
+function extractKeyFromUrl(url, bucketName, legacyBucketName) {
+  try {
+    const parsed = new URL(url);
+    const pathParts = parsed.pathname.split('/').filter(Boolean);
+    if (pathParts.length === 0) return null;
+
+    if (bucketName && pathParts[0] === bucketName) {
+      return pathParts.slice(1).join('/');
+    }
+
+    if (legacyBucketName && pathParts[0] === legacyBucketName) {
+      return pathParts.slice(1).join('/');
+    }
+
+    if (pathParts[0].includes(':')) {
+      return pathParts.slice(1).join('/');
+    }
+
+    return pathParts.join('/');
+  } catch {
+    return null;
+  }
+}
+
+export function getCacheKeyFromUrl(imageUrl) {
+  if (!imageUrl || typeof imageUrl !== 'string') return imageUrl;
+
+  const trimmed = imageUrl.trim();
+  if (!trimmed) return trimmed;
+
+  if (trimmed.startsWith('r2-object:')) {
+    return trimmed;
+  }
+
+  const isHttp = /^https?:\/\//i.test(trimmed);
+  if (!isHttp) {
+    return trimmed;
+  }
+
+  if (STORAGE_PROVIDER === 'cloudflare-r2') {
+    const config = PROVIDER_CONFIGS['cloudflare-r2'] || {};
+    const legacyBucketName = process.env.LEGACY_STORAGE_BUCKET || 'paseocomercio';
+    const key = extractKeyFromUrl(trimmed, config.bucketName, legacyBucketName);
+    if (key) {
+      return `r2-object:${config.bucketName}/${key}`;
+    }
+  }
+
+  try {
+    const urlObj = new URL(trimmed);
+    return `${urlObj.protocol}//${urlObj.hostname}${urlObj.pathname}`;
+  } catch {
+    return trimmed;
+  }
+}
+
 export function getCachedImage(imageUrl) {
   if (!imageUrl) return null;
 
-  const cached = imageStorageCache.get(imageUrl);
+  const cacheKey = getCacheKeyFromUrl(imageUrl);
+  const cached = imageStorageCache.get(cacheKey);
 
   if (cached) {
     console.log(
@@ -41,7 +113,8 @@ export function setCachedImage(imageUrl, imageBuffer) {
   if (!imageUrl || !imageBuffer) return false;
 
   try {
-    imageStorageCache.set(imageUrl, imageBuffer);
+    const cacheKey = getCacheKeyFromUrl(imageUrl);
+    imageStorageCache.set(cacheKey, imageBuffer);
 
     console.log(
       `${LOG_COLORS.green}[IMAGE_STORAGE_CACHE] Guardado: ${imageUrl.substring(0, 60)}... (${imageBuffer.length} bytes)${LOG_COLORS.reset}`
@@ -57,7 +130,8 @@ export function setCachedImage(imageUrl, imageBuffer) {
 export function invalidateImage(imageUrl) {
   if (!imageUrl) return false;
 
-  const deleted = imageStorageCache.del(imageUrl);
+  const cacheKey = getCacheKeyFromUrl(imageUrl);
+  const deleted = imageStorageCache.del(cacheKey);
 
   if (deleted > 0) {
     console.log(
@@ -118,6 +192,7 @@ export function getCache() {
 export default {
   getCachedImage,
   setCachedImage,
+  getCacheKeyFromUrl,
   invalidateImage,
   invalidateImages,
   clearAllCache,

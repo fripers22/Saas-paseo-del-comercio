@@ -33,6 +33,19 @@ import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
 // Logger específico para este servicio
 const logger = new Logger('productsService');
 
+function parseVariantes(variantes) {
+  if (!variantes) return null;
+  if (typeof variantes === 'object') return variantes;
+  if (typeof variantes === 'string') {
+    try {
+      return JSON.parse(variantes);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 
 // =========================================
 // FUNCIÓN PRINCIPAL: PRODUCTO COMPLETO
@@ -159,6 +172,7 @@ export async function fetchProductComplete(productId) {
           url_thumb: img.url_thumb,
           url_medium: img.url_medium,
           url_large: img.url_large,
+          variantes: parseVariantes(img.variantes),
           tipo_imagen: img.tipo_imagen,
           orden: img.orden
         })),
@@ -404,7 +418,9 @@ export async function createProductComplete(productData, imagenes = [], etiqueta
           url_thumb: img.url_thumb || null,
           url_medium: img.url_medium || null,
           url_large: img.url_large || img.url_imagen || img.url,
-          variantes: img.variantes ? JSON.stringify(img.variantes) : null,
+          variantes: typeof img.variantes === 'string'
+            ? img.variantes
+            : (img.variantes ? JSON.stringify(img.variantes) : null),
           tipo_imagen: img.tipo_imagen || (index === 0 ? 'principal' : 'galeria'),
           orden: img.orden !== undefined ? img.orden : index + 1,
           alt_text: img.alt_text || `Imagen del producto ${productoCreado.nombre}`,
@@ -654,7 +670,9 @@ export async function updateProductComplete(productId, productData) {
             url_thumb: img.url_thumb || null,
             url_medium: img.url_medium || null,
             url_large: img.url_large || img.url_imagen,
-            variantes: img.variantes ? JSON.stringify(img.variantes) : null,
+            variantes: typeof img.variantes === 'string'
+              ? img.variantes
+              : (img.variantes ? JSON.stringify(img.variantes) : null),
             tipo_imagen: img.tipo_imagen || 'galeria',
             orden: img.orden !== undefined ? img.orden : index + 1,
             alt_text: img.alt_text || `Imagen del producto`,
@@ -699,7 +717,11 @@ export async function updateProductComplete(productId, productData) {
             if (img.url_thumb !== undefined) updateData.url_thumb = img.url_thumb;
             if (img.url_medium !== undefined) updateData.url_medium = img.url_medium;
             if (img.url_large !== undefined) updateData.url_large = img.url_large;
-            if (img.variantes !== undefined) updateData.variantes = img.variantes ? JSON.stringify(img.variantes) : img.variantes;
+            if (img.variantes !== undefined) {
+              updateData.variantes = typeof img.variantes === 'string'
+                ? img.variantes
+                : (img.variantes ? JSON.stringify(img.variantes) : img.variantes);
+            }
             
             console.log(`[productsService] 📝 Actualizando imagen ID ${imagenBD.id}:`, {
               campos_actualizados: Object.keys(updateData),

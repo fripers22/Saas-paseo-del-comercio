@@ -12,7 +12,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { clearRedesSocialesCache } from '../../../../shared/utils/cacheInvalidation';
-import { toProxyUrl, isExternalStorageUrl } from '../../../../shared/utils/imageProxy';
+import { toProxyUrl, isExternalStorageUrl, touchImageUrlsFromData } from '../../../../shared/utils/imageProxy';
 
 const GestionarRedesSocialesPage = () => {
   const router = useRouter();
@@ -174,6 +174,8 @@ const GestionarRedesSocialesPage = () => {
       const result = await response.json();
 
       if (result.success) {
+        touchImageUrlsFromData(iconoAnterior, iconoUrl, result, redesSociales);
+
         setMessage({ 
           type: 'success', 
           text: editingId 
@@ -265,6 +267,8 @@ const GestionarRedesSocialesPage = () => {
       const result = await response.json();
 
       if (result.success) {
+        touchImageUrlsFromData(result, redesSociales);
+
         setMessage({ type: 'success', text: 'Red social eliminada' });
         
         // 🔄 Invalidar caché del footer para que obtenga datos frescos

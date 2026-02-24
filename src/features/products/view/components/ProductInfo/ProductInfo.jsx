@@ -24,6 +24,7 @@ import { useTracking } from '@/shared/hooks/useTracking';
 import { useToast } from '@/shared/components/Toast/Toast';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
 import { validateAndFormatWhatsApp } from '@/shared/utils/whatsappHelpers';
+import { toProxyUrl, touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import * as TablerIcons from '@tabler/icons-react';
 // CSS importado en _app.jsx
 
@@ -182,6 +183,7 @@ const productStock = cantidad ?? stock ?? null;
   const [hoverRating, setHoverRating] = React.useState(0);
   const [imagePreview, setImagePreview] = React.useState([]);
   const [existingImages, setExistingImages] = React.useState([]); // URLs de imágenes existentes en BD
+  const [initialExistingImages, setInitialExistingImages] = React.useState([]);
   
   // Estado para controlar visibilidad de redes sociales (solo desktop)
   const [showSocial, setShowSocial] = React.useState(true);
@@ -253,7 +255,10 @@ const productStock = cantidad ?? stock ?? null;
           // Si hay imágenes existentes, guardarlas y mostrarlas
           if (data.review.imagenes && data.review.imagenes.length > 0) {
             setExistingImages(data.review.imagenes); // Guardar URLs existentes
+            setInitialExistingImages(data.review.imagenes);
             setImagePreview(data.review.imagenes);
+          } else {
+            setInitialExistingImages([]);
           }
         }
       }
@@ -374,6 +379,9 @@ const productStock = cantidad ?? stock ?? null;
       const data = await response.json();
 
       if (response.ok) {
+        const removedExistingImages = initialExistingImages.filter(url => !existingImages.includes(url));
+        touchImageUrlsFromData(data.review, existingImages, removedExistingImages);
+
         const successMessage = existingReviewId 
           ? '¡Reseña actualizada correctamente!' 
           : '¡Gracias por tu reseña! Ha sido enviada correctamente.';
@@ -1674,7 +1682,7 @@ const productStock = cantidad ?? stock ?? null;
                                 }}
                               >
                                 <img
-                                  src={preview}
+                                  src={toProxyUrl(preview)}
                                   alt={`Preview ${index + 1}`}
                                   style={{
                                     position: 'absolute',
@@ -1866,7 +1874,7 @@ const productStock = cantidad ?? stock ?? null;
                                 }}
                               >
                                 <img
-                                  src={imagen}
+                                  src={toProxyUrl(imagen)}
                                   alt={`Imagen ${imgIndex + 1} de reseña`}
                                   style={{
                                     width: '100%',
@@ -2117,7 +2125,7 @@ const productStock = cantidad ?? stock ?? null;
           >
             {/* Imagen */}
             <img
-              src={currentImageGallery[currentImageIndex]}
+              src={toProxyUrl(currentImageGallery[currentImageIndex])}
               alt={`Imagen ${currentImageIndex + 1}`}
               style={{
                 maxWidth: '100%',

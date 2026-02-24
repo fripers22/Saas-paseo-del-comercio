@@ -9,6 +9,7 @@ import {
   getImagenes
 } from '../../../../shared/data';
 import { useToast } from '../../../../shared/components/Toast';
+import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 
 // Componentes modulares
 import StoreHeader from './store/StoreHeader';
@@ -118,6 +119,7 @@ export default function StoreInfoSection() {
       const data = await response.json();
 
       if (response.ok && data.success) {
+        touchImageUrlsFromData(storeData, imagenes, data);
         toast.success('Tienda eliminada exitosamente', 5000);
         setShowDeleteModal(false);
         

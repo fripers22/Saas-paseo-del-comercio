@@ -248,14 +248,14 @@ export default async function handler(req, res) {
       if (logoHaCambiado) {
         console.log("🔄 El logo ha cambiado, actualizando...");
 
-        // Extraer la key del logo anterior para eliminarlo (incluyendo variantes)
+        // Eliminar imagen anterior y variantes en storage
         try {
           const urlAnterior = imagenActual.url_imagen;
           
           console.log("🗑️ Intentando eliminar logo anterior:");
           console.log("   - URL completa:", urlAnterior);
 
-          // Usar ImageStorageService para eliminar
+          // Eliminar imagen principal
           const deleteResult = await ImageStorageService.deleteImageByUrl(urlAnterior);
           
           if (deleteResult.success) {
@@ -264,8 +264,17 @@ export default async function handler(req, res) {
             console.log("⏭️ No se pudo eliminar logo anterior:", deleteResult.error);
           }
 
-          // Nota: Las variantes (thumb, medium, large) se gestionan automáticamente
-          // cuando se usa el patrón de naming estándar en el storage provider
+          // Eliminar variantes de forma explícita si existen
+          if (imagenActual.url_thumb) {
+            await ImageStorageService.deleteImageByUrl(imagenActual.url_thumb);
+          }
+          if (imagenActual.url_medium) {
+            await ImageStorageService.deleteImageByUrl(imagenActual.url_medium);
+          }
+          if (imagenActual.url_large) {
+            await ImageStorageService.deleteImageByUrl(imagenActual.url_large);
+          }
+
           console.log("✅ Limpieza de archivos anteriores completada");
         } catch (deleteError) {
           console.error(

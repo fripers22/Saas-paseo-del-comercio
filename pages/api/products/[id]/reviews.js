@@ -7,6 +7,7 @@ import { createClient } from '@supabase/supabase-js';
 import formidable from 'formidable';
 import { createMultipleImagenesValoracion } from '../../../../backend/supabase/models/imagenes/ImagenValoracionProducto.model.js';
 import ImageStorageService from '../../../../lib/storage/ImageStorageService.js';
+import { invalidateImages } from '../../../../backend/cache/imageStorageCache.js';
 import fs from 'fs';
 
 // Estados válidos para valoraciones
@@ -26,6 +27,25 @@ const supabaseAdmin = createClient(
     }
   }
 );
+
+function normalizeIncomingImageUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+
+  if (!trimmed.includes('/api/images/proxy?url=')) {
+    return trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed, 'http://localhost');
+    const encodedOriginal = parsed.searchParams.get('url');
+    return encodedOriginal ? decodeURIComponent(encodedOriginal) : trimmed;
+  } catch {
+    return trimmed;
+  }
+}
 
 // Desactivar el parser de body de Next.js para manejar multipart/form-data
 export const config = {
@@ -85,7 +105,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ 
           review: { 
             ...userReview, 
-            imagenes: (imagenes || []).map(img => ImageStorageService.getProxyUrl(img.url_imagen)) 
+            imagenes: (imagenes || []).map(img => img.url_imagen) 
           } 
         });
       }
@@ -123,14 +143,12 @@ export default async function handler(req, res) {
           .order('orden', { ascending: true });
 
         if (!imgError && imagenes) {
-          // Agrupar imágenes por valoracion_id y convertir URLs al proxy
+          // Agrupar imágenes por valoracion_id (URLs crudas desde storage)
           imagenes.forEach(img => {
             if (!imagenesMap[img.valoracion_id]) {
               imagenesMap[img.valoracion_id] = [];
             }
-            // Convertir URL externa a URL del proxy
-            const proxyUrl = ImageStorageService.getProxyUrl(img.url_imagen);
-            imagenesMap[img.valoracion_id].push(proxyUrl);
+            imagenesMap[img.valoracion_id].push(img.url_imagen);
           });
         }
       }
@@ -173,7 +191,17 @@ export default async function handler(req, res) {
       const comentario = fields.comentario?.[0] || fields.comentario;
       const nombre_usuario = fields.nombre_usuario?.[0] || fields.nombre_usuario;
       const existing_images_str = fields.existing_images?.[0] || fields.existing_images || '[]';
-      const existingImages = JSON.parse(existing_images_str); // URLs que se mantienen
+      let existingImages = [];
+      try {
+        const parsed = JSON.parse(existing_images_str);
+        existingImages = Array.isArray(parsed)
+          ? parsed.map(normalizeIncomingImageUrl).filter(Boolean)
+          : [];
+      } catch {
+        existingImages = [];
+      }
+
+      const urlsToInvalidate = new Set();
 
       // Validar autenticación
       if (!clerk_user_id) {
@@ -261,6 +289,7 @@ export default async function handler(req, res) {
         // 3. Eliminar físicamente de S3 y BD las imágenes que se quitaron
         for (const imageToDelete of imagesToDelete) {
           try {
+            urlsToInvalidate.add(imageToDelete.url_imagen);
             await ImageStorageService.deleteImageByUrl(imageToDelete.url_imagen);
             console.log('✅ Imagen eliminada de storage:', imageToDelete.url_imagen);
             
@@ -322,6 +351,7 @@ export default async function handler(req, res) {
                   
                   // Eliminar la imagen antigua de S3
                   try {
+                    urlsToInvalidate.add(recordToUpdate.url_imagen);
                     await ImageStorageService.deleteImageByUrl(recordToUpdate.url_imagen);
                     console.log('✅ Imagen antigua eliminada de storage:', recordToUpdate.url_imagen);
                   } catch (deleteError) {
@@ -467,6 +497,14 @@ export default async function handler(req, res) {
         .eq('activa', true);
 
       const finalImageUrls = finalImages ? finalImages.map(img => img.url_imagen) : [];
+
+      if (urlsToInvalidate.size > 0) {
+        try {
+          invalidateImages(Array.from(urlsToInvalidate));
+        } catch (cacheError) {
+          console.warn('[REVIEWS] Advertencia invalidando cache servidor:', cacheError.message);
+        }
+      }
 
       return res.status(201).json({
         success: true,

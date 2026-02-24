@@ -120,8 +120,19 @@ export default async function handler(req, res) {
     if (imagenes && imagenes.length > 0) {
       for (const imagen of imagenes) {
         try {
-          // Eliminar del almacenamiento
+          // Eliminar del almacenamiento (principal)
           await ImageStorageService.deleteImageByUrl(imagen.url_imagen);
+
+          // Eliminar variantes explícitamente
+          if (imagen.url_thumb) {
+            await ImageStorageService.deleteImageByUrl(imagen.url_thumb);
+          }
+          if (imagen.url_medium) {
+            await ImageStorageService.deleteImageByUrl(imagen.url_medium);
+          }
+          if (imagen.url_large) {
+            await ImageStorageService.deleteImageByUrl(imagen.url_large);
+          }
         } catch (error) {
           console.warn("Advertencia eliminando imagen:", error.message);
           // Continuar con las demás imágenes

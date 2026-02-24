@@ -10,7 +10,7 @@ import {
 import ImagenTiendaModel from "../../../backend/supabase/models/imagenes/ImagenTienda.model.js";
 import EtiquetaTiendaModel from "../../../backend/supabase/models/etiquetas/EtiquetaTienda.model.js";
 import { createHorario } from "../../../backend/supabase/models/horario/Horario.model.js";
-import { getUsuarioByClerkId } from "../../../backend/supabase/models/usuario/Usuario.model.js";
+import { getUsuarioByAuthId } from "../../../backend/supabase/models/usuario/Usuario.model.js";
 import { supabaseAdmin } from "../../../backend/supabase/config/supabase.client.config.js";
 import { invalidateStoreCache, invalidateStoreProductsCache } from "../../../backend/node-cache/dataCache.js";
 import { invalidateImages } from "../../../backend/cache/imageStorageCache.js";
@@ -136,7 +136,16 @@ export default async function handler(req, res) {
   let horariosCreados = [];
 
   try {
-    const { tienda, imagenes, etiquetas, horarios, clerkUserId } = req.body;
+    const {
+      tienda,
+      imagenes,
+      etiquetas,
+      horarios,
+      clerkUserId,
+      firebaseUserId,
+      authUserId,
+      authProvider,
+    } = req.body;
 
     // ========== VALIDACIONES PREVIAS ==========
 
@@ -211,8 +220,20 @@ export default async function handler(req, res) {
       });
     }
 
-    // 7. Obtener el ID numérico del usuario
-    const usuario = await getUsuarioByClerkId(clerkUserId);
+    // 7. Obtener el ID numérico del usuario (Clerk/Firebase)
+    if (!clerkUserId && !firebaseUserId && !authUserId) {
+      return res.status(400).json({
+        success: false,
+        error: "Se requiere identificación de usuario (clerkUserId, firebaseUserId o authUserId)",
+      });
+    }
+
+    const usuario = await getUsuarioByAuthId({
+      clerkUserId,
+      firebaseUserId,
+      authUserId,
+      authProvider,
+    });
 
     if (!usuario) {
       return res.status(404).json({

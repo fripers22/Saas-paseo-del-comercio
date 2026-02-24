@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Select from 'react-select';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
+import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import { 
   getOrganization, 
   updateOrganization, 
@@ -424,6 +425,8 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
       if (!result.success) {
         throw new Error(result.message || 'Error al actualizar organización');
       }
+
+      touchImageUrlsFromData(organization, result, logoData);
       
       // 2. Actualizar logo si se cambió
       if (formData.logo) {
@@ -443,6 +446,8 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
           // No fallar la operación completa, solo advertir
           throw new Error(logoResult.message || logoResult.error || 'Error al subir logo');
         }
+
+        touchImageUrlsFromData(logoResult, formData.logo, logoPreview);
       }
       
       // Notificar éxito

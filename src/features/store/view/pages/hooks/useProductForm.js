@@ -11,7 +11,7 @@ import {
 import { AVAILABLE_ICONS, DEFAULT_TAG_COLOR } from '../../../../../shared/data/CreateStore/storeData';
 import { uploadMultipleImages } from '../../../services/imageUploadService';
 import { getCategoryIdByName, setCachedCategories } from '../../../utils/categoryHelper';
-import { toProxyUrl } from '../../../../../shared/utils/imageProxy';
+import { toProxyUrl, touchImageUrlsFromData } from '../../../../../shared/utils/imageProxy';
 
 // LÍMITES DE VALIDACIÓN
 const LIMITS = {
@@ -910,6 +910,8 @@ export const useProductForm = (initialProduct = null) => {
         setShowErrorModal(true);
         return;
       }
+
+      touchImageUrlsFromData(initialProduct, productPayload, result, imagenesData, originalImages);
 
       // 7. Éxito!
       setShowSuccessModal(true);

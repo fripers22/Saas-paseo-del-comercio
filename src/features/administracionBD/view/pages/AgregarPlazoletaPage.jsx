@@ -12,6 +12,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
+import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 
 const AgregarPlazoletaPage = () => {
   const router = useRouter();
@@ -355,6 +356,16 @@ const AgregarPlazoletaPage = () => {
       const result = await response.json();
 
       if (result.success) {
+        touchImageUrlsFromData(
+          originalImages,
+          iconoData,
+          fondoData,
+          productosFondoData,
+          selectedExistingImage,
+          result,
+          plazoletas
+        );
+
         setMessage({
           type: 'success',
           text: isEditing

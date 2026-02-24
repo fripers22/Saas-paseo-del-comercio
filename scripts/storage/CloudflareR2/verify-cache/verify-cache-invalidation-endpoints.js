@@ -10,7 +10,7 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const projectRoot = path.resolve(__dirname, '../../..');
+const projectRoot = path.resolve(__dirname, '../../../../');
 
 const endpointFiles = [
   'pages/api/tiendas/crear.js',
@@ -22,6 +22,8 @@ const endpointFiles = [
   'pages/api/plazoletas/[id].js',
   'pages/api/organizaciones/index.js',
   'pages/api/organizaciones/[id].js',
+  'pages/api/contactos-empresa/delete/[id].js',
+  'pages/api/redes-sociales/delete/[id].js',
 ];
 
 let pass = 0;
@@ -54,7 +56,7 @@ for (const file of endpointFiles) {
   if (!code) continue;
 
   const hasImport = code.includes('backend/cache/imageStorageCache.js');
-  const hasInvalidateCall = /invalidateImages\(/.test(code);
+  const hasInvalidateCall = /invalidateImages\(|invalidateImage\(/.test(code);
   const hasUrlFields = /url_imagen|url_thumb|url_medium|url_large/.test(code);
 
   if (hasImport) {
@@ -64,9 +66,9 @@ for (const file of endpointFiles) {
   }
 
   if (hasInvalidateCall) {
-    ok(`${file} ejecuta invalidateImages()`);
+    ok(`${file} ejecuta invalidación de cache de imágenes`);
   } else {
-    bad(`${file} NO ejecuta invalidateImages()`);
+    bad(`${file} NO ejecuta invalidación de cache de imágenes`);
   }
 
   if (hasUrlFields) {

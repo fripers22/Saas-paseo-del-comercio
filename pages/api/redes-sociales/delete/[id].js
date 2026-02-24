@@ -12,6 +12,8 @@
  */
 
 import redesSocialesService from '../../../../backend/supabase/services/redes-sociales.service.js';
+import ImageStorageService from '../../../../lib/storage/ImageStorageService.js';
+import { invalidateImage } from '../../../../backend/cache/imageStorageCache.js';
 
 /**
  * Handler principal de la API
@@ -30,9 +32,10 @@ export default async function handler(req, res) {
 
   try {
     const { id } = req.query;
+    const redSocialId = parseInt(id);
 
     // Validar ID
-    if (!id || isNaN(parseInt(id))) {
+    if (!id || isNaN(redSocialId)) {
       return res.status(400).json({
         success: false,
         error: 'ID inválido',
@@ -40,8 +43,17 @@ export default async function handler(req, res) {
       });
     }
 
+    // Obtener red social para recuperar URL del icono antes de eliminar en BD
+    const redSocial = await redesSocialesService.getRedSocialById(redSocialId);
+
+    // Eliminar imagen original del storage (redes no manejan variantes)
+    if (redSocial?.urlIcono) {
+      await ImageStorageService.deleteImageByUrl(redSocial.urlIcono);
+      invalidateImage(redSocial.urlIcono);
+    }
+
     // Eliminar red social
-    await redesSocialesService.deleteRedSocial(parseInt(id));
+    await redesSocialesService.deleteRedSocial(redSocialId);
 
     // Respuesta exitosa
     // 🔄 Notificar al cliente que debe invalidar caché (opcional)

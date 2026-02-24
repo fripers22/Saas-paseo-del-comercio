@@ -25,7 +25,9 @@ export async function getEstadisticasTienda(tiendaId, filtros = {}) {
       periodo: filtros.periodo || '30d'
     });
 
-    const response = await fetch(`/api/estadisticas/tienda?${params}`);
+    const response = await fetch(`/api/estadisticas/tienda?${params}`, {
+      credentials: 'include'
+    });
     const data = await response.json();
 
     if (!data.success) {
@@ -54,7 +56,9 @@ export async function getProductosMasVistos(tiendaId, opciones = {}) {
       limit: opciones.limit || 10
     });
 
-    const response = await fetch(`/api/estadisticas/productos/top?${params}`);
+    const response = await fetch(`/api/estadisticas/productos/top?${params}`, {
+      credentials: 'include'
+    });
     
     if (!response.ok) {
       const error = new Error(`Error HTTP: ${response.status}`);
@@ -97,7 +101,9 @@ export async function getProductosMasContactados(tiendaId, opciones = {}) {
       limit: opciones.limit || 10
     });
 
-    const response = await fetch(`/api/estadisticas/productos/top?${params}`);
+    const response = await fetch(`/api/estadisticas/productos/top?${params}`, {
+      credentials: 'include'
+    });
     
     if (!response.ok) {
       const error = new Error(`Error HTTP: ${response.status}`);
@@ -140,7 +146,9 @@ export async function getProductosMasCompartidos(tiendaId, opciones = {}) {
       limit: opciones.limit || 10
     });
 
-    const response = await fetch(`/api/estadisticas/productos/top?${params}`);
+    const response = await fetch(`/api/estadisticas/productos/top?${params}`, {
+      credentials: 'include'
+    });
     
     if (!response.ok) {
       const error = new Error(`Error HTTP: ${response.status}`);
@@ -179,6 +187,7 @@ export async function getDatosGraficoActividad(tiendaId, periodo = '30d') {
   try {
     const response = await fetch(`/api/estadisticas/grafico/actividad`, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tienda_id: tiendaId, periodo })
     });
@@ -205,6 +214,29 @@ export async function getDatosGraficoActividad(tiendaId, periodo = '30d') {
  * @param {number} opciones.producto_id - Filtrar por producto (opcional)
  * @returns {Promise<Array>} Estadísticas por día
  */
+async function fetchConReintentoAuth(url, options = {}, maxRetries = 1) {
+  let ultimoResponse = null;
+
+  for (let intento = 0; intento <= maxRetries; intento++) {
+    const response = await fetch(url, {
+      credentials: 'include',
+      ...options,
+    });
+
+    ultimoResponse = response;
+
+    if (response.status !== 401) {
+      return response;
+    }
+
+    if (intento < maxRetries) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+  }
+
+  return ultimoResponse;
+}
+
 export async function getEstadisticasPorRango(tiendaId, opciones = {}) {
   try {
     // Convertir fechas a strings si son objetos Date
@@ -226,20 +258,18 @@ export async function getEstadisticasPorRango(tiendaId, opciones = {}) {
       params.append('producto_id', opciones.producto_id);
     }
 
-    const response = await fetch(`/api/estadisticas/historico?${params}`);
+    const response = await fetchConReintentoAuth(`/api/estadisticas/historico?${params}`, {}, 1);
     
     if (!response.ok) {
-      const error = new Error(`Error HTTP: ${response.status}`);
-      error.status = response.status;
-      throw error;
+      console.warn(`⚠️ [getEstadisticasPorRango] Error HTTP ${response.status} - retornando []`);
+      return [];
     }
     
     const data = await response.json();
 
     if (!data.success) {
-      const error = new Error(data.error || 'Error al obtener histórico');
-      error.status = response.status;
-      throw error;
+      console.warn(`⚠️ [getEstadisticasPorRango] API error: ${data.error || 'sin detalle'} - retornando []`);
+      return [];
     }
 
     return data.data;
@@ -552,7 +582,9 @@ export async function getKPIsPrincipales(tiendaId, periodo = '30d', fechas = nul
       params.set('fechaFin', fechas.fin);
     }
 
-    const response = await fetch(`/api/estadisticas/kpis?${params}`);
+    const response = await fetch(`/api/estadisticas/kpis?${params}`, {
+      credentials: 'include'
+    });
     
     if (!response.ok) {
       console.warn('⚠️ [getKPIsPrincipales] Error HTTP:', response.status, '- Retornando KPIs vacíos');
