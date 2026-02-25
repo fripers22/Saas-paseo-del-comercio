@@ -12,15 +12,33 @@ const SOCIAL_ICONS = {
   whatsapp: '/assets/Redes_Sociales/whatsapp.png'
 };
 
+// Función para asegurar que la URL tiene un protocolo
+const formatUrl = (url) => {
+  if (!url) return '';
+  if (!/^(https?:\/\/)/i.test(url)) {
+    return `https://${url}`;
+  }
+  return url;
+};
+
 export default function StoreSocialMedia({ redesSociales, isMobile }) {
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark';
 
   // Función para extraer URL como string (maneja objetos y strings)
   const getUrlAsString = (url) => {
-    if (!url) return null;
-    if (typeof url === 'string') return url.trim();
-    if (typeof url === 'object' && url.url_imagen) return url.url_imagen.trim();
+    let urlStr = null;
+    if (typeof url === 'string') {
+      urlStr = url.trim();
+    } else if (typeof url === 'object' && url.url_imagen) {
+      urlStr = url.url_imagen.trim();
+    }
+
+    // Validar que la URL no sea una ruta local o inválida
+    const urlPattern = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/;
+    if (urlStr && urlPattern.test(urlStr)) {
+      return urlStr;
+    }
     return null;
   };
 
@@ -40,7 +58,15 @@ export default function StoreSocialMedia({ redesSociales, isMobile }) {
     return Object.entries(redes)
       .map(([network, value]) => {
         const url = getUrlAsString(value);
-        return url ? { network, url, icon: SOCIAL_ICONS[network.toLowerCase()] || '/assets/icons/default.svg' } : null;
+        if (url) {
+          const formattedUrl = formatUrl(url);
+          return { 
+            network, 
+            url: formattedUrl, 
+            icon: SOCIAL_ICONS[network.toLowerCase()] || '/assets/icons/default.svg' 
+          };
+        }
+        return null;
       })
       .filter(Boolean);
   };
