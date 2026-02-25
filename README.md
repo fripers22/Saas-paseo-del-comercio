@@ -3,7 +3,6 @@ Centro comercial virtual 24/7 que conecta clientes con los productos de los prop
 
 
 
-
 ## 🔁 Flujo Esperado
 
 - El usuario obtiene la fecha de proceso desde la interfaz.
