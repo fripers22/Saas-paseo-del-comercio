@@ -95,6 +95,7 @@ import LoadingTransition from "../src/features/shared/components/LoadingTransiti
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { useTheme } from "../src/shared/context/ThemeContext";
+import Head from "next/head";
 
 // Importar manejador de errores seguro para Clerk
 import { installSafeClerkInterceptor } from "../src/shared/utils/clerk-error-handler-safe";
@@ -104,6 +105,9 @@ function AppContent({ Component, pageProps }) {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { isDark } = useTheme();
+  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://paseodelcomercio.com").replace(/\/$/, "");
+  const cleanPath = (router.asPath || "/").split("?")[0];
+  const canonicalUrl = cleanPath === "/" ? siteUrl : `${siteUrl}${cleanPath}`;
 
   useEffect(() => {
     const handleStart = () => setIsLoading(true);
@@ -122,6 +126,17 @@ function AppContent({ Component, pageProps }) {
 
   return (
     <>
+      <Head>
+        <title>Paseo del Comercio</title>
+        <meta name="description" content="Centro comercial virtual 24/7 que conecta clientes con productos y tiendas en Santander." />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Paseo del Comercio" />
+        <meta property="og:title" content="Paseo del Comercio" />
+        <meta property="og:description" content="Centro comercial virtual 24/7 que conecta clientes con productos y tiendas en Santander." />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="canonical" href={canonicalUrl} />
+      </Head>
       <LoadingTransition isVisible={isLoading} isDark={isDark} />
       <Component {...pageProps} />
     </>
