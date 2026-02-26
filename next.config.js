@@ -7,6 +7,27 @@ const r2PublicHost = (() => {
   }
 })();
 
+const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://paseodelcomercio.com';
+const canonicalHost = (() => {
+  try {
+    return new URL(appUrl).hostname;
+  } catch {
+    return '';
+  }
+})();
+
+const alternateHost = (() => {
+  if (!canonicalHost || canonicalHost === 'localhost') {
+    return '';
+  }
+
+  if (canonicalHost.startsWith('www.')) {
+    return canonicalHost.replace(/^www\./, '');
+  }
+
+  return `www.${canonicalHost}`;
+})();
+
 const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
@@ -77,6 +98,26 @@ const nextConfig = {
 
   // Configuración de performance
   poweredByHeader: false,
+
+  async redirects() {
+    if (!canonicalHost || !alternateHost) {
+      return [];
+    }
+
+    return [
+      {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: alternateHost,
+          },
+        ],
+        destination: `https://${canonicalHost}/:path*`,
+        permanent: true,
+      },
+    ];
+  },
 
   // Headers de seguridad
   async headers() {
