@@ -21,7 +21,7 @@ services:
       - NEXT_TELEMETRY_DISABLED=1
       - PORT=3000
       - HOSTNAME=0.0.0.0
-      - NEXT_PUBLIC_BASE_URL=https://prueba.paseodelcomercio.com
+      - NEXT_PUBLIC_BASE_URL=https://paseodelcomercio.com
       # =========================================
       # SUPABASE
       # =========================================
