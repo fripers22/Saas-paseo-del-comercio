@@ -177,14 +177,15 @@ export function installClerkErrorHandlers() {
 
         try {
           const text = await clonedResponse.text();
+          const textStr = typeof text === 'string' ? text : String(text || '');
 
           // Solo convertir HTML a JSON si realmente es una página HTML completa
           // (no solo un fragmento o error HTML de otras APIs)
           if (
-            (text.trim().startsWith("<!DOCTYPE") ||
-              text.trim().startsWith("<html") ||
-              text.trim().startsWith("<!doctype")) &&
-            (text.includes("</html>") || text.includes("</body>"))
+            (textStr.trim().startsWith("<!DOCTYPE") ||
+              textStr.trim().startsWith("<html") ||
+              textStr.trim().startsWith("<!doctype")) &&
+            (textStr.includes("</html>") || textStr.includes("</body>"))
           ) {
             console.warn(
               `📄 Clerk devolvió página HTML completa para: ${url.substring(0, 60)}...`,
@@ -257,12 +258,13 @@ export function installClerkErrorHandlers() {
         this.onreadystatechange = function () {
           if (this.readyState === 4 && this._isClerkCall) {
             // Verificar si la respuesta es HTML completo
+            const responseTextStr = typeof this.responseText === 'string' ? this.responseText : String(this.responseText || '');
             if (
               this.responseText &&
-              (this.responseText.trim().startsWith("<!DOCTYPE") ||
-                this.responseText.trim().startsWith("<html")) &&
-              (this.responseText.includes("</html>") ||
-                this.responseText.includes("</body>"))
+              (responseTextStr.trim().startsWith("<!DOCTYPE") ||
+                responseTextStr.trim().startsWith("<html")) &&
+              (responseTextStr.includes("</html>") ||
+                responseTextStr.includes("</body>"))
             ) {
               console.warn(
                 "📄 XMLHttpRequest: Clerk devolvió HTML, convirtiendo a JSON",

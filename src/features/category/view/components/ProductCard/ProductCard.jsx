@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { useTracking } from '@/shared/hooks/useTracking';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 // CSS importado en _app.jsx
 
 export function ProductCard({ product, formatPrice, onClick }) {
@@ -8,6 +9,9 @@ export function ProductCard({ product, formatPrice, onClick }) {
   const { trackView } = useTracking();
   const cardRef = useRef(null);
   const hasTracked = useRef(false);
+  
+  // Product grid usa 'thumb' (300px) para óptima performance con muchas imágenes
+  const imageUrl = selectBestImageUrl(product.image, 'thumb');
   
   // Trackear visualización cuando el producto es visible en viewport
   useEffect(() => {
@@ -50,10 +54,11 @@ export function ProductCard({ product, formatPrice, onClick }) {
     >
       {/* Imagen del producto */}
       <div className="product-card-image">
-        {product.image ? (
+        {imageUrl ? (
           <img 
-            src={product.image} 
+            src={imageUrl} 
             alt={product.name}
+            loading="lazy"
             onError={(e) => {
               // Evitar bucle infinito: ocultar la imagen y mostrar placeholder
               e.target.style.display = 'none';

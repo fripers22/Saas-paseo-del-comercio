@@ -1,4 +1,4 @@
-import { IconCheck } from '@tabler/icons-react';
+import { IconCheck, IconClock, IconClockOff } from '@tabler/icons-react';
 import styles from './business-days.module.css'; // Asumo que usas el mismo módulo CSS que DaySelector
 
 export const HoursConfig = ({
@@ -12,51 +12,59 @@ export const HoursConfig = ({
 }) => {
   return (
     <div className={styles["hours-config-container"]}>
-      <h4>Configurar horario para días seleccionados:</h4>
+      <div className={styles["hours-header"]}>
+        <h4>⏰ Horario para días seleccionados</h4>
+        <p className={styles["hours-subtitle"]}>Configura la apertura y cierre</p>
+      </div>
+      
       <div className={styles["hours-form"]}>
-        <div className={styles["hours-input-group"]}>
-          <div className={styles["time-field"]}>
-            <label>apertura:</label>
-            <div className={styles["time-input-wrapper"]}>
-              <input
-                type="time"
-                className={styles["time-input"]}
-                value={defaultOpenTime}
-                onChange={(e) => setDefaultOpenTime(e.target.value)}
-              />
-              <span className={styles["time-format"]}>{formatTime(defaultOpenTime)}</span>
+        <div className={styles["hours-inputs-row"]}>
+          <div className={styles["time-input-block"]}>
+            <div className={styles["time-icon-label"]}>
+              <IconClock size={18} />
+              <span>Apertura</span>
             </div>
+            <input
+              type="time"
+              className={styles["time-input"]}
+              value={defaultOpenTime}
+              onChange={(e) => setDefaultOpenTime(e.target.value)}
+            />
+            <span className={styles["time-formatted"]}>{formatTime(defaultOpenTime)}</span>
           </div>
           
-          <div className={styles["time-separator"]}></div>
+          <div className={styles["time-divider"]}>→</div>
           
-          <div className={styles["time-field"]}>
-            <label>cierre:</label>
-            <div className={styles["time-input-wrapper"]}>
-              <input
-                type="time"
-                className={styles["time-input"]}
-                value={defaultCloseTime}
-                onChange={(e) => setDefaultCloseTime(e.target.value)}
-              />
-              <span className={styles["time-format"]}>{formatTime(defaultCloseTime)}</span>
+          <div className={styles["time-input-block"]}>
+            <div className={styles["time-icon-label"]}>
+              <IconClockOff size={18} />
+              <span>Cierre</span>
             </div>
+            <input
+              type="time"
+              className={styles["time-input"]}
+              value={defaultCloseTime}
+              onChange={(e) => setDefaultCloseTime(e.target.value)}
+            />
+            <span className={styles["time-formatted"]}>{formatTime(defaultCloseTime)}</span>
           </div>
         </div>
         
         <button 
           type="button" 
-          className={styles["apply-hours-btn"]}
+          className={`${styles["apply-hours-btn"]} ${selectedDaysCount === 0 ? styles["btn-disabled"] : ''}`}
           onClick={applyHoursToSelectedDays}
           disabled={selectedDaysCount === 0}
         >
-          <IconCheck size={16} style={{ marginRight: '8px' }} />
-          Aplicar a {selectedDaysCount} días seleccionados
+          <IconCheck size={18} />
+          <span>Aplicar a {selectedDaysCount} {selectedDaysCount === 1 ? 'día' : 'días'}</span>
         </button>
         
-        <p className={styles["hours-help"]}>
-          El horario configurado se aplicará a todos los días seleccionados
-        </p>
+        {selectedDaysCount === 0 && (
+          <p className={styles["hours-info"]}>
+            💡 Selecciona días arriba para aplicar horarios
+          </p>
+        )}
       </div>
     </div>
   );

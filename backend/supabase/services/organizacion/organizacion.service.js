@@ -90,13 +90,41 @@ function transformarOrganizacionParaFrontend(organizacionDB, imagenesDB) {
   const banner = imagenesFiltradas.find(
     (img) => img.tipo_imagen === IMAGEN_TIPOS_FRONTEND.BANNER,
   );
+  
 
-  return {
+
+  // 🆕 Preparar objeto de logo con todas las variantes
+  const logoObject = logo ? {
+    url_imagen: logo.url_imagen || DEFAULT_IMAGES.LOGO,
+    url_thumb: logo.url_thumb || null,
+    url_medium: logo.url_medium || null,
+    url_large: logo.url_large || null,
+    variantes: logo.variantes || null,
+    alt: logo.alt || `Logo de ${organizacionDB.nombre || "organización"}`
+  } : null;
+  
+
+
+  // 🆕 Preparar objeto de banner con todas las variantes
+  const bannerObject = banner ? {
+    url_imagen: banner.url_imagen || DEFAULT_IMAGES.BANNER,
+    url_thumb: banner.url_thumb || null,
+    url_medium: banner.url_medium || null,
+    url_large: banner.url_large || null,
+    variantes: banner.variantes || null,
+    alt: banner.alt || `Banner de ${organizacionDB.nombre || "organización"}`
+  } : null;
+
+  const resultado = {
     id: organizacionDB.id.toString(), // Convertir bigint a string
     name: organizacionDB.nombre || "Organización sin nombre",
     description: organizacionDB.descripcion || "Sin descripción disponible",
-    bannerImage: banner?.url_imagen || DEFAULT_IMAGES.BANNER,
-    logoImage: logo?.url_imagen || DEFAULT_IMAGES.LOGO,
+    // 🆕 URLs simples para compatibilidad
+    bannerImage: bannerObject?.url_imagen || DEFAULT_IMAGES.BANNER,
+    logoImage: logoObject?.url_imagen || DEFAULT_IMAGES.LOGO,
+    // 🆕 Objetos completos con variantes para optimización
+    bannerData: bannerObject,
+    logoData: logoObject,
     socialMedia: DEFAULT_SOCIAL_MEDIA, // Mock por ahora
     metadata: {
       tipo: organizacionDB.tipo,
@@ -105,6 +133,10 @@ function transformarOrganizacionParaFrontend(organizacionDB, imagenesDB) {
       anfitrionId: organizacionDB.anfitrion_id,
     },
   };
+  
+
+  
+  return resultado;
 }
 
 /**
@@ -263,28 +295,11 @@ export async function getAllOrganizacionesConImagenes(options = {}) {
   try {
     const { tipo, limit = 20, anfitrion_id } = options;
 
-    console.log('🔍 [organizacion.service] getAllOrganizacionesConImagenes llamado con:', {
-      tipo,
-      limit,
-      anfitrion_id,
-      anfitrion_id_type: typeof anfitrion_id
-    });
-
     // 1. Obtener todas las organizaciones
     const organizacionesDB = await OrganizacionModel.getAllOrganizaciones({
       tipo: tipo,
       limit: limit,
       anfitrion_id: anfitrion_id
-    });
-
-    console.log('📋 [organizacion.service] Organizaciones obtenidas de BD:', organizacionesDB.length);
-    organizacionesDB.forEach((org, index) => {
-      console.log(`   Org ${index}:`, {
-        id: org.id,
-        nombre: org.nombre,
-        anfitrion_id: org.anfitrion_id,
-        anfitrion_id_type: typeof org.anfitrion_id
-      });
     });
 
     // 2. Para cada organización, obtener sus imágenes
@@ -303,8 +318,6 @@ export async function getAllOrganizacionesConImagenes(options = {}) {
         }
       }),
     );
-
-    console.log('✅ [organizacion.service] Organizaciones transformadas:', organizacionesConImagenes.length);
 
     return organizacionesConImagenes;
   } catch (error) {

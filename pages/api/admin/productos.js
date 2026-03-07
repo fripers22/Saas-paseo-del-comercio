@@ -1,16 +1,18 @@
 /**
  * API Route: /api/admin/productos
  * 
- * Endpoint para crear productos desde el panel de administración.
- * Maneja subida de imágenes a Contabo y guarda en Supabase.
+ * Endpoint PROTEGIDO para crear productos desde el panel de administración.
+ * Solo accesible por usuarios con rol admin.
+ * Maneja subida de imágenes al storage activo y guarda en Supabase.
  */
 
+import { requireAdmin } from "../_middleware/auth.js";
 import { createClient } from '@supabase/supabase-js';
 import formidable from 'formidable';
 import fs from 'fs';
 import path from 'path';
 
-// Cliente admin de Supabase (bypasea RLS)
+// Cliente admin de Supabase (bypasea RLS - solo para operaciones admin)
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -31,7 +33,7 @@ export const config = {
   },
 };
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Método no permitido' });
   }
@@ -187,7 +189,7 @@ export default async function handler(req, res) {
           const fileBuffer = fs.readFileSync(file.filepath);
           const fileName = `producto_${producto.id}_${i + 1}_${Date.now()}${path.extname(file.originalFilename || '.jpg')}`;
           
-          // Por ahora guardar localmente (puedes cambiar a Contabo después)
+          // Por ahora guardar localmente (puedes cambiar de proveedor después)
           const publicPath = path.join(process.cwd(), 'public', 'uploads', 'productos');
           
           // Crear directorio si no existe
@@ -320,7 +322,13 @@ export default async function handler(req, res) {
     
     return res.status(500).json({ 
       error: 'Error interno del servidor',
-      details: error.message 
+      message: process.env.NODE_ENV === 'production'
+        ? 'Error al procesar la solicitud'
+        : error.message
+      // NUNCA incluir stack en respuesta
     });
   }
 }
+
+// Exportar handler protegido con middleware requireAdmin
+export default requireAdmin(handler);

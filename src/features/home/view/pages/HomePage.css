@@ -1,45 +1,55 @@
 /* ============================================
-   ESTILOS GLOBALES PARA HOME PAGE
+   ESTILOS GLOBALES PARA HOME PAGE - Sistema Responsive Moderno
+   Usa viewport units dinámicos (dvh, dvw) y funciones fluidas (clamp)
    ============================================ */
 
 /* Eliminar scroll en Home - Escritorio y Móvil */
 body:has(.hero-fullscreen) {
-  overflow: hidden !important;
-  height: 100vh !important;
-  width: 100vw !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  /* Usar dvh (dynamic viewport height) para mejor soporte móvil */
+  height: 100dvh !important;
+  width: 100% !important;
 }
 
 body:has(.hero-fullscreen) #root {
-  overflow: hidden !important;
-  height: 100vh !important;
-  width: 100vw !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: 100dvh !important;
+  width: 100% !important;
 }
 
 /* ============================================
-   ESTILOS MÓVILES PARA HOME - Breakpoint 768px
+   ESTILOS MÓVILES PARA HOME - Completamente Fluidos
    ============================================ */
 
-@media (max-width: 768px) {
-  /* Botones de plaza en móviles - Tamaño reducido */
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  /* Botones de plaza en móviles - Escalado fluido */
   .mobile-plaza-marker {
-    transform: scale(0.65); /* Ajusta este valor para cambiar tamaño (0.5 = 50%, 0.8 = 80%, etc.) */
+    /* Escala fluida basada en viewport */
+    transform: scale(clamp(0.55, 0.08vw + 0.5, 0.75));
   }
 
-  /* Botón lateral para ciclar grupos de plazas */
+  /* Botón lateral para ciclar grupos de plazas - Tamaño adaptativo */
   .mcb-toggle {
     position: fixed;
-    right: 8px;
+    right: clamp(6px, 1.5vw, 12px);
     top: 50%;
     transform: translateY(-50%);
-    width: 40px;
-    height: 40px;
-    border-radius: 20px;
+    /* Tamaño fluido del botón */
+    width: clamp(36px, 8vw, 48px);
+    height: clamp(36px, 8vw, 48px);
+    border-radius: 50%;
     border: none;
     background: rgba(0,0,0,0.6);
     color: #fff;
-    font-size: 18px;
+    /* Font size fluido */
+    font-size: clamp(16px, 3.5vw, 22px);
     z-index: 1001;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    box-shadow: 0 clamp(2px, 0.4vw, 4px) clamp(6px, 1.5vw, 10px) rgba(0,0,0,0.25);
+    /* Mejor interacción táctil */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Contenedor de imagen de fondo en móviles - Fixed para evitar scroll */
@@ -47,22 +57,59 @@ body:has(.hero-fullscreen) #root {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100dvh;
     overflow: hidden;
+    /* Variables CSS para zoom origin personalizables */
     --zoom-origin-x: var(--ref-mobile-x, 50%);
     --zoom-origin-y: var(--ref-mobile-y, 50%);
   }
 }
 
 /* ============================================
-   ESPECÍFICO: iPhone SE (375px - 390px)
+   MÓVILES PEQUEÑOS - iPhone SE, Galaxy S8 (hasta 390px)
    ============================================ */
 
-@media (max-width: 480px) {
-  /* Permitir que las tarjetas no se corten en móvil */
+@media (max-width: 390px) {
+  .mobile-plaza-marker {
+    /* Escalado extra compacto para pantallas pequeñas */
+    transform: scale(clamp(0.5, 0.06vw + 0.45, 0.65));
+  }
+  
+  .mcb-toggle {
+    /* Botón más pequeño en pantallas muy pequeñas */
+    width: clamp(32px, 7vw, 40px);
+    height: clamp(32px, 7vw, 40px);
+    font-size: clamp(14px, 3vw, 18px);
+    right: clamp(4px, 1vw, 8px);
+  }
+}
+
+/* ============================================
+   PERMITIR OVERFLOW PARA TARJETAS 3D EN MÓVIL
+   ============================================ */
+
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
+  /* Permitir overflow para tarjetas 3D en móvil */
   .hero-fullscreen {
     overflow: visible !important;
+  }
+}
+
+/* ============================================
+   ORIENTACIÓN LANDSCAPE EN MÓVILES
+   ============================================ */
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) and (orientation: landscape) {
+  .mobile-plaza-marker {
+    /* Escala diferente en landscape */
+    transform: scale(clamp(0.5, 0.06vw + 0.45, 0.7));
+  }
+  
+  .hero-fullscreen {
+    /* Altura ajustada en landscape */
+    height: 100dvh;
+    max-height: 100dvh;
   }
 }
 
@@ -134,12 +181,13 @@ body:has(.hero-fullscreen) #root {
    DOCK INFERIOR MÓVIL - Semicírculo con botones
    ============================================ */
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   /* Contenedor del dock - Semicírculo en la parte inferior */
   .mobile-bottom-dock {
     position: fixed;
-    bottom: 0;
+    bottom: env(safe-area-inset-bottom, 0px);
     left: 50%;
+    padding-bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
     transform: translateX(-50%);
     width: 180px;
     height: 90px;
@@ -213,7 +261,7 @@ body:has(.hero-fullscreen) #root {
    AJUSTES DE BOTONES DE PLAZA EN MÓVILES
    ============================================ */
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   /* Contenedor que agrupa botón + etiqueta */
   .mobile-plaza-button-group {
     display: flex;
@@ -458,14 +506,10 @@ body:has(.hero-fullscreen) #root {
   /* Ajuste de posición de botones en desktop */
   .elevator-button.btn-left {
     left: 395px !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
   }
 
   .elevator-button.btn-right {
     right: 385px !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
   }
 }
 
@@ -546,14 +590,10 @@ body:has(.hero-fullscreen) #root {
   /* Ajuste de posición de botones en desktop */
   .elevator-button.btn-left {
     left: 445px !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
   }
 
   .elevator-button.btn-right {
     right: 435px !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
   }
 }
 
@@ -762,14 +802,10 @@ body:has(.hero-fullscreen) #root {
   /* Ajuste de posición de botones en desktop */
   .elevator-button.btn-left {
     left: 430px !important;
-    top: 80% !important;
-    transform: translateY(-50%) !important;
   }
 
   .elevator-button.btn-right {
     right: 420px !important;
-    top: 80% !important;
-    transform: translateY(-50%) !important;
   }
 }
 

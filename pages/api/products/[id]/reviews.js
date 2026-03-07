@@ -5,8 +5,9 @@
 
 import { createClient } from '@supabase/supabase-js';
 import formidable from 'formidable';
-import imageStorageService from '../../../../backend/contabo_images/service.js';
 import { createMultipleImagenesValoracion } from '../../../../backend/supabase/models/imagenes/ImagenValoracionProducto.model.js';
+import ImageStorageService from '../../../../lib/storage/ImageStorageService.js';
+import { invalidateImages } from '../../../../backend/cache/imageStorageCache.js';
 import fs from 'fs';
 
 // Estados válidos para valoraciones
@@ -26,6 +27,25 @@ const supabaseAdmin = createClient(
     }
   }
 );
+
+function normalizeIncomingImageUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+
+  if (!trimmed.includes('/api/images/proxy?url=')) {
+    return trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed, 'http://localhost');
+    const encodedOriginal = parsed.searchParams.get('url');
+    return encodedOriginal ? decodeURIComponent(encodedOriginal) : trimmed;
+  } catch {
+    return trimmed;
+  }
+}
 
 // Desactivar el parser de body de Next.js para manejar multipart/form-data
 export const config = {
@@ -123,7 +143,7 @@ export default async function handler(req, res) {
           .order('orden', { ascending: true });
 
         if (!imgError && imagenes) {
-          // Agrupar imágenes por valoracion_id
+          // Agrupar imágenes por valoracion_id (URLs crudas desde storage)
           imagenes.forEach(img => {
             if (!imagenesMap[img.valoracion_id]) {
               imagenesMap[img.valoracion_id] = [];
@@ -171,7 +191,17 @@ export default async function handler(req, res) {
       const comentario = fields.comentario?.[0] || fields.comentario;
       const nombre_usuario = fields.nombre_usuario?.[0] || fields.nombre_usuario;
       const existing_images_str = fields.existing_images?.[0] || fields.existing_images || '[]';
-      const existingImages = JSON.parse(existing_images_str); // URLs que se mantienen
+      let existingImages = [];
+      try {
+        const parsed = JSON.parse(existing_images_str);
+        existingImages = Array.isArray(parsed)
+          ? parsed.map(normalizeIncomingImageUrl).filter(Boolean)
+          : [];
+      } catch {
+        existingImages = [];
+      }
+
+      const urlsToInvalidate = new Set();
 
       // Validar autenticación
       if (!clerk_user_id) {
@@ -259,13 +289,9 @@ export default async function handler(req, res) {
         // 3. Eliminar físicamente de S3 y BD las imágenes que se quitaron
         for (const imageToDelete of imagesToDelete) {
           try {
-            // Extraer el key de la URL de S3
-            const url = new URL(imageToDelete.url_imagen);
-            const key = url.pathname.substring(1); // Remover el '/' inicial
-            
-            // Eliminar de S3
-            await imageStorageService.deleteImage(key);
-            console.log('✅ Imagen eliminada de S3:', key);
+            urlsToInvalidate.add(imageToDelete.url_imagen);
+            await ImageStorageService.deleteImageByUrl(imageToDelete.url_imagen);
+            console.log('✅ Imagen eliminada de storage:', imageToDelete.url_imagen);
             
             // Eliminar físicamente el registro de BD
             await supabaseAdmin
@@ -304,8 +330,8 @@ export default async function handler(req, res) {
               // Leer el archivo
               const fileBuffer = fs.readFileSync(imageFile.filepath);
               
-              // Subir usando el servicio de Contabo
-              const result = await imageStorageService.uploadImage(
+              // Subir usando el servicio de storage
+              const result = await ImageStorageService.uploadImage(
                 fileBuffer,
                 'reviews',
                 {
@@ -325,10 +351,9 @@ export default async function handler(req, res) {
                   
                   // Eliminar la imagen antigua de S3
                   try {
-                    const oldUrl = new URL(recordToUpdate.url_imagen);
-                    const oldKey = oldUrl.pathname.substring(1);
-                    await imageStorageService.deleteImage(oldKey);
-                    console.log('✅ Imagen antigua eliminada de S3:', oldKey);
+                    urlsToInvalidate.add(recordToUpdate.url_imagen);
+                    await ImageStorageService.deleteImageByUrl(recordToUpdate.url_imagen);
+                    console.log('✅ Imagen antigua eliminada de storage:', recordToUpdate.url_imagen);
                   } catch (deleteError) {
                     console.error('⚠️ No se pudo eliminar imagen antigua:', deleteError);
                   }
@@ -395,7 +420,7 @@ export default async function handler(req, res) {
             try {
               const fileBuffer = fs.readFileSync(imageFile.filepath);
               
-              const result = await imageStorageService.uploadImage(
+              const result = await ImageStorageService.uploadImage(
                 fileBuffer,
                 'reviews',
                 {
@@ -472,6 +497,14 @@ export default async function handler(req, res) {
         .eq('activa', true);
 
       const finalImageUrls = finalImages ? finalImages.map(img => img.url_imagen) : [];
+
+      if (urlsToInvalidate.size > 0) {
+        try {
+          invalidateImages(Array.from(urlsToInvalidate));
+        } catch (cacheError) {
+          console.warn('[REVIEWS] Advertencia invalidando cache servidor:', cacheError.message);
+        }
+      }
 
       return res.status(201).json({
         success: true,

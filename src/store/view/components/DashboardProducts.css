@@ -97,13 +97,23 @@
   box-shadow: 0 8px 20px rgba(244, 208, 63, 0.35);
 }
 
+/* ===== CONTENEDOR FIJO (CONTAINER SYSTEM) ===== */
+/* Similar a Bootstrap: ancho fijo por breakpoint, no se estira con el viewport */
+.dashboard-products-section {
+  position: relative;
+  width: 1200px; /* Ancho fijo para desktop (≥1200px) */
+  margin: 0 auto; /* Centrado horizontal */
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
 /* ===== GRID DE PRODUCTOS - Reutiliza estilos de ProductCard ===== */
 .dashboard-products-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr); /* 4 columnas fijas en desktop para 4x3 = 12 productos */
+  grid-template-columns: repeat(4, 1fr); /* Siempre 4 columnas en desktop */
   gap: 24px;
   margin-bottom: 32px;
-  justify-items: center; /* Centrar las cards dentro de cada celda del grid */
+  justify-items: center;
 }
 
 /* Los wrappers externos deben tener tamaño fijo también */
@@ -143,19 +153,24 @@
 /* Las cards usan directamente .product-card de ProductCard.css */
 /* No duplicar estilos, solo layout del grid */
 
-/* Responsive: Tablet grande */
-@media (max-width: 1200px) {
-  .dashboard-products-grid {
-    grid-template-columns: repeat(3, 1fr);
+/* Responsive: Tablet grande (1024px - 1199px) */
+@media (max-width: 1199px) {
+  .dashboard-products-section {
+    width: 960px; /* Ancho fijo para tablet grande */
+    padding: 0 20px;
   }
-  
+
+  .dashboard-products-grid {
+    grid-template-columns: repeat(3, 1fr); /* 3 columnas en tablet */
+  }
+
   .dashboard-products-grid > div {
     max-width: 280px;
     height: 360px !important;
     min-height: 360px !important;
     max-height: 360px !important;
   }
-  
+
   .dashboard-products-grid .product-card {
     height: 360px !important;
     min-height: 360px !important;
@@ -163,20 +178,25 @@
   }
 }
 
-/* Responsive: Tablet */
-@media (max-width: 1024px) {
+/* Responsive: Tablet (768px - 1023px) */
+@media (max-width: 1023px) {
+  .dashboard-products-section {
+    width: 720px; /* Ancho fijo para tablet */
+    padding: 0 16px;
+  }
+
   .dashboard-products-grid {
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
   }
-  
+
   .dashboard-products-grid > div {
     max-width: 270px;
     height: 340px !important;
     min-height: 340px !important;
     max-height: 340px !important;
   }
-  
+
   .dashboard-products-grid .product-card {
     height: 340px !important;
     min-height: 340px !important;
@@ -184,15 +204,16 @@
   }
 }
 
-/* Responsive: Móvil - 2 columnas como ProductsGrid */
+/* Responsive: Móvil - Fluido (adaptable) */
 @media (max-width: 767px) {
   .dashboard-products-section {
+    width: 100%; /* En móvil sí es fluido */
+    max-width: 100%;
     padding-bottom: 100px; /* Espacio extra para bottom navigation */
     padding-left: 0;
     padding-right: 0;
     margin: 0;
-    width: 100%;
-    overflow-x: hidden; /* Evitar scroll horizontal */
+    overflow-x: hidden;
   }
   
   .dashboard-products-grid {
@@ -395,7 +416,7 @@
 }
 
 /* Responsive: Móvil pequeño - MANTENER 2 COLUMNAS */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   /* NO cambiar grid-template-columns, mantener 2 columnas heredadas */
   .dashboard-products-grid {
     gap: 8px; /* Solo reducir gap */
@@ -424,7 +445,7 @@
 /* Todos estos estilos ya existen en ProductCard.css y se reutilizan */
 
 /* ===== RESPONSIVE ADICIONAL ===== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .dashboard-products-header {
     gap: 16px;
   }
@@ -434,14 +455,5 @@
   }
 }
 
-/* ===== PADDING INFERIOR PARA BOTTOM NAVIGATION ===== */
-.dashboard-products-section {
-  position: relative;
-  width: 100%;
-}
-
-@media (max-width: 767px) {
-  .dashboard-products-section {
-    padding-bottom: 80px; /* Espacio para bottom navigation */
-  }
-}
+/* ===== PADDING INFERIOR PARA BOTTOM NAVIGATION (ya integrado en media query móvil) ===== */
+/* Este padding ya está definido en el @media (max-width: 767px) anterior */

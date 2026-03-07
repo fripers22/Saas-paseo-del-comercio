@@ -13,42 +13,86 @@ import { getAuth } from '@clerk/nextjs/server';
 import { UsuarioModel, RolesModel } from '../../../backend/supabase/models';
 
 export default async function handler(req, res) {
+  const requestId = `sync-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const inicio = Date.now();
+
+  const log = (nivel, mensaje, extra = {}) => {
+    const payload = {
+      requestId,
+      method: req.method,
+      url: req.url,
+      ...extra
+    };
+
+    if (nivel === 'error') {
+      console.error(`❌ [API/usuarios/sync] ${mensaje}`, payload);
+      return;
+    }
+
+    if (nivel === 'warn') {
+      console.warn(`⚠️ [API/usuarios/sync] ${mensaje}`, payload);
+      return;
+    }
+
+    console.log(`ℹ️ [API/usuarios/sync] ${mensaje}`, payload);
+  };
+
+  res.setHeader('X-Debug-Request-Id', requestId);
+
   try {
-    console.log('🔄 [Sync] Endpoint llamado:', { method: req.method });
-    
     const { userId } = getAuth(req);
-    console.log('🔐 [Sync] ClerkId:', userId);
+    const cookieHeader = req.headers?.cookie || '';
+
+    log('info', 'Request recibida', {
+      userId: userId || null,
+      hasCookieHeader: cookieHeader.length > 0,
+      cookieNames: cookieHeader
+        ? cookieHeader.split(';').map((c) => c.trim().split('=')[0]).slice(0, 8)
+        : []
+    });
 
     if (!userId) {
-      console.log('❌ [Sync] Usuario no autenticado');
-      return res.status(401).json({ 
-        error: 'No autenticado',
-        message: 'Debes iniciar sesión para acceder a este recurso'
+      log('warn', 'Sin sesión de Clerk en request');
+      // Retornar 200 con respuesta neutral para no generar errores en consola
+      // durante SSR/hidratación cuando Clerk aún no está completamente listo
+      return res.status(200).json({ 
+        success: false,
+        message: 'Usuario no autenticado',
+        authenticated: false
       });
     }
 
     // GET - Obtener datos del usuario actual
     if (req.method === 'GET') {
+      log('info', 'Delegando a handleGetUser', { clerkUserId: userId });
       return await handleGetUser(userId, res);
     }
 
     // POST - Sincronizar usuario con base de datos
     if (req.method === 'POST') {
-      console.log('📝 [Sync] Body recibido:', req.body);
+      log('info', 'Delegando a handleSyncUser', { clerkUserId: userId });
       return await handleSyncUser(userId, req.body, res);
     }
 
     // Método no permitido
+    log('warn', 'Método no permitido', { allowed: ['GET', 'POST'] });
     return res.status(405).json({ 
       error: 'Método no permitido',
       allowed: ['GET', 'POST']
     });
 
   } catch (error) {
-    console.error('❌ [Sync] Error:', error);
+    log('error', 'Error general del endpoint', {
+      error: error.message,
+      stack: error.stack
+    });
     return res.status(500).json({ 
       error: 'Error del servidor',
       message: error.message
+    });
+  } finally {
+    log('info', 'Fin de request', {
+      duracionMs: Date.now() - inicio
     });
   }
 }
@@ -76,6 +120,7 @@ async function handleGetUser(clerkUserId, res) {
 
     return res.status(200).json({
       success: true,
+      authenticated: true,
       usuario: {
         ...usuario,
         rol: rol?.rol || 'cliente',
@@ -93,15 +138,10 @@ async function handleGetUser(clerkUserId, res) {
  */
 async function handleSyncUser(clerkUserId, userData, res) {
   try {
-    console.log('👤 [Sync] Buscando usuario existente con clerk_user_id:', clerkUserId);
-    
     // Verificar si el usuario ya existe
     let existingUser = await UsuarioModel.getUsuarioByClerkId(clerkUserId);
-    console.log('🔍 [Sync] Usuario encontrado:', existingUser ? 'SÍ' : 'NO');
 
     if (existingUser) {
-      console.log('🔄 [Sync] Actualizando usuario existente:', existingUser.id);
-      
       // Usuario existe - actualizar último login
       const updatedUser = await UsuarioModel.updateUsuario(existingUser.id, {
         ultimo_login: new Date().toISOString(),
@@ -115,11 +155,10 @@ async function handleSyncUser(clerkUserId, userData, res) {
       if (updatedUser.roles_id) {
         rol = await RolesModel.getRolById(updatedUser.roles_id);
       }
-
-      console.log('✅ [Sync] Usuario actualizado correctamente');
       
       return res.status(200).json({
         success: true,
+        authenticated: true,
         message: 'Usuario actualizado correctamente',
         isNewUser: false,
         usuario: {
@@ -130,11 +169,8 @@ async function handleSyncUser(clerkUserId, userData, res) {
       });
     }
 
-    console.log('➕ [Sync] Creando nuevo usuario...');
-    
     // Usuario nuevo - obtener rol de cliente
     const rolCliente = await RolesModel.getRolByTipo('cliente');
-    console.log('🎭 [Sync] Rol cliente:', rolCliente ? rolCliente.id : 'NO ENCONTRADO');
 
     if (!rolCliente) {
       console.error('❌ [Sync] Rol cliente no existe en DB');
@@ -157,13 +193,11 @@ async function handleSyncUser(clerkUserId, userData, res) {
       estado_usuario: 'activo'
     };
     
-    console.log('📋 [Sync] Datos para crear usuario:', newUserData);
-    
     const newUser = await UsuarioModel.createUsuario(newUserData);
-    console.log('✅ [Sync] Usuario creado correctamente:', newUser?.id);
 
     return res.status(201).json({
       success: true,
+      authenticated: true,
       message: 'Usuario creado correctamente',
       isNewUser: true,
       usuario: {

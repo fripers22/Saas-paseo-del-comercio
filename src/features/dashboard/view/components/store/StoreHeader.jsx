@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import StoreActionsMenu from './StoreActionsMenu';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../../../shared/components/Notifications';
 import { IconSun, IconMoon } from '@tabler/icons-react';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
 import styles from './StoreHeader.module.css';
 
 export default function StoreHeader({ 
@@ -17,6 +18,17 @@ export default function StoreHeader({
 }) {
   const { theme, toggleTheme } = useTheme();
   const isDarkMode = theme === 'dark';
+  const [isTabletOrMobile, setIsTabletOrMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      // Incluir tablets (hasta 1024px) para modal fullscreen de notificaciones
+      setIsTabletOrMobile(window.innerWidth < 1024);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'Sin fecha';
@@ -27,12 +39,16 @@ export default function StoreHeader({
     return `${day} de ${month} de ${year}`;
   };
 
+  // Seleccionar mejor variante para logo
+  // Dashboard header usa 'medium' (800px) para balancear calidad/performance
+  let logoUrl = logoImagen ? selectBestImageUrl(logoImagen, 'medium') : null;
+
   return (
     <div className={styles.headerContainer}>
       {/* Botones de acción en móvil - Todos juntos en la esquina superior derecha */}
       {isMobile && (
         <div className={styles.mobileActions}>
-          <NotificationBell />
+          <NotificationBell useFullscreenModal={isTabletOrMobile} />
           <button 
             onClick={toggleTheme}
             className={`${styles.utilityBtn} ${styles.themeBtn} ${isDarkMode ? styles.dark : ''}`}
@@ -41,7 +57,7 @@ export default function StoreHeader({
             {isDarkMode ? <IconSun size={20} /> : <IconMoon size={20} />}
           </button>
           <StoreActionsMenu 
-            storeId={storeData.id_tienda}
+            storeId={storeData.id}
             onDelete={onDeleteStore}
             isDeleting={isDeleting}
           />
@@ -72,15 +88,12 @@ export default function StoreHeader({
             height: isMobile ? '160px' : (isTablet ? '200px' : '260px'),
             minWidth: isMobile ? '160px' : (isTablet ? '200px' : '260px'),
             marginTop: isMobile ? '60px' : '0',
-            background: logoImagen 
-              ? (isDarkMode ? '#ffffff' : 'transparent') 
-              : 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)'
           }}
         >
-          {logoImagen ? (
+          {logoUrl ? (
             <img 
-              src={logoImagen.url_imagen} 
-              alt={logoImagen.alt_text || storeData.nombre_tienda}
+              src={logoUrl}
+              alt={logoImagen?.alt_text || storeData.nombre_tienda}
               className={styles.logoImage}
               onError={(e) => {
                 console.error('❌ Error al cargar imagen del logo:', e);
@@ -110,7 +123,7 @@ export default function StoreHeader({
             {!isMobile && (
               <div className={styles.desktopActions}>
                 <StoreActionsMenu 
-                  storeId={storeData.id_tienda}
+                  storeId={storeData.id}
                   onDelete={onDeleteStore}
                   isDeleting={isDeleting}
                 />

@@ -16,6 +16,8 @@
 
 import organizacionService from '../../../backend/supabase/services/organizacion/organizacion.service.js';
 import { hasOrganizacion, getOrganizacionesByAnfitrion } from '../../../backend/supabase/models/organizacion/Organizacion.model.js';
+import { getCachedOrganizaciones, invalidateOrganizacionesCache } from '../../../backend/node-cache/dataCache.js';
+import { invalidateImages } from '../../../backend/cache/imageStorageCache.js';
 
 /**
  * Handler principal de la API
@@ -80,8 +82,11 @@ async function handleGet(req, res) {
       options.anfitrion_id = anfitrion_id;
     }
 
-    // Obtener organizaciones desde el servicio
-    const organizaciones = await organizacionService.getAllOrganizacionesConImagenes(options);
+    // Obtener organizaciones desde el servicio usando cache
+    const { data: organizaciones, cacheStatus } = await getCachedOrganizaciones(
+      () => organizacionService.getAllOrganizacionesConImagenes(options),
+      options  // 🔑 Pasar filtros para cache diferenciado
+    );
 
     // Respuesta exitosa
     return res.status(200).json({
@@ -93,6 +98,7 @@ async function handleGet(req, res) {
         total: organizaciones.length,
         filteredByTipo: !!tipo,
         limit: limitNumber,
+        cache: cacheStatus,
         timestamp: new Date().toISOString()
       }
     });
@@ -195,6 +201,22 @@ async function handlePost(req, res) {
 
     // Crear organización usando el servicio
     const nuevaOrganizacion = await organizacionService.crearOrganizacionCompleta(organizacionData);
+
+    // Invalidar cache de organizaciones después de crear
+    invalidateOrganizacionesCache();
+
+    // ✅ Invalidar cache de imágenes si se incluyen en la respuesta
+    try {
+      const imagesToInvalidate = [];
+      if (nuevaOrganizacion?.logo_url) imagesToInvalidate.push(nuevaOrganizacion.logo_url);
+      if (nuevaOrganizacion?.banner_url) imagesToInvalidate.push(nuevaOrganizacion.banner_url);
+      
+      if (imagesToInvalidate.length > 0) {
+        invalidateImages(imagesToInvalidate);
+      }
+    } catch (error) {
+      console.warn('[ORGANIZACIONES POST] Advertencia invalidando imágenes:', error.message);
+    }
 
     // Respuesta exitosa
     return res.status(201).json({

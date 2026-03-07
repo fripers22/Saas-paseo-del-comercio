@@ -10,8 +10,8 @@
  * - name: Nombre de la plazoleta - desde BD plazoleta.nombre
  * - description: Descripción corta - desde BD plazoleta.descripcion
  * - slug: URL-friendly identifier - desde BD plazoleta.slug
- * - iconoPlaza: URL del icono (Contabo S3) - desde BD imagen_plazoleta.url_imagen (tipo='principal')
- * - imagenFondo: URL de imagen de fondo (Contabo S3) - desde BD imagen_plazoleta.url_imagen (tipo='fondo')
+ * - iconoPlaza: URL del icono - desde BD imagen_plazoleta.url_imagen (tipo='principal')
+ * - imagenFondo: URL de imagen de fondo - desde BD imagen_plazoleta.url_imagen (tipo='fondo')
  * 
  * CONEXIÓN CON BACKEND:
  * Este archivo será reemplazado por datos dinámicos desde /api/get-plazoletas
@@ -72,9 +72,12 @@ export const getAllCategories = () => {
  * @returns {Array} Array de plazoletas que coinciden con la búsqueda
  */
 export const searchCategories = (query) => {
-  if (!query || !query.trim()) return CATEGORIES_ARRAY;
+  // Extraer string de forma segura
+  const queryStr = typeof query === 'string' ? query.trim() : String(query || '').trim();
   
-  const lowerQuery = query.toLowerCase().trim();
+  if (!queryStr) return CATEGORIES_ARRAY;
+  
+  const lowerQuery = queryStr.toLowerCase();
   return CATEGORIES_ARRAY.filter(cat =>
     cat.name.toLowerCase().includes(lowerQuery) ||
     cat.description.toLowerCase().includes(lowerQuery)

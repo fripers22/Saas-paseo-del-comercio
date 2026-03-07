@@ -11,6 +11,7 @@ import ProfessionalModal from '../../../../shared/components/Modal/ProfessionalM
 import { IconSun, IconMoon, IconBell } from '@tabler/icons-react';
 import { useTheme } from '../../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../../shared/components/Notifications';
+import { touchImageUrlsFromData } from '../../../../shared/utils/imageProxy';
 
 export default function ProductsSection({ onProductClick }) {
   const router = useRouter();
@@ -20,6 +21,7 @@ export default function ProductsSection({ onProductClick }) {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
+  const [isTabletOrMobile, setIsTabletOrMobile] = useState(false); // Para modal fullscreen
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -51,20 +53,33 @@ export default function ProductsSection({ onProductClick }) {
         setLoading(true);
         
         if (!user?.id) {
+          console.log('⚠️ [ProductsSection] No user ID disponible');
           setProducts([]);
           return;
         }
         
         // Consultar tienda del usuario desde la BD usando clerk_user_id
+        console.log(`🔍 [ProductsSection] Fetching tienda para clerkUserId: ${user.id}`);
         const storeResponse = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
+        
+        if (!storeResponse.ok) {
+          const errorData = await storeResponse.json().catch(() => ({}));
+          console.error(`❌ [ProductsSection] Error al obtener tienda: ${storeResponse.status}`, errorData);
+          toast.error(`Error al obtener tienda: ${storeResponse.status}`);
+          setProducts([]);
+          return;
+        }
+        
         const storeData = await storeResponse.json();
 
         if (!storeData.success || !storeData.data || storeData.data.length === 0) {
+          console.log('ℹ️ [ProductsSection] No tiendas encontradas para usuario');
           setProducts([]);
           return;
         }
 
         const storeId = storeData.data[0].id;
+        console.log(`✅ [ProductsSection] Tienda encontrada: ${storeId}`);
         
         // En dashboard, mostrar TODOS los productos (no filtrar por estado)
         const productsData = await getProductsByStore(storeId, { 
@@ -73,8 +88,8 @@ export default function ProductsSection({ onProductClick }) {
         });
         setProducts(productsData || []);
       } catch (error) {
-        console.error('❌ Error al cargar productos:', error);
-        toast.error('Error al cargar productos');
+        console.error('❌ [ProductsSection] Error al cargar productos:', error);
+        toast.error(`Error al cargar productos: ${error.message}`);
         setProducts([]);
       } finally {
         setLoading(false);
@@ -89,6 +104,8 @@ export default function ProductsSection({ onProductClick }) {
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
+      // Incluir tablets (hasta 1024px) para modal fullscreen de notificaciones
+      setIsTabletOrMobile(window.innerWidth < 1024);
     };
     checkMobile();
     window.addEventListener('resize', checkMobile);
@@ -117,7 +134,59 @@ export default function ProductsSection({ onProductClick }) {
     }
   };
 
-  const getPageNumbers = () => Array.from({ length: totalPages }, (_, i) => i + 1);
+  /**
+   * Genera números de página escalables con puntos suspensivos
+   * Muestra: [1] ... [4] [5] [6] ... [10] cuando hay muchas páginas
+   */
+  const getPageNumbers = () => {
+    const delta = 2; // Número de páginas a mostrar alrededor de la actual
+    const pages = [];
+    
+    if (totalPages <= 7) {
+      // Si hay 7 o menos páginas, mostrar todas
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    
+    // Siempre mostrar primera página
+    pages.push(1);
+    
+    // Calcular rango de páginas a mostrar
+    let rangeStart = Math.max(2, currentPage - delta);
+    let rangeEnd = Math.min(totalPages - 1, currentPage + delta);
+    
+    // Ajustar rango si estamos cerca del inicio
+    if (currentPage <= delta + 2) {
+      rangeEnd = Math.min(totalPages - 1, 5);
+    }
+    
+    // Ajustar rango si estamos cerca del final
+    if (currentPage >= totalPages - delta - 1) {
+      rangeStart = Math.max(2, totalPages - 4);
+    }
+    
+    // Agregar "..." si hay gap después de la primera página
+    if (rangeStart > 2) {
+      pages.push('...');
+    }
+    
+    // Agregar páginas del rango
+    for (let i = rangeStart; i <= rangeEnd; i++) {
+      pages.push(i);
+    }
+    
+    // Agregar "..." si hay gap antes de la última página
+    if (rangeEnd < totalPages - 1) {
+      pages.push('...');
+    }
+    
+    // Siempre mostrar última página
+    if (totalPages > 1) {
+      pages.push(totalPages);
+    }
+    
+    return pages;
+  };
+  
   const formatPrice = (price) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(price);
   
   const handleCreateProduct = () => {
@@ -131,14 +200,23 @@ export default function ProductsSection({ onProductClick }) {
       const response = await fetch(`/api/products/${product.id}`);
       const result = await response.json();
       
-      if (result.success && result.product) {
+      if (response.ok && result.success && result.product) {
         setSelectedProduct(result.product);
       } else {
+        console.warn('⚠️ [ProductsSection] Fallback a datos de card para edición:', {
+          productId: product.id,
+          status: response.status,
+          success: result?.success,
+          error: result?.error,
+          details: result?.details
+        });
+        toast.warning('No se pudo obtener el detalle completo; usando datos de respaldo para editar', 5000);
         setSelectedProduct(product);
       }
       setShowEditModal(true);
     } catch (error) {
       console.error('❌ [ProductsSection] Error al cargar producto completo:', error);
+      toast.warning('Error de red al cargar detalle completo; usando datos de respaldo', 5000);
       setSelectedProduct(product);
       setShowEditModal(true);
     }
@@ -146,13 +224,17 @@ export default function ProductsSection({ onProductClick }) {
 
   const reloadProducts = async () => {
     try {
+      console.log('🔄 [ProductsSection] Iniciando recarga de productos...');
+      
       if (!user?.id) {
+        console.warn('⚠️ [ProductsSection] No hay usuario, cancelando recarga');
         return;
       }
 
       // Limpiar cache ANTES de recargar
       if (typeof window !== 'undefined') {
         const cacheKeys = Object.keys(localStorage).filter(key => key.startsWith('products_cache_'));
+        console.log(`🧹 [ProductsSection] Limpiando ${cacheKeys.length} entradas de cache de localStorage`);
         cacheKeys.forEach(key => localStorage.removeItem(key));
       }
       
@@ -161,20 +243,41 @@ export default function ProductsSection({ onProductClick }) {
       const storeData = await storeResponse.json();
       
       if (!storeData.success || !storeData.data || storeData.data.length === 0) {
+        console.warn('⚠️ [ProductsSection] No se encontró tienda para el usuario');
         setProducts([]);
         return;
       }
 
       const storeId = storeData.data[0].id;
+      console.log(`🏪 [ProductsSection] Recargando productos de tienda #${storeId}...`);
+      
+      // ✅ SOLUCIÓN: Invalidar cache del servidor ANTES de consultar
+      console.log('🚨 [ProductsSection] Invalidando cache del servidor...');
+      try {
+        const invalidateResponse = await fetch(`/api/cardsproductos?invalidateStore=${storeId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const invalidateResult = await invalidateResponse.json();
+        console.log('✅ [ProductsSection] Cache del servidor invalidado:', invalidateResult);
+      } catch (cacheError) {
+        console.warn('⚠️ [ProductsSection] Error al invalidar cache (continuando):', cacheError);
+      }
+      
+      // Esperar un momento para que la invalidación se propague (aumentado a 200ms)
+      console.log('⏳ [ProductsSection] Esperando 200ms para que la invalidación se propague...');
+      await new Promise(resolve => setTimeout(resolve, 200));
       
       const productsData = await getProductsByStore(storeId, { 
         limit: 100,
         status: null, // No filtrar por estado en dashboard
-        _t: Date.now() // Timestamp para evitar cache
       });
+      
+      console.log(`✅ [ProductsSection] ${productsData?.length || 0} productos obtenidos, actualizando estado...`);
       setProducts(productsData || []);
+      console.log('✅ [ProductsSection] Estado actualizado correctamente');
     } catch (error) {
-      console.error('❌ Error recargando productos:', error);
+      console.error('❌ [ProductsSection] Error recargando productos:', error);
       toast.error('Error al recargar productos');
     }
   };
@@ -196,9 +299,12 @@ export default function ProductsSection({ onProductClick }) {
   };
 
   const handleProductUpdated = () => {
+    console.log('📝 [ProductsSection] Producto actualizado, iniciando proceso de recarga...');
+    
     // Limpiar cache de productos
     if (typeof window !== 'undefined') {
       const cacheKeys = Object.keys(localStorage).filter(key => key.startsWith('products_cache_'));
+      console.log(`🧹 [ProductsSection] Limpiando ${cacheKeys.length} entradas de cache`);
       cacheKeys.forEach(key => localStorage.removeItem(key));
     }
     
@@ -206,10 +312,11 @@ export default function ProductsSection({ onProductClick }) {
     setShowEditModal(false);
     setSelectedProduct(null);
     
-    // Recargar productos inmediatamente
+    // ✅ SOLUCIÓN: Esperar más tiempo para que la actualización se propague en Supabase
+    console.log('⏱️ [ProductsSection] Programando recarga en 500ms para asegurar propagación...');
     setTimeout(() => {
       reloadProducts();
-    }, 100);
+    }, 500); // Aumentado de 100ms a 500ms
   };
   
   const handleDeleteProduct = (e, product) => {
@@ -232,6 +339,8 @@ export default function ProductsSection({ onProductClick }) {
         toast.error(result.error || 'Error al eliminar el producto');
         return;
       }
+
+      touchImageUrlsFromData(productToDelete, result);
 
       toast.success(`Producto "${productToDelete.name}" eliminado exitosamente`);
       
@@ -278,7 +387,7 @@ export default function ProductsSection({ onProductClick }) {
           >
             {isDark ? <IconSun size={20} /> : <IconMoon size={20} />}
           </button>
-          <NotificationBell />
+          <NotificationBell useFullscreenModal={isTabletOrMobile} />
         </div>
       </div>
       
@@ -536,11 +645,41 @@ export default function ProductsSection({ onProductClick }) {
       
       {totalPages > 1 && (
         <div className="pagination-container">
-          <button className="pagination-btn pagination-btn-prev" disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}>Anterior</button>
-          {getPageNumbers().map((page) => (
-            <button key={page} className={`pagination-btn${page === currentPage ? ' active' : ''}`} onClick={() => handlePageChange(page)}>{page}</button>
-          ))}
-          <button className="pagination-btn pagination-btn-next" disabled={currentPage === totalPages} onClick={() => handlePageChange(currentPage + 1)}>Siguiente</button>
+          <button 
+            className="pagination-btn pagination-btn-prev" 
+            disabled={currentPage === 1} 
+            onClick={() => handlePageChange(currentPage - 1)}
+          >
+            Anterior
+          </button>
+          
+          {getPageNumbers().map((page, index) => {
+            if (page === '...') {
+              return (
+                <span key={`ellipsis-${index}`} className="pagination-ellipsis">
+                  ...
+                </span>
+              );
+            }
+            
+            return (
+              <button 
+                key={page} 
+                className={`pagination-btn${page === currentPage ? ' active' : ''}`} 
+                onClick={() => handlePageChange(page)}
+              >
+                {page}
+              </button>
+            );
+          })}
+          
+          <button 
+            className="pagination-btn pagination-btn-next" 
+            disabled={currentPage === totalPages} 
+            onClick={() => handlePageChange(currentPage + 1)}
+          >
+            Siguiente
+          </button>
         </div>
       )}
     </div>

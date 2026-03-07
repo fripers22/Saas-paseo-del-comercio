@@ -41,18 +41,11 @@ export function CategoryPage({
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
+  const [forceRefresh, setForceRefresh] = useState(0); // Trigger para forzar recarga
 
   // Hook del modal de productos avanzado
   const { isModalOpen, selectedProduct, openProductModal, closeProductModal } =
     useProductModal();
-
-  // Debug: Log modal state changes
-  useEffect(() => {
-    console.log("🔍 [CategoryPage] Modal state updated:", {
-      isModalOpen,
-      selectedProduct,
-    });
-  }, [isModalOpen, selectedProduct]);
 
   // Obtener plazoletas dinámicamente desde Context
   const {
@@ -69,7 +62,30 @@ export function CategoryPage({
     }
   }, [hasLoaded, refetchPlazoletas]);
 
-  // Detectar si es móvil/tablet
+  // ✅ Forzar recarga de plazoletas cuando cambia el categoryId o refresh (fix para navegación hacia atrás)
+  useEffect(() => {
+    if (categoryId && hasLoaded) {
+      // Force refresh to get fresh images when category changes
+      refetchPlazoletas(true); // force=true para bypass cache
+    }
+  }, [categoryId, params.refresh]); // Ejecutar cuando cambia el categoryId o refresh
+
+  // ✅ IMPORTANTE: Invalidar cache de productos cuando se llega a plazoletas
+  // Esto asegura que productos eliminados NO aparezcan
+  useEffect(() => {
+    if (categoryId) {
+      console.log('🔥 [CategoryPage] Invalidando cache de productos al entrar a plazoleta...');
+      // Invalidar TODO el cache de productos para asegurar datos frescos
+      fetch('/api/cardsproductos?invalidate=true', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+          console.log('✅ [CategoryPage] Cache de productos invalidado:', data);
+          // Trigger refresh para que useCategoryViewModel vuelva a cargar
+          setForceRefresh(prev => prev + 1);
+        })
+        .catch(err => console.warn('⚠️ [CategoryPage] Error invalidando cache:', err));
+    }
+  }, [categoryId]); // Ejecutar cuando cambia de plazoleta
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
@@ -111,17 +127,10 @@ export function CategoryPage({
     handleStoreSelect,
     handleProductClick,
     formatPrice,
-  } = useCategoryViewModel(categoryName, categoryIcon);
+  } = useCategoryViewModel(categoryName, categoryIcon, forceRefresh);
 
   // Modificar handleProductClick para pasar el objeto completo
   const handleProductClickWithId = (product) => {
-    console.log(
-      "🔄 [CategoryPage] handleProductClickWithId called with product:",
-      product,
-    );
-    console.log("📦 Product properties:", Object.keys(product));
-    console.log("🆔 Product ID:", product?.id);
-    console.log("📝 Product name:", product?.name);
     // ✅ Pasar objeto completo en lugar de solo el ID para evitar llamada adicional a API
     openProductModal(product);
   };
@@ -199,32 +208,21 @@ export function CategoryPage({
   // Encontrar la tienda del producto seleccionado (si selectedProduct es un ID)
   const selectedProductStore = findStoreForProduct(selectedProduct, stores);
 
-  console.log("[CategoryPage] selectedProductStore search:", {
-    selectedProduct,
-    selectedProductFields: selectedProduct
-      ? Object.keys(selectedProduct).filter(
-          (k) => k.includes("store") || k.includes("tienda"),
-        )
-      : [],
-    selectedProductStoreId: selectedProduct?.storeId,
-    storesCount: stores?.length,
-    storeIds: stores?.map((s) => ({ id: s.id, name: s.name })),
-    selectedProductStore,
-    storeMatchDetails: selectedProductStore
-      ? {
-          id: selectedProductStore.id,
-          name: selectedProductStore.name,
-          nombre_tienda: selectedProductStore.nombre_tienda,
-        }
-      : null,
-  });
-
   // Función para extraer número de teléfono de un valor que puede ser URL o número
   const extractPhoneNumber = (phoneValue) => {
     if (!phoneValue) return "";
+    
+    // Convertir a string de forma segura (maneja objetos como {url_imagen: '...'})
+    let phoneStr = phoneValue;
+    if (typeof phoneValue === 'object' && phoneValue.url_imagen) {
+      phoneStr = String(phoneValue.url_imagen);
+    } else if (typeof phoneValue !== 'string') {
+      phoneStr = String(phoneValue || '');
+    }
+    
     // Si es una URL de wa.me, extraer el número
-    if (phoneValue.includes("wa.me/")) {
-      const match = phoneValue.match(/wa\.me\/([^?]+)/);
+    if (phoneStr.includes("wa.me/")) {
+      const match = phoneStr.match(/wa\.me\/([^?]+)/);
       if (match && match[1]) {
         // Eliminar caracteres no numéricos y asegurar que tenga el prefijo +
         const number = match[1].replace(/\D/g, "");
@@ -412,13 +410,6 @@ export function CategoryPage({
       />
 
       {/* Modal de producto avanzado - Ahora recibe solo el ID */}
-      {console.log("🔍 [CategoryPage] Rendering ProductDetailModal:", {
-        isModalOpen,
-        selectedProductId: selectedProduct?.id,
-        selectedProductType: typeof selectedProduct,
-        adaptedStoreExists: !!adaptedStore,
-        adaptedStoreId: adaptedStore?.id,
-      })}
       <ProductDetailModal
         product={selectedProduct}
         store={adaptedStore}

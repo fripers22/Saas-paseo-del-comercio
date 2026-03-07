@@ -55,9 +55,9 @@ const MembersSection = ({
             className={`${styles['filter-select']} ${sharedStyles['touch-target']}`}
           >
             <option value="all">Todos los estados</option>
-            <option value={MEMBER_STATUS.ACTIVE}>Activos</option>
+            <option value={MEMBER_STATUS.ACCEPTED}>Activos</option>
             <option value={MEMBER_STATUS.PENDING}>Pendientes</option>
-            <option value={MEMBER_STATUS.INACTIVE}>Inactivos</option>
+            <option value={MEMBER_STATUS.REJECTED}>Rechazados</option>
           </select>
         </div>
 
@@ -125,7 +125,7 @@ const MembersSection = ({
                 filteredMembers.map((member) => {
                   const canModify = canModifyMember(member.estado);
                   const isPending = member.estado === MEMBER_STATUS.PENDING;
-                  const isActive = member.estado === MEMBER_STATUS.ACTIVE;
+                  const isActive = member.estado === MEMBER_STATUS.ACCEPTED;
                   const statusBadge = getStatusBadge(member.estado);
 
                   return (
@@ -144,30 +144,36 @@ const MembersSection = ({
                       </td>
                       {isAnfitrion && (
                         <td>
-                          {canModify && (
-                            <div className={styles['table-actions']}>
-                              {isPending && (
-                                <button
-                                  onClick={() => onCancelInvitation(member)}
-                                  disabled={loadingStates[`cancelling_${member.id}`]}
-                                  className={`${styles['btn-small']} ${styles['btn-cancel']}`}
-                                  title={buttons.cancelInvitation}
-                                >
-                                  {loadingStates[`cancelling_${member.id}`] ? '⏳' : '❌'}
-                                </button>
-                              )}
-                              {isActive && (
-                                <button
-                                  onClick={() => onRemoveMember(member)}
-                                  disabled={loadingStates[`removing_${member.id}`]}
-                                  className={`${styles['btn-small']} ${styles['btn-remove']}`}
-                                  title={buttons.removeMember}
-                                >
-                                  {loadingStates[`removing_${member.id}`] ? '⏳' : '🗑️'}
-                                </button>
-                              )}
-                            </div>
-                          )}
+                          <div className={styles['table-actions']}>
+                            {/* Botón Cancelar Invitación (solo para PENDING) */}
+                            {isPending && (
+                              <button
+                                onClick={() => onCancelInvitation(member)}
+                                disabled={loadingStates[`cancelling_${member.id}`]}
+                                className={`${styles['btn-small']} ${styles['btn-cancel']}`}
+                                title={buttons.cancelInvitation}
+                              >
+                                {loadingStates[`cancelling_${member.id}`] ? '⏳' : '❌ Cancelar'}
+                              </button>
+                            )}
+                            {/* Botón Eliminar (solo para ACTIVE) */}
+                            {isActive && (
+                              <button
+                                onClick={() => onRemoveMember(member)}
+                                disabled={loadingStates[`removing_${member.id}`]}
+                                className={`${styles['btn-small']} ${styles['btn-remove']}`}
+                                title={buttons.removeMember}
+                              >
+                                {loadingStates[`removing_${member.id}`] ? '⏳' : '🗑️ Eliminar'}
+                              </button>
+                            )}
+                            {/* Debug: mostrar estado si no hay botones */}
+                            {!isPending && !isActive && (
+                              <span style={{ fontSize: '12px', color: '#999' }}>
+                                Estado: {member.estado}
+                              </span>
+                            )}
+                          </div>
                         </td>
                       )}
                     </tr>

@@ -42,9 +42,12 @@ export default function FiltrosPage() {
   const aplicarFiltros = () => {
     let resultados = [...productosEjemplo];
 
-    if (busquedaProducto.trim()) {
+    // Extraer string de forma segura para búsqueda
+    const busquedaStr = typeof busquedaProducto === 'string' ? busquedaProducto.trim() : String(busquedaProducto || '').trim();
+    
+    if (busquedaStr) {
       resultados = resultados.filter(producto =>
-        producto.nombre.toLowerCase().includes(busquedaProducto.toLowerCase())
+        producto.nombre.toLowerCase().includes(busquedaStr.toLowerCase())
       );
     }
 

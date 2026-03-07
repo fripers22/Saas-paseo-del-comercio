@@ -11,6 +11,7 @@ import InviteMemberModal from './InviteMemberModal';
 import EditOrganizationModal from './EditOrganizationModal';
 import { useToast } from '@/shared/components/Toast';
 import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
+import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import * as TablerIcons from '@tabler/icons-react';
 
 // Hooks personalizados
@@ -28,7 +29,7 @@ import PendingInvitationsCollapsible from './organization/PendingInvitationsColl
  * ManageOrganizationPanel - Panel de gestión de organización modularizado
  * Vista responsive con componentes optimizados para móvil y desktop
  */
-const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }) => {
+const ManageOrganizationPanel = ({ organization: organizationProp, currentUser, onUpdate }) => {
   const { dbUser } = useAuthUser();
   const toast = useToast();
   
@@ -40,7 +41,7 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
     organization,
     members,
     stores,
-    logoUrl,
+    logoData,
     anfitrionName,
     isAnfitrion,
     isLoading,
@@ -94,6 +95,10 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
 
   const handleEditSuccess = async () => {
     toast.success(messages.organizationUpdated, 5000);
+    // Recargar datos de la organización después de editar
+    if (onUpdate) {
+      await onUpdate();
+    }
   };
   // Expulsar miembro
   const handleRemoveMember = (member) => {
@@ -224,6 +229,7 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
       if (!result.success) {
         throw new Error(result.message || 'Error al eliminar organización');
       }
+      touchImageUrlsFromData(organization, logoData, result);
       
       toast.success('Organización eliminada exitosamente');
       setShowConfirmDelete(false);
@@ -281,7 +287,7 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
       {/* Header de Organización (componente modular) */}
       <OrganizationHeader
         organization={organization}
-        logoUrl={logoUrl}
+        logoData={logoData}
         anfitrionName={anfitrionName}
         isAnfitrion={isAnfitrion}
         isMobile={isMobile}
@@ -345,7 +351,7 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser }
             onClose={() => setShowEditModal(false)}
             onSuccess={handleEditSuccess}
             organization={organization}
-            logoUrl={logoUrl}
+            logoData={logoData}
           />
 
           {/* Modal de confirmación - Expulsar miembro */}

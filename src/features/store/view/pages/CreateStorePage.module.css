@@ -1,12 +1,73 @@
-@import '../../../../shared/styles/variable.css';
 @import '../../../../shared/styles/animationes.css';
 @import '../../../../shared/styles/containers.css';
-@import '../../../../shared/styles/reset.css';
-@import '../../../../shared/styles/responsive.css';
 
 /* =========================================== */
 /* ESTILOS ESPECÍFICOS PARA CREATE STORE PAGE */
 /* =========================================== */
+
+/* Botón back en la parte superior izquierda */
+.store-back-btn {
+  position: fixed;
+  left: 1.5rem;
+  top: 90px;
+  z-index: 100;
+  background: rgba(26, 26, 26, 0.9);
+  border: 2px solid #c9a227;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #c9a227;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.store-back-btn:hover {
+  background-color: #c9a227;
+  color: #000;
+  transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(201, 162, 39, 0.5);
+}
+
+/* Tema claro - Ajustar colores del botón back */
+[data-theme="light"] .store-back-btn {
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid #c9a227;
+  color: #c9a227;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] .store-back-btn:hover {
+  background-color: #c9a227;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(201, 162, 39, 0.4);
+}
+
+/* Desktop - Mover a la derecha y arriba */
+@media (min-width: 1024px) {
+  .store-back-btn {
+    left: auto;
+    right: 1420px;
+    top: 50px;
+  }
+}
+
+/* Responsive - Móvil */
+@media (max-width: 768px) {
+  .store-back-btn {
+    top: 1.2rem;
+    left: 0.5rem;
+    width: 45px;
+    height: 45px;
+    font-size: 1.3rem;
+  }
+}
 
 /* Estilos base del contenedor principal */
 .create-store-page-background {
@@ -75,7 +136,24 @@
 .theme-toggle-container {
   position: absolute;
   top: 15px; /* Reducido de 20px */
-  right: 15px; /* Reducido de 20px */
+  left: 360px;
+}
+
+/* Desktop - Posicionar en esquina opuesta al back button */
+@media (min-width: 1024px) {
+  .theme-toggle-container {
+    position: fixed;
+    left: auto;
+    right: 20px;
+    top: 20px;
+    z-index: 100;
+    margin: 0;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 .header-actions {
@@ -85,6 +163,7 @@
   margin-top: 20px; /* Reducido de 25px */
   flex-wrap: wrap;
 }
+
 
 /* Botones del header */
 .btn-example, .btn-clear {
@@ -137,15 +216,19 @@
 .form-actions {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 20px; /* Reducido de 25px */
   margin-top: 40px; /* Reducido de 50px */
   flex-wrap: wrap;
+  width: 100%;
 }
 
 .btn-secondary, .btn-primary {
   padding: 16px 35px; /* Reducido de 18px 40px */
   border-radius: 12px; /* Reducido de 14px */
   font-size: 1rem; /* Reducido de 1.1rem */
+  flex: 0 1 auto;
+  max-width: 280px; /* Reducido de 300px */
   font-weight: 700;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -153,12 +236,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px; /* Reducido de 10px */
-  min-width: 180px; /* Reducido de 200px */
+  min-width: 150px;
+  min-height: 55px; /* Reducido de 60px */
   box-sizing: border-box;
   border: none;
-  flex: 1;
-  max-width: 280px; /* Reducido de 300px */
-  min-height: 55px; /* Reducido de 60px */
 }
 
 .btn-primary {
@@ -324,23 +405,32 @@
 }
 
 /* Responsive para el header */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .create-store-page-background {
-    padding: 10px;
+    padding: 0;
+    background-image: none !important;
+    background-color: var(--bg-primary) !important;
   }
   
   .create-store-container {
-    padding: 10px;
+    padding: 0;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
   }
   
   .create-store-header {
     padding: 20px 15px;
     margin-bottom: 25px; /* Reducido de 30px */
+    border-radius: 0;
+    margin-left: 0;
+    margin-right: 0;
   }
   
   .create-store-header h1 {
     font-size: 1.8rem; /* Ajustado para móvil */
     padding-right: 60px;
+    margin-left: 45px;
   }
   
   .theme-toggle-container {
@@ -348,6 +438,7 @@
     top: 0;
     right: 0;
     margin-bottom: 12px; /* Reducido de 15px */
+    margin-right: 200px;
     text-align: right;
   }
   
@@ -362,7 +453,17 @@
     flex-direction: column;
     align-items: stretch;
     margin-top: 30px; /* Reducido de 40px */
+    margin-left: -15px;
+    margin-right: -15px;
     gap: 15px; /* Reducido de 20px */
+    padding: 0 15px 15px 15px;
+    width: calc(100% + 30px);
+  }
+  
+  .btn-secondary, .btn-primary {
+    width: 100%;
+    flex: none;
+    max-width: 100%;
   }
   
   /* En móvil, hacer las secciones aún más compactas */
@@ -371,9 +472,10 @@
   .business-days-section,
   .location-section,
   .form-summary {
-    padding: 20px !important; /* Reducido de 25px */
-    margin: 20px 0 !important; /* Reducido de 25px */
-    border-radius: 16px !important; /* Reducido de 18px */
+    padding: 15px !important; /* Reducido de 25px */
+    margin: 0 !important; /* Sin margen */
+    border-radius: 0 !important; /* Sin esquinas redondeadas */
+    width: 100% !important;
   }
   
   .form-section h2,
@@ -382,6 +484,10 @@
   .form-summary h3 {
     font-size: 1.4rem !important; /* Reducido de 1.6rem */
     margin-bottom: 15px !important; /* Reducido de 20px */
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex-wrap: nowrap !important;
   }
   
   .form-group {
@@ -389,7 +495,19 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
+  .create-store-page-background {
+    padding: 0;
+    align-items: stretch;
+  }
+  
+  .create-store-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+  
   .create-store-header h1 {
     font-size: 1.6rem; /* Reducido de 1.8rem */
   }
@@ -401,6 +519,16 @@
   .btn-example, .btn-clear, .btn-secondary, .btn-primary {
     padding: 12px 16px; /* Ajustado para móvil */
     font-size: 0.9rem; /* Reducido de 0.95rem */
+  }
+  
+  .form-section h2,
+  .business-days-header h3,
+  .location-header h3,
+  .form-summary h3 {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex-wrap: nowrap !important;
   }
 }
 
@@ -604,4 +732,145 @@
 .icon-picker-container,
 .color-picker-container {
   z-index: 10000 !important;
+}
+
+/* ========================================== */
+/* UNIFICACIÓN DE COMPONENTES EN MOBILE */
+/* ========================================== */
+
+@media (max-width: 480px) {
+  /* Contenedor unificado - negro por defecto */
+  .create-store-form {
+    background: #000000;
+    border-radius: 16px;
+    padding: 0;
+    gap: 0;
+    margin-bottom: 40px;
+    overflow: hidden;
+    transition: background-color 0s !important;
+  }
+  
+  /* Todos los divs directos del formulario (componentes) */
+  .create-store-form > div {
+    background: #000000 !important;
+    border-radius: 0 !important;
+    padding: 16px !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid #2a2a2a;
+    transition: background-color 0s !important;
+  }
+  
+  /* Último componente sin borde inferior */
+  .create-store-form > div:last-of-type:not(.form-actions) {
+    border-bottom: none !important;
+  }
+  
+  /* Excepto las acciones del formulario */
+  .create-store-form > .form-actions {
+    background: #000000 !important;
+    border-radius: 0 !important;
+    padding: 16px !important;
+    margin: 0 !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+    transition: background-color 0s !important;
+  }
+  
+  /* Botones en mobile - ocupan 100% del ancho disponible */
+  .create-store-form > .form-actions .btn-secondary,
+  .create-store-form > .form-actions .btn-primary {
+    flex: 1 1 auto !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  
+  /* Contenedores internos sin márgenes */
+  .create-store-form > div div[class*="days-selection-container"],
+  .create-store-form > div div[class*="hours-config-container"],
+  .create-store-form > div div[class*="hours-summary-container"],
+  .create-store-form > div div[class*="contact-info-container"] {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    background: transparent !important;
+    border: none !important;
+  }
+}
+
+/* Modo Claro - Cambiar a blanco instantáneamente */
+[data-theme="light"] .create-store-form {
+  background: #ffffff !important;
+  transition: none !important;
+}
+
+[data-theme="light"] .create-store-form > div {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e0e0e0 !important;
+  transition: none !important;
+}
+
+[data-theme="light"] .create-store-form > .form-actions {
+  background: #ffffff !important;
+  transition: none !important;
+}
+
+/* Ajustes específicos por dispositivo para theme-toggle-container */
+@media (max-width: 380px) {
+  .theme-toggle-container {
+    position: fixed !important;
+    right: 10px !important;
+    top: 10px !important;
+    left: auto !important;
+    margin: 0 !important;
+    width: 55px !important;
+    height: 55px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 100 !important;
+  }
+}
+
+@media (min-width: 381px) and (max-width: 420px) {
+  .theme-toggle-container {
+    position: fixed !important;
+    right: 15px !important;
+    top: 12px !important;
+    left: auto !important;
+    margin: 0 !important;
+    width: 55px !important;
+    height: 55px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 100 !important;
+  }
+}
+
+@media (min-width: 421px) and (max-width: 768px) {
+  .theme-toggle-container {
+    position: fixed !important;
+    right: 20px !important;
+    top: 20px !important;
+    left: auto !important;
+    margin: 0 !important;
+    width: 60px !important;
+    height: 60px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 100 !important;
+  }
+}
+
+/* Ajuste específico para iPhone 14 Pro Max (430px) */
+@media (min-width: 428px) and (max-width: 432px) {
+  .theme-toggle-container {
+    top: 10px !important;
+    width: 65px !important;
+    height: 65px !important;
+  }
 }

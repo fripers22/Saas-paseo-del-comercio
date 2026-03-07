@@ -10,7 +10,7 @@
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
-    min-height: 400px;
+    height: 400px;
     position: relative;
     display: flex;
     align-items: center;
@@ -74,7 +74,7 @@
 }
 
 /* ===== RESPONSIVE - Tablets (768px - 1024px) ===== */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
     .banner {
         min-height: 320px;
         padding: 50px 20px 100px;
@@ -98,7 +98,7 @@
 }
 
 /* ===== RESPONSIVE - Tablets pequeñas (640px - 768px) ===== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
     .banner {
         min-height: 280px;
         padding: 40px 15px 90px;
@@ -122,7 +122,7 @@
 }
 
 /* ===== RESPONSIVE - Mobile (480px and below) ===== */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
     .banner {
         min-height: 240px; /* Increased from 220px */
         padding: 30px 10px 80px;

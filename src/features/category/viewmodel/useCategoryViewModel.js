@@ -43,7 +43,7 @@ const normalizeCategoryName = (categoryName) => {
   return categoryName || '';
 };
 
-export function useCategoryViewModel(categoryName, categoryIcon) {
+export function useCategoryViewModel(categoryName, categoryIcon, forceRefresh = 0) {
   // Estado para la tienda actualmente seleccionada (null = ninguna seleccionada)
   const [selectedStore, setSelectedStore] = useState(null);
   
@@ -99,7 +99,7 @@ export function useCategoryViewModel(categoryName, categoryIcon) {
     };
 
     loadData();
-  }, [categoryType]);
+  }, [categoryType, forceRefresh]);
 
   // Obtener productos para mostrar, filtrados por tienda si hay una seleccionada
   // Si selectedStore es null, muestra todos los productos de la categoría

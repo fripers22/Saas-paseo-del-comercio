@@ -149,7 +149,7 @@
   gap: 1.5rem;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .formRow {
     grid-template-columns: 1fr;
   }
@@ -303,7 +303,7 @@
   transform: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .container {
     padding: 1rem;
   }
@@ -408,7 +408,7 @@
   transform: scale(1.1);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .caracteristicasForm .formRow,
   .etiquetasForm .formRow {
     grid-template-columns: 1fr;
@@ -475,7 +475,7 @@
   line-height: 1.2;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .iconosGrid {
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
     gap: 0.5rem;

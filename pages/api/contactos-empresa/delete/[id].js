@@ -12,6 +12,8 @@
  */
 
 import contactosEmpresaService from '../../../../backend/supabase/services/contactos-empresa.service.js';
+import ImageStorageService from '../../../../lib/storage/ImageStorageService.js';
+import { invalidateImage } from '../../../../backend/cache/imageStorageCache.js';
 
 /**
  * Handler principal de la API
@@ -30,9 +32,10 @@ export default async function handler(req, res) {
 
   try {
     const { id } = req.query;
+    const contactoId = parseInt(id);
 
     // Validar ID
-    if (!id || isNaN(parseInt(id))) {
+    if (!id || isNaN(contactoId)) {
       return res.status(400).json({
         success: false,
         error: 'ID inválido',
@@ -40,10 +43,22 @@ export default async function handler(req, res) {
       });
     }
 
+    // Obtener contacto para recuperar URL del icono antes de eliminar en BD
+    const contacto = await contactosEmpresaService.getContactoEmpresaById(contactoId);
+
+    // Eliminar imagen original del storage (contactos no manejan variantes)
+    if (contacto?.urlIcono) {
+      await ImageStorageService.deleteImageByUrl(contacto.urlIcono);
+      invalidateImage(contacto.urlIcono);
+    }
+
     // Eliminar contacto
-    await contactosEmpresaService.deleteContactoEmpresa(parseInt(id));
+    await contactosEmpresaService.deleteContactoEmpresa(contactoId);
 
     // Respuesta exitosa
+    // 🔄 Notificar al cliente que debe invalidar caché (opcional)
+    res.setHeader('X-Invalidate-Cache', 'contactos');
+    
     return res.status(200).json({
       success: true,
       message: 'Contacto eliminado exitosamente'

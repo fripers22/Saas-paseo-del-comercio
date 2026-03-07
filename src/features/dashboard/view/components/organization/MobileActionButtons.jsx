@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../../../shared/components/Notifications';
 import OrganizationActionsMenu from './OrganizationActionsMenu';
@@ -68,6 +68,17 @@ const MobileActionButtons = ({
   showOrgMenu = false
 }) => {
   const { isDark, toggleTheme } = useTheme();
+  const [isTabletOrMobile, setIsTabletOrMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      // Incluir tablets (hasta 1024px) para modal fullscreen de notificaciones
+      setIsTabletOrMobile(window.innerWidth < 1024);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   return (
     <div style={{
@@ -82,7 +93,7 @@ const MobileActionButtons = ({
         width: '40px',
         height: '40px'
       }}>
-        <NotificationBell inSidebar={false} />
+        <NotificationBell inSidebar={false} useFullscreenModal={isTabletOrMobile} />
       </div>
       
       {/* Botón de Tema */}

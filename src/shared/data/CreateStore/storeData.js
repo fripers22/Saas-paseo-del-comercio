@@ -429,11 +429,11 @@ export const initialAdvancedTags = [
 ];
 
 export const exampleStoreData = {
-  name: 'Boutique ',
+  name: 'Boutique Elegante',
   description: 'Tienda especializada en moda contemporánea y accesorios exclusivos.',
   logo: '',
   banner: '',
-  contactEmail: 'ventas@boutiqueelegante.comm',
+  contactEmail: 'ventas@boutiqueelegante.com',
   contactPhone: '+34 912 345 678',
   socialMedia: {
     instagram: 'boutique_elegante',
@@ -543,6 +543,42 @@ export const exampleBusinessDays = [
 // ========== FUNCIONES DE MAPEO Y TRANSFORMACIÓN ==========
 
 /**
+ * Convierte un nombre de usuario o URL parcial a una URL válida de red social
+ * @param {string} input - Nombre de usuario (ej: "boutique_elegante") o URL parcial
+ * @param {string} platform - Plataforma (instagram, facebook, tiktok)
+ * @returns {string|null} - URL válida o null si no es válido
+ */
+export const convertToValidURL = (input, platform) => {
+  if (!input || typeof input !== 'string') return null;
+  
+  input = input.trim();
+  if (!input) return null;
+
+  // Si ya es una URL completa, retornarla tal cual
+  if (/^https?:\/\/.+/i.test(input)) {
+    return input;
+  }
+
+  // Mapear plataformas a sus URLs base
+  const platformURLs = {
+    instagram: 'https://instagram.com/',
+    facebook: 'https://facebook.com/',
+    tiktok: 'https://tiktok.com/@',
+    youtube: 'https://youtube.com/',
+    linkedin: 'https://linkedin.com/in/'
+  };
+
+  const baseURL = platformURLs[platform.toLowerCase()];
+  
+  if (!baseURL) {
+    console.warn(`⚠️ Plataforma no reconocida: ${platform}`);
+    return input; // Retornar como está si no se reconoce la plataforma
+  }
+
+  return `${baseURL}${input}`;
+};
+
+/**
  * Mapea el ID del día en español a su número correspondiente (1-7)
  * PostgreSQL: 1 = Lunes, 7 = Domingo
  */
@@ -570,6 +606,17 @@ export const getDiaSemanaNumero = (diaId) => {
 };
 
 /**
+ * Extrae un string de valores que pueden ser string u objeto
+ * Maneja tanto strings como objetos {url_imagen: 'url'}
+ */
+const getValueAsString = (value) => {
+  if (!value) return null;
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'object' && value.url_imagen) return value.url_imagen.trim();
+  return null;
+};
+
+/**
  * Transforma los datos del formulario al formato esperado por la base de datos
  */
 export const mapFormDataToDatabase = (formData) => {
@@ -585,24 +632,28 @@ export const mapFormDataToDatabase = (formData) => {
   // Validar y preparar redes sociales como JSON
   const redesSocialesJSON = {};
   Object.entries(formData.socialMedia || {}).forEach(([key, value]) => {
-    if (value && value.trim() !== '') {
-      const url = value.trim();
-      
+    // Extraer string de forma segura (maneja objetos y strings)
+    const urlValue = getValueAsString(value);
+    
+    if (urlValue) {
       // Si es WhatsApp, formatear automáticamente a URL wa.me
       if (key === 'whatsapp') {
-        const formattedURL = formatToWhatsAppURL(url);
+        const formattedURL = formatToWhatsAppURL(urlValue);
         if (formattedURL) {
           redesSocialesJSON[key] = formattedURL;
         } else {
-          console.warn(`⚠️ Número de WhatsApp inválido: ${url}`);
+          console.warn(`⚠️ Número de WhatsApp inválido: ${urlValue}`);
           // No agregar si no es válido
         }
       } else {
-        // Para otras redes sociales, validar que sea URL válida
-        if (!/^https?:\/\/.+/i.test(url)) {
-          console.warn(`⚠️ URL de ${key} no comienza con http:// o https://`);
+        // Para otras redes sociales, convertir a URL válida si no lo es
+        const validURL = convertToValidURL(urlValue, key);
+        if (validURL) {
+          redesSocialesJSON[key] = validURL;
+          console.log(`✅ ${key} convertida a: ${validURL}`);
+        } else {
+          console.warn(`⚠️ No se pudo procesar ${key}: ${urlValue}`);
         }
-        redesSocialesJSON[key] = url;
       }
     }
   });
@@ -643,15 +694,27 @@ export const mapFormDataToDatabase = (formData) => {
       redes_sociales: Object.keys(redesSocialesJSON).length > 0 ? redesSocialesJSON : null
     },
     imagenes: [
-      formData.logo && {
-        url_imagen: formData.logo,
+      // 🆕 Usar logoData si existe (tiene variantes), sino formData.logo como fallback
+      (formData.logoData || formData.logo) && {
+        url_imagen: formData.logoData?.url || formData.logo,
+        // 🆕 Incluir variantes si están disponibles
+        url_thumb: formData.logoData?.url_thumb || null,
+        url_medium: formData.logoData?.url_medium || null,
+        url_large: formData.logoData?.url_large || null,
+        variantes: formData.logoData?.variants || null,
         tipo_imagen: 'logo',
         orden: 1,
         alt_text: `Logo de ${sanitizarTexto(formData.name)}`,
         activa: true
       },
-      formData.banner && {
-        url_imagen: formData.banner,
+      // 🆕 Usar bannerData si existe (tiene variantes), sino formData.banner como fallback
+      (formData.bannerData || formData.banner) && {
+        url_imagen: formData.bannerData?.url || formData.banner,
+        // 🆕 Incluir variantes si están disponibles
+        url_thumb: formData.bannerData?.url_thumb || null,
+        url_medium: formData.bannerData?.url_medium || null,
+        url_large: formData.bannerData?.url_large || null,
+        variantes: formData.bannerData?.variants || null,
         tipo_imagen: 'banner',
         orden: 2,
         alt_text: `Banner de ${sanitizarTexto(formData.name)}`,
@@ -674,24 +737,30 @@ export const mapFormDataToDatabase = (formData) => {
 /**
  * Crea una tienda con todas sus relaciones en Supabase
  * @param {Object} formData - Datos del formulario
- * @param {string} userId - ID del usuario autenticado (Clerk)
+ * @param {string} userId - ID del usuario autenticado
+ * @param {string} authProvider - Proveedor de autenticación (clerk/firebase)
  * @returns {Promise<Object>} - Tienda creada con todas sus relaciones
  */
-export const createTiendaWithRelations = async (formData, userId) => {
+export const createTiendaWithRelations = async (formData, userId, authProvider = 'clerk') => {
   try {
     // Transformar datos del formulario (sin el userId ya que se obtendrá en el backend)
     const dbData = mapFormDataToDatabase(formData, userId);
 
-    // Llamar a la API route para crear la tienda, enviando el clerkUserId
+    const payload = {
+      ...dbData,
+      authUserId: userId,
+      authProvider,
+      clerkUserId: authProvider === 'clerk' ? userId : undefined,
+      firebaseUserId: authProvider === 'firebase' ? userId : undefined,
+    };
+
+    // Llamar a la API route para crear la tienda, enviando IDs compatibles
     const response = await fetch('/api/tiendas/crear', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        ...dbData,
-        clerkUserId: userId
-      })
+      body: JSON.stringify(payload)
     });
 
     const result = await response.json();

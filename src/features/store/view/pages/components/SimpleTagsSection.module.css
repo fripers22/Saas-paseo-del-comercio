@@ -1,6 +1,4 @@
 /* SimpleTagsSection.module.css */
-@import '../../../../../shared/styles/variables.css';
-@import '../../../../../shared/styles/animations.css';
 
 .section {
   background: var(--card-bg);
@@ -162,7 +160,7 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .section {
   width: calc(100% + 60px); 
   margin-left: -32px; 
@@ -182,7 +180,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .section {
     padding: var(--spacing-sm);
   }

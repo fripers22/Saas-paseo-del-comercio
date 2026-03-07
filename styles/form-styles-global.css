@@ -212,7 +212,7 @@
   gap: 16px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .global-form-row {
     grid-template-columns: 1fr;
   }
@@ -448,7 +448,7 @@
    RESPONSIVE
    ======================================== */
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .global-form-footer {
     flex-direction: column;
     gap: 12px;

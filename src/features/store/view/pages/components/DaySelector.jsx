@@ -1,9 +1,9 @@
-import { IconCheck, IconX, IconClock } from '@tabler/icons-react';
+import { IconCheck } from '@tabler/icons-react';
 import styles from './business-days.module.css';
 
-export const DaySelector = ({ businessDays, toggleDaySelection, toggleDayClosed }) => {
-  const selectedDaysCount = businessDays.filter(day => day.selected && !day.closed).length;
-  const closedDaysCount = businessDays.filter(day => day.closed).length;
+export const DaySelector = ({ businessDays, toggleDaySelection }) => {
+  const selectedDaysCount = businessDays.filter(day => day.selected).length;
+  const closedDaysCount = businessDays.filter(day => !day.selected).length;
 
   return (
     <div className={styles["days-selection-container"]}>
@@ -22,18 +22,6 @@ export const DaySelector = ({ businessDays, toggleDaySelection, toggleDayClosed 
                 {day.selected && <IconCheck size={14} />}
               </div>
             </div>
-            
-            <button
-              type="button"
-              className={`${styles["day-close-btn"]} ${day.closed ? styles["closed"] : ''}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleDayClosed(day.id);
-              }}
-              title={day.closed ? 'Abrir día' : 'Cerrar día'}
-            >
-              {day.closed ? <IconX size={14} /> : <IconClock size={14} />}
-            </button>
           </div>
         ))}
       </div>

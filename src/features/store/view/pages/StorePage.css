@@ -37,7 +37,7 @@
 }
 
 /* Responsive para botón de volver */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .store-back-btn {
     left: 1rem;
     top: 85px;
@@ -50,14 +50,14 @@
 @media (max-width: 767px) {
   .store-back-btn {
     left: 0.75rem;
-    top: 80px;
+    top: 95px;
     width: 42px;
     height: 42px;
     font-size: 1.25rem;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-back-btn {
     left: 0.5rem;
     top: 85px;
@@ -118,7 +118,7 @@
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .store-facade {
     height: 600px; /* Altura aumentada para tablets para evitar recortes */
     background-size: contain; /* Contain para ver toda la imagen */
@@ -166,7 +166,7 @@
 }
 
 /* Responsive para el contenedor global */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .store-header-container {
     padding: 1.5rem 1.5rem;
   }
@@ -188,7 +188,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-header-container {
     padding: 0.75rem 0.75rem;
   }
@@ -228,7 +228,7 @@
   pointer-events: auto;  /* Reactivar eventos en hijos */
 }
 
-/* Banner del nombre (flotante) - DEBAJO del logo */
+/* Banner del nombre - CON LOGO DENTRO */
 .store-name-banner {
   position: absolute;
   top: -1em;
@@ -236,39 +236,65 @@
   transform: translateX(-50%);
   z-index: 10;
   background: linear-gradient(135deg, #2b2b2b 0%, #ffffff 90%);
-  padding: 0 2em;  /* Solo padding horizontal */
+  padding: 0 2.5em 0 1.25em;
   border-radius: 0.75em;
   border: 0.2em solid #c9a227;
   box-shadow: 0 0.5em 1.5em rgba(0, 0, 0, 0.4);
   min-width: min(100%, 86rem);
-  height: 12em;  /* Altura fija controlable */
+  height: 7.5em;  /* Altura ajustada proporcional al logo */
   
-  /* Flexbox para centrar contenido verticalmente */
+  /* Flexbox horizontal: logo + nombre */
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1.25em;
+  overflow: visible;
+}
+
+/* Logo DENTRO del banner - tamaño proporcional */
+.store-name-banner .store-logo-wrapper {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  width: 5em;
+  height: 5em;
+  min-width: 5em;
+  flex-shrink: 0;
+  z-index: 25;
+  border-radius: 50%;
+  background-color: #1a1a1a;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 0.2em solid #c9a227;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;  /* Oculta texto que sobrepase */
+  font-size: 1.9em;
+  margin-left: 1.25em;
 }
 
 .store-name-banner h1 {
-  margin: 0;  /* Sin margin para control preciso */
-  padding: 0 1em;  /* Padding horizontal interno */
+  margin: 0;
+  padding: 0 1.25em;
   color: #fff;
-  font-size: 4em;  /* Tamaño base ajustable */
+  font-size: 3.1em;  /* Ajustado para banner más grande */
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.125em;
+  letter-spacing: 0.15em;
   text-shadow: 0.125em 0.125em 0.25em rgba(0, 0, 0, 0.3);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;  /* Puntos suspensivos si es muy largo */
-  width: 100%;
-  
+  text-overflow: ellipsis;
+  flex: 1;
 }
 
-/* Responsive para banner de nombre */
-@media (max-width: 1024px) {
+/* Responsive para banner de nombre - LOGO DENTRO */
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .store-brand-group {
     top: -3em;
     height: 10em;
@@ -277,21 +303,26 @@
   .store-name-banner {
     min-width: auto;
     width: 93%;
-    height: 4.5em;  /* Altura fija para tablet */
-    padding: 0 1.5em;
+    height: 6.25em;  /* Altura ajustada */
+    padding: 0 1.9em 0 1em;
     top: 0;
+    gap: 1em;
+  }
+  
+  /* Logo dentro del banner - tablet */
+  .store-name-banner .store-logo-wrapper {
+    width: 3.75em !important;
+    height: 3.75em !important;
+    min-width: 3.75em !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    margin-left: 0.65em;
   }
   
   .store-name-banner h1 {
-    font-size: 1.4em;
-    padding: 0 0.8em;
-  }
-  
-  .store-logo-wrapper {
-    width: 9em;
-    height: 9em;
-    top: 4.5em;
-    left: 4em;
+    font-size: 2.5em;
+    padding: 0 1em;
   }
 }
 
@@ -304,27 +335,33 @@
   .store-name-banner {
     min-width: auto;
     width: 90%;
-    height: 4em;  /* Altura fija para móvil */
-    padding: 0 1em;
+    height: 5em;  /* Altura ajustada */
+    padding: 0 1.25em 0 0.65em;
     top: 0;
+    gap: 0.75em;
+  }
+  
+  /* Logo dentro del banner - móvil */
+  .store-name-banner .store-logo-wrapper {
+    width: 3.1em !important;
+    height: 3.1em !important;
+    min-width: 3.1em !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    margin-left: 0.4em;
+    border-width: 3px !important;
   }
   
   .store-name-banner h1 {
-    font-size: 1.1em;
-    padding: 0 0.5em;
-    white-space: normal;  /* Permite que el texto haga wrap en móvil */
+    font-size: 1.75em;
+    padding: 0 0.6em;
+    white-space: normal;
     line-height: 1.3;
-  }
-  
-  .store-logo-wrapper {
-    width: 7em;
-    height: 7em;
-    top: 3em;
-    left: 2em;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-brand-group {
     top: 0.5em;
     height: 7em;
@@ -332,22 +369,27 @@
   
   .store-name-banner {
     min-width: 95%;
-    height: 4.5em;  /* Altura fija para móvil pequeño */
-    padding: 0 0.7em;
+    height: 4.4em;  /* Altura ajustada */
+    padding: 0 0.9em 0 0.4em;
     top: 40;
+    gap: 0.5em;
+  }
+  
+  /* Logo dentro del banner - móvil pequeño */
+  .store-name-banner .store-logo-wrapper {
+    width: 2.5em !important;
+    height: 2.5em !important;
+    min-width: 2.5em !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    margin-left: 0.25em;
   }
   
   .store-name-banner h1 {
-    font-size: 1.2em;
-    padding: 0 0.5em;
-    letter-spacing: 0.06em;
-  }
-  
-  .store-logo-wrapper {
-    width: 6em;
-    height: 6em;
-    top: 2.5em;
-    left: 1.5em;
+    font-size: 1.5em;
+    padding: 0 0.6em;
+    letter-spacing: 0.075em;
   }
 }
 
@@ -400,8 +442,8 @@
   position: relative !important;
 }
 
-/* Responsive para logo */
-@media (max-width: 1024px) {
+/* Responsive para logo - SOLO cuando está FUERA del banner */
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .store-header {
     padding: 0 !important;
     margin: 0;
@@ -420,9 +462,10 @@
     margin-top: -110px; /* Espacio superior para tablet */
   }
   
-  .store-logo,
-  .store-logo-wrapper,
-  .store-logo-circle {
+  /* Solo para logos FUERA del banner */
+  .store-brand-group > .store-logo,
+  .store-brand-group > .store-logo-wrapper,
+  .store-brand-group > .store-logo-circle {
     width: 130px !important;
     height: 130px !important;
     left: 60px !important;
@@ -449,9 +492,10 @@
     margin-top: 90px; /* Espacio superior para móvil */
   }
   
-  .store-logo,
-  .store-logo-wrapper,
-  .store-logo-circle {
+  /* Solo para logos FUERA del banner */
+  .store-brand-group > .store-logo,
+  .store-brand-group > .store-logo-wrapper,
+  .store-brand-group > .store-logo-circle {
     width: 80px !important;
     height: 80px !important;
     left: 15px !important;
@@ -460,7 +504,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-header {
     padding: 0 !important;
     margin: 0;
@@ -606,6 +650,7 @@
   text-overflow: ellipsis;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
@@ -647,6 +692,12 @@
 .showcase-product-rating .review-count {
   font-size: 11px;
   color: var(--color-text-muted);
+}
+
+.showcase-product-rating .no-rating {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-style: italic;
 }
 
 /* Responsive para showcase-product */
@@ -694,7 +745,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .showcase-product {
     min-width: 160px;
     max-width: 160px;
@@ -769,6 +820,7 @@
   .showcase-container {
     width: 95%;
     bottom: 54px;
+    top: 18%;  /* Más espacio arriba para el banner */
     gap: 0;
     left: 2%;
   }
@@ -783,6 +835,7 @@
     width: 100%;
     padding: 0 10px;
     scrollbar-width: none;
+    gap: 15px;  /* Más separación entre productos */
   }
   
   .showcase-grid::-webkit-scrollbar,
@@ -792,8 +845,8 @@
   
   .showcase-grid .product-card,
   .showcase-grid--scroll .product-card {
-    min-width: 240px;
-    max-width: 240px;
+    min-width: 220px;
+    max-width: 220px;
   }
 }
 
@@ -802,6 +855,7 @@
   .showcase-container {
     width: 95%;
     bottom: 60px !important;
+    top: 20%;  /* Más espacio arriba para el banner */
     gap: 0;
   }
   
@@ -813,46 +867,8 @@
   .showcase-grid,
   .showcase-grid--scroll {
     width: 100%;
-    padding: 0 5px;
-    gap: 10px;
-    scrollbar-width: none;
-  }
-  
-  .showcase-grid::-webkit-scrollbar,
-  .showcase-grid--scroll::-webkit-scrollbar {
-    display: none;
-  }
-  
-  .showcase-grid .product-card,
-  .showcase-grid--scroll .product-card {
-    min-width: 180px;
-    max-width: 180px;
-  }
-  
-  .showcase-container::before,
-  .showcase-container::after {
-    width: 50px;
-  }
-}
-
-@media (max-width: 480px) {
-  .showcase-container {
-    width: 95%;
-    bottom: 70px;
-    gap: 0;
-    left: 2%;
-  }
-  
-  /* Ocultar flechas y scrollbar en móvil pequeño */
-  .showcase-arrow {
-    display: none !important;
-  }
-  
-  .showcase-grid,
-  .showcase-grid--scroll {
-    width: 100%;
-    padding: 0 3px;
-    gap: 8px;
+    padding: 0 8px;
+    gap: 12px;  /* Más separación entre productos */
     scrollbar-width: none;
   }
   
@@ -865,6 +881,45 @@
   .showcase-grid--scroll .product-card {
     min-width: 160px;
     max-width: 160px;
+  }
+  
+  .showcase-container::before,
+  .showcase-container::after {
+    width: 50px;
+  }
+}
+
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
+  .showcase-container {
+    width: 95%;
+    bottom: 70px;
+    top: 22%;  /* Más espacio arriba para el banner */
+    gap: 0;
+    left: 2%;
+  }
+  
+  /* Ocultar flechas y scrollbar en móvil pequeño */
+  .showcase-arrow {
+    display: none !important;
+  }
+  
+  .showcase-grid,
+  .showcase-grid--scroll {
+    width: 100%;
+    padding: 0 5px;
+    gap: 10px;  /* Más separación entre productos */
+    scrollbar-width: none;
+  }
+  
+  .showcase-grid::-webkit-scrollbar,
+  .showcase-grid--scroll::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .showcase-grid .product-card,
+  .showcase-grid--scroll .product-card {
+    min-width: 140px;
+    max-width: 140px;
   }
   
   .showcase-container::before,
@@ -910,7 +965,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-description-content {
     padding: 1.5rem 1rem;
   }
@@ -992,7 +1047,7 @@
   text-decoration: underline;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-contact-info {
     gap: 1rem;
   }
@@ -1014,7 +1069,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-description-title,
   .store-location-title,
   .store-hours-title,
@@ -1035,7 +1090,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
 }
 
@@ -1162,7 +1218,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-tags-content {
     padding: 0.75rem 1rem;
   }
@@ -1219,7 +1275,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-location-content {
     padding: 1.5rem 1rem;
   }
@@ -1409,7 +1465,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-featured-section .store-header-container {
     padding: 1.5rem 1rem;
   }
@@ -1585,6 +1641,7 @@
   text-overflow: ellipsis;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
@@ -1626,6 +1683,12 @@
 .featured-product-rating .review-count {
   font-size: 11px;
   color: var(--color-text-muted);
+}
+
+.featured-product-rating .no-rating {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-style: italic;
 }
 
 /* Responsive para featured-product */
@@ -1673,7 +1736,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .featured-product {
     min-width: 160px;
     max-width: 160px;
@@ -1743,7 +1806,7 @@
 }
 
 /* Responsive para productos destacados */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .featured-slider-container {
     padding: 0 1.5rem;
     justify-content: center;
@@ -1803,7 +1866,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .featured-slider-container {
     padding: 0 0.3rem;
     justify-content: center;
@@ -1943,7 +2006,7 @@
 }
 
 /* Responsive para horarios */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .hours-grid {
     gap: 8px;
   }
@@ -1989,7 +2052,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .hours-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
@@ -2186,3 +2249,44 @@
   }
 }
 
+/* === FIX FORZADO BOTÓN VOLVER (RESPONSIVE) === */
+@media (max-width: 1024px) {
+  .store-back-btn {
+    top: 125px !important; /* AJUSTA 95–115px a gusto */
+  }
+}
+
+/* === BOTÓN VOLVER: OCULTAR AL SCROLL === */
+.store-back-btn {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.store-back-btn.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-10px);
+}
+/* === BOTÓN VOLVER: STICKY + DESAPARECE AL BAJAR === */
+.store-back-btn {
+  position: sticky !important;
+  top: 100px !important; /* punto donde se “pega” */
+  opacity: 1;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Cuando el botón ya no está en su zona */
+.store-header + * .store-back-btn {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-10px);
+}
+/* === CENTRAR SHOWCASE DE PRODUCTOS === */
+.showcase-container {
+  left: 50% !important;
+  transform: translateX(-50%);
+  max-width: 90%;
+}
+.showcase-grid,
+.showcase-grid--scroll {
+  justify-content: center;
+}

@@ -184,12 +184,12 @@ const ProductDetailModal = ({ product, onClose, onEdit, onDelete }) => {
     }
   }, [product, onDelete, onClose]);
 
-  const formatPrice = useCallback((price) => 
-    new Intl.NumberFormat('es-CO', { 
-      style: 'currency', 
-      currency: 'COP', 
+  const formatPrice = useCallback((price) => {
+    const formatted = new Intl.NumberFormat('es-CO', { 
       minimumFractionDigits: 0 
-    }).format(price), []);
+    }).format(price);
+    return `$${formatted} COP`;
+  }, []);
 
   const getStockStatus = useCallback((stock) => {
     if (stock === 0) return { text: 'Agotado', class: 'out-of-stock', color: '#dc3545' };

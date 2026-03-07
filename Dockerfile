@@ -1,52 +1,44 @@
-# Dockerfile para aplicación Next.js
-
-# Etapa 1: Dependencias
-FROM node:20-alpine AS deps
-RUN apk add --no-cache libc6-compat
-WORKDIR /app
-
-# Copiar archivos de dependencias
-COPY package.json package-lock.json* ./
-RUN npm ci --only=production
-
-# Etapa 2: Builder
+# Dockerfile (el mismo que antes)
 FROM node:20-alpine AS builder
 WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+
+# Instalar dependencias para sharp en Alpine
+RUN apk add --no-cache libc6-compat python3 make g++
+
+ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+ARG CLERK_SECRET_KEY
+
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+ENV CLERK_SECRET_KEY=${CLERK_SECRET_KEY}
+
+COPY package.json package-lock.json ./
+# Instalar todas las dependencias (incluyendo sharp)
+RUN npm ci
 COPY . .
 
-# Variables de entorno para build
-ENV NEXT_TELEMETRY_DISABLED=1
+# Ahora sí, build en modo producción
 ENV NODE_ENV=production
-
-# Construir la aplicación
 RUN npm run build
 
-# Etapa 3: Runner
 FROM node:20-alpine AS runner
 WORKDIR /app
 
+# Instalar dependencias para sharp en Alpine
+RUN apk add --no-cache libc6-compat
+
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-# Copiar archivos necesarios desde builder
 COPY --from=builder /app/public ./public
-
-# Configurar standalone output
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 USER nextjs
-
 EXPOSE 3000
-
-ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
-
 CMD ["node", "server.js"]
-```
-
-Ahora creemos el archivo `docker-compose.yml`:

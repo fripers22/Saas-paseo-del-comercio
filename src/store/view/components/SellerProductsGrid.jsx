@@ -7,8 +7,10 @@ import AddProductButton from "./AddProductButton";
 
 // Los productos ahora se reciben por props
 
-const formatPrice = (price) =>
-  price.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+const formatPrice = (price) => {
+  const formatted = price.toLocaleString("es-CO", { maximumFractionDigits: 0 });
+  return `$${formatted} COP`;
+};
 
 const ProductActions = ({ onEdit, onDelete }) => (
   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.7rem' }}>

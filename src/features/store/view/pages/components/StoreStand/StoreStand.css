@@ -299,7 +299,7 @@
 }
 
 /* ========== RESPONSIVE ========== */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
   .store-stand {
     padding: 1rem;
   }

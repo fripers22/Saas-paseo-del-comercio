@@ -23,6 +23,7 @@ export const TABLE_NAME = 'usuario';
 export const USUARIO_COLUMNS = {
   ID: 'id',
   CLERK_USER_ID: 'clerk_user_id',
+  FIREBASE_USER_ID: 'firebase_user_id',
   NOMBRE_COMPLETO: 'nombre_completo',
   EMAIL: 'email',
   TELEFONO: 'telefono',
@@ -73,14 +74,18 @@ export async function getAllUsuarios(filters = {}) {
  */
 export async function getUsuarioById(id) {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(USUARIO_COLUMNS.ID, id)
-      .single();
+      .maybeSingle();
 
-    if (error) throw error;
-    return data;
+    if (error) {
+      console.error('❌ Error al obtener usuario por ID:', error);
+      throw error;
+    }
+    
+    return data; // Retorna null si no existe
   } catch (error) {
     console.error('❌ Error al obtener usuario:', error);
     throw error;
@@ -108,6 +113,65 @@ export async function getUsuarioByClerkId(clerkUserId) {
     console.error('❌ Error al obtener usuario por Clerk ID:', error);
     throw error;
   }
+}
+
+/**
+ * Obtener usuario por Firebase ID
+ */
+export async function getUsuarioByFirebaseId(firebaseUserId) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from(TABLE_NAME)
+      .select('*')
+      .eq(USUARIO_COLUMNS.FIREBASE_USER_ID, firebaseUserId)
+      .maybeSingle();
+
+    if (error) {
+      console.error('❌ Error al obtener usuario por Firebase ID:', error);
+      throw error;
+    }
+    
+    return data; // Retorna null si no existe
+  } catch (error) {
+    console.error('❌ Error al obtener usuario por Firebase ID:', error);
+    throw error;
+  }
+}
+
+/**
+ * Obtener usuario por identificador de autenticación (Clerk/Firebase)
+ */
+export async function getUsuarioByAuthId({ clerkUserId, firebaseUserId, authUserId, authProvider } = {}) {
+  const provider = typeof authProvider === 'string' ? authProvider.toLowerCase() : null;
+
+  if (provider === 'clerk') {
+    return getUsuarioByClerkId(clerkUserId || authUserId);
+  }
+
+  if (provider === 'firebase') {
+    return getUsuarioByFirebaseId(firebaseUserId || authUserId);
+  }
+
+  // Fallback: intentar primero por IDs explícitos y luego por authUserId en ambos campos
+  if (clerkUserId) {
+    const byClerk = await getUsuarioByClerkId(clerkUserId);
+    if (byClerk) return byClerk;
+  }
+
+  if (firebaseUserId) {
+    const byFirebase = await getUsuarioByFirebaseId(firebaseUserId);
+    if (byFirebase) return byFirebase;
+  }
+
+  if (authUserId) {
+    const byClerk = await getUsuarioByClerkId(authUserId);
+    if (byClerk) return byClerk;
+
+    const byFirebase = await getUsuarioByFirebaseId(authUserId);
+    if (byFirebase) return byFirebase;
+  }
+
+  return null;
 }
 
 /**
@@ -172,6 +236,8 @@ export default {
   getAllUsuarios,
   getUsuarioById,
   getUsuarioByClerkId,
+  getUsuarioByFirebaseId,
+  getUsuarioByAuthId,
   createUsuario,
   updateUsuario,
   deleteUsuario,
@@ -179,6 +245,8 @@ export default {
   getAll: getAllUsuarios,
   getById: getUsuarioById,
   getByClerkId: getUsuarioByClerkId,
+  getByFirebaseId: getUsuarioByFirebaseId,
+  getByAuthId: getUsuarioByAuthId,
   create: createUsuario,
   update: updateUsuario,
   delete: deleteUsuario,

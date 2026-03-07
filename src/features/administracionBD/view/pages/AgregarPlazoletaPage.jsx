@@ -9,8 +9,10 @@
  * Estructura: src/features/administracionBD/view/pages/
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
+import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 
 const AgregarPlazoletaPage = () => {
   const router = useRouter();
@@ -34,6 +36,17 @@ const AgregarPlazoletaPage = () => {
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState('');
   const [message, setMessage] = useState({ type: '', text: '' });
+
+  const [plazoletas, setPlazoletas] = useState([]);
+  const [listLoading, setListLoading] = useState(false);
+  const [listError, setListError] = useState('');
+  const [editingId, setEditingId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [originalImages, setOriginalImages] = useState({
+    icono: '',
+    fondo: '',
+    productos: ''
+  });
 
   // Imágenes existentes en /assets/categories/
   const existingImages = [
@@ -81,11 +94,11 @@ const AgregarPlazoletaPage = () => {
     if (!file) return;
 
     // Validar tipo de archivo
-    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif'];
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
     if (!validTypes.includes(file.type)) {
       setMessage({ 
         type: 'error', 
-        text: '❌ Solo se permiten imágenes (JPG, PNG, WEBP, AVIF)' 
+        text: '❌ Solo se permiten imágenes (JPG, PNG, WEBP, AVIF, GIF)' 
       });
       return;
     }
@@ -127,11 +140,124 @@ const AgregarPlazoletaPage = () => {
 
   // Manejar selección de imagen existente
   const handleExistingImageChange = (e) => {
-    setSelectedExistingImage(e.target.value);
+    const value = e.target.value;
+    setSelectedExistingImage(value);
+    setProductosFondoPreview(value ? selectBestImageUrl(value, 'large') : '');
   };
 
-  // Subir imagen a Contabo S3
-  const uploadImageToContabo = async (file, tipo) => {
+  const fetchPlazoletas = async () => {
+    setListLoading(true);
+    setListError('');
+    try {
+      const response = await fetch('/api/plazoletas/get-all?include_images=true&only_active=false');
+      const result = await response.json();
+      if (!result.success) {
+        throw new Error(result.message || 'Error al obtener plazoletas');
+      }
+      setPlazoletas(result.data || []);
+    } catch (error) {
+      setListError(error.message || 'Error al obtener plazoletas');
+    } finally {
+      setListLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPlazoletas();
+  }, []);
+
+  const getPreviewUrl = (imageData, size = 'thumb') => {
+    if (!imageData) return '';
+    return selectBestImageUrl(imageData, size) || '';
+  };
+
+  const startEdit = (plazoleta) => {
+    setEditingId(plazoleta.id);
+    setFormData({
+      nombre: plazoleta.nombre || '',
+      descripcion: plazoleta.descripcion || '',
+      slug: plazoleta.slug || '',
+      tipo_ubicacion: plazoleta.tipo_ubicacion || 'plazoleta'
+    });
+
+    const iconUrl = getPreviewUrl(plazoleta.url_imagen, 'thumb');
+    const fondoUrl = getPreviewUrl(plazoleta.backgroundImage, 'large');
+    const productosUrlPreview = getPreviewUrl(plazoleta.productsBackgroundImage, 'large');
+    const productosUrlOriginal = plazoleta.productsBackgroundImage?.url_imagen || '';
+    const iconoOriginal = plazoleta.url_imagen?.url_imagen || '';
+    const fondoOriginal = plazoleta.backgroundImage?.url_imagen || '';
+
+    setIconoFile(null);
+    setFondoFile(null);
+    setProductosFondoFile(null);
+
+    setIconoPreview(iconUrl);
+    setFondoPreview(fondoUrl);
+    setOriginalImages({
+      icono: iconoOriginal,
+      fondo: fondoOriginal,
+      productos: productosUrlOriginal
+    });
+
+    if (productosUrlOriginal || productosUrlPreview) {
+      setProductosFondoSource('existing');
+      setSelectedExistingImage(productosUrlOriginal || '');
+      setProductosFondoPreview(productosUrlPreview);
+    } else {
+      setProductosFondoSource('upload');
+      setSelectedExistingImage('');
+      setProductosFondoPreview('');
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setFormData({
+      nombre: '',
+      descripcion: '',
+      slug: '',
+      tipo_ubicacion: 'plazoleta'
+    });
+    setIconoFile(null);
+    setFondoFile(null);
+    setProductosFondoFile(null);
+    setIconoPreview('');
+    setFondoPreview('');
+    setProductosFondoPreview('');
+    setProductosFondoSource('upload');
+    setSelectedExistingImage('');
+    setOriginalImages({
+      icono: '',
+      fondo: '',
+      productos: ''
+    });
+  };
+
+  const deletePlazoleta = async (plazoletaId) => {
+    const confirmed = window.confirm('Deseas eliminar esta plazoleta? Esta accion no se puede deshacer.');
+    if (!confirmed) return;
+
+    setDeletingId(plazoletaId);
+    try {
+      const response = await fetch(`/api/plazoletas/${plazoletaId}`, {
+        method: 'DELETE'
+      });
+      const result = await response.json();
+      if (!result.success) {
+        throw new Error(result.message || 'Error al eliminar plazoleta');
+      }
+      await fetchPlazoletas();
+    } catch (error) {
+      setListError(error.message || 'Error al eliminar plazoleta');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  // Subir imagen al storage activo
+  const uploadImageToStorage = async (file, tipo) => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('folder', 'plazoletas');
@@ -152,8 +278,14 @@ const AgregarPlazoletaPage = () => {
       throw new Error(result.error || `Error al subir imagen ${tipo}`);
     }
 
-    // Retornar la URL (puede venir en result.url o result.contabo.url)
-    return result.url || result.contabo?.url;
+    const urlImagen = result.url || result.storage?.url;
+    return {
+      url_imagen: urlImagen,
+      url_thumb: result.url_thumb || result.storage?.variants?.thumb?.url || null,
+      url_medium: result.url_medium || result.storage?.variants?.medium?.url || null,
+      url_large: result.url_large || result.storage?.variants?.large?.url || null,
+      variantes: result.variantes || result.storage?.variants || null
+    };
   };
 
   const handleSubmit = async (e) => {
@@ -163,51 +295,82 @@ const AgregarPlazoletaPage = () => {
     setUploadProgress('');
 
     try {
-      let iconoUrl = '';
-      let fondoUrl = '';
-      let productosFondoUrl = '';
+      const isEditing = !!editingId;
+      let iconoData = null;
+      let fondoData = null;
+      let productosFondoData = null;
 
       // PASO 1: Subir imagen del icono si existe
       if (iconoFile) {
-        setUploadProgress('📤 Subiendo icono a Contabo...');
-        iconoUrl = await uploadImageToContabo(iconoFile, 'principal');
+        setUploadProgress('📤 Subiendo icono...');
+        iconoData = await uploadImageToStorage(iconoFile, 'principal');
       }
 
       // PASO 2: Subir imagen de fondo si existe
       if (fondoFile) {
-        setUploadProgress('📤 Subiendo imagen de fondo a Contabo...');
-        fondoUrl = await uploadImageToContabo(fondoFile, 'fondo');
+        setUploadProgress('📤 Subiendo imagen de fondo...');
+        fondoData = await uploadImageToStorage(fondoFile, 'fondo');
       }
 
       // PASO 3: Gestionar imagen de fondo de productos
       if (productosFondoSource === 'upload' && productosFondoFile) {
-        setUploadProgress('📤 Subiendo imagen de productos a Contabo...');
-        productosFondoUrl = await uploadImageToContabo(productosFondoFile, 'productos_fondo');
+        setUploadProgress('📤 Subiendo imagen de productos...');
+        productosFondoData = await uploadImageToStorage(productosFondoFile, 'productos_fondo');
       } else if (productosFondoSource === 'existing' && selectedExistingImage) {
-        productosFondoUrl = selectedExistingImage;
+        const shouldUpdate = !isEditing || selectedExistingImage !== originalImages.productos;
+        if (shouldUpdate) {
+          productosFondoData = { url_imagen: selectedExistingImage };
+        }
       }
 
-      // PASO 4: Crear plazoleta con las URLs
-      setUploadProgress('💾 Guardando plazoleta en base de datos...');
-      const response = await fetch('/api/plazoletas/create', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...formData,
-          iconoUrl,
-          fondoUrl,
-          productosFondoUrl
-        })
-      });
+      // PASO 4: Crear o actualizar plazoleta con las URLs
+      setUploadProgress(isEditing ? '💾 Guardando cambios...' : '💾 Guardando plazoleta en base de datos...');
+      const payload = {
+        ...formData
+      };
+
+      if (iconoData?.url_imagen) {
+        payload.iconoData = iconoData;
+        payload.iconoUrl = iconoData.url_imagen;
+      }
+      if (fondoData?.url_imagen) {
+        payload.fondoData = fondoData;
+        payload.fondoUrl = fondoData.url_imagen;
+      }
+      if (productosFondoData?.url_imagen) {
+        payload.productosFondoData = productosFondoData;
+        payload.productosFondoUrl = productosFondoData.url_imagen;
+      }
+
+      const response = await fetch(
+        isEditing ? `/api/plazoletas/${editingId}` : '/api/plazoletas/create',
+        {
+          method: isEditing ? 'PUT' : 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload)
+        }
+      );
 
       const result = await response.json();
 
       if (result.success) {
-        setMessage({ 
-          type: 'success', 
-          text: '✅ Plazoleta creada exitosamente con imágenes!' 
+        touchImageUrlsFromData(
+          originalImages,
+          iconoData,
+          fondoData,
+          productosFondoData,
+          selectedExistingImage,
+          result,
+          plazoletas
+        );
+
+        setMessage({
+          type: 'success',
+          text: isEditing
+            ? '✅ Plazoleta actualizada exitosamente!'
+            : '✅ Plazoleta creada exitosamente con imágenes!'
         });
         
         // Resetear formulario
@@ -226,11 +389,20 @@ const AgregarPlazoletaPage = () => {
         setProductosFondoSource('upload');
         setSelectedExistingImage('');
         setUploadProgress('');
+        setEditingId(null);
+        setOriginalImages({
+          icono: '',
+          fondo: '',
+          productos: ''
+        });
 
-        // Redirigir después de 2 segundos
-        setTimeout(() => {
-          router.push('/');
-        }, 2000);
+        await fetchPlazoletas();
+        if (!isEditing) {
+          // Redirigir después de 2 segundos
+          setTimeout(() => {
+            router.push('/');
+          }, 2000);
+        }
       } else {
         setMessage({ 
           type: 'error', 
@@ -326,7 +498,7 @@ const AgregarPlazoletaPage = () => {
               <input
                 type="file"
                 id="iconoFile"
-                accept="image/jpeg,image/jpg,image/png,image/webp,image/avif"
+                accept="image/jpeg,image/jpg,image/png,image/webp,image/avif,image/gif"
                 onChange={(e) => handleFileChange(e, 'icono')}
                 style={styles.fileInput}
               />
@@ -350,7 +522,7 @@ const AgregarPlazoletaPage = () => {
               </div>
             )}
             <small style={styles.hint}>
-              Formatos: JPG, PNG, WEBP, AVIF. Máximo 5MB. Se subirá automáticamente a Contabo S3.
+              Formatos: JPG, PNG, WEBP, AVIF, GIF. Máximo 5MB. Se subirá automáticamente al almacenamiento.
             </small>
           </div>
 
@@ -361,7 +533,7 @@ const AgregarPlazoletaPage = () => {
               <input
                 type="file"
                 id="fondoFile"
-                accept="image/jpeg,image/jpg,image/png,image/webp,image/avif"
+                accept="image/jpeg,image/jpg,image/png,image/webp,image/avif,image/gif"
                 onChange={(e) => handleFileChange(e, 'fondo')}
                 style={styles.fileInput}
               />
@@ -385,7 +557,7 @@ const AgregarPlazoletaPage = () => {
               </div>
             )}
             <small style={styles.hint}>
-              Formatos: JPG, PNG, WEBP, AVIF. Máximo 5MB. Se subirá automáticamente a Contabo S3.
+              Formatos: JPG, PNG, WEBP, AVIF, GIF. Máximo 5MB. Se subirá automáticamente al almacenamiento.
             </small>
           </div>
 
@@ -426,7 +598,7 @@ const AgregarPlazoletaPage = () => {
                   <input
                     type="file"
                     id="productosFondoFile"
-                    accept="image/jpeg,image/jpg,image/png,image/webp,image/avif"
+                    accept="image/jpeg,image/jpg,image/png,image/webp,image/avif,image/gif"
                     onChange={(e) => handleFileChange(e, 'productos_fondo')}
                     style={styles.fileInput}
                   />
@@ -469,9 +641,13 @@ const AgregarPlazoletaPage = () => {
                 </select>
                 {selectedExistingImage && (
                   <div style={styles.imagePreview}>
-                    <img src={selectedExistingImage} alt="Vista previa" style={styles.previewImage} />
+                    <img
+                      src={productosFondoPreview || selectedExistingImage}
+                      alt="Vista previa"
+                      style={styles.previewImage}
+                    />
                     <span style={{ fontSize: '13px', color: '#6b7280' }}>
-                      {existingImages.find(img => img.value === selectedExistingImage)?.label}
+                      {existingImages.find(img => img.value === selectedExistingImage)?.label || 'Imagen actual'}
                     </span>
                   </div>
                 )}
@@ -504,21 +680,77 @@ const AgregarPlazoletaPage = () => {
           <div style={styles.buttonGroup}>
             <button
               type="button"
-              onClick={() => router.push('/')}
+              onClick={() => (editingId ? cancelEdit() : router.push('/'))}
               style={styles.buttonSecondary}
               disabled={loading}
             >
-              Cancelar
+              {editingId ? 'Cancelar edicion' : 'Cancelar'}
             </button>
             <button
               type="submit"
               style={styles.buttonPrimary}
               disabled={loading}
             >
-              {loading ? '⏳ Guardando...' : '💾 Crear Plazoleta'}
+              {loading ? '⏳ Guardando...' : (editingId ? '💾 Guardar cambios' : '💾 Crear Plazoleta')}
             </button>
           </div>
         </form>
+
+        {/* Listado de plazoletas */}
+        <div style={styles.listSection}>
+          <div style={styles.listHeader}>
+            <h3 style={styles.listTitle}>Plazoletas existentes</h3>
+            <button type="button" onClick={fetchPlazoletas} style={styles.refreshButton}>
+              Actualizar
+            </button>
+          </div>
+          {listError && (
+            <div style={styles.listError}>{listError}</div>
+          )}
+          {listLoading ? (
+            <div style={styles.listLoading}>Cargando plazoletas...</div>
+          ) : (
+            <div style={styles.listGrid}>
+              {plazoletas.map((plazoleta) => {
+                const iconUrl = plazoleta.url_imagen
+                  ? selectBestImageUrl(plazoleta.url_imagen, 'thumb')
+                  : '';
+                return (
+                  <div key={plazoleta.id} style={styles.listItem}>
+                    <div style={styles.listItemHeader}>
+                      <div style={styles.listItemInfo}>
+                        <div style={styles.listItemIcon}>
+                          {iconUrl ? (
+                            <img src={iconUrl} alt={plazoleta.nombre} style={styles.listItemIconImg} />
+                          ) : (
+                            <div style={styles.listItemIconPlaceholder} />
+                          )}
+                        </div>
+                        <div>
+                          <div style={styles.listItemName}>{plazoleta.nombre}</div>
+                          <div style={styles.listItemMeta}>{plazoleta.slug} | {plazoleta.tipo_ubicacion}</div>
+                        </div>
+                      </div>
+                      <div style={styles.listItemActions}>
+                        <button type="button" onClick={() => startEdit(plazoleta)} style={styles.actionButton}>
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deletePlazoleta(plazoleta.id)}
+                          style={styles.deleteButton}
+                          disabled={deletingId === plazoleta.id}
+                        >
+                          {deletingId === plazoleta.id ? 'Eliminando...' : 'Eliminar'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
         {/* Vista previa */}
         {(formData.nombre || iconoPreview) && (
@@ -629,6 +861,145 @@ const styles = {
     backgroundColor: '#fee2e2',
     color: '#991b1b',
     border: '1px solid #ef4444'
+  },
+  listSection: {
+    padding: '30px',
+    borderTop: '2px solid #e5e7eb'
+  },
+  listHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: '16px'
+  },
+  listTitle: {
+    margin: 0,
+    fontSize: '18px',
+    fontWeight: '700',
+    color: '#111827'
+  },
+  refreshButton: {
+    padding: '8px 12px',
+    borderRadius: '8px',
+    border: '1px solid #e5e7eb',
+    backgroundColor: '#ffffff',
+    cursor: 'pointer',
+    fontSize: '12px'
+  },
+  listError: {
+    padding: '10px 12px',
+    borderRadius: '8px',
+    backgroundColor: '#fee2e2',
+    color: '#b91c1c',
+    border: '1px solid #fecaca',
+    marginBottom: '12px',
+    fontSize: '13px'
+  },
+  listLoading: {
+    padding: '12px 0',
+    color: '#6b7280',
+    fontSize: '13px'
+  },
+  listGrid: {
+    display: 'grid',
+    gap: '12px'
+  },
+  listItem: {
+    border: '1px solid #e5e7eb',
+    borderRadius: '10px',
+    padding: '12px',
+    backgroundColor: '#ffffff'
+  },
+  listItemHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '12px'
+  },
+  listItemInfo: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px'
+  },
+  listItemIcon: {
+    width: '48px',
+    height: '48px',
+    borderRadius: '10px',
+    overflow: 'hidden',
+    backgroundColor: '#f3f4f6',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  listItemIconImg: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover'
+  },
+  listItemIconPlaceholder: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#e5e7eb'
+  },
+  listItemName: {
+    fontWeight: '600',
+    color: '#111827'
+  },
+  listItemMeta: {
+    fontSize: '12px',
+    color: '#6b7280'
+  },
+  listItemActions: {
+    display: 'flex',
+    gap: '8px'
+  },
+  actionButton: {
+    padding: '8px 10px',
+    borderRadius: '8px',
+    border: '1px solid #d1d5db',
+    backgroundColor: '#ffffff',
+    cursor: 'pointer',
+    fontSize: '12px'
+  },
+  deleteButton: {
+    padding: '8px 10px',
+    borderRadius: '8px',
+    border: '1px solid #ef4444',
+    backgroundColor: '#fee2e2',
+    color: '#b91c1c',
+    cursor: 'pointer',
+    fontSize: '12px'
+  },
+  editForm: {
+    marginTop: '12px',
+    paddingTop: '12px',
+    borderTop: '1px solid #e5e7eb'
+  },
+  editGrid: {
+    display: 'grid',
+    gap: '10px',
+    gridTemplateColumns: '1fr 1fr 1fr'
+  },
+  editInput: {
+    padding: '10px',
+    borderRadius: '8px',
+    border: '1px solid #e5e7eb',
+    fontSize: '13px'
+  },
+  editTextarea: {
+    width: '100%',
+    marginTop: '10px',
+    padding: '10px',
+    borderRadius: '8px',
+    border: '1px solid #e5e7eb',
+    fontSize: '13px',
+    resize: 'vertical'
+  },
+  editActions: {
+    marginTop: '10px',
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: '8px'
   },
   buttonGroup: {
     display: 'flex',

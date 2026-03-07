@@ -2,6 +2,7 @@
 import { useContactosEmpresa } from '../../context/ContactosEmpresaContext';
 import { useRedesSociales } from '../../context/RedesSocialesContext';
 import { renderSocialIcon } from '../../data/RedesSociales/socialData';
+import { toProxyUrl } from '../../utils/imageProxy';
 import { useEffect } from 'react';
 
 export function Footer() {
@@ -17,7 +18,8 @@ export function Footer() {
   // Función helper para detectar si es URL de imagen
   const isImageUrl = (url) => {
     if (!url) return false;
-    return url.startsWith('http://') || url.startsWith('https://');
+    const urlStr = typeof url === 'string' ? url : (url?.url_imagen ? String(url.url_imagen) : '');
+    return urlStr.startsWith('http://') || urlStr.startsWith('https://');
   };
 
   return (
@@ -31,17 +33,19 @@ export function Footer() {
         <div className="footer-contact">
           <h4 className="footer-section-title">Contacto</h4>
           <ul className="footer-contact-list">
-            {!isLoading && contactos.map((contacto) => (
+            {!isLoading && contactos.map((contacto) => {
+              const contactoUrlIconoStr = typeof contacto.urlIcono === 'string' ? contacto.urlIcono : (contacto.urlIcono?.url_imagen ? String(contacto.urlIcono.url_imagen) : '');
+              return (
               <li key={contacto.id} className="footer-contact-item">
                 <span className="footer-icon">
-                  {isImageUrl(contacto.urlIcono) ? (
+                  {isImageUrl(contactoUrlIconoStr) ? (
                     <img 
-                      src={contacto.urlIcono} 
+                      src={toProxyUrl(contactoUrlIconoStr)} 
                       alt={contacto.nombre}
                       style={{ width: '24px', height: '24px', objectFit: 'contain' }}
                     />
                   ) : (
-                    contacto.urlIcono
+                    contactoUrlIconoStr || contacto.nombre[0]
                   )}
                 </span>
                 {contacto.href ? (
@@ -52,7 +56,8 @@ export function Footer() {
                   <span className="footer-text">{contacto.valor}</span>
                 )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
 
@@ -61,7 +66,8 @@ export function Footer() {
           <div className="footer-social-links">
             {!isLoadingRedes && redesSociales.map((redSocial) => {
               // Si tiene urlIcono (imagen desde BD), usarla; si no, usar icono SVG del fallback
-              const iconoPersonalizado = redSocial.urlIcono && redSocial.urlIcono.startsWith('http');
+              const urlIconoStr = typeof redSocial.urlIcono === 'string' ? redSocial.urlIcono : (redSocial.urlIcono?.url_imagen ? String(redSocial.urlIcono.url_imagen) : '');
+              const iconoPersonalizado = urlIconoStr && urlIconoStr.startsWith('http');
               
               return (
                 <a 
@@ -74,7 +80,7 @@ export function Footer() {
                 >
                   {iconoPersonalizado ? (
                     <img 
-                      src={redSocial.urlIcono} 
+                      src={toProxyUrl(urlIconoStr)} 
                       alt={redSocial.nombre}
                       style={{ width: '24px', height: '24px', objectFit: 'contain' }}
                     />

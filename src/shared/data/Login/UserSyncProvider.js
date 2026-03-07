@@ -26,7 +26,14 @@ export function UserSyncProvider({ children }) {
 
   useEffect(() => {
     async function syncUser() {
+      // Validar que todo esté listo antes de sincronizar
       if (!isLoaded || !isSignedIn || !user || isSyncing) {
+        return;
+      }
+
+      // Validar que el usuario tenga ID (evita 401 durante hidratación)
+      if (!user.id) {
+        console.warn('⚠️ User ID no disponible aún');
         return;
       }
 
@@ -37,7 +44,10 @@ export function UserSyncProvider({ children }) {
         await syncUserWithDatabase(user);
         
       } catch (error) {
-        setSyncError(error.message);
+        // Solo mostrar error si no es 401 (401 es esperado en algunos casos)
+        if (error.status !== 401) {
+          setSyncError(error.message);
+        }
       } finally {
         setIsSyncing(false);
       }

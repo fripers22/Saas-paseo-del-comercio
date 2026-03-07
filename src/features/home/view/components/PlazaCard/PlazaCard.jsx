@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTheme } from "../../../../../shared/context/ThemeContext";
+import { selectBestImageUrl } from "@/components/OptimizedImage";
+import { toProxyUrl } from "@/shared/utils/imageProxy";
 // CSS importado en _app.jsx
 
 /**
  * PlazaCard - Card cuadrada minimalista para representar una plaza
  * Muestra imagen de fondo representativa de la categoría
- * Con manejo básico de errores de imagen
+ * Con soporte de variantes optimizadas (thumb/medium/large)
  */
 const PlazaCard = ({
   id,
@@ -14,6 +16,7 @@ const PlazaCard = ({
   image,
   name,
   backgroundImage,
+  isOrganization = false,
 }) => {
   const { isDark } = useTheme();
   const isClickable = onClick !== undefined;
@@ -23,7 +26,20 @@ const PlazaCard = ({
   const [isMobile, setIsMobile] = useState(false);
   const [isLoading, setIsLoading] = useState(!!image);
   const [fallbackAttempt, setFallbackAttempt] = useState(0);
-  const [currentImageSrc, setCurrentImageSrc] = useState(image || "");
+  
+  // Seleccionar mejor variante usando el sistema de optimización
+  // Para Home cards usamos 'thumb' (300px) para máxima performance
+  const optimizedImageUrl = React.useMemo(() => 
+    selectBestImageUrl(image, 'thumb'), 
+    [image]
+  );
+  
+  const optimizedBackgroundUrl = React.useMemo(() => 
+    selectBestImageUrl(backgroundImage, isOrganization ? 'thumb' : 'medium'), 
+    [backgroundImage, isOrganization]
+  );
+
+  const [currentImageSrc, setCurrentImageSrc] = useState(optimizedImageUrl || "");
 
   // Detectar si es dispositivo móvil
   useEffect(() => {
@@ -41,10 +57,11 @@ const PlazaCard = ({
 
   // Reiniciar estados cuando cambia la imagen prop
   useEffect(() => {
-    setCurrentImageSrc(image || "");
+    const newUrl = selectBestImageUrl(image, 'thumb');
+    setCurrentImageSrc(newUrl || "");
     setImageError(false);
     setFallbackAttempt(0);
-    setIsLoading(!!image);
+    setIsLoading(!!newUrl);
 
     // Limpiar timeout anterior si existe
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -53,6 +70,14 @@ const PlazaCard = ({
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, [image, name]);
+
+  useEffect(() => {
+    if (!optimizedBackgroundUrl) return;
+
+    // Precargar imagen de fondo para mejor UX
+    const img = new Image();
+    img.src = optimizedBackgroundUrl;
+  }, [optimizedBackgroundUrl, name]);
 
   // Generar posibles fallbacks para una imagen
   const getImageFallbacks = (imgUrl) => {
@@ -83,10 +108,6 @@ const PlazaCard = ({
   // Manejar error de carga de imagen con sistema de fallback
   const handleImageError = (e) => {
     const failedSrc = e.target.src;
-    console.warn(
-      `⚠️ [PLAZA CARD] Error cargando imagen para ${name}:`,
-      failedSrc
-    );
 
     setIsLoading(false); // Detener loading inmediatamente
 
@@ -96,26 +117,18 @@ const PlazaCard = ({
     if (fallbackAttempt < fallbacks.length) {
       // Intentar siguiente fallback
       const nextImage = fallbacks[fallbackAttempt];
-      console.log(
-        `🔄 [PLAZA CARD] Intentando fallback ${fallbackAttempt + 1}: ${nextImage}`
-      );
       setCurrentImageSrc(nextImage);
       setFallbackAttempt((prev) => prev + 1);
       setIsLoading(true); // Volver a mostrar loading para el siguiente intento
     } else {
       // No hay más fallbacks
-      console.error(
-        `❌ [PLAZA CARD] Se agotaron todos los intentos para ${name}`
-      );
       setImageError(true);
       setIsLoading(false);
     }
   };
 
   // Manejar carga exitosa de imagen
-  const handleImageLoad = () => {
-    console.log(`✅ [PLAZA CARD] Imagen cargada exitosamente para ${name}:`, currentImageSrc);
-    
+  const handleImageLoad = (e) => {
     // Limpiar timeout inmediatamente cuando carga
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
@@ -129,9 +142,10 @@ const PlazaCard = ({
 
   return (
     <div
-      className={`plaza-card ${className}`}
+      className={`plaza-card ${className} ${isOrganization ? 'organization-card' : ''}`}
       onClick={isClickable ? onClick : undefined}
       data-plaza-id={id}
+      data-organization={isOrganization ? "true" : "false"}
       role={isClickable ? "button" : undefined}
       tabIndex={isClickable ? 0 : -1}
       onKeyDown={
@@ -149,8 +163,8 @@ const PlazaCard = ({
         backgroundColor: isDark
           ? "rgba(26, 26, 26, 0.92)"
           : "rgba(255, 255, 255, 0.85)",
-        backgroundImage: backgroundImage
-          ? `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url(${backgroundImage})`
+        backgroundImage: optimizedBackgroundUrl
+          ? `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url(${optimizedBackgroundUrl})`
           : "none",
         backgroundSize: "cover",
         backgroundPosition: "center",
@@ -221,7 +235,7 @@ const PlazaCard = ({
         {/* Texto de la plaza - en desktop y mobile */}
         {name && (
           <div className="plaza-card-text">
-            <div className="plaza-card-subtitle">Plaza de</div>
+            <div className="plaza-card-subtitle">{isOrganization ? "Organizaci\u00f3n" : "Plaza de"}</div>
             <div className="plaza-card-title">{name}</div>
           </div>
         )}

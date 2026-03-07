@@ -72,7 +72,15 @@ const OrganizationSection = () => {
       // Verificar organización desde las tiendas del usuario
       const org = await fetchOrganizationFromAPI(dbUser?.id, clerkUser?.id);
       
-      console.log('📊 [OrganizationSection] Resultado de fetchOrganizationFromAPI:', org);
+      console.log('📊 [OrganizationSection] Respuesta fetchOrganizationFromAPI:', {
+        tieneOrg: !!org,
+        orgId: org?.id,
+        orgName: org?.name,
+        tieneLogoData: !!org?.logoData,
+        logoData: org?.logoData,
+        tieneLogoImage: !!org?.logoImage,
+        logoImage: org?.logoImage
+      });
       
       if (org) {
         console.log('✅ [OrganizationSection] Organización encontrada:');

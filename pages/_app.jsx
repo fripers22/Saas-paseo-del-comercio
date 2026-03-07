@@ -1,9 +1,11 @@
-// Importar todos los estilos globales aquí (requerido por Next.js)
+// Importar todos los estilos globales aquí (requerido por Next.js).
 import "../styles/globals.css";
 import "../styles/theme-variables.css";
 import "../src/index.css";
 import "../src/shared/styles/design-system.css"; // GTK Design System
 import "../src/shared/styles/Pagination.css";
+import "../styles/form-styles-global.css";
+import "../styles/guide-system-global.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { PlazoletasProvider } from "../src/shared/context/PlazoletasContext";
 import { ContactosEmpresaProvider } from "../src/shared/context/ContactosEmpresaContext";
@@ -23,6 +25,7 @@ import "../src/features/auth/view/pages/RegisterPage.css";
 
 // Estilos de Category
 import "../src/features/category/view/pages/CategoryPage.css";
+import "../src/features/category/view/pages/CategoryScrollbar.css"; // 🔧 Scrollbar para móvil
 import "../src/features/category/view/components/CategoryHeader/CategoryHeader.css";
 // StoresCatalog y StoreShowcase ahora usan CSS Modules (no importar aquí)
 import "../src/features/category/view/components/StoreCard/StoreCard.css";
@@ -54,7 +57,7 @@ import "../src/store/view/components/dashboard/DashboardHeader/DashboardHeader.c
 import "../src/store/view/components/dashboard/CategoryFilter/CategoryFilter.css";
 // 🎯 NUEVO: Header responsivo del dashboard
 import "../src/store/view/components/DashboardResponsiveHeader.css";
-
+import "../src/features/organization/view/pages/OrganizationPage.module.css";
 // 🔥 NUEVO: Estilos de CreateProduct - IMPORTARLOS AQUÍ
 import "../src/features/store/view/pages/CreateProductPage.module.css";
 
@@ -66,7 +69,7 @@ import "../src/shared/styles/Pagination.css";
 import "../src/store/view/components/CreateProductModal.css";
 
 // 🆕 ESTILOS DE PRODUCTS MODAL (NUEVO FEATURE)
-// ProductDetailModal y ProductModal ahora usan CSS Modules (no importar aquí)
+import "../src/features/products/view/components/ProductDetailModal/ProductDetailModal.css";
 import "../src/features/products/view/components/ProductGallery/ProductGallery.css";
 import "../src/features/products/view/components/ProductInfo/ProductInfo.css";
 
@@ -92,6 +95,7 @@ import LoadingTransition from "../src/features/shared/components/LoadingTransiti
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { useTheme } from "../src/shared/context/ThemeContext";
+import Head from "next/head";
 
 // Importar manejador de errores seguro para Clerk
 import { installSafeClerkInterceptor } from "../src/shared/utils/clerk-error-handler-safe";
@@ -101,6 +105,9 @@ function AppContent({ Component, pageProps }) {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { isDark } = useTheme();
+  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://paseodelcomercio.com").replace(/\/$/, "");
+  const cleanPath = (router.asPath || "/").split("?")[0];
+  const canonicalUrl = cleanPath === "/" ? siteUrl : `${siteUrl}${cleanPath}`;
 
   useEffect(() => {
     const handleStart = () => setIsLoading(true);
@@ -119,6 +126,17 @@ function AppContent({ Component, pageProps }) {
 
   return (
     <>
+      <Head>
+        <title>Paseo del Comercio</title>
+        <meta name="description" content="Centro comercial virtual 24/7 que conecta clientes con productos y tiendas en Santander." />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Paseo del Comercio" />
+        <meta property="og:title" content="Paseo del Comercio" />
+        <meta property="og:description" content="Centro comercial virtual 24/7 que conecta clientes con productos y tiendas en Santander." />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="canonical" href={canonicalUrl} />
+      </Head>
       <LoadingTransition isVisible={isLoading} isDark={isDark} />
       <Component {...pageProps} />
     </>
@@ -144,8 +162,6 @@ function MyApp({ Component, pageProps }) {
     <ClerkProvider
       localization={esES}
       publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
-      signInUrl="/login"
-      signUpUrl="/registro"
       afterSignOutUrl="/"
       {...pageProps}
     >

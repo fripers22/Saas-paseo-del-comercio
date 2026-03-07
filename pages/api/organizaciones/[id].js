@@ -17,6 +17,8 @@ import organizacionService from "../../../backend/supabase/services/organizacion
 import * as MiembroOrganizacionModel from '../../../backend/supabase/models/organizacion/MiembroOrganizacion.model.js';
 import * as NotificacionModel from '../../../backend/supabase/models/notificacion/Notificacion.model.js';
 import * as UsuarioModel from '../../../backend/supabase/models/usuario/Usuario.model.js';
+import { invalidateOrganizacionesCache } from '../../../backend/node-cache/dataCache.js';
+import { invalidateImages } from '../../../backend/cache/imageStorageCache.js';
 
 /**
  * Handler principal de la API
@@ -188,7 +190,34 @@ function transformarParaFrontend(organizacion, imagenes, nombreAnfitrion = 'No e
     },
   ];
 
-  return {
+  // 🆕 Preparar objeto de logo con todas las variantes
+  const logoObject = logo ? {
+    url_imagen: logo.url_imagen || "/assets/StoreLogos/default-logo.svg",
+    url_thumb: logo.url_thumb || null,
+    url_medium: logo.url_medium || null,
+    url_large: logo.url_large || null,
+    variantes: logo.variantes || null,
+    alt: logo.alt || `Logo de ${organizacion.nombre || "organización"}`
+  } : null;
+  
+  console.log('🏷️ [transformarParaFrontend API] logoObject:', logoObject ? {
+    url_imagen: logoObject.url_imagen?.substring(0, 80),
+    url_thumb: logoObject.url_thumb ? 'SÍ' : 'NO',
+    url_medium: logoObject.url_medium ? 'SÍ' : 'NO',
+    url_large: logoObject.url_large ? 'SÍ' : 'NO'
+  } : 'NULL');
+
+  // 🆕 Preparar objeto de banner con todas las variantes
+  const bannerObject = banner ? {
+    url_imagen: banner.url_imagen || "/assets/backgrounds/default-banner.jpg",
+    url_thumb: banner.url_thumb || null,
+    url_medium: banner.url_medium || null,
+    url_large: banner.url_large || null,
+    variantes: banner.variantes || null,
+    alt: banner.alt || `Banner de ${organizacion.nombre || "organización"}`
+  } : null;
+
+  const resultado = {
     id: organizacion.id.toString(),
     nombre: organizacion.nombre || "Organización sin nombre",
     name: organizacion.nombre || "Organización sin nombre",
@@ -197,8 +226,12 @@ function transformarParaFrontend(organizacion, imagenes, nombreAnfitrion = 'No e
     tipo: tipoMap[organizacion.tipo] || organizacion.tipo || "Otro",
     type: tipoMap[organizacion.tipo] || organizacion.tipo || "Otro",
     tipo_original: organizacion.tipo, // Valor original de la BD para edición
-    banner: banner?.url_imagen || "/assets/backgrounds/default-banner.jpg",
-    logo: logo?.url_imagen || "/assets/StoreLogos/default-logo.svg",
+    // 🆕 URLs simples para compatibilidad (fallback a la URL principal)
+    banner: bannerObject?.url_imagen || "/assets/backgrounds/default-banner.jpg",
+    logo: logoObject?.url_imagen || "/assets/StoreLogos/default-logo.svg",
+    // 🆕 Objetos completos con variantes para optimización
+    bannerData: bannerObject,
+    logoData: logoObject,
     socialMedia: redesSociales,
     nombre_anfitrion: nombreAnfitrion,
     email_anfitrion: organizacion.email_anfitrion || "contacto@organizacion.com",
@@ -220,6 +253,20 @@ function transformarParaFrontend(organizacion, imagenes, nombreAnfitrion = 'No e
       rating: 4.5,
     },
   };
+  
+  console.log('✅ [GET /api/organizaciones/:id] Respuesta transformada:', {
+    id: resultado.id,
+    nombre: resultado.nombre,
+    tieneLogoData: !!resultado.logoData,
+    logoData: resultado.logoData ? {
+      url_imagen: resultado.logoData.url_imagen?.substring(0, 80),
+      url_thumb: resultado.logoData.url_thumb ? 'SÍ' : 'NO',
+      url_medium: resultado.logoData.url_medium ? 'SÍ' : 'NO',
+      url_large: resultado.logoData.url_large ? 'SÍ' : 'NO'
+    } : 'NULL'
+  });
+  
+  return resultado;
 }
 
 /**
@@ -332,6 +379,28 @@ async function handlePut(req, res) {
         organizacionId,
         updates,
       );
+
+    // Invalidar cache de organizaciones después de actualizar
+    invalidateOrganizacionesCache();
+    
+    // ✅ Invalidar cache de imágenes (si hay imágenes en updates)
+    if (organizacionActualizada) {
+      const imagenesToInvalidate = [];
+      if (organizacionActualizada.logoData?.url_imagen) {
+        imagenesToInvalidate.push(organizacionActualizada.logoData.url_imagen);
+      }
+      if (organizacionActualizada.bannerData?.url_imagen) {
+        imagenesToInvalidate.push(organizacionActualizada.bannerData.url_imagen);
+      }
+      
+      if (imagenesToInvalidate.length > 0) {
+        try {
+          invalidateImages(imagenesToInvalidate);
+        } catch (cacheError) {
+          console.warn('[ORGANIZACIONES UPDATE] Advertencia invalidando cache de imágenes:', cacheError.message);
+        }
+      }
+    }
 
     // Respuesta exitosa
     return res.status(200).json({
@@ -506,6 +575,23 @@ async function handleDelete(req, res) {
     }
 
     console.log('✅ [DELETE] Organización eliminada exitosamente');
+
+    // Invalidar cache de organizaciones después de eliminar
+    invalidateOrganizacionesCache();
+
+    // ✅ Invalidar cache de imágenes de la organización eliminada
+    try {
+      const imagesToInvalidate = [];
+      if (orgData?.logo_url) imagesToInvalidate.push(orgData.logo_url);
+      if (orgData?.banner_url) imagesToInvalidate.push(orgData.banner_url);
+      
+      if (imagesToInvalidate.length > 0) {
+        invalidateImages(imagesToInvalidate);
+        console.log(`✅ [CACHE INVALIDATE] ${imagesToInvalidate.length} imágenes de organización invalidadas`);
+      }
+    } catch (error) {
+      console.warn('[ORGANIZACIONES DELETE] Advertencia invalidando imágenes:', error.message);
+    }
 
     // Respuesta exitosa
     return res.status(200).json({

@@ -10,6 +10,7 @@ import SecurityModal from '../../../features/store/view/pages/components/modals/
 import SuccessModal from '../../../features/store/view/pages/components/modals/SuccessModal';
 import ClearFormModal from '../../../features/store/view/pages/components/modals/ClearFormModal';
 import ErrorModal from '../../../features/store/view/pages/components/modals/ErrorModal';
+import { toProxyUrl } from '../../../shared/utils/imageProxy';
 import {
   productCategories,
   productStatusOptions,
@@ -159,13 +160,23 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
   const [showGuides, setShowGuides] = useState(true);
   const [isGuideSwitchPulsing, setIsGuideSwitchPulsing] = useState(false);
   const [showGuideHint, setShowGuideHint] = useState(false);
+  const [showImageWarning, setShowImageWarning] = useState(false);
+  const [imageWarningMessage, setImageWarningMessage] = useState('');
   const guideHintTimeoutRef = useRef(null);
 
   useEffect(() => {
     if (editMode) {
-      
+      console.log('🔧 [Modal] Modo edición activado');
+      console.log('📦 [Modal] initialProduct:', initialProduct);
+      console.log('🖼️ [Modal] imagePreviews actual:', imagePreviews);
     }
   }, [editMode, initialProduct]);
+  
+  // Log cuando cambian las imágenes
+  useEffect(() => {
+    console.log('📸 [Modal] imagePreviews actualizado:', imagePreviews);
+    console.log('📸 [Modal] Tipos:', imagePreviews?.map(img => typeof img));
+  }, [imagePreviews]);
 
   const clearGuideHintTimeout = useCallback(() => {
     if (guideHintTimeoutRef.current) {
@@ -355,22 +366,31 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === 'Escape' && isOpen) {
+        clearForm();
         onClose();
       }
     };
     
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, clearForm]);
 
   // Manejar cuando el producto se crea exitosamente
   useEffect(() => {
     if (showSuccessModal && onProductCreated) {
       onProductCreated();
       setShowSuccessModal(false);
+      clearForm();
       onClose();
     }
-  }, [showSuccessModal, onProductCreated, onClose, setShowSuccessModal]);
+  }, [showSuccessModal, onProductCreated, onClose, setShowSuccessModal, clearForm]);
+
+  // Limpiar formulario cuando el modal se cierra
+  useEffect(() => {
+    if (!isOpen && !editMode) {
+      clearForm();
+    }
+  }, [isOpen, editMode, clearForm]);
 
   if (!isOpen) return null;
 
@@ -555,7 +575,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                   {!fieldErrors.precio_base && (
                     <small className="form-help">
                       {productData.precio_base
-                        ? `$${parseInt(productData.precio_base || '0', 10).toLocaleString('es-CO')}`
+                        ? `$${parseInt(productData.precio_base || '0', 10).toLocaleString('es-CO')} COP`
                         : 'Ingresa el precio base'}
                       {` • Máx. ${LIMITS?.PRICE?.maxDigits || 12} dígitos`}
                     </small>
@@ -616,31 +636,70 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                 <input
                   type="file"
                   id="images"
-                  accept="image/*"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                   multiple
                   onChange={handleImageUpload}
                   disabled={imagePreviews.length >= 5}
                   className={fieldErrors.images ? 'input-error' : ''}
                 />
                 {fieldErrors.images && (
-                  <small className="error-text">{fieldErrors.images}</small>
+                  <div className="image-validation-error-container">
+                    <div className="image-validation-error-content">
+                      {fieldErrors.images}
+                    </div>
+                  </div>
                 )}
               </div>
 
               {imagePreviews.length > 0 && (
                 <div className="image-previews">
-                  {imagePreviews.map((preview, index) => (
-                    <div key={index} className="image-preview">
-                      <img src={preview} alt={`Preview ${index + 1}`} />
-                      <button
-                        type="button"
-                        onClick={() => removeImage(index)}
-                        className="remove-image-btn"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  ))}
+                  {imagePreviews.map((preview, index) => {
+                    // Ya viene con proxy URL desde useProductForm, pero por seguridad verificar
+                    const imageUrl = toProxyUrl(preview);
+                    
+                    console.log(`🖼️ [Modal] Preview ${index}:`, imageUrl);
+                    console.log(`🔍 [Modal] Preview ${index} original:`, preview);
+                    
+                    return (
+                      <div key={index} className="image-preview">
+                        {imageUrl ? (
+                          <img 
+                            src={imageUrl} 
+                            alt={`Preview ${index + 1}`}
+                            onError={(e) => {
+                              console.error(`❌ [Modal] Error cargando imagen ${index}:`, imageUrl);
+                              e.target.style.display = 'none';
+                              const errorDiv = document.createElement('div');
+                              errorDiv.className = 'image-error-placeholder';
+                              errorDiv.textContent = '⚠️ Error al cargar';
+                              errorDiv.style.cssText = 'display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: #f3f4f6; color: #6b7280; font-size: 14px;';
+                              e.target.parentElement.appendChild(errorDiv);
+                            }}
+                          />
+                        ) : (
+                          <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '100%',
+                            height: '100%',
+                            background: '#f3f4f6',
+                            color: '#6b7280',
+                            fontSize: '14px'
+                          }}>
+                            ⚠️ URL inválida
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index)}
+                          className="remove-image-btn"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -892,9 +951,14 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
 
             {/* Botones de acción */}
             <div className="form-actions">
+              {/* Botón invisible para equilibrio visual (móviles) */}
+              <span className="btn-spacer" aria-hidden="true"></span>
               <button 
                 type="button" 
-                onClick={onClose}
+                onClick={() => {
+                  clearForm();
+                  onClose();
+                }}
                 className="btn-cancel"
               >
                 Cancelar

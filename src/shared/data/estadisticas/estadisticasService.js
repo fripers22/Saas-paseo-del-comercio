@@ -25,7 +25,9 @@ export async function getEstadisticasTienda(tiendaId, filtros = {}) {
       periodo: filtros.periodo || '30d'
     });
 
-    const response = await fetch(`/api/estadisticas/tienda?${params}`);
+    const response = await fetch(`/api/estadisticas/tienda?${params}`, {
+      credentials: 'include'
+    });
     const data = await response.json();
 
     if (!data.success) {
@@ -54,7 +56,9 @@ export async function getProductosMasVistos(tiendaId, opciones = {}) {
       limit: opciones.limit || 10
     });
 
-    const response = await fetch(`/api/estadisticas/productos/top?${params}`);
+    const response = await fetch(`/api/estadisticas/productos/top?${params}`, {
+      credentials: 'include'
+    });
     
     if (!response.ok) {
       const error = new Error(`Error HTTP: ${response.status}`);
@@ -97,7 +101,9 @@ export async function getProductosMasContactados(tiendaId, opciones = {}) {
       limit: opciones.limit || 10
     });
 
-    const response = await fetch(`/api/estadisticas/productos/top?${params}`);
+    const response = await fetch(`/api/estadisticas/productos/top?${params}`, {
+      credentials: 'include'
+    });
     
     if (!response.ok) {
       const error = new Error(`Error HTTP: ${response.status}`);
@@ -140,7 +146,9 @@ export async function getProductosMasCompartidos(tiendaId, opciones = {}) {
       limit: opciones.limit || 10
     });
 
-    const response = await fetch(`/api/estadisticas/productos/top?${params}`);
+    const response = await fetch(`/api/estadisticas/productos/top?${params}`, {
+      credentials: 'include'
+    });
     
     if (!response.ok) {
       const error = new Error(`Error HTTP: ${response.status}`);
@@ -179,6 +187,7 @@ export async function getDatosGraficoActividad(tiendaId, periodo = '30d') {
   try {
     const response = await fetch(`/api/estadisticas/grafico/actividad`, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tienda_id: tiendaId, periodo })
     });
@@ -205,6 +214,29 @@ export async function getDatosGraficoActividad(tiendaId, periodo = '30d') {
  * @param {number} opciones.producto_id - Filtrar por producto (opcional)
  * @returns {Promise<Array>} Estadísticas por día
  */
+async function fetchConReintentoAuth(url, options = {}, maxRetries = 1) {
+  let ultimoResponse = null;
+
+  for (let intento = 0; intento <= maxRetries; intento++) {
+    const response = await fetch(url, {
+      credentials: 'include',
+      ...options,
+    });
+
+    ultimoResponse = response;
+
+    if (response.status !== 401) {
+      return response;
+    }
+
+    if (intento < maxRetries) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+  }
+
+  return ultimoResponse;
+}
+
 export async function getEstadisticasPorRango(tiendaId, opciones = {}) {
   try {
     // Convertir fechas a strings si son objetos Date
@@ -226,20 +258,18 @@ export async function getEstadisticasPorRango(tiendaId, opciones = {}) {
       params.append('producto_id', opciones.producto_id);
     }
 
-    const response = await fetch(`/api/estadisticas/historico?${params}`);
+    const response = await fetchConReintentoAuth(`/api/estadisticas/historico?${params}`, {}, 1);
     
     if (!response.ok) {
-      const error = new Error(`Error HTTP: ${response.status}`);
-      error.status = response.status;
-      throw error;
+      console.warn(`⚠️ [getEstadisticasPorRango] Error HTTP ${response.status} - retornando []`);
+      return [];
     }
     
     const data = await response.json();
 
     if (!data.success) {
-      const error = new Error(data.error || 'Error al obtener histórico');
-      error.status = response.status;
-      throw error;
+      console.warn(`⚠️ [getEstadisticasPorRango] API error: ${data.error || 'sin detalle'} - retornando []`);
+      return [];
     }
 
     return data.data;
@@ -459,11 +489,10 @@ function formatFecha(fecha) {
     return fecha;
   }
   
-  // Si es un objeto Date, formatearlo
-  const year = fecha.getFullYear();
-  const month = String(fecha.getMonth() + 1).padStart(2, '0');
-  const day = String(fecha.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  // Si es un objeto Date, usar UTC para evitar problemas de zona horaria
+  // toISOString() retorna formato UTC (YYYY-MM-DDTHH:MM:SS.sssZ)
+  // split('T')[0] extrae solo la parte de la fecha
+  return fecha.toISOString().split('T')[0];
 }
 
 /**
@@ -553,7 +582,9 @@ export async function getKPIsPrincipales(tiendaId, periodo = '30d', fechas = nul
       params.set('fechaFin', fechas.fin);
     }
 
-    const response = await fetch(`/api/estadisticas/kpis?${params}`);
+    const response = await fetch(`/api/estadisticas/kpis?${params}`, {
+      credentials: 'include'
+    });
     
     if (!response.ok) {
       console.warn('⚠️ [getKPIsPrincipales] Error HTTP:', response.status, '- Retornando KPIs vacíos');
@@ -561,19 +592,23 @@ export async function getKPIsPrincipales(tiendaId, periodo = '30d', fechas = nul
     }
     
     const data = await response.json();
+    
+    console.log('📊 [getKPIsPrincipales] Respuesta del API:', data);
 
     if (!data.success) {
       console.warn('⚠️ [getKPIsPrincipales] API error:', data.error, '- Retornando KPIs vacíos');
       return getKPIsVacios();
     }
 
-    // La API retorna data.data como array con un objeto: [{total_visualizaciones: ..., total_clicks_whatsapp: ...}]
-    // Necesitamos transformarlo al formato esperado por el componente
+    // La API retorna data.data como objeto: {total_visualizaciones: ..., total_clicks_whatsapp: ...}
+    // Puede ser array o objeto dependiendo de la fuente (RPC o fallback)
     const rawData = Array.isArray(data.data) ? data.data[0] : data.data;
+    
+    console.log('📊 [getKPIsPrincipales] rawData:', rawData);
     
     // Si no hay datos, retornar KPIs vacíos
     if (!rawData) {
-      console.warn('⚠️ [getKPIsPrincipales] Sin datos - Retornando KPIs vacíos');
+      console.warn('⚠️ [getKPIsPrincipales] Sin datos (rawData es null/undefined) - Retornando KPIs vacíos');
       return getKPIsVacios();
     }
     
@@ -583,6 +618,8 @@ export async function getKPIsPrincipales(tiendaId, periodo = '30d', fechas = nul
     const tasaContacto = visualizaciones > 0
       ? ((contactos / visualizaciones) * 100).toFixed(2)
       : 0;
+
+    console.log('📊 [getKPIsPrincipales] KPIs calculados:', { visualizaciones, contactos, tasaContacto });
 
     // Transformar al formato esperado por el componente
     return [

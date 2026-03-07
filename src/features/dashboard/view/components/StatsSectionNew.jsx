@@ -34,11 +34,15 @@ import {
 } from '@/shared/data/estadisticas/estadisticasService';
 
 export default function StatsSectionNew() {
-  const { user } = useUser();
+  const { user, isLoaded, isSignedIn } = useUser();
+  const userId = user?.id;
   const router = useRouter();
   const { isDark, toggleTheme } = useTheme();
   const [loading, setLoading] = useState(true);
   const [tiendaId, setTiendaId] = useState(null);
+  const [resolviendoTienda, setResolviendoTienda] = useState(true);
+  const [sinTiendaConfirmada, setSinTiendaConfirmada] = useState(false);
+  const [errorResolucionTienda, setErrorResolucionTienda] = useState('');
   
   // Estados para modales de error
   const [errorModal, setErrorModal] = useState({
@@ -62,11 +66,42 @@ export default function StatsSectionNew() {
   const [productosMasCompartidos, setProductosMasCompartidos] = useState([]);
   const [comparativa, setComparativa] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
+  const [isTabletOrMobile, setIsTabletOrMobile] = useState(false); // Para modal fullscreen
+
+  const verificarSesionServidor = async () => {
+    const intentosMaximos = 4;
+
+    for (let intento = 1; intento <= intentosMaximos; intento++) {
+      try {
+        const response = await fetch('/api/usuarios/sync', {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store'
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.ok && (data?.authenticated === true || data?.success === true)) {
+          return true;
+        }
+      } catch (error) {
+        console.warn(`[StatsSectionNew] Intento ${intento}/${intentosMaximos} verificando sesión falló:`, error.message);
+      }
+
+      if (intento < intentosMaximos) {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+    }
+
+    return false;
+  };
 
   // Detectar tamaño de pantalla
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth <= 768);
+      // Incluir tablets (hasta 1024px) para modal fullscreen de notificaciones
+      setIsTabletOrMobile(window.innerWidth < 1024);
     };
     
     checkMobile();
@@ -77,37 +112,123 @@ export default function StatsSectionNew() {
   // Detectar ID de tienda del usuario desde la BD
   useEffect(() => {
     const fetchTiendaId = async () => {
-      if (!user?.id) return;
+      if (!isLoaded) return;
+
+      if (tiendaId) {
+        setResolviendoTienda(false);
+        return;
+      }
+
+      if (sinTiendaConfirmada) {
+        setResolviendoTienda(false);
+        return;
+      }
+
+      if (!isSignedIn) {
+        setResolviendoTienda(false);
+        setSinTiendaConfirmada(false);
+        setErrorResolucionTienda('Debes iniciar sesión para acceder a estadísticas.');
+        mostrarError(
+          '🔒 Sesión no iniciada',
+          'Debes iniciar sesión para acceder a estadísticas.',
+          'warning'
+        );
+        return;
+      }
+
+      if (!userId) {
+        console.log('⚠️ [StatsSectionNew] No user ID disponible');
+        setResolviendoTienda(false);
+        setErrorResolucionTienda('No pudimos validar tu sesión en este momento. Intenta recargar la página.');
+        return;
+      }
+
+      setResolviendoTienda(true);
+      setErrorResolucionTienda('');
+
+      const sesionLista = await verificarSesionServidor();
+      if (!sesionLista) {
+        console.warn('⚠️ [StatsSectionNew] Sesión aún no lista en servidor');
+
+        setResolviendoTienda(false);
+        setSinTiendaConfirmada(false);
+        setErrorResolucionTienda('No fue posible validar tu sesión en el servidor. Reintenta en unos segundos.');
+
+        mostrarError(
+          '⏳ Inicializando sesión',
+          'Tu sesión aún se está sincronizando con el servidor. Intenta de nuevo en unos segundos.',
+          'info'
+        );
+        return;
+      }
       
       try {
+        setSinTiendaConfirmada(false);
+
         // Primero intentar desde metadata de Clerk
         const storeIdFromMetadata = user?.publicMetadata?.storeId || user?.unsafeMetadata?.storeId;
         if (storeIdFromMetadata) {
+          console.log(`✅ [StatsSectionNew] StoreID encontrado en Clerk metadata: ${storeIdFromMetadata}`);
           setTiendaId(storeIdFromMetadata);
+          setResolviendoTienda(false);
+          setErrorResolucionTienda('');
           return;
         }
         
         // Si no está en metadata, consultar desde la BD
-        const response = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
+        console.log(`🔍 [StatsSectionNew] Buscando tienda para clerkUserId: ${userId}`);
+        const response = await fetch(`/api/tiendas/by-user?clerkUserId=${userId}`);
+        
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          console.error(`❌ [StatsSectionNew] Error al obtener tienda: ${response.status}`, errorData);
+          mostrarError(
+            '❌ Error al obtener tienda',
+            `No se pudo obtener la tienda (Error ${response.status}). ${errorData.message || ''}`
+          );
+          return;
+        }
+        
         const data = await response.json();
         
         if (data.success && data.data && data.data.length > 0) {
+          console.log(`✅ [StatsSectionNew] Tienda encontrada: ${data.data[0].id}`);
           setTiendaId(data.data[0].id);
+          setResolviendoTienda(false);
+          setSinTiendaConfirmada(false);
+          setErrorResolucionTienda('');
+        } else {
+          console.log(`⚠️ [StatsSectionNew] Usuario sin tiendas registradas`);
+          setResolviendoTienda(false);
+          setSinTiendaConfirmada(true);
+          setErrorResolucionTienda('');
+          mostrarError(
+            'ℹ️ Sin tienda',
+            'No se encontró una tienda asociada a tu cuenta. Crea una tienda para ver estadísticas.',
+            'info'
+          );
         }
       } catch (error) {
-        console.error('❌ Error al obtener tienda del usuario:', error);
+        console.error('❌ [StatsSectionNew] Error al obtener tienda del usuario:', error);
+        setResolviendoTienda(false);
+        setSinTiendaConfirmada(false);
+        setErrorResolucionTienda(`No se pudo cargar la información de tu tienda: ${error.message}`);
+        mostrarError(
+          '❌ Error al cargar datos',
+          `No se pudo cargar la información: ${error.message}`
+        );
       }
     };
     
     fetchTiendaId();
-  }, [user]);
+  }, [userId, isLoaded, isSignedIn, tiendaId, sinTiendaConfirmada]);
 
   // Cargar datos cuando cambian filtros o tienda
   useEffect(() => {
-    if (tiendaId) {
+    if (isLoaded && isSignedIn && tiendaId) {
       cargarEstadisticas();
     }
-  }, [tiendaId, periodo, fechaInicio, fechaFin]);
+  }, [tiendaId, periodo, fechaInicio, fechaFin, isLoaded, isSignedIn]);
 
   /**
    * Mostrar modal de error
@@ -230,10 +351,30 @@ export default function StatsSectionNew() {
     return `${dia} ${mes}`;
   };
 
-  if (!tiendaId) {
+  if (resolviendoTienda) {
+    return (
+      <div style={styles.loading}>
+        <div style={styles.spinner}></div>
+        <p style={{ color: isDark ? '#a0a0a0' : '#6b7280' }}>Validando sesión y tienda...</p>
+      </div>
+    );
+  }
+
+  if (!tiendaId && sinTiendaConfirmada) {
     return (
       <div style={styles.emptyState}>
         <p>⚠️ No se encontró una tienda asociada a tu cuenta</p>
+      </div>
+    );
+  }
+
+  if (!tiendaId) {
+    return (
+      <div style={styles.loading}>
+        {errorResolucionTienda ? null : <div style={styles.spinner}></div>}
+        <p style={{ color: isDark ? '#a0a0a0' : '#6b7280' }}>
+          {errorResolucionTienda || 'Preparando estadísticas...'}
+        </p>
       </div>
     );
   }
@@ -260,7 +401,7 @@ export default function StatsSectionNew() {
           >
             {isDark ? <IconSun size={20} /> : <IconMoon size={20} />}
           </button>
-          <NotificationBell />
+          <NotificationBell useFullscreenModal={isTabletOrMobile} />
         </div>
 
         {/* Filtros */}

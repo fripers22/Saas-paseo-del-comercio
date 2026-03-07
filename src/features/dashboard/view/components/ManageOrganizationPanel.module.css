@@ -57,8 +57,8 @@
 }
 
 .org-logo-container {
-  width: 220px;
-  height: 220px;
+  width: 160px;
+  height: 160px;
   border-radius: 50%;
   overflow: hidden;
   border: 3px solid var(--shein-border, #e5e7eb);
@@ -79,7 +79,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 4rem;
+  font-size: 2rem;
   background: linear-gradient(135deg, var(--shein-primary-light, #fee2e2) 0%, var(--shein-bg-light, #f9fafb) 100%);
 }
 
@@ -787,7 +787,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .stores-grid {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 1rem;
@@ -925,7 +925,7 @@
 }
 
 /* === RESPONSIVE === */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
   .org-header {
     grid-template-columns: auto 1fr;
     grid-template-rows: auto auto;
@@ -937,7 +937,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .manage-panel {
     padding: 0.5rem;
   }
@@ -951,8 +951,8 @@
 
   .org-logo-container {
     margin: 0 auto;
-    width: 80px;
-    height: 80px;
+    width: 120px;
+    height: 120px;
   }
 
   .org-logo-placeholder {
@@ -1149,8 +1149,8 @@
   }
   
   .org-logo-container {
-    width: 120px;
-    height: 120px;
+    width: 140px;
+    height: 140px;
   }
   
   .org-title-section {

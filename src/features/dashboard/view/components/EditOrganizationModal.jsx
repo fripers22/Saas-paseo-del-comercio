@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Select from 'react-select';
+import { selectBestImageUrl } from '@/components/OptimizedImage';
+import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import { 
   getOrganization, 
   updateOrganization, 
@@ -25,7 +27,7 @@ import styles from './EditOrganizationModal.module.css';
  * EditOrganizationModal - Modal para editar organización existente
  * Usa datos centralizados de @/shared/data/CrearOrganizacion/organizationFormData
  */
-const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoUrl }) => {
+const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoData }) => {
   const { isDark } = useTheme();
   const [formData, setFormData] = useState({
     nombre: '',
@@ -315,11 +317,11 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoU
         descripcion: organization.descripcion || '',
         logo: null
       });
-      setLogoPreview(logoUrl || null);
+      setLogoPreview(logoData ? selectBestImageUrl(logoData, 'thumb') : null);
       setErrors({});
       setIsLoading(false);
     }
-  }, [isOpen, organization, logoUrl]);
+  }, [isOpen, organization, logoData]);
 
   // Cerrar con Escape
   useEffect(() => {
@@ -423,6 +425,8 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoU
       if (!result.success) {
         throw new Error(result.message || 'Error al actualizar organización');
       }
+
+      touchImageUrlsFromData(organization, result, logoData);
       
       // 2. Actualizar logo si se cambió
       if (formData.logo) {
@@ -442,6 +446,8 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoU
           // No fallar la operación completa, solo advertir
           throw new Error(logoResult.message || logoResult.error || 'Error al subir logo');
         }
+
+        touchImageUrlsFromData(logoResult, formData.logo, logoPreview);
       }
       
       // Notificar éxito
