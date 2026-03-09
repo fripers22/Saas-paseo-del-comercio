@@ -1,15 +1,6 @@
 # paseo-del-comercio
 Centro comercial virtual 24/7 que conecta clientes con los productos de los propietarios de tiendas. Este repositorio contiene el desarrollo de la plataforma para facilitar la visualización de productos y la interacción entre usuarios y comerciantes.
 
-# '[HU-XXX] EJEMPLO HISTORIAS DE USUARIO '
-
-## 📖 Historia de Usuario
-
-Como 
-Quiero
-Para
-
-
 
 
 ## 🔁 Flujo Esperado
@@ -498,6 +489,7 @@ git stash apply stash@{0}
 ```
 
 
+
 # Comandos necesarios para ejecutar sobre docker
 
 Tener instalado docker y docker-compose:
@@ -567,3 +559,4 @@ sudo ./docker-commands.sh build
 
 
 Si todos los comandos anteriores ejecutan sin problemas *Ya se puede subir al repositorio* o hacer *push a la rama*
+>>>>>>> e94f19a2bce704bb8d5b30dc79b2e4cc179d58e4
