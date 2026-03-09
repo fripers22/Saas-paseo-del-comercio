@@ -1,0 +1,106 @@
+/* Eliminar todos los scrolls en el contenedor de la home */
+:global(body.home-page) {
+  overflow: hidden !important;
+}
+
+/* Animación de transición hacia abajo - Cards saliendo (Piso 1 → Piso 2) */
+@keyframes slideDown {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(80px);
+  }
+}
+
+/* Animación de transición hacia arriba - Cards entrando (Piso 1 ← Piso 2) */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(-80px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animación de transición hacia arriba - Cards saliendo (Piso 2 → Piso 1) */
+@keyframes slideUpOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-80px);
+  }
+}
+
+/* Animación de transición hacia abajo - Cards entrando (Piso 2 ← Piso 1) */
+@keyframes slideDownIn {
+  from {
+    opacity: 0;
+    transform: translateY(80px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animación de fade-in para las etiquetas de piso */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animaciones del ascensor en vista de transicion (mobile) */
+@keyframes elevatorPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 rgba(244, 197, 66, 0.0);
+  }
+  50% {
+    transform: scale(1.18);
+    box-shadow: 0 0 28px rgba(244, 197, 66, 0.6);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 rgba(244, 197, 66, 0.0);
+  }
+}
+
+@keyframes elevatorArrow {
+  0% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-8px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+}
+
+/* Soporte para reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  :global(.plaza-carousel-item) {
+    transition: none !important;
+  }
+
+  :global(.carousel-nav) {
+    transition: none !important;
+  }
+}
