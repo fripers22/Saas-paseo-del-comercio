@@ -12,6 +12,7 @@ Se ha completado la **refactorización modular de HomePage.jsx** siguiendo el pa
 
 ## Cambios Implementados
 
+
 ### 1. Hooks Personalizados Extraídos
 
 #### `useResponsiveDetection.js` (75 líneas)
