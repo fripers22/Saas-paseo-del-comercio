@@ -17,6 +17,7 @@ import organizacionService from "../../../backend/supabase/services/organizacion
 import * as MiembroOrganizacionModel from '../../../backend/supabase/models/organizacion/MiembroOrganizacion.model.js';
 import * as NotificacionModel from '../../../backend/supabase/models/notificacion/Notificacion.model.js';
 import * as UsuarioModel from '../../../backend/supabase/models/usuario/Usuario.model.js';
+import { validarYNormalizarRedesSociales } from '../../../backend/supabase/models/organizacion/Organizacion.model.js';
 import { invalidateOrganizacionesCache } from '../../../backend/node-cache/dataCache.js';
 import { invalidateImages } from '../../../backend/cache/imageStorageCache.js';
 
@@ -153,42 +154,8 @@ function transformarParaFrontend(organizacion, imagenes, nombreAnfitrion = 'No e
     otro: "Otro",
   };
 
-  // Redes sociales mockeadas (hasta que se implemente tabla)
-  const redesSociales = [
-    {
-      id: 1,
-      name: "Facebook",
-      url: "https://facebook.com",
-      icon: "facebook",
-      color: "#1877F2",
-      handle:
-        "@" +
-        (organizacion.nombre?.toLowerCase().replace(/\s+/g, "") ||
-          "organizacion"),
-    },
-    {
-      id: 2,
-      name: "Instagram",
-      url: "https://instagram.com",
-      icon: "instagram",
-      color: "#E4405F",
-      handle:
-        "@" +
-        (organizacion.nombre?.toLowerCase().replace(/\s+/g, "") ||
-          "organizacion"),
-    },
-    {
-      id: 3,
-      name: "Twitter",
-      url: "https://twitter.com",
-      icon: "twitter",
-      color: "#1DA1F2",
-      handle:
-        "@" +
-        (organizacion.nombre?.toLowerCase().replace(/\s+/g, "") ||
-          "organizacion"),
-    },
-  ];
+// ✅ Usar redes sociales reales desde la BD
+    const redesSociales = organizacion.organizacion_redes_sociales || {};
 
   // 🆕 Preparar objeto de logo con todas las variantes
   const logoObject = logo ? {
@@ -233,6 +200,7 @@ function transformarParaFrontend(organizacion, imagenes, nombreAnfitrion = 'No e
     bannerData: bannerObject,
     logoData: logoObject,
     socialMedia: redesSociales,
+    organizacion_redes_sociales: redesSociales,
     nombre_anfitrion: nombreAnfitrion,
     email_anfitrion: organizacion.email_anfitrion || "contacto@organizacion.com",
     email: organizacion.email_anfitrion || "contacto@organizacion.com",
@@ -362,6 +330,12 @@ async function handlePut(req, res) {
 
     if (email_anfitrion !== undefined) {
       updates.email_anfitrion = email_anfitrion?.trim() || null;
+    }
+
+    // Validar y procesar redes sociales si se envían
+    if (req.body.organizacion_redes_sociales !== undefined) {
+      const redesSocialesValidadas = validarYNormalizarRedesSociales(req.body.organizacion_redes_sociales);
+      updates.organizacion_redes_sociales = redesSocialesValidadas || null;
     }
 
     // Verificar que haya algo para actualizar

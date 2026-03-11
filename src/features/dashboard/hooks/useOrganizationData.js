@@ -156,6 +156,8 @@ export const useOrganizationData = (organizationProp, dbUser) => {
         email_anfitrion: organizationProp.metadata?.emailAnfitrion,
         anfitrion_id: organizationProp.metadata?.anfitrionId,
         created_at: organizationProp.metadata?.fechaCreacion,
+        organizacion_redes_sociales: organizationProp.organizacion_redes_sociales,
+        socialMedia: organizationProp.socialMedia,
         ...organizationProp
       };
       
