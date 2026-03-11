@@ -12,7 +12,12 @@ export const initialOrganizationData = {
   tipo: '',
   email_anfitrion: '',
   descripcion: '',
-  logo: null
+  logo: null,
+  organizacion_redes_sociales: {
+    facebook: '',
+    instagram: '',
+    tiktok: ''
+  }
 };
 
 export const exampleOrganizationData = {
@@ -47,7 +52,8 @@ export const organizationConfig = {
     nombre: 100,
     tipo: 50,
     descripcion: 500,
-    email: 255
+    email: 255,
+    socialMediaUrl: 300 // URLs de redes sociales
   },
   
   // Límites mínimos
@@ -55,6 +61,23 @@ export const organizationConfig = {
     nombre: 3,
     tipo: 3,
     descripcion: 10
+  },
+  
+  // Redes sociales permitidas
+  socialMedia: {
+    allowed: ['facebook', 'instagram', 'tiktok'],
+    facebook: {
+      pattern: /^(https?:\/\/)?(www\.)?facebook\.com\/.+$/,
+      placeholder: 'https://facebook.com/tu-pagina'
+    },
+    instagram: {
+      pattern: /^(https?:\/\/)?(www\.)?instagram\.com\/.+$/,
+      placeholder: 'https://instagram.com/tu-usuario'
+    },
+    tiktok: {
+      pattern: /^(https?:\/\/)?(www\.)?tiktok\.com\/.+$/,
+      placeholder: 'https://tiktok.com/@tu-usuario'
+    }
   },
   
   // Límites de imagen
@@ -85,7 +108,10 @@ export const placeholders = {
   nombre: 'ej: Mi Emprendimiento Tech',
   tipo: 'ej: Emprendimiento, Empresa, Equipo',
   email_anfitrion: 'tu-email@ejemplo.com',
-  descripcion: 'Describe brevemente tu organización, sus objetivos y actividades...'
+  descripcion: 'Describe brevemente tu organización, sus objetivos y actividades...',
+  facebook: 'https://facebook.com/tu-pagina',
+  instagram: 'https://instagram.com/tu-usuario',
+  tiktok: 'https://tiktok.com/@tu-usuario'
 };
 
 // ==========================================
@@ -99,7 +125,10 @@ export const helpTexts = {
   descripcion: 'Describe los objetivos, actividades y propósito de tu organización',
   logo: 'JPG, PNG o WEBP (máx. 5MB, 100x100px - 2000x2000px)',
   logoOptional: 'Logo de la organización (opcional)',
-  readOnly: 'El email del anfitrión no puede modificarse'
+  readOnly: 'El email del anfitrión no puede modificarse',
+  facebook: 'URL de tu página de Facebook (opcional)',
+  instagram: 'URL de tu perfil de Instagram (opcional)',
+  tiktok: 'URL de tu perfil de TikTok (opcional)'
 };
 
 // ==========================================
@@ -133,6 +162,21 @@ export const validationMessages = {
     required: 'La descripción es requerida',
     tooShort: (min) => `La descripción debe tener al menos ${min} caracteres`,
     tooLong: (max) => `Máximo ${max} caracteres`
+  },
+  
+  // Redes Sociales
+  socialMedia: {
+    invalidUrl: (red) => `URL de ${red} no válida. Debe ser una URL completa (ej: https://...`,
+    tooLong: (max) => `Máximo ${max} caracteres`,
+    facebook: {
+      invalidUrl: 'URL de Facebook no válida. Debe comenzar con https://facebook.com/'
+    },
+    instagram: {
+      invalidUrl: 'URL de Instagram no válida. Debe comenzar con https://instagram.com/'
+    },
+    tiktok: {
+      invalidUrl: 'URL de TikTok no válida. Debe comenzar con https://tiktok.com/'
+    }
   },
   
   // Logo
@@ -305,6 +349,65 @@ export const validateDescripcion = (descripcion) => {
 };
 
 /**
+ * Valida una URL de red social
+ * @param {string} url - URL a validar
+ * @param {string} red - Nombre de la red social (facebook, instagram, tiktok)
+ * @returns {object} { isValid: boolean, error: string }
+ */
+export const validateSocialMediaUrl = (url, red) => {
+  // Si está vacía, es válida (opcional)
+  if (!url || url.trim().length === 0) {
+    return { isValid: true, error: '' };
+  }
+  
+  const urlTrimmed = url.trim();
+  
+  // Validar que sea una URL válida
+  const urlRegex = /^https?:\/\/.+/;
+  if (!urlRegex.test(urlTrimmed)) {
+    return { 
+      isValid: false, 
+      error: validationMessages.socialMedia[red]?.invalidUrl || validationMessages.socialMedia.invalidUrl(red)
+    };
+  }
+  
+  // Validar longitud
+  if (urlTrimmed.length > organizationConfig.maxLength.socialMediaUrl) {
+    return { 
+      isValid: false, 
+      error: validationMessages.socialMedia.tooLong(organizationConfig.maxLength.socialMediaUrl)
+    };
+  }
+  
+  return { isValid: true, error: '' };
+};
+
+/**
+ * Valida todas las redes sociales
+ * @param {object} redesSociales - Objeto con URLs de redes sociales
+ * @returns {object} { isValid: boolean, errors: object }
+ */
+export const validateRedesSociales = (redesSociales) => {
+  const errors = {};
+  
+  if (!redesSociales || typeof redesSociales !== 'object') {
+    return { isValid: true, errors: {} }; // Opcional
+  }
+  
+  for (const red of organizationConfig.socialMedia.allowed) {
+    const validation = validateSocialMediaUrl(redesSociales[red] || '', red);
+    if (!validation.isValid) {
+      errors[red] = validation.error;
+    }
+  }
+  
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors
+  };
+};
+
+/**
  * Valida el formato del email
  * @param {string} email - Email a validar
  * @returns {object} { isValid: boolean, error: string }
@@ -426,6 +529,14 @@ export const validateOrganizationForm = (formData) => {
     }
   }
   
+  // Validar redes sociales (opcional)
+  if (formData.organizacion_redes_sociales) {
+    const redesValidation = validateRedesSociales(formData.organizacion_redes_sociales);
+    if (!redesValidation.isValid) {
+      errors.organizacion_redes_sociales = redesValidation.errors;
+    }
+  }
+  
   return {
     isValid: Object.keys(errors).length === 0,
     errors
@@ -452,13 +563,24 @@ export const mapFormDataToDatabase = (formData, userId) => {
       .trim();
   };
 
+  // Filtrar redes sociales vacías
+  const redesSociales = {};
+  if (formData.organizacion_redes_sociales) {
+    for (const [red, url] of Object.entries(formData.organizacion_redes_sociales)) {
+      if (url && url.trim().length > 0) {
+        redesSociales[red] = url.trim();
+      }
+    }
+  }
+
   return {
     organizacion: {
       nombre: sanitizarTexto(formData.nombre),
       tipo: sanitizarTexto(formData.tipo),
       descripcion: sanitizarTexto(formData.descripcion),
       email_anfitrion: formData.email_anfitrion.trim(),
-      anfitrion_id: userId
+      anfitrion_id: userId,
+      organizacion_redes_sociales: Object.keys(redesSociales).length > 0 ? redesSociales : null
     },
     logo: formData.logo ? {
       archivo: formData.logo,

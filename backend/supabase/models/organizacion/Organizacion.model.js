@@ -34,7 +34,41 @@ export const ORGANIZACION_COLUMNS = {
   DESCRIPCION: 'descripcion',
   EMAIL_ANFITRION: 'email_anfitrion',
   TIPO: 'tipo',
+  REDES_SOCIALES: 'organizacion_redes_sociales',
 };
+
+/**
+ * Redes sociales permitidas (claves del JSONB)
+ */
+export const REDES_SOCIALES_PERMITIDAS = [
+  'facebook',
+  'instagram',
+  'tiktok'
+];
+
+/**
+ * Validar y normalizar redes sociales
+ * @param {Object|null} redesSociales - Objeto con redes sociales
+ * @returns {Object|null} Redes sociales validadas o null si está vacío
+ */
+export function validarYNormalizarRedesSociales(redesSociales) {
+  if (!redesSociales || typeof redesSociales !== 'object') {
+    return null;
+  }
+
+  const resultado = {};
+  let tieneAlgunaRed = false;
+
+  for (const red of REDES_SOCIALES_PERMITIDAS) {
+    const valor = redesSociales[red];
+    if (valor && typeof valor === 'string' && valor.trim().length > 0) {
+      resultado[red] = valor.trim();
+      tieneAlgunaRed = true;
+    }
+  }
+
+  return tieneAlgunaRed ? resultado : null;
+}
 
 /**
  * Tipos de organización según el enum en la base de datos
