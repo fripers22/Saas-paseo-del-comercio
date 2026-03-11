@@ -2,7 +2,7 @@
  * DescriptionSocialSection Component
  * 
  * Left side: Organization description
- * Right side: Social media links (3 boxes)
+ * Right side: Social media links (only shows if organization has social media)
  */
 
 import styles from './DescriptionSocialSection.module.css';
@@ -35,15 +35,40 @@ export default function DescriptionSocialSection({ organization }) {
           <circle cx="16.5" cy="7.5" r="1" fill="white"/>
         </svg>
       ),
-      whatsapp: (
+      tiktok: (
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="24" height="24" rx="4" fill="#25D366"/>
-          <path d="M17.507 14.307l-2.079-.33a1.7 1.7 0 0 0-1.657.505l-1.514 1.514a12.7 12.7 0 0 1-2.871-1.771 12.7 12.7 0 0 1-1.771-2.871l1.514-1.514a1.7 1.7 0 0 0 .505-1.657l-.33-2.079A1.7 1.7 0 0 0 8.596 4h-2.18C5.323 4 4 5.323 4 6.921c0 5.188 3.711 9.662 8.242 11.457 1.907.747 3.493 1.132 4.779 1.133 1.599 0 2.922-1.323 2.922-2.922v-2.18a1.7 1.7 0 0 0-1.436-1.676z" fill="white"/>
+          <rect width="24" height="24" rx="4" fill="#000000"/>
+          <path d="M16.5 5.5c1.5.3 2.5 1.5 2.5 3v8c0 2.2-1.8 4-4 4s-4-1.8-4-4v-1.5M11 4v9.5c0 1.5-1.2 2.7-2.7 2.7-1.5 0-2.7-1.2-2.7-2.7v-6" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
         </svg>
       )
     };
     return icons[iconName] || '🔗';
   };
+
+  const getSocialLabel = (key) => {
+    const labels = {
+      facebook: 'Facebook',
+      instagram: 'Instagram',
+      tiktok: 'TikTok'
+    };
+    return labels[key] || key;
+  };
+
+  // Construir array de redes sociales del objeto JSONB
+  const socialMediaArray = [];
+  if (organization.socialMedia && typeof organization.socialMedia === 'object') {
+    for (const [key, url] of Object.entries(organization.socialMedia)) {
+      if (url && url.trim().length > 0) {
+        socialMediaArray.push({
+          id: key,
+          key: key,
+          name: getSocialLabel(key),
+          url: url,
+          icon: key
+        });
+      }
+    }
+  }
 
   return (
     <div className={styles.section}>
@@ -56,12 +81,12 @@ export default function DescriptionSocialSection({ organization }) {
           </p>
         </div>
 
-        {/* Right side - Social Media */}
-        <div className={styles.socialSection}>
-          <h3 className={styles.socialTitle}>Síguenos</h3>
-          <div className={styles.socialLinks}>
-            {organization.socialMedia && organization.socialMedia.length > 0 ? (
-              organization.socialMedia.map((social) => (
+        {/* Right side - Social Media (solo si hay redes guardadas) */}
+        {socialMediaArray.length > 0 && (
+          <div className={styles.socialSection}>
+            <h3 className={styles.socialTitle}>Síguenos</h3>
+            <div className={styles.socialLinks}>
+              {socialMediaArray.map((social) => (
                 <a
                   key={social.id}
                   href={social.url}
@@ -74,14 +99,11 @@ export default function DescriptionSocialSection({ organization }) {
                     {getSocialIcon(social.icon)}
                   </div>
                   <span className={styles.socialName}>{social.name}</span>
-                  {social.handle && <span className={styles.socialHandle}>{social.handle}</span>}
                 </a>
-              ))
-            ) : (
-              <p className={styles.noSocial}>Sin redes sociales configuradas</p>
-            )}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
