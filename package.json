@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build --webpack",
+    "dev": "node scripts/setup-env.js && next dev",
+    "build": "node scripts/setup-env.js && next build --webpack",
     "start": "next start",
     "preview": "next start",
     "lint": "next lint",
