@@ -423,7 +423,8 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
         tipo: formData.tipo,
         email_anfitrion: formData.email_anfitrion,
         descripcion: formData.descripcion,
-        anfitrion_id: dbUser.id // ID real del usuario de Supabase
+        anfitrion_id: dbUser.id, // ID real del usuario de Supabase
+        organizacion_redes_sociales: formData.organizacion_redes_sociales // Pasar redes sociales
       });
 
       touchImageUrlsFromData(newOrg);
@@ -605,10 +606,10 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
             <div className="info-wrapper">
               {/* Logo (opcional) */}
               <div className="global-form-group">
-                <label className="global-form-label">
+                <span className="global-form-label">
                   Logo de la Organización (opcional)
                   {renderInfoButton('logo', 'Ayuda sobre el logo')}
-                </label>
+                </span>
               
               {!logoPreview ? (
                 <div className="global-form-upload-area">
@@ -644,6 +645,122 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
               )}
             </div>
           </div>
+
+            {/* Redes Sociales (opcional) */}
+            <div className="info-wrapper">
+              <div className="global-form-section-title">📱 Redes Sociales (Opcional)</div>
+              
+              {/* Facebook */}
+              <div className="global-form-group">
+                <label htmlFor="facebook" className="global-form-label">
+                  Facebook
+                </label>
+                <input
+                  type="url"
+                  id="facebook"
+                  name="facebook"
+                  value={formData.organizacion_redes_sociales?.facebook || ''}
+                  onChange={(e) => {
+                    setFormData(prev => ({
+                      ...prev,
+                      organizacion_redes_sociales: {
+                        ...prev.organizacion_redes_sociales,
+                        facebook: e.target.value
+                      }
+                    }));
+                    if (errors.organizacion_redes_sociales?.facebook) {
+                      setErrors(prev => ({
+                        ...prev,
+                        organizacion_redes_sociales: {
+                          ...prev.organizacion_redes_sociales,
+                          facebook: ''
+                        }
+                      }));
+                    }
+                  }}
+                  className={`global-form-input ${errors.organizacion_redes_sociales?.facebook ? 'global-form-input-error' : ''}`}
+                  placeholder={placeholders.facebook}
+                  maxLength={organizationConfig.maxLength.socialMediaUrl}
+                />
+                {errors.organizacion_redes_sociales?.facebook && (
+                  <span className="global-form-error-text">{errors.organizacion_redes_sociales.facebook}</span>
+                )}
+              </div>
+
+              {/* Instagram */}
+              <div className="global-form-group">
+                <label htmlFor="instagram" className="global-form-label">
+                  Instagram
+                </label>
+                <input
+                  type="url"
+                  id="instagram"
+                  name="instagram"
+                  value={formData.organizacion_redes_sociales?.instagram || ''}
+                  onChange={(e) => {
+                    setFormData(prev => ({
+                      ...prev,
+                      organizacion_redes_sociales: {
+                        ...prev.organizacion_redes_sociales,
+                        instagram: e.target.value
+                      }
+                    }));
+                    if (errors.organizacion_redes_sociales?.instagram) {
+                      setErrors(prev => ({
+                        ...prev,
+                        organizacion_redes_sociales: {
+                          ...prev.organizacion_redes_sociales,
+                          instagram: ''
+                        }
+                      }));
+                    }
+                  }}
+                  className={`global-form-input ${errors.organizacion_redes_sociales?.instagram ? 'global-form-input-error' : ''}`}
+                  placeholder={placeholders.instagram}
+                  maxLength={organizationConfig.maxLength.socialMediaUrl}
+                />
+                {errors.organizacion_redes_sociales?.instagram && (
+                  <span className="global-form-error-text">{errors.organizacion_redes_sociales.instagram}</span>
+                )}
+              </div>
+
+              {/* TikTok */}
+              <div className="global-form-group">
+                <label htmlFor="tiktok" className="global-form-label">
+                  TikTok
+                </label>
+                <input
+                  type="url"
+                  id="tiktok"
+                  name="tiktok"
+                  value={formData.organizacion_redes_sociales?.tiktok || ''}
+                  onChange={(e) => {
+                    setFormData(prev => ({
+                      ...prev,
+                      organizacion_redes_sociales: {
+                        ...prev.organizacion_redes_sociales,
+                        tiktok: e.target.value
+                      }
+                    }));
+                    if (errors.organizacion_redes_sociales?.tiktok) {
+                      setErrors(prev => ({
+                        ...prev,
+                        organizacion_redes_sociales: {
+                          ...prev.organizacion_redes_sociales,
+                          tiktok: ''
+                        }
+                      }));
+                    }
+                  }}
+                  className={`global-form-input ${errors.organizacion_redes_sociales?.tiktok ? 'global-form-input-error' : ''}`}
+                  placeholder={placeholders.tiktok}
+                  maxLength={organizationConfig.maxLength.socialMediaUrl}
+                />
+                {errors.organizacion_redes_sociales?.tiktok && (
+                  <span className="global-form-error-text">{errors.organizacion_redes_sociales.tiktok}</span>
+                )}
+              </div>
+            </div>
 
             {/* Footer con botones dentro del formulario */}
             <div className="global-form-footer">

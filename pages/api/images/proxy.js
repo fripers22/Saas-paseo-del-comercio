@@ -32,6 +32,7 @@ import ImageStorage from '../../../lib/storage/ImageStorageService.js';
 const REMOTE_CACHE_HEADER = 'public, max-age=600, s-maxage=3600, stale-while-revalidate=60';
 const LOCAL_CACHE_HEADER = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=300';
 const SHORT_CACHE_HEADER = 'public, max-age=60, s-maxage=300, stale-while-revalidate=30';
+const REMOTE_DOWNLOAD_SLA_MS = Number(process.env.IMAGE_PROXY_DOWNLOAD_SLA_MS || 12000);
 
 // =========================================
 // UTILIDADES
@@ -64,6 +65,20 @@ function getMimeType(ext) {
     svg: 'image/svg+xml'
   };
   return types[ext] || 'image/jpeg';
+}
+
+function withTimeout(promise, timeoutMs, errorMessage) {
+  let timeoutId;
+
+  const timeoutPromise = new Promise((_, reject) => {
+    timeoutId = setTimeout(() => {
+      reject(new Error(errorMessage));
+    }, timeoutMs);
+  });
+
+  return Promise.race([promise, timeoutPromise]).finally(() => {
+    clearTimeout(timeoutId);
+  });
 }
 
 // =========================================
@@ -204,7 +219,11 @@ async function handleRemoteImage(urlParam, res) {
     let imageBuffer;
     
     try {
-      imageBuffer = await ImageStorage.downloadImage(finalUrl);
+      imageBuffer = await withTimeout(
+        ImageStorage.downloadImage(finalUrl),
+        REMOTE_DOWNLOAD_SLA_MS,
+        `Timeout de descarga excedido (${REMOTE_DOWNLOAD_SLA_MS}ms)`
+      );
       // Imagen descargada (logging removido por spam)
     } catch (error) {
       console.error('[IMAGE_PROXY] ❌ Error descargando imagen:', error.message || error.statusCode);
@@ -214,7 +233,11 @@ async function handleRemoteImage(urlParam, res) {
         try {
           console.log('[IMAGE_PROXY] 🔄 Regenerando Signed URL por fallo...');
           finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
-          imageBuffer = await ImageStorage.downloadImage(finalUrl);
+          imageBuffer = await withTimeout(
+            ImageStorage.downloadImage(finalUrl),
+            REMOTE_DOWNLOAD_SLA_MS,
+            `Timeout de descarga excedido (${REMOTE_DOWNLOAD_SLA_MS}ms)`
+          );
           console.log(`[IMAGE_PROXY] ✅ Imagen descargada después de regenerar signed URL`);
         } catch (retryError) {
           console.error('[IMAGE_PROXY] ❌ Fallo definitivo:', retryError.message || retryError.statusCode);
