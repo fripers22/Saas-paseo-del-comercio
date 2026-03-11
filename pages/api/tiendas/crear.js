@@ -10,10 +10,10 @@ import {
 import ImagenTiendaModel from "../../../backend/supabase/models/imagenes/ImagenTienda.model.js";
 import EtiquetaTiendaModel from "../../../backend/supabase/models/etiquetas/EtiquetaTienda.model.js";
 import { createHorario } from "../../../backend/supabase/models/horario/Horario.model.js";
-import { getUsuarioByClerkId } from "../../../backend/supabase/models/usuario/Usuario.model.js";
+import { getUsuarioByAuthId } from "../../../backend/supabase/models/usuario/Usuario.model.js";
 import { supabaseAdmin } from "../../../backend/supabase/config/supabase.client.config.js";
 import { invalidateStoreCache, invalidateStoreProductsCache } from "../../../backend/node-cache/dataCache.js";
-import { invalidateImages } from "../../../backend/cache/contaboImageCache.js";
+import { invalidateImages } from "../../../backend/cache/imageStorageCache.js";
 
 // Configurar límite de body a 10MB
 export const config = {
@@ -23,6 +23,42 @@ export const config = {
     },
   },
 };
+
+/**
+ * Convierte un nombre de usuario o URL parcial a una URL válida de red social
+ * @param {string} input - Nombre de usuario (ej: "boutique_elegante") o URL parcial
+ * @param {string} platform - Plataforma (instagram, facebook, tiktok)
+ * @returns {string|null} - URL válida o null si no es válido
+ */
+function convertToValidURL(input, platform) {
+  if (!input || typeof input !== 'string') return null;
+  
+  input = input.trim();
+  if (!input) return null;
+
+  // Si ya es una URL completa, retornarla tal cual
+  if (/^https?:\/\/.+/i.test(input)) {
+    return input;
+  }
+
+  // Mapear plataformas a sus URLs base
+  const platformURLs = {
+    instagram: 'https://instagram.com/',
+    facebook: 'https://facebook.com/',
+    tiktok: 'https://tiktok.com/@',
+    youtube: 'https://youtube.com/',
+    linkedin: 'https://linkedin.com/in/'
+  };
+
+  const baseURL = platformURLs[platform.toLowerCase()];
+  
+  if (!baseURL) {
+    console.warn(`⚠️ Plataforma no reconocida: ${platform}`);
+    return null;
+  }
+
+  return `${baseURL}${input}`;
+}
 
 /**
  * Valida URLs de redes sociales
@@ -40,7 +76,7 @@ function validarURLs(redesSociales) {
           return { valid: false, campo: key };
         }
       } else {
-        // Para otras redes sociales, solo URLs válidas
+        // Para otras redes sociales, verificar si es URL válida, si no intentar convertir
         if (!urlPattern.test(value)) {
           return { valid: false, campo: key };
         }
@@ -100,7 +136,16 @@ export default async function handler(req, res) {
   let horariosCreados = [];
 
   try {
-    const { tienda, imagenes, etiquetas, horarios, clerkUserId } = req.body;
+    const {
+      tienda,
+      imagenes,
+      etiquetas,
+      horarios,
+      clerkUserId,
+      firebaseUserId,
+      authUserId,
+      authProvider,
+    } = req.body;
 
     // ========== VALIDACIONES PREVIAS ==========
 
@@ -124,6 +169,27 @@ export default async function handler(req, res) {
           error: "El formato del email no es válido",
         });
       }
+    }
+
+    // 3.5 Convertir nombres de usuario a URLs válidas en redes sociales
+    if (tienda.redes_sociales && typeof tienda.redes_sociales === 'object') {
+      const redesConvertidas = {};
+      for (const [key, value] of Object.entries(tienda.redes_sociales)) {
+        if (value) {
+          // Para WhatsApp, dejar tal cual
+          if (key === 'whatsapp') {
+            redesConvertidas[key] = value;
+          } else {
+            // Para otras redes, convertir si es necesario
+            const urlValida = convertToValidURL(value, key);
+            redesConvertidas[key] = urlValida || value;
+            if (urlValida !== value) {
+              console.log(`✅ Servidor: ${key} convertida de "${value}" a "${urlValida}"`);
+            }
+          }
+        }
+      }
+      tienda.redes_sociales = redesConvertidas;
     }
 
     // 4. Validar URLs de redes sociales
@@ -154,8 +220,20 @@ export default async function handler(req, res) {
       });
     }
 
-    // 7. Obtener el ID numérico del usuario
-    const usuario = await getUsuarioByClerkId(clerkUserId);
+    // 7. Obtener el ID numérico del usuario (Clerk/Firebase)
+    if (!clerkUserId && !firebaseUserId && !authUserId) {
+      return res.status(400).json({
+        success: false,
+        error: "Se requiere identificación de usuario (clerkUserId, firebaseUserId o authUserId)",
+      });
+    }
+
+    const usuario = await getUsuarioByAuthId({
+      clerkUserId,
+      firebaseUserId,
+      authUserId,
+      authProvider,
+    });
 
     if (!usuario) {
       return res.status(404).json({
@@ -228,9 +306,13 @@ export default async function handler(req, res) {
     if (etiquetas && etiquetas.length > 0) {
       try {
         for (const etiqueta of etiquetas) {
+          // Manejar tanto si icon es string como si es objeto
+          const iconId = typeof etiqueta.icono === 'string' ? etiqueta.icono : etiqueta.icono?.id;
+          
           const etiquetaCreada = await EtiquetaTiendaModel.create({
             ...etiqueta,
             tienda_id: tiendaId,
+            icono: iconId || etiqueta.icono // Usar iconId si está definido, si no usar el original
           });
           etiquetasCreadas.push(etiquetaCreada);
         }

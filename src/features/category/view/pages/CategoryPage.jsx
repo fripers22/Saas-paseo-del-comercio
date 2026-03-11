@@ -211,9 +211,18 @@ export function CategoryPage({
   // Función para extraer número de teléfono de un valor que puede ser URL o número
   const extractPhoneNumber = (phoneValue) => {
     if (!phoneValue) return "";
+    
+    // Convertir a string de forma segura (maneja objetos como {url_imagen: '...'})
+    let phoneStr = phoneValue;
+    if (typeof phoneValue === 'object' && phoneValue.url_imagen) {
+      phoneStr = String(phoneValue.url_imagen);
+    } else if (typeof phoneValue !== 'string') {
+      phoneStr = String(phoneValue || '');
+    }
+    
     // Si es una URL de wa.me, extraer el número
-    if (phoneValue.includes("wa.me/")) {
-      const match = phoneValue.match(/wa\.me\/([^?]+)/);
+    if (phoneStr.includes("wa.me/")) {
+      const match = phoneStr.match(/wa\.me\/([^?]+)/);
       if (match && match[1]) {
         // Eliminar caracteres no numéricos y asegurar que tenga el prefijo +
         const number = match[1].replace(/\D/g, "");

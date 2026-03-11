@@ -14,6 +14,11 @@
  */
 
 import redesSocialesService from '../../../backend/supabase/services/redes-sociales.service.js';
+import { invalidateImages } from '../../../backend/cache/imageStorageCache.js';
+
+function isHttpUrl(value) {
+  return typeof value === 'string' && /^https?:\/\//i.test(value.trim());
+}
 
 /**
  * Handler principal de la API
@@ -48,6 +53,14 @@ export default async function handler(req, res) {
       linkRed,
       urlIcono: urlIcono || ''
     });
+
+    if (isHttpUrl(urlIcono)) {
+      try {
+        invalidateImages([urlIcono]);
+      } catch (cacheError) {
+        console.warn('[REDES CREATE] Advertencia invalidando cache de imagen:', cacheError.message);
+      }
+    }
 
     // Respuesta exitosa
     // 🔄 Notificar al cliente que debe invalidar caché (opcional)

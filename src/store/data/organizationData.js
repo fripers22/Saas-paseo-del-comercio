@@ -369,6 +369,12 @@ export const fetchOrganizationFromAPI = async (anfitrionId, clerkUserId) => {
  * @returns {Promise<Object>} Organización creada
  */
 export const createOrganization = async (data) => {
+  console.log('[CLIENT] createOrganization: Iniciando con datos:', { 
+    nombre: data.nombre, 
+    tipo: data.tipo,
+    anfitrion_id: data.anfitrion_id,
+    tiene_redes_sociales: !!data.organizacion_redes_sociales
+  });
   try {
     // Validar que vengan todos los datos requeridos
     if (!data.anfitrion_id) {
@@ -380,9 +386,11 @@ export const createOrganization = async (data) => {
       tipo: data.tipo,
       descripcion: data.descripcion,
       email_anfitrion: data.email_anfitrion,
-      anfitrion_id: data.anfitrion_id
+      anfitrion_id: data.anfitrion_id,
+      organizacion_redes_sociales: data.organizacion_redes_sociales || null // Incluir redes sociales
     };
 
+    console.log('[CLIENT] createOrganization: Enviando POST a', API_BASE_URL);
     const response = await fetch(API_BASE_URL, {
       method: 'POST',
       headers: {
@@ -391,9 +399,17 @@ export const createOrganization = async (data) => {
       body: JSON.stringify(organizationData)
     });
 
+    console.log('[CLIENT] createOrganization: Respuesta recibida', {
+      status: response.status,
+      statusText: response.statusText,
+      contentType: response.headers.get('content-type'),
+      ok: response.ok
+    });
+
     // Verificar que la respuesta sea JSON
     const contentType = response.headers.get('content-type');
     if (!contentType || !contentType.includes('application/json')) {
+      console.error('[CLIENT] createOrganization: Content-Type incorrecto:', contentType);
       throw new Error('El servidor no respondió con JSON. Verifica que la API esté funcionando correctamente.');
     }
 
@@ -402,19 +418,23 @@ export const createOrganization = async (data) => {
       try {
         const error = await response.json();
         errorMessage = error.message || errorMessage;
+        console.log('[CLIENT] createOrganization: Mensaje de error del servidor:', error);
       } catch {
         errorMessage = `Error ${response.status}: ${response.statusText}`;
+        console.error('[CLIENT] createOrganization: No pudo parsear el error JSON:', errorMessage);
       }
       throw new Error(errorMessage);
     }
 
     const result = await response.json();
+    console.log('[CLIENT] createOrganization: Organización creada exitosamente:', { id: result.data?.id });
     
     // NO guardar localmente aquí para evitar problemas de caché
     // El componente llamará a fetchOrganizationFromAPI para obtenerla de forma segura
     
     return result.data;
   } catch (error) {
+    console.error('[CLIENT] createOrganization: Error crítico:', error.message);
     throw error;
   }
 };
@@ -506,11 +526,11 @@ export const getOrganizationLogo = () => {
 };
 
 /**
- * Sube/actualiza el logo de la organización a Contabo S3
+ * Sube/actualiza el logo de la organización al storage activo
  * @param {number|string} organizationId - ID de la organización (puede venir de newOrg.id)
  * @param {File|string} file - Archivo de imagen o URL base64
  * @param {string} alt - Texto alternativo
- * @returns {Promise<Object>} Imagen guardada con URL de Contabo
+ * @returns {Promise<Object>} Imagen guardada con URL
  */
 export const uploadOrganizationLogo = async (organizationId, file, alt = 'Logo de organización') => {
   try {

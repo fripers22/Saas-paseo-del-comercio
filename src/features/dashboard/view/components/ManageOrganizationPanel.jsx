@@ -11,6 +11,7 @@ import InviteMemberModal from './InviteMemberModal';
 import EditOrganizationModal from './EditOrganizationModal';
 import { useToast } from '@/shared/components/Toast';
 import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
+import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import * as TablerIcons from '@tabler/icons-react';
 
 // Hooks personalizados
@@ -228,6 +229,7 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser, 
       if (!result.success) {
         throw new Error(result.message || 'Error al eliminar organización');
       }
+      touchImageUrlsFromData(organization, logoData, result);
       
       toast.success('Organización eliminada exitosamente');
       setShowConfirmDelete(false);

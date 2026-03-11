@@ -2,21 +2,44 @@ import { getAuth } from '@clerk/nextjs/server';
 import { supabaseAdmin } from '../../../../backend/supabase/config/supabase.client.config.js';
 
 export default async function handler(req, res) {
+  const requestId = `top-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const inicio = Date.now();
+  const log = (nivel, mensaje, extra = {}) => {
+    const payload = { requestId, method: req.method, url: req.url, ...extra };
+    if (nivel === 'error') return console.error(`❌ [API/estadisticas/productos/top] ${mensaje}`, payload);
+    if (nivel === 'warn') return console.warn(`⚠️ [API/estadisticas/productos/top] ${mensaje}`, payload);
+    return console.log(`ℹ️ [API/estadisticas/productos/top] ${mensaje}`, payload);
+  };
+
+  res.setHeader('X-Debug-Request-Id', requestId);
+
   if (req.method !== 'GET') {
+    log('warn', 'Método no permitido');
     return res.status(405).json({ error: 'Método no permitido' });
   }
 
   try {
     // Validar autenticación
     const { userId: clerkId } = getAuth(req);
+    const cookieHeader = req.headers?.cookie || '';
+
+    log('info', 'Inicio request top productos', {
+      clerkId: clerkId || null,
+      tiendaId: req.query?.tiendaId || null,
+      metrica: req.query?.metrica || 'visualizaciones',
+      limit: req.query?.limit || 5,
+      hasCookieHeader: cookieHeader.length > 0
+    });
     
     if (!clerkId) {
+      log('warn', 'Request sin sesión de Clerk');
       return res.status(401).json({ error: 'No autenticado' });
     }
 
     const { tiendaId, metrica = 'visualizaciones', limit = 5 } = req.query;
     
     if (!tiendaId) {
+      log('warn', 'Falta tiendaId en query');
       return res.status(400).json({ error: 'tiendaId es requerido' });
     }
 
@@ -27,7 +50,16 @@ export default async function handler(req, res) {
       .eq('clerk_user_id', clerkId)
       .maybeSingle();
 
+    if (errorUsuario) {
+      log('error', 'Error consultando usuario por clerk_user_id', {
+        error: errorUsuario.message,
+        code: errorUsuario.code,
+        details: errorUsuario.details
+      });
+    }
+
     if (!usuario) {
+      log('warn', 'No existe usuario para clerk_user_id', { clerkId });
       return res.status(404).json({ error: 'Usuario no encontrado' });
     }
 
@@ -38,13 +70,27 @@ export default async function handler(req, res) {
       .eq('id_propietario', usuario.id)
       .single();
 
+    if (errorTienda) {
+      log('error', 'Error validando pertenencia de tienda', {
+        tiendaId,
+        usuarioId: usuario.id,
+        error: errorTienda.message,
+        code: errorTienda.code
+      });
+    }
+
     if (!tienda) {
+      log('warn', 'Tienda no pertenece al usuario autenticado', {
+        tiendaId,
+        usuarioId: usuario.id
+      });
       return res.status(403).json({ error: 'No tienes permiso para ver esta tienda' });
     }
 
     // Validar métrica
     const metricasValidas = ['visualizaciones', 'clicks_whatsapp', 'compartidos'];
     if (!metricasValidas.includes(metrica)) {
+      log('warn', 'Métrica inválida recibida', { metrica, metricasValidas });
       return res.status(400).json({ error: 'Métrica inválida' });
     }
 
@@ -65,12 +111,23 @@ export default async function handler(req, res) {
     });
 
     if (error) {
-      console.error('❌ Error al obtener top productos:', error);
+      log('error', 'Error ejecutando RPC obtener_productos_top', {
+        tiendaId,
+        metrica,
+        limit,
+        error: error.message,
+        code: error.code
+      });
       return res.status(500).json({ error: 'Error al obtener top productos', details: error.message });
     }
 
     // Si no hay datos en estadisticas_diarias, obtener directamente de tabla producto
     if (!data || data.length === 0) {
+      log('info', 'RPC sin datos, activando fallback tabla producto', {
+        tiendaId,
+        metrica,
+        limit
+      });
       const { data: productos, error: errorProductos } = await supabaseAdmin
         .from('producto')
         .select(`
@@ -83,7 +140,12 @@ export default async function handler(req, res) {
         .limit(parseInt(limit));
 
       if (errorProductos) {
-        console.error('❌ Error al obtener productos:', errorProductos);
+        log('error', 'Error en fallback tabla producto', {
+          tiendaId,
+          metrica,
+          error: errorProductos.message,
+          code: errorProductos.code
+        });
         return res.status(500).json({ error: 'Error al obtener productos', details: errorProductos.message });
       }
 
@@ -109,7 +171,14 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error en /api/estadisticas/productos/top:', error);
+    log('error', 'Error interno no controlado', {
+      error: error.message,
+      stack: error.stack
+    });
     return res.status(500).json({ error: 'Error interno', details: error.message });
+  } finally {
+    log('info', 'Fin de request', {
+      duracionMs: Date.now() - inicio
+    });
   }
 }

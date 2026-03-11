@@ -39,35 +39,7 @@ const DEFAULT_IMAGES = {
   LOGO: "/assets/StoreLogos/default-logo.svg",
 };
 
-/**
- * Redes sociales por defecto (mock hasta que se implemente tabla)
- */
-const DEFAULT_SOCIAL_MEDIA = [
-  {
-    id: 1,
-    name: "Facebook",
-    url: "https://facebook.com",
-    icon: "facebook",
-    color: "#1877F2",
-    handle: "@organizacion",
-  },
-  {
-    id: 2,
-    name: "Instagram",
-    url: "https://instagram.com",
-    icon: "instagram",
-    color: "#E4405F",
-    handle: "@organizacion",
-  },
-  {
-    id: 3,
-    name: "WhatsApp",
-    url: "https://wa.me",
-    icon: "whatsapp",
-    color: "#25D366",
-    handle: "+57 XXX XXX XXXX",
-  },
-];
+// ✅ Redes sociales ahora se leen del JSONB en la BD (organizacion_redes_sociales)
 
 // =========================================
 // FUNCIONES DE TRANSFORMACIÓN
@@ -125,7 +97,7 @@ function transformarOrganizacionParaFrontend(organizacionDB, imagenesDB) {
     // 🆕 Objetos completos con variantes para optimización
     bannerData: bannerObject,
     logoData: logoObject,
-    socialMedia: DEFAULT_SOCIAL_MEDIA, // Mock por ahora
+    socialMedia: organizacionDB.organizacion_redes_sociales || {}, // Leer desde BD
     metadata: {
       tipo: organizacionDB.tipo,
       emailAnfitrion: organizacionDB.email_anfitrion,
@@ -617,5 +589,4 @@ export default {
 
   // Constantes
   DEFAULT_IMAGES,
-  DEFAULT_SOCIAL_MEDIA,
 };

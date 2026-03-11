@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Estadísticas del cache de imágenes remotas (Contabo)
+    // Estadísticas del cache de imágenes remotas
     const remoteStats = ImageStorageService.getCacheStats();
     const remoteInfo = ImageStorageService.getInfo();
 

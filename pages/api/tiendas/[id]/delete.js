@@ -5,20 +5,20 @@
  * - Productos asociados
  * - Horarios
  * - Etiquetas
- * - Imágenes (BD y Contabo S3)
+ * - Imágenes (BD y almacenamiento)
  * - Registro de la tienda
  *
  * Invalida el cache de tienda y productos después de eliminar
  */
 
 import { createClient } from "@supabase/supabase-js";
-import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import ImageStorageService from "../../../../lib/storage/ImageStorageService.js";
 import { getUsuarioByClerkId } from "../../lib/getUsuarioByClerkId.js";
 import {
   invalidateStoreCache,
   invalidateStoreProductsCache,
 } from "../../../../backend/node-cache/dataCache.js";
-import { invalidateImages } from "../../../../backend/cache/contaboImageCache.js";
+import { invalidateImages } from "../../../../backend/cache/imageStorageCache.js";
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -31,17 +31,6 @@ const supabaseAdmin = createClient(
   },
 );
 
-// Cliente S3 de Contabo
-const s3Client = new S3Client({
-  region: process.env.AWS_REGION || "us-central-1",
-  endpoint: process.env.S3_ENDPOINT_URL || "https://usc1.contabostorage.com",
-  forcePathStyle: true,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-  },
-});
-
 export default async function handler(req, res) {
   if (req.method !== "DELETE") {
     return res
@@ -49,10 +38,17 @@ export default async function handler(req, res) {
       .json({ success: false, error: "Método no permitido" });
   }
 
-  const { id } = req.query;
+  const { id: idString } = req.query;
+  const id = parseInt(idString, 10); // Convertir de string a número
   let { userId } = req.body; // Puede ser string (Clerk/Supabase) o numérico
 
-  if (!id) {
+  console.log("🔴 [DELETE] Iniciando eliminación de tienda");
+  console.log("🔴 [DELETE] idString (raw):", idString, "Tipo:", typeof idString);
+  console.log("🔴 [DELETE] id (parseInt):", id, "Tipo:", typeof id, "IsNaN:", isNaN(id));
+  console.log("🔴 [DELETE] userId (body):", userId, "Tipo:", typeof userId);
+
+  if (!id || !idString || isNaN(id)) {
+    console.error("❌ [DELETE] Validación fallida - ID inválido");
     return res
       .status(400)
       .json({ success: false, error: "ID de tienda requerido" });
@@ -87,13 +83,17 @@ export default async function handler(req, res) {
 
   try {
     // 1. Verificar que la tienda pertenece al usuario
+    console.log("🔴 [DELETE] Buscando tienda con ID:", id);
     const { data: tienda, error: tiendaError } = await supabaseAdmin
       .from("tienda")
-      .select("id, id_propietario, nombre_tienda, logo_url, imagen_portada_url")
+      .select("id, id_propietario, nombre_tienda")
       .eq("id", id)
       .single();
 
+    console.log("🔴 [DELETE] Resultado de búsqueda - tienda:", tienda, "error:", tiendaError);
+
     if (tiendaError || !tienda) {
+      console.error("❌ [DELETE] Tienda no encontrada - tiendaError:", tiendaError?.message);
       return res
         .status(404)
         .json({ success: false, error: "Tienda no encontrada" });
@@ -108,7 +108,7 @@ export default async function handler(req, res) {
         });
     }
 
-    // 2. Eliminar imágenes de Contabo S3 y registros de BD
+    // 2. Eliminar imágenes del storage y registros de BD
     console.log("🖼️ [DEBUG] Eliminando imágenes...");
     const { data: imagenes } = await supabaseAdmin
       .from("imagen_tienda")
@@ -120,20 +120,22 @@ export default async function handler(req, res) {
     if (imagenes && imagenes.length > 0) {
       for (const imagen of imagenes) {
         try {
-          // Extraer bucket y key de la URL
-          const urlParts = imagen.url_imagen.split("/");
-          const tenantAndBucket = urlParts[3];
-          const [, bucketName] = tenantAndBucket.split(":");
-          const key = urlParts.slice(4).join("/");
+          // Eliminar del almacenamiento (principal)
+          await ImageStorageService.deleteImageByUrl(imagen.url_imagen);
 
-          // Eliminar de Contabo
-          const deleteCommand = new DeleteObjectCommand({
-            Bucket: bucketName,
-            Key: key,
-          });
-          await s3Client.send(deleteCommand);
+          // Eliminar variantes explícitamente
+          if (imagen.url_thumb) {
+            await ImageStorageService.deleteImageByUrl(imagen.url_thumb);
+          }
+          if (imagen.url_medium) {
+            await ImageStorageService.deleteImageByUrl(imagen.url_medium);
+          }
+          if (imagen.url_large) {
+            await ImageStorageService.deleteImageByUrl(imagen.url_large);
+          }
         } catch (error) {
-          // Continuar con las demás
+          console.warn("Advertencia eliminando imagen:", error.message);
+          // Continuar con las demás imágenes
         }
       }
 
@@ -186,8 +188,8 @@ export default async function handler(req, res) {
     }
 
     // ✅ INVALIDAR CACHE: La tienda ha sido eliminada
-    invalidateStoreCache(parseInt(id));
-    invalidateStoreProductsCache(parseInt(id));
+    invalidateStoreCache(id);
+    invalidateStoreProductsCache(id);
     console.log(
       `✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`,
     );

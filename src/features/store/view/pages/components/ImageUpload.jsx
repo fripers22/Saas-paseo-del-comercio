@@ -10,16 +10,17 @@ export const ImageUpload = ({
   setBannerPreview,
   setStoreData,
   uploading = false,
+  compressionProgress = '',
   fieldErrors = {}
 }) => {
   const removeLogo = () => {
     setLogoPreview('');
-    setStoreData(prev => ({ ...prev, logo: '' }));
+    setStoreData(prev => ({ ...prev, logo: '', logoData: undefined }));
   };
 
   const removeBanner = () => {
     setBannerPreview('');
-    setStoreData(prev => ({ ...prev, banner: '' }));
+    setStoreData(prev => ({ ...prev, banner: '', bannerData: undefined }));
   };
 
   return (
@@ -41,7 +42,7 @@ export const ImageUpload = ({
             {uploading ? (
               <>
                 <IconLoader size={48} color="var(--gold-accent)" style={{ marginBottom: '15px', animation: 'spin 1s linear infinite' }} />
-                <p>Subiendo imagen...</p>
+                <p>{compressionProgress || 'Subiendo imagen...'}</p>
               </>
             ) : logoPreview ? (
               <>
@@ -52,7 +53,7 @@ export const ImageUpload = ({
                 />
                 <p className={styles["upload-success"]}>
                   <IconCheck size={16} style={{ marginRight: '5px' }} />
-                  Logo subido a Contabo S3
+                  Logo subido correctamente
                 </p>
                 <p className={styles["upload-hint"]}>Toca para cambiar</p>
               </>
@@ -101,7 +102,7 @@ export const ImageUpload = ({
                 <img src={bannerPreview} alt="Banner preview" className={styles["image-preview"]} />
                 <p className={styles["upload-success"]}>
                   <IconCheck size={16} style={{ marginRight: '5px' }} />
-                  Banner subido a Contabo S3
+                  Banner subido correctamente
                 </p>
                 <p className={styles["upload-hint"]}>Toca para cambiar</p>
               </>

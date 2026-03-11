@@ -15,9 +15,9 @@
  */
 
 import organizacionService from '../../../backend/supabase/services/organizacion/organizacion.service.js';
-import { hasOrganizacion, getOrganizacionesByAnfitrion } from '../../../backend/supabase/models/organizacion/Organizacion.model.js';
+import { hasOrganizacion, getOrganizacionesByAnfitrion, validarYNormalizarRedesSociales } from '../../../backend/supabase/models/organizacion/Organizacion.model.js';
 import { getCachedOrganizaciones, invalidateOrganizacionesCache } from '../../../backend/node-cache/dataCache.js';
-import { invalidateImages } from '../../../backend/cache/contaboImageCache.js';
+import { invalidateImages } from '../../../backend/cache/imageStorageCache.js';
 
 /**
  * Handler principal de la API
@@ -117,8 +117,15 @@ async function handleGet(req, res) {
  * POST - Crear nueva organización
  */
 async function handlePost(req, res) {
+  console.log('[ORGANIZACIONES POST] Iniciando manejo de POST');
   try {
-    const { nombre, tipo, descripcion, email_anfitrion, anfitrion_id } = req.body;
+    console.log('[ORGANIZACIONES POST] Body recibido:', { 
+      nombre: req.body.nombre, 
+      tipo: req.body.tipo, 
+      anfitrion_id: req.body.anfitrion_id,
+      tiene_redes_sociales: !!req.body.organizacion_redes_sociales
+    });
+    const { nombre, tipo, descripcion, email_anfitrion, anfitrion_id, organizacion_redes_sociales } = req.body;
 
     // Validaciones básicas
     if (!nombre || !tipo || !descripcion) {
@@ -190,17 +197,25 @@ async function handlePost(req, res) {
       });
     }
 
+    // Validar y normalizar redes sociales
+    console.log('[ORGANIZACIONES POST] Validando redes sociales:', organizacion_redes_sociales);
+    const redesSocialesValidadas = validarYNormalizarRedesSociales(organizacion_redes_sociales);
+    console.log('[ORGANIZACIONES POST] Redes sociales validadas:', redesSocialesValidadas);
+
     // Preparar datos de la organización
     const organizacionData = {
       nombre: nombre.trim(),
       tipo: tipo.trim(),
       descripcion: descripcion.trim(),
       email_anfitrion: email_anfitrion?.trim() || null,
-      anfitrion_id: anfitrion_id || null
+      anfitrion_id: anfitrion_id || null,
+      organizacion_redes_sociales: redesSocialesValidadas || null
     };
 
     // Crear organización usando el servicio
+    console.log('[ORGANIZACIONES POST] Llamando al servicio para crear organización');
     const nuevaOrganizacion = await organizacionService.crearOrganizacionCompleta(organizacionData);
+    console.log('[ORGANIZACIONES POST] Organización creada exitosamente:', { id: nuevaOrganizacion?.id });
 
     // Invalidar cache de organizaciones después de crear
     invalidateOrganizacionesCache();
@@ -230,6 +245,11 @@ async function handlePost(req, res) {
     });
 
   } catch (error) {
+    console.error('[ORGANIZACIONES POST] Error capturado:', {
+      message: error.message,
+      name: error.name,
+      stack: error.stack
+    });
     return res.status(500).json({
       success: false,
       error: error.message || 'Error al crear organización',

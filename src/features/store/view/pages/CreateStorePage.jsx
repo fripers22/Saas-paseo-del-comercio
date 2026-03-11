@@ -9,6 +9,7 @@ import { useTheme } from '../../../../shared/context/ThemeContext';
 import { useUser } from '@clerk/nextjs';
 import { validateAndFormatWhatsApp } from '../../../../shared/utils/whatsappHelpers';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
+import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 
 // Hooks
 import { useStoreForm } from './hooks/useStoreForm';
@@ -39,8 +40,48 @@ import {
   getUserStores,
   deleteUserStore,
   createTiendaWithRelations,
+  convertToValidURL,
   AVAILABLE_ICONS
 } from '../../../../shared/data/CreateStore/storeData';
+
+const resolveFirebaseUserIdFromStorage = () => {
+  if (typeof window === 'undefined') return null;
+
+  const directKeys = [
+    'firebase_user_id',
+    'firebaseUserId',
+    'firebase_uid',
+    'firebaseUid',
+    'authUserId',
+    'uid'
+  ];
+
+  for (const key of directKeys) {
+    const value = window.localStorage.getItem(key);
+    if (value && typeof value === 'string' && value.trim()) {
+      return value.trim();
+    }
+  }
+
+  for (let index = 0; index < window.localStorage.length; index += 1) {
+    const key = window.localStorage.key(index);
+    if (!key || !key.startsWith('firebase:authUser:')) continue;
+
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) continue;
+
+      const parsed = JSON.parse(raw);
+      if (parsed?.uid && typeof parsed.uid === 'string') {
+        return parsed.uid.trim();
+      }
+    } catch (error) {
+      console.warn('⚠️ No se pudo parsear sesión Firebase desde localStorage:', error);
+    }
+  }
+
+  return null;
+};
 
 export function CreateStorePage({ initialData = null }) {
   const router = useRouter();
@@ -74,6 +115,10 @@ export function CreateStorePage({ initialData = null }) {
   const [showLimitModal, setShowLimitModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [addressInput, setAddressInput] = useState('');
+  const [firebaseAuthUserId, setFirebaseAuthUserId] = useState(null);
+
+  const authUserId = user?.id || firebaseAuthUserId;
+  const authProvider = user?.id ? 'clerk' : firebaseAuthUserId ? 'firebase' : null;
   
   // Estados de errores para cada campo
   const [fieldErrors, setFieldErrors] = useState({
@@ -243,6 +288,16 @@ export function CreateStorePage({ initialData = null }) {
     }
   }, [businessDaysHook.businessDays]);
 
+  useEffect(() => {
+    if (user?.id) {
+      setFirebaseAuthUserId(null);
+      return;
+    }
+
+    const firebaseId = resolveFirebaseUserIdFromStorage();
+    setFirebaseAuthUserId(firebaseId);
+  }, [user?.id]);
+
   // Verificar límite de tiendas al cargar (solo en modo creación, no en edición)
   useEffect(() => {
     const checkStoreLimit = async () => {
@@ -256,15 +311,31 @@ export function CreateStorePage({ initialData = null }) {
         return;
       }
 
-      if (!isLoaded || !user) {
-        console.log('🟡 [CREATESTOREPAGE] ⏭️ Usuario no cargado aún');
+      if (!isLoaded && !firebaseAuthUserId) {
+        console.log('🟡 [CREATESTOREPAGE] ⏭️ Estado de autenticación no listo aún');
         return;
       }
 
-      console.log('🟡 [CREATESTOREPAGE] 🔍 Consultando límite para usuario:', user.id);
+      if (!authUserId || !authProvider) {
+        console.log('🟡 [CREATESTOREPAGE] ⏭️ No se detectó identidad de autenticación');
+        return;
+      }
+
+      console.log('🟡 [CREATESTOREPAGE] 🔍 Consultando límite para usuario:', authUserId, '| provider:', authProvider);
 
       try {
-        const response = await fetch(`/api/tiendas/check-limit?clerkUserId=${user.id}`);
+        const params = new URLSearchParams({
+          authUserId,
+          authProvider,
+        });
+
+        if (authProvider === 'clerk') {
+          params.set('clerkUserId', authUserId);
+        } else if (authProvider === 'firebase') {
+          params.set('firebaseUserId', authUserId);
+        }
+
+        const response = await fetch(`/api/tiendas/check-limit?${params.toString()}`);
         const result = await response.json();
         
         console.log('🟡 [CREATESTOREPAGE] Respuesta check-limit:', result);
@@ -281,7 +352,7 @@ export function CreateStorePage({ initialData = null }) {
     };
 
     checkStoreLimit();
-  }, [isLoaded, user, isEditMode, isWaitingForEditData]);
+  }, [isLoaded, authUserId, authProvider, firebaseAuthUserId, isEditMode, isWaitingForEditData]);
 
   // Efecto para detectar iOS y ajustar inputs de tiempo
   useEffect(() => {
@@ -519,8 +590,8 @@ export function CreateStorePage({ initialData = null }) {
   const createNewStore = async () => {
     try {
       // Verificar autenticación
-      if (!isLoaded || !user) {
-        toast.warning('Por favor inicia sesión para crear una tienda.', 5000);
+      if (!authUserId || !authProvider) {
+        toast.warning('Por favor inicia sesión para crear una tienda (Clerk o Firebase).', 5000);
         return;
       }
 
@@ -542,9 +613,14 @@ export function CreateStorePage({ initialData = null }) {
       
       // Si estamos en modo edición, actualizar la tienda existente
       if (isEditMode && initialData?.storeId) {
-        const result = await updateTiendaWithRelations(storeDataToSave, initialData.storeId, user.id);
+        const result = await updateTiendaWithRelations(storeDataToSave, initialData.storeId, authUserId);
         
         if (result.success) {
+          touchImageUrlsFromData(initialData, storeDataToSave, result);
+
+          // Limpiar datos temporales de upload
+          fileUploadHook.setLogoPreview('');
+          
           // Invalidar explícitamente la cache del servidor
           try {
             await fetch(`/api/tiendas/${initialData.storeId}?invalidate=true`, {
@@ -566,9 +642,10 @@ export function CreateStorePage({ initialData = null }) {
       }
       
       // Usar la función de creación en Supabase para crear nueva tienda
-      const result = await createTiendaWithRelations(storeDataToSave, user.id);
+      const result = await createTiendaWithRelations(storeDataToSave, authUserId, authProvider);
       
       if (result.success) {
+        touchImageUrlsFromData(storeDataToSave, result);
         setShowSuccessModal(true);
       } else if (result.errorType === 'DUPLICATE_STORE') {
         // Mostrar modal de duplicación en lugar de alert
@@ -591,6 +668,31 @@ export function CreateStorePage({ initialData = null }) {
   // Función para actualizar tienda existente
   const updateTiendaWithRelations = async (storeData, storeId, userId) => {
     try {
+      // 🆕 Convertir redes sociales a URLs válidas
+      const redesSocialesConvertidas = {};
+      if (storeData.socialMedia) {
+        Object.entries(storeData.socialMedia).forEach(([key, value]) => {
+          if (value && value.trim() !== '') {
+            const url = value.trim();
+            
+            // Para WhatsApp, usar la función de validación existente
+            if (key === 'whatsapp') {
+              const formattedURL = validateAndFormatWhatsApp(url);
+              if (formattedURL) {
+                redesSocialesConvertidas[key] = formattedURL;
+              }
+            } else {
+              // Para otras redes, convertir a URL válida
+              const urlValida = convertToValidURL(url, key);
+              if (urlValida) {
+                redesSocialesConvertidas[key] = urlValida;
+                console.log(`✅ Cliente: ${key} convertida a: ${urlValida}`);
+              }
+            }
+          }
+        });
+      }
+      
       // Preparar datos de la tienda
       const tiendaData = {
         nombre_tienda: storeData.name,
@@ -598,12 +700,12 @@ export function CreateStorePage({ initialData = null }) {
         email_contacto: storeData.contactEmail,
         telefono_contacto: storeData.contactPhone,
         direccion: storeData.location?.enabled ? storeData.location.address : null,
-        redes_sociales: storeData.socialMedia,
+        redes_sociales: Object.keys(redesSocialesConvertidas).length > 0 ? redesSocialesConvertidas : null,
         id_propietario: userId
       };
       
       console.log('🔍 Logo a enviar (preview):', fileUploadHook.logoPreview?.substring(0, 50));
-      console.log('🔍 Logo a enviar (URL Contabo):', storeData.logo);
+      console.log('🔍 Logo a enviar (URL):', storeData.logo);
       console.log('🔍 Logo a enviar (substring para debug):', storeData.logo?.substring?.(0, 100));
       console.log('🔍 LogoData (con variantes):', storeData.logoData);
       console.log('🔍 Tags a enviar:', storeData.tags);
@@ -859,6 +961,7 @@ export function CreateStorePage({ initialData = null }) {
             setBannerPreview={fileUploadHook.setBannerPreview}
             setStoreData={setStoreData}
             uploading={fileUploadHook.uploading}
+            compressionProgress={fileUploadHook.compressionProgress}
             fieldErrors={fieldErrors}
           />
           

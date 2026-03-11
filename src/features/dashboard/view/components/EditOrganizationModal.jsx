@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Select from 'react-select';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
+import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import { 
   getOrganization, 
   updateOrganization, 
@@ -32,7 +33,12 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
     nombre: '',
     tipo: '',
     descripcion: '',
-    logo: null
+    logo: null,
+    organizacion_redes_sociales: {
+      facebook: '',
+      instagram: '',
+      tiktok: ''
+    }
   });
   const [errors, setErrors] = useState({});
   const [logoPreview, setLogoPreview] = useState(null);
@@ -167,6 +173,10 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
     logo: {
       text: 'Cambia el logo de tu organización. Usa una imagen clara con fondo transparente para mejores resultados. El logo actual se reemplazará.',
       example: 'Formatos: JPG, PNG, WEBP (máx. 5MB)'
+    },
+    socialMedia: {
+      text: 'Actualiza las redes sociales de tu organización. Solo agrega URLs si deseas que aparezcan en tu perfil público. Puedes dejar un campo vacío si no tienes esa red social.',
+      example: 'Ejemplo: https://www.facebook.com/tuorganizacion'
     }
   };
 
@@ -174,7 +184,8 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
     nombre: 'Nombre de la Organización',
     tipo: 'Tipo de Organización',
     descripcion: 'Descripción',
-    logo: 'Logo de la Organización'
+    logo: 'Logo de la Organización',
+    socialMedia: 'Redes Sociales'
   };
 
   // Funciones del sistema de guías
@@ -309,13 +320,26 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
 
   // Cargar datos de la organización cuando el modal se abre
   useEffect(() => {
+    console.log('[EDIT MODAL] useEffect - isOpen:', isOpen, 'organization:', organization?.id);
     if (isOpen && organization) {
+      console.log('[EDIT MODAL] Datos de organization para redes sociales:', {
+        organizacion_redes_sociales: organization.organizacion_redes_sociales,
+        socialMedia: organization.socialMedia
+      });
+      // Usar socialMedia si existe, sino usar organizacion_redes_sociales
+      const redesSociales = organization.socialMedia || organization.organizacion_redes_sociales || {};
       setFormData({
         nombre: organization.nombre || '',
         tipo: organization.tipo_original || organization.tipo || '',
         descripcion: organization.descripcion || '',
-        logo: null
+        logo: null,
+        organizacion_redes_sociales: {
+          facebook: redesSociales.facebook || '',
+          instagram: redesSociales.instagram || '',
+          tiktok: redesSociales.tiktok || ''
+        }
       });
+      console.log('[EDIT MODAL] formData seteado con redes sociales:', redesSociales);
       setLogoPreview(logoData ? selectBestImageUrl(logoData, 'thumb') : null);
       setErrors({});
       setIsLoading(false);
@@ -409,13 +433,15 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
     
     try {
       // 1. Actualizar datos de organización
+      console.log('[EDIT ORG] Enviando actualización con redes sociales:', formData.organizacion_redes_sociales);
       const response = await fetch(`/api/organizaciones/${organization.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           nombre: formData.nombre.trim(),
           tipo: formData.tipo.trim(), // Ya viene en formato BD correcto
-          descripcion: formData.descripcion.trim()
+          descripcion: formData.descripcion.trim(),
+          organizacion_redes_sociales: formData.organizacion_redes_sociales || null
         })
       });
 
@@ -424,6 +450,8 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
       if (!result.success) {
         throw new Error(result.message || 'Error al actualizar organización');
       }
+
+      touchImageUrlsFromData(organization, result, logoData);
       
       // 2. Actualizar logo si se cambió
       if (formData.logo) {
@@ -443,6 +471,8 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
           // No fallar la operación completa, solo advertir
           throw new Error(logoResult.message || logoResult.error || 'Error al subir logo');
         }
+
+        touchImageUrlsFromData(logoResult, formData.logo, logoPreview);
       }
       
       // Notificar éxito
@@ -591,6 +621,128 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
                 <span className="global-form-char-count">
                   {getCharCount(formData.descripcion.length, organizationConfig.maxLength.descripcion)}
                 </span>
+              </div>
+
+              {/* Redes Sociales */}
+              <div className="info-wrapper">
+                <span className="global-form-label">
+                  📱 Redes Sociales (Opcional)
+                  {renderInfoButton('socialMedia', 'Ayuda sobre redes sociales')}
+                </span>
+
+                {/* Facebook */}
+                <div className="global-form-group">
+                  <label htmlFor="facebook" className="global-form-label">
+                    Facebook
+                  </label>
+                  <input
+                    type="url"
+                    id="facebook"
+                    name="facebook"
+                    value={formData.organizacion_redes_sociales?.facebook || ''}
+                    onChange={(e) => {
+                      setFormData(prev => ({
+                        ...prev,
+                        organizacion_redes_sociales: {
+                          ...prev.organizacion_redes_sociales,
+                          facebook: e.target.value
+                        }
+                      }));
+                      if (errors.organizacion_redes_sociales?.facebook) {
+                        setErrors(prev => ({
+                          ...prev,
+                          organizacion_redes_sociales: {
+                            ...prev.organizacion_redes_sociales,
+                            facebook: ''
+                          }
+                        }));
+                      }
+                    }}
+                    className={`global-form-input ${errors.organizacion_redes_sociales?.facebook ? 'global-form-input-error' : ''}`}
+                    placeholder="https://www.facebook.com/tuorganizacion"
+                    maxLength={organizationConfig.maxLength.socialMediaUrl}
+                    disabled={isLoading}
+                  />
+                  {errors.organizacion_redes_sociales?.facebook && (
+                    <span className="global-form-error-text">{errors.organizacion_redes_sociales.facebook}</span>
+                  )}
+                </div>
+
+                {/* Instagram */}
+                <div className="global-form-group">
+                  <label htmlFor="instagram" className="global-form-label">
+                    Instagram
+                  </label>
+                  <input
+                    type="url"
+                    id="instagram"
+                    name="instagram"
+                    value={formData.organizacion_redes_sociales?.instagram || ''}
+                    onChange={(e) => {
+                      setFormData(prev => ({
+                        ...prev,
+                        organizacion_redes_sociales: {
+                          ...prev.organizacion_redes_sociales,
+                          instagram: e.target.value
+                        }
+                      }));
+                      if (errors.organizacion_redes_sociales?.instagram) {
+                        setErrors(prev => ({
+                          ...prev,
+                          organizacion_redes_sociales: {
+                            ...prev.organizacion_redes_sociales,
+                            instagram: ''
+                          }
+                        }));
+                      }
+                    }}
+                    className={`global-form-input ${errors.organizacion_redes_sociales?.instagram ? 'global-form-input-error' : ''}`}
+                    placeholder="https://www.instagram.com/tuorganizacion"
+                    maxLength={organizationConfig.maxLength.socialMediaUrl}
+                    disabled={isLoading}
+                  />
+                  {errors.organizacion_redes_sociales?.instagram && (
+                    <span className="global-form-error-text">{errors.organizacion_redes_sociales.instagram}</span>
+                  )}
+                </div>
+
+                {/* TikTok */}
+                <div className="global-form-group">
+                  <label htmlFor="tiktok" className="global-form-label">
+                    TikTok
+                  </label>
+                  <input
+                    type="url"
+                    id="tiktok"
+                    name="tiktok"
+                    value={formData.organizacion_redes_sociales?.tiktok || ''}
+                    onChange={(e) => {
+                      setFormData(prev => ({
+                        ...prev,
+                        organizacion_redes_sociales: {
+                          ...prev.organizacion_redes_sociales,
+                          tiktok: e.target.value
+                        }
+                      }));
+                      if (errors.organizacion_redes_sociales?.tiktok) {
+                        setErrors(prev => ({
+                          ...prev,
+                          organizacion_redes_sociales: {
+                            ...prev.organizacion_redes_sociales,
+                            tiktok: ''
+                          }
+                        }));
+                      }
+                    }}
+                    className={`global-form-input ${errors.organizacion_redes_sociales?.tiktok ? 'global-form-input-error' : ''}`}
+                    placeholder="https://www.tiktok.com/@tuorganizacion"
+                    maxLength={organizationConfig.maxLength.socialMediaUrl}
+                    disabled={isLoading}
+                  />
+                  {errors.organizacion_redes_sociales?.tiktok && (
+                    <span className="global-form-error-text">{errors.organizacion_redes_sociales.tiktok}</span>
+                  )}
+                </div>
               </div>
 
               {/* Logo */}

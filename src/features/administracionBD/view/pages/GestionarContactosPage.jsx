@@ -12,7 +12,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { clearContactosCache } from '../../../../shared/utils/cacheInvalidation';
-import { toProxyUrl } from '../../../../shared/utils/imageProxy';
+import { toProxyUrl, isExternalStorageUrl, touchImageUrlsFromData } from '../../../../shared/utils/imageProxy';
 
 const GestionarContactosPage = () => {
   const router = useRouter();
@@ -62,11 +62,12 @@ const GestionarContactosPage = () => {
       if (result.success) {
         console.log('✅ [CONTACTOS PAGE] Contactos recibidos:', result.data?.length || 0);
         result.data?.forEach((c, idx) => {
+          const urlIconoStr = typeof c.urlIcono === 'string' ? c.urlIcono : (c.urlIcono?.url_imagen ? String(c.urlIcono.url_imagen) : '');
           console.log(`  📞 Contacto ${idx + 1}:`, {
             id: c.id,
             nombre: c.nombre,
             urlIcono: c.urlIcono || 'NO TIENE',
-            tipoIcono: c.urlIcono?.startsWith('http') ? 'URL' : 'EMOJI'
+            tipoIcono: urlIconoStr && urlIconoStr.startsWith('http') ? 'URL' : 'EMOJI'
           });
         });
         setContactos(result.data || []);
@@ -119,8 +120,8 @@ const GestionarContactosPage = () => {
     setFormData(prev => ({ ...prev, urlIcono: '' })); // Limpiar emoji si hay archivo
   };
 
-  // Subir imagen de icono a Contabo
-  const uploadIconoToContabo = async (file) => {
+  // Subir imagen de icono al storage configurado
+  const uploadIconoToStorage = async (file) => {
     const formDataUpload = new FormData();
     formDataUpload.append('file', file);
     formDataUpload.append('folder', 'contactos-empresa/iconos');
@@ -140,7 +141,7 @@ const GestionarContactosPage = () => {
       throw new Error(result.error || 'Error al subir imagen');
     }
 
-    return result.url || result.contabo?.url;
+    return result.url || result.storage?.url || null;
   };
 
   const handleSubmit = async (e) => {
@@ -154,10 +155,10 @@ const GestionarContactosPage = () => {
 
       // Si hay archivo de icono, subirlo primero
       if (iconoFile) {
-        iconoUrl = await uploadIconoToContabo(iconoFile);
+        iconoUrl = await uploadIconoToStorage(iconoFile);
         
-        // 🗑️ Eliminar icono anterior de Contabo si existe y es una URL válida
-        if (editingId && iconoAnterior && iconoAnterior.includes('contabostorage.com')) {
+        // 🗑️ Eliminar icono anterior de storage si existe y es una URL válida
+        if (editingId && iconoAnterior && isExternalStorageUrl(iconoAnterior)) {
           try {
             console.log('🗑️ [LIMPIAR] Eliminando icono anterior:', iconoAnterior);
             await fetch('/api/imagenes/delete', {
@@ -195,6 +196,8 @@ const GestionarContactosPage = () => {
       const result = await response.json();
 
       if (result.success) {
+        touchImageUrlsFromData(iconoAnterior, iconoUrl, result, contactos);
+
         setMessage({ 
           type: 'success', 
           text: editingId 
@@ -205,7 +208,7 @@ const GestionarContactosPage = () => {
         // 🔄 Invalidar caché del footer para que obtenga datos frescos
         clearContactosCache();
         
-        // 🗑️ Si el usuario quitó un icono de Contabo manualmente, eliminarlo ahora
+        // 🗑️ Si el usuario quitó un icono de storage manualmente, eliminarlo ahora
         if (iconoRemovidoUrl) {
           try {
             console.log('🗑️ [LIMPIAR] Eliminando icono removido manualmente:', iconoRemovidoUrl);
@@ -258,9 +261,10 @@ const GestionarContactosPage = () => {
     setIconoFile(null);
     setIconoRemovidoUrl(null); // 🗑️ Reset tracking al editar
     // 🔄 Mostrar preview de la imagen existente si es una URL (no emoji)
+    const urlIconoStr = typeof contacto.urlIcono === 'string' ? contacto.urlIcono : (contacto.urlIcono?.url_imagen ? String(contacto.urlIcono.url_imagen) : '');
     setIconoPreview(
-      contacto.urlIcono && contacto.urlIcono.startsWith('http') 
-        ? contacto.urlIcono 
+      urlIconoStr && urlIconoStr.startsWith('http') 
+        ? urlIconoStr 
         : ''
     );
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -285,6 +289,8 @@ const GestionarContactosPage = () => {
       const result = await response.json();
 
       if (result.success) {
+        touchImageUrlsFromData(result, contactos);
+
         setMessage({ type: 'success', text: 'Contacto eliminado' });
         
         // 🔄 Invalidar caché del footer para que obtenga datos frescos
@@ -386,15 +392,15 @@ const GestionarContactosPage = () => {
             {iconoPreview && (
               <div style={styles.imagePreview}>
                 <img 
-                  src={iconoPreview.startsWith('blob:') ? iconoPreview : toProxyUrl(iconoPreview)} 
+                  src={typeof iconoPreview === 'string' && iconoPreview.startsWith('blob:') ? iconoPreview : toProxyUrl(String(iconoPreview))} 
                   alt="Vista previa icono" 
                   style={styles.previewImage} 
                 />
                 <button
                   type="button"
                   onClick={() => {
-                    // 🗑️ Si estamos editando y hay un icono de Contabo, guardarlo para eliminarlo después
-                    if (editingId && formData.urlIcono && formData.urlIcono.includes('contabostorage.com')) {
+                    // 🗑️ Si estamos editando y hay un icono de storage, guardarlo para eliminarlo después
+                    if (editingId && formData.urlIcono && isExternalStorageUrl(formData.urlIcono)) {
                       setIconoRemovidoUrl(formData.urlIcono);
                     }
                     setIconoFile(null);
@@ -408,7 +414,7 @@ const GestionarContactosPage = () => {
               </div>
             )}
             <small style={styles.hint}>
-              Formatos: JPG, PNG, WEBP, SVG. Máximo 2MB. Se subirá a Contabo S3.
+              Formatos: JPG, PNG, WEBP, SVG. Máximo 2MB. Se subirá al almacenamiento configurado.
             </small>
           </div>
 
@@ -464,7 +470,8 @@ const GestionarContactosPage = () => {
             <div style={styles.table}>
               {contactos.map((contacto) => {
                 console.log(`🖼️ [RENDER CONTACTO] ID: ${contacto.id}, Icono:`, contacto.urlIcono);
-                const esEmoji = !contacto.urlIcono?.startsWith('http');
+                const urlIconoStr = typeof contacto.urlIcono === 'string' ? contacto.urlIcono : (contacto.urlIcono?.url_imagen ? String(contacto.urlIcono.url_imagen) : '');
+                const esEmoji = !urlIconoStr || !urlIconoStr.startsWith('http');
                 console.log(`  Tipo: ${esEmoji ? 'EMOJI' : 'IMAGEN URL'}`);
                 
                 return (

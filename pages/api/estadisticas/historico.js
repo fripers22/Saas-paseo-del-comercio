@@ -14,21 +14,45 @@ function parsearPeriodo(periodo) {
 }
 
 export default async function handler(req, res) {
+  const requestId = `historico-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const inicioRequest = Date.now();
+  const log = (nivel, mensaje, extra = {}) => {
+    const payload = { requestId, method: req.method, url: req.url, ...extra };
+    if (nivel === 'error') return console.error(`❌ [API/estadisticas/historico] ${mensaje}`, payload);
+    if (nivel === 'warn') return console.warn(`⚠️ [API/estadisticas/historico] ${mensaje}`, payload);
+    return console.log(`ℹ️ [API/estadisticas/historico] ${mensaje}`, payload);
+  };
+
+  res.setHeader('X-Debug-Request-Id', requestId);
+
   if (req.method !== 'GET') {
+    log('warn', 'Método no permitido');
     return res.status(405).json({ error: 'Método no permitido' });
   }
 
   try {
     // Validar autenticación
     const { userId: clerkId } = getAuth(req);
+    const cookieHeader = req.headers?.cookie || '';
+
+    log('info', 'Inicio request histórico', {
+      clerkId: clerkId || null,
+      tiendaId: req.query?.tiendaId || null,
+      periodo: req.query?.periodo || null,
+      fechaInicio: req.query?.fechaInicio || null,
+      fechaFin: req.query?.fechaFin || null,
+      hasCookieHeader: cookieHeader.length > 0
+    });
     
     if (!clerkId) {
+      log('warn', 'Request sin sesión de Clerk');
       return res.status(401).json({ error: 'No autenticado' });
     }
 
     const { tiendaId, fechaInicio, fechaFin, periodo } = req.query;
     
     if (!tiendaId) {
+      log('warn', 'Falta tiendaId en query');
       return res.status(400).json({ error: 'tiendaId es requerido' });
     }
 
@@ -39,7 +63,16 @@ export default async function handler(req, res) {
       .eq('clerk_user_id', clerkId)
       .maybeSingle();
 
+    if (errorUsuario) {
+      log('error', 'Error consultando usuario por clerk_user_id', {
+        error: errorUsuario.message,
+        code: errorUsuario.code,
+        details: errorUsuario.details
+      });
+    }
+
     if (!usuario) {
+      log('warn', 'No existe usuario para clerk_user_id', { clerkId });
       return res.status(404).json({ error: 'Usuario no encontrado' });
     }
 
@@ -50,7 +83,20 @@ export default async function handler(req, res) {
       .eq('id_propietario', usuario.id)
       .single();
 
+    if (errorTienda) {
+      log('error', 'Error validando pertenencia de tienda', {
+        tiendaId,
+        usuarioId: usuario.id,
+        error: errorTienda.message,
+        code: errorTienda.code
+      });
+    }
+
     if (!tienda) {
+      log('warn', 'Tienda no pertenece al usuario autenticado', {
+        tiendaId,
+        usuarioId: usuario.id
+      });
       return res.status(403).json({ error: 'No tienes permiso para ver esta tienda' });
     }
 
@@ -66,6 +112,7 @@ export default async function handler(req, res) {
     }
 
     if (!inicio) {
+      log('warn', 'No se pudo determinar fecha de inicio');
       return res.status(400).json({ error: 'fechaInicio o periodo es requerido' });
     }
 
@@ -77,13 +124,19 @@ export default async function handler(req, res) {
     });
 
     if (error) {
-      console.error('❌ Error al obtener históricos:', error);
+      log('error', 'Error ejecutando RPC obtener_estadisticas_historico', {
+        tiendaId,
+        inicio,
+        fin,
+        error: error.message,
+        code: error.code
+      });
       return res.status(500).json({ error: 'Error al obtener históricos', details: error.message });
     }
 
     // Si no hay datos en estadisticas_diarias, obtener de tabla interaccion
     if (!data || data.length === 0) {
-      console.log(`[Histórico] RPC vacía, usando fallback de interacciones para tienda ${tiendaId}`);
+      log('info', 'RPC sin datos, activando fallback interacciones', { tiendaId, inicio, fin });
 
       // Primero obtener los IDs de productos de esta tienda
       const { data: productos, error: errorProductos } = await supabaseAdmin
@@ -92,12 +145,19 @@ export default async function handler(req, res) {
         .eq('tienda_id', parseInt(tiendaId));
 
       if (errorProductos) {
-        console.error('❌ Error al obtener productos:', errorProductos);
+        log('error', 'Error obteniendo productos para fallback histórico', {
+          tiendaId,
+          error: errorProductos.message,
+          code: errorProductos.code
+        });
         return res.status(500).json({ error: 'Error al obtener productos', details: errorProductos.message });
       }
 
       const productosIds = (productos || []).map(p => p.id);
-      console.log(`[Histórico] Productos de tienda ${tiendaId}: ${productosIds.length}`);
+      log('info', 'Productos obtenidos para fallback histórico', {
+        tiendaId,
+        cantidadProductos: productosIds.length
+      });
 
       // Obtener interacciones de la tienda DONDE tienda_id = tiendaId O producto_id está en la lista
       const { data: interacciones, error: errorInteracciones } = await supabaseAdmin
@@ -109,11 +169,18 @@ export default async function handler(req, res) {
         .order('fecha_creacion', { ascending: true });
 
       if (errorInteracciones) {
-        console.error('❌ Error al obtener interacciones:', errorInteracciones);
+        log('error', 'Error obteniendo interacciones para fallback histórico', {
+          tiendaId,
+          error: errorInteracciones.message,
+          code: errorInteracciones.code
+        });
         return res.status(500).json({ error: 'Error al obtener interacciones', details: errorInteracciones.message });
       }
 
-      console.log(`[Histórico] Interacciones encontradas (tienda + productos): ${interacciones?.length || 0}`);
+      log('info', 'Interacciones obtenidas para fallback histórico', {
+        tiendaId,
+        cantidadInteracciones: interacciones?.length || 0
+      });
 
       // Agrupar por fecha
       const datosAgrupados = {};
@@ -165,7 +232,12 @@ export default async function handler(req, res) {
         fechaActual.setDate(fechaActual.getDate() + 1);
       }
 
-      console.log(`[Histórico] Datos procesados: ${datosArray.length} días, primer día: ${datosArray[0]?.fecha}, último día: ${datosArray[datosArray.length - 1]?.fecha}`);
+      log('info', 'Respuesta histórico fallback lista', {
+        tiendaId,
+        dias: datosArray.length,
+        primerDia: datosArray[0]?.fecha || null,
+        ultimoDia: datosArray[datosArray.length - 1]?.fecha || null
+      });
 
       return res.status(200).json({
         success: true,
@@ -183,7 +255,14 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error en /api/estadisticas/historico:', error);
+    log('error', 'Error interno no controlado', {
+      error: error.message,
+      stack: error.stack
+    });
     return res.status(500).json({ error: 'Error interno', details: error.message });
+  } finally {
+    log('info', 'Fin de request', {
+      duracionMs: Date.now() - inicioRequest
+    });
   }
 }

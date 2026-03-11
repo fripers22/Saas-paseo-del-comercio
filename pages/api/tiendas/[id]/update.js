@@ -6,12 +6,12 @@
  */
 
 import { createClient } from "@supabase/supabase-js";
+import ImageStorageService from "../../../../lib/storage/ImageStorageService.js";
+import { invalidateImages } from "../../../../backend/cache/imageStorageCache.js";
 import {
-  S3Client,
-  DeleteObjectCommand,
-  PutObjectCommand,
-} from "@aws-sdk/client-s3";
-import { invalidateImages } from "../../../../backend/cache/contaboImageCache.js";
+  invalidateStoreCache,
+  invalidateStoreProductsCache,
+} from "../../../../backend/node-cache/dataCache.js";
 
 // Cliente admin de Supabase
 const supabaseAdmin = createClient(
@@ -25,16 +25,41 @@ const supabaseAdmin = createClient(
   },
 );
 
-// Cliente S3 de Contabo
-const s3Client = new S3Client({
-  region: process.env.AWS_REGION || "us-central-1",
-  endpoint: process.env.S3_ENDPOINT_URL || "https://usc1.contabostorage.com",
-  forcePathStyle: true, // Necesario para Contabo
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-  },
-});
+/**
+ * Convierte un nombre de usuario o URL parcial a una URL válida de red social
+ * @param {string} input - Nombre de usuario (ej: "boutique_elegante") o URL parcial
+ * @param {string} platform - Plataforma (instagram, facebook, tiktok)
+ * @returns {string|null} - URL válida o null si no es válido
+ */
+function convertToValidURL(input, platform) {
+  if (!input || typeof input !== 'string') return null;
+  
+  input = input.trim();
+  if (!input) return null;
+
+  // Si ya es una URL completa, retornarla tal cual
+  if (/^https?:\/\/.+/i.test(input)) {
+    return input;
+  }
+
+  // Mapear plataformas a sus URLs base
+  const platformURLs = {
+    instagram: 'https://instagram.com/',
+    facebook: 'https://facebook.com/',
+    tiktok: 'https://tiktok.com/@',
+    youtube: 'https://youtube.com/',
+    linkedin: 'https://linkedin.com/in/'
+  };
+
+  const baseURL = platformURLs[platform.toLowerCase()];
+  
+  if (!baseURL) {
+    console.warn(`⚠️ Plataforma no reconocida: ${platform}`);
+    return null;
+  }
+
+  return `${baseURL}${input}`;
+}
 
 export default async function handler(req, res) {
   if (req.method !== "PUT") {
@@ -43,10 +68,11 @@ export default async function handler(req, res) {
       .json({ success: false, error: "Método no permitido" });
   }
 
-  const { id } = req.query;
+  const { id: idString } = req.query;
+  const id = parseInt(idString, 10); // Convertir a número
   const { tiendaData, tags, businessDays, logo } = req.body;
 
-  if (!id) {
+  if (!id || !idString) {
     return res
       .status(400)
       .json({ success: false, error: "ID de tienda requerido" });
@@ -54,6 +80,27 @@ export default async function handler(req, res) {
 
   try {
     console.log("📝 Iniciando actualización de tienda:", id);
+
+    // 🆕 Convertir nombres de usuario a URLs válidas en redes sociales
+    if (tiendaData.redes_sociales && typeof tiendaData.redes_sociales === 'object') {
+      const redesConvertidas = {};
+      for (const [key, value] of Object.entries(tiendaData.redes_sociales)) {
+        if (value) {
+          // Para WhatsApp, dejar tal cual si es un número o URL
+          if (key === 'whatsapp') {
+            redesConvertidas[key] = value;
+          } else {
+            // Para otras redes, convertir si es necesario
+            const urlValida = convertToValidURL(value, key);
+            redesConvertidas[key] = urlValida || value;
+            if (urlValida !== value) {
+              console.log(`✅ Servidor: ${key} convertida de "${value}" a "${urlValida}"`);
+            }
+          }
+        }
+      }
+      tiendaData.redes_sociales = redesConvertidas;
+    }
 
     // 1. Actualizar datos básicos de la tienda
     const { data: tiendaActualizada, error: tiendaError } = await supabaseAdmin
@@ -90,12 +137,21 @@ export default async function handler(req, res) {
 
       // Insertar nuevas etiquetas (si hay)
       if (tags.length > 0) {
-        const etiquetasToInsert = tags.map((tag) => ({
-          tienda_id: id,
-          nombre: tag.text,
-          icono: tag.icon.id,
-          color: tag.color,
-        }));
+        const etiquetasToInsert = tags.map((tag) => {
+          // Manejar tanto si icon es string como si es objeto
+          const iconId = typeof tag.icon === 'string' ? tag.icon : tag.icon?.id;
+          
+          if (!iconId) {
+            throw new Error(`Icon inválido para etiqueta "${tag.text}". Debe ser un string o un objeto con propiedad 'id'`);
+          }
+
+          return {
+            tienda_id: id,
+            nombre: tag.text || tag.nombre,
+            icono: iconId,
+            color: tag.color,
+          };
+        });
 
         const { error: etiquetasError } = await supabaseAdmin
           .from("etiqueta_tienda")
@@ -192,65 +248,38 @@ export default async function handler(req, res) {
       if (logoHaCambiado) {
         console.log("🔄 El logo ha cambiado, actualizando...");
 
-        // Extraer la key del logo anterior de Contabo para eliminarlo (incluyendo variantes)
+        // Eliminar imagen anterior y variantes en storage
         try {
           const urlAnterior = imagenActual.url_imagen;
-          // URL format puede ser:
-          // Formato 1: https://usc1.contabostorage.com/paseocomercio/tiendas/...
-          // Formato 2: https://usc1.contabostorage.com/{tenant_id}:{bucket_name}/tiendas/...
+          
+          console.log("🗑️ Intentando eliminar logo anterior:");
+          console.log("   - URL completa:", urlAnterior);
 
-          const urlParts = urlAnterior.split("/");
-          let bucketName = process.env.S3_BUCKET_NAME || "paseocomercio";
-          let key;
-
-          // Detectar formato de URL
-          if (urlParts[3] && urlParts[3].includes(":")) {
-            // Formato con tenant:bucket
-            const tenantAndBucket = urlParts[3];
-            const parts = tenantAndBucket.split(":");
-            bucketName = parts[1] || bucketName;
-            key = urlParts.slice(4).join("/");
+          // Eliminar imagen principal
+          const deleteResult = await ImageStorageService.deleteImageByUrl(urlAnterior);
+          
+          if (deleteResult.success) {
+            console.log("✅ Logo anterior eliminado correctamente");
           } else {
-            // Formato simple: bucket/path
-            key = urlParts.slice(4).join("/");
+            console.log("⏭️ No se pudo eliminar logo anterior:", deleteResult.error);
           }
 
-          console.log("🗑️ Intentando eliminar imágenes anteriores de Contabo:");
-          console.log("   - URL completa:", urlAnterior);
-          console.log("   - Bucket:", bucketName);
-          console.log("   - Key original:", key);
-
-          // Eliminar imagen original y todas sus variantes
-          const keysToDelete = [
-            key, // Original
-            `${key}-thumb`, // Thumbnail
-            `${key}-medium`, // Medium
-            `${key}-large`, // Large
-          ];
-
-          for (const keyToDelete of keysToDelete) {
-            try {
-              const deleteCommand = new DeleteObjectCommand({
-                Bucket: bucketName,
-                Key: keyToDelete,
-              });
-
-              await s3Client.send(deleteCommand);
-              console.log("   ✅ Eliminado:", keyToDelete);
-            } catch (delError) {
-              // Algunas variantes pueden no existir, es normal
-              console.log(
-                "   ⏭️ No existe o no se pudo eliminar:",
-                keyToDelete,
-              );
-            }
+          // Eliminar variantes de forma explícita si existen
+          if (imagenActual.url_thumb) {
+            await ImageStorageService.deleteImageByUrl(imagenActual.url_thumb);
+          }
+          if (imagenActual.url_medium) {
+            await ImageStorageService.deleteImageByUrl(imagenActual.url_medium);
+          }
+          if (imagenActual.url_large) {
+            await ImageStorageService.deleteImageByUrl(imagenActual.url_large);
           }
 
           console.log("✅ Limpieza de archivos anteriores completada");
         } catch (deleteError) {
           console.error(
-            "⚠️ Error al eliminar imágenes anteriores:",
-            deleteError.name,
+            "⚠️ Error al eliminar imagen anterior:",
+            deleteError.message,
           );
           // Continuar aunque falle la eliminación
         }
@@ -322,8 +351,8 @@ export default async function handler(req, res) {
     }
 
     // ✅ INVALIDAR CACHE: La tienda y sus productos han sido actualizados
-    invalidateStoreCache(parseInt(id));
-    invalidateStoreProductsCache(parseInt(id));
+    invalidateStoreCache(id);
+    invalidateStoreProductsCache(id);
     console.log(
       `✅ [CACHE INVALIDATE] Tienda #${id} y sus productos invalidados`,
     );
@@ -331,8 +360,13 @@ export default async function handler(req, res) {
     // ✅ Invalidar cache de imágenes (logo e imagen de portada actualizadas)
     try {
       const imagesToInvalidate = [];
-      if (logo_url) imagesToInvalidate.push(logo_url);
-      if (imagen_portada_url) imagesToInvalidate.push(imagen_portada_url);
+      
+      // Si logo es un string URL o tiene url_imagen
+      if (typeof logo === 'string' && logo) {
+        imagesToInvalidate.push(logo);
+      } else if (typeof logo === 'object' && logo?.url_imagen) {
+        imagesToInvalidate.push(logo.url_imagen);
+      }
 
       if (imagesToInvalidate.length > 0) {
         invalidateImages(imagesToInvalidate);

@@ -1,4 +1,33 @@
 /** @type {import('next').NextConfig} */
+const r2PublicHost = (() => {
+  try {
+    return new URL(process.env.CLOUDFLARE_R2_PUBLIC_DOMAIN || '').hostname;
+  } catch {
+    return '';
+  }
+})();
+
+const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://paseodelcomercio.com';
+const canonicalHost = (() => {
+  try {
+    return new URL(appUrl).hostname;
+  } catch {
+    return '';
+  }
+})();
+
+const alternateHost = (() => {
+  if (!canonicalHost || canonicalHost === 'localhost') {
+    return '';
+  }
+
+  if (canonicalHost.startsWith('www.')) {
+    return canonicalHost.replace(/^www\./, '');
+  }
+
+  return `www.${canonicalHost}`;
+})();
+
 const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
@@ -30,10 +59,18 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "usc1.contabostorage.com",
+        hostname: "pub-5ac18bb135b54199bf43e5a95bdaf10f.r2.dev",
         port: "",
         pathname: "/**",
       },
+      ...(r2PublicHost
+        ? [{
+            protocol: "https",
+            hostname: r2PublicHost,
+            port: "",
+            pathname: "/**",
+          }]
+        : []),
       {
         protocol: "http",
         hostname: "localhost",
@@ -61,6 +98,26 @@ const nextConfig = {
 
   // Configuración de performance
   poweredByHeader: false,
+
+  async redirects() {
+    if (!canonicalHost || !alternateHost) {
+      return [];
+    }
+
+    return [
+      {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: alternateHost,
+          },
+        ],
+        destination: `https://${canonicalHost}/:path*`,
+        permanent: true,
+      },
+    ];
+  },
 
   // Headers de seguridad
   async headers() {

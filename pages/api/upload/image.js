@@ -1,5 +1,5 @@
 /**
- * API Route: Subir Imagen a Contabo S3
+ * API Route: Subir imagen a storage activo
  * POST /api/upload/image
  */
 
@@ -7,7 +7,23 @@ import { IncomingForm } from 'formidable';
 import fs from 'fs';
 
 // Importar servicio de imágenes (instancia singleton)
-import imageService from '../../../backend/contabo_images/service.js';
+import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
+
+const SIZE_LIMITS = {
+  logo: 2 * 1024 * 1024,
+  icono: 3 * 1024 * 1024,
+  principal: 3 * 1024 * 1024,
+  producto: 5 * 1024 * 1024,
+  banner: 6 * 1024 * 1024,
+  fondo: 6 * 1024 * 1024,
+  default: 5 * 1024 * 1024,
+};
+
+function getSizeLimit(tipoImagen) {
+  if (!tipoImagen) return SIZE_LIMITS.default;
+  const tipo = String(tipoImagen).toLowerCase();
+  return SIZE_LIMITS[tipo] || SIZE_LIMITS.default;
+}
 
 // Configuración para desactivar bodyParser (necesario para formidable)
 export const config = {
@@ -44,6 +60,7 @@ export default async function handler(req, res) {
     
     const file = files.image?.[0] || files.image;
     const folder = fields.folder?.[0] || fields.folder || 'tiendas';
+    const tipoImagen = fields.tipoImagen?.[0] || fields.tipoImagen || 'default';
 
     if (!file) {
       return res.status(400).json({ 
@@ -55,6 +72,18 @@ export default async function handler(req, res) {
     // Leer archivo
     const fileBuffer = fs.readFileSync(file.filepath);
     
+    // Validar tamaño antes de procesar (según tipo)
+    const sizeLimit = getSizeLimit(tipoImagen);
+    if (fileBuffer.length > sizeLimit) {
+      fs.unlinkSync(file.filepath);
+      const limitMB = (sizeLimit / 1024 / 1024).toFixed(1);
+      const sizeMB = (fileBuffer.length / 1024 / 1024).toFixed(2);
+      return res.status(413).json({
+        success: false,
+        error: `Archivo demasiado grande: ${sizeMB}MB (máximo ${limitMB}MB para tipo "${tipoImagen}")`
+      });
+    }
+    
     // Crear objeto File-like para el servicio
     const fileObject = {
       buffer: fileBuffer,
@@ -63,8 +92,8 @@ export default async function handler(req, res) {
       size: fileBuffer.length
     };
     
-    // 🆕 Subir a Contabo S3 CON VARIANTES (thumb, medium, large)
-    const result = await imageService.uploadImageWithVariants(fileObject, folder, {
+    // 🆕 Subir con variantes (thumb, medium, large)
+    const result = await ImageStorageService.uploadImageWithVariants(fileObject, folder, {
       fileName: file.originalFilename || file.newFilename,
       mimeType: file.mimetype,
       tipoImagen: 'principal' // Tipo de imagen por defecto

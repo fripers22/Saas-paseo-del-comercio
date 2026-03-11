@@ -10,7 +10,7 @@
 
 import productsService from '../../../backend/supabase/services/products.service.js';
 import { invalidateStoreProductsCache, invalidateAllProductsCache } from '../../../backend/node-cache/dataCache.js';
-import { invalidateImages } from '../../../backend/cache/contaboImageCache.js';
+import { invalidateImages } from '../../../backend/cache/imageStorageCache.js';
 import { createClient } from '@supabase/supabase-js';
 
 export default async function handler(req, res) {

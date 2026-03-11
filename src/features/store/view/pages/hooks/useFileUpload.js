@@ -1,18 +1,24 @@
 import { useState } from 'react';
+import { processImage, validateImageFile } from '../../../../../shared/utils/imageCompression';
 
 export const useFileUpload = () => {
   const [logoPreview, setLogoPreview] = useState('');
   const [bannerPreview, setBannerPreview] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [compressionProgress, setCompressionProgress] = useState('');
 
   /**
-   * Sube imagen a Contabo S3 mediante API
+  * Sube imagen a storage mediante API
+   * @param {File} file - Archivo a subir
+   * @param {string} folder - Carpeta destino
+   * @param {string} tipoImagen - Tipo de imagen (logo, producto, banner, etc.)
    * @returns {Object} Resultado con URL y variantes (url_thumb, url_medium, url_large)
    */
-  const uploadToContabo = async (file, folder = 'tiendas') => {
+  const uploadToStorage = async (file, folder = 'tiendas', tipoImagen = 'default') => {
     const formData = new FormData();
     formData.append('image', file);
     formData.append('folder', folder);
+    formData.append('tipoImagen', tipoImagen);
 
     try {
       const response = await fetch('/api/upload/image', {
@@ -36,7 +42,7 @@ export const useFileUpload = () => {
         processed: result.processed || false
       };
     } catch (error) {
-      console.error('Error al subir a Contabo:', error);
+      console.error('Error al subir imagen:', error);
       throw error;
     }
   };
@@ -44,38 +50,53 @@ export const useFileUpload = () => {
   const handleLogoUpload = async (e, setStoreData) => {
     const file = e.target.files[0];
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        alert('⚠️ La imagen es demasiado grande. Máximo 5MB.');
-        return;
-      }
-      
-      if (!file.type.startsWith('image/')) {
-        alert('⚠️ Por favor, sube solo imágenes.');
-        return;
-      }
-
       try {
+        // 1. Validar archivo inicial
+        const validation = validateImageFile(file, 'logo');
+        if (!validation.valid) {
+          alert(`⚠️ ${validation.error}`);
+          return;
+        }
+
         setUploading(true);
-        
-        // Crear preview local
+        setCompressionProgress('Comprimiendo imagen...');
+
+        // 2. Comprimir imagen antes de subir
+        console.log('📦 Inicio compresión de logo:', `${(file.size / 1024 / 1024).toFixed(2)}MB`);
+        const compressedFile = await processImage(file, {
+          maxWidth: 800,
+          maxHeight: 800,
+          quality: 0.8,
+          tipoImagen: 'logo'
+        });
+
+        console.log('✅ Logo comprimido:', `${(compressedFile.size / 1024 / 1024).toFixed(2)}MB`);
+        setCompressionProgress('Subiendo imagen...');
+
+        // 3. Crear preview local del archivo comprimido
         const reader = new FileReader();
         reader.onloadend = () => {
           setLogoPreview(reader.result);
         };
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(compressedFile);
 
-        // Subir a Contabo S3
-        const uploadResult = await uploadToContabo(file, 'tiendas');
-        
-        // 🆕 Guardar objeto completo con variantes, NO solo URL
+        // 4. Subir al storage activo
+        const uploadResult = await uploadToStorage(compressedFile, 'tiendas', 'logo');
+
+        // 5. Guardar objeto completo con variantes, NO solo URL
         setStoreData(prev => ({
           ...prev,
-          logo: uploadResult.url, // URL principal para visualización
-          logoData: uploadResult // Objeto completo con variantes para guardado en BD
+          logo: uploadResult.url,
+          logoData: uploadResult
         }));
+
+        setCompressionProgress('');
+        console.log('✅ Logo subido exitosamente');
       } catch (error) {
-        alert('❌ Error al subir el logo. Intenta nuevamente.');
-        console.error(error);
+        const errorMsg = error.message || 'Error desconocido';
+        alert(`❌ Error: ${errorMsg}`);
+        console.error('❌ Error al procesar logo:', error);
+        setCompressionProgress('');
       } finally {
         setUploading(false);
       }
@@ -85,38 +106,53 @@ export const useFileUpload = () => {
   const handleBannerUpload = async (e, setStoreData) => {
     const file = e.target.files[0];
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        alert('⚠️ La imagen es demasiado grande. Máximo 5MB.');
-        return;
-      }
-      
-      if (!file.type.startsWith('image/')) {
-        alert('⚠️ Por favor, sube solo imágenes.');
-        return;
-      }
-
       try {
+        // 1. Validar archivo inicial
+        const validation = validateImageFile(file, 'banner');
+        if (!validation.valid) {
+          alert(`⚠️ ${validation.error}`);
+          return;
+        }
+
         setUploading(true);
-        
-        // Crear preview local
+        setCompressionProgress('Comprimiendo banner...');
+
+        // 2. Comprimir imagen antes de subir
+        console.log('📦 Inicio compresión de banner:', `${(file.size / 1024 / 1024).toFixed(2)}MB`);
+        const compressedFile = await processImage(file, {
+          maxWidth: 1600,
+          maxHeight: 600,
+          quality: 0.75,
+          tipoImagen: 'banner'
+        });
+
+        console.log('✅ Banner comprimido:', `${(compressedFile.size / 1024 / 1024).toFixed(2)}MB`);
+        setCompressionProgress('Subiendo banner...');
+
+        // 3. Crear preview local del archivo comprimido
         const reader = new FileReader();
         reader.onloadend = () => {
           setBannerPreview(reader.result);
         };
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(compressedFile);
 
-        // Subir a Contabo S3
-        const uploadResult = await uploadToContabo(file, 'tiendas');
-        
-        // 🆕 Guardar objeto completo con variantes, NO solo URL
+        // 4. Subir al storage activo
+        const uploadResult = await uploadToStorage(compressedFile, 'tiendas', 'banner');
+
+        // 5. Guardar objeto completo con variantes, NO solo URL
         setStoreData(prev => ({
           ...prev,
-          banner: uploadResult.url, // URL principal para visualización
-          bannerData: uploadResult // Objeto completo con variantes para guardado en BD
+          banner: uploadResult.url,
+          bannerData: uploadResult
         }));
+
+        setCompressionProgress('');
+        console.log('✅ Banner subido exitosamente');
       } catch (error) {
-        alert('❌ Error al subir el banner. Intenta nuevamente.');
-        console.error(error);
+        const errorMsg = error.message || 'Error desconocido';
+        alert(`❌ Error: ${errorMsg}`);
+        console.error('❌ Error al procesar banner:', error);
+        setCompressionProgress('');
       } finally {
         setUploading(false);
       }
@@ -129,6 +165,7 @@ export const useFileUpload = () => {
     bannerPreview,
     setBannerPreview,
     uploading,
+    compressionProgress,
     handleLogoUpload,
     handleBannerUpload
   };
