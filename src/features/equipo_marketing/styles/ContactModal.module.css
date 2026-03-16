@@ -1,0 +1,707 @@
+/**
+ * =========================================
+ * ESTILOS: ContactModal.module.css
+ * =========================================
+ * 
+ * Estilos para toda la sección de equipo de marketing
+ * Incluye: botón flotante, modal, cards, responsive design
+ */
+
+/* ========================================
+   BOTÓN FLOTANTE
+   ======================================== */
+
+.floatingButton {
+  position: fixed;
+  right: 10%;
+  top: 60vh;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c9a227 0%, #8b7a1f 100%);
+  border: 3px solid #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  transition: all 0.3s ease;
+  z-index: 999;
+}
+
+.floatingButton:hover {
+  transform: scale(1.1);
+  box-shadow: 0 8px 20px rgba(201, 162, 39, 0.4);
+  background: linear-gradient(135deg, #d4b433 0%, #9a8929 100%);
+}
+
+.floatingButton:active {
+  transform: scale(0.95);
+}
+
+.floatingButtonIcon {
+  display: block;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes highlightMember {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  90% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+.floatingButtonTooltip {
+  position: absolute;
+  top: 50%;
+  right: 85px;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.9);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.floatingButton:hover .floatingButtonTooltip {
+  opacity: 1;
+}
+
+/* ========================================
+   MODAL OVERLAY
+   ======================================== */
+
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ========================================
+   MODAL CONTAINER
+   ======================================== */
+
+.modalContainer {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  z-index: 1001;
+  max-height: 90vh;
+  width: 90%;
+  max-width: 1000px;
+  overflow: hidden;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translate(-50%, -40%);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+}
+
+/* ========================================
+   MODAL HEADER
+   ======================================== */
+
+.modalHeader {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1rem;
+  border-bottom: 1px solid #f0f0f0;
+  background: #fafafa;
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #666;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.closeButton:hover {
+  background: #f0f0f0;
+  color: #000;
+}
+
+/* ========================================
+   MODAL CONTENT (2 columnas)
+   ======================================== */
+
+.modalContent {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 2rem;
+  padding: 2rem;
+  height: calc(90vh - 70px);
+  overflow-y: auto;
+}
+
+/* Responsive: Mobile */
+@media (max-width: 768px) {
+  .modalContent {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .modalContainer {
+    width: 95%;
+    max-height: calc(100vh - 2rem);
+  }
+
+  .floatingButton {
+    width: 60px;
+    height: 60px;
+    font-size: 1.5rem;
+    top: 65vh;
+    right: 1rem;
+    left: auto;
+  }
+
+  .floatingButtonTooltip {
+    right: auto;
+    left: 75px;
+  }
+}
+
+/* ========================================
+   SECCIÓN IZQUIERDA (Info + WhatsApp)
+   ======================================== */
+
+.leftSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.leftTitle {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #232323;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.leftDescription {
+  font-size: 1rem;
+  color: #555;
+  line-height: 1.6;
+  margin: 0;
+  margin-bottom: 0.5rem;
+}
+
+.whatsappButton {
+  display: inline-block;
+  background: linear-gradient(135deg, #25d366 0%, #1ba85c 100%);
+  color: #fff;
+  padding: 1.2rem 1.5rem;
+  border-radius: 10px;
+  text-decoration: none;
+  text-align: center;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+}
+
+.whatsappButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(37, 211, 102, 0.4);
+  background: linear-gradient(135deg, #28e074 0%, #1fb05f 100%);
+}
+
+.whatsappIcon {
+  display: block;
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.whatsappText {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.whatsappNumber {
+  display: block;
+  font-size: 0.9rem;
+  opacity: 0.95;
+  margin-top: 0.3rem;
+}
+
+.emailButton {
+  display: inline-block;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+  color: #fff;
+  padding: 1rem 1.2rem;
+  border-radius: 10px;
+  text-decoration: none;
+  text-align: center;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3);
+  margin-top: 1rem;
+  display: block;
+}
+
+.emailButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(255, 107, 107, 0.4);
+  background: linear-gradient(135deg, #ff7d7d 0%, #f0635f 100%);
+}
+
+.emailIcon {
+  display: block;
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.emailText {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.loadingContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  color: #999;
+  font-size: 1rem;
+}
+
+/* ========================================
+   SECCIÓN DERECHA (Equipo - Grid)
+   ======================================== */
+
+.rightSection {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.rightTitle {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #232323;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.membersList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+.memberRowWrapper {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.carouselContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  flex: 1;
+}
+
+.currentMemberDisplay {
+  animation: fadeInUp 0.6s ease-out;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0;
+}
+
+.memberIndicators {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #ddd;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.indicator:hover {
+  background: #e0e0e0;
+  border-color: #999;
+}
+
+.indicatorActive {
+  background: #c9a227;
+  border-color: #c9a227;
+  width: 12px;
+  height: 12px;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  color: #999;
+  font-size: 1rem;
+}
+
+/* ========================================
+   TARJETA DE MIEMBRO (Card)
+   ======================================== */
+
+.memberCard {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.2rem;
+  background: #f9f9f9;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  border: 1px solid #e8e8e8;
+  text-align: left;
+  min-height: 100px;
+}
+
+.memberCard:hover {
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-color: #c9a227;
+}
+
+.memberPhotoContainer {
+  width: 80px;
+  height: 80px;
+  min-width: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #c9a227 0%, #8b7a1f 100%);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.memberPhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.memberContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.memberName {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #232323;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.memberRole {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #c9a227;
+  margin: 0.2rem 0 0 0;
+  line-height: 1.2;
+}
+
+.memberDescription {
+  font-size: 0.85rem;
+  color: #666;
+  margin: 0;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.memberSocialLinks {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: 0.3rem;
+}
+
+.socialIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: #f0f0f0;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  border: 1px solid #e0e0e0;
+}
+
+.socialIcon:hover {
+  background: #c9a227;
+  color: #fff;
+  border-color: #c9a227;
+  transform: scale(1.05);
+}
+
+/* ========================================
+   DARK MODE STYLES
+   ======================================== */
+
+.modalOverlayDark {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.modalContainerDark {
+  background: #1a1a1a;
+  color: #e0e0e0;
+  border: 1px solid #333;
+}
+
+.modalContainerDark .modalHeader {
+  background: #0f0f0f;
+  border-color: #333;
+}
+
+.modalContainerDark .closeButton {
+  color: #999;
+}
+
+.modalContainerDark .closeButton:hover {
+  background: #333;
+  color: #fff;
+}
+
+.modalContainerDark .leftTitle,
+.modalContainerDark .rightTitle {
+  color: #fff;
+}
+
+.modalContainerDark .leftDescription {
+  color: #aaa;
+}
+
+.modalContainerDark .memberCard {
+  background: #2a2a2a;
+  border-color: #333;
+}
+
+.modalContainerDark .memberCard:hover {
+  background: #333;
+  border-color: #c9a227;
+}
+
+.modalContainerDark .memberName {
+  color: #e0e0e0;
+}
+
+.modalContainerDark .memberDescription {
+  color: #999;
+}
+
+.modalContainerDark .loadingContainer {
+  color: #666;
+}
+
+.modalContainerDark .emptyState {
+  color: #666;
+}
+
+.modalContainerDark .whatsappButton {
+  background: linear-gradient(135deg, #1ba85c 0%, #158849 100%);
+  box-shadow: 0 4px 10px rgba(27, 168, 92, 0.3);
+}
+
+.modalContainerDark .whatsappButton:hover {
+  box-shadow: 0 6px 15px rgba(27, 168, 92, 0.4);
+}
+
+.modalContainerDark .emailButton {
+  background: linear-gradient(135deg, #e55a4f 0%, #d64842 100%);
+  box-shadow: 0 4px 10px rgba(229, 90, 79, 0.3);
+}
+
+.modalContainerDark .emailButton:hover {
+  box-shadow: 0 6px 15px rgba(229, 90, 79, 0.4);
+}
+
+.modalContainerDark .memberRole {
+  color: #c9a227;
+}
+
+/* ========================================
+   MEDIA QUERIES - RESPONSIVO
+   ======================================== */
+
+@media (max-width: 640px) {
+  .modalHeader {
+    padding: 0.8rem;
+  }
+
+  .modalContent {
+    padding: 1.5rem;
+  }
+
+  .leftTitle,
+  .rightTitle {
+    font-size: 1.5rem;
+  }
+
+  .leftDescription {
+    font-size: 0.95rem;
+  }
+
+  .membersGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+  }
+
+  .memberCard {
+    padding: 0.8rem;
+    min-height: 80px;
+    gap: 1rem;
+  }
+
+  .memberPhotoContainer {
+    width: 70px;
+    height: 70px;
+    min-width: 70px;
+  }
+
+  .memberName {
+    font-size: 0.8rem;
+  }
+
+  .memberDescription {
+    font-size: 0.75rem;
+    min-height: 2rem;
+  }
+
+  .whatsappButton {
+    padding: 0.9rem;
+    font-size: 0.9rem;
+  }
+
+  .floatingButton {
+    width: 55px;
+    height: 55px;
+    right: 5%;
+  }
+
+  .membersList {
+    gap: 0.8rem;
+  }
+
+  .memberRowWrapper {
+    animation: highlightMemberMobile 5s ease-in-out infinite;
+  }
+
+  @keyframes highlightMemberMobile {
+    0% {
+      opacity: 0.4;
+      transform: translateX(-15px) scale(0.95);
+    }
+    15% {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      filter: brightness(1.05) drop-shadow(0 0 10px rgba(201, 162, 39, 0.4));
+    }
+    85% {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      filter: brightness(1.05) drop-shadow(0 0 10px rgba(201, 162, 39, 0.4));
+    }
+    100% {
+      opacity: 0.4;
+      transform: translateX(-15px) scale(0.95);
+    }
+  }
+}
