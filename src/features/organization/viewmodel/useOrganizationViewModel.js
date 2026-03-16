@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   fetchOrganization,
-  fetchOrganizationStores,
+  getMemberStoresPublic,
 } from "../../../services/organizationService";
 
 /**
@@ -80,13 +80,8 @@ export function useOrganizationViewModel(organizationId) {
         console.log(`🔍 Fetching organization with ID: ${organizationId}`);
         const orgData = await fetchOrganization(organizationId);
 
-        // 2. Obtener todas las tiendas de la organización
-        const storesResponse = await fetchOrganizationStores(organizationId, {
-          page: 1,
-          limit: 100, // Obtener todas para paginación en el frontend
-        });
-
-        const storesData = storesResponse.stores;
+        // 2. Obtener todas las tiendas de la organización (incluyendo miembros)
+        const storesData = await getMemberStoresPublic(organizationId);
 
         if (isMounted) {
           // Transformar datos de la API al formato frontend
@@ -226,12 +221,8 @@ export function useOrganizationViewModel(organizationId) {
 
       const orgData = await fetchOrganization(organizationId);
 
-      const storesResponse = await fetchOrganizationStores(organizationId, {
-        page: 1,
-        limit: 100,
-      });
-
-      const storesData = storesResponse.stores;
+      // Obtener todas las tiendas de la organización (incluyendo miembros)
+      const storesData = await getMemberStoresPublic(organizationId);
 
       const transformedOrg = transformOrganizationData(orgData);
       setOrganization(transformedOrg);
