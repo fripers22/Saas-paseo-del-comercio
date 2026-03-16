@@ -1,5 +1,9 @@
 import dynamic from "next/dynamic";
 import Head from "next/head";
+import { useState } from "react";
+import useEquipoMarketing from "../src/features/equipo_marketing/hooks/useEquipoMarketing";
+import ContactFloatingButton from "../src/features/equipo_marketing/components/ContactFloatingButton";
+import ContactModal from "../src/features/equipo_marketing/components/ContactModal";
 
 // Cargar HomePage dinámicamente sin SSR para evitar problemas de hidratación
 const HomePage = dynamic(
@@ -13,6 +17,11 @@ const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://paseodelcomercio.co
 const isTestDomain = /(^|\.)prueba\./i.test(siteUrl);
 
 export default function Home() {
+  // Estado para el modal
+  const { miembros, config, loading, showModal, setShowModal, getWhatsAppUrl, isDark } =
+    useEquipoMarketing();
+  const whatsappUrl = getWhatsAppUrl();
+
   return (
     <>
       <Head>
@@ -32,7 +41,26 @@ export default function Home() {
         <meta property="og:url" content={`${siteUrl}/`} />
         {isTestDomain ? <meta name="robots" content="noindex,nofollow" /> : null}
       </Head>
+
+      {/* Home Page */}
       <HomePage />
+
+      {/* Botón flotante de contacto */}
+      <ContactFloatingButton 
+        onClickHandler={() => setShowModal(true)} 
+        logoUrl={config?.logo}
+      />
+
+      {/* Modal de equipo de marketing */}
+      <ContactModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        miembros={miembros}
+        config={config}
+        loading={loading}
+        whatsappUrl={whatsappUrl}
+        isDark={isDark}
+      />
     </>
   );
 }
