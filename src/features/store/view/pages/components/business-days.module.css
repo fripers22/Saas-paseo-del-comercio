@@ -585,6 +585,26 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* Desktop - Secciones compactas */
+@media (min-width: 1024px) {
+  .business-days-section {
+    background: var(--card-bg-solid, var(--bg-secondary)) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 12px !important;
+    padding: 20px !important;
+    margin: 0 0 14px 0 !important;
+    box-shadow: var(--shadow-sm) !important;
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .business-days-section h3 {
+    font-size: 1.1rem !important;
+    margin-bottom: 12px !important;
+  }
+}
+
 /* Responsive */
 @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .business-days-section {

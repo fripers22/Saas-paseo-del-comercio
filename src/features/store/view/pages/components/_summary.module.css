@@ -169,6 +169,26 @@
   margin-left: 5px;
 }
 
+/* Desktop - Resumen compacto */
+@media (min-width: 1024px) {
+  .form-summary {
+    background: var(--card-bg-solid, var(--bg-secondary)) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 12px !important;
+    padding: 20px !important;
+    margin: 0 !important;
+    box-shadow: var(--shadow-sm) !important;
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .form-summary h3 {
+    font-size: 1.1rem !important;
+    margin-bottom: 12px !important;
+  }
+}
+
 /* Responsive */
 @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .form-summary {

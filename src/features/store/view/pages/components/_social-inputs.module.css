@@ -317,6 +317,26 @@
   color: var(--text-primary);
 }
 
+/* Desktop - Secciones compactas */
+@media (min-width: 1024px) {
+  .form-section {
+    background: var(--card-bg-solid, var(--bg-secondary)) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 12px !important;
+    padding: 20px !important;
+    margin: 0 0 14px 0 !important;
+    box-shadow: var(--shadow-sm) !important;
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .form-section h2, .form-section h3 {
+    font-size: 1.1rem !important;
+    margin-bottom: 12px !important;
+  }
+}
+
 /* =========================================== */
 /* ESTILOS RESPONSIVOS PARA MOBILE */
 /* =========================================== */

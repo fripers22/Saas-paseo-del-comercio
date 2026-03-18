@@ -5,10 +5,13 @@
 /* Desktop - Estático y compacto (>= 1024px) */
 @media (min-width: 1024px) {
   .header-container {
-    padding: 0.75rem 32px 0.75rem 0;
+    padding: 0 clamp(16px, 2vw, 32px);
     gap: 1.5rem;
-    max-width: 1200px;
+    max-width: 1320px;
+    width: min(1320px, 100%);
     margin: 0 auto;
+    grid-template-columns: max-content minmax(320px, 720px) max-content;
+    min-height: 72px;
   }
 
   .header-left {
@@ -25,8 +28,28 @@
   }
 
   .header-search {
-    max-width: 600px;
-    min-width: 320px;
+    max-width: 720px;
+    min-width: 0;
+  }
+
+  .header-center {
+    max-width: 720px;
+  }
+
+  .header-logo-img {
+    height: 40px;
+    width: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .header-logo-content {
+    gap: 0.15rem;
+    line-height: 1;
+  }
+
+  .header-logo-subtitle {
+    line-height: 1.1;
   }
 
   .search-input {
@@ -63,6 +86,83 @@
     padding: 0.6rem 1.2rem;
     font-size: 0.9rem;
     border-radius: 8px;
+  }
+}
+
+/* Desktop ancho / ventana maximizada: mantener escala compacta constante */
+@media (min-width: 1366px) {
+  .site-header {
+    min-height: 68px;
+  }
+
+  .header-container {
+    min-height: 68px;
+    max-width: 1240px;
+    width: min(1240px, 100%);
+    padding: 0 18px;
+    gap: 1.1rem;
+    grid-template-columns: max-content minmax(280px, 680px) max-content;
+  }
+
+  .header-left {
+    gap: 0.75rem;
+  }
+
+  .header-logo-img {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+  }
+
+  .header-logo-text {
+    font-size: 1.12rem;
+    letter-spacing: 1.4px;
+  }
+
+  .header-logo-subtitle {
+    font-size: 0.62rem;
+  }
+
+  .header-center,
+  .header-search,
+  .site-header .header-search {
+    max-width: 680px;
+  }
+
+  .search-input,
+  .site-header[data-header-theme='dark'] .search-input {
+    height: 38px;
+    min-height: 38px;
+    max-height: 38px;
+    font-size: 0.9rem;
+    padding: 0.45rem 2.3rem 0.45rem 0.95rem;
+  }
+
+  .search-btn {
+    right: 0.7rem;
+    width: 22px;
+    height: 22px;
+  }
+
+  .search-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .create-store-btn {
+    padding: 0.52rem 1rem;
+    font-size: 0.85rem;
+    border-radius: 8px;
+  }
+
+  .theme-toggle-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .header-right {
+    gap: 0.7rem;
   }
 }
 
@@ -195,9 +295,9 @@
   }
 
   .header-search {
-    flex: 1 1 auto;
-    width: auto;
-    max-width: none;
+    flex: 0 1 750px;
+    width: 100%;
+    max-width: 750px;
     min-width: 0;
     position: relative;
     left: auto;
@@ -1138,7 +1238,9 @@
   }
 
   .header-search-wrapper {
-    display: contents;
+    display: block;
+    width: 100%;
+    min-width: 0;
   }
 
   .mobile-menu {
