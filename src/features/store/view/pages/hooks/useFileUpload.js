@@ -1,11 +1,22 @@
 import { useState } from 'react';
 import { processImage, validateImageFile } from '../../../../../shared/utils/imageCompression';
 
+const LIMITS = {
+  // Tamaños en bytes
+  LOGO_MAX_SIZE: 5 * 1024 * 1024, // 5MB
+  BANNER_MAX_SIZE: 10 * 1024 * 1024, // 10MB
+  // Formatos permitidos
+  ALLOWED_FORMATS: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'],
+};
+
 export const useFileUpload = () => {
   const [logoPreview, setLogoPreview] = useState('');
   const [bannerPreview, setBannerPreview] = useState('');
   const [uploading, setUploading] = useState(false);
   const [compressionProgress, setCompressionProgress] = useState('');
+  const [showImageErrorModal, setShowImageErrorModal] = useState(false);
+  const [imageErrorMessages, setImageErrorMessages] = useState([]);
+  const [imageErrorSuggestion, setImageErrorSuggestion] = useState('');
 
   /**
   * Sube imagen a storage mediante API
@@ -47,117 +58,95 @@ export const useFileUpload = () => {
     }
   };
 
-  const handleLogoUpload = async (e, setStoreData) => {
+  const handleImageUpload = async (e, setStoreData, type) => {
     const file = e.target.files[0];
-    if (file) {
-      try {
-        // 1. Validar archivo inicial
-        const validation = validateImageFile(file, 'logo');
-        if (!validation.valid) {
-          alert(`⚠️ ${validation.error}`);
-          return;
-        }
-
-        setUploading(true);
-        setCompressionProgress('Comprimiendo imagen...');
-
-        // 2. Comprimir imagen antes de subir
-        console.log('📦 Inicio compresión de logo:', `${(file.size / 1024 / 1024).toFixed(2)}MB`);
-        const compressedFile = await processImage(file, {
-          maxWidth: 800,
-          maxHeight: 800,
-          quality: 0.8,
-          tipoImagen: 'logo'
-        });
-
-        console.log('✅ Logo comprimido:', `${(compressedFile.size / 1024 / 1024).toFixed(2)}MB`);
-        setCompressionProgress('Subiendo imagen...');
-
-        // 3. Crear preview local del archivo comprimido
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setLogoPreview(reader.result);
-        };
-        reader.readAsDataURL(compressedFile);
-
-        // 4. Subir al storage activo
-        const uploadResult = await uploadToStorage(compressedFile, 'tiendas', 'logo');
-
-        // 5. Guardar objeto completo con variantes, NO solo URL
-        setStoreData(prev => ({
-          ...prev,
-          logo: uploadResult.url,
-          logoData: uploadResult
-        }));
-
-        setCompressionProgress('');
-        console.log('✅ Logo subido exitosamente');
-      } catch (error) {
-        const errorMsg = error.message || 'Error desconocido';
-        alert(`❌ Error: ${errorMsg}`);
-        console.error('❌ Error al procesar logo:', error);
-        setCompressionProgress('');
-      } finally {
-        setUploading(false);
+    if (!file) return;
+  
+    const { ALLOWED_FORMATS, LOGO_MAX_SIZE, BANNER_MAX_SIZE } = LIMITS;
+    const MAX_SIZE = type === 'logo' ? LOGO_MAX_SIZE : BANNER_MAX_SIZE;
+  
+    // Validar formato y tamaño
+    const errors = [];
+    
+    if (!ALLOWED_FORMATS.includes(file.type)) {
+      errors.push(`Formato no permitido: ${file.type || 'desconocido'}`);
+    }
+    
+    if (file.size > MAX_SIZE) {
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      const maxMB = (MAX_SIZE / (1024 * 1024)).toFixed(2);
+      errors.push(`Tamaño excedido: ${sizeMB}MB (máximo ${maxMB}MB)`);
+    }
+  
+    if (errors.length > 0) {
+      // Mostrar modal de error en lugar de alert
+      setImageErrorMessages([
+        `📄 ${file.name}:`,
+        ...errors.map(err => `  • ${err}`)
+      ]);
+      setImageErrorSuggestion(`✅ Formatos permitidos: JPG, PNG, WEBP, GIF\n✅ Tamaño máximo para ${type}: ${(MAX_SIZE / (1024 * 1024)).toFixed(2)}MB`);
+      setShowImageErrorModal(true);
+      e.target.value = '';
+      return;
+    }
+  
+    setUploading(true);
+    setCompressionProgress('Comprimiendo imagen...');
+  
+    try {
+      // Procesar imagen con compresión
+      const compressedFile = await processImage(file, {
+        maxWidth: type === 'logo' ? 800 : 1600,
+        maxHeight: type === 'logo' ? 800 : 600,
+        quality: type === 'logo' ? 0.8 : 0.75,
+        tipoImagen: type,
+      });
+  
+      setCompressionProgress('Subiendo imagen...');
+  
+      // Crear preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (type === 'logo') setLogoPreview(reader.result);
+        else setBannerPreview(reader.result);
+      };
+      reader.readAsDataURL(compressedFile);
+  
+      // Subir a storage
+      const uploadResult = await uploadToStorage(compressedFile, 'tiendas', type);
+  
+      // Actualizar estado con URL y variantes
+      setStoreData(prev => ({
+        ...prev,
+        [type]: uploadResult.url,
+        [`${type}Data`]: uploadResult,
+      }));
+  
+      setCompressionProgress('');
+    } catch (error) {
+      const errorMsg = error.message || 'Error desconocido';
+      
+      // Mostrar error detallado
+      let detailedError = `❌ Error al subir imagen:\n\n${errorMsg}`;
+      
+      if (errorMsg.includes('Network') || errorMsg.includes('fetch')) {
+        detailedError = `❌ Error de conexión:\n\nNo se pudo conectar al servidor. Verifica tu conexión a internet e intenta nuevamente.`;
+      } else if (errorMsg.includes('size') || errorMsg.includes('Size')) {
+        detailedError = `❌ Archivo demasiado grande:\n\nReduce el tamaño de la imagen e intenta nuevamente.`;
+      } else if (errorMsg.includes('format') || errorMsg.includes('Format')) {
+        detailedError = `❌ Formato no soportado:\n\nUsa JPG, PNG, WEBP o GIF.`;
       }
+      
+      alert(detailedError);
+      setCompressionProgress('');
+    } finally {
+      setUploading(false);
+      e.target.value = '';
     }
   };
-
-  const handleBannerUpload = async (e, setStoreData) => {
-    const file = e.target.files[0];
-    if (file) {
-      try {
-        // 1. Validar archivo inicial
-        const validation = validateImageFile(file, 'banner');
-        if (!validation.valid) {
-          alert(`⚠️ ${validation.error}`);
-          return;
-        }
-
-        setUploading(true);
-        setCompressionProgress('Comprimiendo banner...');
-
-        // 2. Comprimir imagen antes de subir
-        console.log('📦 Inicio compresión de banner:', `${(file.size / 1024 / 1024).toFixed(2)}MB`);
-        const compressedFile = await processImage(file, {
-          maxWidth: 1600,
-          maxHeight: 600,
-          quality: 0.75,
-          tipoImagen: 'banner'
-        });
-
-        console.log('✅ Banner comprimido:', `${(compressedFile.size / 1024 / 1024).toFixed(2)}MB`);
-        setCompressionProgress('Subiendo banner...');
-
-        // 3. Crear preview local del archivo comprimido
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setBannerPreview(reader.result);
-        };
-        reader.readAsDataURL(compressedFile);
-
-        // 4. Subir al storage activo
-        const uploadResult = await uploadToStorage(compressedFile, 'tiendas', 'banner');
-
-        // 5. Guardar objeto completo con variantes, NO solo URL
-        setStoreData(prev => ({
-          ...prev,
-          banner: uploadResult.url,
-          bannerData: uploadResult
-        }));
-
-        setCompressionProgress('');
-        console.log('✅ Banner subido exitosamente');
-      } catch (error) {
-        const errorMsg = error.message || 'Error desconocido';
-        alert(`❌ Error: ${errorMsg}`);
-        console.error('❌ Error al procesar banner:', error);
-        setCompressionProgress('');
-      } finally {
-        setUploading(false);
-      }
-    }
-  };
+  
+  const handleLogoUpload = (e, setStoreData) => handleImageUpload(e, setStoreData, 'logo');
+  const handleBannerUpload = (e, setStoreData) => handleImageUpload(e, setStoreData, 'banner');
 
   return {
     logoPreview,
@@ -167,6 +156,10 @@ export const useFileUpload = () => {
     uploading,
     compressionProgress,
     handleLogoUpload,
-    handleBannerUpload
+    handleBannerUpload,
+    showImageErrorModal,
+    setShowImageErrorModal,
+    imageErrorMessages,
+    imageErrorSuggestion
   };
 };

@@ -11,7 +11,11 @@ export const ImageUpload = ({
   setStoreData,
   uploading = false,
   compressionProgress = '',
-  fieldErrors = {}
+  fieldErrors = {},
+  showImageErrorModal = false,
+  setShowImageErrorModal = () => {},
+  imageErrorMessages = [],
+  imageErrorSuggestion = ''
 }) => {
   const removeLogo = () => {
     setLogoPreview('');
@@ -33,7 +37,19 @@ export const ImageUpload = ({
       
       <div className={styles["image-upload-group"]}>
         <div className={styles["image-upload"]} style={{ gridColumn: '1 / -1' }}>
-          <label>Logo de la Tienda *</label>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <label>Logo de la Tienda *</label>
+            <span style={{ 
+              fontSize: '14px', 
+              fontWeight: '600', 
+              color: logoPreview ? '#10b981' : '#6b7280',
+              padding: '4px 12px',
+              borderRadius: '6px',
+              background: logoPreview ? 'rgba(16, 185, 129, 0.1)' : 'rgba(107, 114, 128, 0.1)'
+            }}>
+              {logoPreview ? '1/1' : '0/1'}
+            </span>
+          </div>
           <div 
             id="logo-upload"
             className={styles["upload-area"]}
@@ -43,6 +59,23 @@ export const ImageUpload = ({
               <>
                 <IconLoader size={48} color="var(--gold-accent)" style={{ marginBottom: '15px', animation: 'spin 1s linear infinite' }} />
                 <p>{compressionProgress || 'Subiendo imagen...'}</p>
+                {compressionProgress && (
+                  <div style={{
+                    width: '100%',
+                    height: '4px',
+                    backgroundColor: 'rgba(0, 0, 0, 0.1)',
+                    borderRadius: '2px',
+                    marginTop: '12px',
+                    overflow: 'hidden'
+                  }}>
+                    <div style={{
+                      height: '100%',
+                      backgroundColor: 'var(--gold-accent)',
+                      animation: 'progress 1.5s ease-in-out infinite',
+                      width: '30%'
+                    }} />
+                  </div>
+                )}
               </>
             ) : logoPreview ? (
               <>
@@ -62,6 +95,9 @@ export const ImageUpload = ({
                 <IconPhoto size={48} color="var(--gold-accent)" style={{ marginBottom: '15px' }} />
                 <p>Arrastra o haz clic para subir</p>
                 <p className={styles["upload-hint"]}>Recomendado: Cuadrado, mínimo 400x400 px</p>
+                <p className={styles["upload-hint"]} style={{ fontSize: '12px', marginTop: '8px', color: '#9ca3af' }}>
+                  ✅ Formatos: JPG, PNG, WEBP • ✅ Máximo: 5MB
+                </p>
               </>
             )}
             <input 
@@ -83,9 +119,21 @@ export const ImageUpload = ({
             </button>
           )}
           {fieldErrors.logo && (
-            <small style={{ color: '#f44336', fontWeight: 'bold', display: 'block', marginTop: '10px' }}>
+            <div style={{ 
+              color: '#f44336', 
+              fontWeight: 'bold', 
+              display: 'block', 
+              marginTop: '10px',
+              padding: '10px 12px',
+              backgroundColor: 'rgba(244, 67, 54, 0.1)',
+              borderRadius: '6px',
+              fontSize: '14px',
+              lineHeight: '1.5',
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word'
+            }}>
               {fieldErrors.logo}
-            </small>
+            </div>
           )}
         </div>
 
@@ -133,6 +181,14 @@ export const ImageUpload = ({
           )}
         </div>
       </div>
+
+      <style jsx>{`
+        @keyframes progress {
+          0% { width: 0%; }
+          50% { width: 100%; }
+          100% { width: 0%; }
+        }
+      `}</style>
     </div>
   );
 };

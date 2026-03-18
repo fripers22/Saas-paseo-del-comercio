@@ -1,0 +1,73 @@
+/* ========================================
+   HEADER - ESTILOS BASE
+   ======================================== */
+
+.site-header {
+  background: var(--header-bg);
+  border-bottom: 2px solid var(--color-border-accent);
+  position: sticky;
+  top: 0;
+  z-index: 10100;
+  box-shadow: var(--header-shadow);
+  transition: background-color 0.3s ease,
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+/* En páginas de plazoleta/categoría, mantener sticky pero con z-index bajo */
+body:has(.category-page) .site-header {
+  position: sticky;
+  z-index: 50;
+}
+
+/* Modo claro - Header blanco con bordes negros */
+.site-header[data-header-theme='light'] {
+  background: #ffffff;
+  border-bottom-color: #000000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Modo oscuro - Header oscuro con bordes dorados */
+.site-header[data-header-theme='dark'] {
+  background: #1a1a1a;
+  border-bottom-color: #f59e0b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Contenedor principal */
+.header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.75rem 20px 0.75rem 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.5rem;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Z-index para dropdown del buscador */
+.site-header {
+  z-index: 20000 !important;
+}
+
+.header-center,
+.header-search,
+.search-form {
+  position: relative;
+  z-index: 20001 !important;
+}
+
+.header-container {
+  position: relative;
+  z-index: 20000 !important;
+}
