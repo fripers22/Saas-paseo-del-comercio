@@ -27,7 +27,7 @@ import { SocialMediaInputs } from './components/SocialMediaInputs';
 import { ImageUpload } from './components/ImageUpload';
 import { SummarySection } from './components/SummarySection1';
 import ErrorModal from './components/modals/ErrorModal';
-import styles from './CreateStorePage.module.css';
+import './CreateStorePage.module.css';
 
 // Constants
 import { initialStoreData } from '../../../../shared/data/CreateStore/storeData';
@@ -36,6 +36,8 @@ export function CreateStorePage({ initialData = null }) {
   const router = useRouter();
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
+  
+  // CSS layout fix v2 - Force recompile
   
   // Detectar modo edición
   const { edit, storeId } = router.query;
@@ -86,11 +88,17 @@ export function CreateStorePage({ initialData = null }) {
 
   // Estados locales
   const [loading, setLoading] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
 
   // Debug modo edición
   useEffect(() => {
     console.log('🔍 [CreateStorePage] isEditMode:', isEditMode);
   }, [isEditMode]);
+
+  // Fix hydration mismatch - Aplicar estilos solo en cliente
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   // ============ Funciones del componente ============
   
@@ -162,7 +170,7 @@ export function CreateStorePage({ initialData = null }) {
   };
 
   // Estilos de fondo
-  const backgroundStyle = {
+  const backgroundStyle = isMounted ? {
     minHeight: '100vh',
     backgroundImage: isDark 
       ? `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url(/assets/ImagesBackgroundHome/difuminada2.png)` 
@@ -173,22 +181,52 @@ export function CreateStorePage({ initialData = null }) {
     backgroundAttachment: 'fixed',
     position: 'relative',
     transition: 'background-image 0.5s ease-in-out'
+  } : {
+    minHeight: '100vh',
+    position: 'relative'
+  };
+
+  // Layout base: limita ancho de secciones de forma consistente en desktop
+  const containerStyle = {
+    width: '100%',
+    maxWidth: '1240px',
+    margin: '0 auto',
+    padding: '20px 16px',
+    boxSizing: 'border-box'
+  };
+
+  const headerStyle = {
+    width: '100%',
+    maxWidth: '820px',
+    margin: '0 auto 20px auto'
+  };
+
+  const formStyle = {
+    width: '100%',
+    maxWidth: '820px',
+    margin: '0 auto'
   };
 
   return (
-    <div className={styles["create-store-page-background"]} style={backgroundStyle}>
-      <button 
-        className={styles["store-back-btn"]} 
-        onClick={() => window.history.back()} 
-        aria-label="Volver"
-      >
-        ←
-      </button>
-      
-      <div className={styles["create-store-container"]}>
-        <div className={styles["create-store-header"]}>
-          <div className={styles["theme-toggle-container"]}>
-            <ThemeToggleButton isDark={isDark} toggleTheme={toggleTheme} />
+    <div 
+      className="create-store-page-background"
+      style={backgroundStyle}
+      suppressHydrationWarning
+    >
+      <div className="create-store-container" style={containerStyle}>
+        <div className="create-store-header" style={headerStyle}>
+          <div className="header-top-controls">
+            <button 
+              className="store-back-btn"
+              onClick={() => window.history.back()} 
+              aria-label="Volver"
+            >
+              ←
+            </button>
+
+            <div className="theme-toggle-container">
+              <ThemeToggleButton isDark={isDark} toggleTheme={toggleTheme} />
+            </div>
           </div>
           
           <h1>{isEditMode ? 'Editar Tienda' : 'Crea tu Tienda Virtual'}</h1>
@@ -196,19 +234,19 @@ export function CreateStorePage({ initialData = null }) {
             ? 'Actualiza la información de tu tienda' 
             : 'Comparte tus productos con el mundo en nuestro centro comercial virtual'}</p>
           
-          <div className={styles["header-actions"]}>
-            <button type="button" className={styles["btn-example"]} onClick={fillExampleData}>
+          <div className="header-actions">
+            <button type="button" className="btn-example" onClick={fillExampleData}>
               <IconPackage size={18} style={{ marginRight: '8px' }} />
               Ver Ejemplo
             </button>
-            <button type="button" className={styles["btn-clear"]} onClick={clearForm}>
+            <button type="button" className="btn-clear" onClick={clearForm}>
               <IconTrash size={18} style={{ marginRight: '8px' }} />
               Limpiar
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className={styles["create-store-form"]}>
+        <form onSubmit={handleSubmit} className="create-store-form" style={formStyle}>
           <BasicInfoSection 
             storeData={storeData} 
             handleChange={handleChange} 
@@ -256,17 +294,17 @@ export function CreateStorePage({ initialData = null }) {
             imageErrorMessages={fileUploadHook.imageErrorMessages}
             imageErrorSuggestion={fileUploadHook.imageErrorSuggestion}
           />
-          
+
           <SummarySection 
             storeData={storeData}
             tags={tagsHook.tags}
             businessDays={businessDaysHook.businessDays}
           />
           
-          <div className={styles["form-actions"]}>
+          <div className="form-actions">
             <button 
               type="button" 
-              className={styles["btn-secondary"]}
+              className="btn-secondary"
               onClick={() => navigate('/')}
               disabled={loading}
             >
@@ -275,12 +313,12 @@ export function CreateStorePage({ initialData = null }) {
             </button>
             <button 
               type="submit" 
-              className={styles["btn-primary"]}
+              className="btn-primary"
               disabled={loading || !storeData.name || !storeData.description || !storeData.contactEmail}
             >
               {loading ? (
                 <>
-                  <span className={styles["spinner"]}></span>
+                  <span className="spinner"></span>
                   {isEditMode ? 'Actualizando...' : 'Creando...'}
                 </>
               ) : (

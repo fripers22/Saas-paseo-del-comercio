@@ -12,12 +12,20 @@
   transition: background-color 0.3s ease,
               border-color 0.3s ease,
               box-shadow 0.3s ease;
-  margin: 0;
+  margin: 0 auto;
   padding: 0;
   width: 100%;
-  max-width: 100vw;
+  max-width: 100%;
   overflow-x: hidden;
   box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+}
+
+@media (min-width: 1024px) {
+  .site-header {
+    min-height: 72px;
+  }
 }
 
 /* En páginas de plazoleta/categoría, mantener sticky pero con z-index bajo */
@@ -42,17 +50,28 @@ body:has(.category-page) .site-header {
 
 /* Contenedor principal */
 .header-container {
-  max-width: 1200px;
+  width: min(1400px, 100%);
+  max-width: 100%;
   margin: 0 auto;
-  padding: 0.75rem 20px 0.75rem 0;
+  padding: 0.75rem 20px;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: max-content minmax(320px, 750px) max-content;
   align-items: center;
   gap: 1.5rem;
   position: relative;
-  width: 100%;
-  max-width: 100%;
   box-sizing: border-box;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Aislar del CSS global del dashboard: evitar que el header se estire en pantallas grandes */
+.site-header .header-left,
+.site-header .header-center,
+.site-header .header-right,
+.site-header .header-search,
+.site-header .header-search-wrapper,
+.site-header .search-form {
+  min-width: 0;
 }
 
 /* Z-index para dropdown del buscador */

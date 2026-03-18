@@ -8,6 +8,13 @@
   align-items: center;
   justify-content: center;
   width: 100%;
+  max-width: 750px;
+  margin: 0 auto;
+}
+
+.site-header .header-center {
+  flex: 0 1 750px;
+  min-width: 0;
 }
 
 /* Contenedor derecho: Tema + Auth */
@@ -21,12 +28,20 @@
 .header-search {
   position: relative;
   max-width: 750px;
-  min-width: 500px;
   width: 100%;
   margin: 0 auto;
-  z-index: 1;
-  position: relative;
   z-index: 30000;
+}
+
+.site-header .header-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 750px;
+}
+
+.site-header .header-search-wrapper {
+  width: 100%;
+  min-width: 0;
 }
 
 .search-form {
@@ -35,6 +50,10 @@
   width: 100%;
   box-sizing: border-box;
   z-index: 1;
+}
+
+.site-header .search-form {
+  min-width: 0;
 }
 
 .search-input {
