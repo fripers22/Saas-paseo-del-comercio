@@ -3,18 +3,22 @@
 
 @import '../../../../../shared/styles/containers.css';
 
+/* Base styles - Mobile first */
 .create-store-header {
   text-align: center;
-  margin-bottom: 60px;
+  margin-bottom: 30px;
   position: relative;
-  padding: 60px 0 40px;
+  padding: 25px 15px;
   background: linear-gradient(135deg, var(--card-bg), var(--bg-secondary));
-  border-radius: 20px;
+  border-radius: 16px;
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--border-color-light);
   backdrop-filter: blur(10px);
-  margin-top: 20px;
+  margin-top: 15px;
   transition: all var(--transition);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 [data-theme="dark"] .create-store-header {
@@ -26,19 +30,19 @@
 }
 
 .create-store-header h1 {
-  font-size: 3rem;
+  font-size: 1.8rem;
   color: var(--text-primary);
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   font-weight: 800;
   transition: color var(--transition);
 }
 
 .create-store-header p {
   color: var(--text-secondary);
-  font-size: 1.3rem;
-  line-height: 1.7;
-  max-width: 700px;
-  margin: 0 auto;
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 100%;
+  margin: 0 auto 18px;
   transition: color var(--transition);
 }
 
@@ -62,29 +66,30 @@
 
 .header-actions {
   display: flex;
-  gap: 20px;
-  margin-top: 40px;
+  gap: 12px;
+  margin-top: 15px;
   justify-content: center;
   flex-wrap: wrap;
 }
 
+/* Estilos base para botones */
 .btn-example, .btn-clear {
   background: linear-gradient(135deg, var(--gold-accent), var(--gold-accent-light));
   color: var(--text-primary);
-  border: none;
-  padding: 15px 30px;
-  border-radius: 12px;
-  font-size: 1rem;
-  font-weight: 700;
+  border: 2px solid var(--gold-accent);
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 200px;
-  max-width: 300px;
+  gap: 8px;
+  min-width: auto;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .btn-clear {
@@ -124,4 +129,72 @@
 .btn-example:hover, .btn-clear:hover {
   transform: translateY(-3px);
   box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
+}
+
+/* ===== DESKTOP STYLES (>= 1024px) ===== */
+@media (min-width: 1024px) {
+  .create-store-header {
+    margin-bottom: 25px;
+    padding: 25px 30px;
+    border-radius: 16px;
+    margin-top: 0;
+    max-width: 850px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .create-store-header h1 {
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+  }
+
+  .create-store-header p {
+    font-size: 0.95rem;
+    max-width: 550px;
+    margin: 0 auto 18px;
+    line-height: 1.5;
+  }
+
+  .header-actions {
+    gap: 10px;
+    margin-top: 15px;
+  }
+
+  .btn-example, .btn-clear {
+    padding: 8px 18px;
+    font-size: 0.85rem;
+    border-radius: 8px;
+  }
+}
+
+/* ===== MOBILE STYLES (< 768px) ===== */
+@media (max-width: 767px) {
+  .create-store-header {
+    margin-bottom: 25px;
+    padding: 20px 15px;
+    border-radius: 12px;
+    margin-left: 0;
+    margin-right: 0;
+    max-width: 100%;
+  }
+
+  .create-store-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .create-store-header p {
+    font-size: 0.95rem;
+  }
+
+  .header-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 15px;
+  }
+
+  .btn-example, .btn-clear {
+    width: 100%;
+    justify-content: center;
+  }
 }
