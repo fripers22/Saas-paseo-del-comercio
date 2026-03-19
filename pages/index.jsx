@@ -62,6 +62,7 @@ export default function Home() {
           setShowModal(true);
         }}
         isDark={isDark}
+        logoUrl={config?.logo}
       />
 
       {/* Modal de equipo de marketing */}

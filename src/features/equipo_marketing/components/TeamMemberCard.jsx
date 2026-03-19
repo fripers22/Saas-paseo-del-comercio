@@ -7,25 +7,64 @@
  * Layout horizontal: foto izquierda, info derecha
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from '../styles/ContactModal.module.css';
+
+const normalizeImageUrl = (value = '') => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+
+  // Convert Google Drive share URL into a direct thumbnail endpoint for <img>.
+  const driveMatch = raw.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+  if (driveMatch?.[1]) {
+    return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1200`;
+  }
+
+  return raw;
+};
+
+const resolvePhotoCandidates = (miembro) => {
+  const photo = normalizeImageUrl(miembro?.foto_url);
+
+  return [photo].filter(Boolean);
+};
 
 export const TeamMemberCard = ({ miembro }) => {
   if (!miembro) return null;
 
+  const { nombre, rol, funcion } = miembro;
+  const photoCandidates = resolvePhotoCandidates(miembro);
+  const [candidateIndex, setCandidateIndex] = useState(0);
   const [imageError, setImageError] = useState(false);
-  const { nombre, rol, funcion, foto_url } = miembro;
+  const currentPhoto = photoCandidates[candidateIndex] || '';
+
+  // Reset state when card receives a different member.
+  useEffect(() => {
+    setCandidateIndex(0);
+    setImageError(false);
+  }, [miembro?.id, miembro?.nombre, miembro?.foto_url]);
+
+  const handleImageError = () => {
+    const hasMoreCandidates = candidateIndex < photoCandidates.length - 1;
+
+    if (hasMoreCandidates) {
+      setCandidateIndex((prev) => prev + 1);
+      return;
+    }
+
+    setImageError(true);
+  };
 
   return (
     <div className={styles.memberCard}>
       {/* Foto circular - Izquierda */}
       <div className={styles.memberPhotoContainer}>
-        {!imageError && foto_url ? (
+        {!imageError && currentPhoto ? (
           <img
-            src={foto_url}
+            src={currentPhoto}
             alt={nombre}
             className={styles.memberPhoto}
-            onError={() => setImageError(true)}
+            onError={handleImageError}
           />
         ) : (
           <svg
