@@ -14,6 +14,25 @@ import CrearMiembroForm from '../components/CrearMiembroForm';
 import ConfiguracionForm from '../components/ConfiguracionForm';
 import styles from '../styles/AdminEquipo.module.css';
 
+const normalizeImageUrl = (value = '') => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+
+  const driveMatch = raw.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+  if (driveMatch?.[1]) {
+    return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1200`;
+  }
+
+  return raw;
+};
+
+const resolveMemberPhoto = (miembro) => {
+  const photo = normalizeImageUrl(miembro?.foto_url);
+  if (photo) return photo;
+
+  return '';
+};
+
 export const AdminEquipoMarketingPage = () => {
   const { miembros, config, loading, error, eliminarMiembro } = useEquipoMarketing();
   const [showFormulario, setShowFormulario] = useState(false);
@@ -119,13 +138,16 @@ export const AdminEquipoMarketingPage = () => {
               </p>
             ) : (
               <div className={styles.membersList}>
-                {miembros.map((miembro) => (
+                {miembros.map((miembro) => {
+                  const memberPhoto = resolveMemberPhoto(miembro);
+
+                  return (
                   <div key={miembro.id} className={styles.memberCard}>
                     {/* Foto */}
-                    {miembro.foto_url && (
+                    {memberPhoto && (
                       <div className={styles.fotoContainer}>
                         <img
-                          src={miembro.foto_url}
+                          src={memberPhoto}
                           alt={miembro.nombre}
                           className={styles.foto}
                           onError={(e) => {
@@ -189,7 +211,8 @@ export const AdminEquipoMarketingPage = () => {
                       )}
                     </div>
                   </div>
-                ))}
+                );
+                })}
               </div>
             )}
           </div>
