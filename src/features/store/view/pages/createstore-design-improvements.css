@@ -1,0 +1,320 @@
+/* ============================================ */
+/* CREATE STORE PAGE - MEJORAS DE DISEÑO */
+/* Mejoras visuales para desktop a nivel profesional */
+/* ============================================ */
+
+/* Mejoras generales de espaciado y tipografía */
+.create-store-form input,
+.create-store-form textarea,
+.create-store-form select {
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+/* Contenedores de secciones mejorados */
+@media (min-width: 1024px) {
+  /* Estilos base para todas las secciones */
+  .form-section,
+  .tags-section,
+  .business-days-section,
+  .location-section,
+  .contact-info-section,
+  .social-media-section,
+  .image-upload-section {
+    padding: 20px !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    background: transparent !important;
+  }
+
+  /* Títulos de sección */
+  .form-section h2,
+  .tags-section h3,
+  .business-days-section h3,
+  .location-section h3,
+  .contact-info-section h3,
+  .social-media-section h3,
+  .image-upload-section h3 {
+    font-size: 1.15rem !important;
+    font-weight: 600 !important;
+    margin-bottom: 12px !important;
+    color: var(--text-primary) !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Subtítulos */
+  .section-subtitle,
+  .form-subtitle {
+    font-size: 0.85rem !important;
+    color: var(--text-secondary) !important;
+    margin-bottom: 12px !important;
+    line-height: 1.4;
+  }
+
+  /* Grupos de formulario */
+  .form-group {
+    margin-bottom: 12px !important;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-group:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  /* Labels mejorados */
+  .form-group label,
+  label {
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+    margin-bottom: 6px !important;
+    color: var(--text-primary) !important;
+  }
+
+  /* Inputs y textareas */
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="number"],
+  textarea,
+  select {
+    border-radius: 6px !important;
+    border: 1px solid var(--border-color) !important;
+    padding: 8px 12px !important;
+    font-size: 0.9rem !important;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  input[type="tel"]:focus,
+  input[type="number"]:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--gold-accent) !important;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    outline: none;
+  }
+
+  textarea {
+    min-height: 80px;
+    resize: vertical;
+  }
+
+  /* Botones primarios y secundarios */
+  .btn-primary,
+  .btn-secondary {
+    padding: 10px 20px !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    border: 2px solid !important;
+    font-size: 0.95rem !important;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold-accent), var(--gold-accent-light)) !important;
+    border-color: var(--gold-accent) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: var(--shadow-md) !important;
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+  }
+
+  .btn-secondary {
+    background: transparent !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-secondary) !important;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--text-primary) !important;
+    color: var(--text-primary) !important;
+    background: rgba(212, 175, 55, 0.05) !important;
+    transform: translateY(-2px) !important;
+  }
+
+  /* Grid layout para inputs en desktop */
+  .form-grid-2 {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 12px !important;
+  }
+
+  .form-grid-3 {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Tags section mejorado */
+  .tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .tag-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: rgba(212, 175, 55, 0.15);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  /* Business days mejorado */
+  .days-selector {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .day-button {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 2px solid var(--border-color);
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .day-button.active {
+    border-color: var(--gold-accent);
+    background: rgba(212, 175, 55, 0.15);
+    color: var(--text-primary);
+  }
+
+  /* Summary section sticky en desktop */
+  .form-summary {
+    position: sticky !important;
+    top: 100px !important;
+    max-height: calc(100vh - 200px) !important;
+    overflow-y: auto !important;
+    background: var(--card-bg-solid) !important;
+    border-radius: 12px !important;
+    padding: 16px !important;
+    border: 1px solid var(--border-color) !important;
+  }
+
+  /* Preview de tienda en el summary */
+  .store-preview {
+    background: var(--bg-primary);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+
+  .store-preview-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    font-size: 0.85rem;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+  }
+
+  .store-preview-item:last-child {
+    border-bottom: none;
+  }
+
+  .preview-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .preview-value {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* Message styles */
+  .form-message {
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-message.error {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+    border-left: 4px solid #dc3545;
+  }
+
+  .form-message.warning {
+    background: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+    border-left: 4px solid #ffc107;
+  }
+
+  .form-message.success {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+    border-left: 4px solid #28a745;
+  }
+
+  /* Image upload area */
+  .image-upload-area {
+    border: 2px dashed var(--border-color);
+    border-radius: 8px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: var(--bg-primary);
+  }
+
+  .image-upload-area:hover {
+    border-color: var(--gold-accent);
+    background: rgba(212, 175, 55, 0.05);
+  }
+
+  .image-upload-area.active {
+    border-color: var(--gold-accent);
+    background: rgba(212, 175, 55, 0.1);
+  }
+
+  /* Mejorar legibilidad en formularios largos */
+  .create-store-form > div:nth-child(even) {
+    background: rgba(212, 175, 55, 0.02);
+  }
+}
+
+/* Mobile - Mantener legibilidad */
+@media (max-width: 1023px) {
+  .form-grid-2,
+  .form-grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .days-selector {
+    grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  }
+}

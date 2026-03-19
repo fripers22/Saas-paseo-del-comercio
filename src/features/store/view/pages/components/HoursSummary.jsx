@@ -3,9 +3,10 @@ import styles from './business-days.module.css'; // Mismo módulo que DaySelecto
 
 export const HoursSummary = ({ businessDays, formatTime }) => {
   const openDays = businessDays.filter(day => day.selected && !day.closed);
+  const isEmpty = openDays.length === 0;
 
   return (
-    <div className={styles["hours-summary-container"]}>
+    <div className={`${styles["hours-summary-container"]} ${isEmpty ? styles["hours-summary-empty-state"] : ''}`}>
       <h4>Resumen de horarios:</h4>
       
       {openDays.length > 0 ? (

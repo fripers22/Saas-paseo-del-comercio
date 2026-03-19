@@ -1,0 +1,111 @@
+/* ========================================
+   HEADER - LOGO
+   ======================================== */
+
+/* Logo */
+.header-logo {
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow: visible;
+}
+
+.header-logo-img {
+  height: 43px;
+  width: 43px;
+  min-width: 43px;
+  min-height: 43px;
+  flex-shrink: 0;
+  display: block;
+  border-radius: 50% !important;
+  object-fit: cover;
+  object-position: center;
+  background-color: #ffffff;
+  border: 2px solid rgba(212, 175, 55, 0.2);
+  box-sizing: border-box;
+}
+
+.header-logo-text {
+  font-family: 'OptimaLocal', 'Optima', 'Times New Roman', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-accent-black);
+  margin: 0;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: color 0.3s ease;
+}
+
+.header-logo:hover .header-logo-text {
+  color: var(--color-accent-black-light);
+}
+
+.header-logo-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.header-logo-subtitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  margin: 0;
+  letter-spacing: 0.5px;
+  text-align: right;
+  transition: color 0.3s ease;
+  align-self: flex-end;
+}
+
+.header-logo:hover .header-logo-subtitle {
+  color: var(--color-text-primary);
+}
+
+/* Logo en modo claro */
+.site-header[data-header-theme='light'] .header-logo-text {
+  color: #000000;
+}
+
+.site-header[data-header-theme='light'] .header-logo:hover .header-logo-text {
+  color: #333333;
+}
+
+/* Logo en modo oscuro - Dorado */
+.site-header[data-header-theme='dark'] .header-logo-text {
+  color: #f59e0b;
+}
+
+.site-header[data-header-theme='dark'] .header-logo:hover .header-logo-text {
+  color: #fbbf24;
+}
+
+/* Subtítulo - Modo claro */
+.site-header[data-header-theme='light'] .header-logo-subtitle {
+  color: #4a4a4a;
+}
+
+.site-header[data-header-theme='light'] .header-logo:hover .header-logo-subtitle {
+  color: #000000;
+}
+
+/* Subtítulo - Modo oscuro */
+.site-header[data-header-theme='dark'] .header-logo-subtitle {
+  color: #a0a0a0;
+}
+
+.site-header[data-header-theme='dark'] .header-logo:hover .header-logo-subtitle {
+  color: #ffd700;
+}
+
+/* Contenedor izquierdo: Logo + Categorías */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}

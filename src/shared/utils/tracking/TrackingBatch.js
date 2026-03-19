@@ -30,6 +30,7 @@ class TrackingBatch {
     this.sessionId = this.generateSessionId(); // ID único de sesión
     this.deviceType = this.detectDeviceType(); // mobile o desktop
     this.isSending = false; // Flag para evitar envíos concurrentes
+    this.debugLogs = process.env.NEXT_PUBLIC_DEBUG_LOGS === 'true';
 
     // Registrar evento de cierre de ventana
     if (typeof window !== 'undefined') {
@@ -119,7 +120,7 @@ class TrackingBatch {
     this.batch.push(interaccion);
 
     // Log en desarrollo
-    if (process.env.NODE_ENV === 'development') {
+    if (process.env.NODE_ENV === 'development' && this.debugLogs) {
       console.log(
         `[TrackingBatch] +1 interacción (${this.batch.length}/${this.threshold})`,
         interaccion
@@ -145,7 +146,7 @@ class TrackingBatch {
 
     // Evitar envíos concurrentes
     if (this.isSending) {
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === 'development' && this.debugLogs) {
         console.warn('[TrackingBatch] Ya hay un envío en progreso, esperando...');
       }
       return false;
@@ -160,7 +161,7 @@ class TrackingBatch {
 
     try {
       // Log en desarrollo
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === 'development' && this.debugLogs) {
         console.log(`[TrackingBatch] Enviando ${batchToSend.length} interacciones...`);
       }
 
@@ -183,7 +184,7 @@ class TrackingBatch {
       const result = await response.json();
 
       // Log en desarrollo
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === 'development' && this.debugLogs) {
         console.log('[TrackingBatch] ✅ Lote enviado correctamente:', result);
       }
 
@@ -192,7 +193,7 @@ class TrackingBatch {
       console.error('[TrackingBatch] ❌ Error al enviar lote:', error);
 
       // En caso de error, restaurar el lote (solo en desarrollo)
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === 'development' && this.debugLogs) {
         console.warn('[TrackingBatch] Restaurando lote fallido...');
         this.batch = [...batchToSend, ...this.batch];
       }
@@ -217,7 +218,7 @@ class TrackingBatch {
    * PRECAUCIÓN: Esto descarta todas las interacciones acumuladas
    */
   clear() {
-    if (process.env.NODE_ENV === 'development') {
+    if (process.env.NODE_ENV === 'development' && this.debugLogs) {
       console.warn('[TrackingBatch] Limpiando lote sin enviar:', this.batch.length);
     }
     this.batch = [];
