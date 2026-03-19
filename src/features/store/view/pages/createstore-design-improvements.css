@@ -65,7 +65,7 @@
 
   /* Labels mejorados */
   .form-group label,
-  label {
+  .create-store-form label {
     font-size: 0.9rem !important;
     font-weight: 500 !important;
     margin-bottom: 6px !important;
@@ -73,12 +73,12 @@
   }
 
   /* Inputs y textareas */
-  input[type="text"],
-  input[type="email"],
-  input[type="tel"],
-  input[type="number"],
-  textarea,
-  select {
+  .create-store-form input[type="text"],
+  .create-store-form input[type="email"],
+  .create-store-form input[type="tel"],
+  .create-store-form input[type="number"],
+  .create-store-form textarea,
+  .create-store-form select {
     border-radius: 6px !important;
     border: 1px solid var(--border-color) !important;
     padding: 8px 12px !important;
@@ -88,18 +88,18 @@
     transition: all 0.2s ease;
   }
 
-  input[type="text"]:focus,
-  input[type="email"]:focus,
-  input[type="tel"]:focus,
-  input[type="number"]:focus,
-  textarea:focus,
-  select:focus {
+  .create-store-form input[type="text"]:focus,
+  .create-store-form input[type="email"]:focus,
+  .create-store-form input[type="tel"]:focus,
+  .create-store-form input[type="number"]:focus,
+  .create-store-form textarea:focus,
+  .create-store-form select:focus {
     border-color: var(--gold-accent) !important;
     box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
     outline: none;
   }
 
-  textarea {
+  .create-store-form textarea {
     min-height: 80px;
     resize: vertical;
   }
