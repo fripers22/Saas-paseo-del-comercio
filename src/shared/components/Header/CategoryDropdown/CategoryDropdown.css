@@ -707,3 +707,51 @@
     height: 21px;
   }
 }
+
+/* ========================================
+   DESKTOP MAXIMIZED STABILITY OVERRIDES
+   Neutraliza escalados extremos que deforman el header
+   ======================================== */
+
+@media (min-width: 1920px) {
+  .category-dropdown-trigger {
+    padding: 10.4px !important;
+    gap: 0 !important;
+    font-size: 14px !important;
+    border-radius: 8px !important;
+    min-width: 40px !important;
+    justify-content: center !important;
+  }
+
+  .category-dropdown-trigger > span,
+  .category-dropdown-text {
+    display: inline !important;
+  }
+
+  .category-dropdown-trigger svg,
+  .dropdown-arrow {
+    width: 12px !important;
+    height: 8px !important;
+  }
+}
+
+@media (width: 2560px) and (height: 1440px) {
+  .category-dropdown-trigger {
+    padding: 10.4px !important;
+    font-size: 14px !important;
+    border-radius: 8px !important;
+  }
+
+  .category-dropdown-trigger svg,
+  .dropdown-arrow {
+    width: 12px !important;
+    height: 8px !important;
+  }
+}
+
+@media (width: 1920px) and (height: 1280px) {
+  .category-dropdown-trigger > span,
+  .category-dropdown-text {
+    display: inline !important;
+  }
+}

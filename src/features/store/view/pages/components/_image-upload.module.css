@@ -196,8 +196,8 @@
     background: var(--card-bg-solid, var(--bg-secondary)) !important;
     border: 1px solid var(--border-color) !important;
     border-radius: 12px !important;
-    padding: 20px !important;
-    margin: 0 0 14px 0 !important;
+    padding: 16px !important;
+    margin: 0 0 12px 0 !important;
     box-shadow: var(--shadow-sm) !important;
     width: 100% !important;
     max-width: none !important;
@@ -206,7 +206,49 @@
 
   .form-section h2, .form-section h3 {
     font-size: 1.1rem !important;
-    margin-bottom: 12px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .section-subtitle {
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .image-upload-group {
+    margin-top: 8px;
+    gap: 12px;
+  }
+
+  .upload-area {
+    min-height: 170px;
+    padding: 20px 16px;
+    border-width: 1.5px;
+    border-radius: 12px;
+  }
+
+  .image-preview {
+    height: 110px;
+    margin-bottom: 6px;
+  }
+
+  .upload-success {
+    font-size: 0.86rem;
+    margin-top: 4px;
+  }
+
+  .upload-hint {
+    font-size: 0.78rem;
+    margin-top: 3px;
+    line-height: 1.3;
+  }
+
+  .btn-remove {
+    margin-top: 8px;
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 0.86rem;
+    border-radius: 8px;
   }
 }
 

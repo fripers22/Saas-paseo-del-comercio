@@ -78,6 +78,7 @@ import "../src/shared/components/Footer/Footer.css";
 import "../src/shared/components/Modal/Modal.css";
 import "../src/shared/components/Header/Header.css";
 import "../src/shared/components/Header/CategoryDropdown/CategoryDropdown.css";
+import "../src/shared/components/Header/header-desktop-stability.css";
 
 // Importar ThemeProvider
 import { ThemeProvider } from "../src/shared/context/ThemeContext";

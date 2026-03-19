@@ -547,3 +547,31 @@
     grid-template-columns: repeat(3, 1fr) !important;
   }
 }
+
+/* ============================================ */
+/* FINAL LIGHT MODE NORMALIZATION (ANTI-RECORTES) */
+/* ============================================ */
+@media (min-width: 481px) {
+  [data-theme="light"] .create-store-form {
+    background: var(--bg-primary) !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  [data-theme="light"] .create-store-form > div,
+  [data-theme="light"] .create-store-form > div:nth-child(even),
+  [data-theme="light"] .create-store-form > div:nth-child(odd) {
+    background: var(--card-bg-solid) !important;
+    background-image: none !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: none !important;
+  }
+
+  [data-theme="light"] .create-store-form > .form-actions {
+    background: transparent !important;
+    border: none !important;
+  }
+}
+

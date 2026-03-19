@@ -83,24 +83,6 @@ export default function IntroductionView({ onComplete }) {
     }
   }, [onComplete]);
 
-  /**
-   * Cargar script de debug en desarrollo
-   */
-  useEffect(() => {
-    if (typeof window === 'undefined' || process.env.NODE_ENV !== 'development') return;
-
-    const script = document.createElement('script');
-    script.src = '/debug-mobile-intro.js';
-    script.async = true;
-    document.head.appendChild(script);
-
-    return () => {
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
-    };
-  }, []);
-
   // Mostrar spinner mientras detectamos dispositivo o cargamos imágenes
   if (deviceLoading || !imagesLoaded) {
     return (

@@ -78,6 +78,7 @@
   line-height: 1.2;
   color: var(--text-primary);
   margin: 0 0 16px 0;
+  text-align: center;
   font-weight: 800;
   letter-spacing: -0.8px;
   background: linear-gradient(135deg, 
@@ -835,5 +836,65 @@
     padding: 12px 14px !important;
     border-radius: 8px !important;
     font-size: 0.9rem;
+  }
+}
+
+/* Desktop final pass - ultra compacto */
+@media (min-width: 1024px) {
+  .create-store-header {
+    padding: 16px 18px 18px 18px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+  }
+
+  .header-top-controls {
+    margin-bottom: 8px;
+  }
+
+  .create-store-header h1 {
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+    line-height: 1.15;
+  }
+
+  .create-store-header p {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    margin: 0 0 10px 0;
+    max-width: none;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .btn-example,
+  .btn-clear {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    border-radius: 10px;
+    gap: 6px;
+  }
+
+  .btn-example svg,
+  .btn-clear svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .form-actions {
+    margin-top: 8px;
+    gap: 10px;
+    padding: 10px 0 0 0;
+  }
+
+  .btn-secondary,
+  .btn-primary {
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 0.86rem;
+    border-radius: 10px;
+    gap: 6px;
   }
 }
