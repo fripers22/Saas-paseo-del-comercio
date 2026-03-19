@@ -12,6 +12,7 @@ Centro comercial virtual 24/7 que conecta clientes con los productos de los prop
 - pCieCarIntCau / Intereses causados
 - pCieCarIntCon / Intereses contingentes
 
+
 ## ✅ Criterios de Aceptación
 
 ### 1. 🔍 Estructura y lógica del servicio
