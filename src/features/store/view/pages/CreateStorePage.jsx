@@ -25,7 +25,6 @@ import { LocationSection } from './components/LocationSection';
 import { ContactInfoSection } from './components/ContactInfoSection';
 import { SocialMediaInputs } from './components/SocialMediaInputs';
 import { ImageUpload } from './components/ImageUpload';
-import { SummarySection } from './components/SummarySection1';
 import ErrorModal from './components/modals/ErrorModal';
 import './CreateStorePage.module.css';
 
@@ -189,21 +188,21 @@ export function CreateStorePage({ initialData = null }) {
   // Layout base: limita ancho de secciones de forma consistente en desktop
   const containerStyle = {
     width: '100%',
-    maxWidth: '1240px',
+    maxWidth: '1360px',
     margin: '0 auto',
-    padding: '20px 16px',
+    padding: '16px 14px',
     boxSizing: 'border-box'
   };
 
   const headerStyle = {
     width: '100%',
-    maxWidth: '820px',
-    margin: '0 auto 20px auto'
+    maxWidth: '1040px',
+    margin: '0 auto 14px auto'
   };
 
   const formStyle = {
     width: '100%',
-    maxWidth: '820px',
+    maxWidth: '1040px',
     margin: '0 auto'
   };
 
@@ -293,12 +292,6 @@ export function CreateStorePage({ initialData = null }) {
             setShowImageErrorModal={fileUploadHook.setShowImageErrorModal}
             imageErrorMessages={fileUploadHook.imageErrorMessages}
             imageErrorSuggestion={fileUploadHook.imageErrorSuggestion}
-          />
-
-          <SummarySection 
-            storeData={storeData}
-            tags={tagsHook.tags}
-            businessDays={businessDaysHook.businessDays}
           />
           
           <div className="form-actions">

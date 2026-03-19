@@ -30,6 +30,7 @@ import Footer from "../../../../shared/components/Footer";
 
 const PRODUCTS_PER_PAGE_DESKTOP = 12; // 4x3 grid
 const PRODUCTS_PER_PAGE_MOBILE = 6; // 2x3 grid
+const DEBUG_LOGS = process.env.NEXT_PUBLIC_DEBUG_LOGS === 'true';
 
 export function CategoryPage({
   categoryName: propCategoryName,
@@ -74,16 +75,24 @@ export function CategoryPage({
   // Esto asegura que productos eliminados NO aparezcan
   useEffect(() => {
     if (categoryId) {
-      console.log('🔥 [CategoryPage] Invalidando cache de productos al entrar a plazoleta...');
+      if (DEBUG_LOGS) {
+        console.log('🔥 [CategoryPage] Invalidando cache de productos al entrar a plazoleta...');
+      }
       // Invalidar TODO el cache de productos para asegurar datos frescos
       fetch('/api/cardsproductos?invalidate=true', { method: 'POST' })
         .then(res => res.json())
         .then(data => {
-          console.log('✅ [CategoryPage] Cache de productos invalidado:', data);
+          if (DEBUG_LOGS) {
+            console.log('✅ [CategoryPage] Cache de productos invalidado:', data);
+          }
           // Trigger refresh para que useCategoryViewModel vuelva a cargar
           setForceRefresh(prev => prev + 1);
         })
-        .catch(err => console.warn('⚠️ [CategoryPage] Error invalidando cache:', err));
+        .catch(err => {
+          if (DEBUG_LOGS) {
+            console.warn('⚠️ [CategoryPage] Error invalidando cache:', err);
+          }
+        });
     }
   }, [categoryId]); // Ejecutar cuando cambia de plazoleta
   useEffect(() => {

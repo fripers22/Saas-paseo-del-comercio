@@ -1,0 +1,274 @@
+/* Final desktop cascade guard for main site header. */
+
+/* Hide any header scrollbar artifacts across browsers. */
+.site-header,
+.site-header .header-container,
+.dashboard-header,
+.dashboard-header .dashboard-header-content,
+.dashboard-responsive-header,
+.dashboard-responsive-header .dashboard-header-content {
+  overflow-x: hidden !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.site-header::-webkit-scrollbar,
+.site-header .header-container::-webkit-scrollbar,
+.dashboard-header::-webkit-scrollbar,
+.dashboard-header .dashboard-header-content::-webkit-scrollbar,
+.dashboard-responsive-header::-webkit-scrollbar,
+.dashboard-responsive-header .dashboard-header-content::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+@media (min-width: 1024px) {
+  /* Keep header controls visually static: no scale or translate on hover/active. */
+  .site-header .theme-toggle-btn,
+  .site-header .theme-toggle-icon,
+  .site-header .create-store-btn,
+  .site-header .auth-btn,
+  .site-header .category-dropdown-trigger,
+  .site-header .search-btn,
+  .site-header .header-right button,
+  .dashboard-header .notification-bell,
+  .dashboard-header .menu-toggle,
+  .dashboard-header .search-clear,
+  .dashboard-header .view-all-btn,
+  .dashboard-responsive-header .dashboard-action-btn,
+  .dashboard-responsive-header .dashboard-menu-toggle,
+  .dashboard-responsive-header .search-btn,
+  .dashboard-responsive-header .dashboard-action-btn-mobile {
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .site-header .theme-toggle-btn:hover,
+  .site-header .theme-toggle-btn:active,
+  .site-header .theme-toggle-btn:focus,
+  .site-header .create-store-btn:hover,
+  .site-header .create-store-btn:active,
+  .site-header .auth-btn:hover,
+  .site-header .auth-btn:active,
+  .site-header .category-dropdown-trigger:hover,
+  .site-header .category-dropdown-trigger:active,
+  .site-header .search-btn:hover,
+  .site-header .search-btn:active,
+  .site-header .header-right button:hover,
+  .site-header .header-right button:active,
+  .dashboard-header .notification-bell:hover,
+  .dashboard-header .menu-toggle:hover,
+  .dashboard-header .search-clear:hover,
+  .dashboard-header .view-all-btn:hover,
+  .dashboard-responsive-header .dashboard-action-btn:hover,
+  .dashboard-responsive-header .dashboard-menu-toggle:hover,
+  .dashboard-responsive-header .search-btn:hover,
+  .dashboard-responsive-header .dashboard-action-btn-mobile:active {
+    transform: none !important;
+    scale: 1 !important;
+  }
+
+  .site-header .theme-toggle-btn:hover .theme-toggle-icon,
+  .dashboard-responsive-header .dashboard-action-btn:hover .action-icon {
+    transform: none !important;
+  }
+
+  .dashboard-header .notification-bell.has-notifications {
+    animation: none !important;
+  }
+
+  .site-header {
+    min-height: 64px !important;
+    max-height: 64px !important;
+  }
+
+  .site-header .header-container {
+    width: min(1120px, calc(100vw - 24px)) !important;
+    max-width: 1120px !important;
+    min-height: 64px !important;
+    max-height: 64px !important;
+    margin: 0 auto !important;
+    padding: 6px 12px !important;
+    gap: 8px !important;
+    grid-template-columns: max-content minmax(0, 1fr) max-content !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .site-header .header-left {
+    gap: 8px !important;
+    min-width: 0 !important;
+  }
+
+  .site-header .header-logo-img {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+  }
+
+  .site-header .header-logo-text {
+    font-size: 1rem !important;
+    line-height: 1.05 !important;
+    letter-spacing: 1px !important;
+  }
+
+  .site-header .header-logo-subtitle {
+    font-size: 0.58rem !important;
+    line-height: 1.05 !important;
+  }
+
+  .site-header .header-center,
+  .site-header .header-search,
+  .site-header .header-search-wrapper {
+    max-width: 600px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .site-header .header-logo-content {
+    gap: 0 !important;
+  }
+
+  .site-header .header-logo-subtitle {
+    display: none !important;
+  }
+
+  .site-header .search-input,
+  .site-header[data-header-theme='dark'] .search-input {
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    font-size: 0.86rem !important;
+    padding: 0.4rem 2.1rem 0.4rem 0.85rem !important;
+  }
+
+  .site-header .search-btn {
+    width: 18px !important;
+    height: 18px !important;
+    right: 0.58rem !important;
+  }
+
+  .site-header .search-btn svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .site-header .header-right {
+    gap: 0.5rem !important;
+    min-width: 0 !important;
+  }
+
+  .site-header .theme-toggle-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+  }
+
+  .site-header .create-store-btn,
+  .site-header .auth-btn {
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    padding: 0.42rem 0.8rem !important;
+    font-size: 0.8rem !important;
+    line-height: 1 !important;
+  }
+
+  .site-header .header-user .cl-userButtonAvatarBox,
+  .site-header .cl-userButtonAvatarBox {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .site-header .category-dropdown-trigger {
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    padding: 0 10px !important;
+    font-size: 13px !important;
+    border-radius: 8px !important;
+    gap: 4px !important;
+    line-height: 1 !important;
+  }
+
+  .site-header .category-dropdown-trigger svg,
+  .site-header .dropdown-arrow {
+    width: 11px !important;
+    height: 7px !important;
+  }
+
+  .site-header .category-dropdown-text,
+  .site-header .category-dropdown-trigger > span {
+    font-size: 13px !important;
+    line-height: 1 !important;
+  }
+}
+
+@media (min-width: 1600px) {
+  .site-header .header-container {
+    width: min(1120px, calc(100vw - 32px)) !important;
+    max-width: 1120px !important;
+  }
+}
+
+@media (min-width: 2200px) {
+  .site-header .header-container {
+    width: min(1120px, calc(100vw - 40px)) !important;
+    max-width: 1120px !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard-responsive-header {
+    height: 64px !important;
+    min-height: 64px !important;
+    max-height: 64px !important;
+  }
+
+  .dashboard-responsive-header .dashboard-header-content {
+    width: min(1120px, calc(100vw - 24px)) !important;
+    max-width: 1120px !important;
+    margin: 0 auto !important;
+    padding: 6px 12px !important;
+    gap: 8px !important;
+  }
+
+  .dashboard-responsive-header .header-center,
+  .dashboard-responsive-header .header-search {
+    max-width: 600px !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard-responsive-header .search-input,
+  [data-theme='dark'] .dashboard-responsive-header .search-input {
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    font-size: 0.86rem !important;
+  }
+
+  .dashboard-responsive-header .dashboard-action-btn,
+  .dashboard-responsive-header .dashboard-menu-toggle {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+  }
+
+  .dashboard-header {
+    min-height: 64px !important;
+    max-height: 64px !important;
+  }
+
+  .dashboard-header .dashboard-header-content {
+    width: min(1120px, calc(100vw - 24px)) !important;
+    max-width: 1120px !important;
+    margin: 0 auto !important;
+    padding: 6px 12px !important;
+    gap: 8px !important;
+  }
+}

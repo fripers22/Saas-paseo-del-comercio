@@ -119,8 +119,10 @@
   
   .create-store-header h1 {
     font-size: 1.8rem;
-    padding-right: 60px;
-    margin-left: 45px;
+    padding-right: 0;
+    margin-left: 0;
+    text-align: center;
+    width: 100%;
   }
   
   .theme-toggle-container {
@@ -202,6 +204,9 @@
   
   .create-store-header h1 {
     font-size: 1.6rem;
+    text-align: center;
+    margin-left: 0;
+    padding-right: 0;
   }
   
   .create-store-header p {
@@ -416,19 +421,54 @@
   }
 }
 
-/* Modo claro - Cambiar a blanco instantáneamente */
-[data-theme="light"] .create-store-form {
-  background: #ffffff !important;
-  transition: none !important;
+/* Modo claro - solo en móvil pequeño, no global */
+@media (max-width: 480px) {
+  [data-theme="light"] .create-store-form {
+    background: #ffffff !important;
+    transition: none !important;
+  }
+
+  [data-theme="light"] .create-store-form > div {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e0e0e0 !important;
+    transition: none !important;
+  }
+
+  [data-theme="light"] .create-store-form > .form-actions {
+    background: #ffffff !important;
+    transition: none !important;
+  }
 }
 
-[data-theme="light"] .create-store-form > div {
-  background: #ffffff !important;
-  border-bottom: 1px solid #e0e0e0 !important;
-  transition: none !important;
-}
+/* Desktop/tablet en tema claro: evitar el bloque blanco continuo del wrapper */
+@media (min-width: 481px) {
+  [data-theme="light"] .create-store-form {
+    background: var(--bg-primary) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
 
-[data-theme="light"] .create-store-form > .form-actions {
-  background: #ffffff !important;
-  transition: none !important;
+  [data-theme="light"] .create-store-form > div {
+    background: var(--card-bg-solid) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 12px !important;
+    margin-bottom: 12px !important;
+    box-shadow: none !important;
+  }
+
+  [data-theme="light"] .create-store-form > div:last-of-type:not(.form-actions) {
+    margin-bottom: 0 !important;
+  }
+
+  [data-theme="light"] .create-store-form > .form-actions {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    margin-top: 8px !important;
+    margin-bottom: 0 !important;
+    box-shadow: none !important;
+  }
 }

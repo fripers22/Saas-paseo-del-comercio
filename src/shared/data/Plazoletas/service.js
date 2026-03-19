@@ -8,6 +8,7 @@
  */
 
 // ========== FUNCIONES DE CONSULTA ==========
+const DEBUG_LOGS = process.env.NEXT_PUBLIC_DEBUG_LOGS === 'true';
 
 /**
  * Obtiene todas las plazoletas activas desde el servidor
@@ -46,7 +47,9 @@ export const getAllPlazoletas = async () => {
     }));
 
     // ✅ LOG RESUMEN
-    console.log(`📦 [PLAZOLETAS] ${plazoletas.length} plazas cargadas`);
+    if (DEBUG_LOGS) {
+      console.log(`📦 [PLAZOLETAS] ${plazoletas.length} plazas cargadas`);
+    }
 
     return plazoletas;
   } catch (error) {

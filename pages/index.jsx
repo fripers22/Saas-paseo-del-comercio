@@ -4,6 +4,7 @@ import { useState } from "react";
 import useEquipoMarketing from "../src/features/equipo_marketing/hooks/useEquipoMarketing";
 import ContactFloatingButton from "../src/features/equipo_marketing/components/ContactFloatingButton";
 import ContactModal from "../src/features/equipo_marketing/components/ContactModal";
+import ContactHookModal from "../src/features/equipo_marketing/components/ContactHookModal";
 
 // Cargar HomePage dinámicamente sin SSR para evitar problemas de hidratación
 const HomePage = dynamic(
@@ -20,6 +21,7 @@ export default function Home() {
   // Estado para el modal
   const { miembros, config, loading, showModal, setShowModal, getWhatsAppUrl, isDark } =
     useEquipoMarketing();
+  const [showHookModal, setShowHookModal] = useState(false);
   const whatsappUrl = getWhatsAppUrl();
 
   return (
@@ -47,8 +49,19 @@ export default function Home() {
 
       {/* Botón flotante de contacto */}
       <ContactFloatingButton 
-        onClickHandler={() => setShowModal(true)} 
+        onClickHandler={() => setShowHookModal(true)} 
         logoUrl={config?.logo}
+      />
+
+      {/* Modal gancho antes del modal principal */}
+      <ContactHookModal
+        isOpen={showHookModal}
+        onClose={() => setShowHookModal(false)}
+        onContinue={() => {
+          setShowHookModal(false);
+          setShowModal(true);
+        }}
+        isDark={isDark}
       />
 
       {/* Modal de equipo de marketing */}

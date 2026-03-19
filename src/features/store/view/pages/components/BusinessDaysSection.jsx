@@ -43,25 +43,35 @@ export const BusinessDaysSection = (props) => {
         )}
       </div>
 
-      <DaySelector
-        businessDays={businessDays}
-        toggleDaySelection={toggleDaySelection}
-      />
+      <div className={styles["schedule-layout"]}>
+        <div className={styles["schedule-top"]}>
+          <DaySelector
+            businessDays={businessDays}
+            toggleDaySelection={toggleDaySelection}
+          />
+        </div>
 
-      <HoursConfig
-        defaultOpenTime={defaultOpenTime}
-        setDefaultOpenTime={setDefaultOpenTime}
-        defaultCloseTime={defaultCloseTime}
-        setDefaultCloseTime={setDefaultCloseTime}
-        selectedDaysCount={selectedDaysCount}
-        applyHoursToSelectedDays={applyHoursToSelectedDays}
-        formatTime={formatTime}
-      />
+        <div className={styles["schedule-bottom"]}>
+          <div className={styles["schedule-bottom-left"]}>
+            <HoursConfig
+              defaultOpenTime={defaultOpenTime}
+              setDefaultOpenTime={setDefaultOpenTime}
+              defaultCloseTime={defaultCloseTime}
+              setDefaultCloseTime={setDefaultCloseTime}
+              selectedDaysCount={selectedDaysCount}
+              applyHoursToSelectedDays={applyHoursToSelectedDays}
+              formatTime={formatTime}
+            />
+          </div>
 
-      <HoursSummary
-        businessDays={businessDays}
-        formatTime={formatTime}
-      />
+          <div className={styles["schedule-bottom-right"]}>
+            <HoursSummary
+              businessDays={businessDays}
+              formatTime={formatTime}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

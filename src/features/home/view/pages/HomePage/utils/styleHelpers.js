@@ -7,13 +7,16 @@
  * Estilo del contenedor principal
  */
 export const getContainerStyle = (isDark) => ({
-  width: "100%",
+  width: "100vw",
+  maxWidth: "100vw",
   height: "100vh",
   position: "relative",
   overflow: "visible",
   backgroundColor: isDark ? "#0a0a0a" : "#f5f5f5",
   display: "flex",
   flexDirection: "column",
+  left: 0,
+  right: 0,
 });
 
 /**
@@ -43,6 +46,7 @@ export const getContentStyle = (isMobile) => ({
   position: "relative",
   zIndex: 2,
   width: "100%",
+  maxWidth: "100vw",
   flex: 1,
   display: "flex",
   flexDirection: "column",

@@ -9,6 +9,17 @@ import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
 import filtrosData from '../../data/Filtro/index.js';
 import { NotificationBell } from '../Notifications';
 import { safeLogout } from '../../utils/clerk-error-handler';
+import { toProxyUrl } from '../../utils/imageProxy';
+
+const resolveImageSrc = (value) => {
+  if (!value) return '';
+  if (typeof value === 'string') return toProxyUrl(value);
+  if (typeof value === 'object') {
+    const candidate = value.url_thumb || value.url_medium || value.url_large || value.url_imagen || '';
+    return candidate ? toProxyUrl(candidate) : '';
+  }
+  return '';
+};
 
 export function Header({ onNavigate }) {
   const [mounted, setMounted] = useState(false);
@@ -351,7 +362,7 @@ setSearchHistory(updated);
           navigate(`/filtros?q=${encodeURIComponent(prod.nombre || prod.name)}`)
         }
       >
-        <img src={prod.imagen || prod.image} alt="" />
+        <img src={resolveImageSrc(prod.imagen || prod.image)} alt="" />
         <span>{prod.nombre || prod.name}</span>
       </div>
     ))}
@@ -372,7 +383,7 @@ setSearchHistory(updated);
 
             onClick={() => navigate(`/filtros?q=${encodeURIComponent(prod.nombre)}`)}
           >
-            <img src={prod.imagen} alt={prod.nombre} />
+            <img src={resolveImageSrc(prod.imagen || prod.image)} alt={prod.nombre} />
             <div>
               <div className="viewed-product-name">{prod.nombre}</div>
               <div className="viewed-product-price">${prod.precio}</div>
