@@ -12,6 +12,34 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../../../shared/context/ThemeContext';
 
+const LOCAL_MEMBER_PHOTOS = {
+  'fabian andres espinosa gomez': '/assets/equipo/fabian.png',
+  'angela sofia hernandez tarazona': '/assets/equipo/sofia.jpeg',
+  'thomas alejandro vela villalba': '/assets/equipo/thomas.jpeg',
+  'miguel angel moreno barrera': '/assets/equipo/miguel.jpeg'
+};
+
+const normalizeMemberName = (value = '') => String(value || '')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/\s+/g, ' ')
+  .trim();
+
+const applyLocalPhotoPath = (miembro) => {
+  const normalizedName = normalizeMemberName(miembro?.nombre);
+  const localPhoto = LOCAL_MEMBER_PHOTOS[normalizedName];
+
+  if (!localPhoto) return miembro;
+
+  return {
+    ...miembro,
+    foto_url: localPhoto
+  };
+};
+
+const applyLocalPhotoPaths = (miembros = []) => miembros.map(applyLocalPhotoPath);
+
 export const useEquipoMarketing = () => {
   const { isDark } = useTheme();
   const [miembros, setMiembros] = useState([]);
@@ -30,13 +58,17 @@ export const useEquipoMarketing = () => {
         setError(null);
 
         // Fetch miembros
-        const miembrosRes = await fetch('/api/equipo-marketing/members');
+        const miembrosRes = await fetch('/api/equipo-marketing/members', {
+          cache: 'no-store'
+        });
         if (!miembrosRes.ok) throw new Error('Error al obtener miembros');
         const miembrosData = await miembrosRes.json();
-        setMiembros(miembrosData.data || []);
+        setMiembros(applyLocalPhotoPaths(miembrosData.data || []));
 
         // Fetch configuración
-        const configRes = await fetch('/api/equipo-marketing/config');
+        const configRes = await fetch('/api/equipo-marketing/config', {
+          cache: 'no-store'
+        });
         if (!configRes.ok) throw new Error('Error al obtener configuración');
         const configData = await configRes.json();
         setConfig(configData.data);
@@ -68,7 +100,7 @@ export const useEquipoMarketing = () => {
 
       if (!res.ok) throw new Error('Error al crear miembro');
       const data = await res.json();
-      setMiembros([...miembros, data.data]);
+      setMiembros((prev) => applyLocalPhotoPaths([...(prev || []), data.data]));
       return data.data;
     } catch (err) {
       setError(err.message);
@@ -89,9 +121,9 @@ export const useEquipoMarketing = () => {
 
       if (!res.ok) throw new Error('Error al actualizar miembro');
       const data = await res.json();
-      setMiembros(
-        miembros.map((m) => (m.id === miembroId ? data.data : m))
-      );
+      setMiembros((prev) => applyLocalPhotoPaths(
+        (prev || []).map((m) => (m.id === miembroId ? data.data : m))
+      ));
       return data.data;
     } catch (err) {
       setError(err.message);
@@ -109,7 +141,7 @@ export const useEquipoMarketing = () => {
       });
 
       if (!res.ok) throw new Error('Error al eliminar miembro');
-      setMiembros(miembros.filter((m) => m.id !== miembroId));
+      setMiembros((prev) => (prev || []).filter((m) => m.id !== miembroId));
       return true;
     } catch (err) {
       setError(err.message);
@@ -250,7 +282,7 @@ export const useEquipoMarketing = () => {
       if (!response.ok) throw new Error('Error creando miembro');
 
       const miembro = await response.json();
-      setMiembros([...miembros, miembro.data || miembro]);
+      setMiembros((prev) => applyLocalPhotoPaths([...(prev || []), miembro.data || miembro]));
       return miembro.data || miembro;
 
     } catch (err) {

@@ -1,26 +1,8 @@
 import React from 'react';
 import styles from '../styles/ContactModal.module.css';
 
-export const ContactHookModal = ({ isOpen, onClose, onContinue, isDark }) => {
+export const ContactHookModal = ({ isOpen, onClose, onContinue, isDark, logoUrl }) => {
   if (!isOpen) return null;
-
-  const steps = [
-    {
-      number: '1',
-      title: 'Cuentanos tu objetivo',
-      description: 'Nos compartes que quieres mejorar: trafico, conversion o ventas.',
-    },
-    {
-      number: '2',
-      title: 'Recibe una hoja de ruta',
-      description: 'Te proponemos acciones concretas y un plan inicial para ejecutar.',
-    },
-    {
-      number: '3',
-      title: 'Ajustamos contigo',
-      description: 'Damos seguimiento para optimizar resultados con datos reales.',
-    },
-  ];
 
   return (
     <>
@@ -48,52 +30,62 @@ export const ContactHookModal = ({ isOpen, onClose, onContinue, isDark }) => {
         </div>
 
         <div className={styles.hookModalBody}>
-          <span className={styles.hookBadge}>Asesoria profesional</span>
+          <div className={styles.hookBrandRow}>
+            <span className={styles.hookBadge}>✨ Asesoria profesional</span>
+            <div className={styles.hookLogoShell} aria-hidden="true">
+              {logoUrl ? (
+                <img src={logoUrl} alt="Logo asesor" className={styles.hookLogoImage} />
+              ) : (
+                <span className={styles.hookLogoFallback}>💬</span>
+              )}
+            </div>
+          </div>
           <h2 id="contact-hook-title" className={styles.hookTitle}>
-            Activa un plan comercial claro para tu tienda
+            Convierte tu tienda en una maquina de ventas 🚀
           </h2>
           <p className={styles.hookDescription}>
-            Te ayudamos a pasar de ideas sueltas a una estrategia accionable, con
-            prioridad en resultados medibles y comunicacion directa.
+            Pasamos de ideas sueltas a un plan accionable, con foco en resultados
+            medibles, seguimiento cercano y comunicacion directa.
           </p>
 
           <div className={styles.hookHighlightsGrid}>
             <article className={styles.hookHighlightCard}>
-              <h3 className={styles.hookHighlightTitle}>Diagnostico inicial</h3>
+              <h3 className={styles.hookHighlightTitle}>🔎 Diagnostico inicial</h3>
               <p className={styles.hookHighlightText}>Revisamos tu punto de partida y detectamos oportunidades rapidas.</p>
             </article>
             <article className={styles.hookHighlightCard}>
-              <h3 className={styles.hookHighlightTitle}>Plan de accion</h3>
+              <h3 className={styles.hookHighlightTitle}>📈 Plan de accion</h3>
               <p className={styles.hookHighlightText}>Definimos prioridades para redes, contenidos y pauta digital.</p>
             </article>
             <article className={styles.hookHighlightCard}>
-              <h3 className={styles.hookHighlightTitle}>Seguimiento real</h3>
+              <h3 className={styles.hookHighlightTitle}>🤝 Seguimiento real</h3>
               <p className={styles.hookHighlightText}>Mantenemos acompanamiento para ajustar y escalar lo que funciona.</p>
             </article>
           </div>
 
-          <section className={styles.hookStepsSection} aria-label="Proceso de trabajo">
-            <p className={styles.hookStepsTitle}>Como trabajamos contigo</p>
-            <ol className={styles.hookStepsList}>
-              {steps.map((step) => (
-                <li key={step.number} className={styles.hookStepItem}>
-                  <span className={styles.hookStepNumber}>{step.number}</span>
-                  <div className={styles.hookStepContent}>
-                    <p className={styles.hookStepHeading}>{step.title}</p>
-                    <p className={styles.hookStepText}>{step.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
+          <div className={styles.hookTrustPills} aria-label="Senales de confianza y calidad">
+            <span className={styles.hookTrustPill}>🔒 Acompañamiento seguro</span>
+            <span className={styles.hookTrustPill}>✅ Proceso profesional</span>
+            <span className={styles.hookTrustPill}>⭐ Calidad comprobable</span>
+          </div>
 
           <p className={styles.hookFootnote}>
-            Tiempo estimado de primera respuesta: dentro del horario laboral.
+            ⏱️ Primera respuesta estimada: dentro del horario laboral.
           </p>
+
+          <a
+            className={styles.hookDownloadLink}
+            href="/manual.pdf"
+            download="manual-planes.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            📄 Ver y descargar nuestros planes completos
+          </a>
 
           <div className={styles.hookActions}>
             <button className={styles.hookPrimaryButton} onClick={onContinue}>
-              Quiero mas informacion
+              Conocer al equipo de trabajo 🤝
             </button>
             <button className={styles.hookSecondaryButton} onClick={onClose}>
               Ahora no

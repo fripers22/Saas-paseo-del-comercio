@@ -83,7 +83,7 @@
     border: 1px solid var(--border-color) !important;
     padding: 8px 12px !important;
     font-size: 0.9rem !important;
-    background: var(--input-bg);
+    background-color: var(--input-bg);
     color: var(--text-primary);
     transition: all 0.2s ease;
   }

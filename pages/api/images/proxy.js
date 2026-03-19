@@ -25,14 +25,37 @@
  */
 
 import { URL } from 'url';
+import crypto from 'crypto';
 import { getCachedImageWithStatus } from '../../../backend/node-cache/imageCache.js';
 import path from 'path';
 import ImageStorage from '../../../lib/storage/ImageStorageService.js';
 
-const REMOTE_CACHE_HEADER = 'public, max-age=600, s-maxage=3600, stale-while-revalidate=60';
+const REMOTE_CACHE_HEADER = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400';
+const R2_PUBLIC_CACHE_HEADER = 'public, max-age=31536000, immutable, must-revalidate';
 const LOCAL_CACHE_HEADER = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=300';
 const SHORT_CACHE_HEADER = 'public, max-age=60, s-maxage=300, stale-while-revalidate=30';
 const REMOTE_DOWNLOAD_SLA_MS = Number(process.env.IMAGE_PROXY_DOWNLOAD_SLA_MS || 12000);
+
+function buildEtag(imageBuffer) {
+  const hash = crypto.createHash('sha256').update(imageBuffer).digest('hex').slice(0, 16);
+  return `"${hash}"`;
+}
+
+function isPublicR2Url(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.hostname.endsWith('.r2.dev');
+  } catch {
+    return false;
+  }
+}
+
+function getRemoteCacheHeader(url, hasSignedParams) {
+  if (isPublicR2Url(url) && !hasSignedParams) {
+    return R2_PUBLIC_CACHE_HEADER;
+  }
+  return REMOTE_CACHE_HEADER;
+}
 
 // =========================================
 // UTILIDADES
@@ -96,12 +119,12 @@ export default async function handler(req, res) {
 
     // ===== CASO 1: IMÁGENES LOCALES (intro) =====
     if (imagePath) {
-      return handleLocalImage(imagePath, res);
+      return handleLocalImage(req, imagePath, res);
     }
 
     // ===== CASO 2: IMÁGENES REMOTAS (almacenamiento externo) =====
     if (url) {
-      return handleRemoteImage(url, res);
+      return handleRemoteImage(req, url, res);
     }
 
     return res.status(400).json({ error: 'URL o path requerido' });
@@ -116,7 +139,7 @@ export default async function handler(req, res) {
 /**
  * Maneja imágenes locales desde filesystem (intro)
  */
-async function handleLocalImage(imagePath, res) {
+async function handleLocalImage(req, imagePath, res) {
   try {
     // Si es array, tomar primer elemento
     const pathToProcess = Array.isArray(imagePath) ? imagePath[0] : imagePath;
@@ -158,6 +181,13 @@ async function handleLocalImage(imagePath, res) {
     res.setHeader('Content-Length', imageBuffer.length);
     res.setHeader('Cache-Control', LOCAL_CACHE_HEADER);
     res.setHeader('X-Cache', cacheStatus || 'MISS');
+
+    const etag = buildEtag(imageBuffer);
+    res.setHeader('ETag', etag);
+
+    if (req.headers['if-none-match'] === etag) {
+      return res.status(304).end();
+    }
     
     // CORS y security headers
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -186,7 +216,7 @@ async function handleLocalImage(imagePath, res) {
  * Maneja imágenes del almacenamiento externo (Cloudflare R2 y compatibles)
  * Usa ImageStorageService para abstraer el proveedor
  */
-async function handleRemoteImage(urlParam, res) {
+async function handleRemoteImage(req, urlParam, res) {
   try {
     // Decodificar URL
     let decodedUrl;
@@ -204,7 +234,10 @@ async function handleRemoteImage(urlParam, res) {
     // Si la URL no tiene parámetros de signed URL (X-Amz-*), generar uno
     let finalUrl = decodedUrl;
     
-    if (!decodedUrl.includes('X-Amz-Algorithm')) {
+    const hasSignedParams = decodedUrl.includes('X-Amz-Algorithm');
+    const isPublicR2 = isPublicR2Url(decodedUrl);
+
+    if (!hasSignedParams && !isPublicR2) {
       try {
         // Generar signed URL con 6 horas TTL
         finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
@@ -229,7 +262,7 @@ async function handleRemoteImage(urlParam, res) {
       console.error('[IMAGE_PROXY] ❌ Error descargando imagen:', error.message || error.statusCode);
       
       // Si falla, intentar regenerar signed URL y reintentar UNA vez más
-      if (!decodedUrl.includes('X-Amz-Algorithm')) {
+      if (!hasSignedParams && !isPublicR2) {
         try {
           console.log('[IMAGE_PROXY] 🔄 Regenerando Signed URL por fallo...');
           finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
@@ -266,9 +299,17 @@ async function handleRemoteImage(urlParam, res) {
     
     res.setHeader('Content-Type', getMimeType(ext));
     res.setHeader('Content-Length', imageBuffer.length);
-    res.setHeader('Cache-Control', REMOTE_CACHE_HEADER);
+    const cacheHeader = getRemoteCacheHeader(decodedUrl, hasSignedParams);
+    const etag = buildEtag(imageBuffer);
+
+    res.setHeader('Cache-Control', cacheHeader);
     res.setHeader('X-Image-Size', imageBuffer.length);
     res.setHeader('Vary', 'Accept');
+    res.setHeader('ETag', etag);
+
+    if (req.headers['if-none-match'] === etag) {
+      return res.status(304).end();
+    }
     
     // CORS headers
     res.setHeader('Access-Control-Allow-Origin', '*');

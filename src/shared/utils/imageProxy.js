@@ -33,6 +33,10 @@ const STORAGE_HOST_PATTERNS = [
   /cloudflarestorage\.com$/i
 ];
 
+// Flag de rollout para servir R2 publico en URL directa.
+// Default true para mantener compatibilidad con el comportamiento actual.
+const DIRECT_R2_URLS = process.env.NEXT_PUBLIC_DIRECT_R2_URLS !== 'false';
+
 const IMAGE_VERSION_STORAGE_KEY = 'image_url_versions_v1';
 
 function normalizeUrlKey(url) {
@@ -173,8 +177,8 @@ export function toProxyUrl(url) {
 
   try {
     const parsed = new URL(url);
-    // Si ya es dominio público de R2, servir directo para evitar salto extra por proxy
-    if (parsed.hostname.endsWith('.r2.dev')) {
+    // Si es dominio publico de R2 y el flag esta habilitado, servir directo.
+    if (DIRECT_R2_URLS && parsed.hostname.endsWith('.r2.dev')) {
       return appendVersionParam(url, version);
     }
   } catch {

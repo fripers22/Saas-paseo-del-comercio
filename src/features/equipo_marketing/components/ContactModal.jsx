@@ -9,9 +9,56 @@
  */
 
 import React from 'react';
-import MarketingTeamLeft from './MarketingTeamLeft';
+import { IconBrandInstagram, IconBrandWhatsapp, IconMail } from '@tabler/icons-react';
 import MarketingTeamRight from './MarketingTeamRight';
 import styles from '../styles/ContactModal.module.css';
+
+const PDF_DEFAULT_EMAIL = 'marketing.kreativevision@gmail.com';
+const PDF_DEFAULT_PHONE = '3238095777';
+const DEFAULT_INSTAGRAM_URL = 'https://www.instagram.com/marketing.kreativevision/';
+
+const normalizePhone = (value = '') => String(value).replace(/[^\d+]/g, '');
+
+const buildTeamSocialLinks = (config, whatsappUrl) => {
+  const links = [];
+
+  if (whatsappUrl || config?.numero_whatsapp || PDF_DEFAULT_PHONE) {
+    const phone = normalizePhone(config?.numero_whatsapp || PDF_DEFAULT_PHONE);
+    const waHref = whatsappUrl || `https://wa.me/${phone.replace(/^\+/, '')}`;
+    links.push({
+      id: 'whatsapp',
+      label: 'WhatsApp 💬',
+      href: waHref,
+      icon: IconBrandWhatsapp
+    });
+  }
+
+  if (config?.Correo || PDF_DEFAULT_EMAIL) {
+    const email = config?.Correo || PDF_DEFAULT_EMAIL;
+    links.push({
+      id: 'email',
+      label: 'Correo 📩',
+      href: `mailto:${email}`,
+      icon: IconMail
+    });
+  }
+
+  const maybeInstagram = config?.instagram || config?.instagram_url || config?.url_instagram || '';
+  const instagramHref = maybeInstagram
+    ? (String(maybeInstagram).startsWith('http')
+        ? maybeInstagram
+        : `https://instagram.com/${String(maybeInstagram).replace('@', '')}`)
+    : DEFAULT_INSTAGRAM_URL;
+
+  links.push({
+    id: 'instagram',
+    label: 'Instagram 📸',
+    href: instagramHref,
+    icon: IconBrandInstagram
+  });
+
+  return links;
+};
 
 export const ContactModal = ({
   isOpen,
@@ -24,6 +71,8 @@ export const ContactModal = ({
 }) => {
   if (!isOpen) return null;
 
+  const teamSocialLinks = buildTeamSocialLinks(config, whatsappUrl);
+
   return (
     <>
       {/* Overlay (backdrop) */}
@@ -34,7 +83,7 @@ export const ContactModal = ({
       />
 
       {/* Modal container */}
-      <div className={`${styles.modalContainer} ${isDark ? styles.modalContainerDark : ''}`} role="dialog" aria-modal="true">
+      <div className={`${styles.modalContainer} ${styles.teamCompactModal} ${isDark ? styles.modalContainerDark : ''}`} role="dialog" aria-modal="true">
         {/* Header con botón cerrar */}
         <div className={styles.modalHeader}>
           <button
@@ -47,17 +96,14 @@ export const ContactModal = ({
           </button>
         </div>
 
-        {/* Content: 2 columnas */}
-        <div className={styles.modalContent}>
-          {/* Columna izquierda */}
-          <MarketingTeamLeft
-            config={config}
-            whatsappUrl={whatsappUrl}
+        {/* Content: Integrantes + redes del equipo */}
+        <div className={`${styles.modalContent} ${styles.teamOnlyContent}`}>
+          <MarketingTeamRight
+            miembros={miembros}
             loading={loading}
+            title="Integrantes del equipo de marketing ✨"
+            socialLinks={teamSocialLinks}
           />
-
-          {/* Columna derecha */}
-          <MarketingTeamRight miembros={miembros} loading={loading} />
         </div>
       </div>
     </>
