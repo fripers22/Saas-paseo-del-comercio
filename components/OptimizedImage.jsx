@@ -18,6 +18,9 @@
  * @param {boolean} priority - Cargar con prioridad (para LCP)
  * @param {number} quality - Calidad de compresión (1-100)
  */
+'use client';
+
+import { useState } from 'react';
 import Image from 'next/image';
 import { toProxyUrl } from '@/shared/utils/imageProxy';
 
@@ -94,6 +97,32 @@ function selectBestImageUrl(imageData, preferredSize = 'medium') {
   return null;
 }
 
+/**
+ * Obtiene todas las URLs disponibles para una imagen en orden de resolución
+ * @param {Object|string} imageData - Objeto imagen con variantes o URL string
+ * @returns {Array<string>} Array de URLs de mayor a menor resolución
+ */
+function getAllImageUrls(imageData) {
+  if (!imageData || typeof imageData !== 'object') {
+    return typeof imageData === 'string' ? [toProxyUrl(imageData)] : [];
+  }
+
+  const urls = [];
+  const resolutionOrder = ['url_large', 'url_medium', 'url_thumb', 'url_imagen'];
+  
+  for (const prop of resolutionOrder) {
+    if (imageData[prop] && imageData[prop].trim() !== '') {
+      urls.push({
+        url: toProxyUrl(imageData[prop]),
+        size: prop.replace('url_', ''),
+        raw: imageData[prop]
+      });
+    }
+  }
+  
+  return urls;
+}
+
 export default function OptimizedImage({ 
   src, 
   alt, 
@@ -107,8 +136,12 @@ export default function OptimizedImage({
   fallback = null,
   ...props 
 }) {
-  // Seleccionar mejor URL según tamaño y variantes disponibles
-  const imageUrl = selectBestImageUrl(src, size);
+  // Estado para manejar errores y intentar degradación de resolución
+  const [currentImageUrl, setCurrentImageUrl] = useState(() => selectBestImageUrl(src, size));
+  const [loadAttempts, setLoadAttempts] = useState(0);
+  const [hasError, setHasError] = useState(false);
+
+  const imageUrl = currentImageUrl;
   
   // Si no hay URL válida, mostrar fallback o null
   if (!imageUrl) {
@@ -117,10 +150,51 @@ export default function OptimizedImage({
     }
     return null;
   }
-  
+
+  /**
+   * Maneja errores de carga de imagen intentando resolución más baja
+   * Máximo 2 intentos antes de mostrar error
+   */
+  const handleImageError = () => {
+    if (loadAttempts < 2) {
+      // Obtener todas las URLs disponibles
+      const allUrls = getAllImageUrls(src);
+      
+      if (allUrls.length > 0) {
+        // Encontrar la URL actual en la lista
+        const currentIndex = allUrls.findIndex(u => u.url === imageUrl);
+        
+        // Si hay una URL siguiente (menor resolución), intentar
+        if (currentIndex >= 0 && currentIndex < allUrls.length - 1) {
+          console.warn(`[OptimizedImage] Error cargando imagen, intentando resolución inferior: ${allUrls[currentIndex + 1].size}`);
+          setCurrentImageUrl(allUrls[currentIndex + 1].url);
+          setLoadAttempts(loadAttempts + 1);
+          return;
+        }
+      }
+    }
+
+    // Máximos intentos agotados o sin opciones
+    console.error('[OptimizedImage] Error permanente cargando imagen después de', loadAttempts, 'reintentos');
+    setHasError(true);
+    
+    // Llamar a onError prop si existe
+    if (props.onError && typeof props.onError === 'function') {
+      props.onError(new Error('Failed to load image after multiple attempts'));
+    }
+  };
+
   // Detectar si es imagen local o externa
   const isLocal = imageUrl.startsWith('/');
   
+  // Si hay error persistente, mostrar fallback
+  if (hasError) {
+    if (fallback) {
+      return <div className={className} style={style}>{fallback}</div>;
+    }
+    return <div className={className} style={{ ...style, backgroundColor: '#f0f0f0', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100px' }}>Error cargando imagen</div>;
+  }
+
   return (
     <Image
       src={imageUrl}
@@ -134,6 +208,7 @@ export default function OptimizedImage({
       loading={priority ? 'eager' : 'lazy'}
       placeholder="blur"
       blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(width, height))}`}
+      onError={handleImageError}
       {...props}
     />
   );

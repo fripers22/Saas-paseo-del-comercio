@@ -57,6 +57,26 @@ function getRemoteCacheHeader(url, hasSignedParams) {
   return REMOTE_CACHE_HEADER;
 }
 
+/**
+ * Construye URLs degradadas para fallback automático
+ * Si la imagen large falla, intenta medium, luego thumb
+ * @param {string} url - URL original a degradar
+ * @returns {Array<string>} Array de URLs para intentar en orden
+ */
+function getDowngradedUrls(url) {
+  const downgrades = [];
+  
+  // Reemplazar variantes conocidas
+  if (url.includes('-large')) {
+    downgrades.push(url.replace(/-large(?=[.-]|$)/i, '-medium'));
+    downgrades.push(url.replace(/-large(?=[.-]|$)/i, '-thumb'));
+  } else if (url.includes('-medium')) {
+    downgrades.push(url.replace(/-medium(?=[.-]|$)/i, '-thumb'));
+  }
+  
+  return downgrades;
+}
+
 // =========================================
 // UTILIDADES
 // =========================================
@@ -250,45 +270,97 @@ async function handleRemoteImage(req, urlParam, res) {
 
     // Descargar usando ImageStorageService (maneja cache, reintentos, rate limiting)
     let imageBuffer;
-    
-    try {
-      imageBuffer = await withTimeout(
-        ImageStorage.downloadImage(finalUrl),
-        REMOTE_DOWNLOAD_SLA_MS,
-        `Timeout de descarga excedido (${REMOTE_DOWNLOAD_SLA_MS}ms)`
-      );
-      // Imagen descargada (logging removido por spam)
-    } catch (error) {
-      console.error('[IMAGE_PROXY] ❌ Error descargando imagen:', error.message || error.statusCode);
+    let usedUrl = finalUrl;
+    let lastError = null;
+
+    // Construir lista de URLs a intentar (fallback cascading)
+    const urlsToAttempt = [finalUrl];
+    const downgradedUrls = getDowngradedUrls(finalUrl);
+    if (downgradedUrls.length > 0) {
+      urlsToAttempt.push(...downgradedUrls);
+    }
+
+    // Intentar descargar con fallback automático
+    for (let attemptIndex = 0; attemptIndex < urlsToAttempt.length; attemptIndex++) {
+      const urlAttempt = urlsToAttempt[attemptIndex];
+      const isDowngrade = attemptIndex > 0;
+
+      try {
+        imageBuffer = await withTimeout(
+          ImageStorage.downloadImage(urlAttempt),
+          REMOTE_DOWNLOAD_SLA_MS,
+          `Timeout de descarga excedido (${REMOTE_DOWNLOAD_SLA_MS}ms)`
+        );
+
+        // Éxito en descarga
+        usedUrl = urlAttempt;
+        if (isDowngrade) {
+          console.log(`[IMAGE_PROXY] ✅ Fallback exitoso a ${isDowngrade ? 'resolución inferior' : 'resolución normal'}`);
+        }
+        break; // Salir del loop de intentos
+      } catch (error) {
+        lastError = error;
+        const statusCode = error?.statusCode;
+        const isClientError = statusCode === 403 || statusCode === 404;
+        const isServerError = statusCode === 429 || statusCode === 503;
+        const isTimeoutError = error?.message?.includes('Timeout');
+
+        // Log de intento fallido
+        if (isDowngrade) {
+          console.log(`[IMAGE_PROXY] 🔄 Intentando fallback (${urlsToAttempt[attemptIndex - 1] ? 'degradación' : 'reintento'}): ${statusCode || error?.message}`);
+        } else {
+          console.error(`[IMAGE_PROXY] ❌ Error descargando imagen (intento ${attemptIndex + 1}): ${statusCode || error?.message}`);
+        }
+
+        // Si hay más URLs para intentar y es un error que justifica fallback, continuar
+        const shouldRetryWithDowngrade = isClientError && attemptIndex < urlsToAttempt.length - 1;
+        const shouldRetryAfterTimeout = isTimeoutError && attemptIndex < urlsToAttempt.length - 1;
+
+        if (!shouldRetryWithDowngrade && !shouldRetryAfterTimeout) {
+          // No hay más opciones o error no recuperable
+          // Manejar error final en siguiente bloque
+          break;
+        }
+      }
+    }
+
+    // Si no se descargó la imagen, manejar error
+    if (!imageBuffer) {
+      console.error('[IMAGE_PROXY] ❌ Fallo definitivo intentando todas las resoluciones:', lastError?.message || lastError?.statusCode);
       
       // Si falla, intentar regenerar signed URL y reintentar UNA vez más
-      if (!hasSignedParams && !isPublicR2) {
+      if (!hasSignedParams && !isPublicR2 && lastError?.statusCode !== 404) {
         try {
           console.log('[IMAGE_PROXY] 🔄 Regenerando Signed URL por fallo...');
           finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
+          
+          // Reintentar con la nueva signed URL
           imageBuffer = await withTimeout(
             ImageStorage.downloadImage(finalUrl),
             REMOTE_DOWNLOAD_SLA_MS,
             `Timeout de descarga excedido (${REMOTE_DOWNLOAD_SLA_MS}ms)`
           );
           console.log(`[IMAGE_PROXY] ✅ Imagen descargada después de regenerar signed URL`);
+          usedUrl = finalUrl;
         } catch (retryError) {
-          console.error('[IMAGE_PROXY] ❌ Fallo definitivo:', retryError.message || retryError.statusCode);
+          console.error('[IMAGE_PROXY] ❌ Fallo definitivo después de regenerar signed URL:', retryError.message || retryError.statusCode);
           
           // Retornar placeholder en lugar de error
           const ext = getFileExtension(decodedUrl);
           res.setHeader('Content-Type', getMimeType(ext));
           res.setHeader('Cache-Control', SHORT_CACHE_HEADER);
           res.setHeader('X-Error', 'Storage temporarily unavailable');
+          res.setHeader('X-Image-Fallback-Reason', 'FailedAllResolutions');
           res.setHeader('Access-Control-Allow-Origin', '*');
           return res.status(200).send(ImageStorage.createPlaceholder());
         }
       } else {
-        // No hay signed URL para regenerar, retornar placeholder
+        // No hay signed URL para regenerar o es 404 (no existe), retornar placeholder
         const ext = getFileExtension(decodedUrl);
         res.setHeader('Content-Type', getMimeType(ext));
         res.setHeader('Cache-Control', SHORT_CACHE_HEADER);
         res.setHeader('X-Error', 'Storage temporarily unavailable');
+        res.setHeader('X-Image-Fallback-Reason', lastError?.statusCode === 404 ? 'NotFound' : 'Unavailable');
         res.setHeader('Access-Control-Allow-Origin', '*');
         return res.status(200).send(ImageStorage.createPlaceholder());
       }
@@ -306,6 +378,12 @@ async function handleRemoteImage(req, urlParam, res) {
     res.setHeader('X-Image-Size', imageBuffer.length);
     res.setHeader('Vary', 'Accept');
     res.setHeader('ETag', etag);
+
+    // Agregar header indicando si fue fallback
+    if (usedUrl !== finalUrl) {
+      const fallbackLevel = usedUrl.includes('-thumb') ? 'thumb' : usedUrl.includes('-medium') ? 'medium' : 'original';
+      res.setHeader('X-Image-Fallback-Level', fallbackLevel);
+    }
 
     if (req.headers['if-none-match'] === etag) {
       return res.status(304).end();

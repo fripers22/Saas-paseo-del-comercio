@@ -29,7 +29,7 @@ const CACHE_CONFIG = {
   stdTTL: 3600,              // Tiempo de vida: 1 hora (3600 segundos)
   checkperiod: 600,          // Verificar expiración cada 10 minutos
   useClones: false,          // No clonar objetos (mejor performance)
-  maxKeys: 1500,             // Máximo 1,500 imágenes (~300MB RAM en servidor 2GB)
+  maxKeys: 800,              // Máximo 800 imágenes (~160MB RAM) para reducir presión de memoria
 };
 
 // Instancia única de cache (Singleton)
