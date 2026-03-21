@@ -84,21 +84,23 @@
   }
 
   .site-header .header-container {
-    width: min(1120px, calc(100vw - 24px)) !important;
-    max-width: 1120px !important;
+    width: calc(100vw - 24px) !important;
+    max-width: none !important;
     min-height: 64px !important;
     max-height: 64px !important;
     margin: 0 auto !important;
-    padding: 6px 12px !important;
-    gap: 8px !important;
-    grid-template-columns: max-content minmax(0, 1fr) max-content !important;
+    padding: 6px clamp(12px, 2.4vw, 28px) 6px clamp(4px, 0.8vw, 10px) !important;
+    gap: 12px !important;
+    grid-template-columns: max-content minmax(280px, 1fr) max-content !important;
     align-items: center !important;
     box-sizing: border-box !important;
+    justify-content: space-between !important;
   }
 
   .site-header .header-left {
     gap: 8px !important;
     min-width: 0 !important;
+    justify-self: start !important;
   }
 
   .site-header .header-logo-img {
@@ -122,17 +124,30 @@
   .site-header .header-center,
   .site-header .header-search,
   .site-header .header-search-wrapper {
-    max-width: 600px !important;
+    max-width: none !important;
     width: 100% !important;
     min-width: 0 !important;
   }
 
+  .site-header .header-center {
+    margin: 0 !important;
+    justify-self: stretch !important;
+  }
+
+  .site-header .header-search {
+    margin: 0 !important;
+  }
+
   .site-header .header-logo-content {
-    gap: 0 !important;
+    gap: 0.14rem !important;
   }
 
   .site-header .header-logo-subtitle {
-    display: none !important;
+    display: block !important;
+    font-size: 0.56rem !important;
+    line-height: 1.05 !important;
+    opacity: 0.92 !important;
+    margin-top: 1px !important;
   }
 
   .site-header .search-input,
@@ -158,6 +173,8 @@
   .site-header .header-right {
     gap: 0.5rem !important;
     min-width: 0 !important;
+    justify-self: end !important;
+    margin-left: auto !important;
   }
 
   .site-header .theme-toggle-btn {
@@ -210,15 +227,15 @@
 
 @media (min-width: 1600px) {
   .site-header .header-container {
-    width: min(1120px, calc(100vw - 32px)) !important;
-    max-width: 1120px !important;
+    width: calc(100vw - 32px) !important;
+    max-width: none !important;
   }
 }
 
 @media (min-width: 2200px) {
   .site-header .header-container {
-    width: min(1120px, calc(100vw - 40px)) !important;
-    max-width: 1120px !important;
+    width: calc(100vw - 40px) !important;
+    max-width: none !important;
   }
 }
 

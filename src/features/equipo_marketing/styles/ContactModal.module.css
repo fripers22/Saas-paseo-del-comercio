@@ -304,6 +304,16 @@
   gap: 0.95rem;
 }
 
+.hookMiniTitle {
+  margin: 0;
+  align-self: flex-start;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6e6e6e;
+}
+
 .hookBadge {
   display: inline-flex;
   align-self: flex-start;
@@ -562,6 +572,10 @@
 
 .modalContainerDark .hookTitle {
   color: #f2f2f2;
+}
+
+.modalContainerDark .hookMiniTitle {
+  color: #b7b7b7;
 }
 
 .modalContainerDark .hookDescription,
@@ -844,10 +858,27 @@
   bottom: calc(-1.38rem - 1.5cm);
   right: -0.12rem;
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  z-index: 3;
+}
+
+.carouselSocialTitle {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #75652d;
+}
+
+.carouselSocialLinks {
+  display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 0.55rem;
-  z-index: 3;
 }
 
 .carouselSocialIcon {
@@ -868,6 +899,10 @@
 .carouselSocialIcon:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 16px rgba(201, 162, 39, 0.16);
+}
+
+.modalContainerDark .carouselSocialTitle {
+  color: #dccb95;
 }
 
 .currentMemberDisplay .memberCard {
