@@ -74,19 +74,22 @@ export const MarketingTeamRight = ({ miembros, loading, title = 'Nuestro Equipo'
         <div className={styles.currentMemberDisplay}>
           {socialLinks.length > 0 && (
             <div className={styles.carouselSocialCorner}>
-              {socialLinks.map((link) => (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.carouselSocialIcon}
-                  title={`Conectar por ${link.label}`}
-                  aria-label={`Conectar por ${link.label}`}
-                >
-                  <link.icon size={20} stroke={1.9} />
-                </a>
-              ))}
+              <span className={styles.carouselSocialTitle}>Contacta al Equipo</span>
+              <div className={styles.carouselSocialLinks}>
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.carouselSocialIcon}
+                    title={`Conectar por ${link.label}`}
+                    aria-label={`Conectar por ${link.label}`}
+                  >
+                    <link.icon size={20} stroke={1.9} />
+                  </a>
+                ))}
+              </div>
             </div>
           )}
           <TeamMemberCard
