@@ -80,7 +80,7 @@ export const ContactHookModal = ({ isOpen, onClose, onContinue, isDark, logoUrl 
             target="_blank"
             rel="noopener noreferrer"
           >
-            📄 Ver y descargar nuestros planes completos
+            Ver Planes de Marketing🧿
           </a>
 
           <div className={styles.hookActions}>
