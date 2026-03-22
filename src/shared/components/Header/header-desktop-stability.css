@@ -79,17 +79,17 @@
   }
 
   .site-header {
-    min-height: 64px !important;
-    max-height: 64px !important;
+    min-height: 70px !important;
+    max-height: 70px !important;
   }
 
   .site-header .header-container {
     width: calc(100vw - 24px) !important;
     max-width: none !important;
-    min-height: 64px !important;
-    max-height: 64px !important;
+    min-height: 70px !important;
+    max-height: 70px !important;
     margin: 0 auto !important;
-    padding: 6px clamp(12px, 2.4vw, 28px) 6px clamp(4px, 0.8vw, 10px) !important;
+    padding: 8px clamp(12px, 2.4vw, 28px) 8px clamp(4px, 0.8vw, 10px) !important;
     gap: 12px !important;
     grid-template-columns: max-content minmax(280px, 1fr) max-content !important;
     align-items: center !important;
@@ -104,20 +104,20 @@
   }
 
   .site-header .header-logo-img {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
-    min-height: 34px !important;
+    width: 37px !important;
+    height: 37px !important;
+    min-width: 37px !important;
+    min-height: 37px !important;
   }
 
   .site-header .header-logo-text {
-    font-size: 1rem !important;
+    font-size: 1.08rem !important;
     line-height: 1.05 !important;
     letter-spacing: 1px !important;
   }
 
   .site-header .header-logo-subtitle {
-    font-size: 0.58rem !important;
+    font-size: 0.6rem !important;
     line-height: 1.05 !important;
   }
 
@@ -144,7 +144,7 @@
 
   .site-header .header-logo-subtitle {
     display: block !important;
-    font-size: 0.56rem !important;
+    font-size: 0.58rem !important;
     line-height: 1.05 !important;
     opacity: 0.92 !important;
     margin-top: 1px !important;
@@ -152,60 +152,60 @@
 
   .site-header .search-input,
   .site-header[data-header-theme='dark'] .search-input {
-    height: 34px !important;
-    min-height: 34px !important;
-    max-height: 34px !important;
-    font-size: 0.86rem !important;
-    padding: 0.4rem 2.1rem 0.4rem 0.85rem !important;
+    height: 37px !important;
+    min-height: 37px !important;
+    max-height: 37px !important;
+    font-size: 0.92rem !important;
+    padding: 0.44rem 2.3rem 0.44rem 0.92rem !important;
   }
 
   .site-header .search-btn {
-    width: 18px !important;
-    height: 18px !important;
+    width: 20px !important;
+    height: 20px !important;
     right: 0.58rem !important;
   }
 
   .site-header .search-btn svg {
-    width: 15px !important;
-    height: 15px !important;
+    width: 16px !important;
+    height: 16px !important;
   }
 
   .site-header .header-right {
-    gap: 0.5rem !important;
+    gap: 0.6rem !important;
     min-width: 0 !important;
     justify-self: end !important;
     margin-left: auto !important;
   }
 
   .site-header .theme-toggle-btn {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
-    min-height: 34px !important;
-    max-height: 34px !important;
+    width: 37px !important;
+    height: 37px !important;
+    min-width: 37px !important;
+    min-height: 37px !important;
+    max-height: 37px !important;
   }
 
   .site-header .create-store-btn,
   .site-header .auth-btn {
-    height: 34px !important;
-    min-height: 34px !important;
-    max-height: 34px !important;
-    padding: 0.42rem 0.8rem !important;
-    font-size: 0.8rem !important;
+    height: 37px !important;
+    min-height: 37px !important;
+    max-height: 37px !important;
+    padding: 0.46rem 0.9rem !important;
+    font-size: 0.84rem !important;
     line-height: 1 !important;
   }
 
   .site-header .header-user .cl-userButtonAvatarBox,
   .site-header .cl-userButtonAvatarBox {
-    width: 34px !important;
-    height: 34px !important;
+    width: 37px !important;
+    height: 37px !important;
   }
 
   .site-header .category-dropdown-trigger {
-    height: 34px !important;
-    min-height: 34px !important;
-    max-height: 34px !important;
-    padding: 0 10px !important;
+    height: 37px !important;
+    min-height: 37px !important;
+    max-height: 37px !important;
+    padding: 0 11px !important;
     font-size: 13px !important;
     border-radius: 8px !important;
     gap: 4px !important;

@@ -9,7 +9,6 @@
  */
 
 import React from 'react';
-import { IconBrandInstagram, IconBrandWhatsapp, IconMail } from '@tabler/icons-react';
 import MarketingTeamRight from './MarketingTeamRight';
 import styles from '../styles/ContactModal.module.css';
 
@@ -18,6 +17,8 @@ const PDF_DEFAULT_PHONE = '3238095777';
 const DEFAULT_INSTAGRAM_URL = 'https://www.instagram.com/marketing.kreativevision/';
 
 const normalizePhone = (value = '') => String(value).replace(/[^\d+]/g, '');
+const normalizeEmail = (value = '') => String(value || '').trim().toLowerCase();
+const isValidEmail = (value = '') => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 const buildTeamSocialLinks = (config, whatsappUrl) => {
   const links = [];
@@ -29,17 +30,22 @@ const buildTeamSocialLinks = (config, whatsappUrl) => {
       id: 'whatsapp',
       label: 'WhatsApp 💬',
       href: waHref,
-      icon: IconBrandWhatsapp
+        logoSrc: '/assets/equipo/wsp.png'
     });
   }
 
   if (config?.Correo || PDF_DEFAULT_EMAIL) {
-    const email = config?.Correo || PDF_DEFAULT_EMAIL;
+    const rawEmail = config?.Correo || PDF_DEFAULT_EMAIL;
+    const normalizedEmail = normalizeEmail(rawEmail);
+    const email = isValidEmail(normalizedEmail)
+      ? normalizedEmail
+      : PDF_DEFAULT_EMAIL;
+
     links.push({
       id: 'email',
       label: 'Correo 📩',
-      href: `mailto:${email}`,
-      icon: IconMail
+      href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`,
+      logoSrc: '/assets/equipo/gmail.webp'
     });
   }
 
@@ -54,7 +60,7 @@ const buildTeamSocialLinks = (config, whatsappUrl) => {
     id: 'instagram',
     label: 'Instagram 📸',
     href: instagramHref,
-    icon: IconBrandInstagram
+    logoSrc: '/assets/equipo/ig.png'
   });
 
   return links;
