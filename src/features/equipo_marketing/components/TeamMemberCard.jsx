@@ -33,6 +33,9 @@ export const TeamMemberCard = ({ miembro }) => {
   if (!miembro) return null;
 
   const { nombre, rol, funcion } = miembro;
+  const normalizedName = String(nombre || '').trim().toLowerCase();
+  const normalizedRole = String(rol || '').trim().toLowerCase();
+  const shouldShowRole = normalizedRole && normalizedRole !== normalizedName;
   const photoCandidates = resolvePhotoCandidates(miembro);
   const [candidateIndex, setCandidateIndex] = useState(0);
   const [imageError, setImageError] = useState(false);
@@ -85,7 +88,7 @@ export const TeamMemberCard = ({ miembro }) => {
         <h3 className={styles.memberName}>{nombre}</h3>
 
         {/* Rol */}
-        <p className={styles.memberRole}>{rol}</p>
+        {shouldShowRole ? <p className={styles.memberRole}>{rol}</p> : null}
 
         {/* Función */}
         <p className={styles.memberDescription}>{funcion}</p>

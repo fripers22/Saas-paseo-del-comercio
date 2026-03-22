@@ -138,9 +138,10 @@
 }
 
 .teamCompactModal {
-  max-width: 760px;
-  width: min(92%, 760px);
+  max-width: 920px;
+  width: min(95%, 920px);
   max-height: 82vh;
+  font-family: 'Poppins', sans-serif;
 }
 
 @keyframes slideUp {
@@ -208,8 +209,8 @@
 
 .teamOnlyContent {
   grid-template-columns: 1fr;
-  gap: 0.8rem;
-  padding: 1rem 1.2rem 1.2rem;
+  gap: 1rem;
+  padding: 1.35rem 1.65rem 1.55rem;
   height: auto;
   max-height: calc(82vh - 70px);
   scrollbar-width: none;
@@ -288,20 +289,22 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-primary, #efefef);
+  border-radius: var(--border-radius-lg, 16px);
+  box-shadow: var(--shadow-elevated, 0 12px 32px rgba(0, 0, 0, 0.12));
   z-index: 1001;
-  width: min(92%, 560px);
+  width: min(95%, 760px);
   overflow: hidden;
   animation: slideUp 0.3s ease;
+  font-family: 'Poppins', sans-serif;
 }
 
 .hookModalBody {
-  padding: 1.4rem 1.6rem 1.6rem;
+  padding: 1.6rem 1.9rem 1.85rem;
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
+  gap: 1.15rem;
 }
 
 .hookMiniTitle {
@@ -317,11 +320,11 @@
 .hookBadge {
   display: inline-flex;
   align-self: flex-start;
-  padding: 0.35rem 0.7rem;
+  padding: 0.42rem 0.8rem;
   border-radius: 999px;
-  background: rgba(201, 162, 39, 0.15);
-  color: #8b6f15;
-  font-size: 0.78rem;
+  background: color-mix(in srgb, var(--color-primary, #f5c400) 16%, transparent);
+  color: var(--gold-accent-dark, #b8860b);
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -334,12 +337,12 @@
 }
 
 .hookLogoShell {
-  width: 52px;
-  height: 52px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
   padding: 3px;
-  background: linear-gradient(135deg, #c9a227 0%, #8b7a1f 100%);
-  box-shadow: 0 6px 18px rgba(201, 162, 39, 0.28);
+  background: linear-gradient(135deg, var(--color-primary, #f5c400) 0%, var(--gold-accent-dark, #b8860b) 100%);
+  box-shadow: var(--shadow-button, 0 4px 10px rgba(245, 196, 0, 0.35));
   flex-shrink: 0;
 }
 
@@ -361,51 +364,53 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
-  color: #8b7a1f;
+  background: var(--bg-primary, #ffffff);
+  color: var(--gold-accent-dark, #b8860b);
   font-size: 1.35rem;
   line-height: 1;
 }
 
 .hookTitle {
   margin: 0;
-  font-size: clamp(1.4rem, 1.05rem + 1.2vw, 1.9rem);
+  font-size: clamp(1.5rem, 1.05rem + 1.25vw, 2rem);
   line-height: 1.2;
-  color: #232323;
+  color: var(--text-primary, #1f1f1f);
+  letter-spacing: -0.01em;
 }
 
 .hookDescription {
   margin: 0;
-  color: #555;
-  line-height: 1.58;
+  color: var(--text-secondary, #4b5563);
+  line-height: 1.65;
+  font-size: 0.97rem;
 }
 
 .hookHighlightsGrid {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.55rem;
+  gap: 0.75rem;
 }
 
 .hookHighlightCard {
-  border: 1px solid #ece8d8;
-  background: linear-gradient(180deg, #fffdf5 0%, #ffffff 100%);
-  border-radius: 10px;
-  padding: 0.7rem;
+  border: 1px solid var(--border-primary, #efefef);
+  background: linear-gradient(180deg, var(--bg-secondary, #f8f9fa) 0%, var(--card-bg, #ffffff) 100%);
+  border-radius: var(--border-radius-sm, 10px);
+  padding: 0.85rem;
 }
 
 .hookHighlightTitle {
   margin: 0;
-  font-size: 0.83rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  color: #3f3520;
+  color: var(--text-primary, #1f1f1f);
 }
 
 .hookHighlightText {
-  margin: 0.32rem 0 0;
-  font-size: 0.78rem;
-  color: #5d5a4f;
-  line-height: 1.42;
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary, #4b5563);
+  line-height: 1.5;
 }
 
 .hookTrustPills {
@@ -418,13 +423,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.4rem 0.65rem;
+  padding: 0.46rem 0.78rem;
   border-radius: 999px;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: #40361f;
-  border: 1px solid #e8dec0;
-  background: linear-gradient(180deg, #fff8df 0%, #fff3c7 100%);
+  color: var(--text-primary, #1f1f1f);
+  border: 1px solid color-mix(in srgb, var(--color-primary, #f5c400) 35%, var(--border-primary, #efefef));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary, #f5c400) 13%, transparent) 0%, color-mix(in srgb, var(--color-primary, #f5c400) 6%, transparent) 100%);
 }
 
 .hookStepsSection {
@@ -491,23 +496,23 @@
 
 .hookFootnote {
   margin: -0.1rem 0 0;
-  font-size: 0.78rem;
-  color: #747474;
+  font-size: 0.82rem;
+  color: var(--text-tertiary, #9ca3af);
 }
 
 .hookDownloadLink {
   display: inline-flex;
   align-self: flex-start;
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  color: #8b6f15;
+  color: var(--gold-accent-dark, #b8860b);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
   transition: color 0.2s ease, opacity 0.2s ease;
 }
 
 .hookDownloadLink:hover {
-  color: #a4841c;
+  color: var(--gold-accent, #d4af37);
   opacity: 0.9;
 }
 
@@ -516,39 +521,42 @@
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.7rem;
-  margin-top: 0.25rem;
+  gap: 0.8rem;
+  margin-top: 0.4rem;
 }
 
 .hookPrimaryButton,
 .hookSecondaryButton {
   border: none;
-  border-radius: 10px;
-  padding: 0.8rem 1rem;
-  min-width: 210px;
+  border-radius: var(--border-radius-sm, 10px);
+  padding: 0.9rem 1.15rem;
+  min-width: 225px;
   font-weight: 700;
+  font-size: 0.92rem;
+  font-family: var(--font-family);
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .hookPrimaryButton {
-  background: linear-gradient(135deg, #c9a227 0%, #8b7a1f 100%);
-  color: #fff;
-  box-shadow: 0 5px 14px rgba(201, 162, 39, 0.35);
+  background: linear-gradient(135deg, var(--color-primary, #f5c400) 0%, var(--gold-accent-dark, #b8860b) 100%);
+  color: var(--color-black, #1f1f1f);
+  box-shadow: var(--shadow-button, 0 4px 10px rgba(245, 196, 0, 0.35));
 }
 
 .hookPrimaryButton:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(201, 162, 39, 0.45);
+  box-shadow: var(--shadow-button-hover, 0 6px 16px rgba(245, 196, 0, 0.4));
 }
 
 .hookSecondaryButton {
-  background: #f0f0f0;
-  color: #333;
+  background: var(--bg-secondary, #f8f9fa);
+  color: var(--text-primary, #1f1f1f);
+  border: 1px solid var(--border-primary, #efefef);
 }
 
 .hookSecondaryButton:hover {
-  background: #e3e3e3;
+  background: var(--bg-tertiary, #f5f5f5);
 }
 
 .modalContainerDark .hookBadge {
@@ -580,7 +588,7 @@
 
 .modalContainerDark .hookDescription,
 .modalContainerDark .hookFootnote {
-  color: #b9b9b9;
+  color: var(--text-secondary, #e0e0e0);
 }
 
 .modalContainerDark .hookDownloadLink {
@@ -592,8 +600,8 @@
 }
 
 .modalContainerDark .hookHighlightCard {
-  border-color: #4a412c;
-  background: linear-gradient(180deg, #242018 0%, #1f1f1f 100%);
+  border-color: var(--border-primary, rgba(255, 255, 255, 0.1));
+  background: linear-gradient(180deg, var(--bg-secondary, #1e1e1e) 0%, var(--card-bg, #1e1e1e) 100%);
 }
 
 .modalContainerDark .hookHighlightTitle {
@@ -601,7 +609,7 @@
 }
 
 .modalContainerDark .hookHighlightText {
-  color: #c6c2b3;
+  color: var(--text-secondary, #e0e0e0);
 }
 
 .modalContainerDark .hookTrustPill {
@@ -628,8 +636,8 @@
 }
 
 .modalContainerDark .hookSecondaryButton {
-  background: #2d2d2d;
-  color: #d7d7d7;
+  background: var(--bg-secondary, #1e1e1e);
+  color: var(--text-primary, #ffffff);
 }
 
 .modalContainerDark .hookSecondaryButton:hover {
@@ -673,6 +681,15 @@
 
   .hookHighlightsGrid {
     grid-template-columns: 1fr;
+  }
+
+  .hookModalContainer {
+    width: min(95%, 640px);
+  }
+
+  .hookModalBody {
+    padding: 1.3rem 1.2rem 1.35rem;
+    gap: 0.9rem;
   }
 }
 
@@ -789,15 +806,15 @@
 .rightSection {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.7rem;
 }
 
 .rightTitle {
-  font-size: 1.8rem;
+  font-size: 2rem;
   font-weight: 700;
-  color: #232323;
+  color: var(--text-primary, #1f1f1f);
   margin: 0;
-  line-height: 1.3;
+  line-height: 1.24;
 }
 
 .membersList {
@@ -834,11 +851,11 @@
 }
 
 .carouselCounter {
-  padding: 0.24rem 0.58rem;
+  padding: 0.3rem 0.72rem;
   border-radius: 999px;
-  background: rgba(201, 162, 39, 0.14);
-  color: #7f6a24;
-  font-size: 0.79rem;
+  background: color-mix(in srgb, var(--color-primary, #f5c400) 16%, transparent);
+  color: var(--gold-accent-dark, #b8860b);
+  font-size: 0.86rem;
   font-weight: 700;
 }
 
@@ -848,30 +865,32 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0.8rem 0 0.2rem;
+  padding: 1.05rem 0 3.35rem;
   position: relative;
   isolation: isolate;
 }
 
 .carouselSocialCorner {
   position: absolute;
-  bottom: calc(-1.38rem - 1.5cm);
-  right: -0.12rem;
+  bottom: -1.35rem;
+  right: 0.12rem;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   justify-content: flex-end;
-  gap: 0.35rem;
+  gap: 0.45rem;
+  margin-bottom: 0;
+  transform: translateY(2px);
   z-index: 3;
 }
 
 .carouselSocialTitle {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #75652d;
+  color: var(--gold-accent-dark, #b8860b);
 }
 
 .carouselSocialLinks {
@@ -882,23 +901,48 @@
 }
 
 .carouselSocialIcon {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #e9e3cb;
-  background: #fff;
-  color: #7a6520;
+  border: none;
+  background: transparent;
+  color: var(--text-primary, #1f1f1f);
   text-decoration: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-  opacity: 0.92;
+  opacity: 0.97;
+  box-shadow: none;
+  padding: 0;
+  overflow: hidden;
+}
+
+.carouselSocialBrandImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.carouselSocialBrandImage[data-social='whatsapp'] {
+  object-fit: contain;
+}
+
+.carouselSocialBrandImage[data-social='instagram'] {
+  object-fit: contain;
+}
+
+.carouselSocialBrandImage[data-social='email'] {
+  object-fit: contain;
+  padding: 3px;
+  background: transparent;
 }
 
 .carouselSocialIcon:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 16px rgba(201, 162, 39, 0.16);
+  transform: translateY(-1px) scale(1.05);
+  box-shadow: none;
+  opacity: 1;
 }
 
 .modalContainerDark .carouselSocialTitle {
@@ -908,7 +952,7 @@
 .currentMemberDisplay .memberCard {
   position: relative;
   z-index: 2;
-  width: min(100%, 620px);
+  width: min(100%, 860px);
 }
 
 .memberIndicators {
@@ -948,21 +992,15 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  border: 2px solid #ddd;
-  background: #fff;
-  cursor: pointer;
+  border: 2px solid var(--border-primary, #efefef);
+  background: var(--card-bg, #ffffff);
   transition: all 0.3s ease;
   padding: 0;
 }
 
-.indicator:hover {
-  background: #e0e0e0;
-  border-color: #999;
-}
-
 .indicatorActive {
-  background: #c9a227;
-  border-color: #c9a227;
+  background: var(--color-primary, #f5c400);
+  border-color: var(--color-primary, #f5c400);
   width: 12px;
   height: 12px;
 }
@@ -995,29 +1033,29 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 1.2rem;
-  padding: 1.2rem;
-  background: #f9f9f9;
-  border-radius: 12px;
+  gap: 1.75rem;
+  padding: 1.7rem 1.9rem;
+  background: var(--bg-secondary, #f8f9fa);
+  border-radius: var(--border-radius-md, 14px);
   transition: all 0.3s ease;
-  border: 1px solid #e8e8e8;
+  border: 1px solid var(--border-primary, #efefef);
   text-align: left;
-  min-height: 100px;
+  min-height: 160px;
 }
 
 .memberCard:hover {
-  background: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  border-color: #c9a227;
+  background: var(--card-bg, #ffffff);
+  box-shadow: var(--shadow-card-small, 0 4px 12px rgba(0, 0, 0, 0.05));
+  border-color: var(--color-primary, #f5c400);
 }
 
 .memberPhotoContainer {
-  width: 80px;
-  height: 80px;
-  min-width: 80px;
+  width: 118px;
+  height: 118px;
+  min-width: 118px;
   border-radius: 50%;
   overflow: hidden;
-  background: linear-gradient(135deg, #c9a227 0%, #8b7a1f 100%);
+  background: linear-gradient(135deg, var(--color-primary, #f5c400) 0%, var(--gold-accent-dark, #b8860b) 100%);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -1033,36 +1071,34 @@
 .memberContent {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.68rem;
   flex: 1;
+  min-width: 0;
 }
 
 .memberName {
-  font-size: 1rem;
+  font-size: 1.34rem;
   font-weight: 700;
-  color: #232323;
+  color: var(--text-primary, #1f1f1f);
   margin: 0;
-  line-height: 1.3;
+  line-height: 1.24;
 }
 
 .memberRole {
-  font-size: 0.9rem;
+  font-size: 1.1rem;
   font-weight: 600;
-  color: #c9a227;
+  color: var(--gold-accent-dark, #b8860b);
   margin: 0.2rem 0 0 0;
-  line-height: 1.2;
+  line-height: 1.28;
 }
 
 .memberDescription {
-  font-size: 0.85rem;
-  color: #666;
+  font-size: 1.06rem;
+  color: var(--text-secondary, #4b5563);
   margin: 0;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  line-height: 1.6;
+  display: block;
+  overflow: visible;
 }
 
 .memberSocialLinks {
@@ -1159,7 +1195,7 @@
 }
 
 .modalContainerDark .carouselCounter {
-  background: rgba(201, 162, 39, 0.2);
+  background: color-mix(in srgb, var(--color-primary, #f5c400) 20%, transparent);
   color: #e4cf8f;
 }
 
@@ -1175,8 +1211,8 @@
 }
 
 .modalContainerDark .carouselSocialIcon {
-  border-color: #484033;
-  background: #1f1f1f;
+  border-color: transparent;
+  background: transparent;
   color: #d8c68a;
 }
 
@@ -1185,21 +1221,21 @@
 }
 
 .modalContainerDark .memberCard {
-  background: #2a2a2a;
-  border-color: #333;
+  background: var(--bg-secondary, #1e1e1e);
+  border-color: var(--border-primary, rgba(255, 255, 255, 0.1));
 }
 
 .modalContainerDark .memberCard:hover {
-  background: #333;
-  border-color: #c9a227;
+  background: #262626;
+  border-color: var(--color-primary, #f5c400);
 }
 
 .modalContainerDark .memberName {
-  color: #e0e0e0;
+  color: var(--text-primary, #ffffff);
 }
 
 .modalContainerDark .memberDescription {
-  color: #999;
+  color: var(--text-secondary, #e0e0e0);
 }
 
 .modalContainerDark .loadingContainer {
@@ -1229,7 +1265,7 @@
 }
 
 .modalContainerDark .memberRole {
-  color: #c9a227;
+  color: #e2cc88;
 }
 
 /* ========================================
@@ -1247,7 +1283,7 @@
 
   .teamOnlyContent {
     max-height: calc(100vh - 130px);
-    padding: 0.9rem 0.9rem 1rem;
+    padding: 1.1rem 1.05rem 1.15rem;
   }
 
   .teamSocialIconLinks {
@@ -1269,24 +1305,28 @@
   }
 
   .memberCard {
-    padding: 0.8rem;
-    min-height: 80px;
-    gap: 1rem;
+    padding: 1rem;
+    min-height: 96px;
+    gap: 1.05rem;
   }
 
   .memberPhotoContainer {
-    width: 70px;
-    height: 70px;
-    min-width: 70px;
+    width: 78px;
+    height: 78px;
+    min-width: 78px;
   }
 
   .memberName {
-    font-size: 0.8rem;
+    font-size: 1.02rem;
+  }
+
+  .memberRole {
+    font-size: 0.92rem;
   }
 
   .memberDescription {
-    font-size: 0.75rem;
-    min-height: 2rem;
+    font-size: 0.9rem;
+    min-height: 0;
   }
 
   .whatsappButton {
@@ -1301,7 +1341,6 @@
   }
 
   .carouselSocialCorner {
-    position: static;
     justify-content: center;
     margin-bottom: 0.6rem;
   }

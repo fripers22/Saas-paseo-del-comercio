@@ -28,18 +28,6 @@ export const MarketingTeamRight = ({ miembros, loading, title = 'Nuestro Equipo'
     return () => clearInterval(interval);
   }, [miembros]);
 
-  const goToPrevious = () => {
-    if (!miembros || miembros.length === 0) return;
-    setCurrentIndex((prev) => (prev - 1 + miembros.length) % miembros.length);
-  };
-
-  const goToNext = () => {
-    if (!miembros || miembros.length === 0) return;
-    setCurrentIndex((prev) => (prev + 1) % miembros.length);
-  };
-
-  const goToIndex = (index) => setCurrentIndex(index);
-
   if (loading) {
     return (
       <div className={styles.rightSection}>
@@ -83,10 +71,21 @@ export const MarketingTeamRight = ({ miembros, loading, title = 'Nuestro Equipo'
                     target="_blank"
                     rel="noopener noreferrer"
                     className={styles.carouselSocialIcon}
+                    data-social={link.id}
                     title={`Conectar por ${link.label}`}
                     aria-label={`Conectar por ${link.label}`}
                   >
-                    <link.icon size={20} stroke={1.9} />
+                    {link.logoSrc ? (
+                      <img
+                        src={link.logoSrc}
+                        alt={link.label}
+                        className={styles.carouselSocialBrandImage}
+                        data-social={link.id}
+                        loading="lazy"
+                      />
+                    ) : link.icon ? (
+                      <link.icon size={18} />
+                    ) : null}
                   </a>
                 ))}
               </div>
@@ -99,35 +98,12 @@ export const MarketingTeamRight = ({ miembros, loading, title = 'Nuestro Equipo'
         </div>
 
         {miembros.length > 1 && (
-          <div className={styles.carouselControls}>
-            <button
-              type="button"
-              className={styles.carouselControlButton}
-              onClick={goToPrevious}
-              aria-label="Integrante anterior"
-            >
-              ←
-            </button>
-            <button
-              type="button"
-              className={styles.carouselControlButton}
-              onClick={goToNext}
-              aria-label="Siguiente integrante"
-            >
-              →
-            </button>
-          </div>
-        )}
-
-        {miembros.length > 1 && (
           <div className={styles.memberIndicators}>
             {miembros.map((miembro, index) => (
-              <button
+              <span
                 key={miembro.id || index}
-                type="button"
                 className={`${styles.indicator} ${index === currentIndex ? styles.indicatorActive : ''}`}
-                onClick={() => goToIndex(index)}
-                aria-label={`Ir al integrante ${index + 1}`}
+                aria-hidden="true"
               />
             ))}
           </div>
