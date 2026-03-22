@@ -41,6 +41,27 @@
   opacity: 1; /* Visible solo en hover */
 }
 
+.flat-section {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.flat-section::before {
+  display: none !important;
+  content: none !important;
+}
+
+.flat-section:hover {
+  transform: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
 .location-header {
   display: flex;
   flex-direction: column;
@@ -51,7 +72,7 @@
 }
 
 .location-header h3 {
-  margin: 0 0 25px 0;
+  margin: 0 0 20px 0;
   font-size: 1.9rem;
   color: var(--text-primary);
   display: flex;
@@ -59,7 +80,7 @@
   gap: 12px;
   font-weight: 700;
   position: relative;
-  padding-bottom: 15px;
+  padding-bottom: 18px;
   flex-wrap: nowrap;
   width: 100%;
   min-width: 0;
@@ -294,14 +315,16 @@
     box-sizing: border-box !important;
   }
 
-  .location-section h3 {
+  .location-section h3,
+  .location-header h3 {
     font-size: 1.1rem !important;
-    margin-bottom: 8px !important;
+    margin-bottom: 20px !important;
+    padding-bottom: 18px !important;
   }
 
   .location-header {
-    margin-bottom: 8px;
-    gap: 8px;
+    margin-bottom: 14px;
+    gap: 12px;
   }
 
   .location-toggle {
@@ -387,6 +410,10 @@
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {
+  .location-header h3 {
+    font-size: 1.1rem !important;
+  }
+
   .location-layout {
     grid-template-columns: 1fr;
   }

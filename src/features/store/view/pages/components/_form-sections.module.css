@@ -38,19 +38,70 @@
   opacity: 1;
 }
 
+.flat-section {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.flat-section::before {
+  display: none !important;
+  content: none !important;
+}
+
+.flat-section:hover {
+  transform: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.flat-section h2 {
+  margin-top: 8px;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+}
+
+.flat-section .form-group {
+  margin-bottom: 16px;
+}
+
+.flat-section .form-group:last-child {
+  margin-bottom: 0;
+}
+
+.flat-section .form-help {
+  margin-top: 8px;
+}
+
 .form-section h2 {
   font-size: 1.9rem;
   color: var(--text-primary);
-  margin-bottom: 25px;
+  margin-bottom: 20px;
   display: flex;
   align-items: center;
   gap: 12px;
   font-weight: 700;
   position: relative;
-  padding-bottom: 15px;
+  padding-bottom: 18px;
   flex-wrap: nowrap;
   width: 100%;
   min-width: 0;
+}
+
+.basic-info-title {
+  margin-top: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+}
+
+.flat-section .basic-info-title {
+  margin-top: 14px;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
 }
 
 .form-section h2 .title-content {
@@ -336,6 +387,13 @@
   }
 }
 
+@media (min-width: 1024px) {
+  .form-section h2,
+  .basic-info-title {
+    font-size: 1.1rem !important;
+  }
+}
+
 /* Desktop - Secciones compactas como parte del formulario */
 @media (min-width: 1024px) {
   .form-section {
@@ -413,6 +471,17 @@
     padding: 10px 20px;
     font-size: 0.9rem;
     flex: 0;
+  }
+
+  .form-section.flat-section {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+    animation: none !important;
   }
 }
 

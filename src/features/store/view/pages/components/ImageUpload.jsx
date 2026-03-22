@@ -2,6 +2,8 @@ import { IconPhoto, IconCheck, IconTrash, IconLoader } from '@tabler/icons-react
 import styles from './_image-upload.module.css';
 
 export const ImageUpload = ({
+  flat = false,
+  unified = false,
   logoPreview,
   bannerPreview,
   handleLogoUpload,
@@ -27,9 +29,9 @@ export const ImageUpload = ({
     setStoreData(prev => ({ ...prev, banner: '', bannerData: undefined }));
   };
 
-  return (
-    <div className={styles["form-section"]}>
-      <h2>
+  const content = (
+    <>
+      <h2 className={styles["image-section-title"]}>
         <IconPhoto size={24} style={{ marginRight: '10px' }} />
         imagenes
       </h2>
@@ -189,6 +191,12 @@ export const ImageUpload = ({
           100% { width: 0%; }
         }
       `}</style>
-    </div>
+    </>
   );
+
+  if (unified) {
+    return content;
+  }
+
+  return <div className={`${styles["form-section"]} ${flat ? styles["flat-section"] : ''}`}>{content}</div>;
 };

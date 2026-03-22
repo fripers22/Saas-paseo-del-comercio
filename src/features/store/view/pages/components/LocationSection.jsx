@@ -2,6 +2,8 @@ import { IconMapPin, IconSearch } from '@tabler/icons-react';
 import styles from './LocationSection.module.css';
 
 export const LocationSection = ({
+  flat = false,
+  unified = false,
   storeData,
   addressInput,
   setAddressInput,
@@ -9,8 +11,8 @@ export const LocationSection = ({
   searchLocation,
   fieldErrors = {}
 }) => {
-  return (
-    <div className={styles["location-section"]}>
+  const content = (
+    <>
       <div className={styles["location-header"]}>
         <h3>
           <span className={styles['title-content']}>
@@ -98,6 +100,16 @@ export const LocationSection = ({
           )}
         </div>
       )}
+    </>
+  );
+
+  if (unified) {
+    return content;
+  }
+
+  return (
+    <div className={`${styles["location-section"]} ${flat ? styles["flat-section"] : ''}`}>
+      {content}
     </div>
   );
 };

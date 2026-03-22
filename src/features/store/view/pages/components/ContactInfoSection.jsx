@@ -1,14 +1,15 @@
 import { IconPhone } from "@tabler/icons-react";
 import styles from "./ContactInfoSection.module.css"; // Importar el CSS correcto
 export const ContactInfoSection = ({
+  flat = false,
+  unified = false,
   storeData,
   handleChange,
   fieldErrors = {},
 }) => {
-  return (
-    <div className={styles["contact-info-container"]}>
-      <div className={`${styles.contactInfoSection} ${styles["form-section"]}`}>
-      <h2>
+  const content = (
+    <>
+      <h2 className={styles["contact-section-title"]}>
         <span className={styles['title-content']}>
           <IconPhone size={24} />
           <span>Información de Contacto</span>
@@ -79,6 +80,17 @@ export const ContactInfoSection = ({
           </small>
         </div>
       </div>
+    </>
+  );
+
+  if (unified) {
+    return content;
+  }
+
+  return (
+    <div className={`${styles["contact-info-container"]} ${flat ? styles["flat-section"] : ''}`}>
+      <div className={`${styles.contactInfoSection} ${styles["form-section"]} ${flat ? styles["flat-inner"] : ''}`}>
+      {content}
       </div>
     </div>
   );

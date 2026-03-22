@@ -4,7 +4,7 @@ import styles from './_social-inputs.module.css';
 import { validateAndFormatWhatsApp } from '../../../../../shared/utils/whatsappHelpers';
 import { PhoneInput } from './PhoneInput';
 
-export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErrors = {} }) => {
+export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErrors = {}, flat = false, unified = false }) => {
   const [whatsappValidation, setWhatsappValidation] = useState({ valid: null, error: null });
 
   // Validación en tiempo real del WhatsApp
@@ -27,8 +27,8 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErr
       window.open(whatsappValidation.url, '_blank');
     }
   };
-  return (
-    <div className={styles["form-section"]}>
+  const content = (
+    <>
       <div className={styles["section-header"]}>
         <h2>
           <span className={styles['title-content']}>
@@ -139,6 +139,12 @@ export const SocialMediaInputs = ({ storeData, handleSocialMediaChange, fieldErr
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
+
+  if (unified) {
+    return content;
+  }
+
+  return <div className={`${styles["form-section"]} ${flat ? styles["flat-section"] : ''}`}>{content}</div>;
 };

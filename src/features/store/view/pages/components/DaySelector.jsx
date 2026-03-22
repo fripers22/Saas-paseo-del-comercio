@@ -1,13 +1,13 @@
 import { IconCheck } from '@tabler/icons-react';
 import styles from './business-days.module.css';
 
-export const DaySelector = ({ businessDays, toggleDaySelection }) => {
+export const DaySelector = ({ businessDays, toggleDaySelection, unwrapped = false }) => {
   const selectedDaysCount = businessDays.filter(day => day.selected).length;
-  const closedDaysCount = businessDays.filter(day => !day.selected).length;
+  const closedDaysCount = businessDays.filter(day => day.closed).length;
 
-  return (
-    <div className={styles["days-selection-container"]}>
-      <h4>Selecciona los días de atención:</h4>
+  const content = (
+    <>
+      <h4 className={styles["days-title"]}>Selecciona los días de atención:</h4>
       
       <div className={styles["days-grid"]}>
         {businessDays.map(day => (
@@ -36,6 +36,16 @@ export const DaySelector = ({ businessDays, toggleDaySelection }) => {
           </span>
         )}
       </div>
+    </>
+  );
+
+  if (unwrapped) {
+    return content;
+  }
+
+  return (
+    <div className={styles["days-selection-container"]}>
+      {content}
     </div>
   );
 };
