@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useNavigate } from '../../../../lib/navigation';
 import { ConfirmModal } from '../../../../shared/components/Modal/Modal';
-import { IconPackage, IconTrash, IconX, IconCheck } from '@tabler/icons-react';
+import { IconX, IconCheck, IconTag, IconCalendar, IconMail, IconPhoto } from '@tabler/icons-react';
 import { useTheme } from '../../../../shared/context/ThemeContext';
 import { useToast } from '../../../../shared/components/Toast';
 
@@ -30,6 +30,29 @@ import './CreateStorePage.module.css';
 
 // Constants
 import { initialStoreData } from '../../../../shared/data/CreateStore/storeData';
+
+const STORE_FORM_TABS = [
+  { id: 'info_tags', label: 'Info y Etiquetas', icon: IconTag },
+  { id: 'schedule_location', label: 'Horarios y Ubicacion', icon: IconCalendar },
+  { id: 'contact_social', label: 'Contacto y Redes', icon: IconMail },
+  { id: 'logo', label: 'Logo', icon: IconPhoto }
+];
+
+const DESKTOP_TAB_BREAKPOINT = 1024;
+
+const ERROR_FIELD_TAB_MAP = {
+  name: 'info_tags',
+  description: 'info_tags',
+  'logo-upload': 'logo',
+  logo: 'logo',
+  contactEmail: 'contact_social',
+  contactPhone: 'contact_social',
+  'address-input': 'schedule_location',
+  address: 'schedule_location',
+  'business-days-section': 'schedule_location',
+  businessDays: 'schedule_location',
+  whatsapp: 'contact_social'
+};
 
 export function CreateStorePage({ initialData = null }) {
   const router = useRouter();
@@ -62,7 +85,7 @@ export function CreateStorePage({ initialData = null }) {
   } = useStoreInit(initialData, isLoaded, firebaseAuthUserId);
   
   // Hook de validación
-  const { fieldErrors, setFieldErrors, validateForm } = useStoreValidation(
+  const { fieldErrors, setFieldErrors, validateForm, scrollToField } = useStoreValidation(
     storeData, 
     businessDaysHook, 
     fileUploadHook
@@ -88,6 +111,16 @@ export function CreateStorePage({ initialData = null }) {
   // Estados locales
   const [loading, setLoading] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [isDesktopTabs, setIsDesktopTabs] = useState(false);
+  const [activeTab, setActiveTab] = useState(STORE_FORM_TABS[0].id);
+
+  const activeTabIndex = Math.max(
+    0,
+    STORE_FORM_TABS.findIndex((tab) => tab.id === activeTab)
+  );
+
+  const isLastTab = activeTabIndex === STORE_FORM_TABS.length - 1;
+  const isFirstTab = activeTabIndex === 0;
 
   // Debug modo edición
   useEffect(() => {
@@ -97,7 +130,166 @@ export function CreateStorePage({ initialData = null }) {
   // Fix hydration mismatch - Aplicar estilos solo en cliente
   useEffect(() => {
     setIsMounted(true);
+
+    const evaluateDesktopTabs = () => {
+      if (typeof window === 'undefined') return;
+      setIsDesktopTabs(window.innerWidth >= DESKTOP_TAB_BREAKPOINT);
+    };
+
+    evaluateDesktopTabs();
+    window.addEventListener('resize', evaluateDesktopTabs);
+
+    return () => window.removeEventListener('resize', evaluateDesktopTabs);
   }, []);
+
+  const goToNextTab = () => {
+    if (isLastTab) return;
+    setActiveTab(STORE_FORM_TABS[activeTabIndex + 1].id);
+  };
+
+  const goToPreviousTab = () => {
+    if (isFirstTab) return;
+    setActiveTab(STORE_FORM_TABS[activeTabIndex - 1].id);
+  };
+
+  const shouldRenderTabContent = (tabId) => !isDesktopTabs || activeTab === tabId;
+
+  const getTabFromErrorField = (fieldId) => ERROR_FIELD_TAB_MAP[fieldId] || STORE_FORM_TABS[0].id;
+
+  const desktopFlatPanelStyle = isDesktopTabs
+    ? {
+        background: 'transparent',
+        border: 'none',
+        boxShadow: 'none',
+        padding: 0,
+        margin: 0
+      }
+    : undefined;
+
+  const desktopUnifiedInfoTagsStyle = isDesktopTabs
+    ? {
+        background: 'var(--card-bg, #1e1e1e)',
+        border: '1px solid var(--border-color, rgba(255, 255, 255, 0.12))',
+        borderRadius: '14px',
+        margin: '0',
+        padding: '30px 34px',
+        opacity: 1,
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none'
+      }
+    : undefined;
+
+  const desktopUnifiedTabStyle = desktopUnifiedInfoTagsStyle;
+
+  const desktopUnifiedSchedulePanelStyle = isDesktopTabs
+    ? {
+        ...desktopFlatPanelStyle,
+        ...desktopUnifiedTabStyle
+      }
+    : undefined;
+
+  const renderTabPanels = () => (
+    <>
+      {shouldRenderTabContent('info_tags') && (
+        <div
+          id="create-store-tab-panel-info_tags"
+          className="create-store-tab-panel create-store-info-tags-flat is-active"
+          style={desktopFlatPanelStyle}
+          role="tabpanel"
+        >
+          <div className="create-store-info-tags-unified" style={desktopUnifiedInfoTagsStyle}>
+            <BasicInfoSection 
+              storeData={storeData} 
+              handleChange={handleChange} 
+              fieldErrors={fieldErrors}
+              flat
+            />
+            <TagSystem {...tagsHook} flat />
+          </div>
+        </div>
+      )}
+
+      {shouldRenderTabContent('schedule_location') && (
+        <div
+          id="create-store-tab-panel-schedule_location"
+          className="create-store-tab-panel is-active"
+          style={desktopUnifiedSchedulePanelStyle}
+          role="tabpanel"
+        >
+          <BusinessDaysSection
+            {...businessDaysHook}
+            fieldErrors={fieldErrors}
+            flat
+            unified
+          />
+          <LocationSection
+            flat
+            unified
+            storeData={storeData}
+            addressInput={addressInput}
+            setAddressInput={setAddressInput}
+            toggleLocation={toggleLocation}
+            searchLocation={searchLocation}
+            fieldErrors={fieldErrors}
+          />
+        </div>
+      )}
+
+      {shouldRenderTabContent('contact_social') && (
+        <div
+          id="create-store-tab-panel-contact_social"
+          className="create-store-tab-panel is-active"
+          style={desktopFlatPanelStyle}
+          role="tabpanel"
+        >
+          <div className="create-store-tab-unified" style={desktopUnifiedTabStyle}>
+            <ContactInfoSection 
+              flat
+              unified
+              storeData={storeData} 
+              handleChange={handleChange}
+              fieldErrors={fieldErrors}
+            />
+            <SocialMediaInputs 
+              flat
+              unified
+              storeData={storeData} 
+              handleSocialMediaChange={handleSocialMediaChange}
+              fieldErrors={fieldErrors}
+            />
+          </div>
+        </div>
+      )}
+
+      {shouldRenderTabContent('logo') && (
+        <div
+          id="create-store-tab-panel-logo"
+          className="create-store-tab-panel is-active"
+          style={isDesktopTabs ? { ...desktopFlatPanelStyle, ...desktopUnifiedTabStyle } : desktopFlatPanelStyle}
+          role="tabpanel"
+        >
+          <ImageUpload 
+            flat
+            unified
+            logoPreview={fileUploadHook.logoPreview}
+            bannerPreview={fileUploadHook.bannerPreview}
+            handleLogoUpload={fileUploadHook.handleLogoUpload}
+            handleBannerUpload={fileUploadHook.handleBannerUpload}
+            setLogoPreview={fileUploadHook.setLogoPreview}
+            setBannerPreview={fileUploadHook.setBannerPreview}
+            setStoreData={setStoreData}
+            uploading={fileUploadHook.uploading}
+            compressionProgress={fileUploadHook.compressionProgress}
+            fieldErrors={fieldErrors}
+            showImageErrorModal={fileUploadHook.showImageErrorModal}
+            setShowImageErrorModal={fileUploadHook.setShowImageErrorModal}
+            imageErrorMessages={fileUploadHook.imageErrorMessages}
+            imageErrorSuggestion={fileUploadHook.imageErrorSuggestion}
+          />
+        </div>
+      )}
+    </>
+  );
 
   // ============ Funciones del componente ============
   
@@ -131,7 +323,14 @@ export function CreateStorePage({ initialData = null }) {
     }
     
     const validation = validateForm();
-    if (!validation.isValid) return;
+    if (!validation.isValid) {
+      if (isDesktopTabs && validation.firstErrorField) {
+        const targetTab = getTabFromErrorField(validation.firstErrorField);
+        setActiveTab(targetTab);
+        setTimeout(() => scrollToField(validation.firstErrorField), 70);
+      }
+      return;
+    }
     
     // Verificar si son datos de ejemplo
     if (submission.isExampleData(storeData, tagsHook, businessDaysHook)) {
@@ -146,10 +345,6 @@ export function CreateStorePage({ initialData = null }) {
   const handleReplaceStore = () => {
     modals.setShowReplaceModal(false);
     submission.replaceStore(storeData, tagsHook, businessDaysHook, fileUploadHook, setLoading);
-  };
-
-  const fillExampleData = () => {
-    submission.fillExampleData(setStoreData, tagsHook, businessDaysHook, setAddressInput);
   };
 
   // Handlers de modales
@@ -188,22 +383,135 @@ export function CreateStorePage({ initialData = null }) {
   // Layout base: limita ancho de secciones de forma consistente en desktop
   const containerStyle = {
     width: '100%',
-    maxWidth: '1360px',
-    margin: '0 auto',
-    padding: '16px 14px',
+    maxWidth: isDesktopTabs ? '100%' : '100%',
+    margin: isDesktopTabs ? '0 auto' : '0',
+    padding: isDesktopTabs ? '20px 28px' : '0',
     boxSizing: 'border-box'
   };
 
   const headerStyle = {
     width: '100%',
-    maxWidth: '1040px',
-    margin: '0 auto 14px auto'
+    maxWidth: isDesktopTabs ? '100%' : '100%',
+    margin: isDesktopTabs ? '0 auto 14px auto' : '0 0 14px 0'
   };
 
   const formStyle = {
     width: '100%',
-    maxWidth: '1040px',
-    margin: '0 auto'
+    maxWidth: isDesktopTabs ? '100%' : '100%',
+    margin: isDesktopTabs ? '0 auto' : '0'
+  };
+
+  const desktopTabsLayoutStyle = isDesktopTabs
+    ? {
+        position: 'relative'
+      }
+    : undefined;
+
+  const desktopTabsAsideStyle = isDesktopTabs
+    ? {
+        padding: '0',
+        borderRadius: '0',
+        border: 'none',
+        background: 'transparent',
+        position: 'fixed',
+        left: '44px',
+        top: '170px',
+        width: '118px',
+        zIndex: 40,
+        boxShadow: 'none'
+      }
+    : undefined;
+
+  const desktopTabsListStyle = isDesktopTabs
+    ? {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '32px'
+      }
+    : undefined;
+
+  const desktopTabButtonStyle = isDesktopTabs
+    ? {
+        appearance: 'none',
+        WebkitAppearance: 'none',
+        width: '100%',
+        textAlign: 'center',
+        border: 'none',
+        background: 'transparent',
+        color: 'var(--text-secondary, #4b5563)',
+        borderRadius: '0',
+        padding: '0',
+        minHeight: '82px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '0',
+        cursor: 'pointer'
+      }
+    : undefined;
+
+  const desktopTabButtonActiveStyle = isDesktopTabs
+    ? {
+        background: 'transparent',
+        borderColor: 'transparent',
+        color: 'var(--text-primary, #1f1f1f)'
+      }
+    : undefined;
+
+  const desktopTabsMainStyle = isDesktopTabs
+    ? {
+        minWidth: 0,
+        width: '100%',
+        paddingLeft: '0',
+        paddingRight: '0',
+        boxSizing: 'border-box'
+      }
+    : undefined;
+
+  const getIconRingStyle = (stepIndex) => {
+    if (!isDesktopTabs) return undefined;
+
+    const isCurrent = stepIndex === activeTabIndex;
+
+    return {
+      width: '64px',
+      height: '64px',
+      borderRadius: '50%',
+      position: 'relative',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      boxShadow: isCurrent ? '0 0 0 2px rgba(245, 196, 0, 0.2)' : 'none',
+      transform: 'rotate(0deg)',
+      transition: 'box-shadow 0.2s ease'
+    };
+  };
+
+  const getSegmentStrokeColor = (stepIndex, segmentIndex) => {
+    const hasReachedStep = stepIndex <= activeTabIndex;
+    const filledSegments = hasReachedStep ? stepIndex + 1 : 0;
+
+    if (segmentIndex < filledSegments) return 'var(--color-primary, #f5c400)';
+    return 'rgba(148, 163, 184, 0.45)';
+  };
+
+  const getIconCoreStyle = (stepIndex) => {
+    if (!isDesktopTabs) return undefined;
+
+    const isCompleted = stepIndex < activeTabIndex;
+    const isCurrent = stepIndex === activeTabIndex;
+
+    return {
+      width: '46px',
+      height: '46px',
+      borderRadius: '50%',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      background: 'color-mix(in srgb, var(--bg-secondary, #111827) 92%, #000000)',
+      color: isCompleted || isCurrent ? 'var(--color-primary, #f5c400)' : 'var(--text-secondary, #9ca3af)'
+    };
   };
 
   return (
@@ -214,16 +522,16 @@ export function CreateStorePage({ initialData = null }) {
     >
       <div className="create-store-container" style={containerStyle}>
         <div className="create-store-header" style={headerStyle}>
-          <div className="header-top-controls">
+          <div className="create-store-header-controls">
             <button 
-              className="store-back-btn"
+              className="create-store-back-btn"
               onClick={() => window.history.back()} 
               aria-label="Volver"
             >
               ←
             </button>
 
-            <div className="theme-toggle-container">
+            <div className="create-store-theme-toggle">
               <ThemeToggleButton isDark={isDark} toggleTheme={toggleTheme} />
             </div>
           </div>
@@ -232,96 +540,115 @@ export function CreateStorePage({ initialData = null }) {
           <p>{isEditMode 
             ? 'Actualiza la información de tu tienda' 
             : 'Comparte tus productos con el mundo en nuestro centro comercial virtual'}</p>
-          
-          <div className="header-actions">
-            <button type="button" className="btn-example" onClick={fillExampleData}>
-              <IconPackage size={18} style={{ marginRight: '8px' }} />
-              Ver Ejemplo
-            </button>
-            <button type="button" className="btn-clear" onClick={clearForm}>
-              <IconTrash size={18} style={{ marginRight: '8px' }} />
-              Limpiar
-            </button>
-          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="create-store-form" style={formStyle}>
-          <BasicInfoSection 
-            storeData={storeData} 
-            handleChange={handleChange} 
-            fieldErrors={fieldErrors}
-          />
+          {isDesktopTabs ? (
+            <div className="create-store-tabs-layout" style={desktopTabsLayoutStyle}>
+              <aside className="create-store-tabs-desktop" style={desktopTabsAsideStyle} role="tablist" aria-label="Secciones del formulario crear tienda">
+                <div className="create-store-tabs-list" style={desktopTabsListStyle}>
+                  {STORE_FORM_TABS.map((tab, index) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      title={tab.label}
+                      aria-label={tab.label}
+                      aria-selected={activeTab === tab.id}
+                      aria-controls={`create-store-tab-panel-${tab.id}`}
+                      className={`create-store-tab-btn ${activeTab === tab.id ? 'is-active' : ''}`}
+                      style={activeTab === tab.id ? { ...desktopTabButtonStyle, ...desktopTabButtonActiveStyle } : desktopTabButtonStyle}
+                      onClick={() => setActiveTab(tab.id)}
+                    >
+                      <span style={getIconRingStyle(index)}>
+                        <svg
+                          width="64"
+                          height="64"
+                          viewBox="0 0 36 36"
+                          style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+                          aria-hidden="true"
+                        >
+                          {[0, 1, 2, 3].map((segmentIndex) => (
+                            <circle
+                              key={`${tab.id}-segment-${segmentIndex}`}
+                              cx="18"
+                              cy="18"
+                              r="15.5"
+                              fill="none"
+                              stroke={getSegmentStrokeColor(index, segmentIndex)}
+                              strokeWidth="2.8"
+                              strokeLinecap="round"
+                              strokeDasharray="14.8 100"
+                              transform={`rotate(${segmentIndex * 90} 18 18)`}
+                            />
+                          ))}
+                        </svg>
+                        <span style={getIconCoreStyle(index)}>
+                          <tab.icon size={29} stroke={1.9} />
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+              </aside>
+
+              <div className="create-store-tabs-main" style={desktopTabsMainStyle}>
+                {renderTabPanels()}
+
+                <div className="create-store-tabs-actions">
+                  <button
+                    type="button"
+                    className="btn-secondary create-store-tab-nav-btn"
+                    onClick={() => navigate('/')}
+                    disabled={loading}
+                  >
+                    Cancelar
+                  </button>
+                  <button 
+                    type="submit" 
+                    className="btn-primary create-store-tab-nav-btn"
+                    disabled={loading || !storeData.name || !storeData.description || !storeData.contactEmail}
+                  >
+                    {loading ? (isEditMode ? 'Actualizando...' : 'Creando...') : (isEditMode ? 'Actualizar Tienda' : 'Crear Mi Tienda')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            renderTabPanels()
+          )}
           
-          <TagSystem {...tagsHook} />
-          
-          <BusinessDaysSection {...businessDaysHook} fieldErrors={fieldErrors} />
-          
-          <LocationSection 
-            storeData={storeData}
-            addressInput={addressInput}
-            setAddressInput={setAddressInput}
-            toggleLocation={toggleLocation}
-            searchLocation={searchLocation}
-            fieldErrors={fieldErrors}
-          />
-          
-          <ContactInfoSection 
-            storeData={storeData} 
-            handleChange={handleChange}
-            fieldErrors={fieldErrors}
-          />
-          
-          <SocialMediaInputs 
-            storeData={storeData} 
-            handleSocialMediaChange={handleSocialMediaChange}
-            fieldErrors={fieldErrors}
-          />
-          
-          <ImageUpload 
-            logoPreview={fileUploadHook.logoPreview}
-            bannerPreview={fileUploadHook.bannerPreview}
-            handleLogoUpload={fileUploadHook.handleLogoUpload}
-            handleBannerUpload={fileUploadHook.handleBannerUpload}
-            setLogoPreview={fileUploadHook.setLogoPreview}
-            setBannerPreview={fileUploadHook.setBannerPreview}
-            setStoreData={setStoreData}
-            uploading={fileUploadHook.uploading}
-            compressionProgress={fileUploadHook.compressionProgress}
-            fieldErrors={fieldErrors}
-            showImageErrorModal={fileUploadHook.showImageErrorModal}
-            setShowImageErrorModal={fileUploadHook.setShowImageErrorModal}
-            imageErrorMessages={fileUploadHook.imageErrorMessages}
-            imageErrorSuggestion={fileUploadHook.imageErrorSuggestion}
-          />
-          
-          <div className="form-actions">
-            <button 
-              type="button" 
-              className="btn-secondary"
-              onClick={() => navigate('/')}
-              disabled={loading}
-            >
-              <IconX size={18} style={{ marginRight: '8px' }} />
-              Cancelar
-            </button>
-            <button 
-              type="submit" 
-              className="btn-primary"
-              disabled={loading || !storeData.name || !storeData.description || !storeData.contactEmail}
-            >
-              {loading ? (
-                <>
-                  <span className="spinner"></span>
-                  {isEditMode ? 'Actualizando...' : 'Creando...'}
-                </>
-              ) : (
-                <>
-                  <IconCheck size={18} style={{ marginRight: '8px' }} />
-                  {isEditMode ? 'Actualizar Tienda' : 'Crear Mi Tienda'}
-                </>
-              )}
-            </button>
-          </div>
+          {!isDesktopTabs && (
+            <div className="form-actions">
+              <button 
+                type="button" 
+                className="btn-secondary"
+                onClick={() => navigate('/')}
+                disabled={loading}
+              >
+                <IconX size={18} style={{ marginRight: '8px' }} />
+                Cancelar
+              </button>
+              <button 
+                type="submit" 
+                className="btn-primary"
+                disabled={loading || !storeData.name || !storeData.description || !storeData.contactEmail}
+              >
+                {loading ? (
+                  <>
+                    <span className="spinner"></span>
+                    {isEditMode ? 'Actualizando...' : 'Creando...'}
+                  </>
+                ) : (
+                  <>
+                    <IconCheck size={18} style={{ marginRight: '8px' }} />
+                    {isEditMode ? 'Actualizar Tienda' : 'Crear Mi Tienda'}
+                  </>
+                )}
+              </button>
+            </div>
+          )}
         </form>
 
         {/* Modales */}
