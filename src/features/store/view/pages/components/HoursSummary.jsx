@@ -1,38 +1,55 @@
 import { IconClock, IconX } from '@tabler/icons-react';
 import styles from './business-days.module.css'; // Mismo módulo que DaySelector y HoursConfig
 
-export const HoursSummary = ({ businessDays, formatTime }) => {
+export const HoursSummary = ({ businessDays, formatTime, unwrapped = false }) => {
   const openDays = businessDays.filter(day => day.selected && !day.closed);
+  const closedDays = businessDays.filter(day => day.closed);
   const isEmpty = openDays.length === 0;
 
-  return (
-    <div className={`${styles["hours-summary-container"]} ${isEmpty ? styles["hours-summary-empty-state"] : ''}`}>
-      <h4>Resumen de horarios:</h4>
+  const summaryItems = [
+    ...openDays.map((day) => ({ day, status: 'active' })),
+    ...closedDays.map((day) => ({ day, status: 'closed' }))
+  ];
+
+  const shouldUseFullWidth = (index) => {
+    const total = summaryItems.length;
+    if (total === 1) return index === 0;
+    if (total === 4) return index === 3;
+    if (total === 5) return index === 3 || index === 4;
+    if (total === 7) return index === 6;
+    return false;
+  };
+
+  const content = (
+    <>
+      <h4 className={styles["hours-block-title"]}>Resumen de horarios:</h4>
       
       {openDays.length > 0 ? (
         <div className={styles["summary-grid"]}>
-          {openDays.map(day => (
-            <div key={day.id} className={styles["summary-day-item"]}>
+          {summaryItems.map(({ day, status }, index) => (
+            <div
+              key={day.id}
+              className={styles["summary-day-item"]}
+              style={shouldUseFullWidth(index) ? { gridColumn: '1 / -1' } : undefined}
+            >
               <div className={styles["summary-day-header"]}>
                 <span className={styles["summary-day-name"]}>{day.label}</span>
-                <span className={styles["summary-day-status"]}>Activo</span>
+                <span className={`${styles["summary-day-status"]} ${status === 'closed' ? styles["closed"] : ''}`}>
+                  {status === 'closed' ? 'Cerrado' : 'Activo'}
+                </span>
               </div>
               <div className={styles["summary-day-hours"]}>
-                <IconClock size={14} style={{ marginRight: '5px' }} />
-                {formatTime(day.openTime)} - {formatTime(day.closeTime)}
-              </div>
-            </div>
-          ))}
-          
-          {businessDays.filter(day => day.closed).map(day => (
-            <div key={day.id} className={styles["summary-day-item"]}>
-              <div className={styles["summary-day-header"]}>
-                <span className={styles["summary-day-name"]}>{day.label}</span>
-                <span className={`${styles["summary-day-status"]} ${styles["closed"]}`}>Cerrado</span>
-              </div>
-              <div className={styles["summary-day-hours"]}>
-                <IconX size={14} style={{ marginRight: '5px' }} />
-                No disponible
+                {status === 'closed' ? (
+                  <>
+                    <IconX size={14} style={{ marginRight: '5px' }} />
+                    No disponible
+                  </>
+                ) : (
+                  <>
+                    <IconClock size={14} style={{ marginRight: '5px' }} />
+                    {formatTime(day.openTime)} - {formatTime(day.closeTime)}
+                  </>
+                )}
               </div>
             </div>
           ))}
@@ -46,6 +63,16 @@ export const HoursSummary = ({ businessDays, formatTime }) => {
           </p>
         </div>
       )}
+    </>
+  );
+
+  if (unwrapped) {
+    return content;
+  }
+
+  return (
+    <div className={`${styles["hours-summary-container"]} ${isEmpty ? styles["hours-summary-empty-state"] : ''}`}>
+      {content}
     </div>
   );
 };
