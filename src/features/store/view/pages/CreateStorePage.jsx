@@ -382,9 +382,9 @@ export function CreateStorePage({ initialData = null }) {
   // Layout base: limita ancho de secciones de forma consistente en desktop
   const containerStyle = {
     width: '100%',
-    maxWidth: isDesktopTabs ? '100%' : '100%',
+    maxWidth: isDesktopTabs ? '1320px' : '100%',
     margin: isDesktopTabs ? '0 auto' : '0',
-    padding: isDesktopTabs ? '20px 28px' : '0',
+    padding: isDesktopTabs ? '14px 16px' : '0',
     boxSizing: 'border-box'
   };
 
@@ -403,9 +403,7 @@ export function CreateStorePage({ initialData = null }) {
   const desktopTabsLayoutStyle = isDesktopTabs
     ? {
         position: 'relative',
-        display: 'grid',
-        gridTemplateColumns: '118px minmax(0, 1fr)',
-        columnGap: '20px',
+        display: 'block',
         alignItems: 'start'
       }
     : undefined;
@@ -416,13 +414,14 @@ export function CreateStorePage({ initialData = null }) {
         borderRadius: '0',
         border: 'none',
         background: 'transparent',
-        position: 'sticky',
-        left: '0',
-        top: '104px',
-        width: '118px',
+        position: 'absolute',
+        left: '-300px',
+        top: '8px',
+        width: '86px',
         zIndex: 40,
         boxShadow: 'none',
-        alignSelf: 'start'
+        alignSelf: 'start',
+        transform: 'none'
       }
     : undefined;
 
@@ -467,8 +466,10 @@ export function CreateStorePage({ initialData = null }) {
     ? {
         minWidth: 0,
         width: '100%',
+        maxWidth: '100%',
         paddingLeft: '0',
         paddingRight: '0',
+        margin: '0',
         boxSizing: 'border-box'
       }
     : undefined;

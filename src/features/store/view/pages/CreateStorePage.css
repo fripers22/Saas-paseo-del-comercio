@@ -422,3 +422,37 @@
    }
 }
 
+/* ============================================ */
+/* OVERRIDES FINALES - DESKTOP ANCHO ESTABLE */
+/* ============================================ */
+@media (min-width: 1024px) {
+   .create-store-page-background {
+      padding: 12px 18px !important;
+   }
+
+   .create-store-container {
+      max-width: 1220px !important;
+      width: 100% !important;
+      padding: 24px 28px !important;
+      margin: 0 auto !important;
+   }
+
+   .create-store-header,
+   .create-store-form {
+      max-width: none !important;
+      width: 100% !important;
+   }
+
+   .create-store-tabs-layout {
+      grid-template-columns: 96px minmax(0, 1fr) !important;
+      column-gap: 16px !important;
+      align-items: start !important;
+   }
+
+   .create-store-tabs-desktop {
+      padding: 0 !important;
+      border: none !important;
+      background: transparent !important;
+   }
+}
+
