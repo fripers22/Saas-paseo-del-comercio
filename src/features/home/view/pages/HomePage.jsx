@@ -277,9 +277,37 @@ const HomePage = () => {
 
       {/* Estilos globales */}
       <style global jsx>{`
-        /* Eliminar todos los scrolls en el contenedor de la home */
+        /* Scroll bloqueado en desktop para mantener layout de pantalla completa */
         :global(body.home-page) {
-          overflow: hidden !important;
+          overflow-x: hidden !important;
+          overflow-y: hidden !important;
+        }
+
+        /* En móvil, permitir scroll vertical nativo */
+        @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+          :global(body.home-page) {
+            overflow-y: scroll !important;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.65) rgba(0, 0, 0, 0.2);
+          }
+
+          :global(body.home-page::-webkit-scrollbar) {
+            width: 6px;
+          }
+
+          :global(body.home-page::-webkit-scrollbar-track) {
+            background: rgba(0, 0, 0, 0.2);
+          }
+
+          :global(body.home-page::-webkit-scrollbar-thumb) {
+            background: rgba(255, 255, 255, 0.65);
+            border-radius: 999px;
+          }
+
+          :global(body.home-page::-webkit-scrollbar-thumb:hover) {
+            background: rgba(255, 255, 255, 0.85);
+          }
         }
 
         /* Animación de transición hacia abajo - Cards saliendo (Piso 1 → Piso 2) */

@@ -17,3 +17,17 @@ body:has(.hero-fullscreen) #root {
   height: 100dvh !important;
   width: 100% !important;
 }
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  body:has(.hero-fullscreen) {
+    min-height: 100dvh !important;
+    height: auto !important;
+    overflow-y: scroll !important;
+  }
+
+  body:has(.hero-fullscreen) #root {
+    min-height: 100dvh !important;
+    height: auto !important;
+    overflow-y: visible !important;
+  }
+}
