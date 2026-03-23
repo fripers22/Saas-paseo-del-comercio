@@ -6,10 +6,10 @@
 @media (min-width: 1024px) {
   /* Contenedor principal - Ancho limitado y centrado */
   .create-store-container {
-    max-width: 980px !important;
+    max-width: 1320px !important;
     width: 100% !important;
     margin: 0 auto !important;
-    padding: 30px 20px !important;
+    padding: 16px 14px !important;
     box-sizing: border-box !important;
     display: block !important;
   }
@@ -34,8 +34,8 @@
   .create-store-container > :nth-child(3) {
     position: static !important;
     width: 100% !important;
-    max-width: 820px !important;
-    margin: 14px auto 0 auto !important;
+    max-width: none !important;
+    margin: 14px 0 0 0 !important;
     max-height: none !important;
     overflow: visible !important;
   }
