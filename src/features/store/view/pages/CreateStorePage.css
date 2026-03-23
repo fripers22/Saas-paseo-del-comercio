@@ -226,6 +226,34 @@
       box-sizing: border-box;
    }
 
+   .create-store-tabs-scrollarea {
+      max-height: calc(100vh - 210px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 196, 0, 0.65) rgba(148, 163, 184, 0.12);
+   }
+
+   .create-store-tabs-scrollarea::-webkit-scrollbar {
+      width: 10px;
+   }
+
+   .create-store-tabs-scrollarea::-webkit-scrollbar-track {
+      background: rgba(148, 163, 184, 0.14);
+      border-radius: 999px;
+   }
+
+   .create-store-tabs-scrollarea::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(245, 196, 0, 0.92), rgba(184, 134, 11, 0.92));
+      border-radius: 999px;
+      border: 2px solid rgba(10, 10, 10, 0.08);
+   }
+
+   .create-store-tabs-scrollarea::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, rgba(255, 215, 0, 0.98), rgba(212, 160, 23, 0.98));
+   }
+
    .create-store-panel-stack {
       display: flex;
       flex-direction: column;

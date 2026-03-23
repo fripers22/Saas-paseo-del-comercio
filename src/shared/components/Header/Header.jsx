@@ -549,12 +549,22 @@ setSearchHistory(updated);
         afterSignOutUrl="/"
         appearance={{
           baseTheme: isDark ? "dark" : "light",
+          variables: {
+            colorBackground: isDark ? "#0f1115" : "#ffffff",
+            colorText: isDark ? "#f9fafb" : "#111827",
+            colorPrimary: isDark ? "#f59e0b" : "#8b5cf6",
+            colorNeutral: isDark ? "#d1d5db" : "#4b5563",
+          },
           elements: {
-            avatarBox: {
+            userButtonAvatarBox: {
               width: "40px",
               height: "40px",
               borderRadius: "9999px",
               border: isDark ? "2px solid #d4af37" : "2px solid #8b5cf6",
+            },
+            userButtonPopoverCard: {
+              width: "320px",
+              maxWidth: "92vw",
             },
             userButtonPopoverFooter: {
               display: "none",
@@ -563,8 +573,21 @@ setSearchHistory(updated);
               backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
               borderColor: isDark ? "#d4af37" : "#8b5cf6",
             },
-            userMenuAction: {
-              color: isDark ? "#d4af37" : "#8b5cf6",
+            userButtonPopoverActionButton: {
+              color: isDark ? "#f9fafb" : "#111827",
+              borderRadius: "10px",
+            },
+            userButtonPopoverActionButtonText: {
+              color: isDark ? "#f9fafb" : "#111827",
+            },
+            userButtonPopoverActionButtonIcon: {
+              color: isDark ? "#f59e0b" : "#8b5cf6",
+            },
+            userPreviewMainIdentifier: {
+              color: isDark ? "#ffffff" : "#111827",
+            },
+            userPreviewSecondaryIdentifier: {
+              color: isDark ? "#d1d5db" : "#4b5563",
             },
           },
         }}
@@ -642,21 +665,27 @@ setSearchHistory(updated);
                       elements: { 
                         userButtonAvatarBox: { width: '60px', height: '60px' },
                         userButtonPopoverFooter: { display: 'none' },
-                        userPreviewMainIdentifier: {
-                          fontSize: '18px',
-                          fontWeight: '600',
-                        },
-                        userPreviewSecondaryIdentifier: {
-                          fontSize: '16px',
-                        },
-                        userMenuAction: {
+                        userButtonPopoverActionButton: {
                           fontSize: '20px',
                           padding: '16px 20px',
                           fontWeight: '500',
                         },
-                        userMenuActionIcon: {
+                        userButtonPopoverActionButtonText: {
+                          color: isDark ? '#f9fafb' : '#111827',
+                        },
+                        userButtonPopoverActionButtonIcon: {
                           width: '28px',
                           height: '28px',
+                          color: isDark ? '#f59e0b' : '#8b5cf6',
+                        },
+                        userPreviewMainIdentifier: {
+                          fontSize: '18px',
+                          fontWeight: '600',
+                          color: isDark ? '#ffffff' : '#111827',
+                        },
+                        userPreviewSecondaryIdentifier: {
+                          fontSize: '16px',
+                          color: isDark ? '#d1d5db' : '#4b5563',
                         },
                         userButtonPopoverContent: {
                           backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
