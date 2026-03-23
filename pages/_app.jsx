@@ -36,7 +36,7 @@ import "../src/features/category/view/components/StarRating/StarRating.css";
 
 // Estilos de Store
 import "../src/features/store/view/pages/StorePage.css";
-import "../src/features/store/view/pages/CreateStorePage.module.css";
+import "../src/features/store/view/pages/CreateStorePage.css";
 // ProductModal ahora usa CSS Module (no importar aquí)
 import "../src/features/store/view/pages/components/StoreStand/StoreStand.css";
 import "../src/features/store/view/pages/components/StoreProducts/StoreProducts.css";

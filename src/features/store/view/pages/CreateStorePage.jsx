@@ -26,7 +26,6 @@ import { ContactInfoSection } from './components/ContactInfoSection';
 import { SocialMediaInputs } from './components/SocialMediaInputs';
 import { ImageUpload } from './components/ImageUpload';
 import ErrorModal from './components/modals/ErrorModal';
-import './CreateStorePage.module.css';
 
 // Constants
 import { initialStoreData } from '../../../../shared/data/CreateStore/storeData';
@@ -403,7 +402,11 @@ export function CreateStorePage({ initialData = null }) {
 
   const desktopTabsLayoutStyle = isDesktopTabs
     ? {
-        position: 'relative'
+        position: 'relative',
+        display: 'grid',
+        gridTemplateColumns: '118px minmax(0, 1fr)',
+        columnGap: '20px',
+        alignItems: 'start'
       }
     : undefined;
 
@@ -413,12 +416,13 @@ export function CreateStorePage({ initialData = null }) {
         borderRadius: '0',
         border: 'none',
         background: 'transparent',
-        position: 'fixed',
-        left: '44px',
-        top: '170px',
+        position: 'sticky',
+        left: '0',
+        top: '104px',
         width: '118px',
         zIndex: 40,
-        boxShadow: 'none'
+        boxShadow: 'none',
+        alignSelf: 'start'
       }
     : undefined;
 
