@@ -39,16 +39,60 @@
   opacity: 1;
 }
 
+.flat-section {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.flat-section::before {
+  display: none !important;
+  content: none !important;
+}
+
+.flat-section:hover {
+  transform: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
 .form-section h2 {
   font-size: 1.9rem;
   color: var(--text-primary);
-  margin-bottom: 25px;
+  margin-bottom: 20px;
   display: flex;
   align-items: center;
   gap: 12px;
   font-weight: 700;
   position: relative;
-  padding-bottom: 15px;
+  padding-bottom: 18px;
+}
+
+.image-section-title {
+  font-size: 1.9rem;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  position: relative;
+  padding-bottom: 18px;
+}
+
+.image-section-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold-accent), transparent);
+  border-radius: 3px;
 }
 
 .form-section h2::after {
@@ -204,7 +248,7 @@
     box-sizing: border-box !important;
   }
 
-  .form-section h2, .form-section h3 {
+  .form-section h2, .form-section h3, .image-section-title {
     font-size: 1.1rem !important;
     margin-bottom: 6px !important;
   }

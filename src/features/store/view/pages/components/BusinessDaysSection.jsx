@@ -6,6 +6,8 @@ import styles from './business-days.module.css';
 
 export const BusinessDaysSection = (props) => {
   const {
+    flat = false,
+    unified = false,
     businessDays,
     defaultOpenTime,
     setDefaultOpenTime,
@@ -26,9 +28,9 @@ export const BusinessDaysSection = (props) => {
     return `${formattedHour}:${minutes} ${ampm}`;
   };
 
-  return (
-    <div className={styles["business-days-section"]} id="business-days-section">
-      <div className={styles["business-days-header"]}>
+  const content = (
+    <>
+      <div className={styles["business-days-header"]} id={unified ? 'business-days-section' : undefined}>
         <h3>
           <span className={styles['title-content']}>
             <IconCalendar size={22} />
@@ -48,12 +50,14 @@ export const BusinessDaysSection = (props) => {
           <DaySelector
             businessDays={businessDays}
             toggleDaySelection={toggleDaySelection}
+            unwrapped={unified}
           />
         </div>
 
         <div className={styles["schedule-bottom"]}>
           <div className={styles["schedule-bottom-left"]}>
             <HoursConfig
+              unwrapped={unified}
               defaultOpenTime={defaultOpenTime}
               setDefaultOpenTime={setDefaultOpenTime}
               defaultCloseTime={defaultCloseTime}
@@ -66,12 +70,23 @@ export const BusinessDaysSection = (props) => {
 
           <div className={styles["schedule-bottom-right"]}>
             <HoursSummary
+              unwrapped={unified}
               businessDays={businessDays}
               formatTime={formatTime}
             />
           </div>
         </div>
       </div>
+    </>
+  );
+
+  if (unified) {
+    return content;
+  }
+
+  return (
+    <div className={`${styles["business-days-section"]} ${flat ? styles["flat-section"] : ''}`} id="business-days-section">
+      {content}
     </div>
   );
 };

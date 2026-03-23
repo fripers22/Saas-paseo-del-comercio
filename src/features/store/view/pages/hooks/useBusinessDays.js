@@ -9,12 +9,25 @@ export const useBusinessDays = () => {
   const toggleDaySelection = (dayId) => {
     setBusinessDays(prevDays => 
       prevDays.map(day => 
-        day.id === dayId ? { 
-          ...day, 
-          selected: !day.selected,
-          openTime: !day.selected && !day.closed ? defaultOpenTime : day.openTime,
-          closeTime: !day.selected && !day.closed ? defaultCloseTime : day.closeTime
-        } : day
+        day.id === dayId ? (() => {
+          const willSelect = !day.selected;
+
+          // Si el día estaba cerrado y el usuario lo selecciona, se reabre automáticamente.
+          if (willSelect) {
+            return {
+              ...day,
+              selected: true,
+              closed: false,
+              openTime: defaultOpenTime,
+              closeTime: defaultCloseTime
+            };
+          }
+
+          return {
+            ...day,
+            selected: false
+          };
+        })() : day
       )
     );
   };
