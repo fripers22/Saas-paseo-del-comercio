@@ -26,6 +26,7 @@ import { ContactInfoSection } from './components/ContactInfoSection';
 import { SocialMediaInputs } from './components/SocialMediaInputs';
 import { ImageUpload } from './components/ImageUpload';
 import ErrorModal from './components/modals/ErrorModal';
+import { validateAndFormatWhatsApp } from '../../../../shared/utils/whatsappHelpers';
 
 // Constants
 import { initialStoreData } from '../../../../shared/data/CreateStore/storeData';
@@ -154,6 +155,108 @@ export function CreateStorePage({ initialData = null }) {
   const shouldRenderTabContent = (tabId) => !isDesktopTabs || activeTab === tabId;
 
   const getTabFromErrorField = (fieldId) => ERROR_FIELD_TAB_MAP[fieldId] || STORE_FORM_TABS[0].id;
+
+  const createEmptyFieldErrors = () => ({
+    name: '',
+    description: '',
+    logo: '',
+    contactEmail: '',
+    contactPhone: '',
+    address: '',
+    businessDays: '',
+    whatsapp: ''
+  });
+
+  const validateCurrentTab = (tabId = activeTab) => {
+    const tabErrors = createEmptyFieldErrors();
+    let firstErrorField = null;
+
+    if (tabId === 'info_tags') {
+      if (!storeData.name?.trim()) {
+        tabErrors.name = 'El nombre de la tienda es obligatorio';
+        if (!firstErrorField) firstErrorField = 'name';
+      }
+
+      if (!storeData.description?.trim()) {
+        tabErrors.description = 'La descripción es obligatoria';
+        if (!firstErrorField) firstErrorField = 'description';
+      }
+    }
+
+    if (tabId === 'schedule_location') {
+      const selectedDays = businessDaysHook.businessDays.filter((day) => day.selected);
+      if (selectedDays.length === 0) {
+        tabErrors.businessDays = 'Debes seleccionar al menos un día de apertura';
+        if (!firstErrorField) firstErrorField = 'business-days-section';
+      }
+
+      if (storeData.location?.enabled && !storeData.location.address?.trim() && !addressInput?.trim()) {
+        tabErrors.address = 'La dirección es obligatoria cuando la ubicación está habilitada';
+        if (!firstErrorField) firstErrorField = 'address-input';
+      }
+    }
+
+    if (tabId === 'contact_social') {
+      if (!storeData.contactEmail?.trim()) {
+        tabErrors.contactEmail = 'El email de contacto es obligatorio';
+        if (!firstErrorField) firstErrorField = 'contactEmail';
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(storeData.contactEmail)) {
+        tabErrors.contactEmail = 'El email no es válido';
+        if (!firstErrorField) firstErrorField = 'contactEmail';
+      }
+
+      if (!storeData.contactPhone?.trim()) {
+        tabErrors.contactPhone = 'El teléfono de contacto es obligatorio';
+        if (!firstErrorField) firstErrorField = 'contactPhone';
+      }
+
+      if (!storeData.socialMedia?.whatsapp?.trim()) {
+        tabErrors.whatsapp = 'El número de WhatsApp es obligatorio';
+        if (!firstErrorField) firstErrorField = 'whatsapp';
+      } else {
+        const whatsappValidation = validateAndFormatWhatsApp(storeData.socialMedia.whatsapp);
+        if (!whatsappValidation.valid) {
+          tabErrors.whatsapp = whatsappValidation.error || 'Formato de WhatsApp inválido';
+          if (!firstErrorField) firstErrorField = 'whatsapp';
+        }
+      }
+    }
+
+    setFieldErrors(tabErrors);
+
+    if (firstErrorField) {
+      scrollToField(firstErrorField);
+      return { isValid: false, firstErrorField };
+    }
+
+    return { isValid: true, firstErrorField: null };
+  };
+
+  const handleNextTab = () => {
+    if (isLastTab) return;
+
+    const validation = validateCurrentTab(activeTab);
+    if (!validation.isValid) return;
+
+    goToNextTab();
+  };
+
+  const handleTabClick = (targetTabId) => {
+    const targetIndex = STORE_FORM_TABS.findIndex((tab) => tab.id === targetTabId);
+    const currentIndex = STORE_FORM_TABS.findIndex((tab) => tab.id === activeTab);
+
+    // Siempre permitir volver a tabs anteriores.
+    if (targetIndex <= currentIndex) {
+      setActiveTab(targetTabId);
+      return;
+    }
+
+    // Para avanzar, validar el tab actual primero.
+    const validation = validateCurrentTab(activeTab);
+    if (!validation.isValid) return;
+
+    setActiveTab(targetTabId);
+  };
 
   const desktopFlatPanelStyle = isDesktopTabs
     ? {
@@ -563,7 +666,7 @@ export function CreateStorePage({ initialData = null }) {
                       aria-controls={`create-store-tab-panel-${tab.id}`}
                       className={`create-store-tab-btn ${activeTab === tab.id ? 'is-active' : ''}`}
                       style={activeTab === tab.id ? { ...desktopTabButtonStyle, ...desktopTabButtonActiveStyle } : desktopTabButtonStyle}
-                      onClick={() => setActiveTab(tab.id)}
+                      onClick={() => handleTabClick(tab.id)}
                     >
                       <span style={getIconRingStyle(index)}>
                         <svg
@@ -599,7 +702,9 @@ export function CreateStorePage({ initialData = null }) {
               </aside>
 
               <div className="create-store-tabs-main" style={desktopTabsMainStyle}>
-                {renderTabPanels()}
+                <div className="create-store-tabs-scrollarea">
+                  {renderTabPanels()}
+                </div>
 
                 <div className="create-store-tabs-actions">
                   <button
@@ -611,11 +716,16 @@ export function CreateStorePage({ initialData = null }) {
                     Cancelar
                   </button>
                   <button 
-                    type="submit" 
+                    type={isLastTab ? 'submit' : 'button'}
                     className="btn-primary create-store-tab-nav-btn"
-                    disabled={loading || !storeData.name || !storeData.description || !storeData.contactEmail}
+                    disabled={loading}
+                    onClick={!isLastTab ? handleNextTab : undefined}
                   >
-                    {loading ? (isEditMode ? 'Actualizando...' : 'Creando...') : (isEditMode ? 'Actualizar Tienda' : 'Crear Mi Tienda')}
+                    {loading
+                      ? (isEditMode ? 'Actualizando...' : 'Creando...')
+                      : (isLastTab
+                        ? (isEditMode ? 'Actualizar Tienda' : 'Crear Mi Tienda')
+                        : 'Siguiente')}
                   </button>
                 </div>
               </div>
