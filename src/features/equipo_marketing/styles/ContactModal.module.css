@@ -295,6 +295,7 @@
   box-shadow: var(--shadow-elevated, 0 12px 32px rgba(0, 0, 0, 0.12));
   z-index: 1001;
   width: min(95%, 760px);
+  max-height: calc(100vh - 1.5rem);
   overflow: hidden;
   animation: slideUp 0.3s ease;
   font-family: 'Poppins', sans-serif;
@@ -305,6 +306,19 @@
   display: flex;
   flex-direction: column;
   gap: 1.15rem;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.hookModalBody::-webkit-scrollbar {
+  width: 6px;
+}
+
+.hookModalBody::-webkit-scrollbar-thumb {
+  background: rgba(120, 120, 120, 0.55);
+  border-radius: 999px;
 }
 
 .hookMiniTitle {
@@ -685,11 +699,13 @@
 
   .hookModalContainer {
     width: min(95%, 640px);
+    max-height: calc(100vh - 1rem);
   }
 
   .hookModalBody {
     padding: 1.3rem 1.2rem 1.35rem;
     gap: 0.9rem;
+    max-height: calc(100vh - 96px);
   }
 }
 
@@ -1343,6 +1359,10 @@
   .carouselSocialCorner {
     justify-content: center;
     margin-bottom: 0.6rem;
+  }
+
+  .currentMemberDisplay {
+    padding: 0.95rem 0 4rem;
   }
 
   .membersList {
