@@ -271,3 +271,41 @@
 .site-header[data-header-theme='dark'] .cl-userButtonAvatarBox {
   border-color: #f59e0b !important;
 }
+
+/* Popover de perfil en modo oscuro: mejorar contraste y consistencia visual */
+.site-header[data-header-theme='dark'] .cl-userButtonPopoverCard,
+.site-header[data-header-theme='dark'] .cl-userButtonPopoverContent,
+[data-theme='dark'] .cl-userButtonPopoverCard,
+[data-theme='dark'] .cl-userButtonPopoverContent {
+  background: #0f1115 !important;
+  border: 1px solid rgba(245, 158, 11, 0.55) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(245, 158, 11, 0.2) !important;
+}
+
+.site-header[data-header-theme='dark'] .cl-userPreviewMainIdentifier,
+[data-theme='dark'] .cl-userPreviewMainIdentifier {
+  color: #ffffff !important;
+}
+
+.site-header[data-header-theme='dark'] .cl-userPreviewSecondaryIdentifier,
+[data-theme='dark'] .cl-userPreviewSecondaryIdentifier {
+  color: #d1d5db !important;
+}
+
+.site-header[data-header-theme='dark'] .cl-userButtonPopoverActionButton,
+[data-theme='dark'] .cl-userButtonPopoverActionButton {
+  color: #f3f4f6 !important;
+  border-radius: 10px !important;
+}
+
+.site-header[data-header-theme='dark'] .cl-userButtonPopoverActionButton:hover,
+.site-header[data-header-theme='dark'] .cl-userButtonPopoverActionButton:focus,
+[data-theme='dark'] .cl-userButtonPopoverActionButton:hover,
+[data-theme='dark'] .cl-userButtonPopoverActionButton:focus {
+  background: rgba(245, 158, 11, 0.12) !important;
+}
+
+.site-header[data-header-theme='dark'] .cl-userButtonPopoverActionButtonIcon,
+[data-theme='dark'] .cl-userButtonPopoverActionButtonIcon {
+  color: #f59e0b !important;
+}

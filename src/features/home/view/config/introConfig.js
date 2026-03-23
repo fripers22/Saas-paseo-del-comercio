@@ -25,14 +25,14 @@ const getAPIImageUrl = (relativePath) => {
 // Rutas específicas para imágenes móviles (portrait 2:3)
 // Se sirven a través del API para aprovechar Node-cache
 export const MOBILE_IMAGES = {
-  dron: getAPIImageUrl(`${IMAGE_BASE_PATH}/mobile/dron.jpg`),
-  transeunte: getAPIImageUrl(`${IMAGE_BASE_PATH}/mobile/transeunte.jpg`),
+  dron: getAPIImageUrl(`${IMAGE_BASE_PATH}/mobile/dron.png`),
+  transeunte: getAPIImageUrl(`${IMAGE_BASE_PATH}/mobile/transeunte.png`),
 };
 
 // Rutas específicas para imágenes desktop (landscape 16:9)
 export const DESKTOP_IMAGES = {
-  dron: getAPIImageUrl(`${IMAGE_BASE_PATH}/desktop/dron.jpg`),
-  transeunte: getAPIImageUrl(`${IMAGE_BASE_PATH}/desktop/transeunte.jpg`),
+  dron: getAPIImageUrl(`${IMAGE_BASE_PATH}/desktop/dron.png`),
+  transeunte: getAPIImageUrl(`${IMAGE_BASE_PATH}/desktop/transeunte.png`),
 };
 
 // Duraciones de animación (en milisegundos)

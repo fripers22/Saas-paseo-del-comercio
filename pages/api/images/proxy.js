@@ -180,10 +180,10 @@ async function handleLocalImage(req, imagePath, res) {
       return res.status(403).json({ error: 'Solo se permiten imágenes de introducción' });
     }
 
-    // Validar extensión (JPG/JPEG)
+    // Validar extensión (JPG/JPEG/PNG)
     const ext = path.extname(normalizedPath).toLowerCase();
-    if (ext !== '.jpg' && ext !== '.jpeg') {
-      return res.status(400).json({ error: 'Solo se permiten imágenes JPG/JPEG' });
+    if (ext !== '.jpg' && ext !== '.jpeg' && ext !== '.png') {
+      return res.status(400).json({ error: 'Solo se permiten imágenes JPG/JPEG/PNG' });
     }
 
     // Construir ruta completa con public/
@@ -197,7 +197,7 @@ async function handleLocalImage(req, imagePath, res) {
     }
 
     // Headers con cache moderado para assets locales (permite refresco en cambios)
-    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Content-Type', getMimeType(ext.slice(1)));
     res.setHeader('Content-Length', imageBuffer.length);
     res.setHeader('Cache-Control', LOCAL_CACHE_HEADER);
     res.setHeader('X-Cache', cacheStatus || 'MISS');
