@@ -3,9 +3,9 @@
  */
 export const getBackgroundImageForDevice = (isMobile) => {
   if (isMobile) {
-    return "/assets/ImagesBackgroundHome/interior-mobile.avif";
+    return "/assets/ImagesBackgroundHome/interior-mobile.png";
   } else {
-    return "/assets/ImagesBackgroundHome/interior.avif";
+    return "/assets/ImagesBackgroundHome/interior.png";
   }
 };
 
