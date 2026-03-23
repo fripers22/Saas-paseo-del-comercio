@@ -26,7 +26,6 @@ import { ContactInfoSection } from './components/ContactInfoSection';
 import { SocialMediaInputs } from './components/SocialMediaInputs';
 import { ImageUpload } from './components/ImageUpload';
 import ErrorModal from './components/modals/ErrorModal';
-import './CreateStorePage.module.css';
 
 // Constants
 import { initialStoreData } from '../../../../shared/data/CreateStore/storeData';
@@ -383,9 +382,9 @@ export function CreateStorePage({ initialData = null }) {
   // Layout base: limita ancho de secciones de forma consistente en desktop
   const containerStyle = {
     width: '100%',
-    maxWidth: isDesktopTabs ? '100%' : '100%',
+    maxWidth: isDesktopTabs ? '1320px' : '100%',
     margin: isDesktopTabs ? '0 auto' : '0',
-    padding: isDesktopTabs ? '20px 28px' : '0',
+    padding: isDesktopTabs ? '14px 16px' : '0',
     boxSizing: 'border-box'
   };
 
@@ -403,7 +402,9 @@ export function CreateStorePage({ initialData = null }) {
 
   const desktopTabsLayoutStyle = isDesktopTabs
     ? {
-        position: 'relative'
+        position: 'relative',
+        display: 'block',
+        alignItems: 'start'
       }
     : undefined;
 
@@ -413,12 +414,14 @@ export function CreateStorePage({ initialData = null }) {
         borderRadius: '0',
         border: 'none',
         background: 'transparent',
-        position: 'fixed',
-        left: '44px',
-        top: '170px',
-        width: '118px',
+        position: 'absolute',
+        left: '-300px',
+        top: '8px',
+        width: '86px',
         zIndex: 40,
-        boxShadow: 'none'
+        boxShadow: 'none',
+        alignSelf: 'start',
+        transform: 'none'
       }
     : undefined;
 
@@ -463,8 +466,10 @@ export function CreateStorePage({ initialData = null }) {
     ? {
         minWidth: 0,
         width: '100%',
+        maxWidth: '100%',
         paddingLeft: '0',
         paddingRight: '0',
+        margin: '0',
         boxSizing: 'border-box'
       }
     : undefined;

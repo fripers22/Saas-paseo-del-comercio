@@ -435,7 +435,7 @@
   gap: 20px;
   margin-bottom: 40px;
   width: 100%;
-  max-width: 850px;
+  max-width: none;
   margin-left: auto;
   margin-right: auto;
 }
@@ -443,6 +443,7 @@
 /* Desktop - Formulario en columna izquierda */
 @media (min-width: 1024px) {
   .create-store-form {
+    max-width: none !important;
     gap: 0;
     margin-bottom: 0;
     margin-left: 0 !important;
@@ -669,12 +670,12 @@
 @media (min-width: 1024px) {
   /* Contenedor principal más compacto */
   .create-store-page-background {
-    padding: 20px;
+    padding: 10px 12px;
   }
   
   .create-store-container {
-    max-width: 850px;
-    padding: 20px 25px;
+    max-width: 1320px;
+    padding: 16px 18px;
   }
   
   /* Header interno más compacto y estilizado */

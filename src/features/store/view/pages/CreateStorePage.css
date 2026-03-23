@@ -1,0 +1,458 @@
+/* ============================================ */
+/* CREATE STORE PAGE - ESTILOS PRINCIPALES */
+/* ============================================ */
+/* Este archivo importa todos los módulos de estilos.
+   No-editar manualmente - los estilos están en archivos separados.
+   ============================================ */
+
+/* Importar estilos shared */
+@import '../../../../shared/styles/animationes.css';
+@import '../../../../shared/styles/containers.css';
+
+/* Importar módulos de estilos */
+@import './createstore-base.css';
+@import './createstore-header.css';
+@import './createstore-responsive.css';
+@import './createstore-fixes.css';
+@import './createstore-design-improvements.css';
+@import './createstore-components-styles.css';
+
+/* ============================================ */
+/* DESKTOP TABS PROTOTYPE - CREAR TIENDA */
+/* ============================================ */
+
+.create-store-tabs-desktop {
+   display: none;
+}
+
+.create-store-tab-panel {
+   display: block;
+}
+
+.create-store-info-tags-unified {
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+   background-color: var(--card-bg, #1e1e1e);
+   opacity: 1;
+}
+
+.create-store-tab-unified {
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+   background-color: var(--card-bg, #1e1e1e);
+   opacity: 1;
+}
+
+@keyframes create-store-wheel-spin {
+   from {
+      transform: rotate(0deg);
+   }
+
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+.create-store-icon-ring {
+   position: relative;
+   width: 36px;
+   height: 36px;
+   border-radius: 50%;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+}
+
+.create-store-icon-ring::before {
+   content: '';
+   position: absolute;
+   inset: 0;
+   border-radius: 50%;
+   border: 2px solid rgba(155, 240, 11, 0.28);
+   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.create-store-icon-ring.is-pending::before {
+   border-color: rgba(155, 240, 11, 0.2);
+}
+
+.create-store-icon-ring.is-current::before {
+   border-top-color: #9bf00b;
+   border-right-color: #9bf00b;
+   border-bottom-color: rgba(155, 240, 11, 0.2);
+   border-left-color: rgba(155, 240, 11, 0.2);
+   box-shadow: 0 0 0 1px rgba(155, 240, 11, 0.35);
+   animation: create-store-wheel-spin 0.9s linear infinite;
+}
+
+.create-store-icon-ring.is-completed::before {
+   border-color: #9bf00b;
+   box-shadow: 0 0 0 1px rgba(155, 240, 11, 0.35);
+}
+
+.create-store-icon-core {
+   width: 28px;
+   height: 28px;
+   border-radius: 50%;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   background: rgba(10, 10, 10, 0.78);
+   color: #9ca3af;
+}
+
+.create-store-icon-ring.is-current .create-store-icon-core,
+.create-store-icon-ring.is-completed .create-store-icon-core {
+   color: #9bf00b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .create-store-icon-ring.is-current::before {
+      animation: none;
+   }
+}
+
+@media (min-width: 1024px) {
+   .create-store-tabs-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      align-items: start;
+   }
+
+   .create-store-tabs-desktop {
+      display: block;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-primary, #efefef);
+      background: var(--card-bg, #ffffff);
+      position: sticky;
+      top: 16px;
+   }
+
+   .create-store-tabs-track {
+      width: 6px;
+      height: 196px;
+      border-radius: 999px;
+      background: var(--bg-tertiary, #f5f5f5);
+      overflow: hidden;
+      margin: 4px auto 12px auto;
+   }
+
+   .create-store-tabs-progress {
+      display: block;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--color-primary, #f5c400) 0%, var(--gold-accent-dark, #b8860b) 100%);
+      transition: height 0.25s ease;
+   }
+
+   .create-store-tabs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+   }
+
+   .create-store-tab-btn {
+      border: 1px solid var(--border-primary, #efefef);
+      background: var(--bg-secondary, #f8f9fa);
+      color: var(--text-secondary, #4b5563);
+      border-radius: 12px;
+      padding: 9px 12px;
+      min-height: 52px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      width: 100%;
+      text-align: left;
+   }
+
+   .create-store-tab-btn:hover {
+      border-color: var(--color-primary, #f5c400);
+      transform: translateY(-1px);
+   }
+
+   .create-store-tab-btn.is-active {
+      background: color-mix(in srgb, var(--color-primary, #f5c400) 16%, #ffffff);
+      border-color: var(--color-primary, #f5c400);
+      color: var(--text-primary, #1f1f1f);
+   }
+
+   .create-store-tab-number {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(0, 0, 0, 0.07);
+      color: inherit;
+   }
+
+   .create-store-tab-btn.is-active .create-store-tab-number {
+      background: var(--text-primary, #1f1f1f);
+      color: var(--color-white, #ffffff);
+   }
+
+   .create-store-tab-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.1;
+      text-align: left;
+   }
+
+   .create-store-tabs-step {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--text-secondary, #4b5563);
+      text-align: left;
+   }
+
+   .create-store-tabs-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-left: 0;
+      padding-right: 0;
+      box-sizing: border-box;
+   }
+
+   .create-store-panel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-top: 6px;
+      padding-bottom: 4px;
+   }
+
+   .create-store-info-tags-merged {
+      gap: 10px;
+      background: var(--card-bg, #1e1e1e);
+      border: 1px solid var(--border-primary, rgba(255, 255, 255, 0.08));
+      border-radius: 12px;
+      padding: 14px;
+   }
+
+   .create-store-info-tags-merged div[class*="form-section"],
+   .create-store-info-tags-merged div[class*="tags-section"] {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+   }
+
+   .create-store-info-tags-merged div[class*="tags-section"] {
+      border-top: 1px solid var(--border-primary, rgba(255, 255, 255, 0.08)) !important;
+      padding-top: 12px !important;
+      margin-top: 4px !important;
+   }
+
+   .create-store-panel-section {
+      width: 100%;
+   }
+
+   .create-store-panel-section + .create-store-panel-section {
+      margin-top: 2px;
+   }
+
+   /* Desktop tabs: quitar cajas base internas de cada seccion */
+   .create-store-tabs-main .create-store-tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+   }
+
+   /* Tab 1 unificado: info + etiquetas como flujo continuo sin cajas visibles */
+   .create-store-tabs-main .create-store-info-tags-flat {
+      gap: 10px;
+   }
+
+   .create-store-tabs-main .create-store-info-tags-unified {
+      background: var(--card-bg, #1e1e1e) !important;
+      background-color: var(--card-bg, #1e1e1e) !important;
+      border: 1px solid var(--border-color) !important;
+      border-radius: 14px;
+      padding: 18px;
+      gap: 14px;
+      opacity: 1 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+   }
+
+   .create-store-tabs-main .create-store-tab-unified {
+      background: var(--card-bg, #1e1e1e) !important;
+      background-color: var(--card-bg, #1e1e1e) !important;
+      border: 1px solid var(--border-color) !important;
+      border-radius: 14px;
+      padding: 18px;
+      gap: 14px;
+      opacity: 1 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+   }
+
+   .create-store-tabs-main #create-store-tab-panel-info_tags .create-store-info-tags-unified > div[class*="form-section"],
+   .create-store-tabs-main #create-store-tab-panel-info_tags .create-store-info-tags-unified > div[class*="tags-section"] {
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+   }
+
+   .create-store-tabs-main #create-store-tab-panel-info_tags .create-store-info-tags-unified > div[class*="tags-section"] {
+      border-top: 0 !important;
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+   }
+
+   .create-store-tabs-main #create-store-tab-panel-info_tags .create-store-info-tags-unified > div[class*="form-section"]:hover,
+   .create-store-tabs-main #create-store-tab-panel-info_tags .create-store-info-tags-unified > div[class*="tags-section"]:hover {
+      transform: none !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+   }
+
+   .create-store-tabs-main #create-store-tab-panel-info_tags .create-store-info-tags-unified > div[class*="form-section"]::before,
+   .create-store-tabs-main #create-store-tab-panel-info_tags .create-store-info-tags-unified > div[class*="tags-section"]::before {
+      display: none !important;
+      content: none !important;
+   }
+
+   .create-store-tabs-main .create-store-tab-panel .create-store-tab-unified > div[class*="form-section"],
+   .create-store-tabs-main .create-store-tab-panel .create-store-tab-unified > div[class*="tags-section"],
+   .create-store-tabs-main .create-store-tab-panel .create-store-tab-unified > div[class*="business-days-section"],
+   .create-store-tabs-main .create-store-tab-panel .create-store-tab-unified > div[class*="location-section"],
+   .create-store-tabs-main .create-store-tab-panel .create-store-tab-unified > div[class*="contact-info-container"] {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+   }
+
+   .create-store-tabs-main .create-store-tab-panel div[class*="contactInfoSection"],
+   .create-store-tabs-main .create-store-tab-panel div[class*="social-grid"],
+   .create-store-tabs-main .create-store-tab-panel div[class*="image-upload-group"] {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+   }
+
+   .create-store-tabs-main #create-store-tab-panel-schedule_location .create-store-tab-unified div[class*="schedule-bottom-left"],
+   .create-store-tabs-main #create-store-tab-panel-schedule_location .create-store-tab-unified div[class*="schedule-bottom-right"],
+   .create-store-tabs-main #create-store-tab-panel-schedule_location .create-store-tab-unified div[class*="days-selection-container"],
+   .create-store-tabs-main #create-store-tab-panel-schedule_location .create-store-tab-unified div[class*="hours-config-container"],
+   .create-store-tabs-main #create-store-tab-panel-schedule_location .create-store-tab-unified div[class*="hours-summary-container"],
+   .create-store-tabs-main #create-store-tab-panel-schedule_location .create-store-tab-unified div[class*="location-controls"],
+   .create-store-tabs-main #create-store-tab-panel-schedule_location .create-store-tab-unified div[class*="location-map-panel"],
+   .create-store-tabs-main #create-store-tab-panel-schedule_location .create-store-tab-unified div[class*="map-container"] {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+   }
+
+   .create-store-tabs-main #create-store-tab-panel-schedule_location .create-store-tab-unified div[class*="selected-days-info"],
+   .create-store-tabs-main #create-store-tab-panel-schedule_location .create-store-tab-unified div[class*="hours-info"],
+   .create-store-tabs-main #create-store-tab-panel-schedule_location .create-store-tab-unified div[class*="empty-summary"] {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+   }
+
+   .create-store-tabs-main #create-store-tab-panel-schedule_location .create-store-tab-unified div[class*="schedule-bottom"] {
+      display: flex !important;
+      flex-direction: column !important;
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+   }
+
+   .create-store-tabs-main #create-store-tab-panel-contact_social .create-store-tab-unified div[class*="social-grid"] {
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+   }
+
+   .create-store-tabs-main #create-store-tab-panel-contact_social .create-store-tab-unified div[class*="social-item"],
+   .create-store-tabs-main #create-store-tab-panel-contact_social .create-store-tab-unified div[class*="whatsapp-warning"] {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+   }
+
+   .create-store-tab-panel.is-inactive {
+      display: none;
+   }
+
+   .create-store-tab-panel.is-active {
+      display: block;
+   }
+
+   .create-store-tabs-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      margin-bottom: 6px;
+   }
+
+   .create-store-tab-nav-btn {
+      min-width: 140px;
+   }
+
+   .form-actions.desktop-tabs-submit {
+      display: none;
+   }
+}
+
+/* ============================================ */
+/* OVERRIDES FINALES - DESKTOP ANCHO ESTABLE */
+/* ============================================ */
+@media (min-width: 1024px) {
+   .create-store-page-background {
+      padding: 12px 18px !important;
+   }
+
+   .create-store-container {
+      max-width: 1220px !important;
+      width: 100% !important;
+      padding: 24px 28px !important;
+      margin: 0 auto !important;
+   }
+
+   .create-store-header,
+   .create-store-form {
+      max-width: none !important;
+      width: 100% !important;
+   }
+
+   .create-store-tabs-layout {
+      grid-template-columns: 96px minmax(0, 1fr) !important;
+      column-gap: 16px !important;
+      align-items: start !important;
+   }
+
+   .create-store-tabs-desktop {
+      padding: 0 !important;
+      border: none !important;
+      background: transparent !important;
+   }
+}
+

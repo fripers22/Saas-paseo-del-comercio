@@ -46,10 +46,10 @@
 /* Desktop container constraint - Multi-columna */
 @media (min-width: 1024px) {
   .create-store-container {
-    max-width: 1200px !important;
-    padding: 30px 40px;
-    grid-template-columns: 1fr 320px !important;
-    gap: 30px !important;
+    max-width: 1320px !important;
+    padding: 18px 22px;
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
     align-items: start;
   }
 }
