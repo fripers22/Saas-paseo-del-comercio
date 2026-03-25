@@ -8,8 +8,10 @@ import styles from './CategoryPlazaSlider.module.css';
  */
 const CategoryPlazaSlider = ({ plazas = [] }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [touchStart, setTouchStart] = useState(0);
-  const [touchEnd, setTouchEnd] = useState(0);
+  const [touchStartX, setTouchStartX] = useState(null);
+  const [touchEndX, setTouchEndX] = useState(null);
+  const [touchStartY, setTouchStartY] = useState(null);
+  const [touchEndY, setTouchEndY] = useState(null);
 
   // Calcular el máximo de columnas basado en la fila más larga
   const plazasPerRow = Math.ceil(plazas.length / 2);
@@ -41,23 +43,48 @@ const CategoryPlazaSlider = ({ plazas = [] }) => {
 
   // Gestos táctiles
   const handleTouchStart = (e) => {
-    setTouchStart(e.targetTouches[0].clientX);
+    const { clientX, clientY } = e.targetTouches[0];
+    setTouchStartX(clientX);
+    setTouchEndX(clientX);
+    setTouchStartY(clientY);
+    setTouchEndY(clientY);
   };
 
   const handleTouchMove = (e) => {
-    setTouchEnd(e.targetTouches[0].clientX);
+    const { clientX, clientY } = e.targetTouches[0];
+    setTouchEndX(clientX);
+    setTouchEndY(clientY);
   };
 
   const handleTouchEnd = () => {
-    if (touchStart - touchEnd > 75) {
+    if (
+      touchStartX === null ||
+      touchEndX === null ||
+      touchStartY === null ||
+      touchEndY === null
+    ) {
+      return;
+    }
+
+    const deltaX = touchStartX - touchEndX;
+    const deltaY = Math.abs(touchStartY - touchEndY);
+    const minSwipeDistance = 75;
+
+    // Solo interpretar gesto si fue claramente horizontal
+    if (deltaX > minSwipeDistance && Math.abs(deltaX) > deltaY) {
       // Swipe left
       handleNext();
     }
 
-    if (touchStart - touchEnd < -75) {
+    if (deltaX < -minSwipeDistance && Math.abs(deltaX) > deltaY) {
       // Swipe right
       handlePrev();
     }
+
+    setTouchStartX(null);
+    setTouchEndX(null);
+    setTouchStartY(null);
+    setTouchEndY(null);
   };
 
   // Dividir plazas en 2 filas
@@ -154,6 +181,7 @@ const CategoryPlazaSlider = ({ plazas = [] }) => {
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
       >
         <div className={styles.categoryPlazaCarousel}>
           {/* Fila 1 */}
