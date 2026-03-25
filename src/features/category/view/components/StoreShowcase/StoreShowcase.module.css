@@ -446,17 +446,17 @@
   }
 
   .navButtonLeft {
-    left: 15% !important;
+    left: max(3vw, 18px) !important;
   }
 
   .navButtonRight {
-    right: 15% !important;
+    right: max(3vw, 18px) !important;
     left: auto !important;
   }
-  
+
   .navButton {
     top: auto !important;
-    bottom: -200px !important;
+    bottom: 2.5rem !important;
     z-index: 1000 !important;
   }
 }

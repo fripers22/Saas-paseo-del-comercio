@@ -196,6 +196,23 @@ setSearchHistory(updated);
     }
   };
 
+  const isCategoryRoute = Boolean(pathname && pathname.startsWith('/plazoleta/'));
+
+  const handleCategoryBackClick = () => {
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      return;
+    }
+
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 150);
+    } else {
+      navigate('/');
+    }
+  };
+
   const handleLoginClick = () => {
     if (onNavigate) {
       onNavigate();
@@ -283,6 +300,20 @@ setSearchHistory(updated);
               <h1 className="header-logo-text">Paseo del Comercio</h1>
               <p className="header-logo-subtitle">Centro Comercial Virtual</p>
             </div>
+            {isCategoryRoute && (
+              <button
+                type="button"
+                className="header-back-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleCategoryBackClick();
+                }}
+                aria-label="Volver al inicio"
+                title="Volver"
+              >
+                ←
+              </button>
+            )}
           </div>
 
           {/* Desplegable de categorías */}
