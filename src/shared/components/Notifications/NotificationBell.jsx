@@ -22,6 +22,7 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
   const buttonRef = useRef(null);
   const eventSourceRef = useRef(null);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+  const [portalTarget, setPortalTarget] = useState(null);
   
   // Estados para el modal estético de invitaciones
   const [modalState, setModalState] = useState({
@@ -68,6 +69,13 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isOpen]);
+
+  // Crear target seguro para portales solo en cliente
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      setPortalTarget(document.body);
+    }
+  }, []);
 
   // Cargar notificaciones cuando se abre el dropdown
   useEffect(() => {
@@ -189,12 +197,25 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
   };
 
   const handleToggleDropdown = () => {
-    if (!isOpen && inSidebar && buttonRef.current) {
+    if (!isOpen && buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect();
-      setDropdownPosition({
-        top: rect.bottom + 8,
-        left: rect.left + rect.width / 2 + 140
-      });
+
+      if (inSidebar) {
+        setDropdownPosition({
+          top: rect.bottom + 8,
+          left: rect.left + rect.width / 2 + 140
+        });
+      } else {
+        // Posicionamiento para desktop normal (header): evitar clipping por overflow/z-index del header
+        const dropdownWidth = Math.min(380, window.innerWidth - 32);
+        const desiredLeft = rect.right - dropdownWidth;
+        const clampedLeft = Math.max(16, Math.min(desiredLeft, window.innerWidth - dropdownWidth - 16));
+
+        setDropdownPosition({
+          top: rect.bottom + 8,
+          left: clampedLeft
+        });
+      }
     }
     setIsOpen(!isOpen);
   };
@@ -506,7 +527,7 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
 
       {isOpen && (
         <>
-          {(inMobileMenu || useFullscreenModal) && createPortal(
+          {(inMobileMenu || useFullscreenModal) && portalTarget && createPortal(
             <>
               {/* Backdrop para modal fullscreen en móvil */}
               <div 
@@ -643,16 +664,19 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
                 </div>
               </div>
             </>,
-            document.body
+            portalTarget
           )}
 
-          {!(inMobileMenu || useFullscreenModal) && (
+          {!(inMobileMenu || useFullscreenModal) && portalTarget && createPortal(
             <div 
-              className={`${styles.dropdown} ${inSidebar ? styles.dropdownSidebar : ''} ${inMobileMenu ? styles.dropdownMobile : ''}`}
-              style={inSidebar ? {
+              className={`${styles.dropdown} ${inSidebar ? styles.dropdownSidebar : ''}`}
+              style={{
+                position: 'fixed',
                 top: `${dropdownPosition.top}px`,
-                left: `${dropdownPosition.left}px`
-              } : {}}
+                left: `${dropdownPosition.left}px`,
+                right: 'auto',
+                zIndex: 30010
+              }}
             >
           <div className={styles.dropdownHeader}>
             <h3 className={styles.dropdownTitle}>Notificaciones</h3>
@@ -766,12 +790,14 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
             </div>
           )}
             </div>
+            ,
+            portalTarget
           )}
         </>
       )}
       
       {/* Modales renderizados con Portal para que aparezcan sobre toda la página */}
-      {typeof document !== 'undefined' && createPortal(
+      {portalTarget && createPortal(
         <>
           {/* Modal de confirmación para aceptar/rechazar */}
           <ProfessionalModal
@@ -809,7 +835,7 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
             } : null}
           />
         </>,
-        document.body
+        portalTarget
       )}
     </div>
   );

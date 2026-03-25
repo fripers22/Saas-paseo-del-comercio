@@ -1,4 +1,7 @@
+
 "use client";
+// Agrega clase especial al body solo en /plazoleta/artesanias para ocultar el back-btn en mobile
+import { useRouter } from "next/router";
 
 /**
  * Category Page Component
@@ -38,6 +41,20 @@ export function CategoryPage({
   onBack,
 }) {
   const params = useParams();
+  const router = typeof window !== 'undefined' ? require('next/router').useRouter() : { asPath: '' };
+    // Efecto para agregar clase al body en cualquier /plazoleta/*
+    useEffect(() => {
+      if (typeof window === 'undefined') return;
+      const isPlazoleta = router?.asPath?.startsWith('/plazoleta/');
+      if (isPlazoleta) {
+        document.body.classList.add('plazoleta-page');
+      } else {
+        document.body.classList.remove('plazoleta-page');
+      }
+      return () => {
+        document.body.classList.remove('plazoleta-page');
+      };
+    }, [router?.asPath]);
   const categoryId = params.plazoletaId || params.categoryId; // Soportar ambos nombres
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
