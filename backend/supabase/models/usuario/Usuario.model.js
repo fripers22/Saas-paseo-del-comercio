@@ -1,4 +1,25 @@
 /**
+ * Obtener usuario por Email
+ */
+export async function getUsuarioByEmail(email) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from(TABLE_NAME)
+      .select('*')
+      .eq(USUARIO_COLUMNS.EMAIL, email)
+      .maybeSingle();
+
+    if (error) {
+      console.error('❌ Error al obtener usuario por Email:', error);
+      throw error;
+    }
+    return data; // Retorna null si no existe
+  } catch (error) {
+    console.error('❌ Error al obtener usuario por Email:', error);
+    throw error;
+  }
+}
+/**
  * =========================================
  * MODELO DE DATOS: USUARIO
  * =========================================
