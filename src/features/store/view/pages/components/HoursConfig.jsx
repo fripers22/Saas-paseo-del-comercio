@@ -2,6 +2,7 @@ import { IconCheck, IconClock, IconClockOff } from '@tabler/icons-react';
 import styles from './business-days.module.css'; // Asumo que usas el mismo módulo CSS que DaySelector
 
 export const HoursConfig = ({
+  unwrapped = false,
   defaultOpenTime,
   setDefaultOpenTime,
   defaultCloseTime,
@@ -10,10 +11,10 @@ export const HoursConfig = ({
   applyHoursToSelectedDays,
   formatTime
 }) => {
-  return (
-    <div className={styles["hours-config-container"]}>
+  const content = (
+    <>
       <div className={styles["hours-header"]}>
-        <h4>⏰ Horario para días seleccionados</h4>
+        <h4 className={styles["hours-block-title"]}>⏰ Horario para días seleccionados</h4>
         <p className={styles["hours-subtitle"]}>Configura la apertura y cierre</p>
       </div>
       
@@ -66,6 +67,12 @@ export const HoursConfig = ({
           </p>
         )}
       </div>
-    </div>
+    </>
   );
+
+  if (unwrapped) {
+    return content;
+  }
+
+  return <div className={styles["hours-config-container"]}>{content}</div>;
 };

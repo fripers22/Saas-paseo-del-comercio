@@ -1,0 +1,525 @@
+/**
+ * =========================================
+ * ESTILOS: Admin Equipo Marketing
+ * =========================================
+ * 
+ * Estilos para la página de administración del equipo
+ */
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  font-family: inherit;
+}
+
+.header {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid #c9a227;
+}
+
+.header h1 {
+  margin: 0 0 0.5rem 0;
+  color: #232323;
+  font-size: 2rem;
+}
+
+.header p {
+  margin: 0;
+  color: #666;
+  font-size: 1rem;
+}
+
+.btnNuevo {
+  display: inline-block;
+  background: linear-gradient(135deg, #c9a227 0%, #8b7a1f 100%);
+  color: #fff;
+  padding: 1rem 2rem;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 2rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(201, 162, 39, 0.3);
+}
+
+.btnNuevo:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(201, 162, 39, 0.4);
+  background: linear-gradient(135deg, #d4b433 0%, #9a8929 100%);
+}
+
+.formContainer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.formContent {
+  background: #fff;
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 600px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.btnCerrar {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: #f0f0f0;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+}
+
+.btnCerrar:hover {
+  background: #e0e0e0;
+  transform: scale(1.1);
+}
+
+.listContainer {
+  margin-top: 2rem;
+}
+
+.listContainer h2 {
+  margin-bottom: 1.5rem;
+  color: #232323;
+}
+
+.error {
+  background: #ffe0e0;
+  color: #c41e3a;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  border-left: 4px solid #c41e3a;
+}
+
+.loading {
+  text-align: center;
+  color: #999;
+  padding: 2rem;
+  font-size: 1.1rem;
+}
+
+.vacio {
+  text-align: center;
+  color: #999;
+  padding: 2rem;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.membersList {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.memberCard {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1.5rem;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.memberCard:hover {
+  border-color: #c9a227;
+  box-shadow: 0 4px 16px rgba(201, 162, 39, 0.15);
+}
+
+.fotoContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  height: 100px;
+  background: #f0f0f0;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.info h3 {
+  margin: 0 0 0.5rem 0;
+  color: #232323;
+  font-size: 1.2rem;
+}
+
+.rol,
+.funcion,
+.orden,
+.estado {
+  margin: 0.3rem 0;
+  color: #666;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.rol strong,
+.funcion strong,
+.orden strong,
+.estado strong {
+  color: #232323;
+}
+
+.acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.btnEditar,
+.btnEliminar {
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.btnEditar {
+  background: #e3f2fd;
+  color: #1976d2;
+  border: 1px solid #1976d2;
+}
+
+.btnEditar:hover {
+  background: #1976d2;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.btnEliminar {
+  background: #ffe0e0;
+  color: #c41e3a;
+  border: 1px solid #c41e3a;
+}
+
+.btnEliminar:hover {
+  background: #c41e3a;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.confirmDelete {
+  background: #fff3cd;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  padding: 1rem;
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.confirmDelete p {
+  margin: 0 0 1rem 0;
+  color: #856404;
+  font-weight: 600;
+}
+
+.btnConfirmDelete,
+.btnCancel {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 0 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.btnConfirmDelete {
+  background: #c41e3a;
+  color: #fff;
+}
+
+.btnConfirmDelete:hover {
+  background: #a01729;
+}
+
+.btnCancel {
+  background: #e0e0e0;
+  color: #666;
+}
+
+.btnCancel:hover {
+  background: #d0d0d0;
+}
+
+@media (max-width: 900px) {
+  .memberCard {
+    grid-template-columns: auto 1fr;
+  }
+
+  .acciones {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 1rem;
+  }
+
+  .header h1 {
+    font-size: 1.5rem;
+  }
+
+  .memberCard {
+    grid-template-columns: 80px 1fr;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .fotoContainer {
+    width: 80px;
+    height: 80px;
+  }
+
+  .btnNuevo {
+    width: 100%;
+  }
+
+  .formContent {
+    padding: 1.5rem;
+  }
+}
+
+/* ========================================
+   TABS NAVIGATION
+   ======================================== */
+
+.tabsContainer {
+  display: flex;
+  gap: 1.6rem;
+  padding-left: 1.25rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+@media (max-width: 600px) {
+  .tabsContainer {
+    gap: 1.15rem;
+    padding-left: 0.65rem;
+  }
+}
+
+.tabButton {
+  padding: 1rem 1.5rem;
+  background: none;
+  border: none;
+  color: #666;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+
+.tabButton:hover {
+  color: #232323;
+}
+
+.tabActive {
+  color: #c9a227;
+  border-bottom-color: #c9a227;
+}
+
+.tabContent {
+  animation: fadeIn 0.3s ease;
+}
+
+/* ========================================
+   CONFIGURACION FORM
+   ======================================== */
+
+.configuracionForm {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.configuracionForm h2 {
+  margin-top: 0;
+  color: #232323;
+  margin-bottom: 1.5rem;
+}
+
+.formGroup {
+  margin-bottom: 1.5rem;
+}
+
+.formGroup label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #232323;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.formGroup input,
+.formGroup textarea {
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+}
+
+.formGroup input:focus,
+.formGroup textarea:focus {
+  outline: none;
+  border-color: #c9a227;
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.1);
+}
+
+.formGroup textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.formGroup small {
+  display: block;
+  margin-top: 0.3rem;
+  color: #999;
+  font-size: 0.85rem;
+}
+
+.logosSection {
+  background: #f9f9f9;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin: 2rem 0;
+  border: 1px solid #e0e0e0;
+}
+
+.logosSection h3 {
+  margin-top: 0;
+  color: #232323;
+  margin-bottom: 1.5rem;
+}
+
+.logoGroup {
+  margin-bottom: 1.5rem;
+}
+
+.logoGroup:last-child {
+  margin-bottom: 0;
+}
+
+.logoPreview {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.logoPreview img {
+  flex-shrink: 0;
+}
+
+.logoPreview span {
+  color: #2e7d32;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.message {
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-weight: 600;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.btnGuardar {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, #c9a227 0%, #8b7a1f 100%);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(201, 162, 39, 0.3);
+}
+
+.btnGuardar:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(201, 162, 39, 0.4);
+  background: linear-gradient(135deg, #d4b433 0%, #9a8929 100%);
+}
+
+.btnGuardar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

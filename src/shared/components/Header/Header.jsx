@@ -9,6 +9,17 @@ import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
 import filtrosData from '../../data/Filtro/index.js';
 import { NotificationBell } from '../Notifications';
 import { safeLogout } from '../../utils/clerk-error-handler';
+import { toProxyUrl } from '../../utils/imageProxy';
+
+const resolveImageSrc = (value) => {
+  if (!value) return '';
+  if (typeof value === 'string') return toProxyUrl(value);
+  if (typeof value === 'object') {
+    const candidate = value.url_thumb || value.url_medium || value.url_large || value.url_imagen || '';
+    return candidate ? toProxyUrl(candidate) : '';
+  }
+  return '';
+};
 
 export function Header({ onNavigate }) {
   const [mounted, setMounted] = useState(false);
@@ -185,6 +196,23 @@ setSearchHistory(updated);
     }
   };
 
+  const isCategoryRoute = Boolean(pathname && pathname.startsWith('/plazoleta/'));
+
+  const handleCategoryBackClick = () => {
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      return;
+    }
+
+    if (onNavigate) {
+      onNavigate();
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 150);
+    } else {
+      navigate('/');
+    }
+  };
+
   const handleLoginClick = () => {
     if (onNavigate) {
       onNavigate();
@@ -272,6 +300,20 @@ setSearchHistory(updated);
               <h1 className="header-logo-text">Paseo del Comercio</h1>
               <p className="header-logo-subtitle">Centro Comercial Virtual</p>
             </div>
+            {isCategoryRoute && (
+              <button
+                type="button"
+                className="header-back-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleCategoryBackClick();
+                }}
+                aria-label="Volver al inicio"
+                title="Volver"
+              >
+                ←
+              </button>
+            )}
           </div>
 
           {/* Desplegable de categorías */}
@@ -351,7 +393,7 @@ setSearchHistory(updated);
           navigate(`/filtros?q=${encodeURIComponent(prod.nombre || prod.name)}`)
         }
       >
-        <img src={prod.imagen || prod.image} alt="" />
+        <img src={resolveImageSrc(prod.imagen || prod.image)} alt="" />
         <span>{prod.nombre || prod.name}</span>
       </div>
     ))}
@@ -372,7 +414,7 @@ setSearchHistory(updated);
 
             onClick={() => navigate(`/filtros?q=${encodeURIComponent(prod.nombre)}`)}
           >
-            <img src={prod.imagen} alt={prod.nombre} />
+            <img src={resolveImageSrc(prod.imagen || prod.image)} alt={prod.nombre} />
             <div>
               <div className="viewed-product-name">{prod.nombre}</div>
               <div className="viewed-product-price">${prod.precio}</div>
@@ -538,12 +580,22 @@ setSearchHistory(updated);
         afterSignOutUrl="/"
         appearance={{
           baseTheme: isDark ? "dark" : "light",
+          variables: {
+            colorBackground: isDark ? "#0f1115" : "#ffffff",
+            colorText: isDark ? "#f9fafb" : "#111827",
+            colorPrimary: isDark ? "#f59e0b" : "#8b5cf6",
+            colorNeutral: isDark ? "#d1d5db" : "#4b5563",
+          },
           elements: {
-            avatarBox: {
+            userButtonAvatarBox: {
               width: "40px",
               height: "40px",
               borderRadius: "9999px",
               border: isDark ? "2px solid #d4af37" : "2px solid #8b5cf6",
+            },
+            userButtonPopoverCard: {
+              width: "320px",
+              maxWidth: "92vw",
             },
             userButtonPopoverFooter: {
               display: "none",
@@ -552,8 +604,21 @@ setSearchHistory(updated);
               backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
               borderColor: isDark ? "#d4af37" : "#8b5cf6",
             },
-            userMenuAction: {
-              color: isDark ? "#d4af37" : "#8b5cf6",
+            userButtonPopoverActionButton: {
+              color: isDark ? "#f9fafb" : "#111827",
+              borderRadius: "10px",
+            },
+            userButtonPopoverActionButtonText: {
+              color: isDark ? "#f9fafb" : "#111827",
+            },
+            userButtonPopoverActionButtonIcon: {
+              color: isDark ? "#f59e0b" : "#8b5cf6",
+            },
+            userPreviewMainIdentifier: {
+              color: isDark ? "#ffffff" : "#111827",
+            },
+            userPreviewSecondaryIdentifier: {
+              color: isDark ? "#d1d5db" : "#4b5563",
             },
           },
         }}
@@ -631,21 +696,27 @@ setSearchHistory(updated);
                       elements: { 
                         userButtonAvatarBox: { width: '60px', height: '60px' },
                         userButtonPopoverFooter: { display: 'none' },
-                        userPreviewMainIdentifier: {
-                          fontSize: '18px',
-                          fontWeight: '600',
-                        },
-                        userPreviewSecondaryIdentifier: {
-                          fontSize: '16px',
-                        },
-                        userMenuAction: {
+                        userButtonPopoverActionButton: {
                           fontSize: '20px',
                           padding: '16px 20px',
                           fontWeight: '500',
                         },
-                        userMenuActionIcon: {
+                        userButtonPopoverActionButtonText: {
+                          color: isDark ? '#f9fafb' : '#111827',
+                        },
+                        userButtonPopoverActionButtonIcon: {
                           width: '28px',
                           height: '28px',
+                          color: isDark ? '#f59e0b' : '#8b5cf6',
+                        },
+                        userPreviewMainIdentifier: {
+                          fontSize: '18px',
+                          fontWeight: '600',
+                          color: isDark ? '#ffffff' : '#111827',
+                        },
+                        userPreviewSecondaryIdentifier: {
+                          fontSize: '16px',
+                          color: isDark ? '#d1d5db' : '#4b5563',
                         },
                         userButtonPopoverContent: {
                           backgroundColor: isDark ? "#1a1a1a" : "#ffffff",

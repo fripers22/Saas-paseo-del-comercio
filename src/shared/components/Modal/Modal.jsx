@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'; // <-- Añade React aquí
+import { createPortal } from 'react-dom';
 // CSS importado en _app.jsx
 
 export function Modal({ isOpen, onClose, title, children, type = 'info', showCloseButton = true, closableOnOverlay = true }) {
@@ -55,7 +56,7 @@ export function Modal({ isOpen, onClose, title, children, type = 'info', showClo
     }
   };
 
-  return (
+  const modalMarkup = (
     <div className="modal-overlay" onClick={() => closableOnOverlay && onClose()}>
       <div className="modal-container" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header" style={{ borderBottomColor: getColor() }}>
@@ -74,6 +75,9 @@ export function Modal({ isOpen, onClose, title, children, type = 'info', showClo
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(modalMarkup, document.body);
 }
 
 export function ConfirmModal({ 

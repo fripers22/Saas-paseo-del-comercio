@@ -1,0 +1,92 @@
+/* ========================================
+   HEADER - ESTILOS BASE
+   ======================================== */
+
+.site-header {
+  background: var(--header-bg);
+  border-bottom: 2px solid var(--color-border-accent);
+  position: sticky;
+  top: 0;
+  z-index: 10100;
+  box-shadow: var(--header-shadow);
+  transition: background-color 0.3s ease,
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+  margin: 0 auto;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+}
+
+@media (min-width: 1024px) {
+  .site-header {
+    min-height: 72px;
+  }
+}
+
+/* En páginas de plazoleta/categoría, mantener sticky pero con z-index bajo */
+body:has(.category-page) .site-header {
+  position: sticky;
+  z-index: 50;
+}
+
+/* Modo claro - Header blanco con bordes negros */
+.site-header[data-header-theme='light'] {
+  background: #ffffff;
+  border-bottom-color: #000000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Modo oscuro - Header oscuro con bordes dorados */
+.site-header[data-header-theme='dark'] {
+  background: #1a1a1a;
+  border-bottom-color: #f59e0b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Contenedor principal */
+.header-container {
+  width: min(1400px, 100%);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0.75rem 20px;
+  display: grid;
+  grid-template-columns: max-content minmax(320px, 750px) max-content;
+  align-items: center;
+  gap: 1.5rem;
+  position: relative;
+  box-sizing: border-box;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Aislar del CSS global del dashboard: evitar que el header se estire en pantallas grandes */
+.site-header .header-left,
+.site-header .header-center,
+.site-header .header-right,
+.site-header .header-search,
+.site-header .header-search-wrapper,
+.site-header .search-form {
+  min-width: 0;
+}
+
+/* Z-index para dropdown del buscador */
+.site-header {
+  z-index: 20000 !important;
+}
+
+.header-center,
+.header-search,
+.search-form {
+  position: relative;
+  z-index: 20001 !important;
+}
+
+.header-container {
+  position: relative;
+  z-index: 20000 !important;
+}

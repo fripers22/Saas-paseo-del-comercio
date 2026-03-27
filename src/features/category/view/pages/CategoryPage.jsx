@@ -1,4 +1,7 @@
+
 "use client";
+// Agrega clase especial al body solo en /plazoleta/artesanias para ocultar el back-btn en mobile
+import { useRouter } from "next/router";
 
 /**
  * Category Page Component
@@ -30,6 +33,7 @@ import Footer from "../../../../shared/components/Footer";
 
 const PRODUCTS_PER_PAGE_DESKTOP = 12; // 4x3 grid
 const PRODUCTS_PER_PAGE_MOBILE = 6; // 2x3 grid
+const DEBUG_LOGS = process.env.NEXT_PUBLIC_DEBUG_LOGS === 'true';
 
 export function CategoryPage({
   categoryName: propCategoryName,
@@ -37,6 +41,20 @@ export function CategoryPage({
   onBack,
 }) {
   const params = useParams();
+  const router = typeof window !== 'undefined' ? require('next/router').useRouter() : { asPath: '' };
+    // Efecto para agregar clase al body en cualquier /plazoleta/*
+    useEffect(() => {
+      if (typeof window === 'undefined') return;
+      const isPlazoleta = router?.asPath?.startsWith('/plazoleta/');
+      if (isPlazoleta) {
+        document.body.classList.add('plazoleta-page');
+      } else {
+        document.body.classList.remove('plazoleta-page');
+      }
+      return () => {
+        document.body.classList.remove('plazoleta-page');
+      };
+    }, [router?.asPath]);
   const categoryId = params.plazoletaId || params.categoryId; // Soportar ambos nombres
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
@@ -74,16 +92,24 @@ export function CategoryPage({
   // Esto asegura que productos eliminados NO aparezcan
   useEffect(() => {
     if (categoryId) {
-      console.log('🔥 [CategoryPage] Invalidando cache de productos al entrar a plazoleta...');
+      if (DEBUG_LOGS) {
+        console.log('🔥 [CategoryPage] Invalidando cache de productos al entrar a plazoleta...');
+      }
       // Invalidar TODO el cache de productos para asegurar datos frescos
       fetch('/api/cardsproductos?invalidate=true', { method: 'POST' })
         .then(res => res.json())
         .then(data => {
-          console.log('✅ [CategoryPage] Cache de productos invalidado:', data);
+          if (DEBUG_LOGS) {
+            console.log('✅ [CategoryPage] Cache de productos invalidado:', data);
+          }
           // Trigger refresh para que useCategoryViewModel vuelva a cargar
           setForceRefresh(prev => prev + 1);
         })
-        .catch(err => console.warn('⚠️ [CategoryPage] Error invalidando cache:', err));
+        .catch(err => {
+          if (DEBUG_LOGS) {
+            console.warn('⚠️ [CategoryPage] Error invalidando cache:', err);
+          }
+        });
     }
   }, [categoryId]); // Ejecutar cuando cambia de plazoleta
   useEffect(() => {

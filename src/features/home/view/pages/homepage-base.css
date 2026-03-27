@@ -1,0 +1,33 @@
+/* ============================================
+   HOMEPAGE - ESTILOS BASE
+   ============================================ */
+
+/* Eliminar scroll en Home - Escritorio y Móvil */
+body:has(.hero-fullscreen) {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  /* Usar dvh (dynamic viewport height) para mejor soporte móvil */
+  height: 100dvh !important;
+  width: 100% !important;
+}
+
+body:has(.hero-fullscreen) #root {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: 100dvh !important;
+  width: 100% !important;
+}
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  body:has(.hero-fullscreen) {
+    min-height: 100dvh !important;
+    height: auto !important;
+    overflow-y: scroll !important;
+  }
+
+  body:has(.hero-fullscreen) #root {
+    min-height: 100dvh !important;
+    height: auto !important;
+    overflow-y: visible !important;
+  }
+}

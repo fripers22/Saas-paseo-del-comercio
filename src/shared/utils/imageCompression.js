@@ -150,49 +150,13 @@ export async function compressImage(file, options = {}) {
 }
 
 /**
- * Valida tamaño y tipo de imagen antes de comprimir
- * @param {File} file - Archivo a validar
- * @param {string} tipoImagen - Tipo de imagen
- * @returns {Object} { valid: boolean, error?: string }
- */
-export function validateImageFile(file, tipoImagen = 'default') {
-  // Validar que sea imagen
-  if (!file.type.startsWith('image/')) {
-    return {
-      valid: false,
-      error: 'Solo se permiten imágenes. Formatos: JPG, PNG, WebP, AVIF, GIF'
-    };
-  }
-
-  // Validar tamaño inicial (antes de comprimir)
-  // Permitir hasta 20MB en el cliente (se comprimirá)
-  const maxInitialSize = 20 * 1024 * 1024;
-  if (file.size > maxInitialSize) {
-    return {
-      valid: false,
-      error: `Archivo muy grande (${(file.size / 1024 / 1024).toFixed(1)}MB). Máximo 20MB`
-    };
-  }
-
-  return { valid: true };
-}
-
-/**
- * Procesa una imagen: valida, comprime y retorna
+ * Procesa una imagen: comprime y retorna
  * @param {File} file - Archivo de imagen
  * @param {Object} options - Opciones de compresión
  * @returns {Promise<File>} Archivo procesado y comprimido
  */
 export async function processImage(file, options = {}) {
-  const tipoImagen = options.tipoImagen || 'default';
-
-  // 1. Validar archivo
-  const validation = validateImageFile(file, tipoImagen);
-  if (!validation.valid) {
-    throw new Error(validation.error);
-  }
-
-  // 2. Comprimir imagen
+  // Comprimir imagen
   try {
     const compressedFile = await compressImage(file, {
       maxWidth: 1200,
@@ -212,6 +176,5 @@ export default {
   SIZE_LIMITS,
   getSizeLimit,
   compressImage,
-  validateImageFile,
   processImage
 };

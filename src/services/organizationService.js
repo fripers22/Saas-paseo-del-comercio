@@ -428,6 +428,30 @@ export async function getMemberStores(organizacionId) {
 }
 
 /**
+ * Obtiene las tiendas de los miembros activos de una organización (PÚBLICO)
+ * Versión pública sin requierir autenticación
+ * @param {string} organizacionId - ID de la organización
+ * @returns {Promise<Array>} Lista de tiendas con información del propietario
+ */
+export async function getMemberStoresPublic(organizacionId) {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/organizaciones/${organizacionId}/tiendas-publico`
+    );
+    
+    if (!response.ok) {
+      throw new Error(`Error al obtener tiendas de miembros: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    return data.data || [];
+  } catch (error) {
+    console.error('❌ Error en getMemberStoresPublic:', error);
+    throw error;
+  }
+}
+
+/**
  * Elimina un miembro de la organización
  * @param {string} organizacionId - ID de la organización
  * @param {string} memberId - ID del miembro a eliminar
@@ -530,6 +554,7 @@ export default {
   getOrganizationMembers,
   getOrganizationLogo,
   getMemberStores,
+  getMemberStoresPublic,
   removeMemberFromOrganization,
   loadCompleteOrganizationData,
 };

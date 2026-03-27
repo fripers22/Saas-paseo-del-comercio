@@ -169,6 +169,39 @@ async function handleSyncUser(clerkUserId, userData, res) {
       });
     }
 
+    // Verificar si ya existe usuario con ese email
+    let existingByEmail = null;
+    if (userData.email) {
+      existingByEmail = await UsuarioModel.getUsuarioByEmail(userData.email);
+    }
+    if (existingByEmail) {
+      // Usuario existe por email, actualizar clerk_user_id si es necesario
+      if (!existingByEmail.clerk_user_id && clerkUserId) {
+        await UsuarioModel.updateUsuario(existingByEmail.id, { clerk_user_id: clerkUserId });
+      }
+      // Actualizar último login y otros datos
+      const updatedUser = await UsuarioModel.updateUsuario(existingByEmail.id, {
+        ultimo_login: new Date().toISOString(),
+        nombre_completo: userData.nombre_completo || existingByEmail.nombre_completo,
+        telefono: userData.telefono || existingByEmail.telefono,
+      });
+      let rol = null;
+      if (updatedUser.roles_id) {
+        rol = await RolesModel.getRolById(updatedUser.roles_id);
+      }
+      return res.status(200).json({
+        success: true,
+        authenticated: true,
+        message: 'Usuario actualizado correctamente (por email)',
+        isNewUser: false,
+        usuario: {
+          ...updatedUser,
+          rol: rol?.rol || 'cliente',
+          rol_info: rol
+        }
+      });
+    }
+
     // Usuario nuevo - obtener rol de cliente
     const rolCliente = await RolesModel.getRolByTipo('cliente');
 

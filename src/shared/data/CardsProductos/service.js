@@ -14,6 +14,7 @@
  */
 
 // ========== FUNCIONES DE CONSULTA ==========
+const DEBUG_LOGS = process.env.NEXT_PUBLIC_DEBUG_LOGS === 'true';
 
 /**
  * Obtiene todos los productos desde Supabase con cache de 15 minutos
@@ -23,11 +24,13 @@
 export const getAllProducts = async (filters = {}) => {
   try {
     // NO agregar _cacheBust - interfiere con la invalidación del servidor
-    console.log('🔍 [CardsProductos Service] Fetching products with filters:', {
-      storeId: filters.storeId,
-      status: filters.status,
-      limit: filters.limit
-    });
+    if (DEBUG_LOGS) {
+      console.log('🔍 [CardsProductos Service] Fetching products with filters:', {
+        storeId: filters.storeId,
+        status: filters.status,
+        limit: filters.limit
+      });
+    }
     
     const response = await fetch('/api/cardsproductos', {
       method: 'POST',
@@ -50,7 +53,9 @@ export const getAllProducts = async (filters = {}) => {
     const data = await response.json();
     const products = data.products || [];
     
-    console.log(`✅ [CardsProductos Service] ${products.length} productos obtenidos (cacheStatus: ${data._cacheStatus || 'unknown'})`);
+    if (DEBUG_LOGS) {
+      console.log(`✅ [CardsProductos Service] ${products.length} productos obtenidos (cacheStatus: ${data._cacheStatus || 'unknown'})`);
+    }
     
     return products;
   } catch (error) {
