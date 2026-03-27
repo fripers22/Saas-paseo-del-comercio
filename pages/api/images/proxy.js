@@ -27,6 +27,8 @@
 import { URL } from 'url';
 import crypto from 'crypto';
 import { getCachedImageWithStatus } from '../../../backend/node-cache/imageCache.js';
+import { getVariantImageCache } from '../../../backend/cache/variantImageCache.js';
+import { CacheKeyBuilder } from '../../../backend/cache/CacheKeyBuilder.js';
 import path from 'path';
 import ImageStorage from '../../../lib/storage/ImageStorageService.js';
 
@@ -80,6 +82,45 @@ function getDowngradedUrls(url) {
 // =========================================
 // UTILIDADES
 // =========================================
+
+/**
+ * Clase helper para respuestas HTTP consistentes sin repetición
+ */
+class ResponseBuilder {
+  static headers(mimeType, buffer, cacheHeader) {
+    return {
+      'Content-Type': mimeType,
+      'Content-Length': buffer.length,
+      'Cache-Control': cacheHeader,
+      'ETag': buildEtag(buffer),
+      'X-Content-Type-Options': 'nosniff',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+    };
+  }
+  
+  static withVary(headers, fields = ['Accept']) {
+    return { ...headers, 'Vary': fields.join(', ') };
+  }
+  
+  static withCors(headers, methodsExtra = '') {
+    const methods = `GET, HEAD, OPTIONS${methodsExtra ? ', ' + methodsExtra : ''}`;
+    return {
+      ...headers,
+      'Access-Control-Allow-Methods': methods,
+      'Access-Control-Allow-Headers': 'Content-Type, Range',
+      'Access-Control-Max-Age': '86400',
+    };
+  }
+  
+  static applyToResponse(res, headers) {
+    Object.entries(headers).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        res.setHeader(key, value);
+      }
+    });
+  }
+}
 
 /**
  * Obtiene extension del archivo
@@ -234,9 +275,11 @@ async function handleLocalImage(req, imagePath, res) {
 
 /**
  * Maneja imágenes del almacenamiento externo (Cloudflare R2 y compatibles)
- * Usa ImageStorageService para abstraer el proveedor
+ * Usa VariantImageCache para reutilizar entre variantes
  */
 async function handleRemoteImage(req, urlParam, res) {
+  const variantCache = getVariantImageCache();
+  
   try {
     // Decodificar URL
     let decodedUrl;
@@ -251,161 +294,113 @@ async function handleRemoteImage(req, urlParam, res) {
       return res.status(403).json({ error: 'URL no permitida para el proveedor de almacenamiento' });
     }
 
-    // Si la URL no tiene parámetros de signed URL (X-Amz-*), generar uno
-    let finalUrl = decodedUrl;
-    
-    const hasSignedParams = decodedUrl.includes('X-Amz-Algorithm');
-    const isPublicR2 = isPublicR2Url(decodedUrl);
+    // ===== INTENTA CACHE PRIMERO (por variante) =====
+    const cachedImage = await variantCache.getImageByUrl(decodedUrl);
+    if (cachedImage) {
+      const ext = getFileExtension(decodedUrl);
+      const headers = ResponseBuilder.headers(
+        getMimeType(ext),
+        cachedImage,
+        getRemoteCacheHeader(decodedUrl, CacheKeyBuilder.isSignedUrl(decodedUrl))
+      );
+      headers['X-Cache'] = 'HIT';
+      
+      const etag = headers['ETag'];
+      if (req.headers['if-none-match'] === etag) {
+        ResponseBuilder.applyToResponse(res, headers);
+        return res.status(304).end();
+      }
+      
+      ResponseBuilder.applyToResponse(res, ResponseBuilder.withCors(headers));
+      console.log(`[IMAGE_PROXY] Cache HIT: ${decodedUrl.substring(0, 80)}...`);
+      return res.status(200).send(cachedImage);
+    }
 
+    // ===== DESCARGA CON FALLBACK =====
+    let finalUrl = decodedUrl;
+    const hasSignedParams = CacheKeyBuilder.isSignedUrl(decodedUrl);
+    const isPublicR2 = CacheKeyBuilder.isPublicR2Url(decodedUrl);
+
+    // Generar signed URL si necesario
     if (!hasSignedParams && !isPublicR2) {
       try {
-        // Generar signed URL con 6 horas TTL
         finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
-        // Signed URL generada (logging removido por spam)
       } catch (signError) {
-        console.error('[IMAGE_PROXY] ❌ Error generando signed URL:', signError.message);
-        // Continuar con la URL original si falla la firma
+        console.error('[IMAGE_PROXY] Error generando signed URL:', signError.message);
       }
     }
 
-    // Descargar usando ImageStorageService (maneja cache, reintentos, rate limiting)
+    // Construir URLs de fallback (thumb → medium → original)
+    const urlsToAttempt = [finalUrl, ...getDowngradedUrls(finalUrl)];
+    
     let imageBuffer;
     let usedUrl = finalUrl;
     let lastError = null;
 
-    // Construir lista de URLs a intentar (fallback cascading)
-    const urlsToAttempt = [finalUrl];
-    const downgradedUrls = getDowngradedUrls(finalUrl);
-    if (downgradedUrls.length > 0) {
-      urlsToAttempt.push(...downgradedUrls);
-    }
-
-    // Intentar descargar con fallback automático
-    for (let attemptIndex = 0; attemptIndex < urlsToAttempt.length; attemptIndex++) {
-      const urlAttempt = urlsToAttempt[attemptIndex];
-      const isDowngrade = attemptIndex > 0;
-
+    // Intentar descargas en cascada
+    for (let i = 0; i < urlsToAttempt.length; i++) {
+      const urlAttempt = urlsToAttempt[i];
       try {
         imageBuffer = await withTimeout(
           ImageStorage.downloadImage(urlAttempt),
           REMOTE_DOWNLOAD_SLA_MS,
-          `Timeout de descarga excedido (${REMOTE_DOWNLOAD_SLA_MS}ms)`
+          `Timeout ${REMOTE_DOWNLOAD_SLA_MS}ms`
         );
-
-        // Éxito en descarga
         usedUrl = urlAttempt;
-        if (isDowngrade) {
-          console.log(`[IMAGE_PROXY] ✅ Fallback exitoso a ${isDowngrade ? 'resolución inferior' : 'resolución normal'}`);
-        }
-        break; // Salir del loop de intentos
+        if (i > 0) console.log(`[IMAGE_PROXY] Fallback exitoso: ${urlAttempt.substring(0, 60)}...`);
+        break;
       } catch (error) {
         lastError = error;
-        const statusCode = error?.statusCode;
-        const isClientError = statusCode === 403 || statusCode === 404;
-        const isServerError = statusCode === 429 || statusCode === 503;
-        const isTimeoutError = error?.message?.includes('Timeout');
-
-        // Log de intento fallido
-        if (isDowngrade) {
-          console.log(`[IMAGE_PROXY] 🔄 Intentando fallback (${urlsToAttempt[attemptIndex - 1] ? 'degradación' : 'reintento'}): ${statusCode || error?.message}`);
-        } else {
-          console.error(`[IMAGE_PROXY] ❌ Error descargando imagen (intento ${attemptIndex + 1}): ${statusCode || error?.message}`);
-        }
-
-        // Si hay más URLs para intentar y es un error que justifica fallback, continuar
-        const shouldRetryWithDowngrade = isClientError && attemptIndex < urlsToAttempt.length - 1;
-        const shouldRetryAfterTimeout = isTimeoutError && attemptIndex < urlsToAttempt.length - 1;
-
-        if (!shouldRetryWithDowngrade && !shouldRetryAfterTimeout) {
-          // No hay más opciones o error no recuperable
-          // Manejar error final en siguiente bloque
-          break;
-        }
+        console.warn(`[IMAGE_PROXY] Intento ${i + 1} falló:`, error.message);
       }
     }
 
-    // Si no se descargó la imagen, manejar error
+    // Manejo de fallos
     if (!imageBuffer) {
-      console.error('[IMAGE_PROXY] ❌ Fallo definitivo intentando todas las resoluciones:', lastError?.message || lastError?.statusCode);
+      console.error('[IMAGE_PROXY] Todos los intentos fallaron');
+      const ext = getFileExtension(decodedUrl);
+      const fallbackHeaders = ResponseBuilder.headers(
+        getMimeType(ext),
+        ImageStorage.createPlaceholder(),
+        SHORT_CACHE_HEADER
+      );
+      fallbackHeaders['X-Error'] = 'Storage unavailable';
       
-      // Si falla, intentar regenerar signed URL y reintentar UNA vez más
-      if (!hasSignedParams && !isPublicR2 && lastError?.statusCode !== 404) {
-        try {
-          console.log('[IMAGE_PROXY] 🔄 Regenerando Signed URL por fallo...');
-          finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
-          
-          // Reintentar con la nueva signed URL
-          imageBuffer = await withTimeout(
-            ImageStorage.downloadImage(finalUrl),
-            REMOTE_DOWNLOAD_SLA_MS,
-            `Timeout de descarga excedido (${REMOTE_DOWNLOAD_SLA_MS}ms)`
-          );
-          console.log(`[IMAGE_PROXY] ✅ Imagen descargada después de regenerar signed URL`);
-          usedUrl = finalUrl;
-        } catch (retryError) {
-          console.error('[IMAGE_PROXY] ❌ Fallo definitivo después de regenerar signed URL:', retryError.message || retryError.statusCode);
-          
-          // Retornar placeholder en lugar de error
-          const ext = getFileExtension(decodedUrl);
-          res.setHeader('Content-Type', getMimeType(ext));
-          res.setHeader('Cache-Control', SHORT_CACHE_HEADER);
-          res.setHeader('X-Error', 'Storage temporarily unavailable');
-          res.setHeader('X-Image-Fallback-Reason', 'FailedAllResolutions');
-          res.setHeader('Access-Control-Allow-Origin', '*');
-          return res.status(200).send(ImageStorage.createPlaceholder());
-        }
-      } else {
-        // No hay signed URL para regenerar o es 404 (no existe), retornar placeholder
-        const ext = getFileExtension(decodedUrl);
-        res.setHeader('Content-Type', getMimeType(ext));
-        res.setHeader('Cache-Control', SHORT_CACHE_HEADER);
-        res.setHeader('X-Error', 'Storage temporarily unavailable');
-        res.setHeader('X-Image-Fallback-Reason', lastError?.statusCode === 404 ? 'NotFound' : 'Unavailable');
-        res.setHeader('Access-Control-Allow-Origin', '*');
-        return res.status(200).send(ImageStorage.createPlaceholder());
-      }
+      ResponseBuilder.applyToResponse(res, ResponseBuilder.withCors(fallbackHeaders));
+      return res.status(200).send(ImageStorage.createPlaceholder());
     }
 
-    // Headers con cache moderado para permitir propagación rápida en cambios
+    // ===== RESPUESTA EXITOSA =====
     const ext = getFileExtension(decodedUrl);
+    const headers = ResponseBuilder.headers(
+      getMimeType(ext),
+      imageBuffer,
+      getRemoteCacheHeader(decodedUrl, hasSignedParams)
+    );
     
-    res.setHeader('Content-Type', getMimeType(ext));
-    res.setHeader('Content-Length', imageBuffer.length);
-    const cacheHeader = getRemoteCacheHeader(decodedUrl, hasSignedParams);
-    const etag = buildEtag(imageBuffer);
-
-    res.setHeader('Cache-Control', cacheHeader);
-    res.setHeader('X-Image-Size', imageBuffer.length);
-    res.setHeader('Vary', 'Accept');
-    res.setHeader('ETag', etag);
-
-    // Agregar header indicando si fue fallback
     if (usedUrl !== finalUrl) {
-      const fallbackLevel = usedUrl.includes('-thumb') ? 'thumb' : usedUrl.includes('-medium') ? 'medium' : 'original';
-      res.setHeader('X-Image-Fallback-Level', fallbackLevel);
+      headers['X-Image-Fallback'] = 'true';
     }
-
+    headers['X-Image-Size'] = imageBuffer.length;
+    headers['X-Cache'] = 'MISS';
+    
+    // Guardar en cache por variante
+    await variantCache.setImageByUrl(decodedUrl, imageBuffer);
+    
+    const etag = headers['ETag'];
     if (req.headers['if-none-match'] === etag) {
+      ResponseBuilder.applyToResponse(res, headers);
       return res.status(304).end();
     }
-    
-    // CORS headers
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Range');
-    res.setHeader('Access-Control-Max-Age', '86400');
 
-    // Security headers
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'no-referrer');
-
-    // Imagen servida (logging removido por spam)
+    ResponseBuilder.applyToResponse(res, ResponseBuilder.withCors(headers));
+    console.log(`[IMAGE_PROXY] Cache MISS (guardado): ${decodedUrl.substring(0, 80)}...`);
     return res.status(200).send(imageBuffer);
 
   } catch (error) {
     console.error('[IMAGE_PROXY] Error general:', error);
     res.setHeader('Access-Control-Allow-Origin', '*');
-    return res.status(500).json({ error: 'Error interno del servidor' });
+    return res.status(500).json({ error: 'Error interno' });
   }
 }
 
