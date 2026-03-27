@@ -165,34 +165,53 @@ export function isExternalStorageUrl(url) {
 
 /**
  * Convierte una URL de almacenamiento externo al proxy
+ * Con bypass inteligente: R2 públicas van directo, signed URLs via proxy
+ * 
  * @param {string} url - URL de almacenamiento
- * @returns {string} URL del proxy o URL original si no es almacenamiento externo
+ * @returns {string} URL del proxy, URL directa (bypass) o URL original
  */
 export function toProxyUrl(url) {
-  if (!url) {
+  if (!url || typeof url !== 'string') {
     return url;
   }
 
   const version = getImageUrlVersion(url);
 
-  try {
-    const parsed = new URL(url);
-    // Si es dominio publico de R2 y el flag esta habilitado, servir directo.
-    if (DIRECT_R2_URLS && parsed.hostname.endsWith('.r2.dev')) {
-      return appendVersionParam(url, version);
+  // ===== BYPASS INTELIGENTE =====
+  // R2 URL pública (sin firma) + flag habilitado → sirve DIRECTO, evita proxy
+  if (DIRECT_R2_URLS) {
+    try {
+      const parsed = new URL(url);
+      
+      // Bypass para R2 público: *.r2.dev sin parámetros signed
+      const isPublicR2 = parsed.hostname.endsWith('.r2.dev') && 
+                         !url.includes('signed') && 
+                         !url.includes('token') &&
+                         !url.includes('access_token');
+      
+      if (isPublicR2) {
+        // Link directo a R2 (sin proxy)
+        // Cliente descarga directo desde CDN de Cloudflare (más rápido, menos carga en server)
+        console.debug(`[ImageProxy] BYPASS: ${url.substring(0, 60)}...`);
+        return appendVersionParam(url, version);
+      }
+    } catch {
+      // Ignorar parse errors y continuar con flujo normal
     }
-  } catch {
-    // Ignorar parse errors y continuar con flujo normal
   }
 
+  // ===== URL LOCAL O NO-STORAGE =====
   if (!isExternalStorageUrl(url)) {
     return appendVersionParam(url, version);
   }
   
-  // Codificar URL para parámetro query
+  // ===== PROXY PARA SIGNED URLS O STORAGE ALTERNATIVO =====
+  // URLs firmadas o no-R2 deben pasar por proxy para validación
   const encoded = encodeURIComponent(url);
   const versionSuffix = version ? `&v=${encodeURIComponent(String(version))}` : '';
   const result = `/api/images/proxy?url=${encoded}${versionSuffix}`;
+  
+  console.debug(`[ImageProxy] PROXY: ${url.substring(0, 60)}...`);
   return result;
 }
 
