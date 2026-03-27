@@ -11,6 +11,8 @@ import ProductGrid from './ProductGrid';
 import { ProductDetailModal } from '../../features/products/view/components/ProductDetailModal/ProductDetailModal';
 import filtrosData from '../../shared/data/Filtro/index';
 
+const DEBUG_LOGS = process.env.NEXT_PUBLIC_DEBUG_LOGS === 'true';
+
 export default function FiltrosPage() {
   const router = useRouter();
   const { q } = router.query;
@@ -115,7 +117,9 @@ export default function FiltrosPage() {
         
         // Si hay búsqueda activa (parámetro q), usar el nuevo endpoint de búsqueda
         if (q && q.trim().length >= 2) {
-          console.log('🔍 Usando búsqueda avanzada para:', q);
+          if (DEBUG_LOGS) {
+            console.log('🔍 Usando búsqueda avanzada para:', q);
+          }
           
           const respBusqueda = await fetch('/api/search', {
             method: 'POST',
@@ -158,7 +162,9 @@ export default function FiltrosPage() {
                 relevance: store.relevance || 0
               }));
               
-              console.log(`✅ Búsqueda: ${productosFormateados.length} productos, ${tiendasFormateadas.length} tiendas`);
+              if (DEBUG_LOGS) {
+                console.log(`✅ Búsqueda: ${productosFormateados.length} productos, ${tiendasFormateadas.length} tiendas`);
+              }
               
               setProductos(productosFormateados);
               setProductosFiltrados(productosFormateados);
@@ -167,7 +173,9 @@ export default function FiltrosPage() {
           }
         } else {
           // Si NO hay búsqueda, cargar todos los productos (comportamiento normal)
-          console.log('📦 Cargando todos los productos...');
+          if (DEBUG_LOGS) {
+            console.log('📦 Cargando todos los productos...');
+          }
           
           const respProductos = await fetch('/api/cardsproductos', {
             method: 'POST',
@@ -205,8 +213,10 @@ export default function FiltrosPage() {
               };
             });
             
-            console.log('Productos formateados:', productosFormateados.slice(0, 3));
-            console.log('Categorías encontradas:', [...new Set(productosFormateados.map(p => p.categoria))]);
+            if (DEBUG_LOGS) {
+              console.log('Productos formateados:', productosFormateados.slice(0, 3));
+              console.log('Categorías encontradas:', [...new Set(productosFormateados.map(p => p.categoria))]);
+            }
             setProductos(productosFormateados);
             setProductosFiltrados(productosFormateados);
           }
@@ -255,28 +265,38 @@ export default function FiltrosPage() {
 
     // Filtro por categoría
     if (filtrosActivos.categoria) {
-      console.log('Filtrando por categoría:', filtrosActivos.categoria);
-      console.log('Productos antes de filtrar:', resultados.length);
+      if (DEBUG_LOGS) {
+        console.log('Filtrando por categoría:', filtrosActivos.categoria);
+        console.log('Productos antes de filtrar:', resultados.length);
+      }
       resultados = resultados.filter(producto => {
         const match = producto.categoria === filtrosActivos.categoria;
-        console.log(`Producto: ${producto.nombre}, categoría: ${producto.categoria}, match: ${match}`);
+        if (DEBUG_LOGS) {
+          console.log(`Producto: ${producto.nombre}, categoría: ${producto.categoria}, match: ${match}`);
+        }
         return match;
       });
-      console.log('Productos después de filtrar categoría:', resultados.length);
+      if (DEBUG_LOGS) {
+        console.log('Productos después de filtrar categoría:', resultados.length);
+      }
     }
 
     // Filtro por tienda
     if (filtrosActivos.tienda) {
-      console.log('Filtrando por tienda:', filtrosActivos.tienda);
-      console.log('Productos antes de filtrar:', resultados.length);
+      if (DEBUG_LOGS) {
+        console.log('Filtrando por tienda:', filtrosActivos.tienda);
+        console.log('Productos antes de filtrar:', resultados.length);
+      }
       resultados = resultados.filter(producto => {
         const match = String(producto.tiendaId) === String(filtrosActivos.tienda);
-        if (!match && resultados.length < 5) {
+        if (DEBUG_LOGS && !match && resultados.length < 5) {
           console.log('Producto tiendaId:', producto.tiendaId, 'tipo:', typeof producto.tiendaId, 'vs filtro:', filtrosActivos.tienda, 'tipo:', typeof filtrosActivos.tienda);
         }
         return match;
       });
-      console.log('Productos después de filtrar:', resultados.length);
+      if (DEBUG_LOGS) {
+        console.log('Productos después de filtrar:', resultados.length);
+      }
     }
 
     // Filtro por rango de precio (mostrar productos sin precio también)
@@ -287,7 +307,9 @@ export default function FiltrosPage() {
 
     // Filtro por valoración (rating exacto por categoría de estrellas)
     if (filtrosActivos.ratingMin && filtrosActivos.ratingMin > 0) {
-      console.log('Filtrando por rating:', filtrosActivos.ratingMin);
+      if (DEBUG_LOGS) {
+        console.log('Filtrando por rating:', filtrosActivos.ratingMin);
+      }
       const rating = filtrosActivos.ratingMin;
       
       if (rating === 5) {
@@ -302,7 +324,9 @@ export default function FiltrosPage() {
         resultados = resultados.filter(p => (p.rating || 0) < 1.5);
       }
       
-      console.log('Productos después de filtrar rating:', resultados.length);
+      if (DEBUG_LOGS) {
+        console.log('Productos después de filtrar rating:', resultados.length);
+      }
     }
 
     // Ordenamiento - solo si NO son resultados de búsqueda (que ya vienen ordenados por relevancia)
@@ -322,7 +346,9 @@ export default function FiltrosPage() {
   };
 
   const handleFiltroTienda = (tiendaId) => {
-    console.log('Seleccionando tienda:', tiendaId, 'tipo:', typeof tiendaId);
+    if (DEBUG_LOGS) {
+      console.log('Seleccionando tienda:', tiendaId, 'tipo:', typeof tiendaId);
+    }
     setFiltrosActivos(prev => ({ 
       ...prev, 
       tienda: prev.tienda === tiendaId ? '' : tiendaId 

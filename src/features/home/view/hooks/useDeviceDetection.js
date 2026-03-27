@@ -27,10 +27,6 @@ export const useDeviceDetection = () => {
       setIsMobile(mobile);
       setIsLoading(false);
       
-      // Log para debugging (solo en desarrollo)
-      if (process.env.NODE_ENV === 'development') {
-        console.log(`[DeviceDetection] Width: ${width}px, isMobile: ${mobile}`);
-      }
     };
 
     // Verificar inmediatamente al montar

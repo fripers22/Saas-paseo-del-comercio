@@ -1,0 +1,348 @@
+/* ============================================
+   HOMEPAGE - ESTILOS MÓVILES
+   ============================================ */
+
+/* ============================================
+   ESTILOS MÓVILES PARA HOME - Completamente Fluidos
+   ============================================ */
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  /* Botones de plaza en móviles - Escalado fluido */
+  .mobile-plaza-marker {
+    /* Escala fluida basada en viewport */
+    transform: scale(clamp(0.55, 0.08vw + 0.5, 0.75));
+  }
+
+  /* Botón lateral para ciclar grupos de plazas - Tamaño adaptativo */
+  .mcb-toggle {
+    position: fixed;
+    right: clamp(6px, 1.5vw, 12px);
+    top: 50%;
+    transform: translateY(-50%);
+    /* Tamaño fluido del botón */
+    width: clamp(36px, 8vw, 48px);
+    height: clamp(36px, 8vw, 48px);
+    border-radius: 50%;
+    border: none;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    /* Font size fluido */
+    font-size: clamp(16px, 3.5vw, 22px);
+    z-index: 1001;
+    box-shadow: 0 clamp(2px, 0.4vw, 4px) clamp(6px, 1.5vw, 10px) rgba(0,0,0,0.25);
+    /* Mejor interacción táctil */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Contenedor principal en móviles con scroll vertical */
+  .hero-fullscreen {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    max-width: 100vw;
+    right: 0;
+    min-height: 100dvh;
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* Variables CSS para zoom origin personalizables */
+    --zoom-origin-x: var(--ref-mobile-x, 50%);
+    --zoom-origin-y: var(--ref-mobile-y, 50%);
+  }
+}
+
+/* ============================================
+   MÓVILES PEQUEÑOS - iPhone SE, Galaxy S8 (hasta 390px)
+   ============================================ */
+
+@media (max-width: 390px) {
+  .mobile-plaza-marker {
+    /* Escalado extra compacto para pantallas pequeñas */
+    transform: scale(clamp(0.5, 0.06vw + 0.45, 0.65));
+  }
+  
+  .mcb-toggle {
+    /* Botón más pequeño en pantallas muy pequeñas */
+    width: clamp(32px, 7vw, 40px);
+    height: clamp(32px, 7vw, 40px);
+    font-size: clamp(14px, 3vw, 18px);
+    right: clamp(4px, 1vw, 8px);
+  }
+}
+
+/* ============================================
+   PERMITIR OVERFLOW PARA TARJETAS 3D EN MÓVIL
+   ============================================ */
+
+@media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
+  /* Permitir overflow para tarjetas 3D en móvil */
+  .hero-fullscreen {
+    overflow: visible !important;
+  }
+}
+
+/* ============================================
+   ORIENTACIÓN LANDSCAPE EN MÓVILES
+   ============================================ */
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) and (orientation: landscape) {
+  .mobile-plaza-marker {
+    /* Escala diferente en landscape */
+    transform: scale(clamp(0.5, 0.06vw + 0.45, 0.7));
+  }
+  
+  .hero-fullscreen {
+    /* Altura ajustada en landscape */
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+}
+
+/* ============================================
+   DOCK INFERIOR MÓVIL - Semicírculo con botones
+   ============================================ */
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  /* Contenedor del dock - Semicírculo en la parte inferior */
+  .mobile-bottom-dock {
+    position: fixed;
+    bottom: env(safe-area-inset-bottom, 0px);
+    left: 50%;
+    padding-bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
+    transform: translateX(-50%);
+    width: 180px;
+    height: 90px;
+    background: linear-gradient(180deg, rgba(20, 20, 20, 0.98) 0%, rgba(10, 10, 10, 0.98) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 90px 90px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding-bottom: 10px;
+    z-index: 1002;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5), 0 -2px 10px rgba(255, 255, 255, 0.05);
+  }
+
+  /* Botones dentro del dock */
+  .dock-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 10px;
+    position: relative;
+  }
+
+  .dock-btn:active {
+    transform: scale(0.9);
+  }
+
+  /* Separador vertical entre botones */
+  .dock-btn-search::after {
+    content: '';
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  /* Iconos dentro de los botones */
+  .dock-icon {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    filter: brightness(1.2);
+  }
+
+  /* Ocultar FloatingPlanosButton original en móviles */
+  .floating-planos-button {
+    display: none;
+  }
+}
+
+/* Mostrar FloatingPlanosButton normal en escritorio */
+@media (min-width: 769px) {
+  .mobile-bottom-dock {
+    display: none;
+  }
+}
+
+/* ============================================
+   AJUSTES DE BOTONES DE PLAZA EN MÓVILES
+   ============================================ */
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  /* Contenedor que agrupa botón + etiqueta */
+  .mobile-plaza-button-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0px;
+  }
+
+  /* Eliminar márgenes del wrapper del botón */
+  .mobile-plaza-button-group .mobile-plaza-marker {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Reducir espacio entre botón y etiqueta con margin negativo */
+  .mobile-plaza-button-group .plaza-label-tag {
+    margin: 0;
+    margin-top: -20px; /* Ajusta este valor para pegar más o menos la etiqueta */
+  }
+
+  /* Eliminar el efecto aura que opaca los iconos en móviles */
+  .mobile-plaza-marker .attention-aura {
+    display: none;
+  }
+
+  /* Eliminar ondas blancas del botón */
+  .mobile-plaza-marker .attention-button::before {
+    display: none;
+  }
+
+  /* Eliminar twinkle que blanquea los iconos */
+  .mobile-plaza-marker .attention-twinkle::after {
+    display: none;
+  }
+
+  /* Asegurar que los iconos mantengan sus colores originales */
+  .mobile-plaza-marker .attention-button img {
+    filter: none;
+    opacity: 1;
+  }
+
+  /* Fondo del botón más transparente para destacar el icono */
+  .mobile-plaza-marker .attention-button {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    animation: mobilePlazaPulse 2s ease-in-out infinite;
+  }
+
+  /* Animación de pulso sutil para indicar interactividad */
+  @keyframes mobilePlazaPulse {
+   0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    50% {
+      transform: scale(1.05);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  /* Efecto al presionar */
+  .mobile-plaza-marker .attention-button:active {
+    transform: scale(0.92);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    animation: none;
+  }
+
+  /* Deshabilitar modal emergente (MiniInfoCard) en móviles */
+  .mobile-plaza-marker .mini-info-card,
+  .mobile-plaza-marker [class*="mini-info"] {
+    display: none !important;
+    pointer-events: none;
+  }
+
+  /* ============================================
+     ETIQUETAS CON LÍNEAS CONECTORAS (4 segundos)
+     ============================================ */
+
+  /* Contenedor de línea + etiqueta */
+  .plaza-label-connector {
+    pointer-events: none;
+    /* animation: labelFadeInOut 4s ease-in-out forwards; */
+    opacity: 1;
+  }
+
+  /* Línea conectora - base */
+  .plaza-label-line {
+    width: 50px;
+    height: 2px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+
+  /* Etiqueta con nombre de plaza - base */
+  .plaza-label-tag {
+    padding: 6px 12px;
+    background: linear-gradient(135deg, rgba(20,20,20,0.95), rgba(10,10,10,0.95));
+    border-radius: 6px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* Dirección izquierda: línea va hacia la izquierda */
+  .plaza-label-connector[data-line-direction="left"] .plaza-label-line {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    right: 100%;
+    margin-right: 5px;
+    width: 80px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.9));
+  }
+
+  .plaza-label-connector[data-line-direction="left"] .plaza-label-tag {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    right: calc(100% + 115px);
+  }
+
+  /* Dirección derecha: línea va hacia la derecha */
+  .plaza-label-connector[data-line-direction="right"] .plaza-label-line {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 100%;
+    margin-left: 5px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6));
+  }
+
+  .plaza-label-connector[data-line-direction="right"] .plaza-label-tag {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: calc(100% + 55px);
+  }
+
+  /* Animación: aparece, se mantiene, desaparece */
+  @keyframes labelFadeInOut {
+    0% {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    10% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    85% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+}

@@ -1,0 +1,311 @@
+/* ========================================
+   HEADER - BOTONES
+   ======================================== */
+
+/* Botón de cambio de tema */
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  background: linear-gradient(135deg, #1a1a1a, #000000);
+  border: 2px solid #333333;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 15px rgba(0, 0, 0, 0.2);
+  width: 40px;
+  height: 40px;
+  position: relative;
+  z-index: 2;
+}
+
+.theme-toggle-btn:hover {
+  background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+  border-color: #444444;
+  transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* En modo oscuro, el botón tiene fondo blanco con icono negro */
+.site-header[data-header-theme='dark'] .theme-toggle-btn {
+  color: #000000;
+  background: linear-gradient(135deg, #ffffff, #f0f0f0);
+  border-color: #e0e0e0;
+  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.3), 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.site-header[data-header-theme='dark'] .theme-toggle-btn:hover {
+  border-color: #d0d0d0;
+  background: linear-gradient(135deg, #ffffff, #fafafa);
+  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.4), 0 0 25px rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+.theme-toggle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  transition: transform 0.3s ease;
+}
+
+.theme-toggle-btn:hover .theme-toggle-icon {
+  transform: rotate(20deg) scale(1.1);
+}
+
+/* Ocultar el texto del botón de tema en el header (solo mostrar icono) */
+.theme-toggle-btn > span {
+  display: none;
+}
+
+.theme-toggle-icon svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));
+  color: inherit;
+}
+
+/* Animación del icono en modo oscuro - icono negro sin sombra */
+.site-header[data-header-theme='dark'] .theme-toggle-icon svg {
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.2));
+}
+
+.theme-toggle-text {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Botón Crear Tienda */
+.create-store-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  background: #f4c542;
+  border: 1px solid #f4c542;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(244, 197, 66, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Crear Tienda en modo claro - Dorado */
+.site-header[data-header-theme='light'] .create-store-btn {
+  background: #f4c542;
+  border-color: #f4c542;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(244, 197, 66, 0.2);
+}
+
+.site-header[data-header-theme='light'] .create-store-btn:hover {
+  background: #ffd700;
+  border-color: #ffd700;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(244, 197, 66, 0.4);
+}
+
+.create-store-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.create-store-btn svg {
+  flex-shrink: 0;
+}
+
+/* En modo oscuro */
+.site-header[data-header-theme='dark'] .create-store-btn {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
+  background-size: 300% 300%;
+  border-color: #f59e0b;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+}
+
+.site-header[data-header-theme='dark'] .create-store-btn:hover {
+  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
+}
+
+/* Botones de autenticación */
+.header-auth {
+  display: flex;
+  gap: clamp(0.5rem, 1.5vw, 1rem);
+  flex-shrink: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.auth-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+}
+
+.auth-btn svg {
+  flex-shrink: 0;
+}
+
+.auth-btn--login {
+  background: transparent;
+  border: 1px solid var(--color-border-accent);
+  color: var(--color-accent-black);
+}
+
+/* Login en modo claro - Dorado como Soy Emprendedor */
+.site-header[data-header-theme='light'] .auth-btn--login {
+  background: #f4c542;
+  border: 1px solid #f4c542;
+  color: #000000;
+  font-weight: 700;
+}
+
+.site-header[data-header-theme='light'] .auth-btn--login:hover {
+  background: #ffd700;
+  border-color: #ffd700;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(244, 197, 66, 0.3);
+}
+
+.auth-btn--login:hover {
+  background: var(--overlay-light);
+  border-color: var(--color-accent-black-light);
+  transform: translateY(-1px);
+}
+
+/* En modo oscuro, el botón de login es dorado */
+.site-header[data-header-theme='dark'] .auth-btn--login {
+  background: transparent;
+  color: #f59e0b;
+  border-color: #f59e0b;
+}
+
+.site-header[data-header-theme='dark'] .auth-btn--login:hover {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: #fbbf24;
+  color: #fbbf24;
+}
+
+.auth-btn--register {
+  background: var(--btn-primary-bg);
+  border: 1px solid var(--color-accent-gold);
+  color: var(--btn-primary-text);
+  font-weight: 700;
+}
+
+.auth-btn--register:hover {
+  background: var(--btn-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--overlay-medium);
+}
+
+/* En modo oscuro, botón registro con gradiente dorado */
+.site-header[data-header-theme='dark'] .auth-btn--register {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
+  background-size: 300% 300%;
+  border-color: #f59e0b;
+  color: #000000;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+}
+
+.site-header[data-header-theme='dark'] .auth-btn--register:hover {
+  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
+}
+
+/* Estilos para el icono de notificaciones en el header */
+.header-right button svg {
+  color: inherit;
+}
+
+/* Icono de notificaciones en modo oscuro - forzar color blanco */
+.site-header[data-header-theme='dark'] .header-right > div:first-child button {
+  color: #ffffff !important;
+}
+
+.site-header[data-header-theme='dark'] .header-right > div:first-child button svg {
+  stroke: #ffffff !important;
+  color: #ffffff !important;
+}
+
+/* Icono de notificaciones en modo claro - negro */
+.site-header[data-header-theme='light'] .header-right > div:first-child button {
+  color: #000000 !important;
+}
+
+.site-header[data-header-theme='light'] .header-right > div:first-child button svg {
+  stroke: #000000 !important;
+  color: #000000 !important;
+}
+
+/* Avatar en modo oscuro - Borde dorado */
+.site-header[data-header-theme='dark'] .cl-userButtonAvatarBox {
+  border-color: #f59e0b !important;
+}
+
+/* Popover de perfil en modo oscuro: mejorar contraste y consistencia visual */
+.site-header[data-header-theme='dark'] .cl-userButtonPopoverCard,
+.site-header[data-header-theme='dark'] .cl-userButtonPopoverContent,
+[data-theme='dark'] .cl-userButtonPopoverCard,
+[data-theme='dark'] .cl-userButtonPopoverContent {
+  background: #0f1115 !important;
+  border: 1px solid rgba(245, 158, 11, 0.55) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(245, 158, 11, 0.2) !important;
+}
+
+.site-header[data-header-theme='dark'] .cl-userPreviewMainIdentifier,
+[data-theme='dark'] .cl-userPreviewMainIdentifier {
+  color: #ffffff !important;
+}
+
+.site-header[data-header-theme='dark'] .cl-userPreviewSecondaryIdentifier,
+[data-theme='dark'] .cl-userPreviewSecondaryIdentifier {
+  color: #d1d5db !important;
+}
+
+.site-header[data-header-theme='dark'] .cl-userButtonPopoverActionButton,
+[data-theme='dark'] .cl-userButtonPopoverActionButton {
+  color: #f3f4f6 !important;
+  border-radius: 10px !important;
+}
+
+.site-header[data-header-theme='dark'] .cl-userButtonPopoverActionButton:hover,
+.site-header[data-header-theme='dark'] .cl-userButtonPopoverActionButton:focus,
+[data-theme='dark'] .cl-userButtonPopoverActionButton:hover,
+[data-theme='dark'] .cl-userButtonPopoverActionButton:focus {
+  background: rgba(245, 158, 11, 0.12) !important;
+}
+
+.site-header[data-header-theme='dark'] .cl-userButtonPopoverActionButtonIcon,
+[data-theme='dark'] .cl-userButtonPopoverActionButtonIcon {
+  color: #f59e0b !important;
+}

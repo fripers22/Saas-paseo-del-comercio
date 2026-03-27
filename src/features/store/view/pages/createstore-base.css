@@ -1,0 +1,115 @@
+/* ============================================ */
+/* CREATE STORE PAGE - ESTILOS BASE */
+/* ============================================ */
+
+/* Estilos base del contenedor principal */
+.create-store-page-background {
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  position: relative;
+  transition: background-image 0.5s ease-in-out;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding-top: 0;
+}
+
+.create-store-page-background::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.create-store-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 15px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+/* Desktop container constraint - Multi-columna */
+@media (min-width: 1024px) {
+  .create-store-container {
+    max-width: 1320px !important;
+    padding: 18px 22px;
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+    align-items: start;
+  }
+}
+
+/* Botón back en la parte superior izquierda */
+.create-store-back-btn {
+  position: fixed;
+  left: 1.5rem;
+  top: 15px;
+  z-index: 100;
+  background: rgba(26, 26, 26, 0.9);
+  border: 2px solid #c9a227;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #c9a227;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.create-store-back-btn:hover {
+  background-color: #c9a227;
+  color: #000;
+  transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(201, 162, 39, 0.5);
+}
+
+/* Tema claro - Ajustar colores del botón back */
+[data-theme="light"] .create-store-back-btn {
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid #c9a227;
+  color: #c9a227;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] .create-store-back-btn:hover {
+  background-color: #c9a227;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(201, 162, 39, 0.4);
+}
+
+/* Spinner */
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: var(--text-primary);
+  animation: spin 1s ease-in-out infinite;
+  margin-right: 6px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

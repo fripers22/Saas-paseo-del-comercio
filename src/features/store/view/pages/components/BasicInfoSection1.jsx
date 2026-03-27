@@ -1,10 +1,10 @@
 import { IconPackage } from '@tabler/icons-react';
 import styles from './_form-sections.module.css';
 
-export const BasicInfoSection = ({ storeData, handleChange, fieldErrors = {} }) => {
+export const BasicInfoSection = ({ storeData, handleChange, fieldErrors = {}, flat = false }) => {
   return (
-    <div className={styles['form-section']}>
-      <h2>
+    <div className={`${styles['form-section']} ${flat ? styles['flat-section'] : ''}`}>
+      <h2 className={styles['basic-info-title']}>
         <span className={styles['title-content']}>
           <IconPackage size={24} />
           <span>Información Básica</span>

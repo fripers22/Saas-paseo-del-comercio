@@ -138,6 +138,26 @@
   font-weight: 600;
 }
 
+/* Compact variant for dense desktop layouts */
+.compactContainer {
+  gap: 2px;
+}
+
+.compactField {
+  padding: 10px 10px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.compactContainer .countrySelect {
+  min-width: 84px;
+}
+
+.compactContainer .helpText,
+.compactContainer .previewText {
+  display: none;
+}
+
 /* Modo oscuro */
 [data-theme='dark'] .countrySelect,
 [data-theme='dark'] .phoneInput {

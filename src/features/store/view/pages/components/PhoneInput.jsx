@@ -34,7 +34,8 @@ export function PhoneInput({
   placeholder = 'Número de teléfono',
   required = false,
   error = '',
-  showValidation = false
+  showValidation = false,
+  compact = false
 }) {
   // Detectar código de país del valor inicial
   const detectCountryCode = (phoneValue) => {
@@ -177,13 +178,13 @@ export function PhoneInput({
   const countryConfig = COUNTRY_CODES.find(c => c.code === selectedCountry);
 
   return (
-    <div className={styles.phoneInputContainer}>
+    <div className={`${styles.phoneInputContainer} ${compact ? styles.compactContainer : ''}`}>
       <div className={styles.phoneInputWrapper}>
         {/* Selector de código de país */}
         <select 
           value={selectedCountry}
           onChange={handleCountryChange}
-          className={styles.countrySelect}
+          className={`${styles.countrySelect} ${compact ? styles.compactField : ''}`}
           title="Seleccionar código de país"
         >
           {COUNTRY_CODES.map(({ code, country, flag }) => (
@@ -204,7 +205,7 @@ export function PhoneInput({
             error ? styles.error : 
             isValid === true ? styles.valid : 
             isValid === false ? styles.invalid : ''
-          }`}
+          } ${compact ? styles.compactField : ''}`}
           maxLength={15}
         />
 
@@ -212,16 +213,16 @@ export function PhoneInput({
         {showValidation && phoneNumber && (
           <div className={styles.validationIcon}>
             {isValid === true ? (
-              <IconCheck size={20} color="#26a269" />
+              <IconCheck size={compact ? 16 : 20} color="#26a269" />
             ) : isValid === false ? (
-              <IconX size={20} color="#e01b24" />
+              <IconX size={compact ? 16 : 20} color="#e01b24" />
             ) : null}
           </div>
         )}
       </div>
 
       {/* Mensaje de ayuda/error */}
-      {phoneNumber && isValid === false && !error && (
+      {!compact && phoneNumber && isValid === false && !error && (
         <small className={styles.helpText}>
           El número debe tener {countryConfig?.length || 9} dígitos aproximadamente
         </small>
@@ -234,7 +235,7 @@ export function PhoneInput({
       )}
 
       {/* Preview del número completo */}
-      {phoneNumber && isValid && (
+      {!compact && phoneNumber && isValid && (
         <small className={styles.previewText}>
           Número completo: <strong>{selectedCountry}{phoneNumber.replace(/\s/g, '')}</strong>
         </small>

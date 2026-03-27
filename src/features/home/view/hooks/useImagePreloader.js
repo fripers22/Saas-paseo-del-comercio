@@ -16,7 +16,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { PRELOAD_CONFIG } from '../config/introConfig';
 
+const INTRO_DEBUG_LOGS = process.env.NEXT_PUBLIC_INTRO_DEBUG === 'true';
+
 const logBrowserCacheStatus = (url) => {
+  if (!INTRO_DEBUG_LOGS) {
+    return;
+  }
+
   if (typeof performance === 'undefined' || typeof performance.getEntriesByName !== 'function') {
     return;
   }

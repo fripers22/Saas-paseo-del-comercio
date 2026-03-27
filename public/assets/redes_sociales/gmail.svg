@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Gmail">
+  <rect width="256" height="256" rx="32" fill="#ffffff"/>
+  <path d="M40 72L128 138L216 72V96L128 162L40 96V72Z" fill="#EA4335"/>
+  <path d="M40 72V184H72V104L40 72Z" fill="#4285F4"/>
+  <path d="M216 72V184H184V104L216 72Z" fill="#34A853"/>
+  <path d="M72 184V112L128 152L184 112V184H72Z" fill="#FBBC04"/>
+</svg>

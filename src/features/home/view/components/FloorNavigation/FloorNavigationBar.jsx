@@ -35,7 +35,7 @@ const FloorNavigationBar = ({
         title={pisoActual === 1 ? "Bajar a Piso 2" : "Subir a Piso 1"}
       >
         {pisoActual === 1 ? (
-          <IconStairsUp
+          <IconStairsDown
             size={isCompactDesktop ? 82 : 96}
             stroke={2}
             color={isDark ? "#1a1a1a" : "#ffffff"}
@@ -44,7 +44,7 @@ const FloorNavigationBar = ({
             }}
           />
         ) : (
-          <IconStairsDown
+          <IconStairsUp
             size={isCompactDesktop ? 82 : 96}
             stroke={2}
             color={isDark ? "#1a1a1a" : "#ffffff"}

@@ -5,6 +5,7 @@ import styles from './_tags.module.css';
 
 export const TagSystem = (props) => {
   const {
+    flat = false,
     tags,
     tagText,
     setTagText,
@@ -25,7 +26,7 @@ export const TagSystem = (props) => {
   } = props;
 
   return (
-    <div className={styles["tags-section"]}>
+    <div className={`${styles["tags-section"]} ${flat ? styles["flat-section"] : ''}`}>
       <h3 className={styles["section-title-with-icon"]}>
         <span className={styles['title-content']}>
           <IconTag size={22} />

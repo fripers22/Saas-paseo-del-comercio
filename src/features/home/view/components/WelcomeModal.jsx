@@ -19,15 +19,10 @@ export default function WelcomeModal({ onClose }) {
     const sessionShown = sessionStorage.getItem('welcome_modal_shown');
     const fromIntro = sessionStorage.getItem('coming_from_intro');
 
-    console.log('🚀 WelcomeModal montado. Verificando:', { fromIntro, sessionShown });
-
     // Solo mostrar si viene de la intro y no se ha mostrado aún
     if (!sessionShown && fromIntro === 'true') {
-      console.log('✅ WelcomeModal: Mostrando modal de bienvenida');
       setIsVisible(true);
       sessionStorage.setItem('welcome_modal_shown', 'true');
-    } else {
-      console.log('⚠️ WelcomeModal: No mostrar -', !fromIntro ? 'No viene de intro' : 'Ya fue mostrado');
     }
   }, []);
 

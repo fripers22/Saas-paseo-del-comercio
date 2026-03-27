@@ -9,6 +9,8 @@ import FilterSidebar from './FilterSidebar';
 import ProductGrid from './ProductGrid';
 import filtrosData from '../../shared/data/Filtro/index';
 
+const DEBUG_LOGS = process.env.NEXT_PUBLIC_DEBUG_LOGS === 'true';
+
 export default function FiltrosPage() {
   const router = useRouter();
   const { q } = router.query;
@@ -98,7 +100,9 @@ export default function FiltrosPage() {
             reviewCount: prod.reviewCount || 0
           }));
           
-          console.log('Productos formateados:', productosFormateados.slice(0, 2));
+          if (DEBUG_LOGS) {
+            console.log('Productos formateados:', productosFormateados.slice(0, 2));
+          }
           setProductos(productosFormateados);
           setProductosFiltrados(productosFormateados);
         }
@@ -149,16 +153,20 @@ export default function FiltrosPage() {
 
     // Filtro por tienda
     if (filtrosActivos.tienda) {
-      console.log('Filtrando por tienda:', filtrosActivos.tienda);
-      console.log('Productos antes de filtrar:', resultados.length);
+      if (DEBUG_LOGS) {
+        console.log('Filtrando por tienda:', filtrosActivos.tienda);
+        console.log('Productos antes de filtrar:', resultados.length);
+      }
       resultados = resultados.filter(producto => {
         const match = String(producto.tiendaId) === String(filtrosActivos.tienda);
-        if (!match && resultados.length < 5) {
+        if (DEBUG_LOGS && !match && resultados.length < 5) {
           console.log('Producto tiendaId:', producto.tiendaId, 'tipo:', typeof producto.tiendaId, 'vs filtro:', filtrosActivos.tienda, 'tipo:', typeof filtrosActivos.tienda);
         }
         return match;
       });
-      console.log('Productos después de filtrar:', resultados.length);
+      if (DEBUG_LOGS) {
+        console.log('Productos después de filtrar:', resultados.length);
+      }
     }
 
     // Filtro por rango de precio (mostrar productos sin precio también)
@@ -187,17 +195,23 @@ export default function FiltrosPage() {
   }, [filtrosActivos, busquedaProducto, productos]);
 
   const handleFiltroChange = (tipo, valor) => {
-    console.log('🔧🔧🔧 HANDLEFILTROCHANGE CALLED 🔧🔧🔧');
-    console.log('tipo:', tipo, 'valor:', valor);
+    if (DEBUG_LOGS) {
+      console.log('🔧🔧🔧 HANDLEFILTROCHANGE CALLED 🔧🔧🔧');
+      console.log('tipo:', tipo, 'valor:', valor);
+    }
     setFiltrosActivos(prev => {
       const nuevoEstado = { ...prev, [tipo]: valor };
-      console.log('nuevo estado:', nuevoEstado);
+      if (DEBUG_LOGS) {
+        console.log('nuevo estado:', nuevoEstado);
+      }
       return nuevoEstado;
     });
   };
 
   const handleFiltroTienda = (tiendaId) => {
-    console.log('Seleccionando tienda:', tiendaId, 'tipo:', typeof tiendaId);
+    if (DEBUG_LOGS) {
+      console.log('Seleccionando tienda:', tiendaId, 'tipo:', typeof tiendaId);
+    }
     setFiltrosActivos(prev => ({ 
       ...prev, 
       tienda: prev.tienda === tiendaId ? '' : tiendaId 

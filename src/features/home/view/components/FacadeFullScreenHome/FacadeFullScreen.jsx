@@ -7,7 +7,7 @@ import useResponsiveZoomOrigin from "../../../viewmodel/hooks/useResponsiveZoomO
 
 const FacadeFullScreen = ({
   mobileImage = "/assets/ImagesBackgroundHome/fachadamobile.avif",
-  desktopImage = "/assets/ImagesBackgroundHome/fachada.avif",
+  desktopImage = "/assets/ImagesBackgroundHome/fachada.png",
   alt = "Fachada del Centro Comercial Paseo del Comercio",
   overlayText,
   debugVariant = false,

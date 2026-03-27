@@ -31,7 +31,6 @@ export function CategoryHeader({ categoryName, categoryIcon, backgroundImage, on
     : (categoryIcon && typeof categoryIcon === 'object');
   const iconImageUrl = isImageIcon ? selectBestImageUrl(categoryIcon, 'thumb') : null;
 
-  // Función para volver: usa onBack si existe, sino window.history.back()
   const handleBack = () => {
     if (typeof onBack === 'function') {
       onBack();

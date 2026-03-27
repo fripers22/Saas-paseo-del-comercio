@@ -36,7 +36,7 @@ import "../src/features/category/view/components/StarRating/StarRating.css";
 
 // Estilos de Store
 import "../src/features/store/view/pages/StorePage.css";
-import "../src/features/store/view/pages/CreateStorePage.module.css";
+import "../src/features/store/view/pages/CreateStorePage.css";
 // ProductModal ahora usa CSS Module (no importar aquí)
 import "../src/features/store/view/pages/components/StoreStand/StoreStand.css";
 import "../src/features/store/view/pages/components/StoreProducts/StoreProducts.css";
@@ -78,6 +78,7 @@ import "../src/shared/components/Footer/Footer.css";
 import "../src/shared/components/Modal/Modal.css";
 import "../src/shared/components/Header/Header.css";
 import "../src/shared/components/Header/CategoryDropdown/CategoryDropdown.css";
+import "../src/shared/components/Header/header-desktop-stability.css";
 
 // Importar ThemeProvider
 import { ThemeProvider } from "../src/shared/context/ThemeContext";
