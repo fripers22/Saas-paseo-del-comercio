@@ -709,6 +709,13 @@
   }
 }
 
+/* Responsive: iPhone SE y pantallas pequeñas */
+@media (max-width: 375px) {
+  .floatingButton {
+    top: 75vh;
+  }
+}
+
 /* ========================================
    SECCIÓN IZQUIERDA (Info + WhatsApp)
    ======================================== */

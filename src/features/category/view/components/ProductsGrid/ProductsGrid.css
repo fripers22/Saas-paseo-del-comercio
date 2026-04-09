@@ -126,16 +126,16 @@
 @media (min-width: 480px) and (max-width: 639px) {
   .products-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 0;
+    gap: 0.8rem;
   }
   
   .products-grid-section {
-    padding: 1.75rem 0;
+    padding: 1.75rem 1rem;
   }
   
   .products-grid-container {
     max-width: 100%;
-    padding: 2rem 0.5rem;
+    padding: 1.5rem 0.8rem;
   }
   
   .products-grid-title {
@@ -149,18 +149,18 @@
 @media (max-width: 479px) {
   .products-grid {
     grid-template-columns: repeat(2, 1fr) !important;
-    gap: 0;
+    gap: 0.6rem;
     width: 100%;
   }
   
   .products-grid-section {
-    padding: 1.5rem 0;
+    padding: 1.5rem 0.75rem;
   }
   
   .products-grid-container {
     max-width: 100%;
     width: 100%;
-    padding: 2rem 0.35rem;
+    padding: 1.5rem 0.6rem;
   }
   
   .products-grid-title {

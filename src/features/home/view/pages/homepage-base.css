@@ -22,12 +22,12 @@ body:has(.hero-fullscreen) #root {
   body:has(.hero-fullscreen) {
     min-height: 100dvh !important;
     height: auto !important;
-    overflow-y: scroll !important;
+    overflow-y: auto !important;
   }
 
   body:has(.hero-fullscreen) #root {
     min-height: 100dvh !important;
     height: auto !important;
-    overflow-y: visible !important;
+    overflow-y: auto !important;
   }
 }

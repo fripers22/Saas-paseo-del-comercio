@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
+    "qa:responsive-matrix": "node scripts/qa/responsive-matrix.js",
     "images:optimize": "node scripts/optimize-images.cjs",
     "images:fallbacks": "node scripts/generate-fallbacks.cjs",
     "images:migrate": "node scripts/images/migration/migrate-existing-images.js",
@@ -93,6 +94,7 @@
     "jsdom": "^27.4.0",
     "lighthouse": "^12.8.2",
     "nodemon": "^3.1.11",
+    "playwright-core": "^1.59.1",
     "sharp": "^0.33.5",
     "vite": "^6.0.0",
     "vitest": "^4.0.18"

@@ -1,0 +1,1110 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "createdAt": "2026-04-09T22:23:25.830Z",
+  "summary": {
+    "totalChecks": 72,
+    "failedChecks": 14
+  },
+  "results": [
+    {
+      "viewport": {
+        "name": "w320-h568",
+        "width": 320,
+        "height": 568
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 320,
+          "scrollWidth": 320,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 320,
+          "scrollWidth": 320,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 320,
+          "scrollWidth": 320,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w320-h568",
+        "width": 320,
+        "height": 568
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 320,
+          "scrollWidth": 320,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w360-h640",
+        "width": 360,
+        "height": 640
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 360,
+          "scrollWidth": 360,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 360,
+          "scrollWidth": 360,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 360,
+          "scrollWidth": 360,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w360-h640",
+        "width": 360,
+        "height": 640
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 360,
+          "scrollWidth": 360,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w360-h740",
+        "width": 360,
+        "height": 740
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 360,
+          "scrollWidth": 360,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 360,
+          "scrollWidth": 360,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 360,
+          "scrollWidth": 360,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w360-h740",
+        "width": 360,
+        "height": 740
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 360,
+          "scrollWidth": 360,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w360-h780",
+        "width": 360,
+        "height": 780
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 360,
+          "scrollWidth": 360,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 360,
+          "scrollWidth": 360,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 360,
+          "scrollWidth": 360,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w360-h780",
+        "width": 360,
+        "height": 780
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 360,
+          "scrollWidth": 360,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w375-h667",
+        "width": 375,
+        "height": 667
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 375,
+          "scrollWidth": 375,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 375,
+          "scrollWidth": 375,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        },
+        "afterArrowRight": {
+          "viewportWidth": 375,
+          "scrollWidth": 375,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w375-h667",
+        "width": 375,
+        "height": 667
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 375,
+          "scrollWidth": 375,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w375-h812",
+        "width": 375,
+        "height": 812
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 375,
+          "scrollWidth": 375,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 375,
+          "scrollWidth": 375,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        },
+        "afterArrowRight": {
+          "viewportWidth": 375,
+          "scrollWidth": 375,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w375-h812",
+        "width": 375,
+        "height": 812
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 375,
+          "scrollWidth": 375,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w390-h844",
+        "width": 390,
+        "height": 844
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 390,
+          "scrollWidth": 390,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 390,
+          "scrollWidth": 390,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 390,
+          "scrollWidth": 390,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w390-h844",
+        "width": 390,
+        "height": 844
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 390,
+          "scrollWidth": 390,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w393-h852",
+        "width": 393,
+        "height": 852
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 393,
+          "scrollWidth": 393,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 393,
+          "scrollWidth": 393,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 393,
+          "scrollWidth": 393,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w393-h852",
+        "width": 393,
+        "height": 852
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 393,
+          "scrollWidth": 393,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w400-h800",
+        "width": 400,
+        "height": 800
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 400,
+          "scrollWidth": 400,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 400,
+          "scrollWidth": 400,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 400,
+          "scrollWidth": 400,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w400-h800",
+        "width": 400,
+        "height": 800
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 400,
+          "scrollWidth": 400,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w412-h915",
+        "width": 412,
+        "height": 915
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 412,
+          "scrollWidth": 412,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 412,
+          "scrollWidth": 412,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 412,
+          "scrollWidth": 412,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w412-h915",
+        "width": 412,
+        "height": 915
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 412,
+          "scrollWidth": 412,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w414-h736",
+        "width": 414,
+        "height": 736
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 414,
+          "scrollWidth": 414,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 414,
+          "scrollWidth": 414,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 414,
+          "scrollWidth": 414,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w414-h736",
+        "width": 414,
+        "height": 736
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 414,
+          "scrollWidth": 414,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w414-h896",
+        "width": 414,
+        "height": 896
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 414,
+          "scrollWidth": 414,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 414,
+          "scrollWidth": 414,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 414,
+          "scrollWidth": 414,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w414-h896",
+        "width": 414,
+        "height": 896
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 414,
+          "scrollWidth": 414,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w428-h926",
+        "width": 428,
+        "height": 926
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 428,
+          "scrollWidth": 428,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 428,
+          "scrollWidth": 428,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 428,
+          "scrollWidth": 428,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w428-h926",
+        "width": 428,
+        "height": 926
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 428,
+          "scrollWidth": 428,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w430-h932",
+        "width": 430,
+        "height": 932
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 430,
+          "scrollWidth": 430,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 430,
+          "scrollWidth": 430,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 430,
+          "scrollWidth": 430,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w430-h932",
+        "width": 430,
+        "height": 932
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 430,
+          "scrollWidth": 430,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w432-h984",
+        "width": 432,
+        "height": 984
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 432,
+          "scrollWidth": 432,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 432,
+          "scrollWidth": 432,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowRight": {
+          "viewportWidth": 432,
+          "scrollWidth": 432,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=2",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w432-h984",
+        "width": 432,
+        "height": 984
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 432,
+          "scrollWidth": 432,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w480-h800",
+        "width": 480,
+        "height": 800
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 480,
+          "scrollWidth": 480,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 480,
+          "scrollWidth": 480,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 0
+        },
+        "afterArrowRight": {
+          "viewportWidth": 480,
+          "scrollWidth": 480,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 2,
+          "clippedRight": 2
+        }
+      },
+      "failures": [
+        "initial: clippedLeft=2, clippedRight=2",
+        "afterArrowLeft: clippedLeft=2, clippedRight=0",
+        "afterArrowRight: clippedLeft=2, clippedRight=2"
+      ]
+    },
+    {
+      "viewport": {
+        "name": "w480-h800",
+        "width": 480,
+        "height": 800
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 480,
+          "scrollWidth": 480,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w600-h1024",
+        "width": 600,
+        "height": 1024
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 600,
+          "scrollWidth": 600,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 600,
+          "scrollWidth": 600,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        },
+        "afterArrowRight": {
+          "viewportWidth": 600,
+          "scrollWidth": 600,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w600-h1024",
+        "width": 600,
+        "height": 1024
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 600,
+          "scrollWidth": 600,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w768-h1024",
+        "width": 768,
+        "height": 1024
+      },
+      "route": "/",
+      "checks": {
+        "initial": {
+          "viewportWidth": 768,
+          "scrollWidth": 768,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        },
+        "afterArrowLeft": {
+          "viewportWidth": 768,
+          "scrollWidth": 768,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        },
+        "afterArrowRight": {
+          "viewportWidth": 768,
+          "scrollWidth": 768,
+          "overflowX": 0,
+          "hasCarousel": true,
+          "visibleCards": 6,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "viewport": {
+        "name": "w768-h1024",
+        "width": 768,
+        "height": 1024
+      },
+      "route": "/plazoleta/juguetes",
+      "checks": {
+        "initial": {
+          "viewportWidth": 768,
+          "scrollWidth": 768,
+          "overflowX": 0,
+          "hasCarousel": false,
+          "visibleCards": 0,
+          "clippedLeft": 0,
+          "clippedRight": 0
+        }
+      },
+      "failures": []
+    }
+  ]
+}

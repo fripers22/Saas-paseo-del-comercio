@@ -15,7 +15,7 @@ import { useTheme } from '../../../shared/context/ThemeContext';
 const LOCAL_MEMBER_PHOTOS = {
   'fabian andres espinosa gomez': '/assets/equipo/fabian.png',
   'angela sofia hernandez tarazona': '/assets/equipo/sofia.jpeg',
-  'thomas alejandro vela villalba': '/assets/equipo/thomas.jpeg',
+  'maria fernanda malagon perez': '/assets/equipo/maria.jpeg',
   'miguel angel moreno barrera': '/assets/equipo/miguel.jpeg'
 };
 

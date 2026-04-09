@@ -29,6 +29,11 @@ import { usePlazoletas } from "../../../../shared/context/PlazoletasContext";
 import { mapCategoriesToPlazas } from "../../../../shared/data/Plazoletas/categoryIcons";
 import { ProductDetailModal, useProductModal } from "../../../products";
 import Footer from "../../../../shared/components/Footer";
+import {
+  findStoreForProduct,
+  adaptStoreForProductModal,
+  getPageNumbers,
+} from "./CategoryPage.utils";
 // CSS importado en _app.jsx
 
 const PRODUCTS_PER_PAGE_DESKTOP = 12; // 4x3 grid
@@ -41,7 +46,7 @@ export function CategoryPage({
   onBack,
 }) {
   const params = useParams();
-  const router = typeof window !== 'undefined' ? require('next/router').useRouter() : { asPath: '' };
+  const router = useRouter();
     // Efecto para agregar clase al body en cualquier /plazoleta/*
     useEffect(() => {
       if (typeof window === 'undefined') return;
@@ -182,138 +187,9 @@ export function CategoryPage({
 
   // Ya no necesitamos el adaptador porque el modal hace su propia consulta
 
-  // Función helper para encontrar tienda flexiblemente
-  const findStoreForProduct = (product, storesList) => {
-    if (!product || typeof product !== "object" || !storesList) return null;
-
-    const possibleStoreIdFields = [
-      "storeId",
-      "tiendaId",
-      "tienda_id",
-      "store_id",
-      "tiendaId",
-      "tienda",
-    ];
-
-    // Buscar en todos los campos posibles
-    for (const field of possibleStoreIdFields) {
-      const storeId = product[field];
-      if (storeId) {
-        const store = storesList.find(
-          (s) =>
-            String(s.id) === String(storeId) ||
-            String(s.id) === String(storeId),
-        );
-        if (store) return store;
-      }
-    }
-
-    // Si no se encuentra por ID, buscar por nombre de tienda si existe
-    const storeNameFields = [
-      "storeName",
-      "tiendaNombre",
-      "tienda_nombre",
-      "store_name",
-    ];
-    for (const field of storeNameFields) {
-      const storeName = product[field];
-      if (storeName) {
-        const store = storesList.find(
-          (s) =>
-            s.name?.toLowerCase() === storeName.toLowerCase() ||
-            s.nombre_tienda?.toLowerCase() === storeName.toLowerCase() ||
-            s.nombre?.toLowerCase() === storeName.toLowerCase(),
-        );
-        if (store) return store;
-      }
-    }
-
-    return null;
-  };
-
   // Encontrar la tienda del producto seleccionado (si selectedProduct es un ID)
   const selectedProductStore = findStoreForProduct(selectedProduct, stores);
-
-  // Función para extraer número de teléfono de un valor que puede ser URL o número
-  const extractPhoneNumber = (phoneValue) => {
-    if (!phoneValue) return "";
-    
-    // Convertir a string de forma segura (maneja objetos como {url_imagen: '...'})
-    let phoneStr = phoneValue;
-    if (typeof phoneValue === 'object' && phoneValue.url_imagen) {
-      phoneStr = String(phoneValue.url_imagen);
-    } else if (typeof phoneValue !== 'string') {
-      phoneStr = String(phoneValue || '');
-    }
-    
-    // Si es una URL de wa.me, extraer el número
-    if (phoneStr.includes("wa.me/")) {
-      const match = phoneStr.match(/wa\.me\/([^?]+)/);
-      if (match && match[1]) {
-        // Eliminar caracteres no numéricos y asegurar que tenga el prefijo +
-        const number = match[1].replace(/\D/g, "");
-        return number.startsWith("+") ? number : `+${number}`;
-      }
-    }
-    // Si ya es un número, devolverlo limpiando caracteres no numéricos y asegurando prefijo +
-    const cleanedNumber = phoneValue.replace(/\D/g, "");
-    return cleanedNumber.startsWith("+") ? cleanedNumber : `+${cleanedNumber}`;
-  };
-
-  // Adaptador: Convertir tienda al formato esperado por ProductDetailModal
-  const adaptedStore = selectedProductStore
-    ? {
-        // Formato principal que espera ProductDetailModal (compatible con store.service.js)
-        id: selectedProductStore.id,
-        nombre:
-          selectedProductStore.name ||
-          selectedProductStore.nombre_tienda ||
-          "Tienda",
-        nombre_tienda:
-          selectedProductStore.name ||
-          selectedProductStore.nombre_tienda ||
-          "Tienda",
-        // Logo (si está disponible en los datos)
-        logo:
-          selectedProductStore.logo || selectedProductStore.logo_url || null,
-        // Redes sociales en formato objeto que espera ProductDetailModal
-        redesSociales: {
-          whatsapp: (() => {
-            const whatsappValue =
-              selectedProductStore.whatsapp || selectedProductStore.phone;
-            if (!whatsappValue) return "";
-            return extractPhoneNumber(whatsappValue);
-          })(),
-          facebook: selectedProductStore.facebook || "",
-          instagram: selectedProductStore.instagram || "",
-          tiktok: selectedProductStore.tiktok || "",
-        },
-        // Campos adicionales para compatibilidad
-        whatsapp: (() => {
-          const whatsappValue =
-            selectedProductStore.whatsapp || selectedProductStore.phone;
-          if (!whatsappValue) return "300-000-0000";
-          return extractPhoneNumber(whatsappValue);
-        })(),
-        phone: (() => {
-          const phoneValue =
-            selectedProductStore.phone || selectedProductStore.whatsapp;
-          if (!phoneValue) return "300-000-0000";
-          return extractPhoneNumber(phoneValue);
-        })(),
-        telefono: (() => {
-          const phoneValue =
-            selectedProductStore.phone || selectedProductStore.whatsapp;
-          if (!phoneValue) return "300-000-0000";
-          return extractPhoneNumber(phoneValue);
-        })(),
-        direccion: selectedProductStore.address || "Bucaramanga, Santander",
-        instagram: selectedProductStore.instagram || "",
-        facebook: selectedProductStore.facebook || "",
-        // Información adicional si está disponible
-        address: selectedProductStore.address || "Bucaramanga, Santander",
-      }
-    : null;
+  const adaptedStore = adaptStoreForProductModal(selectedProductStore);
 
   // Productos a mostrar según paginación
   const productsPerPage = isMobile
@@ -324,31 +200,7 @@ export function CategoryPage({
   const endIndex = startIndex + productsPerPage;
   const displayedProducts = products.slice(startIndex, endIndex);
 
-  // Generar array de números de página con truncamiento
-  const getPageNumbers = () => {
-    const pages = [];
-
-    // Si hay 7 páginas o menos, mostrar todas
-    if (totalPages <= 7) {
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(i);
-      }
-      return pages;
-    }
-
-    // Mostrar 2 al inicio
-    pages.push(1, 2);
-
-    // Agregar puntos suspensivos
-    pages.push("...");
-
-    // Mostrar 2 al final
-    pages.push(totalPages - 1, totalPages);
-
-    return pages;
-  };
-
-  const pageNumbers = getPageNumbers();
+  const pageNumbers = getPageNumbers(totalPages);
 
   return (
     <div className="category-page">
