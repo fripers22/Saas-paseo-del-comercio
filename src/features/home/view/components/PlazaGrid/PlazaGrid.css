@@ -26,10 +26,18 @@
     z-index: 200 !important;
     isolation: isolate;
     perspective: clamp(1500px, 100vw + 500px, 2500px);
-    /* Mobile: overflow hidden para controlar desbordamientos */
-    overflow: hidden;
+    /* Permitir overflow para 3D transforms en carousel */
+    overflow: visible;
     background-color: transparent;
     box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .plaza-carousel-wrapper {
+        /* Mobile: permitir altura completa */
+        height: clamp(300px, 50vh, 600px) !important;
+        overflow: visible !important;
+    }
 }
 
 
@@ -148,6 +156,10 @@
         height: clamp(137px, min(37.4vw, 41.8vh), 206px);
         transition: all 0.35s ease;
     }
+
+    .carousel-nav {
+        display: none !important;
+    }
 }
 
 /* TAMAÑO PERFECTO: Móviles estándar (375px - 389px) */
@@ -163,6 +175,10 @@
     .plaza-carousel-item {
         width: clamp(120px, min(35vw, 40vh), 180px);
         height: clamp(120px, min(35vw, 40vh), 180px);
+    }
+
+    .carousel-nav {
+        display: none !important;
     }
 }
 
@@ -180,22 +196,30 @@
         width: clamp(132px, min(38.5vw, 44vh), 198px);
         height: clamp(132px, min(38.5vw, 44vh), 198px);
     }
+
+    .carousel-nav {
+        display: none !important;
+    }
 }
 
 /* TAMAÑO MÁXIMO: Móviles grandes 430x932px (430px - 460px) */
 @media (min-width: 430px) and (max-width: 460px) {
     .plaza-carousel-wrapper {
-        padding: clamp(8px, 2vh, 18px) clamp(4px, 1.2vw, 12px);
+        padding: clamp(6px, 1.5vh, 14px) clamp(2px, 0.8vw, 6px);
     }
     
     .plaza-carousel {
-        min-height: calc(clamp(164px, min(45.6vw, 52.8vh), 247px) * 2.8);
+        min-height: calc(clamp(132px, min(38.5vw, 44vh), 198px) * 2.8);
     }
     
     .plaza-carousel-item {
-        width: clamp(164px, min(45.6vw, 52.8vh), 247px);
-        height: clamp(164px, min(45.6vw, 52.8vh), 247px);
-        transition: all 0.45s ease;
+        width: clamp(132px, min(38.5vw, 44vh), 198px);
+        height: clamp(132px, min(38.5vw, 44vh), 198px);
+        transition: all 0.4s ease;
+    }
+
+    .carousel-nav {
+        display: none !important;
     }
 }
 
@@ -213,6 +237,10 @@
         width: clamp(137px, min(38vw, 44vh), 206px);
         height: clamp(137px, min(38vw, 44vh), 206px);
         transition: all 0.45s ease;
+    }
+
+    .carousel-nav {
+        display: none !important;
     }
 }
 

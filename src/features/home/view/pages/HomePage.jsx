@@ -253,6 +253,8 @@ const HomePage = () => {
             justifyContent: "flex-start",
             paddingTop: isMobile ? "20px" : "0px",
             overflow: isMobile ? "auto" : "hidden",
+            overscrollBehavior: isMobile ? "contain" : "auto",
+            WebkitOverflowScrolling: isMobile ? "touch" : "auto",
             boxSizing: "border-box",
             position: "relative",
             animation: isMobile && transitionPhase !== 'idle'
@@ -277,36 +279,16 @@ const HomePage = () => {
 
       {/* Estilos globales */}
       <style global jsx>{`
-        /* Scroll bloqueado en desktop para mantener layout de pantalla completa */
+        /* Scroll bloqueado en todos lados - manejado por .home-plaza-wrapper */
         :global(body.home-page) {
           overflow-x: hidden !important;
           overflow-y: hidden !important;
         }
 
-        /* En móvil, permitir scroll vertical nativo */
+        /* En móvil, scroll manejado por .home-plaza-wrapper */
         @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
           :global(body.home-page) {
-            overflow-y: scroll !important;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255, 255, 255, 0.65) rgba(0, 0, 0, 0.2);
-          }
-
-          :global(body.home-page::-webkit-scrollbar) {
-            width: 6px;
-          }
-
-          :global(body.home-page::-webkit-scrollbar-track) {
-            background: rgba(0, 0, 0, 0.2);
-          }
-
-          :global(body.home-page::-webkit-scrollbar-thumb) {
-            background: rgba(255, 255, 255, 0.65);
-            border-radius: 999px;
-          }
-
-          :global(body.home-page::-webkit-scrollbar-thumb:hover) {
-            background: rgba(255, 255, 255, 0.85);
+            overflow-y: hidden !important;
           }
         }
 
