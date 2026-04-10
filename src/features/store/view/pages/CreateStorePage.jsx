@@ -68,7 +68,7 @@ export function CreateStorePage({ initialData = null }) {
   // ============ Hooks principales ============
   
   // Hook de autenticación
-  const { authUserId, authProvider, isLoaded, firebaseAuthUserId } = useStoreAuth();
+  const { user, authUserId, authProvider, isLoaded, firebaseAuthUserId } = useStoreAuth();
   
   // Hook de inicialización de datos
   const {
@@ -99,6 +99,7 @@ export function CreateStorePage({ initialData = null }) {
   
   // Hook de envío
   const submission = useStoreSubmission({
+    user,
     authUserId,
     authProvider,
     isEditMode,

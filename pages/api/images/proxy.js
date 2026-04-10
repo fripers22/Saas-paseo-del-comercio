@@ -35,6 +35,7 @@ const R2_PUBLIC_CACHE_HEADER = 'public, max-age=31536000, immutable, must-revali
 const LOCAL_CACHE_HEADER = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=300';
 const SHORT_CACHE_HEADER = 'public, max-age=60, s-maxage=300, stale-while-revalidate=30';
 const REMOTE_DOWNLOAD_SLA_MS = Number(process.env.IMAGE_PROXY_DOWNLOAD_SLA_MS || 12000);
+const IMAGE_PROXY_VERBOSE_LOGS = process.env.VERBOSE_LOGS === 'true';
 
 function buildEtag(imageBuffer) {
   const hash = crypto.createHash('sha256').update(imageBuffer).digest('hex').slice(0, 16);
@@ -251,13 +252,22 @@ async function handleRemoteImage(req, urlParam, res) {
       return res.status(403).json({ error: 'URL no permitida para el proveedor de almacenamiento' });
     }
 
-    // Si la URL no tiene parámetros de signed URL (X-Amz-*), generar uno
+    // Si la URL no tiene parámetros de signed URL (X-Amz-*), intentar usar URL pública primero.
     let finalUrl = decodedUrl;
+    let publicCandidateUrl = null;
     
     const hasSignedParams = decodedUrl.includes('X-Amz-Algorithm');
     const isPublicR2 = isPublicR2Url(decodedUrl);
 
     if (!hasSignedParams && !isPublicR2) {
+      const extractedKey = ImageStorage.extractKeyFromUrl
+        ? ImageStorage.extractKeyFromUrl(decodedUrl)
+        : null;
+
+      if (extractedKey && ImageStorage.buildPublicUrl) {
+        publicCandidateUrl = ImageStorage.buildPublicUrl(extractedKey);
+      }
+
       try {
         // Generar signed URL con 6 horas TTL
         finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
@@ -274,7 +284,11 @@ async function handleRemoteImage(req, urlParam, res) {
     let lastError = null;
 
     // Construir lista de URLs a intentar (fallback cascading)
-    const urlsToAttempt = [finalUrl];
+    const urlsToAttempt = [];
+    if (publicCandidateUrl && publicCandidateUrl !== finalUrl) {
+      urlsToAttempt.push(publicCandidateUrl);
+    }
+    urlsToAttempt.push(finalUrl);
     const downgradedUrls = getDowngradedUrls(finalUrl);
     if (downgradedUrls.length > 0) {
       urlsToAttempt.push(...downgradedUrls);
@@ -294,7 +308,7 @@ async function handleRemoteImage(req, urlParam, res) {
 
         // Éxito en descarga
         usedUrl = urlAttempt;
-        if (isDowngrade) {
+        if (isDowngrade && IMAGE_PROXY_VERBOSE_LOGS) {
           console.log(`[IMAGE_PROXY] ✅ Fallback exitoso a ${isDowngrade ? 'resolución inferior' : 'resolución normal'}`);
         }
         break; // Salir del loop de intentos
@@ -306,10 +320,12 @@ async function handleRemoteImage(req, urlParam, res) {
         const isTimeoutError = error?.message?.includes('Timeout');
 
         // Log de intento fallido
-        if (isDowngrade) {
-          console.log(`[IMAGE_PROXY] 🔄 Intentando fallback (${urlsToAttempt[attemptIndex - 1] ? 'degradación' : 'reintento'}): ${statusCode || error?.message}`);
-        } else {
-          console.error(`[IMAGE_PROXY] ❌ Error descargando imagen (intento ${attemptIndex + 1}): ${statusCode || error?.message}`);
+        if (IMAGE_PROXY_VERBOSE_LOGS) {
+          if (isDowngrade) {
+            console.log(`[IMAGE_PROXY] 🔄 Intentando fallback (${urlsToAttempt[attemptIndex - 1] ? 'degradación' : 'reintento'}): ${statusCode || error?.message}`);
+          } else {
+            console.error(`[IMAGE_PROXY] ❌ Error descargando imagen (intento ${attemptIndex + 1}): ${statusCode || error?.message}`);
+          }
         }
 
         // Si hay más URLs para intentar y es un error que justifica fallback, continuar
@@ -326,12 +342,16 @@ async function handleRemoteImage(req, urlParam, res) {
 
     // Si no se descargó la imagen, manejar error
     if (!imageBuffer) {
-      console.error('[IMAGE_PROXY] ❌ Fallo definitivo intentando todas las resoluciones:', lastError?.message || lastError?.statusCode);
+      if (IMAGE_PROXY_VERBOSE_LOGS) {
+        console.error('[IMAGE_PROXY] ❌ Fallo definitivo intentando todas las resoluciones:', lastError?.message || lastError?.statusCode);
+      }
       
       // Si falla, intentar regenerar signed URL y reintentar UNA vez más
       if (!hasSignedParams && !isPublicR2 && lastError?.statusCode !== 404) {
         try {
-          console.log('[IMAGE_PROXY] 🔄 Regenerando Signed URL por fallo...');
+          if (IMAGE_PROXY_VERBOSE_LOGS) {
+            console.log('[IMAGE_PROXY] 🔄 Regenerando Signed URL por fallo...');
+          }
           finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
           
           // Reintentar con la nueva signed URL
@@ -340,10 +360,14 @@ async function handleRemoteImage(req, urlParam, res) {
             REMOTE_DOWNLOAD_SLA_MS,
             `Timeout de descarga excedido (${REMOTE_DOWNLOAD_SLA_MS}ms)`
           );
-          console.log(`[IMAGE_PROXY] ✅ Imagen descargada después de regenerar signed URL`);
+          if (IMAGE_PROXY_VERBOSE_LOGS) {
+            console.log(`[IMAGE_PROXY] ✅ Imagen descargada después de regenerar signed URL`);
+          }
           usedUrl = finalUrl;
         } catch (retryError) {
-          console.error('[IMAGE_PROXY] ❌ Fallo definitivo después de regenerar signed URL:', retryError.message || retryError.statusCode);
+          if (IMAGE_PROXY_VERBOSE_LOGS) {
+            console.error('[IMAGE_PROXY] ❌ Fallo definitivo después de regenerar signed URL:', retryError.message || retryError.statusCode);
+          }
           
           // Retornar placeholder en lugar de error
           const ext = getFileExtension(decodedUrl);

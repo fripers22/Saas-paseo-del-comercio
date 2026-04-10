@@ -10,10 +10,16 @@ import {
 import ImagenTiendaModel from "../../../backend/supabase/models/imagenes/ImagenTienda.model.js";
 import EtiquetaTiendaModel from "../../../backend/supabase/models/etiquetas/EtiquetaTienda.model.js";
 import { createHorario } from "../../../backend/supabase/models/horario/Horario.model.js";
-import { getUsuarioByAuthId } from "../../../backend/supabase/models/usuario/Usuario.model.js";
+import {
+  getUsuarioByAuthId,
+  getUsuarioByClerkId,
+  createUsuario,
+} from "../../../backend/supabase/models/usuario/Usuario.model.js";
+import { getRolByTipo } from "../../../backend/supabase/models/roles/Roles.model.js";
 import { supabaseAdmin } from "../../../backend/supabase/config/supabase.client.config.js";
 import { invalidateStoreCache, invalidateStoreProductsCache } from "../../../backend/node-cache/dataCache.js";
 import { invalidateImages } from "../../../backend/cache/imageStorageCache.js";
+import { getAuth } from "@clerk/nextjs/server";
 
 // Configurar límite de body a 10MB
 export const config = {
@@ -228,17 +234,61 @@ export default async function handler(req, res) {
       });
     }
 
-    const usuario = await getUsuarioByAuthId({
-      clerkUserId,
-      firebaseUserId,
-      authUserId,
-      authProvider,
+    const { userId: sessionClerkUserId } = getAuth(req);
+
+    // Preferir la sesión real de Clerk para evitar depender de IDs stale del frontend.
+    const resolvedClerkUserId = sessionClerkUserId
+      || clerkUserId
+      || (authProvider === 'clerk' ? authUserId : null);
+    const resolvedFirebaseUserId = firebaseUserId
+      || (authProvider === 'firebase' ? authUserId : null);
+    const resolvedAuthProvider = resolvedClerkUserId
+      ? 'clerk'
+      : resolvedFirebaseUserId
+        ? 'firebase'
+        : authProvider;
+    const resolvedAuthUserId = resolvedClerkUserId || resolvedFirebaseUserId || authUserId;
+
+    let usuario = await getUsuarioByAuthId({
+      clerkUserId: resolvedClerkUserId,
+      firebaseUserId: resolvedFirebaseUserId,
+      authUserId: resolvedAuthUserId,
+      authProvider: resolvedAuthProvider,
     });
+
+    // Auto-sincronización mínima para usuarios Clerk que aún no existen en tabla usuario.
+    if (!usuario && resolvedClerkUserId) {
+      const rolCliente = await getRolByTipo('cliente');
+      if (!rolCliente) {
+        return res.status(500).json({
+          success: false,
+          error: "Error de configuración: rol cliente no encontrado",
+        });
+      }
+
+      try {
+        usuario = await createUsuario({
+          clerk_user_id: resolvedClerkUserId,
+          nombre_completo: '',
+          email: '',
+          telefono: '',
+          roles_id: rolCliente.id,
+          fecha_registro: new Date().toISOString(),
+          ultimo_login: new Date().toISOString(),
+          perfil_publico: true,
+          estado_usuario: 'activo',
+        });
+      } catch (createError) {
+        // Si hubo condición de carrera y se creó justo antes, intentar recuperarlo.
+        console.warn('⚠️ No se pudo crear usuario automáticamente en crear tienda:', createError?.message || createError);
+        usuario = await getUsuarioByClerkId(resolvedClerkUserId);
+      }
+    }
 
     if (!usuario) {
       return res.status(404).json({
         success: false,
-        error: "Usuario no encontrado. Por favor, sincroniza tu cuenta.",
+        error: "Usuario no encontrado. Cierra sesión, vuelve a iniciar y reintenta.",
       });
     }
 

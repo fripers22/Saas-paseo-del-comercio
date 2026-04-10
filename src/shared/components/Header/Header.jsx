@@ -31,6 +31,7 @@ export function Header({ onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hasStore, setHasStore] = useState(null); // null = no verificado, true = tiene tienda, false = no tiene
   const [checkingStore, setCheckingStore] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
   const { isSignedIn, isLoaded, user } = useUser();
   const { signOut } = useClerk();
   const router = useRouter();
@@ -149,6 +150,29 @@ useEffect(() => {
     checkUserStore();
   }, [isLoaded, isSignedIn, user]);
 
+  // Verificar si el usuario actual es administrador
+  useEffect(() => {
+    const checkAdminRole = async () => {
+      if (!isLoaded || !isSignedIn) {
+        setIsAdmin(false);
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/usuarios/is-admin', {
+          method: 'GET',
+          credentials: 'include',
+        });
+        const result = await response.json();
+        setIsAdmin(Boolean(result?.success && result?.isAdmin));
+      } catch {
+        setIsAdmin(false);
+      }
+    };
+
+    checkAdminRole();
+  }, [isLoaded, isSignedIn]);
+
 const handleSearch = (e) => {
   e.preventDefault();
   if (searchQuery.trim()) {
@@ -213,15 +237,39 @@ setSearchHistory(updated);
     }
   };
 
-  const handleLoginClick = () => {
+  const navigateWithTransition = (targetUrl) => {
+    const normalizedTarget = String(targetUrl || '/login').replace(/^\/+/g, '/');
+
+    try {
+      if (typeof window !== 'undefined') {
+        const hasEntrepreneurIntent = normalizedTarget.includes('entrepreneur=1')
+          || normalizedTarget.includes('redirect_url=/dashboard');
+        if (hasEntrepreneurIntent) {
+          window.sessionStorage.setItem('postLoginEntrepreneurIntent', '1');
+        }
+      }
+    } catch {
+      // Ignorar errores de storage en navegación.
+    }
+
     if (onNavigate) {
       onNavigate();
       setTimeout(() => {
-        window.location.href = '/login';
+        window.location.href = normalizedTarget;
       }, 150);
     } else {
-      navigate('/login');
+      navigate(normalizedTarget);
     }
+  };
+
+  const handleLoginClick = () => {
+    const redirectTarget = '/login?redirect_url=/dashboard&entrepreneur=1';
+    navigateWithTransition(redirectTarget);
+  };
+
+  const handleEntrepreneurClick = () => {
+    const redirectTarget = '/login?redirect_url=/dashboard&entrepreneur=1';
+    navigateWithTransition(redirectTarget);
   };
 
   const handleRegisterClick = () => {
@@ -253,6 +301,11 @@ setSearchHistory(updated);
     
     // SIEMPRE usar window.location.href para navegación directa
     window.location.href = '/crear-tienda';
+  };
+
+  const handleAdminVerificationPanel = () => {
+    setMenuOpen(false);
+    window.location.href = '/admin/verificacion-emprendimientos';
   };
 
   const handleLogout = async () => {
@@ -521,6 +574,17 @@ setSearchHistory(updated);
             </button>
           )}
 
+          {/* Panel de Verificación - Solo administradores */}
+          {isSignedIn && isAdmin && (
+            <button
+              className="create-store-btn"
+              onClick={handleAdminVerificationPanel}
+              title="Panel de verificación legal"
+            >
+              <span>Panel Verificaciones</span>
+            </button>
+          )}
+
           {/* Botón de cambio de tema */}
           <button 
             className="theme-toggle-btn" 
@@ -564,7 +628,7 @@ setSearchHistory(updated);
         <span>Iniciar Sesión</span>
       </button>
 
-      <button className="auth-btn auth-btn--register" onClick={handleLoginClick}>
+      <button className="auth-btn auth-btn--register" onClick={handleEntrepreneurClick}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
           <circle cx="9" cy="7" r="4"/>
@@ -675,7 +739,7 @@ setSearchHistory(updated);
               </div>
 
               <div className="mobile-menu-item">
-                <button className="mobile-menu-auth-btn mobile-menu-auth-btn--register" onClick={handleLoginClick}>
+                <button className="mobile-menu-auth-btn mobile-menu-auth-btn--register" onClick={handleEntrepreneurClick}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                     <circle cx="9" cy="7" r="4"/>
@@ -755,6 +819,22 @@ setSearchHistory(updated);
                   <rect x="3" y="14" width="7" height="7"/>
                 </svg>
                 <span>Panel de Administración (Tienda)</span>
+              </button>
+            </div>
+          )}
+
+          {/* Panel de Verificación Legal - Solo en móvil si es admin */}
+          {isSignedIn && isAdmin && (
+            <div className="mobile-menu-item mobile-menu-item--lowered">
+              <button
+                className="mobile-menu-admin-panel-btn"
+                onClick={handleAdminVerificationPanel}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 12l2 2 4-4"/>
+                  <path d="M21 12c.55 0 1-.45 1-1V9c0-.55-.45-1-1-1h-1.26a8 8 0 0 0-1.2-2.89l.9-.9a1 1 0 0 0 0-1.41l-1.41-1.41a1 1 0 0 0-1.41 0l-.9.9A8 8 0 0 0 13 2.26V1c0-.55-.45-1-1-1h-2c-.55 0-1 .45-1 1v1.26a8 8 0 0 0-2.89 1.2l-.9-.9a1 1 0 0 0-1.41 0L2.39 2.98a1 1 0 0 0 0 1.41l.9.9A8 8 0 0 0 2.26 8H1c-.55 0-1 .45-1 1v2c0 .55.45 1 1 1h1.26a8 8 0 0 0 1.2 2.89l-.9.9a1 1 0 0 0 0 1.41l1.41 1.41a1 1 0 0 0 1.41 0l.9-.9A8 8 0 0 0 9 21.74V23c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-1.26a8 8 0 0 0 2.89-1.2l.9.9a1 1 0 0 0 1.41 0l1.41-1.41a1 1 0 0 0 0-1.41l-.9-.9A8 8 0 0 0 21.74 13H23c.55 0 1-.45 1-1v-2c0-.55-.45-1-1-1h-1.26"/>
+                </svg>
+                <span>Panel Verificaciones</span>
               </button>
             </div>
           )}
