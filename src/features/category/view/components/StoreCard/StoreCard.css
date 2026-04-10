@@ -193,6 +193,23 @@
   max-width: 100%;
 }
 
+/* En responsive, el nombre de tienda va en una sola línea */
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
+  .store-name {
+    display: block !important;
+    width: 100%;
+    max-width: 100%;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    -webkit-line-clamp: unset !important;
+    -webkit-box-orient: unset !important;
+    word-break: normal !important;
+    line-height: 1.2 !important;
+    letter-spacing: 1.25px !important;
+  }
+}
+
 /* ===== RESPONSIVE - Móvil pequeño (< 400px) ===== */
 @media (max-width: 399px) {
   .store-name {
