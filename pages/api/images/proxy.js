@@ -37,6 +37,7 @@ const R2_PUBLIC_CACHE_HEADER = 'public, max-age=31536000, immutable, must-revali
 const LOCAL_CACHE_HEADER = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=300';
 const SHORT_CACHE_HEADER = 'public, max-age=60, s-maxage=300, stale-while-revalidate=30';
 const REMOTE_DOWNLOAD_SLA_MS = Number(process.env.IMAGE_PROXY_DOWNLOAD_SLA_MS || 12000);
+const IMAGE_PROXY_VERBOSE_LOGS = process.env.VERBOSE_LOGS === 'true';
 
 function buildEtag(imageBuffer) {
   const hash = crypto.createHash('sha256').update(imageBuffer).digest('hex').slice(0, 16);
@@ -316,13 +317,23 @@ async function handleRemoteImage(req, urlParam, res) {
       return res.status(200).send(cachedImage);
     }
 
-    // ===== DESCARGA CON FALLBACK =====
+    // ===== PREPARAR URLs PARA FALLBACK =====
     let finalUrl = decodedUrl;
+    let publicCandidateUrl = null;
+    
     const hasSignedParams = CacheKeyBuilder.isSignedUrl(decodedUrl);
     const isPublicR2 = CacheKeyBuilder.isPublicR2Url(decodedUrl);
 
     // Generar signed URL si necesario
     if (!hasSignedParams && !isPublicR2) {
+      const extractedKey = ImageStorage.extractKeyFromUrl
+        ? ImageStorage.extractKeyFromUrl(decodedUrl)
+        : null;
+
+      if (extractedKey && ImageStorage.buildPublicUrl) {
+        publicCandidateUrl = ImageStorage.buildPublicUrl(extractedKey);
+      }
+
       try {
         finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
       } catch (signError) {
@@ -330,16 +341,26 @@ async function handleRemoteImage(req, urlParam, res) {
       }
     }
 
-    // Construir URLs de fallback (thumb → medium → original)
-    const urlsToAttempt = [finalUrl, ...getDowngradedUrls(finalUrl)];
-    
+    // Construir lista de URLs a intentar (fallback cascading)
+    const urlsToAttempt = [];
+    if (publicCandidateUrl && publicCandidateUrl !== finalUrl) {
+      urlsToAttempt.push(publicCandidateUrl);
+    }
+    urlsToAttempt.push(finalUrl);
+    const downgradedUrls = getDowngradedUrls(finalUrl);
+    if (downgradedUrls.length > 0) {
+      urlsToAttempt.push(...downgradedUrls);
+    }
+
     let imageBuffer;
     let usedUrl = finalUrl;
     let lastError = null;
 
-    // Intentar descargas en cascada
-    for (let i = 0; i < urlsToAttempt.length; i++) {
-      const urlAttempt = urlsToAttempt[i];
+    // Intentar descargar con fallback automático
+    for (let attemptIndex = 0; attemptIndex < urlsToAttempt.length; attemptIndex++) {
+      const urlAttempt = urlsToAttempt[attemptIndex];
+      const isDowngrade = attemptIndex > 0;
+
       try {
         imageBuffer = await withTimeout(
           ImageStorage.downloadImage(urlAttempt),
@@ -347,27 +368,79 @@ async function handleRemoteImage(req, urlParam, res) {
           `Timeout ${REMOTE_DOWNLOAD_SLA_MS}ms`
         );
         usedUrl = urlAttempt;
-        if (i > 0) console.log(`[IMAGE_PROXY] Fallback exitoso: ${urlAttempt.substring(0, 60)}...`);
+        if (isDowngrade && IMAGE_PROXY_VERBOSE_LOGS) {
+          console.log(`[IMAGE_PROXY] ✅ Fallback exitoso a ${isDowngrade ? 'resolución inferior' : 'resolución normal'}`);
+        }
         break;
       } catch (error) {
         lastError = error;
-        console.warn(`[IMAGE_PROXY] Intento ${i + 1} falló:`, error.message);
+        const statusCode = error?.statusCode;
+        const isClientError = statusCode === 403 || statusCode === 404;
+        const isTimeoutError = error?.message?.includes('Timeout');
+
+        if (IMAGE_PROXY_VERBOSE_LOGS) {
+          if (isDowngrade) {
+            console.log(`[IMAGE_PROXY] 🔄 Intentando fallback: ${statusCode || error?.message}`);
+          } else {
+            console.error(`[IMAGE_PROXY] ❌ Error descargando imagen (intento ${attemptIndex + 1}): ${statusCode || error?.message}`);
+          }
+        }
+
+        const shouldRetryWithDowngrade = (isClientError || isTimeoutError) && attemptIndex < urlsToAttempt.length - 1;
+        
+        if (!shouldRetryWithDowngrade) {
+          break;
+        }
       }
     }
 
-    // Manejo de fallos
+    // Manejo de fallos definitivos
     if (!imageBuffer) {
-      console.error('[IMAGE_PROXY] Todos los intentos fallaron');
-      const ext = getFileExtension(decodedUrl);
-      const fallbackHeaders = ResponseBuilder.headers(
-        getMimeType(ext),
-        ImageStorage.createPlaceholder(),
-        SHORT_CACHE_HEADER
-      );
-      fallbackHeaders['X-Error'] = 'Storage unavailable';
+      if (IMAGE_PROXY_VERBOSE_LOGS) {
+        console.error('[IMAGE_PROXY] ❌ Fallo definitivo:', lastError?.message || lastError?.statusCode);
+      }
       
-      ResponseBuilder.applyToResponse(res, ResponseBuilder.withCors(fallbackHeaders));
-      return res.status(200).send(ImageStorage.createPlaceholder());
+      // Intentar regenerar signed URL si corresponde
+      if (!hasSignedParams && !isPublicR2 && lastError?.statusCode !== 404) {
+        try {
+          if (IMAGE_PROXY_VERBOSE_LOGS) {
+            console.log('[IMAGE_PROXY] 🔄 Regenerando Signed URL...');
+          }
+          finalUrl = await ImageStorage.getSignedUrl(decodedUrl, 21600);
+          
+          imageBuffer = await withTimeout(
+            ImageStorage.downloadImage(finalUrl),
+            REMOTE_DOWNLOAD_SLA_MS,
+            `Timeout ${REMOTE_DOWNLOAD_SLA_MS}ms`
+          );
+          
+          if (IMAGE_PROXY_VERBOSE_LOGS) {
+            console.log(`[IMAGE_PROXY] ✅ Recuperado tras regenerar signed URL`);
+          }
+          usedUrl = finalUrl;
+        } catch (retryError) {
+          if (IMAGE_PROXY_VERBOSE_LOGS) {
+            console.error('[IMAGE_PROXY] ❌ Fallo tras regenerar:', retryError.message);
+          }
+          // Fallback a placeholder
+          const ext = getFileExtension(decodedUrl);
+          res.setHeader('Content-Type', getMimeType(ext));
+          res.setHeader('Cache-Control', SHORT_CACHE_HEADER);
+          res.setHeader('X-Error', 'Storage temporarily unavailable');
+          res.setHeader('X-Image-Fallback-Reason', lastError?.statusCode === 404 ? 'NotFound' : 'Unavailable');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          return res.status(200).send(ImageStorage.createPlaceholder());
+        }
+      } else {
+        // No se puede regenerar, devolver placeholder
+        const ext = getFileExtension(decodedUrl);
+        res.setHeader('Content-Type', getMimeType(ext));
+        res.setHeader('Cache-Control', SHORT_CACHE_HEADER);
+        res.setHeader('X-Error', 'Storage temporarily unavailable');
+        res.setHeader('X-Image-Fallback-Reason', lastError?.statusCode === 404 ? 'NotFound' : 'Unavailable');
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        return res.status(200).send(ImageStorage.createPlaceholder());
+      }
     }
 
     // ===== RESPUESTA EXITOSA =====
@@ -394,7 +467,7 @@ async function handleRemoteImage(req, urlParam, res) {
     }
 
     ResponseBuilder.applyToResponse(res, ResponseBuilder.withCors(headers));
-    console.log(`[IMAGE_PROXY] Cache MISS (guardado): ${decodedUrl.substring(0, 80)}...`);
+    console.log(`[IMAGE_PROXY] Cache MISS: ${decodedUrl.substring(0, 80)}...`);
     return res.status(200).send(imageBuffer);
 
   } catch (error) {

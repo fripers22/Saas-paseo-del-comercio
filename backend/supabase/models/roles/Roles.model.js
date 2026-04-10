@@ -84,7 +84,7 @@ export async function getRolById(id) {
       .from(TABLE_NAME)
       .select('*')
       .eq(ROLES_COLUMNS.ID, id)
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
     return data;
@@ -103,7 +103,7 @@ export async function getRolByTipo(tipo) {
       .from(TABLE_NAME)
       .select('*')
       .eq(ROLES_COLUMNS.ROL, tipo)
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
     return data;
