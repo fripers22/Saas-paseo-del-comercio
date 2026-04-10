@@ -26,6 +26,41 @@ export const useStoreSubmission = ({
   navigate
 }) => {
 
+  const checkLegalVerificationAccess = useCallback(async () => {
+    try {
+      const response = await fetch('/api/usuarios/legal-verification/my', {
+        method: 'GET',
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        return { canCreate: true };
+      }
+
+      const result = await response.json();
+      const isAdmin = Boolean(result?.data?.is_admin);
+      const isInEntrepreneurFlow = Boolean(result?.data?.is_in_entrepreneur_flow);
+      const canAccess = Boolean(result?.data?.can_access_entrepreneur_features);
+      const status = result?.data?.estado_verificacion || 'sin_solicitud';
+
+      if (isAdmin) {
+        return { canCreate: true };
+      }
+
+      if (isInEntrepreneurFlow && !canAccess && status !== 'aprobado') {
+        return {
+          canCreate: false,
+          message: 'Tu solicitud legal está en revisión. Podrás crear tienda cuando sea aprobada.',
+        };
+      }
+
+      return { canCreate: true };
+    } catch {
+      // Si falla la validación de UI, el backend seguirá imponiendo la regla.
+      return { canCreate: true };
+    }
+  }, []);
+
   const syncAuthenticatedUser = useCallback(async () => {
     if (!authUserId || authProvider !== 'clerk') {
       return { success: true };
@@ -196,6 +231,15 @@ export const useStoreSubmission = ({
     }
 
     try {
+      if (!isEditMode) {
+        const legalCheck = await checkLegalVerificationAccess();
+        if (!legalCheck.canCreate) {
+          modals?.setShowVerificationRequiredModal(true);
+          setLoading(false);
+          return;
+        }
+      }
+
       await syncAuthenticatedUser();
 
       const businessDaysData = businessDaysHook.businessDays.map(day => ({
@@ -251,6 +295,8 @@ export const useStoreSubmission = ({
       if (result.success) {
         touchImageUrlsFromData(storeDataToSave, result);
         modals?.setShowSuccessModal(true);
+      } else if (result.errorType === 'VERIFICATION_REQUIRED') {
+        modals?.setShowVerificationRequiredModal(true);
       } else if (result.errorType === 'DUPLICATE_STORE') {
         modals?.setShowDuplicateModal(true);
       } else if (result.errorType === 'STORE_LIMIT_REACHED') {
@@ -265,7 +311,7 @@ export const useStoreSubmission = ({
     } finally {
       setLoading(false);
     }
-  }, [authUserId, authProvider, isEditMode, storeId, toast, modals, navigate, updateTiendaWithRelations, syncAuthenticatedUser]);
+  }, [authUserId, authProvider, isEditMode, storeId, toast, modals, navigate, updateTiendaWithRelations, syncAuthenticatedUser, checkLegalVerificationAccess]);
 
   // Reemplazar tienda
   const replaceStore = useCallback(async (storeData, tagsHook, businessDaysHook, fileUploadHook, setLoading) => {
