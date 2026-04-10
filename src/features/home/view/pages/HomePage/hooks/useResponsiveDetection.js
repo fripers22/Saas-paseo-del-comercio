@@ -58,9 +58,9 @@ export const useResponsiveDetection = () => {
       setIs412x915(isSpecific412x915);
 
       if (mobile) {
-        setBackgroundImage("/assets/ImagesBackgroundHome/interior-mobile.avif");
+        setBackgroundImage("/assets/ImagesBackgroundHome/interior-mobile.png");
       } else {
-        setBackgroundImage("/assets/ImagesBackgroundHome/interior.avif");
+        setBackgroundImage("/assets/ImagesBackgroundHome/interior.png");
       }
     };
 
