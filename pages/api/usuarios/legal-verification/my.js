@@ -21,12 +21,15 @@ export default async function handler(req, res) {
     const verificacion = await LegalVerificationModel.getByUsuarioId(usuario.id);
     const rolInfo = usuario.roles_id ? await RolesModel.getRolById(usuario.roles_id) : null;
 
+    const isAdmin = usuario.roles_id === ROLES_IDS.ADMIN;
     const isEntrepreneur = usuario.roles_id === ROLES_IDS.EMPRENDEDOR;
     const hasVerificationRequest = Boolean(verificacion);
     const estado = verificacion?.estado_verificacion || 'sin_solicitud';
-    const isInEntrepreneurFlow = isEntrepreneur || hasVerificationRequest;
+    const isInEntrepreneurFlow = !isAdmin && (isEntrepreneur || hasVerificationRequest);
 
-    const canAccessEntrepreneurFeatures = !isInEntrepreneurFlow || estado === LegalVerificationModel.STATUS.APROBADO;
+    const canAccessEntrepreneurFeatures = isAdmin
+      || !isInEntrepreneurFlow
+      || estado === LegalVerificationModel.STATUS.APROBADO;
 
     return res.status(200).json({
       success: true,
@@ -35,6 +38,7 @@ export default async function handler(req, res) {
         clerk_user_id: clerkUserId,
         roles_id: usuario.roles_id,
         rol: rolInfo?.rol || 'cliente',
+        is_admin: isAdmin,
         is_entrepreneur: isEntrepreneur,
         is_in_entrepreneur_flow: isInEntrepreneurFlow,
         estado_verificacion: estado,

@@ -15,7 +15,8 @@ import {
   getUsuarioByClerkId,
   createUsuario,
 } from "../../../backend/supabase/models/usuario/Usuario.model.js";
-import { getRolByTipo } from "../../../backend/supabase/models/roles/Roles.model.js";
+import LegalVerificationModel from "../../../backend/supabase/models/usuario/LegalVerification.model.js";
+import { getRolByTipo, ROLES_IDS } from "../../../backend/supabase/models/roles/Roles.model.js";
 import { supabaseAdmin } from "../../../backend/supabase/config/supabase.client.config.js";
 import { invalidateStoreCache, invalidateStoreProductsCache } from "../../../backend/node-cache/dataCache.js";
 import { invalidateImages } from "../../../backend/cache/imageStorageCache.js";
@@ -292,7 +293,26 @@ export default async function handler(req, res) {
       });
     }
 
-    // 8. Verificar límite de tiendas (máximo 1 tienda por usuario)
+    // 8. Bloqueo temporal: no permitir crear tienda hasta aprobación legal (excepto admin)
+    const isAdmin = usuario.roles_id === ROLES_IDS.ADMIN;
+    if (!isAdmin) {
+      const verificacion = await LegalVerificationModel.getByUsuarioId(usuario.id);
+      const estadoVerificacion = verificacion?.estado_verificacion || 'sin_solicitud';
+      const hasVerificationRequest = Boolean(verificacion);
+      const isEntrepreneurFlow = usuario.roles_id === ROLES_IDS.EMPRENDEDOR || hasVerificationRequest;
+
+      if (isEntrepreneurFlow && estadoVerificacion !== LegalVerificationModel.STATUS.APROBADO) {
+        return res.status(403).json({
+          success: false,
+          errorType: 'VERIFICATION_REQUIRED',
+          error: 'Tu solicitud legal aún no ha sido aprobada',
+          message: 'Para crear tienda debes esperar la aprobación de tu verificación legal.',
+          verificationStatus: estadoVerificacion,
+        });
+      }
+    }
+
+    // 9. Verificar límite de tiendas (máximo 1 tienda por usuario)
     const tiendasCount = await countStoresByPropietario(usuario.id);
 
     if (tiendasCount >= 1) {
@@ -309,13 +329,13 @@ export default async function handler(req, res) {
 
     // ========== CREAR TIENDA CON TRANSACCIÓN ==========
 
-    // 9. Preparar datos de tienda
+    // 10. Preparar datos de tienda
     const tiendaData = {
       ...tienda,
       id_propietario: usuario.id,
     };
 
-    // 10. Crear la tienda principal
+    // 11. Crear la tienda principal
     tiendaCreada = await createStore(tiendaData);
     const tiendaId = tiendaCreada.id;
 

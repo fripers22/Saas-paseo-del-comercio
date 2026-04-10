@@ -768,7 +768,8 @@ export const createTiendaWithRelations = async (formData, userId, authProvider =
     if (!response.ok) {
       // Si hay un error específico, devolverlo tal cual sin lanzar excepción
       if (result.errorType === 'DUPLICATE_STORE' || 
-          result.errorType === 'STORE_LIMIT_REACHED') {
+          result.errorType === 'STORE_LIMIT_REACHED' ||
+          result.errorType === 'VERIFICATION_REQUIRED') {
         return result;
       }
       

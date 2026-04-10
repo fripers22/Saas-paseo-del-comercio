@@ -39,6 +39,7 @@ const STORE_FORM_TABS = [
 ];
 
 const DESKTOP_TAB_BREAKPOINT = 1024;
+const DEFAULT_MAP_ADDRESS = 'Bucaramanga, Santander, Colombia';
 
 const ERROR_FIELD_TAB_MAP = {
   name: 'info_tags',
@@ -397,20 +398,34 @@ export function CreateStorePage({ initialData = null }) {
   // ============ Funciones del componente ============
   
   const toggleLocation = () => {
-    setStoreData(prev => ({
-      ...prev,
-      location: { ...prev.location, enabled: !prev.location.enabled }
-    }));
+    setStoreData(prev => {
+      const willEnable = !prev.location.enabled;
+      const fallbackAddress = (prev.location.address || addressInput || DEFAULT_MAP_ADDRESS).trim();
+
+      return {
+        ...prev,
+        location: {
+          ...prev.location,
+          enabled: willEnable,
+          address: willEnable ? fallbackAddress : prev.location.address,
+        }
+      };
+    });
+
+    if (!addressInput.trim()) {
+      setAddressInput(DEFAULT_MAP_ADDRESS);
+    }
   };
 
   const searchLocation = () => {
+    const nextAddress = (addressInput || DEFAULT_MAP_ADDRESS).trim() || DEFAULT_MAP_ADDRESS;
     if (!addressInput.trim()) {
-      submission.toast?.warning('Por favor ingresa una dirección para buscar', 5000);
-      return;
+      setAddressInput(nextAddress);
     }
+
     setStoreData(prev => ({
       ...prev,
-      location: { ...prev.location, address: addressInput }
+      location: { ...prev.location, address: nextAddress }
     }));
   };
 
@@ -822,6 +837,18 @@ export function CreateStorePage({ initialData = null }) {
           confirmText="Ir a Mi Tienda"
           onConfirm={() => { modals.closeLimitModal(); navigate('/dashboard'); }}
           type="info"
+        />
+
+        <ConfirmModal
+          isOpen={modals.showVerificationRequiredModal}
+          onClose={modals.closeVerificationRequiredModal}
+          title="⏳ Verificación Legal en Proceso"
+          message="Tu solicitud legal aún no está aprobada. Para crear tienda debes esperar aprobación y revisar tu estado en verificación."
+          confirmText="Ir a Verificación"
+          cancelText="Cerrar"
+          onConfirm={() => { modals.closeVerificationRequiredModal(); navigate('/verificacion-emprendimiento'); }}
+          onCancel={modals.closeVerificationRequiredModal}
+          type="warning"
         />
 
         <ErrorModal
