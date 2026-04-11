@@ -16,7 +16,6 @@ import {
  * Hook para manejar el envío de datos de la tienda
  */
 export const useStoreSubmission = ({ 
-  user,
   authUserId, 
   authProvider, 
   isEditMode, 
@@ -25,32 +24,6 @@ export const useStoreSubmission = ({
   toast,
   navigate
 }) => {
-
-  const syncAuthenticatedUser = useCallback(async () => {
-    if (!authUserId || authProvider !== 'clerk') {
-      return { success: true };
-    }
-
-    const payload = {
-      nombre_completo: user?.fullName || user?.firstName || '',
-      email: user?.primaryEmailAddress?.emailAddress || '',
-      telefono: user?.primaryPhoneNumber?.phoneNumber || '',
-    };
-
-    const response = await fetch('/api/usuarios/sync', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify(payload),
-    });
-
-    const result = await response.json();
-    if (!response.ok || !result?.success) {
-      throw new Error(result?.message || result?.error || 'No se pudo sincronizar tu cuenta');
-    }
-
-    return result;
-  }, [authUserId, authProvider, user]);
 
   // Función para verificar si son datos de ejemplo
   const isExampleData = useCallback((storeData, tagsHook, businessDaysHook) => {
@@ -196,8 +169,6 @@ export const useStoreSubmission = ({
     }
 
     try {
-      await syncAuthenticatedUser();
-
       const businessDaysData = businessDaysHook.businessDays.map(day => ({
         id: day.id,
         label: day.label,
@@ -265,7 +236,7 @@ export const useStoreSubmission = ({
     } finally {
       setLoading(false);
     }
-  }, [authUserId, authProvider, isEditMode, storeId, toast, modals, navigate, updateTiendaWithRelations, syncAuthenticatedUser]);
+  }, [authUserId, authProvider, isEditMode, storeId, toast, modals, navigate, updateTiendaWithRelations]);
 
   // Reemplazar tienda
   const replaceStore = useCallback(async (storeData, tagsHook, businessDaysHook, fileUploadHook, setLoading) => {
