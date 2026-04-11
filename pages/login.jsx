@@ -11,131 +11,17 @@ export default function Login() {
   const { isDark } = useTheme();
   const hasRedirected = useRef(false);
 
-  const getReturnToLoginUrl = () => {
-    if (typeof window !== 'undefined') {
-      return `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    }
-
-    const redirectFromQuery = Array.isArray(router.query.redirect_url)
-      ? router.query.redirect_url[0]
-      : router.query.redirect_url;
-    const entrepreneurFromQuery = Array.isArray(router.query.entrepreneur)
-      ? router.query.entrepreneur[0]
-      : router.query.entrepreneur;
-
-    const params = new URLSearchParams();
-    if (redirectFromQuery) params.set('redirect_url', String(redirectFromQuery));
-    if (entrepreneurFromQuery) params.set('entrepreneur', String(entrepreneurFromQuery));
-
-    const query = params.toString();
-    return query ? `/login?${query}` : '/login';
-  };
-
-  const normalizeRedirectPath = (redirectValue) => {
-    if (!redirectValue || typeof redirectValue !== 'string') return '/';
-
-    try {
-      if (redirectValue.startsWith('/')) {
-        return redirectValue;
-      }
-
-      const parsed = new URL(redirectValue);
-      return `${parsed.pathname || '/'}${parsed.search || ''}`;
-    } catch {
-      return '/';
-    }
-  };
-
-  const isEntrepreneurIntentRoute = (path) => {
-    const normalizedPath = String(path || '').toLowerCase();
-    return normalizedPath.startsWith('/dashboard') || normalizedPath.startsWith('/crear-tienda');
-  };
-
   useEffect(() => {
-    if (!router.isReady) return;
-
     // Solo ejecutar la redirección una vez
     if (isLoaded && isSignedIn && !hasRedirected.current) {
       hasRedirected.current = true;
-
-      const runRedirect = async () => {
-        const queryRedirectFromLocation = typeof window !== 'undefined'
-          ? new URLSearchParams(window.location.search).get('redirect_url')
-          : null;
-        const queryEntrepreneurFromLocation = typeof window !== 'undefined'
-          ? new URLSearchParams(window.location.search).get('entrepreneur')
-          : null;
-        const hashParams = typeof window !== 'undefined' && window.location.hash
-          ? new URLSearchParams(window.location.hash.replace(/^#\/?\??/, ''))
-          : null;
-        const queryRedirectFromHash = hashParams?.get('redirect_url') || null;
-        const queryEntrepreneurFromHash = hashParams?.get('entrepreneur') || null;
-        const entrepreneurIntentFromStorage = typeof window !== 'undefined'
-          ? window.sessionStorage.getItem('postLoginEntrepreneurIntent') === '1'
-          : false;
-
-        const requestedPath = normalizeRedirectPath(
-          Array.isArray(router.query.redirect_url)
-            ? router.query.redirect_url[0]
-            : (router.query.redirect_url || queryRedirectFromLocation || queryRedirectFromHash)
-        );
-        const entrepreneurIntent = isEntrepreneurIntentRoute(requestedPath)
-          || router.query.entrepreneur === '1'
-          || queryEntrepreneurFromLocation === '1'
-          || queryEntrepreneurFromHash === '1'
-          || entrepreneurIntentFromStorage;
-
-        try {
-          const res = await fetch('/api/usuarios/legal-verification/my', {
-            method: 'GET',
-            credentials: 'include',
-          });
-
-          const data = await res.json();
-          const status = data?.data?.estado_verificacion;
-          const isEntrepreneur = Boolean(data?.data?.is_entrepreneur);
-          const canAccess = Boolean(data?.data?.can_access_entrepreneur_features);
-          const isInEntrepreneurFlow = Boolean(data?.data?.is_in_entrepreneur_flow);
-
-          if ((isEntrepreneur || isInEntrepreneurFlow) && !canAccess && status !== 'aprobado') {
-            if (typeof window !== 'undefined') {
-              window.sessionStorage.removeItem('postLoginEntrepreneurIntent');
-            }
-            router.replace('/verificacion-emprendimiento');
-            return;
-          }
-
-          if (entrepreneurIntent && status !== 'aprobado') {
-            if (typeof window !== 'undefined') {
-              window.sessionStorage.removeItem('postLoginEntrepreneurIntent');
-            }
-            router.replace('/verificacion-emprendimiento');
-            return;
-          }
-        } catch {
-          // Si hay intención de emprendedor, preferimos enviar al formulario
-          // incluso cuando la consulta de estado falle temporalmente.
-          if (entrepreneurIntent) {
-            if (typeof window !== 'undefined') {
-              window.sessionStorage.removeItem('postLoginEntrepreneurIntent');
-            }
-            router.replace('/verificacion-emprendimiento');
-            return;
-          }
-        }
-
-        // Si hay redirect_url en query params, usar esa. Si no, redirigir a home.
-        const redirectUrl = requestedPath;
-        if (typeof window !== 'undefined') {
-          window.sessionStorage.removeItem('postLoginEntrepreneurIntent');
-        }
-        // Usar replace para evitar que el usuario pueda volver atrás al login
-        router.replace(redirectUrl);
-      };
-
-      runRedirect();
+      // Si hay redirect_url en query params, usar esa
+      // Si no, redirigir a home
+      const redirectUrl = router.query.redirect_url || "/";
+      // Usar replace para evitar que el usuario pueda volver atrás al login
+      router.replace(redirectUrl);
     }
-  }, [isLoaded, isSignedIn, router, router.isReady]);
+  }, [isLoaded, isSignedIn, router]);
   
   // No mostrar nada mientras carga o si ya está logueado (evitar parpadeo)
   if (!isLoaded || isSignedIn) {
@@ -161,8 +47,6 @@ export default function Login() {
               <div className="rotating-border-inner">
                 <SignIn
                   routing="hash"
-                  forceRedirectUrl={getReturnToLoginUrl()}
-                  fallbackRedirectUrl={getReturnToLoginUrl()}
                   localization={esES}
                   appearance={{
                     variables: {

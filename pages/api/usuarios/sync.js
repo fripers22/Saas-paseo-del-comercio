@@ -138,10 +138,6 @@ async function handleGetUser(clerkUserId, res) {
  */
 async function handleSyncUser(clerkUserId, userData, res) {
   try {
-    const normalizedEmail = typeof userData?.email === 'string'
-      ? userData.email.trim().toLowerCase()
-      : '';
-
     // Verificar si el usuario ya existe
     let existingUser = await UsuarioModel.getUsuarioByClerkId(clerkUserId);
 
@@ -150,7 +146,7 @@ async function handleSyncUser(clerkUserId, userData, res) {
       const updatedUser = await UsuarioModel.updateUsuario(existingUser.id, {
         ultimo_login: new Date().toISOString(),
         nombre_completo: userData.nombre_completo || existingUser.nombre_completo,
-        email: normalizedEmail || existingUser.email,
+        email: userData.email || existingUser.email,
         telefono: userData.telefono || existingUser.telefono,
       });
 
@@ -175,8 +171,8 @@ async function handleSyncUser(clerkUserId, userData, res) {
 
     // Verificar si ya existe usuario con ese email
     let existingByEmail = null;
-    if (normalizedEmail) {
-      existingByEmail = await UsuarioModel.getUsuarioByEmail(normalizedEmail);
+    if (userData.email) {
+      existingByEmail = await UsuarioModel.getUsuarioByEmail(userData.email);
     }
     if (existingByEmail) {
       // Usuario existe por email, actualizar clerk_user_id si es necesario
@@ -221,7 +217,7 @@ async function handleSyncUser(clerkUserId, userData, res) {
     const newUserData = {
       clerk_user_id: clerkUserId,
       nombre_completo: userData.nombre_completo || userData.fullName || '',
-      email: normalizedEmail,
+      email: userData.email || '',
       telefono: userData.telefono || '', // String vacío en lugar de null
       roles_id: rolCliente.id,
       fecha_registro: new Date().toISOString(),
@@ -229,50 +225,8 @@ async function handleSyncUser(clerkUserId, userData, res) {
       perfil_publico: true,
       estado_usuario: 'activo'
     };
-
-    let newUser;
-    try {
-      newUser = await UsuarioModel.createUsuario(newUserData);
-    } catch (createError) {
-      const isUniqueViolation = createError?.code === '23505'
-        || String(createError?.message || '').includes('duplicate key value');
-
-      if (!isUniqueViolation) {
-        throw createError;
-      }
-
-      // Recuperación idempotente ante carrera o duplicado por email.
-      let recoveredUser = await UsuarioModel.getUsuarioByClerkId(clerkUserId);
-      if (!recoveredUser && normalizedEmail) {
-        recoveredUser = await UsuarioModel.getUsuarioByEmail(normalizedEmail);
-      }
-
-      if (!recoveredUser) {
-        throw createError;
-      }
-
-      if (!recoveredUser.clerk_user_id) {
-        recoveredUser = await UsuarioModel.updateUsuario(recoveredUser.id, {
-          clerk_user_id: clerkUserId,
-        });
-      }
-
-      const rolRecuperado = recoveredUser.roles_id
-        ? await RolesModel.getRolById(recoveredUser.roles_id)
-        : null;
-
-      return res.status(200).json({
-        success: true,
-        authenticated: true,
-        message: 'Usuario sincronizado correctamente (recuperado por duplicado).',
-        isNewUser: false,
-        usuario: {
-          ...recoveredUser,
-          rol: rolRecuperado?.rol || 'cliente',
-          rol_info: rolRecuperado,
-        }
-      });
-    }
+    
+    const newUser = await UsuarioModel.createUsuario(newUserData);
 
     return res.status(201).json({
       success: true,

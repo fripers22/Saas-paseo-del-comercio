@@ -256,7 +256,6 @@ export async function deleteUsuario(id) {
 export default {
   getAllUsuarios,
   getUsuarioById,
-  getUsuarioByEmail,
   getUsuarioByClerkId,
   getUsuarioByFirebaseId,
   getUsuarioByAuthId,
@@ -266,7 +265,6 @@ export default {
   // Alias para compatibilidad
   getAll: getAllUsuarios,
   getById: getUsuarioById,
-  getByEmail: getUsuarioByEmail,
   getByClerkId: getUsuarioByClerkId,
   getByFirebaseId: getUsuarioByFirebaseId,
   getByAuthId: getUsuarioByAuthId,
