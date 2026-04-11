@@ -10,7 +10,6 @@ export const useStoreModals = () => {
   const [showSecurityModal, setShowSecurityModal] = useState(false);
   const [showDuplicateModal, setShowDuplicateModal] = useState(false);
   const [showLimitModal, setShowLimitModal] = useState(false);
-  const [showVerificationRequiredModal, setShowVerificationRequiredModal] = useState(false);
 
   // Handlers de apertura/cierre
   const openSuccessModal = useCallback(() => setShowSuccessModal(true), []);
@@ -28,9 +27,6 @@ export const useStoreModals = () => {
   const openLimitModal = useCallback(() => setShowLimitModal(true), []);
   const closeLimitModal = useCallback(() => setShowLimitModal(false), []);
 
-  const openVerificationRequiredModal = useCallback(() => setShowVerificationRequiredModal(true), []);
-  const closeVerificationRequiredModal = useCallback(() => setShowVerificationRequiredModal(false), []);
-
   // Cerrar todos los modales
   const closeAllModals = useCallback(() => {
     setShowSuccessModal(false);
@@ -38,7 +34,6 @@ export const useStoreModals = () => {
     setShowSecurityModal(false);
     setShowDuplicateModal(false);
     setShowLimitModal(false);
-    setShowVerificationRequiredModal(false);
   }, []);
 
   return {
@@ -48,14 +43,12 @@ export const useStoreModals = () => {
     showSecurityModal,
     showDuplicateModal,
     showLimitModal,
-    showVerificationRequiredModal,
     // Setters directos
     setShowSuccessModal,
     setShowReplaceModal,
     setShowSecurityModal,
     setShowDuplicateModal,
     setShowLimitModal,
-    setShowVerificationRequiredModal,
     // Handlers
     openSuccessModal,
     closeSuccessModal,
@@ -67,8 +60,6 @@ export const useStoreModals = () => {
     closeDuplicateModal,
     openLimitModal,
     closeLimitModal,
-    openVerificationRequiredModal,
-    closeVerificationRequiredModal,
     closeAllModals
   };
 };

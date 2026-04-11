@@ -307,8 +307,8 @@
     background: var(--card-bg-solid, var(--bg-secondary)) !important;
     border: 1px solid var(--border-color) !important;
     border-radius: 12px !important;
-    padding: 30px !important;
-    margin: 0 0 28px 0 !important;
+    padding: 16px !important;
+    margin: 0 0 12px 0 !important;
     box-shadow: var(--shadow-sm) !important;
     width: 100% !important;
     max-width: none !important;
@@ -323,12 +323,12 @@
   }
 
   .location-header {
-    margin-bottom: 26px;
-    gap: 20px;
+    margin-bottom: 14px;
+    gap: 12px;
   }
 
   .location-toggle {
-    padding: 14px 18px;
+    padding: 8px 12px;
   }
 
   .location-toggle span {
@@ -352,7 +352,7 @@
   .location-layout {
     display: grid;
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    gap: 28px;
+    gap: 12px;
     align-items: start;
   }
 
@@ -363,28 +363,28 @@
   .address-search {
     flex-direction: row;
     align-items: stretch;
-    gap: 16px;
-    margin-bottom: 20px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
   .address-search input {
-    padding: 16px 18px;
+    padding: 12px 14px;
     font-size: 0.92rem;
-    min-height: 52px;
+    min-height: 40px;
   }
 
   .btn-search-location {
     width: auto;
     flex: 0 0 auto;
-    padding: 14px 20px;
-    min-height: 52px;
+    padding: 10px 12px;
+    min-height: 40px;
     font-size: 0.86rem;
     border-radius: 10px;
   }
 
   .form-help {
-    font-size: 0.94rem;
-    line-height: 1.65;
+    font-size: 0.82rem;
+    line-height: 1.45;
     display: block;
   }
 
@@ -400,7 +400,7 @@
 
   .map-frame,
   .map-container iframe {
-    height: 260px;
+    height: 190px;
   }
 
   .map-credit {

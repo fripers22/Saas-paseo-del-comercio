@@ -11,8 +11,6 @@ export const LocationSection = ({
   searchLocation,
   fieldErrors = {}
 }) => {
-  const mapQuery = (storeData.location?.address || addressInput || 'Bucaramanga, Santander, Colombia').trim();
-
   const content = (
     <>
       <div className={styles["location-header"]}>
@@ -80,7 +78,7 @@ export const LocationSection = ({
             </div>
           </div>
 
-          {storeData.location.enabled && (
+          {storeData.location.address && (
             <div className={styles["location-map-panel"]}>
               <div className={styles["map-container"]}>
                 <iframe
@@ -90,7 +88,7 @@ export const LocationSection = ({
                   loading="lazy"
                   allowFullScreen
                   referrerPolicy="no-referrer-when-downgrade"
-                  src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(storeData.location.address)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
                   title="Ubicación de la tienda"
                 >
                 </iframe>

@@ -92,19 +92,10 @@ export default function Login() {
           });
 
           const data = await res.json();
-          const isAdmin = Boolean(data?.data?.is_admin);
           const status = data?.data?.estado_verificacion;
           const isEntrepreneur = Boolean(data?.data?.is_entrepreneur);
           const canAccess = Boolean(data?.data?.can_access_entrepreneur_features);
           const isInEntrepreneurFlow = Boolean(data?.data?.is_in_entrepreneur_flow);
-
-          if (isAdmin) {
-            if (typeof window !== 'undefined') {
-              window.sessionStorage.removeItem('postLoginEntrepreneurIntent');
-            }
-            router.replace('/');
-            return;
-          }
 
           if ((isEntrepreneur || isInEntrepreneurFlow) && !canAccess && status !== 'aprobado') {
             if (typeof window !== 'undefined') {
