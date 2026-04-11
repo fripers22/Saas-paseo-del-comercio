@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import { useTracking } from '@/shared/hooks/useTracking';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
@@ -9,22 +9,9 @@ export function ProductCard({ product, formatPrice, onClick }) {
   const { trackView } = useTracking();
   const cardRef = useRef(null);
   const hasTracked = useRef(false);
-  const [preferredImageSize, setPreferredImageSize] = useState('medium');
   
-  // Adaptive quality: desktop usa large, mobile/tablet usa medium
-  const imageUrl = selectBestImageUrl(product.image, preferredImageSize);
-
-  useEffect(() => {
-    const updatePreferredSize = () => {
-      if (typeof window === 'undefined') return;
-      setPreferredImageSize(window.innerWidth >= 1024 ? 'large' : 'medium');
-    };
-
-    updatePreferredSize();
-    window.addEventListener('resize', updatePreferredSize);
-
-    return () => window.removeEventListener('resize', updatePreferredSize);
-  }, []);
+  // Product grid usa 'thumb' (300px) para óptima performance con muchas imágenes
+  const imageUrl = selectBestImageUrl(product.image, 'thumb');
   
   // Trackear visualización cuando el producto es visible en viewport
   useEffect(() => {
