@@ -10,6 +10,11 @@ Este archivo define el estado final exacto de arquitectura esperado al completar
 
 Es la referencia unica para decidir si la fase de arquitectura esta realmente cerrada.
 
+Regla de alcance global:
+
+- El objetivo cubre todo el repositorio sin excepciones.
+- Ninguna ruta raiz puede quedar fuera por conveniencia.
+
 ---
 
 ## Arquitectura objetivo final
@@ -59,6 +64,85 @@ Los modulos legacy transicionales no deben importarse directo desde capas UI.
 
 Los archivos backup/deprecated no deben seguir activos en rutas de runtime.
 
+### 5) Ordenamiento integral de rutas raiz (sin excepciones)
+
+Las siguientes rutas deben quedar con estado final definido y ejecutado:
+
+- src/
+- pages/
+- components/
+- lib/
+- backend/
+- scripts/
+- docs/
+- public/
+- styles/
+- .github/
+
+Estado final obligatorio por ruta:
+
+1. owner tecnico definido,
+2. responsabilidad explicita,
+3. limites de capa documentados,
+4. deuda pendiente registrada,
+5. sin estructuras paralelas activas sin plan aplicado.
+
+---
+
+## Mapa grafico final obligatorio
+
+Este mapa define visualmente el estado final esperado.
+Si el estado real no coincide con este mapa, la arquitectura no esta cerrada.
+
+### A) Mapa estructural final (repo)
+
+```text
+repo/
+|- .github/                    -> gobernanza, tareas, skills, contrato final
+|- backend/                    -> infraestructura compartida (supabase, cache,r2)
+|- pages/
+|  `- api/                 -> thin controllers (sin negocio ni queries directas)
+|- src/
+|  `- features/
+|     `- <feature>/
+|        |- domain/            -> entidades y value objects puros
+|        |- application/       -> use-cases y servicios de aplicacion
+|        |- infrastructure/    -> repositories (acceso a datos)
+|        |- view/              -> componentes/paginas de UI
+|        `- viewmodel/         -> hooks de estado UI (fetch a /api)
+|- components/                 -> solo shared UI transversales
+|- lib/                        -> utilidades shared transversales
+|- scripts/                    -> scripts con owner y ciclo de vida definido
+|- docs/                       -> documentacion vigente consolidada
+|- public/                     -> assets activos (sin backups/deprecated)
+`- styles/                     -> estilos globales con alcance definido
+```
+
+### B) Mapa de flujo final (datos y responsabilidades)
+
+```text
+Usuario
+	-> View (src/features/*/view)
+	-> ViewModel (src/features/*/viewmodel)
+	-> API Route (pages/api/*) [thin controller]
+	-> UseCase (src/features/*/application/use-cases)
+	-> Repository (src/features/*/infrastructure/repositories)
+	-> backend/supabase/config
+	-> Supabase / R2
+```
+
+### C) Mapa de cierre por tareas (cobertura 10/10 rutas raiz)
+
+```text
+TAREA-01 -> Cierre ejecutado de bloqueadores transversales + matriz 10/10 con acciones propias resueltas
+TAREA-02 -> Cierre frontend raiz: src + pages(no-api) + components + lib
+TAREA-03 -> Cierre no-frontend raiz: backend + scripts + docs + public + styles + .github
+
+Resultado obligatorio:
+- 10/10 rutas raiz con estado final ejecutado
+- 0 excepciones abiertas
+```
+
 ---
 
 ## Condiciones arquitectonicas no negociables
@@ -86,6 +170,12 @@ Para declarar arquitectura al 100%, todas las condiciones siguientes deben cumpl
 1. Cero nuevos hallazgos CRITICAL introducidos por TAREA-01/02/03.
 2. Todas las actividades definidas en las tres tareas completadas (12/12 cada una).
 3. Cero excepciones abiertas en el alcance de arquitectura al cierre de fase.
+
+### E) Cobertura total del repo
+
+1. 100% de rutas raiz clasificadas y cerradas (target/transicional/eliminar).
+2. 0 rutas raiz sin decision arquitectonica.
+3. 0 estructuras paralelas activas sin plan de consolidacion ejecutado.
 
 ---
 
@@ -121,6 +211,9 @@ Usar este checklist al cierre de cada tarea y al cierre de fase.
 3. TAREA-03 aprobada.
 4. phase1/phase2/phase3 ejecutados sin nuevos CRITICAL.
 5. Estado final de task-completion-validator: APROBADO.
+6. Todas las rutas raiz del repositorio con estado final aplicado.
+7. Cero archivos backup/deprecated activos en runtime en todo el repositorio.
+8. Cero excepciones arquitectonicas globales abiertas.
 
 ---
 
@@ -130,7 +223,8 @@ La fase de arquitectura esta COMPLETA solo cuando:
 
 1. las tres tareas estan aprobadas al 100%,
 2. todos los gates obligatorios de este archivo se cumplen,
-3. no existe ninguna excepcion arquitectonica abierta.
+3. no existe ninguna excepcion arquitectonica abierta,
+4. todas las rutas raiz del repo quedaron ordenadas con cierre verificable.
 
 Si falla una sola condicion, la fase de arquitectura NO esta cerrada.
 

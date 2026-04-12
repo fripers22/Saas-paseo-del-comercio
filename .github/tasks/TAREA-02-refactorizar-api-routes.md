@@ -12,6 +12,7 @@ Rama sugerida: refactor/tarea-02-frontend-features
 ## Objetivo real de esta tarea
 
 Convertir el frontend a estructura por feature real, con responsabilidades separadas por capa.
+Ademas ejecutar el ordenamiento de rutas frontend raiz completas sin excepciones.
 
 Esta tarea se aprueba por modularizacion en codigo, no por mover carpetas vacias.
 
@@ -21,6 +22,13 @@ Contexto obligatorio a leer:
 - .github/project-context/architecture-full-audit.md
 - .github/project-context/architecture-critical-backlog.md
 - .github/expected-result/architecture-final-expected-result.md
+
+Cobertura raiz obligatoria de esta tarea (ejecucion):
+
+- src/
+- pages/ (no API)
+- components/
+- lib/
 
 ---
 
@@ -87,43 +95,43 @@ Hecho cuando:
 
 #### Actividad 7: src/features/administracionBD/view/pages/GestionarRedesSocialesPage.jsx
 Problema actual:
-- Pagina monolitica con responsabilidades mezcladas.
+- Pages no API con logica mezclada y estructura heterogenea fuera del modelo objetivo.
 Solucion exacta:
-- Extraer fetch/reglas y dejar pagina de composicion UI.
+- Ordenar pages no API para que queden como composicion/view + viewmodel, sin logica de negocio embebida.
 Hecho cuando:
-- La pagina no concentra negocio ni acceso a datos directo.
+- Pages intervenidas no concentran negocio ni acceso a datos directo.
 
 #### Actividad 8: src/features/administracionBD/view/pages/GestionarContactosPage.jsx
 Problema actual:
-- Pagina monolitica y acoplada.
+- components/ raiz con mezcla de componentes genericos y componentes de dominio.
 Solucion exacta:
-- Separar logica en viewmodel/application segun corresponda.
+- Mover componentes de dominio a su feature propietario y dejar components/ raiz solo para shared estables.
 Hecho cuando:
-- View queda limpia y testable.
+- components/ raiz queda con ownership explicito y sin componentes de negocio sin dueno.
 
 #### Actividad 9: src/features/filtro/index.jsx
 Problema actual:
-- Multiples fetch y coordinacion de negocio dentro de view.
+- lib/ raiz concentra helpers y clientes con ownership difuso.
 Solucion exacta:
-- Mover orquestacion a capa correcta y simplificar componente.
+- Reubicar codigo de dominio fuera de lib/ raiz y conservar solo utilidades shared justificadas.
 Hecho cuando:
-- El componente no ejecuta logica de negocio pesada ni fetch de negocio.
+- lib/ raiz queda acotado a utilidades transversales documentadas.
 
 #### Actividad 10: src/features/store/view/pages/hooks/useProductForm.js
 Problema actual:
-- Hook grande con demasiadas responsabilidades.
+- Estructuras paralelas en src/ (src/services, src/store, src/pages) compiten con src/features.
 Solucion exacta:
-- Dividir por responsabilidades y mover reglas a application.
+- Migrar o encapsular esas estructuras hacia features con contratos claros y compatibilidad controlada.
 Hecho cuando:
-- Hook queda acotado y claro; reglas pesadas fuera de UI.
+- No quedan modulos activos sin plan aplicado en src/services, src/store y src/pages.
 
 #### Actividad 11: Fetch de negocio en view
 Problema actual:
-- Fetch de negocio en componentes/paginas visuales.
+- Persisten violaciones de capa en rutas frontend raiz fuera de los 6 features priorizados.
 Solucion exacta:
-- Migrar fetch de negocio a viewmodel/application en archivos intervenidos.
+- Barrido completo de rutas frontend raiz para cerrar imports prohibidos y fetch de negocio fuera de viewmodel.
 Hecho cuando:
-- Cero fetch de negocio en view dentro del alcance de esta tarea.
+- Cero fetch de negocio en view y cero imports prohibidos en todo el alcance frontend de esta tarea.
 
 #### Actividad 12: Validacion de fase
 Problema actual:
@@ -142,6 +150,7 @@ Hecho cuando:
 3. Cero acceso directo a Supabase en UI de archivos intervenidos.
 4. Cero fetch de negocio en view de archivos intervenidos.
 5. Componentes y hooks grandes divididos por responsabilidad.
+6. Rutas frontend raiz (src/pages/components/lib) ordenadas con ownership y limites claros.
 
 ---
 
@@ -159,6 +168,7 @@ Hecho cuando:
 - supabase-in-ui-layer en alcance intervenido: 0.
 - fetch de negocio en view dentro del alcance intervenido: 0.
 - Nuevos CRITICAL introducidos por TAREA-02: 0.
+- rutas frontend raiz obligatorias cerradas: 4/4.
 
 ### Bloque 3: Verificacion funcional minima
 
@@ -180,6 +190,7 @@ Ejecutar smoke checks de flujos frontend intervenidos:
 2. Mapeo actividad -> archivos modificados.
 3. Evidencia de phase2 y resultado final.
 4. Confirmacion de flujos smoke validados.
+5. Matriz de cierre frontend raiz (src/pages/components/lib) con owner y estado final.
 
 ---
 
