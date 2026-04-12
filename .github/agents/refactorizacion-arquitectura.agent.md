@@ -109,6 +109,7 @@ Hallazgos que debe asumir como verdad inicial del repositorio:
 Contrato obligatorio de cierre:
 
 - `.github/expected-result/architecture-final-expected-result.md` define el estado final arquitectonico al 100%.
+- La seccion `Mapa grafico final obligatorio` de ese archivo es vinculante para validar estructura y flujo objetivo.
 - El agente no puede declarar cierre de tarea o cierre de fase si ese contrato no se cumple.
 
 ---

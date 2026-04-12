@@ -12,6 +12,7 @@ Rama sugerida: refactor/tarea-03-api-cierre
 ## Objetivo real de esta tarea
 
 Cerrar deuda critica de API/backend edge y dejar la arquitectura lista para fase de bug fixing.
+Ademas cerrar el ordenamiento del resto del repo raiz para terminar sin excepciones.
 
 Esta tarea se aprueba por cierre real en handlers, capas y dependencias.
 
@@ -21,6 +22,15 @@ Contexto obligatorio a leer:
 - .github/project-context/architecture-full-audit.md
 - .github/project-context/architecture-critical-backlog.md
 - .github/expected-result/architecture-final-expected-result.md
+
+Cobertura raiz obligatoria de esta tarea (cierre global):
+
+- backend/
+- scripts/
+- docs/
+- public/
+- styles/
+- .github/
 
 ---
 
@@ -119,19 +129,19 @@ Hecho cuando:
 
 #### Actividad 11: createClient y queries directas en handlers
 Problema actual:
-- Uso fuera de rutas permitidas y consulta directa en controller.
+- Rutas raiz no frontend con ownership difuso, legacy activo o estructura paralela sin cierre.
 Solucion exacta:
-- Eliminar createClient fuera de ubicaciones permitidas y sacar queries directas de handlers intervenidos.
+- Consolidar backend/scripts/docs/public/styles/.github con estado final por carpeta, eliminando legacy activo y dejando limites explicitos.
 Hecho cuando:
-- No quedan esos patrones en el alcance de esta tarea.
+- Las 6 rutas raiz del alcance quedan cerradas con owner, limites y sin artefactos legacy activos.
 
 #### Actividad 12: Validacion final
 Problema actual:
 - Riesgo de cerrar con deuda nueva.
 Solucion exacta:
-- Ejecutar npm run arch:scan:phase3 + task-completion-validator y corregir hallazgos nuevos de esta tarea.
+- Ejecutar npm run arch:scan:phase3 + task-completion-validator y confirmar cierre global de rutas raiz sin excepciones.
 Hecho cuando:
-- Phase3 pasa para el alcance intervenido y validator devuelve estado aprobable.
+- Phase3 pasa, validator aprueba y no queda ninguna ruta raiz sin decision final.
 
 ---
 
@@ -143,6 +153,7 @@ Hecho cuando:
 4. Cero error.stack en respuestas API del alcance intervenido.
 5. Cero createClient fuera de ubicaciones permitidas en alcance intervenido.
 6. Reduccion maxima real de over-limit(40) en pages/api dentro del alcance intervenido.
+7. Cierre repo-total de rutas raiz restantes (backend/scripts/docs/public/styles/.github).
 
 ---
 
@@ -160,6 +171,7 @@ Hecho cuando:
 - createClient fuera de ubicaciones permitidas en alcance intervenido: 0.
 - queries directas en handlers intervenidos: 0.
 - Nuevos CRITICAL introducidos por TAREA-03: 0.
+- rutas raiz de cierre global resueltas: 6/6.
 
 ### Bloque 3: Verificacion funcional minima
 
@@ -182,6 +194,7 @@ Al cerrar TAREA-03 se considera cerrada la fase de mejora arquitectonica solo si
 3. TAREA-03: 12/12 completada y aprobada.
 4. phase1, phase2 y phase3 ejecutados sin nuevos CRITICAL.
 5. task-completion-validator en estado APROBADO final.
+6. cobertura repo-total cerrada: 10/10 rutas raiz con estado final ejecutado.
 
 ---
 

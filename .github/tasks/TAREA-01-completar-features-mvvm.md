@@ -12,6 +12,7 @@ Rama sugerida: refactor/tarea-01-base-ejecucion
 ## Objetivo real de esta tarea
 
 Quitar bloqueadores transversales que hoy impiden modularizar bien.
+Tambien ejecuta y cierra el ordenamiento de su alcance directo, sin diferir acciones propias a tareas siguientes.
 
 Esta tarea se aprueba por cambios de codigo en arquitectura y capas.
 No se aprueba por "solo documentos".
@@ -22,6 +23,19 @@ Contexto obligatorio a leer:
 - .github/project-context/architecture-full-audit.md
 - .github/project-context/architecture-critical-backlog.md
 - .github/expected-result/architecture-final-expected-result.md
+
+Cobertura raiz obligatoria de esta tarea (inventario y clasificacion):
+
+- src/
+- pages/
+- components/
+- lib/
+- backend/
+- scripts/
+- docs/
+- public/
+- styles/
+- .github/
 
 ---
 
@@ -120,19 +134,19 @@ Hecho cuando:
 
 #### Actividad 11: Trazabilidad
 Problema actual:
-- Cambios sin relacion explicita con backlog.
+- Rutas raiz sin dueno final ni estado arquitectonico cerrado.
 Solucion exacta:
-- Cada commit/PR debe indicar item del architecture-critical-backlog que resuelve.
+- Construir matriz repo-completa por ruta raiz con: owner, estado (target/transicional/eliminar), deuda y accion aplicada en TAREA-01 para su alcance.
 Hecho cuando:
-- Toda intervencion tiene referencia de backlog asociada.
+- Las 10 rutas raiz obligatorias quedan clasificadas sin huecos y el alcance propio de TAREA-01 queda ejecutado.
 
 #### Actividad 12: Validacion de fase
 Problema actual:
-- Riesgo de introducir deuda nueva.
+- Riesgo de cerrar TAREA-01 sin base para ordenar todo el repo.
 Solucion exacta:
-- Ejecutar npm run arch:scan:phase1 y corregir hallazgos nuevos de esta tarea.
+- Ejecutar npm run arch:scan:phase1 y validar que no queda ninguna ruta raiz sin decision ni acciones propias de TAREA-01 pendientes.
 Hecho cuando:
-- Phase1 pasa sin nuevos CRITICAL en el alcance intervenido.
+- Phase1 pasa sin nuevos CRITICAL, la matriz de rutas raiz queda completa y TAREA-01 no difiere pendientes de su alcance.
 
 ---
 
@@ -143,6 +157,7 @@ Hecho cuando:
 3. Cero forbidden-shared-data-import en archivos intervenidos.
 4. Sin backups runtime en los 3 archivos listados.
 5. Base limpia para que TAREA-02 entre directo a modularizacion por feature.
+6. Matriz de rutas raiz completa con cierre ejecutado del alcance TAREA-01, sin diferir su propio trabajo.
 
 ---
 
@@ -159,6 +174,7 @@ Hecho cuando:
 - forbidden-shared-data-import en archivos intervenidos: 0.
 - supabase-in-ui-layer en archivos intervenidos: 0.
 - backups runtime listados en actividades 7, 8 y 9: 0 pendientes.
+- rutas raiz inventariadas y clasificadas: 10/10.
 
 ### Bloque 3: Verificacion funcional minima
 
@@ -179,6 +195,8 @@ Ejecutar smoke checks de los flujos tocados:
 2. Lista de archivos intervenidos por actividad.
 3. Evidencia de comandos de validacion ejecutados.
 4. Confirmacion explicita de que no hay regresiones funcionales en flujos tocados.
+5. Matriz de rutas raiz (10/10) con estado y owner tecnico.
+6. Evidencia explicita de que no se difirieron pendientes del alcance TAREA-01.
 
 ---
 
