@@ -134,3 +134,29 @@ Resumen 10/10:
 ## Estado para PR
 
 TAREA-01 queda en estado APROBADO para cierre formal de PR conforme al Bloque 5.
+
+## Addendum de cierre limpio (ajustes posteriores)
+
+Pendientes adicionales cerrados en la misma ventana de TAREA-01:
+
+1. Desacople de infraestructura realtime completado:
+  - `src/features/dashboard/infrastructure/repositories/products-realtime.repository.js`
+  - `backend/supabase/config/supabase.browser.client.js`
+2. Barrido frontend de imports legacy activos completado:
+  - `src/features/filtro/FilterSidebar.jsx` (usa contrato de feature)
+  - `src/shared/components/Notifications/NotificationBell.jsx` (usa contrato de auth)
+  - `pages/_app.jsx` (usa contrato de auth)
+3. Eliminacion de archivos backup/legacy en rutas activas:
+  - `src/features/products/view/components/ProductInfo/ProductInfo.jsx.backup`
+  - `src/features/home/view/pages/HomePage.jsx.backup`
+  - `src/features/filtro/FilterSidebar.jsx.backup`
+  - `src/features/dashboard/view/components/StoreInfoSection.jsx.backup`
+  - `src/features/home/view/pages/HomePage.jsx.old-refactor`
+
+Revalidacion final ejecutada despues de estos ajustes:
+
+- `npm run arch:scan:phase1` -> OK
+- `cmd /c "npm run arch:scan:phase1 >nul 2>&1 && echo PHASE1_OK || echo PHASE1_FAIL"` -> PHASE1_OK
+- `npx vitest run __tests__/tarea01-smoke.test.jsx` -> PASS (3/3)
+
+Conclusión: el cierre se mantiene en **APROBADO**, sin pendientes diferidos dentro del alcance de TAREA-01.

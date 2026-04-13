@@ -7,7 +7,7 @@
  */
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useAuthUser } from '@/shared/data/Login/useAuthUser';
+import { useAuthUser } from '@/shared/hooks/auth/useAuthUser.contract';
 import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
 import * as TablerIcons from '@tabler/icons-react';
 import styles from './NotificationBell.module.css';
