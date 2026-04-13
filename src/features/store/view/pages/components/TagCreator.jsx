@@ -1,7 +1,7 @@
 import { IconPlus } from '@tabler/icons-react';
 import { IconPicker } from './IconPicker';  
 import { ColorPicker } from './ColorPicker';  
-import { AVAILABLE_ICONS } from '../../../../../shared/data/CreateStore/storeData';
+import { AVAILABLE_ICONS } from '@/features/store/viewmodel/create-store.contract';
 import styles from './_tags.module.css'; 
 
 export const TagCreator = ({

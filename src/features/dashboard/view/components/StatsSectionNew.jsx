@@ -31,7 +31,7 @@ import {
   getProductosMasCompartidos,
   getComparativaPeriodos,
   parsearPeriodo
-} from '@/shared/data/estadisticas/estadisticasService';
+} from '@/features/dashboard/viewmodel/dashboard-data.contract';
 
 export default function StatsSectionNew() {
   const { user, isLoaded, isSignedIn } = useUser();

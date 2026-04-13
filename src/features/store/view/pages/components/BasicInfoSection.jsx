@@ -1,5 +1,5 @@
 import React from 'react';
-import { productStatusOptions } from '../../../../../shared/data/CreateProduct/productData';
+import { productStatusOptions } from '@/features/store/viewmodel/create-product.contract';
 import styles from './BasicInfoSection.module.css';
 
 const BasicInfoSection = ({ productData, onChange, categories = [], LIMITS, fieldErrors = {} }) => {

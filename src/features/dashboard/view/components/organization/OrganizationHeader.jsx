@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import styles from './OrganizationHeader.module.css';
 import sharedStyles from './shared.module.css';
-import { formatDate } from '@/shared/data/GestionOrganizacion';
+import { formatDate } from '@/features/dashboard/viewmodel/dashboard-data.contract';
 import { toProxyUrl } from '@/shared/utils/imageProxy';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
 

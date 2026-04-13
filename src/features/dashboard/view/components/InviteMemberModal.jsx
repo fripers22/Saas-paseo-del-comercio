@@ -3,7 +3,7 @@ import {
   invitationConfig, 
   invitationTexts, 
   invitationEndpoints 
-} from '@/shared/data/GestionOrganizacion/manageOrganizationData';
+} from '@/features/dashboard/viewmodel/dashboard-data.contract';
 import styles from './InviteMemberModal.module.css';
 
 /**

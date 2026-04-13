@@ -7,7 +7,7 @@ import {
   getEtiquetas,
   getHorarios,
   getImagenes
-} from '../../../../shared/data';
+} from '@/features/dashboard/viewmodel/dashboard-data.contract';
 import { useToast } from '../../../../shared/components/Toast';
 import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 

@@ -4,7 +4,8 @@ import { useTags } from './useTags';
 import { useBusinessDays } from './useBusinessDays';
 import { useFileUpload } from './useFileUpload';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
-import { initialStoreData, exampleStoreData, exampleSimpleTags, exampleBusinessDays, initialBusinessDays, AVAILABLE_ICONS } from '@/shared/data/CreateStore/storeData';
+import { AVAILABLE_ICONS } from '../constants/icons';
+import { initialBusinessDays, initialStoreData } from '../../../viewmodel/store-init-data';
 
 /**
  * Hook para inicializar los datos del formulario de tienda
