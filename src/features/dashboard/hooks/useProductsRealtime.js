@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { supabase } from '../../../lib/supabaseClient';
+import { subscribeToProductsRealtime } from '../infrastructure/repositories/products-realtime.repository';
 
 /**
  * Hook que escucha cambios en la tabla producto para una tienda específica
@@ -14,7 +14,7 @@ import { supabase } from '../../../lib/supabaseClient';
  * @returns {Object} Estado de conexión
  */
 export const useProductsRealtime = (storeId, onProductChange) => {
-  const channelRef = useRef(null);
+  const subscriptionRef = useRef(null);
 
   useEffect(() => {
     if (!storeId || !onProductChange) {
@@ -23,66 +23,37 @@ export const useProductsRealtime = (storeId, onProductChange) => {
 
     console.log(`[Realtime] 🔌 Suscribiéndose a cambios de productos de tienda ${storeId}`);
 
-    // Crear canal de Supabase Realtime
-    const channel = supabase
-      .channel(`products-store-${storeId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'producto',
-          filter: `tienda_id=eq.${storeId}`
-        },
-        (payload) => {
-          console.log('[Realtime] ➕ Producto creado:', payload.new);
-          onProductChange('INSERT', payload.new);
+    subscriptionRef.current = subscribeToProductsRealtime(
+      storeId,
+      (type, payload) => {
+        if (type === 'INSERT') {
+          console.log('[Realtime] ➕ Producto creado:', payload);
         }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'producto',
-          filter: `tienda_id=eq.${storeId}`
-        },
-        (payload) => {
-          console.log('[Realtime] 🔄 Producto actualizado:', payload.new);
-          onProductChange('UPDATE', payload.new);
+        if (type === 'UPDATE') {
+          console.log('[Realtime] 🔄 Producto actualizado:', payload);
         }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'DELETE',
-          schema: 'public',
-          table: 'producto',
-          filter: `tienda_id=eq.${storeId}`
-        },
-        (payload) => {
-          console.log('[Realtime] 🗑️ Producto eliminado:', payload.old);
-          onProductChange('DELETE', payload.old);
+        if (type === 'DELETE') {
+          console.log('[Realtime] 🗑️ Producto eliminado:', payload);
         }
-      )
-      .subscribe((status) => {
+        onProductChange(type, payload);
+      },
+      (status) => {
         console.log(`[Realtime] Estado de suscripción: ${status}`);
-      });
-
-    channelRef.current = channel;
+      }
+    );
 
     // Cleanup al desmontar
     return () => {
       console.log('[Realtime] 🔌 Desuscribiéndose de cambios de productos');
-      if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
-        channelRef.current = null;
+      if (subscriptionRef.current) {
+        subscriptionRef.current.unsubscribe();
+        subscriptionRef.current = null;
       }
     };
   }, [storeId, onProductChange]);
 
   return {
-    isConnected: !!channelRef.current
+    isConnected: !!subscriptionRef.current
   };
 };
 

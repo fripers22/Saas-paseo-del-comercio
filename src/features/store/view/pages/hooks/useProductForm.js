@@ -7,8 +7,8 @@ import {
   exampleProductData,
   exampleSimpleTags,
   exampleCustomDetails
-} from '../../../../../shared/data/CreateProduct/productData';
-import { AVAILABLE_ICONS, DEFAULT_TAG_COLOR } from '../../../../../shared/data/CreateStore/storeData';
+} from '@/features/store/viewmodel/create-product.contract';
+import { AVAILABLE_ICONS, DEFAULT_TAG_COLOR } from '@/features/store/viewmodel/create-store.contract';
 import { uploadMultipleImages } from '../../../services/imageUploadService';
 import { getCategoryIdByName, setCachedCategories } from '../../../utils/categoryHelper';
 import { toProxyUrl, touchImageUrlsFromData } from '../../../../../shared/utils/imageProxy';

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import MemberCard from './MemberCard';
 import styles from './MembersSection.module.css';
 import sharedStyles from './shared.module.css';
-import { getStatusBadge, canModifyMember, MEMBER_STATUS, buttons } from '@/shared/data/GestionOrganizacion';
+import { getStatusBadge, canModifyMember, MEMBER_STATUS, buttons } from '@/features/dashboard/viewmodel/dashboard-data.contract';
 
 /**
  * Componente: Sección de Miembros

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getCurrentUser, fetchOrganizationFromAPI, ROLES } from '@/store/data/organizationData';
-import { useAuthUser } from '@/shared/data/Login/useAuthUser';
+import { useAuthUser } from '@/features/dashboard/viewmodel/dashboard-data.contract';
 import CreateOrganizationModal from './CreateOrganizationModal';
 import ManageOrganizationPanel from './ManageOrganizationPanel';
 

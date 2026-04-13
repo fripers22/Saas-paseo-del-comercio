@@ -24,12 +24,12 @@ import {
   getProductsByCategory,
   getProductsByStore as getProductsByStoreService,
   PRODUCT_CATEGORIES,
-} from '../../../shared/data/CardsProductos';
+} from '../application/use-cases/category-legacy-data.use-case';
 
 // Importar servicio de tiendas
 import {
   getStoresByCategory,
-} from '../../../shared/data/BannerTienda';
+} from '../application/use-cases/category-legacy-data.use-case';
 
 /**
  * Función helper que normaliza el nombre de categoría para búsquedas

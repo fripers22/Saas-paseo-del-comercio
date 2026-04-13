@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Select from 'react-select';
 import { createOrganization, uploadOrganizationLogo } from '@/store/data/organizationData';
-import { useAuthUser } from '@/shared/data/Login/useAuthUser';
-import { useTheme } from '@/shared/context/ThemeContext';
-import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import {
+  useAuthUser,
   initialOrganizationData,
   organizationConfig,
   placeholders,
@@ -14,7 +12,9 @@ import {
   validateOrganizationForm,
   validateLogoFile,
   getCharCount
-} from '@/shared/data/CrearOrganizacion/organizationFormData';
+} from '@/features/dashboard/viewmodel/dashboard-data.contract';
+import { useTheme } from '@/shared/context/ThemeContext';
+import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import PoliciesModal from './PoliciesModal';
 import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
 import * as TablerIcons from '@tabler/icons-react';

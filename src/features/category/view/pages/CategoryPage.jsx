@@ -26,7 +26,7 @@ import ProductsGrid from "../components/ProductsGrid";
 import CategoryPlazaSlider from "../components/CategoryPlazaSlider";
 // Importar Context de Plazoletas para datos dinámicos
 import { usePlazoletas } from "../../../../shared/context/PlazoletasContext";
-import { mapCategoriesToPlazas } from "../../../../shared/data/Plazoletas/categoryIcons";
+import { mapCategoriesToPlazas } from "../../viewmodel/category-data.contract";
 import { ProductDetailModal, useProductModal } from "../../../products";
 import Footer from "../../../../shared/components/Footer";
 import {

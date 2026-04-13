@@ -29,7 +29,7 @@ import ErrorModal from './components/modals/ErrorModal';
 import { validateAndFormatWhatsApp } from '../../../../shared/utils/whatsappHelpers';
 
 // Constants
-import { initialStoreData } from '../../../../shared/data/CreateStore/storeData';
+import { initialStoreData } from '../../viewmodel/create-store.contract';
 
 const STORE_FORM_TABS = [
   { id: 'info_tags', label: 'Info y Etiquetas', icon: IconTag },

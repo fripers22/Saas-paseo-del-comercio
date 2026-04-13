@@ -10,7 +10,7 @@ import {
   exampleBusinessDays,
   AVAILABLE_ICONS,
   convertToValidURL
-} from '@/shared/data/CreateStore/storeData';
+} from '@/features/store/viewmodel/create-store.contract';
 
 /**
  * Hook para manejar el envío de datos de la tienda
