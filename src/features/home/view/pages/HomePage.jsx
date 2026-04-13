@@ -13,7 +13,7 @@ import Header from "../../../../shared/components/Header";
 import { useFlexibleTheme } from "../../../../shared/context/useFlexibleTheme";
 import PlazaGrid from "../components/PlazaGrid";
 import { usePlazoletas } from "../../../../shared/context/PlazoletasContext";
-import { mapCategoriesToPlazas } from "../../../../shared/data/Plazoletas/categoryIcons";
+import { mapCategoriesToPlazas } from "../../viewmodel/home-data.contract";
 import { useUser } from "@clerk/nextjs";
 import IntroductionView from "../components/IntroductionView";
 import WelcomeModal from "../components/WelcomeModal";

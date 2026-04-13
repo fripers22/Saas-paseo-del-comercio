@@ -15,7 +15,7 @@ import React, { useEffect, useState, useRef } from "react";
 import ProductGallery from "../ProductGallery/ProductGallery";
 import ProductInfo from "../ProductInfo/ProductInfo";
 import LoadingTransition from "../../../../shared/components/LoadingTransition";
-import { getProductDetails } from "../../../../../shared/data/ModalProductos";
+import { getProductDetails } from "../../../viewmodel/products-data.contract";
 import { useTheme } from "../../../../../shared/context/ThemeContext";
 import { useTracking } from "@/shared/hooks/useTracking";
 import { selectBestImageUrl } from "@/components/OptimizedImage";

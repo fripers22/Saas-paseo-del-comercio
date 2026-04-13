@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import styles from './ManageOrganizationPanel.module.css';
-import { useAuthUser } from '@/shared/data/Login/useAuthUser';
 import {
+  useAuthUser,
   MEMBER_STATUS,
   buttons,
   messages,
   apiEndpoints
-} from '@/shared/data/GestionOrganizacion';
+} from '@/features/dashboard/viewmodel/dashboard-data.contract';
 import InviteMemberModal from './InviteMemberModal';
 import EditOrganizationModal from './EditOrganizationModal';
 import { useToast } from '@/shared/components/Toast';

@@ -18,7 +18,7 @@ import {
   validateLogoFile,
   getCharCount,
   mapDatabaseToFormData
-} from '@/shared/data/CrearOrganizacion/organizationFormData';
+} from '@/features/dashboard/viewmodel/dashboard-data.contract';
 import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
 import * as TablerIcons from '@tabler/icons-react';
 import styles from './EditOrganizationModal.module.css';
