@@ -84,7 +84,7 @@ import "../src/shared/components/Header/header-desktop-stability.css";
 import { ThemeProvider } from "../src/shared/context/ThemeContext";
 
 // Importar UserSyncProvider para sincronización automática con Clerk
-import { UserSyncProvider } from "../src/shared/data/Login/UserSyncProvider";
+import { UserSyncProvider } from "../src/shared/hooks/auth/UserSyncProvider.contract";
 
 // Importar ToastProvider para notificaciones
 import { ToastProvider } from "../src/shared/components/Toast";
