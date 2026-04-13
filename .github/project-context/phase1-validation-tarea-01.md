@@ -45,3 +45,27 @@ Estado:
 
 - Actividades 1-12: **cerradas**.
 - Gate tecnico de fase: **aprobado en este entorno**.
+
+## Revalidacion posterior de cierre (ajustes solicitados)
+
+Fecha: 2026-04-13
+
+Cambios aplicados antes de revalidar:
+
+- Desacople realtime en `src/features/dashboard/infrastructure/repositories/products-realtime.repository.js` para depender de `backend/supabase/config/supabase.browser.client.js`.
+- Limpieza de imports legacy directos en UI:
+  - `src/features/filtro/FilterSidebar.jsx`
+  - `src/shared/components/Notifications/NotificationBell.jsx`
+  - `pages/_app.jsx`
+- Eliminados backups/legacy en rutas activas:
+  - `src/features/products/view/components/ProductInfo/ProductInfo.jsx.backup`
+  - `src/features/home/view/pages/HomePage.jsx.backup`
+  - `src/features/filtro/FilterSidebar.jsx.backup`
+  - `src/features/dashboard/view/components/StoreInfoSection.jsx.backup`
+  - `src/features/home/view/pages/HomePage.jsx.old-refactor`
+
+Resultados de revalidacion:
+
+- `npm run arch:scan:phase1` -> **OK**
+- `cmd /c "npm run arch:scan:phase1 >nul 2>&1 && echo PHASE1_OK || echo PHASE1_FAIL"` -> `PHASE1_OK`
+- `npx vitest run __tests__/tarea01-smoke.test.jsx` -> **PASS** (`3/3`)

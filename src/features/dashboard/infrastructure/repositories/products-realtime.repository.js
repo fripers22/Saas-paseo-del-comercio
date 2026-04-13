@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabaseClient';
+import { supabaseBrowserClient } from '@/backend/supabase/config/supabase.browser.client';
 
 /**
  * Suscribe cambios realtime de productos para una tienda.
@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabaseClient';
  * @returns {{ channel: any, unsubscribe: () => void }}
  */
 export const subscribeToProductsRealtime = (storeId, onProductChange, onStatusChange) => {
-  const channel = supabase
+  const channel = supabaseBrowserClient
     .channel(`products-store-${storeId}`)
     .on(
       'postgres_changes',
@@ -53,7 +53,7 @@ export const subscribeToProductsRealtime = (storeId, onProductChange, onStatusCh
     });
 
   const unsubscribe = () => {
-    supabase.removeChannel(channel);
+    supabaseBrowserClient.removeChannel(channel);
   };
 
   return { channel, unsubscribe };
