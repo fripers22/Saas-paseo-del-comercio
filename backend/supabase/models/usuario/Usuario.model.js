@@ -1,25 +1,4 @@
 /**
- * Obtener usuario por Email
- */
-export async function getUsuarioByEmail(email) {
-  try {
-    const { data, error } = await supabaseAdmin
-      .from(TABLE_NAME)
-      .select('*')
-      .eq(USUARIO_COLUMNS.EMAIL, email)
-      .maybeSingle();
-
-    if (error) {
-      console.error('❌ Error al obtener usuario por Email:', error);
-      throw error;
-    }
-    return data; // Retorna null si no existe
-  } catch (error) {
-    console.error('❌ Error al obtener usuario por Email:', error);
-    throw error;
-  }
-}
-/**
  * =========================================
  * MODELO DE DATOS: USUARIO
  * =========================================
@@ -106,9 +85,31 @@ export async function getUsuarioById(id) {
       throw error;
     }
     
-    return data; // Retorna null si no existe
+    return data;
   } catch (error) {
     console.error('❌ Error al obtener usuario:', error);
+    throw error;
+  }
+}
+
+/**
+ * Obtener usuario por Email
+ */
+export async function getUsuarioByEmail(email) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from(TABLE_NAME)
+      .select('*')
+      .eq(USUARIO_COLUMNS.EMAIL, email)
+      .maybeSingle();
+
+    if (error) {
+      console.error('❌ Error al obtener usuario por Email:', error);
+      throw error;
+    }
+    return data;
+  } catch (error) {
+    console.error('❌ Error al obtener usuario por Email:', error);
     throw error;
   }
 }
@@ -256,6 +257,7 @@ export async function deleteUsuario(id) {
 export default {
   getAllUsuarios,
   getUsuarioById,
+  getUsuarioByEmail,
   getUsuarioByClerkId,
   getUsuarioByFirebaseId,
   getUsuarioByAuthId,
@@ -265,6 +267,7 @@ export default {
   // Alias para compatibilidad
   getAll: getAllUsuarios,
   getById: getUsuarioById,
+  getByEmail: getUsuarioByEmail,
   getByClerkId: getUsuarioByClerkId,
   getByFirebaseId: getUsuarioByFirebaseId,
   getByAuthId: getUsuarioByAuthId,
