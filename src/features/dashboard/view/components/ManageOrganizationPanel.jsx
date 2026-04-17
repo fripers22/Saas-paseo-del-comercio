@@ -13,10 +13,11 @@ import { useToast } from '@/shared/components/Toast';
 import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
 import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import * as TablerIcons from '@tabler/icons-react';
+import { removeMemberFromOrganizationUseCase, deleteOrganizationUseCase } from '../../application/use-cases/organization-operations.use-case';
 
 // Hooks personalizados
-import { useResponsive } from '@/features/dashboard/hooks/useResponsive';
-import { useOrganizationData } from '@/features/dashboard/hooks/useOrganizationData';
+import { useResponsive } from '../../viewmodel/useResponsive';
+import { useOrganizationData } from '../../viewmodel/useOrganizationData';
 
 // Componentes modulares
 import OrganizationHeader from './organization/OrganizationHeader';
@@ -113,18 +114,18 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser, 
     setLoading(loadingKey, true);
     
     try {
-      const response = await fetch(apiEndpoints.removeMember(organization.id, selectedMember.id), {
-        method: 'DELETE'
-      });
-
-      const result = await response.json();
+      const result = await removeMemberFromOrganizationUseCase(
+        organization.id,
+        selectedMember.id,
+        apiEndpoints.removeMember(organization.id, selectedMember.id)
+      );
       
       if (result.success) {
         await loadMembers(organization.id);
         await loadMemberStores(organization.id);
         toast.error(messages.memberRemoved(selectedMember.nombre), 5000);
       } else {
-        toast.error(result.message || messages.errorRemoving);
+        toast.error(result.error || messages.errorRemoving);
       }
     } catch (error) {
       toast.error(messages.errorRemoving);
@@ -148,18 +149,18 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser, 
     setLoading(loadingKey, true);
     
     try {
-      const response = await fetch(apiEndpoints.removeMember(organization.id, selectedMember.id), {
-        method: 'DELETE'
-      });
-
-      const result = await response.json();
+      const result = await removeMemberFromOrganizationUseCase(
+        organization.id,
+        selectedMember.id,
+        apiEndpoints.removeMember(organization.id, selectedMember.id)
+      );
       
       if (result.success) {
         await loadMembers(organization.id);
         await loadMemberStores(organization.id);
         toast.error(messages.invitationCancelled(selectedMember.nombre), 5000);
       } else {
-        toast.error(result.message || messages.errorCancellingInvitation);
+        toast.error(result.error || messages.errorCancellingInvitation);
       }
     } catch (error) {
       toast.error(messages.errorCancellingInvitation);
@@ -185,15 +186,14 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser, 
         throw new Error('No se encontró tu membresía en la organización');
       }
 
-      const response = await fetch(
-        `${apiEndpoints.removeMember(organization.id, currentUserMember.id)}?voluntary=true`,
-        { method: 'DELETE' }
+      const result = await removeMemberFromOrganizationUseCase(
+        organization.id,
+        currentUserMember.id,
+        `${apiEndpoints.removeMember(organization.id, currentUserMember.id)}?voluntary=true`
       );
 
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Error al abandonar la organización');
+      if (!result.success) {
+        throw new Error(result.error || 'Error al abandonar la organización');
       }
 
       toast.success('Has abandonado la organización exitosamente');
@@ -220,14 +220,10 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser, 
     setLoading('deleting', true);
     
     try {
-      const response = await fetch(`/api/organizaciones/${organization.id}`, {
-        method: 'DELETE'
-      });
-
-      const result = await response.json();
+      const result = await deleteOrganizationUseCase(organization.id);
 
       if (!result.success) {
-        throw new Error(result.message || 'Error al eliminar organización');
+        throw new Error(result.error || 'Error al eliminar organización');
       }
       touchImageUrlsFromData(organization, logoData, result);
       

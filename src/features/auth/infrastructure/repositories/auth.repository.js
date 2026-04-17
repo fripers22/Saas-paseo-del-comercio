@@ -3,7 +3,7 @@
  * Integraciones con Clerk + Supabase
  */
 
-import { supabaseClient } from '@/lib/supabaseClient';
+import { supabaseClient } from '../../../../../backend/supabase/config/supabase.client.config.js';
 import { User } from '../../domain/User';
 
 export class AuthRepository {

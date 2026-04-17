@@ -2,7 +2,7 @@
  * Catalog Repository
  */
 
-import { supabaseClient } from '@/lib/supabaseClient';
+import { supabaseClient } from '../../../../../backend/supabase/config/supabase.client.config.js';
 import { Catalog } from '../../domain/Catalog';
 
 export class CatalogRepository {

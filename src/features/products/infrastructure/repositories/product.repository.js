@@ -3,7 +3,7 @@
  * ÚNICA capa con acceso a Supabase para productos
  */
 
-import { supabaseClient } from '@/lib/supabaseClient';
+import { supabaseClient } from '../../../../../backend/supabase/config/supabase.client.config.js';
 import { Product } from '../../domain/Product';
 
 export class ProductRepository {

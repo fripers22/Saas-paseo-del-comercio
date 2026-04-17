@@ -22,7 +22,7 @@ import { useTracking } from '@/shared/hooks/useTracking';
 import { useToast } from '@/shared/components/Toast/Toast';
 
 // Hooks
-import { useReviews } from './hooks/useReviews';
+import { useProductReviews as useReviews } from '../../../viewmodel/useProductReviews';
 
 // Utilidades
 import { renderStars, calculateRatingStats } from './utils/formatters';

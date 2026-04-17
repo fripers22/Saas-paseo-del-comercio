@@ -13,7 +13,7 @@ import SecurityModal from './components/modals/SecurityModal';
 import SuccessModal from './components/modals/SuccessModal';
 import ClearFormModal from './components/modals/ClearFormModal';
 import ErrorModal from './components/modals/ErrorModal';
-import { useProductForm } from './hooks/useProductForm';
+import { useProductForm } from '../../viewmodel/useProductForm';
 import styles from './CreateProductPage.module.css';
 
 export function CreateProductPage() {

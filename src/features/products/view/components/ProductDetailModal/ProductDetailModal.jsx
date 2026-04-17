@@ -16,6 +16,7 @@ import ProductGallery from "../ProductGallery/ProductGallery";
 import ProductInfo from "../ProductInfo/ProductInfo";
 import LoadingTransition from "../../../../shared/components/LoadingTransition";
 import { getProductDetails } from "../../../viewmodel/products-data.contract";
+import { getProductSuggestionsUseCase } from "../../../application/use-cases/get-product-suggestions.use-case";
 import { useTheme } from "../../../../../shared/context/ThemeContext";
 import { useTracking } from "@/shared/hooks/useTracking";
 import { selectBestImageUrl } from "@/components/OptimizedImage";
@@ -191,12 +192,12 @@ export function ProductDetailModal({
     const fetchSuggestions = async () => {
       setLoadingSuggestions(true);
       try {
-        const response = await fetch(`/api/products/${product.id}/suggestions`);
-        if (response.ok) {
-          const data = await response.json();
-          setSuggestedProducts(data.suggestions || []);
+        const result = await getProductSuggestionsUseCase(product.id);
+        
+        if (result.success) {
+          setSuggestedProducts(result.suggestions);
         } else {
-          console.error("❌ Error cargando sugerencias");
+          console.error("❌ Error cargando sugerencias:", result.error);
           setSuggestedProducts([]);
         }
       } catch (error) {
