@@ -32,6 +32,7 @@ import {
   getComparativaPeriodos,
   parsearPeriodo
 } from '@/features/dashboard/viewmodel/dashboard-data.contract';
+import { syncUserSessionUseCase, getUserStoresByClerkIdUseCase } from '../../application/use-cases/user-operations.use-case';
 
 export default function StatsSectionNew() {
   const { user, isLoaded, isSignedIn } = useUser();
@@ -69,31 +70,8 @@ export default function StatsSectionNew() {
   const [isTabletOrMobile, setIsTabletOrMobile] = useState(false); // Para modal fullscreen
 
   const verificarSesionServidor = async () => {
-    const intentosMaximos = 4;
-
-    for (let intento = 1; intento <= intentosMaximos; intento++) {
-      try {
-        const response = await fetch('/api/usuarios/sync', {
-          method: 'GET',
-          credentials: 'include',
-          cache: 'no-store'
-        });
-
-        const data = await response.json().catch(() => ({}));
-
-        if (response.ok && (data?.authenticated === true || data?.success === true)) {
-          return true;
-        }
-      } catch (error) {
-        console.warn(`[StatsSectionNew] Intento ${intento}/${intentosMaximos} verificando sesión falló:`, error.message);
-      }
-
-      if (intento < intentosMaximos) {
-        await new Promise((resolve) => setTimeout(resolve, 300));
-      }
-    }
-
-    return false;
+    const result = await syncUserSessionUseCase();
+    return result.authenticated || false;
   };
 
   // Detectar tamaño de pantalla
@@ -177,23 +155,20 @@ export default function StatsSectionNew() {
         
         // Si no está en metadata, consultar desde la BD
         console.log(`🔍 [StatsSectionNew] Buscando tienda para clerkUserId: ${userId}`);
-        const response = await fetch(`/api/tiendas/by-user?clerkUserId=${userId}`);
+        const result = await getUserStoresByClerkIdUseCase(userId);
         
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          console.error(`❌ [StatsSectionNew] Error al obtener tienda: ${response.status}`, errorData);
+        if (!result.success) {
+          console.error(`❌ [StatsSectionNew] Error al obtener tienda:`, result.error);
           mostrarError(
             '❌ Error al obtener tienda',
-            `No se pudo obtener la tienda (Error ${response.status}). ${errorData.message || ''}`
+            `No se pudo obtener la tienda. ${result.error || ''}`
           );
           return;
         }
         
-        const data = await response.json();
-        
-        if (data.success && data.data && data.data.length > 0) {
-          console.log(`✅ [StatsSectionNew] Tienda encontrada: ${data.data[0].id}`);
-          setTiendaId(data.data[0].id);
+        if (result.stores && result.stores.length > 0) {
+          console.log(`✅ [StatsSectionNew] Tienda encontrada: ${result.stores[0].id}`);
+          setTiendaId(result.stores[0].id);
           setResolviendoTienda(false);
           setSinTiendaConfirmada(false);
           setErrorResolucionTienda('');

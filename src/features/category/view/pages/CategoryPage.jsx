@@ -19,6 +19,7 @@ import { useRouter } from "next/router";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "../../../../lib/navigation";
 import { useCategoryViewModel } from "../../viewmodel/useCategoryViewModel";
+import { invalidateProductsCacheUseCase } from "../../application/use-cases/invalidate-products-cache.use-case";
 import Header from "../../../../shared/components/Header";
 import CategoryHeader from "../components/CategoryHeader";
 import StoresCatalog from "../components/StoresCatalog";
@@ -100,12 +101,16 @@ export function CategoryPage({
       if (DEBUG_LOGS) {
         console.log('🔥 [CategoryPage] Invalidando cache de productos al entrar a plazoleta...');
       }
-      // Invalidar TODO el cache de productos para asegurar datos frescos
-      fetch('/api/cardsproductos?invalidate=true', { method: 'POST' })
-        .then(res => res.json())
-        .then(data => {
+      
+      // Usar use-case para invalidar cache
+      invalidateProductsCacheUseCase()
+        .then(result => {
           if (DEBUG_LOGS) {
-            console.log('✅ [CategoryPage] Cache de productos invalidado:', data);
+            if (result.success) {
+              console.log('✅ [CategoryPage] Cache de productos invalidado:', result);
+            } else {
+              console.warn('⚠️ [CategoryPage] Error invalidando cache:', result.error);
+            }
           }
           // Trigger refresh para que useCategoryViewModel vuelva a cargar
           setForceRefresh(prev => prev + 1);

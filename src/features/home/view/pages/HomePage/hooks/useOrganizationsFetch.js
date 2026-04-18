@@ -1,5 +1,12 @@
 /**
+ * DEPRECATED: Este archivo ha sido movido a viewmodel
+ * 
+ * @deprecated Usar src/features/home/viewmodel/useOrganizations.js
+ * @migrated Activity #11 Lote 3 - TAREA-02 Sprint 2
+ * 
  * Hook para cargar organizaciones de la API
+ * IMPORTANTE: Este archivo se mantiene solo para compatibilidad temporal
+ * TODO: Eliminar después de confirmar que ningún archivo lo importa directamente
  */
 import { useState, useEffect } from "react";
 

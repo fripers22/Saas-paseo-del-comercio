@@ -20,10 +20,10 @@ import WelcomeModal from "../components/WelcomeModal";
 import {
   useResponsiveDetection,
   useElevatorTransition,
-  useOrganizationsFetch,
   useViewportMeta,
   useHeaderHeightSync,
 } from "./HomePage/hooks";
+import { useOrganizationsFetch } from "../../viewmodel/useOrganizations";
 import { EXIT_DURATION, ELEVATOR_DURATION } from "./HomePage/constants";
 import {
   mapOrganizationData,

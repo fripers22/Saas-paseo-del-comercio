@@ -3,7 +3,7 @@
  * Acceso a datos aggregados de múltiples tablas
  */
 
-import { supabaseClient } from '@/lib/supabaseClient';
+import { supabaseClient } from '../../../../../backend/supabase/config/supabase.client.config.js';
 import { DashboardStats, StoreInfo } from '../../domain/DashboardEntities';
 
 export class DashboardRepository {

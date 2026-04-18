@@ -5,14 +5,13 @@ import SubscriptionSection from './SubscriptionSection';
 import OrganizationSection from './OrganizationSection';
 import StoreInfoSection from './StoreInfoSection';
 import ProductModal from './ProductModal';
-import { registerProductClick } from '../../../../store/data/dynamicStats';
 
 export default function FunctionalDashboard({ activeSection }) {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleProductClick = (product) => {
-    registerProductClick(product.id);
+    // Product tracking removido (era solo memoria local sin persistencia)
     setSelectedProduct(product);
     setIsModalOpen(true);
   };

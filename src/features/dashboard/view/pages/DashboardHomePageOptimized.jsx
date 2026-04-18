@@ -13,6 +13,7 @@ import { CreateProductModal } from "../components/CreateProductModal";
 import { sheinProducts, sheinCategories } from "../../data";
 // CSS importado en _app.jsx
 import React, { useState, useCallback, useMemo } from "react";
+import { getProductByIdUseCase } from '../../application/use-cases/products-dashboard.use-case';
 
 // 🎴 COMPONENTE PRODUCT GRID RESPONSIVO OPTIMIZADO
 const ProductGrid = React.memo(({ products, onEditProduct, onDeleteProduct, onProductClick, onEditClick }) => {
@@ -355,14 +356,8 @@ const DashboardHomePage = () => {
       console.log('🔄 Cargando producto completo para edición. ID:', product.id);
       console.log('📦 Producto resumido actual:', product);
       
-      const url = `/api/products/${product.id}`;
-      console.log('🌐 URL de petición:', url);
-      
-      const response = await fetch(url);
-      console.log('📡 Respuesta HTTP status:', response.status);
-      
-      const result = await response.json();
-      console.log('📥 Respuesta completa de la API:', result);
+      const result = await getProductByIdUseCase(product.id);
+      console.log('📡 Respuesta del use-case:', result);
       
       if (result.success && result.product) {
         console.log('✅ Producto completo recibido de la API');

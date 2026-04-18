@@ -13,6 +13,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
 import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
+import { useAdminPlazoletas } from '../../viewmodel/useAdminPlazoletas';
 
 const AgregarPlazoletaPage = () => {
   const router = useRouter();
@@ -33,15 +34,22 @@ const AgregarPlazoletaPage = () => {
   const [productosFondoSource, setProductosFondoSource] = useState('upload'); // 'upload' o 'existing'
   const [selectedExistingImage, setSelectedExistingImage] = useState('');
   
-  const [loading, setLoading] = useState(false);
+  // Hook de viewmodel para gestión de plazoletas
+  const {
+    plazoletas,
+    loading: listLoading,
+    submitting: loading,
+    deleting: deletingId,
+    error: listError,
+    fetchPlazoletas,
+    deletePlazoleta,
+    uploadImage,
+    savePlazoleta
+  } = useAdminPlazoletas();
+  
   const [uploadProgress, setUploadProgress] = useState('');
   const [message, setMessage] = useState({ type: '', text: '' });
-
-  const [plazoletas, setPlazoletas] = useState([]);
-  const [listLoading, setListLoading] = useState(false);
-  const [listError, setListError] = useState('');
   const [editingId, setEditingId] = useState(null);
-  const [deletingId, setDeletingId] = useState(null);
   const [originalImages, setOriginalImages] = useState({
     icono: '',
     fondo: '',
@@ -145,26 +153,10 @@ const AgregarPlazoletaPage = () => {
     setProductosFondoPreview(value ? selectBestImageUrl(value, 'large') : '');
   };
 
-  const fetchPlazoletas = async () => {
-    setListLoading(true);
-    setListError('');
-    try {
-      const response = await fetch('/api/plazoletas/get-all?include_images=true&only_active=false');
-      const result = await response.json();
-      if (!result.success) {
-        throw new Error(result.message || 'Error al obtener plazoletas');
-      }
-      setPlazoletas(result.data || []);
-    } catch (error) {
-      setListError(error.message || 'Error al obtener plazoletas');
-    } finally {
-      setListLoading(false);
-    }
-  };
-
+  // Cargar plazoletas al montar
   useEffect(() => {
     fetchPlazoletas();
-  }, []);
+  }, [fetchPlazoletas]);
 
   const getPreviewUrl = (imageData, size = 'thumb') => {
     if (!imageData) return '';
@@ -235,45 +227,21 @@ const AgregarPlazoletaPage = () => {
     });
   };
 
-  const deletePlazoleta = async (plazoletaId) => {
+  const handleDeletePlazoleta = async (plazoletaId) => {
     const confirmed = window.confirm('Deseas eliminar esta plazoleta? Esta accion no se puede deshacer.');
     if (!confirmed) return;
 
-    setDeletingId(plazoletaId);
-    try {
-      const response = await fetch(`/api/plazoletas/${plazoletaId}`, {
-        method: 'DELETE'
-      });
-      const result = await response.json();
-      if (!result.success) {
-        throw new Error(result.message || 'Error al eliminar plazoleta');
-      }
-      await fetchPlazoletas();
-    } catch (error) {
-      setListError(error.message || 'Error al eliminar plazoleta');
-    } finally {
-      setDeletingId(null);
+    const result = await deletePlazoleta(plazoletaId);
+    
+    if (!result.success) {
+      setMessage({ type: 'error', text: result.error || 'Error al eliminar plazoleta' });
     }
   };
 
   // Subir imagen al storage activo
   const uploadImageToStorage = async (file, tipo) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('folder', 'plazoletas');
-    formData.append('metadata', JSON.stringify({ tipo }));
-
-    const response = await fetch('/api/imagenes/upload', {
-      method: 'POST',
-      body: formData
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Error al subir imagen ${tipo}: ${response.status}`);
-    }
-
-    const result = await response.json();
+    const result = await uploadImage(file, tipo);
+    
     if (!result.success) {
       throw new Error(result.error || `Error al subir imagen ${tipo}`);
     }
@@ -342,18 +310,7 @@ const AgregarPlazoletaPage = () => {
         payload.productosFondoUrl = productosFondoData.url_imagen;
       }
 
-      const response = await fetch(
-        isEditing ? `/api/plazoletas/${editingId}` : '/api/plazoletas/create',
-        {
-          method: isEditing ? 'PUT' : 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(payload)
-        }
-      );
-
-      const result = await response.json();
+      const result = await savePlazoleta(payload, editingId);
 
       if (result.success) {
         touchImageUrlsFromData(
@@ -737,7 +694,7 @@ const AgregarPlazoletaPage = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => deletePlazoleta(plazoleta.id)}
+                          onClick={() => handleDeletePlazoleta(plazoleta.id)}
                           style={styles.deleteButton}
                           disabled={deletingId === plazoleta.id}
                         >

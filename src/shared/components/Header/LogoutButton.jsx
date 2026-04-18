@@ -1,61 +1,9 @@
 'use client';
 
-import { useClerk } from "@clerk/nextjs";
-import { useState } from 'react';
+import { useLogout } from '@/shared/viewmodel/useLogout';
 
 export default function LogoutButton({ isDark = false }) {
-  const { signOut } = useClerk();
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleLogout = async () => {
-    try {
-      setIsLoading(true);
-      
-      // Limpiar localStorage específico de la app
-      const keysToRemove = [
-        'mock_organization',
-        'mock_organization_members',
-        'mock_notifications',
-        'mock_organization_images',
-        'mock_current_user'
-      ];
-      
-      keysToRemove.forEach(key => {
-        localStorage.removeItem(key);
-      });
-      
-      // Llamar a nuestro endpoint personalizado primero
-      try {
-        await fetch('/api/auth/logout', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          }
-        });
-      } catch (apiError) {
-        console.log('API logout opcional falló:', apiError);
-        // Continuar con logout de Clerk incluso si la API falla
-      }
-      
-      // Usar signOut de Clerk con redirección explícita
-      await signOut({ 
-        redirectUrl: '/',
-        // Evitar que Clerk haga llamadas AJAX innecesarias
-        session: true 
-      });
-      
-    } catch (error) {
-      console.error('Error en logout:', error);
-      
-      // Fallback: redirección manual
-      setTimeout(() => {
-        window.location.href = '/';
-      }, 100);
-      
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const { logout, isLoading } = useLogout();
 
   return (
     <button
@@ -103,4 +51,4 @@ export default function LogoutButton({ isDark = false }) {
       )}
     </button>
   );
-}
+}l

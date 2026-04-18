@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { subscribeToProductsRealtime } from '../infrastructure/repositories/products-realtime.repository';
+import { subscribeProductsRealtimeUseCase } from '../application/use-cases/subscribe-products-realtime.use-case';
 
 /**
  * Hook que escucha cambios en la tabla producto para una tienda específica
@@ -23,7 +23,7 @@ export const useProductsRealtime = (storeId, onProductChange) => {
 
     console.log(`[Realtime] 🔌 Suscribiéndose a cambios de productos de tienda ${storeId}`);
 
-    subscriptionRef.current = subscribeToProductsRealtime(
+    subscriptionRef.current = subscribeProductsRealtimeUseCase(
       storeId,
       (type, payload) => {
         if (type === 'INSERT') {

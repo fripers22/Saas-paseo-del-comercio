@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { useUser } from '@clerk/nextjs';
-import { useRouter } from 'next/router';
+import React from 'react';
+import { useAdminAuth } from '@/shared/viewmodel/useAdminAuth';
 
 /**
  * Componente para proteger rutas de administrador
@@ -10,48 +9,7 @@ import { useRouter } from 'next/router';
  * USO: Envolver páginas en /admin/* con este componente
  */
 export default function AdminRoute({ children }) {
-  const { user, isLoaded } = useUser();
-  const router = useRouter();
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [checking, setChecking] = useState(true);
-
-  useEffect(() => {
-    async function checkAdminStatus() {
-      if (!isLoaded) return;
-
-      if (!user) {
-        // No autenticado, redirigir a login
-        router.push('/login?redirect_url=' + encodeURIComponent(router.asPath));
-        return;
-      }
-
-      try {
-        // Verificar si es admin mediante endpoint
-        // IMPORTANTE: credentials: 'include' para enviar cookies de Clerk
-        const response = await fetch('/api/usuarios/is-admin', {
-          method: 'GET',
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          }
-        });
-        const data = await response.json();
-
-        if (data.success && data.isAdmin) {
-          setIsAdmin(true);
-        } else {
-          // No es admin, redirigir a home
-          router.push('/');
-        }
-      } catch (error) {
-        router.push('/');
-      } finally {
-        setChecking(false);
-      }
-    }
-
-    checkAdminStatus();
-  }, [user, isLoaded, router]);
+  const { isAdmin, checking } = useAdminAuth();
 
   // Mostrar loading mientras verifica
   if (checking) {

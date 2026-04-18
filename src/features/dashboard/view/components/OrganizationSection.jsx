@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { getCurrentUser, fetchOrganizationFromAPI, ROLES } from '@/store/data/organizationData';
+import { fetchOrganizationFromAPIUseCase } from '../../../organization/application/use-cases/fetch-organization-from-api.use-case';
+import { ROLES } from '../../../organization/domain/constants';
 import { useAuthUser } from '@/features/dashboard/viewmodel/dashboard-data.contract';
 import CreateOrganizationModal from './CreateOrganizationModal';
 import ManageOrganizationPanel from './ManageOrganizationPanel';
+
+// TEMPORARY: getCurrentUser is mock-only, will be removed when proper auth is in place
+import { getCurrentUser } from '@/store/data/organizationData';
 
 /**
  * OrganizationSection - Sección principal de gestión de organizaciones
@@ -70,7 +74,7 @@ const OrganizationSection = () => {
       });
       
       // Verificar organización desde las tiendas del usuario
-      const org = await fetchOrganizationFromAPI(dbUser?.id, clerkUser?.id);
+      const org = await fetchOrganizationFromAPIUseCase(dbUser?.id, clerkUser?.id);
       
       console.log('📊 [OrganizationSection] Respuesta fetchOrganizationFromAPI:', {
         tieneOrg: !!org,
@@ -114,7 +118,7 @@ const OrganizationSection = () => {
     
     while (attempts < maxAttempts) {
       try {
-        const org = await fetchOrganizationFromAPI(dbUser?.id, clerkUser?.id);
+        const org = await fetchOrganizationFromAPIUseCase(dbUser?.id, clerkUser?.id);
         
         if (org && org.id === newOrg.id) {
           // Organización encontrada y validada

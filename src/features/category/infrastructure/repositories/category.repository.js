@@ -2,7 +2,7 @@
  * Category Repository
  */
 
-import { supabaseClient } from '@/lib/supabaseClient';
+import { supabaseClient } from '../../../../../backend/supabase/config/supabase.client.config.js';
 import { Category } from '../../domain/Category';
 
 export class CategoryRepository {

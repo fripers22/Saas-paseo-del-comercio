@@ -4,7 +4,7 @@
  * Encapsula la persistencia de datos de tienda
  */
 
-import { supabaseClient } from '@/lib/supabaseClient';
+import { supabaseClient } from '../../../../../backend/supabase/config/supabase.client.config.js';
 import { Store } from '../../domain/Store';
 
 export class StoreRepository {

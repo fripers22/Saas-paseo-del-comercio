@@ -4,6 +4,7 @@ import {
   invitationTexts, 
   invitationEndpoints 
 } from '@/features/dashboard/viewmodel/dashboard-data.contract';
+import { searchUsersForInviteUseCase, inviteMembersUseCase } from '../../application/use-cases/organization-operations.use-case';
 import styles from './InviteMemberModal.module.css';
 
 /**
@@ -64,12 +65,15 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
       setIsSearching(true);
       try {
         // Pasar organizacionId para filtrar usuarios que ya son miembros o propietarios
-        const response = await fetch(invitationEndpoints.searchUsers(searchQuery, organizacionId));
-        const result = await response.json();
+        const result = await searchUsersForInviteUseCase(
+          searchQuery,
+          organizacionId,
+          invitationEndpoints.searchUsers(searchQuery, organizacionId)
+        );
         
-        if (result.success && result.data) {
-          setUsers(result.data);
-          setFilteredUsers(result.data);
+        if (result.success && result.users) {
+          setUsers(result.users);
+          setFilteredUsers(result.users);
         } else {
           setUsers([]);
           setFilteredUsers([]);
@@ -156,28 +160,54 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
     setIsLoading(true);
     
     try {
-      // Enviar cada invitación individualmente
-      const resultados = { exitosos: [], fallidos: [] };
-      
-      for (const user of selectedUsers) {
-        try {
-          const response = await fetch(invitationEndpoints.inviteMembers(organizacionId), {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              usuario_id: user.id, // ID del usuario a invitar
-              email: user.email,
-              nombre: user.nombre_completo,
-              rol_id: 2, // Emprendedor por defecto
-              invitado_por: null // Se obtiene del token Clerk en el backend
-            })
-          });
+      // Preparar array de miembros para invitar
+      const membersToInvite = selectedUsers.map(user => ({
+        usuario_id: user.id,
+        email: user.email,
+        nombre: user.nombre_completo,
+        rol_id: 2, // Emprendedor por defecto
+        invitado_por: null // Se obtiene del token Clerk en el backend
+      }));
 
-          const result = await response.json();
+      const result = await inviteMembersUseCase(
+        organizacionId,
+        membersToInvite,
+        invitationEndpoints.inviteMembers(organizacionId)
+      );
 
-          if (response.ok) {
+      if (result.success) {
+        // Procesar resultados exitosos
+        const invitations = result.invitations || [];
+        const exitosos = invitations.filter(inv => inv.success);
+        const fallidos = invitations.filter(inv => !inv.success);
+        
+        setSuccessResults({
+          exitosos: exitosos.map(inv => inv.nombre || inv.email),
+          fallidos: fallidos.map(inv => ({
+            nombre: inv.nombre || inv.email,
+            error: inv.error || 'Error desconocido'
+          }))
+        });
+
+        // Si hay al menos un exitoso, notificar éxito
+        if (exitosos.length > 0 && onSuccess) {
+          await onSuccess();
+        }
+      } else {
+        // Error general en la operación
+        setErrors({ 
+          submit: result.error || invitationTexts.errorInviting 
+        });
+      }
+    } catch (error) {
+      console.error('Error invitando miembros:', error);
+      setErrors({ 
+        submit: error.message || invitationTexts.errorInviting 
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
             resultados.exitosos.push({
               email: user.email,
               nombre: user.nombre_completo,
