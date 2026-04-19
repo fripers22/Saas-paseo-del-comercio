@@ -17,6 +17,14 @@ Contrato de cierre arquitectonico al 100%:
 
 - `.github/expected-result/architecture-final-expected-result.md`
 
+Contexto de seguridad integral y plan SEC:
+
+- `.github/project-context/security-exhaustive-scan-2026-04-18.md`
+- `.github/agents/seguridad-integral.agent.md`
+- `.github/tasks/TAREA-SEC-01-remediacion-critica-dependencias.md`
+- `.github/tasks/TAREA-SEC-02-remediacion-alta-moderada-dependencias.md`
+- `.github/tasks/TAREA-SEC-03-hardening-api-arquitectura-y-conexiones.md`
+
 Si haces cambios en reglas de agentes, tareas o criterios de cierre:
 
 1. Edita primero `.github/agents/AGENTS.md`.
