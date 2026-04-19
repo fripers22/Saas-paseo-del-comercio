@@ -9,7 +9,7 @@
 import SidebarDashboard from "../../../../store/view/components/SidebarDashboard";
 import ProfileImageUploader from "../../../../store/view/components/ProfileImageUploader";
 import CategoryFilter from "../../../../store/view/components/dashboard/CategoryFilter/CategoryFilter";
-import { CreateProductModal } from "../../../../store/view/components/CreateProductModal";
+import { CreateProductModal } from "../../../store/view/pages/components/CreateProductModal";
 import { sheinProducts, sheinCategories } from "../../../../store/data";
 // CSS importado en _app.jsx
 import React, { useState, useCallback, useMemo } from "react";

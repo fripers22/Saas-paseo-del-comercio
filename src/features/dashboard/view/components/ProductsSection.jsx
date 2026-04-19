@@ -1,5 +1,5 @@
 import React from 'react';
-import { CreateProductModal } from '../../../../store/view/components/CreateProductModal';
+import { CreateProductModal } from '../../../store/view/pages/components/CreateProductModal';
 import { ProductCard } from '../../../category/view/components/ProductCard/ProductCard';
 import { ProductDetailModal } from '../../../products';
 import ProfessionalModal from '../../../../shared/components/Modal/ProfessionalModal';

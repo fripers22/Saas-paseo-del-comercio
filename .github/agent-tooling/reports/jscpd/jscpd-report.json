@@ -1,6 +1,6 @@
 {
   "statistics": {
-    "detectionDate": "2026-04-19T19:26:09.020Z",
+    "detectionDate": "2026-04-19T23:23:29.440Z",
     "formats": {
       "javascript": {
         "sources": {
@@ -724,6 +724,198 @@
             "newDuplicatedLines": 0,
             "newClones": 0
           },
+          "pages/api/payments/epayco/_bridge/webhook.bridge.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/_bridge/subscription-current.bridge.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/_bridge/subscription-cancel.bridge.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/_bridge/plans.bridge.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/_bridge/index.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/_bridge/health.bridge.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/_bridge/checkout-create.bridge.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/_bridge/checkout-confirm.bridge.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/_bridge/access-check.bridge.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/webhook/index.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/subscription/current.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/subscription/cancel.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/plans/index.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/checkout/create.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/checkout/confirm.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/payments/epayco/access/check.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
           "pages/api/organizaciones/[id]/tiendas/index.js": {
             "lines": 34,
             "tokens": 166,
@@ -808,6 +1000,18 @@
             "newDuplicatedLines": 0,
             "newClones": 0
           },
+          "pages/api/payments/epayco/health.js": {
+            "lines": 6,
+            "tokens": 57,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
           "pages/api/organizaciones/[id]/tiendas-publico.js": {
             "lines": 28,
             "tokens": 163,
@@ -847,6 +1051,18 @@
           "pages/api/organizaciones/miembros/by-usuario.js": {
             "lines": 19,
             "tokens": 163,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/_middleware/auth.js": {
+            "lines": 5,
+            "tokens": 29,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -1159,6 +1375,18 @@
           "pages/api/organizaciones/by-anfitrion.js": {
             "lines": 19,
             "tokens": 163,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "pages/api/lib/getUsuarioByClerkId.js": {
+            "lines": 10,
+            "tokens": 49,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -5381,8 +5609,8 @@
             "newClones": 0
           },
           "src/features/category/application/use-cases/category-legacy-data.use-case.js": {
-            "lines": 8,
-            "tokens": 56,
+            "lines": 27,
+            "tokens": 192,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -6353,8 +6581,8 @@
             "newClones": 0
           },
           "src/features/category/viewmodel/useCategoryViewModel.js": {
-            "lines": 176,
-            "tokens": 1192,
+            "lines": 170,
+            "tokens": 1160,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -6918,14 +7146,14 @@
           }
         },
         "total": {
-          "lines": 57424,
-          "tokens": 463079,
-          "sources": 576,
+          "lines": 57554,
+          "tokens": 464230,
+          "sources": 595,
           "clones": 45,
           "duplicatedLines": 1019,
           "duplicatedTokens": 9718,
           "percentage": 1.77,
-          "percentageTokens": 2.1,
+          "percentageTokens": 2.09,
           "newDuplicatedLines": 0,
           "newClones": 0
         }
@@ -7137,8 +7365,8 @@
             "newClones": 0
           },
           "pages/crear-tienda.jsx": {
-            "lines": 31,
-            "tokens": 266,
+            "lines": 30,
+            "tokens": 263,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -8673,14 +8901,14 @@
             "newClones": 0
           },
           "src/features/dashboard/view/components/InviteMemberModal.jsx": {
-            "lines": 541,
-            "tokens": 5239,
+            "lines": 395,
+            "tokens": 3724,
             "sources": 1,
-            "clones": 2,
-            "duplicatedLines": 44,
-            "duplicatedTokens": 504,
-            "percentage": 8.13,
-            "percentageTokens": 9.62,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
             "newDuplicatedLines": 0,
             "newClones": 0
           },
@@ -9094,14 +9322,14 @@
           }
         },
         "total": {
-          "lines": 26500,
-          "tokens": 229623,
+          "lines": 26353,
+          "tokens": 228105,
           "sources": 180,
-          "clones": 17,
-          "duplicatedLines": 288,
-          "duplicatedTokens": 3547,
-          "percentage": 1.09,
-          "percentageTokens": 1.54,
+          "clones": 16,
+          "duplicatedLines": 266,
+          "duplicatedTokens": 3295,
+          "percentage": 1.01,
+          "percentageTokens": 1.44,
           "newDuplicatedLines": 0,
           "newClones": 0
         }
@@ -9280,14 +9508,14 @@
       }
     },
     "total": {
-      "lines": 84547,
-      "tokens": 696024,
-      "sources": 769,
-      "clones": 62,
-      "duplicatedLines": 1307,
-      "duplicatedTokens": 13265,
-      "percentage": 1.55,
-      "percentageTokens": 1.91,
+      "lines": 84530,
+      "tokens": 695657,
+      "sources": 788,
+      "clones": 61,
+      "duplicatedLines": 1285,
+      "duplicatedTokens": 13013,
+      "percentage": 1.52,
+      "percentageTokens": 1.87,
       "newDuplicatedLines": 0,
       "newClones": 0
     }
@@ -10982,42 +11210,6 @@
           "line": 126,
           "column": 14,
           "position": 1145
-        }
-      }
-    },
-    {
-      "format": "jsx",
-      "lines": 23,
-      "fragment": "if (sinRol.length > 0 || sinTienda.length > 0) {\r\n            const usuariosSinRequisitos = [...sinRol, ...sinTienda];\r\n            mensajeError += `Los siguientes usuarios no cuentan con una tienda creada:\\n`;\r\n            usuariosSinRequisitos.forEach(f => {\r\n              mensajeError += `• ${f.nombre} (${f.email})\\n`;\r\n            });\r\n            mensajeError += '\\n';\r\n            \r\n            // Deseleccionar usuarios sin requisitos automáticamente\r\n            const emailsARemover = usuariosSinRequisitos.map(u => u.email);\r\n            setSelectedUsers(prev => prev.filter(u => !emailsARemover.includes(u.email)));\r\n          }\r\n\r\n          if (otrosErrores.length > 0) {\r\n            mensajeError += `❌ Otros errores:\\n`;\r\n            otrosErrores.forEach(f => {\r\n              mensajeError += `• ${f.nombre}: ${f.razon}\\n`;\r\n            });\r\n          }\r\n\r\n          setErrors({ \r\n            general: mensajeError.trim(),\r\n            modalError",
-      "tokens": 0,
-      "firstFile": {
-        "name": "src\\features\\dashboard\\view\\components\\InviteMemberModal.jsx",
-        "start": 325,
-        "end": 347,
-        "startLoc": {
-          "line": 325,
-          "column": 11,
-          "position": 3124
-        },
-        "endLoc": {
-          "line": 347,
-          "column": 11,
-          "position": 3376
-        }
-      },
-      "secondFile": {
-        "name": "src\\features\\dashboard\\view\\components\\InviteMemberModal.jsx",
-        "start": 271,
-        "end": 293,
-        "startLoc": {
-          "line": 271,
-          "column": 11,
-          "position": 2489
-        },
-        "endLoc": {
-          "line": 293,
-          "column": 11,
-          "position": 2741
         }
       }
     },
