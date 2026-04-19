@@ -6,11 +6,11 @@
  */
 
 // import DashboardStats from "../components/DashboardStats";
-import SidebarDashboard from "../components/SidebarDashboard";
-import ProfileImageUploader from "../components/ProfileImageUploader";
-import CategoryFilter from "../components/dashboard/CategoryFilter/CategoryFilter";
-import { CreateProductModal } from "../components/CreateProductModal";
-import { sheinProducts, sheinCategories } from "../../data";
+import SidebarDashboard from "../../../../store/view/components/SidebarDashboard";
+import ProfileImageUploader from "../../../../store/view/components/ProfileImageUploader";
+import CategoryFilter from "../../../../store/view/components/dashboard/CategoryFilter/CategoryFilter";
+import { CreateProductModal } from "../../../../store/view/components/CreateProductModal";
+import { sheinProducts, sheinCategories } from "../../../../store/data";
 // CSS importado en _app.jsx
 import React, { useState, useCallback, useMemo } from "react";
 import { getProductByIdUseCase } from '../../application/use-cases/products-dashboard.use-case';

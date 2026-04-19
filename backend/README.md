@@ -2,6 +2,28 @@
 
 Sistema backend para conectar con Supabase y gestionar datos de tiendas y productos.
 
+## Owner tecnico
+
+- Owner primario: equipo-platform-backend
+- Owner de soporte: equipo-arquitectura
+
+## Limites explicitos
+
+- El acceso a datos debe centralizarse en repositories o servicios de infraestructura autorizados.
+- No exponer secretos en logs o respuestas HTTP.
+- Evitar nuevas estructuras paralelas fuera de backend/supabase, backend/cache y backend/cloudflare_r2.
+- Los contratos de entorno se gobiernan desde .env.example en raiz del proyecto.
+
+## Politica de legacy
+
+- No mantener archivos backup/deprecated/old/bak activos en esta raiz.
+- Cualquier modulo legacy debe tener plan de migracion y owner explicito.
+
+## Estado final actividad 11
+
+- Carpeta backend consolidada con owner y limites explicitos.
+- Sin artefactos legacy activos por nombre en el alcance auditado.
+
 ## 📁 Estructura del Proyecto
 
 ```

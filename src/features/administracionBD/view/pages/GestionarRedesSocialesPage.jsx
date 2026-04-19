@@ -149,15 +149,7 @@ const GestionarRedesSocialesPage = () => {
                 />
                 <button
                   type="button"
-                  onClick={() => {
-                    // 🗑️ Si estamos editando y hay un icono de storage, guardarlo para eliminarlo después
-                    if (editingId && formData.urlIcono && isExternalStorageUrl(formData.urlIcono)) {
-                      setIconoRemovidoUrl(formData.urlIcono);
-                    }
-                    setIconoFile(null);
-                    setIconoPreview('');
-                    setFormData(prev => ({ ...prev, urlIcono: '' }));
-                  }}
+                  onClick={handleRemovePreview}
                   style={styles.removeButton}
                 >
                   ✕ Quitar
@@ -298,7 +290,7 @@ const styles = {
   },
   title: {
     margin: '0 0 10px 0',
-    fontSize: '28px',on
+    fontSize: '28px',
     fontWeight: 'bold'
   },
   subtitle: {
@@ -345,7 +337,7 @@ const styles = {
     marginBottom: '20px',
     fontSize: '14px',
     fontWeight: '500'
-  },on
+  },
   messageSuccess: {
     backgroundColor: '#d1fae5',
     color: '#065f46',
@@ -361,7 +353,15 @@ const styles = {
     gap: '12px',
     justifyContent: 'flex-end',
     flexWrap: 'wrap'
-  },handleRemovePreview0',
+  },
+  buttonPrimary: {
+    padding: '12px 24px',
+    backgroundColor: '#3b82f6',
+    color: 'white',
+    border: 'none',
+    borderRadius: '8px',
+    fontSize: '14px',
+    fontWeight: '600',
     cursor: 'pointer',
     transition: 'all 0.2s',
     outline: 'none'

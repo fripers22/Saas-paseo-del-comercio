@@ -1,1 +1,3 @@
-export { getProductDetails } from '@/features/products/application/use-cases/products-legacy-data.use-case';
+import { getProductDetails as getProductDetailsUseCase } from '../application/use-cases/products-legacy-data.use-case';
+
+export const getProductDetails = getProductDetailsUseCase;

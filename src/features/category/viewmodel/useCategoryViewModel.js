@@ -22,12 +22,6 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 // Importar funciones de servicio de productos desde CardsProductos
 import {
   getProductsByCategory,
-  getProductsByStore as getProductsByStoreService,
-  PRODUCT_CATEGORIES,
-} from '../application/use-cases/category-legacy-data.use-case';
-
-// Importar servicio de tiendas
-import {
   getStoresByCategory,
 } from '../application/use-cases/category-legacy-data.use-case';
 

@@ -260,7 +260,7 @@ describe('Actividad #1 - Integración useProductForm refactorizado', () => {
         json: async () => ({ success: true, data: [] })
       });
 
-      const { useProductForm } = await import('../src/features/store/view/pages/hooks/useProductForm');
+      const { useProductForm } = await import('../src/features/store/viewmodel/useProductForm');
       const { result } = renderHook(() => useProductForm());
 
       // Verificar que mantiene la misma interfaz pública

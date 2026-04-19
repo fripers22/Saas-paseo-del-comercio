@@ -142,8 +142,8 @@ vi.mock('../src/shared/components/Notifications/index.js', () => ({
   NotificationBell: () => <div data-testid="notification-bell" />
 }));
 
-import { useStoreInit } from '../src/features/store/view/pages/hooks/useStoreInit';
-import { useProductsRealtime } from '../src/features/dashboard/hooks/useProductsRealtime';
+import { useStoreInit } from '../src/features/store/viewmodel/useStoreInit';
+import { useProductsRealtime } from '../src/features/dashboard/viewmodel/useProductsRealtime';
 import ProductsSection from '../src/features/dashboard/view/components/ProductsSection';
 import { subscribeToProductsRealtime } from '../src/features/dashboard/infrastructure/repositories/products-realtime.repository';
 

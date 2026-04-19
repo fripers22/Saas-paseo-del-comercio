@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { processImage, validateImageFile } from '../../../../../shared/utils/imageCompression';
+import { processImage, validateImageFile } from '../../../shared/utils/imageCompression';
 
 const LIMITS = {
   // Tamaños en bytes

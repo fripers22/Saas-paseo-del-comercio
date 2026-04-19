@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import DashboardSearchBar from "../components/dashboard/DashboardSearchBar";
-import sheinCategories from "../../data/sheinCategories";
-import { fetchProductsAndStats, registerProductClick } from "../data/dashboardData";
+import DashboardSearchBar from "../../../../store/view/components/dashboard/DashboardSearchBar";
+import sheinCategories from "../../../../store/data/sheinCategories";
+import { fetchProductsAndStats, registerProductClick } from "../../../../store/view/data/dashboardData";
 import "./DashboardProductsPage.css";
 
 const DashboardProductsPage = () => {

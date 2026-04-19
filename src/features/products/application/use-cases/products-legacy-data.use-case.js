@@ -1,1 +1,3 @@
-export { getProductDetails } from '@/shared/data/ModalProductos';
+import { getProductDetails as getProductDetailsLegacy } from '@/shared/data/ModalProductos';
+
+export const getProductDetails = getProductDetailsLegacy;

@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { getCategoryIdByName } from '../utils/categoryHelper';
-import { touchImageUrlsFromData } from '../../../../../shared/utils/imageProxy';
+import { touchImageUrlsFromData } from '../../../shared/utils/imageProxy';
 import { createProductUseCase } from '../application/use-cases/create-product.use-case';
 import { updateProductUseCase } from '../application/use-cases/update-product.use-case';
 import { 

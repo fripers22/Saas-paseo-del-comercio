@@ -6,10 +6,10 @@
 import { lazy, Suspense } from 'react';
 
 // 📱 Componentes con lazy loading
-export const LazyDashboardStats = lazy(() => import('../components/DashboardStats'));
-export const LazySidebarDashboard = lazy(() => import('../components/SidebarDashboard'));
-export const LazyProfileImageUploader = lazy(() => import('../components/ProfileImageUploader'));
-export const LazyCategoryFilter = lazy(() => import('../components/dashboard/CategoryFilter'));
+export const LazyDashboardStats = lazy(() => import('../../store/view/components/DashboardStats'));
+export const LazySidebarDashboard = lazy(() => import('../../store/view/components/SidebarDashboard'));
+export const LazyProfileImageUploader = lazy(() => import('../../store/view/components/ProfileImageUploader'));
+export const LazyCategoryFilter = lazy(() => import('../../store/view/components/dashboard/CategoryFilter/CategoryFilter'));
 
 // 🔄 Componente de Loading elegante
 export const LoadingSpinner = ({ size = 'medium', text = 'Cargando...' }) => {

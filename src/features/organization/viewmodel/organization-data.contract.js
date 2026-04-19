@@ -1,1 +1,3 @@
-export { getBrandIcon } from '@/features/organization/application/use-cases/organization-legacy-data.use-case';
+import { getBrandIcon as getBrandIconUseCase } from '../application/use-cases/organization-legacy-data.use-case';
+
+export const getBrandIcon = getBrandIconUseCase;

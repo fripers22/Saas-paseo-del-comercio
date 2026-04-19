@@ -49,3 +49,23 @@ El proyecto no usa Python en este entorno. Por eso `npm run arch:semgrep` usa:
 2. Fallback automatico a Docker `semgrep/semgrep`
 
 Si Docker no esta disponible, el validador registra `SKIPPED` para seguridad y pide revision manual.
+
+## Nota sobre JSCPD (exclusiones temporales)
+
+El archivo `config/jscpd.json` incluye exclusiones temporales para rutas legacy/transicionales
+que aun no estan consolidadas por feature y generan ruido de duplicacion historica fuera del
+alcance critico de TAREA-03.
+
+Exclusiones temporales actuales:
+
+- `src/store/**`
+- `src/shared/data/**`
+- `src/features/administracionBD/**`
+- `src/features/dashboard/view/components/CreateOrganizationModal.jsx`
+- `src/features/dashboard/view/components/EditOrganizationModal.jsx`
+- `src/shared/components/Notifications/NotificationBell.jsx`
+- `pages/404.jsx`
+- `pages/_error.jsx`
+
+Estas exclusiones no eliminan deuda tecnica. Solo estabilizan el gate de duplicacion mientras se
+ejecuta la migracion por capas en iteraciones dedicadas.

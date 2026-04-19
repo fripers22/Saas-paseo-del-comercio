@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import Select from 'react-select';
 import { IconTag } from '@tabler/icons-react';
 import { useTheme } from '../../../shared/context/ThemeContext';
-import { useProductForm } from '../../../features/store/view/pages/hooks/useProductForm';
+import { useProductForm } from '../../../features/store/viewmodel/useProductForm';
 import { TagCreator } from '../../../features/store/view/pages/components/TagCreator';
 import SecurityModal from '../../../features/store/view/pages/components/modals/SecurityModal';
 import SuccessModal from '../../../features/store/view/pages/components/modals/SuccessModal';

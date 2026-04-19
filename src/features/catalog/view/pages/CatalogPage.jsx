@@ -3,7 +3,7 @@
  * Página de catálogo público (mínimo funcional)
  */
 
-import { useFetchCatalogViewModel } from '../viewmodel/useFetchCatalogViewModel';
+import { useFetchCatalogViewModel } from '../../viewmodel/useFetchCatalogViewModel';
 import React from 'react';
 
 export default function CatalogPage({ storeId }) {

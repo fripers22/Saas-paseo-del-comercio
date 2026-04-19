@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { initialBusinessDays } from '../../../viewmodel/create-store.contract';
+import { initialBusinessDays } from './create-store.contract';
 
 export const useBusinessDays = () => {
   const [businessDays, setBusinessDays] = useState(initialBusinessDays);

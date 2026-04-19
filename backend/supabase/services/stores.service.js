@@ -12,7 +12,7 @@
  * @created 2026-01-14
  */
 
-import StoreModel from '../models/Store.model.js';
+import StoreModel from '../models/tienda/Store.model.js';
 import { withRetry } from '../config/database.connection.config.js';
 
 // =========================================
@@ -86,7 +86,7 @@ export async function fetchStoreWithDetails(storeId, includeProducts = false) {
 
     // Si se solicitan productos, importar y obtener
     if (includeProducts) {
-      const ProductModel = (await import('../models/Product.model.js')).default;
+      const ProductModel = (await import('../models/producto/Product.model.js')).default;
       const products = await withRetry(() => 
         ProductModel.getByStore(storeId, { limit: 50 })
       );

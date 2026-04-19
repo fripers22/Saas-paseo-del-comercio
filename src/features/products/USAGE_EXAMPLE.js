@@ -135,7 +135,7 @@ export function SupabaseIntegrationExample() {
   useEffect(() => {
     const fetchProducts = async () => {
       const { data, error } = await supabase
-        .from('productos')
+        .fromTable('productos')
         .select(`
           *,
           imagenes_productos (url),

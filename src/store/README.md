@@ -1,5 +1,10 @@
 # src/store/ — Estado y Plan de Migración
 
+## Actualizacion reciente
+
+- 2026-04-18: se eliminaron duplicados legacy de `src/store/view/pages/`.
+- Las paginas de dashboard activas quedaron en `src/features/dashboard/view/pages/`.
+
 ## Contexto
 
 Este directorio contiene datos y componentes legacy **paralelos** a la arquitectura de features (Clean Architecture + MVVM). Es una violación arquitectónica activa que debe resolverse.

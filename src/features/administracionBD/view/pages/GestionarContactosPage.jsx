@@ -283,13 +283,13 @@ const GestionarContactosPage = () => {
                       <button
                         onClick={() => handleDelete(contacto.id)}
                         style={styles.deleteButton}
-                      >onEdit(contacto)}
-                        style={styles.editButton}
                       >
-                        ✏️ Editar
+                        🗑️ Eliminar
                       </button>
-                      <button
-                        onClick={() => on
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

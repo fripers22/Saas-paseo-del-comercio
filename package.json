@@ -56,8 +56,8 @@
     "docker:setup": "cp .env.docker .env.local && echo 'Please edit .env.local with your credentials'",
     "arch:depcruise": "npx --yes --package dependency-cruiser depcruise --config .github/agent-tooling/config/dependency-cruiser.cjs src pages backend",
     "arch:knip": "npx --yes --package knip knip --config .github/agent-tooling/config/knip.json --no-exit-code",
-    "arch:madge:circles": "madge --circular --extensions js,jsx,mjs,cjs src pages backend",
-    "arch:jscpd": "jscpd src pages backend --config .github/agent-tooling/config/jscpd.json",
+    "arch:madge:circles": "npx --yes --package madge madge --circular --extensions js,jsx,mjs,cjs src pages backend",
+    "arch:jscpd": "npx --yes --package jscpd jscpd src pages backend --config .github/agent-tooling/config/jscpd.json",
     "arch:semgrep": "node scripts/qa/run-semgrep.mjs",
     "arch:scan:phase1": "npm run arch:depcruise && npm run arch:knip",
     "arch:scan:phase2": "npm run arch:scan:phase1 && npm run arch:madge:circles",
@@ -109,6 +109,7 @@
     "nodemon": "^3.1.11",
     "playwright-core": "^1.59.1",
     "sharp": "^0.33.5",
+    "typescript": "6.0.3",
     "vite": "^6.0.0",
     "vitest": "^4.0.18"
   },

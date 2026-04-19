@@ -1,263 +1,65 @@
-# Módulo de Organización - Guía de Implementación
+# Feature Organization
 
-## 📋 Descripción General
+## Proposito
+Centralizar la gestion de organizaciones y miembros con arquitectura por capas.
+Los endpoints de organizaciones en pages/api ya funcionan como thin controllers y delegan la logica al feature.
 
-Módulo completo para la visualización de una organización/plazoleta con su banner, logo, descripción, redes sociales y cuadrícula de tiendas asociadas con paginación.
-
-## 🗂️ Estructura de Carpetas
+## Estructura
 
 ```
 src/features/organization/
-├── viewmodel/
-│   └── useOrganizationViewModel.js    # Hook con lógica y datos mockeados
+├── domain/
+├── application/
+│   ├── services/
+│   └── use-cases/
+├── infrastructure/
+│   └── repositories/
 ├── view/
-│   ├── components/
-│   │   ├── OrganizationBanner.jsx     # Banner con nombre de org
-│   │   ├── OrganizationLogo.jsx       # Logo circular superpuesto
-│   │   ├── DescriptionSocialSection.jsx # Descripción + redes
-│   │   ├── StoresGrid.jsx             # Cuadrícula 3x3
-│   │   ├── StoreCard.jsx              # Tarjeta individual de tienda
-│   │   └── Pagination.jsx             # Controles de paginación
-│   └── pages/
-│       └── OrganizationPage.jsx       # Página principal que integra todo
-└── index.js                            # Exportaciones centralizadas
-
-pages/
-└── organizacion/
-    └── [organizacionId].jsx            # Página dinámica de Next.js
+└── viewmodel/
 ```
 
-## 🎨 Componentes Creados
+## Responsabilidades Por Capa
 
-### 1. **OrganizationBanner**
-- Muestra imagen de banner con nombre de organización centrado
-- Texto en recuadro blanco visible sobre la imagen
-- Responsive a mobile
+- domain: constantes y contratos de dominio.
+- application/use-cases: orquestacion de flujo API (validacion de reglas, delegacion, respuesta de negocio).
+- application/services: validaciones y mapeos reutilizables.
+- infrastructure/repositories: acceso a datos, storage, cache y notificaciones legacy.
+- view/viewmodel: UI y estado del cliente.
 
-**Props:**
-```jsx
-<OrganizationBanner organization={organization} />
-```
+## Endpoints Cubiertos En Actividad 9
 
-### 2. **OrganizationLogo**
-- Círculo superpuesto sobre el banner
-- Logo personalizado o fallback con inicial
-- Sombra y borde blanco
+- GET/POST /api/organizaciones
+- GET/PUT/DELETE /api/organizaciones/[id]
+- GET /api/organizaciones/search
+- GET /api/organizaciones/tipos
+- GET /api/organizaciones/by-anfitrion
+- GET /api/organizaciones/miembros/by-usuario
+- GET/POST /api/organizaciones/[id]/imagenes
+- GET /api/organizaciones/[id]/tiendas
+- GET /api/organizaciones/[id]/tiendas-publico
+- GET /api/organizaciones/[id]/tiendas-miembros
+- GET/POST /api/organizaciones/[id]/miembros
+- GET/PUT/DELETE /api/organizaciones/[id]/miembros/[memberId]
+- PUT /api/organizaciones/[id]/miembros/[memberId]/aceptar
+- PUT /api/organizaciones/[id]/miembros/[memberId]/rechazar
+- POST /api/organizaciones/[id]/miembros/[memberId]/reenviar
 
-**Props:**
-```jsx
-<OrganizationLogo organization={organization} />
-```
+## Dependencias De Entrada/Salida
 
-### 3. **DescriptionSocialSection**
-- Lado izquierdo: Descripción de la organización
-- Lado derecho: 3 cajas de redes sociales
-- Responsive: En mobile se apila verticalmente
-- Soporta múltiples redes sociales (Facebook, Instagram, WhatsApp, etc.)
+- Entrada: requests HTTP de pages/api/organizaciones/**.
+- Salida: respuestas JSON estables para dashboard y organization viewmodel.
+- Integraciones internas: backend/supabase/services/organizacion, modelos legacy, cache de organizaciones e image cache, storage de imagenes.
 
-**Props:**
-```jsx
-<DescriptionSocialSection organization={organization} />
-```
+## Limites Del Modulo
 
-### 4. **StoreCard**
-- Tarjeta individual de tienda
-- Imagen de fachada
-- Banner morado con nombre de tienda (superior izquierda)
-- Logo circular (inferior derecha)
-- Overlay con categoría al pasar hover
-- Efecto de escala en hover
+- No usar Supabase directo en view ni viewmodel.
+- No agregar logica de negocio en pages/api/organizaciones/**.
+- No exponer error.stack ni detalles internos en respuestas API.
 
-**Props:**
-```jsx
-<StoreCard store={store} onClick={(store) => {}} />
-```
+## Deuda Tecnica Pendiente
 
-### 5. **StoresGrid**
-- Cuadrícula 3x3 en desktop
-- 2 columnas en tablet
-- 1 columna en mobile
-- Estados de carga y vacío
-
-**Props:**
-```jsx
-<StoresGrid 
-  stores={stores} 
-  loading={loading}
-  onStoreClick={(store) => {}}
-/>
-```
-
-### 6. **Pagination**
-- Botones anterior/siguiente
-- Indicador de página actual (ej: "2/5")
-- Puntos de página clicables (si hay 10 o menos páginas)
-- Deshabilitado en primera/última página
-
-**Props:**
-```jsx
-<Pagination
-  currentPage={currentPage}
-  totalPages={totalPages}
-  onPreviousPage={() => {}}
-  onNextPage={() => {}}
-  onGoToPage={(page) => {}}
-/>
-```
-
-### 7. **OrganizationPage**
-- Componente principal que integra todos los anteriores
-- Maneja la lógica del viewmodel
-- Renderiza errores si la organización no existe
-
-**Props:**
-```jsx
-<OrganizationPage organizationId="paseo-del-comercio" />
-```
-
-## 🔌 Viewmodel: useOrganizationViewModel
-
-Hook personalizado que maneja toda la lógica de negocio.
-
-**Características:**
-- Datos mockeados de organizaciones y tiendas
-- Paginación automática (9 tiendas por página)
-- Simulación de delay de carga (500ms)
-- Manejo de errores
-
-**Uso:**
-```jsx
-const {
-  organization,      // Objeto de organización
-  stores,            // Array de tiendas de la página actual
-  allStores,         // Array de todas las tiendas
-  currentPage,       // Número de página actual
-  totalPages,        // Total de páginas
-  loading,           // Estado de carga
-  error,             // Mensaje de error (si existe)
-  goToPage,          // Ir a página específica
-  goToNextPage,      // Ir a siguiente página
-  goToPreviousPage   // Ir a página anterior
-} = useOrganizationViewModel(organizationId);
-```
-
-## 📱 Datos Mockeados
-
-### Organizaciones Disponibles
-```javascript
-{
-  'paseo-del-comercio': { /* data */ },
-  'centro-comercial-norte': { /* data */ }
-}
-```
-
-### Estructura de una Organización
-```javascript
-{
-  id: string,
-  name: string,
-  description: string,
-  bannerImage: string,      // URL de imagen
-  logoImage: string,         // URL de imagen
-  socialMedia: [
-    {
-      id: number,
-      name: string,
-      url: string,
-      icon: string  // 'facebook' | 'instagram' | 'whatsapp' | etc
-    }
-  ]
-}
-```
-
-### Estructura de una Tienda
-```javascript
-{
-  id: string,
-  name: string,
-  farefaImage: string,       // Imagen de fachada
-  logo: string,              // Logo de tienda
-  category: string,
-  description: string
-}
-```
-
-## 🚀 Cómo Usar
-
-### 1. En una página Next.js existente
-```jsx
-import { OrganizationPage } from '@/src/features/organization';
-
-export default function MyPage() {
-  return <OrganizationPage organizationId="paseo-del-comercio" />;
-}
-```
-
-### 2. Rutas dinámicas (recomendado)
-La ruta `/organizacion/[organizacionId]` ya está configurada en:
-```
-pages/organizacion/[organizacionId].jsx
-```
-
-Acceso: `/organizacion/paseo-del-comercio`
-
-### 3. Con datos reales (futura integración)
-Reemplaza los datos mockeados en `useOrganizationViewModel.js`:
-
-```javascript
-// En lugar de MOCK_ORGANIZATIONS, hacer fetch a API:
-const response = await fetch(`/api/organizaciones/${organizationId}`);
-const org = await response.json();
-```
-
-## 🎨 Estilos y Colores
-
-**Colores principales:**
-- Morado principal: `#7c3aed`
-- Morado oscuro: `#6d28d9`
-- Gris claro: `#f9f9f9`
-- Gris oscuro: `#333`
-- Gris medio: `#666`
-
-**Elementos principales:**
-- Banner nombre: Box blanco con shadow
-- Logo: Círculo blanco con shadow
-- Banner tienda: Gradiente morado
-- Social boxes: Blanco con borde gris, efecto hover morado
-- Pagination: Botones circulares con hover morado
-
-## 📱 Responsividad
-
-### Desktop (1024px+)
-- Grid 3x3
-- Banner 300px de alto
-- Logo 140px de diámetro
-
-### Tablet (768px - 1023px)
-- Grid 2 columnas
-- Elementos escalados proporcionalmente
-
-### Mobile (< 768px)
-- Grid 1 columna
-- Banner 250px de alto
-- Logo 110px de diámetro
-- Fonts reducidos
-- Padding ajustado
-
-## 🔄 Estados
-
-### Loading
-Muestra mensaje "Cargando tiendas..." mientras se cargan los datos
-
-### Empty
-Muestra "No hay tiendas disponibles" si no hay tiendas
-
-### Error
-Muestra mensaje de error si la organización no existe
-
-## 🔗 Integración Futura
-
-Para conectar con backend real:
+- El use case fetch-organization-from-api.use-case.js aun supera el limite recomendado (archivo legacy de cliente).
+- Hay documentacion historica del feature pendiente de consolidacion/eliminacion en siguientes iteraciones.
 
 1. **Reemplazar datos mockeados** en `useOrganizationViewModel.js`
 2. **Crear servicio API** en `src/services/organizationService.js`

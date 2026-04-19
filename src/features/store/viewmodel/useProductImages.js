@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { toProxyUrl } from '../../../../../shared/utils/imageProxy';
+import { toProxyUrl } from '../../../shared/utils/imageProxy';
 
 const LIMITS = {
   IMAGES: { min: 0, max: 5, sizeInMB: 5 }
