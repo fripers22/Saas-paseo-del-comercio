@@ -11,13 +11,13 @@ Rama sugerida: security/tarea-sec-02-high-moderate-deps
 
 ## Objetivo real de esta tarea
 
-Cerrar 13/38 vulnerabilidades del inventario global, enfocadas en dependencias high/moderate/low restantes y estabilización de toolchain.
+Cerrar 16/45 vulnerabilidades del inventario global, enfocadas en dependencias high/moderate/low restantes, estabilización de toolchain y mejoras de infraestructura.
 
 Backlog fuente obligatorio:
 
 - .github/project-context/security-exhaustive-scan-2026-04-18.md
 
-IDs asignados a esta tarea (13):
+IDs asignados a esta tarea (16):
 
 - V-DEP-14
 - V-DEP-15
@@ -32,12 +32,15 @@ IDs asignados a esta tarea (13):
 - V-DEP-24
 - V-DEP-30
 - V-DEP-31
+- V-SEC-04
+- V-SEC-06
+- V-SEC-07
 
 ---
 
 ## Carga exacta de trabajo
 
-Esta tarea tiene exactamente 12 actividades obligatorias.
+Esta tarea tiene exactamente 15 actividades obligatorias.
 Si una actividad no se completa, la tarea queda incompleta.
 
 ---
@@ -94,9 +97,43 @@ Solucion exacta:
 Hecho cuando:
 - Scripts principales ejecutan correctamente.
 
-### Sprint 2 - Actividades 7 a 12
+#### Actividad 7: Sanitizar logging en producción
+Problema actual:
+- 100+ usos de `console.log` con potencial exposición de datos sensibles (V-SEC-04).
+Solucion exacta:
+- Implementar logger centralizado que filtre información sensible en producción.
+- Reemplazar `console.log` críticos en backend/features con logger.
+- Configurar `next.config.js` para eliminar console.log en producción (ya parcialmente implementado).
+Hecho cuando:
+- Logger centralizado operativo.
+- Sin `console.log` con datos sensibles (credenciales, tokens, PII) en producción.
 
-#### Actividad 7: Control de versiones mínimas seguras
+#### Actividad 8: Implementar hardening Docker
+Problema actual:
+- Dockerfile sin configuraciones de seguridad avanzadas (V-SEC-06).
+Solucion exacta:
+- Agregar HEALTHCHECK a Dockerfile.
+- Implementar read-only filesystem donde sea posible.
+- Usar --cap-drop=ALL y agregar solo capabilities necesarias.
+- Documentar configuración de seccomp/AppArmor profiles.
+Hecho cuando:
+- Dockerfile incluye al menos HEALTHCHECK y capabilities reducidas.
+- Documentación de hardening disponible en docs/docker/.
+
+#### Actividad 9: Implementar validación de input centralizada
+Problema actual:
+- Validación de input inconsistente en API routes (V-SEC-07).
+Solucion exacta:
+- Crear esquema de validación centralizado (con Zod o similar).
+- Implementar middleware de validación reutilizable.
+- Aplicar validación a al menos 5 endpoints críticos como prueba de concepto.
+Hecho cuando:
+- Esquema de validación centralizado existe.
+- Al menos 5 endpoints críticos validan input con esquema.
+
+### Sprint 2 - Actividades 10 a 15
+
+#### Actividad 10: Control de versiones mínimas seguras
 Problema actual:
 - Riesgo de downgrade en instalaciones futuras.
 Solucion exacta:
@@ -104,7 +141,7 @@ Solucion exacta:
 Hecho cuando:
 - Dependencias del bloque B no pueden bajar a versión vulnerable.
 
-#### Actividad 8: Auditoría de lockfile
+#### Actividad 11: Auditoría de lockfile
 Problema actual:
 - El lockfile puede mantener residuos inseguros.
 Solucion exacta:
@@ -112,7 +149,7 @@ Solucion exacta:
 Hecho cuando:
 - No hay paquetes del bloque B en versión vulnerable en lockfile.
 
-#### Actividad 9: Validación de compilación y SSR
+#### Actividad 12: Validación de compilación y SSR
 Problema actual:
 - Riesgo de incompatibilidad en compilación de páginas.
 Solucion exacta:
@@ -120,7 +157,7 @@ Solucion exacta:
 Hecho cuando:
 - Build estable.
 
-#### Actividad 10: Validación de tests y smoke
+#### Actividad 13: Validación de tests y smoke
 Problema actual:
 - Riesgo de regresión funcional por upgrades.
 Solucion exacta:
@@ -128,21 +165,24 @@ Solucion exacta:
 Hecho cuando:
 - Sin fallas críticas atribuibles al bloque B.
 
-#### Actividad 11: Evidencia de cierre por vulnerabilidad
+#### Actividad 14: Evidencia de cierre por vulnerabilidad
 Problema actual:
 - Sin evidencia, no hay cierre verificable.
 Solucion exacta:
 - Documentar por cada ID: fix aplicado, versión final y comando de verificación.
 Hecho cuando:
-- 13/13 IDs del bloque B con evidencia completa.
+- 16/16 IDs del bloque B con evidencia completa.
 
-#### Actividad 12: Gate final de tarea
+#### Actividad 15: Gate final de tarea
 Problema actual:
 - Riesgo de cierre prematuro.
 Solucion exacta:
 - Re-ejecutar auditoría y validar no reaparición de IDs del bloque B.
+- Verificar que logger sanitiza logs en producción.
+- Validar que Dockerfile tiene hardening básico.
+- Confirmar que validación de input está implementada en endpoints críticos.
 Hecho cuando:
-- Estado final: 13/13 RESUELTAS.
+- Estado final: 16/16 RESUELTAS.
 
 ---
 
@@ -150,8 +190,11 @@ Hecho cuando:
 
 ### Bloque 1: Cobertura total
 
-- IDs asignados resueltos: 13/13.
+- IDs asignados resueltos: 16/16.
 - Hallazgos nuevos introducidos por upgrades: 0 critical / 0 high.
+- Logger centralizado implementado: sí.
+- Dockerfile con hardening básico: sí.
+- Validación de input en endpoints críticos: al menos 5.
 
 ### Bloque 2: Meta numerica
 

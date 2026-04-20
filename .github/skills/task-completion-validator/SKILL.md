@@ -141,6 +141,211 @@ find . -name "*.backup" -o -name "*.deprecated" -o -name "*.old" -o -name "*.bak
 
 ---
 
+### TAREA-SEC-01: Remediación Crítica de Dependencias (14 vulnerabilidades)
+
+Cuando se diga "TAREA-SEC-01 terminada", valida:
+
+#### Checklist
+- [ ] Baseline de vulnerabilidades guardado con timestamp UTC
+  - Validar: existe archivo con output de `npm audit --json` antes del fix
+  - Comando: `ls artifacts/security-baseline-*.json`
+- [ ] V-DEP-01 a V-DEP-13 cerradas (13 dependencias)
+  - Validar: `npm audit --json` no muestra estos GHSAs
+  - Comando: `npm audit --json | grep -E "GHSA-vqx2-fgx2-5wq9|GHSA-5rq4-664w-9x2c|..."`
+- [ ] V-SEC-01 cerrada (archivos .env reales eliminados)
+  - Validar: 0 archivos `.env` reales en workspace
+  - Comando: `Get-ChildItem -Filter ".env*" -File -Recurse | Where-Object { $_.Name -notmatch "example|docker" } | Measure-Object`
+  - Validar: `.gitignore` incluye `.env`, `.env.local`, etc.
+  - Comando: `grep -E "^\.env$|^\.env\.local$" .gitignore`
+- [ ] README.md documenta cómo crear .env.local desde .env.example
+  - Validar: README.md contiene instrucciones de setup de variables de entorno
+- [ ] Overrides/resoluciones definidos para prevenir reintroducción
+  - Validar: `package.json` contiene sección `overrides` o `resolutions`
+- [ ] Build exitoso sin errores críticos
+  - Comando: `npm run build`
+  - Debe completar sin errores
+- [ ] Tests sin regresión
+  - Comando: `npm test` o subset crítico
+  - 0 fallas atribuibles a upgrades de dependencias
+- [ ] Login con Clerk operativo
+  - Smoke test: navegar a `/login` y autenticarse
+- [ ] Evidencia de cierre por cada ID (14/14)
+  - Validar: existe matriz con ID → versión final → comando de verificación
+
+#### Validaciones de Seguridad
+```powershell
+# Vulnerabilidades críticas/high deben estar cerradas
+npm audit --json | ConvertFrom-Json | Select-Object -ExpandProperty metadata | Select-Object -ExpandProperty vulnerabilities | Where-Object { $_.severity -eq "critical" -or $_.severity -eq "high" }
+  → debe retornar 0 resultados del bloque A (V-DEP-01..13)
+
+# Archivos .env reales no deben existir
+Get-ChildItem -Filter ".env*" -File -Recurse | Where-Object { $_.Name -notmatch "example|docker" }
+  → debe retornar 0 archivos
+
+# .gitignore debe proteger .env
+grep "^\.env$" .gitignore
+  → debe retornar al menos 1 coincidencia
+```
+
+#### Validaciones Funcionales
+- Login con Clerk: operativo
+- Navegación privada/pública: sin errores
+- Build: exitoso
+- Tests críticos: sin regresión
+
+---
+
+### TAREA-SEC-02: Remediación Alta/Moderada + Infraestructura (16 vulnerabilidades)
+
+Cuando se diga "TAREA-SEC-02 terminada", valida:
+
+#### Checklist
+- [ ] Baseline del bloque B guardado
+  - Validar: matriz inicial con advisories y paquetes por ID
+- [ ] V-DEP-14 a V-DEP-24, V-DEP-30, V-DEP-31 cerradas (13 dependencias)
+  - Comando: `npm audit --json | grep -E "GHSA-3ppc-4f35-3m26|GHSA-7r86-cg39-jmmj|..."`
+- [ ] V-SEC-04 cerrada (logging sanitizado)
+  - Validar: existe `lib/logger.js` con función `sanitize()`
+  - Comando: `ls lib/logger.js && grep "sanitize" lib/logger.js`
+  - Validar: sin console.log con datos sensibles
+  - Comando: `grep -r "console.log.*password\|console.log.*token" src/ backend/`
+  - Debe retornar 0 coincidencias
+- [ ] V-SEC-06 cerrada (Docker hardening)
+  - Validar: Dockerfile contiene HEALTHCHECK
+  - Comando: `grep "HEALTHCHECK" Dockerfile`
+  - Validar: Dockerfile usa USER nextjs
+  - Comando: `grep "USER nextjs" Dockerfile`
+  - Validar: docker-compose.yml tiene capabilities reducidas
+  - Comando: `grep -A5 "cap_drop" docker-compose.yml`
+- [ ] V-SEC-07 cerrada (validación de input)
+  - Validar: Zod instalado
+  - Comando: `npm list zod`
+  - Validar: esquemas de validación creados
+  - Comando: `ls lib/validation/schemas.js`
+  - Validar: al menos 5 endpoints usan validación
+  - Comando: `grep -r "schema.parse" pages/api/ | wc -l`
+  - Debe retornar >= 5
+- [ ] Lockfile regenerado sin residuos inseguros
+  - Validar: `package-lock.json` actualizado
+- [ ] Build completa exitosa
+  - Comando: `npm run build`
+- [ ] Scripts de desarrollo operativos
+  - Comando: `npm run dev` arranca sin errores
+- [ ] Evidencia de cierre por cada ID (16/16)
+
+#### Validaciones de Seguridad
+```powershell
+# High/moderate/low del bloque B cerradas
+npm audit --json | ConvertFrom-Json | Select-Object -ExpandProperty metadata | Select-Object -ExpandProperty vulnerabilities | Where-Object { $_.severity -in @("high","moderate","low") }
+  → filtrar solo IDs del bloque B, deben estar cerrados
+
+# Logger centralizado existe
+Test-Path lib/logger.js
+  → debe retornar True
+
+# Docker HEALTHCHECK existe
+Select-String "HEALTHCHECK" Dockerfile
+  → debe retornar al menos 1 coincidencia
+
+# Validación de input implementada
+npm list zod && Test-Path lib/validation/schemas.js
+  → ambos deben retornar True
+```
+
+#### Validaciones Funcionales
+- Build: estable
+- Dev server: arranca correctamente
+- Navegación base: sin errores
+- Tests: sin regresión
+
+---
+
+### TAREA-SEC-03: Hardening API + Configuración Web (15 vulnerabilidades)
+
+Cuando se diga "TAREA-SEC-03 terminada", valida:
+
+#### Checklist
+- [ ] V-DEP-25 a V-DEP-29 cerradas (5 advisories de next/yaml)
+  - Comando: `npm audit --json | grep -E "GHSA-ggv3-7p47-pfv8|GHSA-3x4c-7xq6-9pq8|..."`
+- [ ] V-ARC-01 cerrada (error.stack eliminado)
+  - Comando: `grep -r "error.stack" src/features/legacy-api/infrastructure/repositories/pages-api/`
+  - En archivos intervenidos: 0 coincidencias en responses
+- [ ] V-ARC-02 cerrada (createClient encapsulado)
+  - Comando: `grep -r "createClient" src/features/legacy-api/infrastructure/repositories/pages-api/`
+  - En archivos intervenidos: 0 coincidencias fuera de imports centralizados
+- [ ] V-ARC-03 cerrada (SUPABASE_SERVICE_ROLE_KEY encapsulado)
+  - Validar: uso solo en `backend/supabase/config/` y repositories
+- [ ] V-ARC-04 cerrada (.from( delegado a repositories)
+  - Comando: `grep -r "\.from(" pages/api/`
+  - Archivos intervenidos: 0 coincidencias
+- [ ] V-ARC-05 cerrada (debug endpoints blindados)
+  - Validar: endpoints debug bloqueados en producción
+  - Validar: auth requerida en desarrollo
+- [ ] V-ARC-06 cerrada (CORS sin wildcard)
+  - Comando: `grep -r "Access-Control-Allow-Origin.*\*" src/features/legacy-api/infrastructure/repositories/pages-api/images/`
+  - Debe retornar 0 coincidencias o estar condicionado por entorno
+- [ ] V-ARC-07 cerrada (auth deny-by-default en proxy.ts)
+  - Validar: rutas sensibles requieren autenticación explícita
+- [ ] V-SEC-02 cerrada (CSP global implementada)
+  - Comando: `grep -i "Content-Security-Policy" next.config.js`
+  - Debe retornar al menos 1 coincidencia
+  - Validar en navegador: headers incluyen CSP
+- [ ] V-SEC-03 cerrada (rate limiting implementado)
+  - Validar: `express-rate-limit` instalado
+  - Comando: `npm list express-rate-limit`
+  - Validar: al menos 4 endpoints críticos protegidos
+  - Comando: `grep -r "Limiter\|rateLimit" pages/api/ | wc -l`
+  - Debe retornar >= 4
+  - Validar: responde con 429 cuando se excede límite
+- [ ] V-SEC-05 cerrada (eval() eliminado)
+  - Comando: `grep -r "eval(" docs/`
+  - Debe retornar 0 coincidencias
+- [ ] Validación de input en endpoints críticos
+  - Al menos 5 endpoints validan parámetros antes de procesar
+- [ ] CRUD smoke tests sin degradación
+  - Usuarios: CRUD operativo
+  - Tiendas: CRUD operativo
+  - Productos: CRUD operativo
+  - Organizaciones/plazoletas: CRUD operativo
+- [ ] Evidencia de cierre por cada ID (15/15)
+
+#### Validaciones de Seguridad
+```powershell
+# error.stack no debe aparecer en responses (archivos intervenidos)
+grep -r "error\.stack" src/features/legacy-api/ | grep -v "console\." | wc -l
+  → en archivos intervenidos debe ser 0
+
+# createClient no debe aparecer en handlers (archivos intervenidos)
+grep -r "createClient" pages/api/ | grep -v "import" | wc -l
+  → en archivos intervenidos debe ser 0
+
+# .from( no debe aparecer en handlers (archivos intervenidos)
+grep -r "\.from(" pages/api/ | wc -l
+  → en archivos intervenidos debe ser 0
+
+# CSP debe estar configurada
+grep -i "Content-Security-Policy" next.config.js
+  → debe retornar al menos 1 coincidencia
+
+# Rate limiting debe estar instalado
+npm list express-rate-limit
+  → debe mostrar versión instalada
+
+# eval() no debe existir en docs
+grep -r "eval(" docs/ | wc -l
+  → debe retornar 0
+```
+
+#### Validaciones Funcionales
+- CRUD usuarios: operativo
+- CRUD tiendas: operativo
+- CRUD productos: operativo
+- CRUD organizaciones/plazoletas: operativo
+- CSP activa en headers
+- Rate limiting responde con 429
+
+---
+
 ## Protocolo de Ejecución
 
 ### Paso 1: Recibir Notificación

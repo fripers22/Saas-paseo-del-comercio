@@ -9,6 +9,8 @@ Repositorio: Paseo del Comercio
 2. Arquitectura y seguridad de API: `error.stack`, `createClient`, `SUPABASE_SERVICE_ROLE_KEY`, `.from(`.
 3. Configuración de acceso/auth y conexiones: `proxy.ts`, endpoints `pages/api/debug/**`, `pages/api/images/proxy.js`.
 4. Reglas arquitectónicas del proyecto y backlog crítico vigente.
+5. Seguridad de configuración e infraestructura: archivos `.env`, CSP, rate limiting, Docker hardening.
+6. Validación de entrada y logging en producción.
 
 ## Resultado ejecutivo
 
@@ -16,10 +18,12 @@ Repositorio: Paseo del Comercio
 2. Vulnerabilidades de dependencias (prod): 6 (critical: 4, high: 1, moderate: 1).
 3. GHSAs únicos identificados en full: 31.
 4. Riesgos estructurales críticos de arquitectura/conexiones identificados: 7.
-5. Inventario total para remediación: 38 vulnerabilidades (31 + 7).
+5. Riesgos de configuración e infraestructura identificados: 7.
+6. Inventario total para remediación: 45 vulnerabilidades (31 + 7 + 7).
 
 ## Evidencia técnica principal
 
+### Arquitectura y API
 - `error.stack` en API: 44 coincidencias en `pages/api/**`.
 - `createClient(` dentro de handlers API: 20 coincidencias.
 - Uso de `SUPABASE_SERVICE_ROLE_KEY` en `pages/api/**`: 21 coincidencias.
@@ -27,7 +31,16 @@ Repositorio: Paseo del Comercio
 - Endpoints de debug expuestos: 17 (`pages/api/debug/**` + `pages/api/debug-tiendas.js`).
 - CORS wildcard en API: 8 coincidencias de `Access-Control-Allow-Origin` con `*` en `pages/api/**`.
 
-## Vulnerabilidades inventariadas (38)
+### Configuración e infraestructura
+- Archivos `.env` con secretos reales: 3 archivos (`.env`, `.env.local`, `backend/.env.local`).
+- Ausencia de Content Security Policy global en `next.config.js`.
+- Sin implementación de rate limiting en endpoints API.
+- Logging con `console.log`: 100+ coincidencias en backend y features.
+- Uso de `eval()` en documentación: 2 coincidencias en `docs/frontend/debug/**`.
+- Docker sin hardening completo: faltan health checks, read-only filesystem, capabilities drop.
+- Validación de input sin esquema centralizado en API routes.
+
+## Vulnerabilidades inventariadas (45)
 
 ### Dependencias (31)
 
@@ -77,13 +90,25 @@ Repositorio: Paseo del Comercio
 | V-ARC-06 | CORS wildcard en proxy de imágenes | high | `pages/api/**` (8 coincidencias con `Access-Control-Allow-Origin: *`), ejemplo: `pages/api/images/proxy.js` |
 | V-ARC-07 | Política de auth permisiva por defecto en `proxy.ts` | high | Rutas no privadas caen en `NextResponse.next()` por defecto |
 
+### Configuración e infraestructura (7)
+
+| ID | Tipo | Severidad | Evidencia |
+|---|---|---|---|
+| V-SEC-01 | Archivos `.env` con secretos reales en workspace | critical | 3 archivos detectados: `.env`, `.env.local`, `backend/.env.local` (riesgo de exposición en Git) |
+| V-SEC-02 | Ausencia de Content Security Policy global | high | `next.config.js` tiene headers de seguridad pero falta CSP completa para prevenir XSS |
+| V-SEC-03 | Sin rate limiting en endpoints API | high | 0 coincidencias de `rate-limit` en código; endpoints vulnerables a DoS/brute force |
+| V-SEC-04 | Logging excesivo con datos sensibles | moderate | 100+ usos de `console.log` en backend/features; riesgo de exposición en logs de producción |
+| V-SEC-05 | Uso de `eval()` en documentación | low | 2 coincidencias en `docs/frontend/debug/**` (no en código de producción) |
+| V-SEC-06 | Configuración Docker sin hardening completo | moderate | Faltan: health checks, read-only filesystem, capabilities drop, seccomp/AppArmor profiles |
+| V-SEC-07 | Validación de input inconsistente en API | moderate | Falta esquema de validación centralizado para request bodies; riesgo de injection |
+
 ## Repartición equitativa para ejecución paralela
 
-- TAREA-SEC-01: 13 vulnerabilidades (V-DEP-01..V-DEP-13)
-- TAREA-SEC-02: 13 vulnerabilidades (V-DEP-14..V-DEP-24 y V-DEP-30..V-DEP-31)
-- TAREA-SEC-03: 12 vulnerabilidades (V-DEP-25..V-DEP-29 y V-ARC-01..V-ARC-07)
+- TAREA-SEC-01: 14 vulnerabilidades (V-DEP-01..V-DEP-13 + V-SEC-01)
+- TAREA-SEC-02: 16 vulnerabilidades (V-DEP-14..V-DEP-24, V-DEP-30..V-DEP-31 + V-SEC-04, V-SEC-06, V-SEC-07)
+- TAREA-SEC-03: 15 vulnerabilidades (V-DEP-25..V-DEP-29, V-ARC-01..V-ARC-07 + V-SEC-02, V-SEC-03, V-SEC-05)
 
-Total asignado: 38/38
+Total asignado: 45/45
 
 ## Riesgos de no atenderlo
 
@@ -92,13 +117,21 @@ Total asignado: 38/38
 3. Ruptura de principio de mínimo privilegio en API routes.
 4. Riesgos de explotación de dependencias (supply chain).
 5. Superficie de ataque ampliada por endpoints debug públicos.
+6. Fuga de credenciales por archivos `.env` versionados.
+7. Ataques XSS por ausencia de CSP completa.
+8. Ataques DoS/brute force por falta de rate limiting.
+9. Exposición de datos sensibles en logs de producción.
 
 ## Criterio de cierre de seguridad
 
 Solo se considera cerrado cuando:
 
 1. Las 3 tareas SEC estén en estado APROBADA.
-2. Las 38 vulnerabilidades estén en estado RESUELTA (0 abiertas).
+2. Las 45 vulnerabilidades estén en estado RESUELTA (0 abiertas).
 3. `npm audit --omit=dev --json` reporte 0 critical y 0 high.
 4. `pages/api/**` quede en 0 ocurrencias para V-ARC-01, V-ARC-02, V-ARC-03 y V-ARC-04 en archivos intervenidos.
 5. Sin regresión funcional en CRUD de store, products, organizaciones, plazoletas y usuarios.
+6. Archivos `.env` reales eliminados del workspace y añadidos a `.gitignore`.
+7. CSP global implementada en `next.config.js`.
+8. Rate limiting activo en endpoints API críticos.
+9. Logging sanitizado en producción (sin `console.log` con datos sensibles).
