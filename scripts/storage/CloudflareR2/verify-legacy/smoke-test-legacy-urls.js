@@ -5,8 +5,8 @@ import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { createClient } from '@supabase/supabase-js';
 import { HeadObjectCommand } from '@aws-sdk/client-s3';
-import { getR2Client, r2Config } from '../../../backend/cloudflare_r2/config.js';
-import { createLegacySourceClient } from '../shared/legacy-source-client.js';
+import { getR2Client, r2Config } from '../../../../backend/cloudflare_r2/config.js';
+import { createLegacySourceClient } from '../../shared/legacy-source-client.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,9 +54,9 @@ if (!SUPABASE_URL || !SUPABASE_KEY) {
 
 process.env.STORAGE_PROVIDER = PROVIDER;
 
-const ImageStorageModule = await import('../../../lib/storage/ImageStorageService.js');
+const ImageStorageModule = await import('../../../../lib/storage/ImageStorageService.js');
 const ImageStorageService = ImageStorageModule.default;
-const { CloudflareR2Adapter } = await import('../../../lib/storage/adapters/CloudflareR2Adapter.js');
+const { CloudflareR2Adapter } = await import('../../../../lib/storage/adapters/CloudflareR2Adapter.js');
 const r2Client = getR2Client();
 const { client: legacyClient, bucketName: legacyBucketName } = createLegacySourceClient();
 const keyExtractor = new CloudflareR2Adapter();

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Select from 'react-select';
-import { createOrganizationUseCase } from '../../application/use-cases/create-organization.use-case';
+import { createOrganizationUseCase } from '../../../organization/application/use-cases/create-organization.use-case';
 import { uploadOrganizationLogoUseCase } from '../../../organization/application/use-cases/upload-organization-logo.use-case';
 import {
   useAuthUser,
@@ -13,12 +13,12 @@ import {
   validateOrganizationForm,
   validateLogoFile,
   getCharCount
-} from '@/features/dashboard/viewmodel/dashboard-data.contract';
-import { useTheme } from '@/shared/context/ThemeContext';
-import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
+} from '../../viewmodel/dashboard-data.contract';
+import { useTheme } from '../../../../shared/context/ThemeContext';
+import { touchImageUrlsFromData } from '../../../../shared/utils/imageProxy';
 import { getOrganizationTypesUseCase } from '../../application/use-cases/organization-operations.use-case';
 import PoliciesModal from './PoliciesModal';
-import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
+import ProfessionalModal from '../../../../shared/components/Modal/ProfessionalModal';
 import * as TablerIcons from '@tabler/icons-react';
 import styles from './CreateOrganizationModal.module.css';
 
@@ -290,30 +290,6 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
         }
       } catch (error) {
         // Fallback en caso de error
-        setTiposOrganizacion([
-          { value: 'fundacion', label: 'Fundación' },
-          { value: 'asociacion', label: 'Asociación' },
-          { value: 'cooperativa', label: 'Cooperativa' },
-          { value: 'empresa', label: 'Empresa' },
-          { value: 'comunidad', label: 'Comunidad' },
-          { value: 'otro', label: 'Otro' }
-        ]);
-      } finally {
-        setLoadingTipos(false);
-      }
-    };
-          setTiposOrganizacion(result.data || []);
-        } else {
-          setTiposOrganizacion([
-            { value: 'fundacion', label: 'Fundación' },
-            { value: 'asociacion', label: 'Asociación' },
-            { value: 'cooperativa', label: 'Cooperativa' },
-            { value: 'empresa', label: 'Empresa' },
-            { value: 'comunidad', label: 'Comunidad' },
-            { value: 'otro', label: 'Otro' }
-          ]);
-        }
-      } catch (error) {
         setTiposOrganizacion([
           { value: 'fundacion', label: 'Fundación' },
           { value: 'asociacion', label: 'Asociación' },

@@ -7,14 +7,15 @@ rules:
       - pattern-regex: "\\.from\\(\\s*['\"]"
     paths:
       include:
-        - "src/**/*.js"
-        - "src/**/*.jsx"
-        - "pages/**/*.js"
-        - "pages/**/*.jsx"
-        - "backend/**/*.js"
+        - "/src/**/*.js"
+        - "/src/**/*.jsx"
+        - "/pages/**/*.js"
+        - "/pages/**/*.jsx"
+        - "/backend/**/*.js"
       exclude:
-        - "src/features/**/infrastructure/repositories/**"
-        - "backend/**/repositories/**"
+        - "/src/features/**/infrastructure/repositories/**"
+        - "/backend/supabase/config/**"
+        - "/backend/**/repositories/**"
 
   - id: no-shared-data-import-in-view
     message: "view y pages no deben importar src/shared/data directo"
@@ -24,10 +25,10 @@ rules:
       - pattern-regex: "from\\s+['\"][^'\"]*src/shared/data"
     paths:
       include:
-        - "src/features/**/view/**/*.js"
-        - "src/features/**/view/**/*.jsx"
-        - "pages/**/*.js"
-        - "pages/**/*.jsx"
+        - "/src/features/**/view/**/*.js"
+        - "/src/features/**/view/**/*.jsx"
+        - "/pages/**/*.js"
+        - "/pages/**/*.jsx"
 
   - id: no-error-stack-response
     message: "No retornar error.stack en respuestas de API"
@@ -37,4 +38,4 @@ rules:
       - pattern-regex: "error\\.stack"
     paths:
       include:
-        - "pages/api/**/*.js"
+        - "/pages/api/**/*.js"

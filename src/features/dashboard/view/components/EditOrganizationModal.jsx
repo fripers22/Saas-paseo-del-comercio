@@ -294,32 +294,6 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
         setLoadingTipos(false);
       }
     };
-          setTiposOrganizacion(result.data || []);
-        } else {
-          setTiposOrganizacion([
-            { value: 'fundacion', label: 'Fundación' },
-            { value: 'asociacion', label: 'Asociación' },
-            { value: 'asociasion', label: 'Asociación' },
-            { value: 'cooperativa', label: 'Cooperativa' },
-            { value: 'empresa', label: 'Empresa' },
-            { value: 'comunidad', label: 'Comunidad' },
-            { value: 'otro', label: 'Otro' }
-          ]);
-        }
-      } catch (error) {
-        setTiposOrganizacion([
-          { value: 'fundacion', label: 'Fundación' },
-          { value: 'asociacion', label: 'Asociación' },
-          { value: 'asociasion', label: 'Asociación' },
-          { value: 'cooperativa', label: 'Cooperativa' },
-          { value: 'empresa', label: 'Empresa' },
-          { value: 'comunidad', label: 'Comunidad' },
-          { value: 'otro', label: 'Otro' }
-        ]);
-      } finally {
-        setLoadingTipos(false);
-      }
-    };
 
     if (isOpen) {
       fetchTipos();

@@ -36,6 +36,7 @@ const AgregarProductoPage = () => {
   
   // Hook de viewmodel para gestión de productos
   const { tiendas, loadingTiendas, submitting, createProduct } = useAdminProducts();
+  const loading = loadingTiendas || submitting;
   
   // Nuevos estados para características y etiquetas
   const [caracteristicas, setCaracteristicas] = useState([]);
@@ -223,6 +224,13 @@ const AgregarProductoPage = () => {
         type: 'error', 
         text: result.error || 'Error al crear el producto' 
       });
+    }
+  };
+
+  const formatPrice = (price) => {
+    const numericPrice = Number(price) || 0;
+    return numericPrice.toLocaleString('es-CO');
+  };
 
   return (
     <div className={styles.container}>

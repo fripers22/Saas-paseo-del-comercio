@@ -1,8 +1,8 @@
 
 // Componentes del Dashboard - COMPONENTES PROFESIONALES INTEGRADOS
-import SidebarDashboard from "../components/SidebarDashboard";
-import ProfileImageUploader from "../components/ProfileImageUploader";
-import BottomNavigation from "../components/BottomNavigation";
+import SidebarDashboard from "../../../../store/view/components/SidebarDashboard";
+import ProfileImageUploader from "../../../../store/view/components/ProfileImageUploader";
+import BottomNavigation from "../../../../store/view/components/BottomNavigation";
 // CSS importado en _app.jsx
 
 import React, { useState, useEffect } from "react";

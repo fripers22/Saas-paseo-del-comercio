@@ -14,7 +14,7 @@ ENV CLERK_SECRET_KEY=${CLERK_SECRET_KEY}
 
 COPY package.json package-lock.json ./
 # Instalar todas las dependencias (incluyendo sharp)
-RUN npm ci
+RUN npm ci --legacy-peer-deps
 COPY . .
 
 # Ahora sí, build en modo producción

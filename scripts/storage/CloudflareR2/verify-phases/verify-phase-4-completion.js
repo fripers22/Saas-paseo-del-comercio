@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 import { ListObjectsV2Command } from '@aws-sdk/client-s3';
-import { getR2Client, r2Config } from '../../../backend/cloudflare_r2/config.js';
-import { createLegacySourceClient } from '../shared/legacy-source-client.js';
+import { getR2Client, r2Config } from '../../../../backend/cloudflare_r2/config.js';
+import { createLegacySourceClient } from '../../shared/legacy-source-client.js';
 
 const args = process.argv.slice(2).reduce((acc, arg) => {
   const [rawKey, rawValue] = arg.split('=');

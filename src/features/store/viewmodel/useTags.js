@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { AVAILABLE_ICONS, DEFAULT_TAG_COLOR } from '../../../viewmodel/create-store.contract';
+import { AVAILABLE_ICONS, DEFAULT_TAG_COLOR } from './create-store.contract';
 
 export const useTags = () => {
   const [tagIcon, setTagIcon] = useState(AVAILABLE_ICONS[0]);
