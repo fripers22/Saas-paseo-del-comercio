@@ -11,13 +11,13 @@ Rama sugerida: security/tarea-sec-01-criticas-deps
 
 ## Objetivo real de esta tarea
 
-Cerrar 13/38 vulnerabilidades del inventario global, enfocadas en dependencias critical/high de mayor riesgo de explotación.
+Cerrar 14/45 vulnerabilidades del inventario global, enfocadas en dependencias critical/high de mayor riesgo de explotación y configuración crítica.
 
 Backlog fuente obligatorio:
 
 - .github/project-context/security-exhaustive-scan-2026-04-18.md
 
-IDs asignados a esta tarea (13):
+IDs asignados a esta tarea (14):
 
 - V-DEP-01
 - V-DEP-02
@@ -32,12 +32,13 @@ IDs asignados a esta tarea (13):
 - V-DEP-11
 - V-DEP-12
 - V-DEP-13
+- V-SEC-01
 
 ---
 
 ## Carga exacta de trabajo
 
-Esta tarea tiene exactamente 12 actividades obligatorias.
+Esta tarea tiene exactamente 13 actividades obligatorias.
 Si una actividad no se completa, la tarea queda incompleta.
 
 ---
@@ -94,9 +95,22 @@ Solucion exacta:
 Hecho cuando:
 - V-DEP-13 queda RESUELTA.
 
-### Sprint 2 - Actividades 7 a 12
+#### Actividad 7: Eliminar archivos .env con secretos reales del workspace
+Problema actual:
+- Archivos `.env`, `.env.local` y `backend/.env.local` pueden contener credenciales reales (V-SEC-01).
+Solucion exacta:
+- Verificar que `.env*` (excepto `.example`) estén en `.gitignore`.
+- Eliminar archivos `.env` reales del workspace.
+- Validar que no estén versionados en Git (revisar historial).
+- Documentar en README.md cómo crear `.env.local` desde `.env.example`.
+Hecho cuando:
+- 0 archivos `.env` con secretos reales en workspace.
+- `.gitignore` incluye `.env`, `.env.local`, `.env.production` (sin `.example`).
+- Git history no expone credenciales (o se limpia con BFG/filter-branch).
 
-#### Actividad 7: Hardening de dependencia por overrides
+### Sprint 2 - Actividades 8 a 13
+
+#### Actividad 8: Hardening de dependencia por overrides
 Problema actual:
 - Dependencias transitivas pueden reintroducir versiones vulnerables.
 Solucion exacta:
@@ -104,7 +118,7 @@ Solucion exacta:
 Hecho cuando:
 - Instalación limpia no reintroduce IDs ya cerrados.
 
-#### Actividad 8: Validar impacto en runtime
+#### Actividad 9: Validar impacto en runtime
 Problema actual:
 - Riesgo de romper autenticación, rutas o SSR por upgrades.
 Solucion exacta:
@@ -112,7 +126,7 @@ Solucion exacta:
 Hecho cuando:
 - No hay regresiones funcionales.
 
-#### Actividad 9: Validar impacto en build
+#### Actividad 10: Validar impacto en build
 Problema actual:
 - Riesgo de incompatibilidad entre dependencias y build toolchain.
 Solucion exacta:
@@ -120,7 +134,7 @@ Solucion exacta:
 Hecho cuando:
 - Build exitoso sin errores críticos.
 
-#### Actividad 10: Validar impacto en pruebas
+#### Actividad 11: Validar impacto en pruebas
 Problema actual:
 - Riesgo de ruptura silenciosa de pruebas existentes.
 Solucion exacta:
@@ -128,21 +142,22 @@ Solucion exacta:
 Hecho cuando:
 - Test suite clave verde.
 
-#### Actividad 11: Evidencia de cierre por ID
+#### Actividad 12: Evidencia de cierre por ID
 Problema actual:
 - No hay trazabilidad de vulnerabilidad -> fix.
 Solucion exacta:
 - Crear matriz con cada ID, commit y evidencia del cierre.
 Hecho cuando:
-- 13/13 IDs de esta tarea tienen evidencia explícita.
+- 14/14 IDs de esta tarea tienen evidencia explícita.
 
-#### Actividad 12: Gate final de tarea
+#### Actividad 13: Gate final de tarea
 Problema actual:
 - Riesgo de cierre parcial con deuda oculta.
 Solucion exacta:
-- Re-ejecutar `npm audit --json` y confirmar que los 13 IDs no reaparecen.
+- Re-ejecutar `npm audit --json` y confirmar que los 14 IDs no reaparecen.
+- Verificar que archivos .env reales están fuera del workspace y .gitignore actualizado.
 Hecho cuando:
-- Estado final: 13/13 RESUELTAS.
+- Estado final: 14/14 RESUELTAS.
 
 ---
 
@@ -150,8 +165,9 @@ Hecho cuando:
 
 ### Bloque 1: Cobertura total
 
-- IDs asignados resueltos: 13/13.
+- IDs asignados resueltos: 14/14.
 - IDs fuera de alcance tocados accidentalmente: 0 sin registrar.
+- Archivos .env con secretos reales en workspace: 0.
 
 ### Bloque 2: Meta numerica
 

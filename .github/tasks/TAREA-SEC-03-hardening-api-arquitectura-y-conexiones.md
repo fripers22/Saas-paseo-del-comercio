@@ -11,16 +11,17 @@ Rama sugerida: security/tarea-sec-03-api-connections-hardening
 
 ## Objetivo real de esta tarea
 
-Cerrar 12/38 vulnerabilidades del inventario global:
+Cerrar 15/45 vulnerabilidades del inventario global:
 
 1. 5 advisories moderadas de `next`/`yaml`.
 2. 7 vulnerabilidades estructurales críticas de API, arquitectura y conexiones.
+3. 3 vulnerabilidades de seguridad de configuración web y validación.
 
 Backlog fuente obligatorio:
 
 - .github/project-context/security-exhaustive-scan-2026-04-18.md
 
-IDs asignados a esta tarea (12):
+IDs asignados a esta tarea (15):
 
 - V-DEP-25
 - V-DEP-26
@@ -34,12 +35,15 @@ IDs asignados a esta tarea (12):
 - V-ARC-05
 - V-ARC-06
 - V-ARC-07
+- V-SEC-02
+- V-SEC-03
+- V-SEC-05
 
 ---
 
 ## Carga exacta de trabajo
 
-Esta tarea tiene exactamente 12 actividades obligatorias.
+Esta tarea tiene exactamente 15 actividades obligatorias.
 Si una actividad no se completa, la tarea queda incompleta.
 
 ---
@@ -96,9 +100,41 @@ Solucion exacta:
 Hecho cuando:
 - Debug queda inaccesible en producción y bajo control en desarrollo.
 
-### Sprint 2 - Actividades 7 a 12
+#### Actividad 7: Implementar Content Security Policy global
+Problema actual:
+- Ausencia de CSP completa en `next.config.js` (V-SEC-02).
+Solucion exacta:
+- Definir política CSP estricta en headers de `next.config.js`.
+- Incluir directivas: default-src, script-src, style-src, img-src, connect-src.
+- Validar que no rompe funcionalidad existente (Clerk, Supabase, R2).
+Hecho cuando:
+- CSP global activa en headers de respuesta.
+- Navegación principal sin errores CSP en consola.
 
-#### Actividad 7: Endurecer CORS y proxy de imágenes
+#### Actividad 8: Implementar rate limiting en APIs críticas
+Problema actual:
+- Sin rate limiting en endpoints API (V-SEC-03).
+Solucion exacta:
+- Implementar middleware de rate limiting (con `@upstash/ratelimit` o similar).
+- Aplicar a endpoints críticos: login, registro, search, uploads.
+- Configurar límites razonables (ej: 10 req/min para auth, 100 req/min para búsqueda).
+Hecho cuando:
+- Middleware de rate limiting operativo.
+- Al menos 4 endpoints críticos protegidos.
+- Responde con 429 (Too Many Requests) cuando se excede límite.
+
+#### Actividad 9: Eliminar uso de eval() en documentación
+Problema actual:
+- 2 coincidencias de `eval()` en docs/frontend/debug/** (V-SEC-05).
+Solucion exacta:
+- Eliminar o reemplazar uso de `eval()` en documentación de debug.
+- Documentar alternativas seguras para debugging.
+Hecho cuando:
+- 0 coincidencias de `eval()` en docs/**.
+
+### Sprint 2 - Actividades 10 a 15
+
+#### Actividad 10: Endurecer CORS y proxy de imágenes
 Problema actual:
 - CORS wildcard en proxy (`Access-Control-Allow-Origin: *`) (V-ARC-06).
 Solucion exacta:
@@ -106,7 +142,7 @@ Solucion exacta:
 Hecho cuando:
 - Sin wildcard en producción y con política explícita por entorno.
 
-#### Actividad 8: Reforzar política de auth en `proxy.ts`
+#### Actividad 11: Reforzar política de auth en `proxy.ts`
 Problema actual:
 - Ruta por defecto permisiva y matcher amplio (V-ARC-07).
 Solucion exacta:
@@ -114,7 +150,7 @@ Solucion exacta:
 Hecho cuando:
 - Endpoints sensibles requieren autenticación/autorización verificable.
 
-#### Actividad 9: Validación de input obligatoria en APIs críticas
+#### Actividad 12: Validación de input obligatoria en APIs críticas
 Problema actual:
 - Riesgo de procesamiento sin validación estricta.
 Solucion exacta:
@@ -122,7 +158,7 @@ Solucion exacta:
 Hecho cuando:
 - Endpoints críticos rechazan entradas inválidas con 400/422.
 
-#### Actividad 10: No-regresión CRUD
+#### Actividad 13: No-regresión CRUD
 Problema actual:
 - Refactor de seguridad puede romper operaciones de negocio.
 Solucion exacta:
@@ -130,21 +166,24 @@ Solucion exacta:
 Hecho cuando:
 - CRUD funcional sin degradación.
 
-#### Actividad 11: Evidencia de cierre por ID
+#### Actividad 14: Evidencia de cierre por ID
 Problema actual:
 - Falta trazabilidad fix -> vulnerabilidad.
 Solucion exacta:
 - Documentar cada ID del bloque C con evidencia de cierre.
 Hecho cuando:
-- 12/12 IDs del bloque C con evidencia verificable.
+- 15/15 IDs del bloque C con evidencia verificable.
 
-#### Actividad 12: Gate final de tarea
+#### Actividad 15: Gate final de tarea
 Problema actual:
 - Riesgo de cierre parcial.
 Solucion exacta:
 - Ejecutar validación final (audit + búsquedas de patrones) y bloquear si queda 1 hallazgo.
+- Verificar que CSP está activa.
+- Verificar que rate limiting responde con 429.
+- Confirmar que no hay eval() en docs.
 Hecho cuando:
-- 12/12 RESUELTAS, 0 excepciones.
+- 15/15 RESUELTAS, 0 excepciones.
 
 ---
 
@@ -152,8 +191,11 @@ Hecho cuando:
 
 ### Bloque 1: Cobertura total
 
-- IDs asignados resueltos: 12/12.
+- IDs asignados resueltos: 15/15.
 - Vulnerabilidades estructurales del bloque C pendientes: 0.
+- CSP global implementada: sí.
+- Rate limiting en endpoints críticos: al menos 4.
+- eval() en documentación: 0.
 
 ### Bloque 2: Meta numerica
 

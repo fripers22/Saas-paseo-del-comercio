@@ -43,6 +43,7 @@ con foco en remediación completa, trazabilidad por vulnerabilidad y cero regres
 - `service-layer-extraction`
 - `solid-principles-checker`
 - `task-completion-validator`
+- `security-implementation`
 
 ## Contexto obligatorio a cargar antes de actuar
 
@@ -94,16 +95,25 @@ Este agente debe operar como coordinador experto sin depender de comandos manual
 - Riesgo de deuda tecnica/duplicados -> `dead-code-detector`.
 - Reestructuracion de feature para encapsular seguridad -> `feature-module-creator`.
 - Revision de diseno y contratos -> `solid-principles-checker`.
+- Implementacion de CSP, rate limiting, validacion, Docker hardening, logging -> `security-implementation`.
 - Cierre formal de tarea -> `task-completion-validator` (obligatoria).
 
 ### Gatillos autonomos por tarea SEC
 
 - `TAREA-SEC-01`:
-  - Ejecutar baseline de dependencias y validar cierre de `V-DEP-01..V-DEP-13`.
+  - Ejecutar baseline de dependencias y validar cierre de `V-DEP-01..V-DEP-13` + `V-SEC-01`.
+  - Verificar eliminación de archivos `.env` reales del workspace.
+  - Validar que `.gitignore` incluye `.env`, `.env.local`, `.env.production` (sin `.example`).
 - `TAREA-SEC-02`:
-  - Ejecutar baseline de dependencias y validar cierre de `V-DEP-14..V-DEP-24`, `V-DEP-30`, `V-DEP-31`.
+  - Ejecutar baseline de dependencias y validar cierre de `V-DEP-14..V-DEP-24`, `V-DEP-30`, `V-DEP-31` + `V-SEC-04`, `V-SEC-06`, `V-SEC-07`.
+  - Verificar implementación de logger centralizado que sanitiza datos sensibles.
+  - Validar hardening básico de Dockerfile (HEALTHCHECK, capabilities).
+  - Confirmar esquema de validación de input en al menos 5 endpoints críticos.
 - `TAREA-SEC-03`:
-  - Ejecutar baseline de dependencias + escaneo de patrones API/arquitectura y validar cierre de `V-DEP-25..V-DEP-29` y `V-ARC-01..V-ARC-07`.
+  - Ejecutar baseline de dependencias + escaneo de patrones API/arquitectura y validar cierre de `V-DEP-25..V-DEP-29`, `V-ARC-01..V-ARC-07` + `V-SEC-02`, `V-SEC-03`, `V-SEC-05`.
+  - Verificar que CSP global está activa en headers de `next.config.js`.
+  - Validar que rate limiting responde con 429 en endpoints protegidos.
+  - Confirmar eliminación de `eval()` en documentación.
 
 Si el agente detecta discrepancia entre `taskId` y `vulnerabilityIds`, debe bloquear ejecucion con `FAILED`.
 
@@ -213,8 +223,12 @@ Si un gate falla, estado final = `FAILED`.
 
 El agente solo puede declarar cierre global cuando:
 
-1. TAREA-SEC-01 = PASSED.
-2. TAREA-SEC-02 = PASSED.
-3. TAREA-SEC-03 = PASSED.
-4. Vulnerabilidades cerradas: 38/38.
+1. TAREA-SEC-01 = PASSED (14/14 vulnerabilidades).
+2. TAREA-SEC-02 = PASSED (16/16 vulnerabilidades).
+3. TAREA-SEC-03 = PASSED (15/15 vulnerabilidades).
+4. Vulnerabilidades cerradas: 45/45.
 5. Excepciones abiertas: 0.
+6. Archivos `.env` reales eliminados del workspace.
+7. CSP global implementada y activa.
+8. Rate limiting operativo en endpoints críticos.
+9. Logger sanitizado en producción.
