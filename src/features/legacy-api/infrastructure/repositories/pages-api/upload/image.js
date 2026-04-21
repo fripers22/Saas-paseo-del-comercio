@@ -96,7 +96,7 @@ export default async function handler(req, res) {
     const result = await ImageStorageService.uploadImageWithVariants(fileObject, folder, {
       fileName: file.originalFilename || file.newFilename,
       mimeType: file.mimetype,
-      tipoImagen: 'principal' // Tipo de imagen por defecto
+      tipoImagen: String(tipoImagen || 'principal').toLowerCase()
     });
 
     // Limpiar archivo temporal
