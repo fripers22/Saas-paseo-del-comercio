@@ -17,14 +17,6 @@ Contrato de cierre arquitectonico al 100%:
 
 - `.github/expected-result/architecture-final-expected-result.md`
 
-Plan operativo de estabilizacion de flujo identidad -> tienda (99%+):
-
-- `.github/tasks/TAREA-FLUJO-01-identidad-tienda-99.md`
-- `.github/agents/flujo-identidad-tienda.agent.md`
-- `.github/prompts/ejecutar-flujo-identidad-tienda.prompt.md`
-- `.github/prompts/validar-cierre-flujo-identidad-tienda.prompt.md`
-- `.github/hooks/flujo-identidad-tienda.validate-and-sync.ps1`
-
 Contexto de seguridad integral y plan SEC:
 
 - `.github/project-context/security-exhaustive-scan-2026-04-18.md`
@@ -40,5 +32,4 @@ Si haces cambios en reglas de agentes, tareas o criterios de cierre:
 3. Verifica referencias en `.github/tasks/TAREA-01-completar-features-mvvm.md`.
 4. Verifica referencias en `.github/tasks/TAREA-02-refactorizar-api-routes.md`.
 5. Verifica referencias en `.github/tasks/TAREA-03-consolidar-capa-datos.md`.
-6. Verifica referencias en `.github/tasks/TAREA-FLUJO-01-identidad-tienda-99.md`.
 
