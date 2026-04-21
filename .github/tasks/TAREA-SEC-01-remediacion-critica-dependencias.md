@@ -95,18 +95,20 @@ Solucion exacta:
 Hecho cuando:
 - V-DEP-13 queda RESUELTA.
 
-#### Actividad 7: Eliminar archivos .env con secretos reales del workspace
+#### Actividad 7: Validar protección Git de archivos .env con secretos
 Problema actual:
-- Archivos `.env`, `.env.local` y `backend/.env.local` pueden contener credenciales reales (V-SEC-01).
+- Archivos `.env`, `.env.local` y `backend/.env.local` con credenciales reales pueden estar expuestos en Git (V-SEC-01).
 Solucion exacta:
-- Verificar que `.env*` (excepto `.example`) estén en `.gitignore`.
-- Eliminar archivos `.env` reales del workspace.
-- Validar que no estén versionados en Git (revisar historial).
+- Verificar que `.env*` (excepto `.example` y `.docker`) estén en `.gitignore`.
+- Validar que archivos .env NUNCA se hayan subido a Git con datos sensibles (revisar historial de todas las ramas).
+- Si se detectan credenciales en historial, documentar en issue de seguridad para limpieza con BFG Repo-Cleaner.
 - Documentar en README.md cómo crear `.env.local` desde `.env.example`.
+- Los archivos .env locales DEBEN permanecer en el workspace para funcionamiento del sistema.
 Hecho cuando:
-- 0 archivos `.env` con secretos reales en workspace.
-- `.gitignore` incluye `.env`, `.env.local`, `.env.production` (sin `.example`).
-- Git history no expone credenciales (o se limpia con BFG/filter-branch).
+- `.gitignore` incluye `.env`, `.env.local`, `.env.production`, `backend/.env.local` (sin `.example` ni `.docker`).
+- Git history (todas las ramas) NO contiene archivos .env con secretos.
+- README.md documenta setup de variables de entorno.
+- Archivos .env locales funcionando correctamente para desarrollo.
 
 ### Sprint 2 - Actividades 8 a 13
 
@@ -155,7 +157,7 @@ Problema actual:
 - Riesgo de cierre parcial con deuda oculta.
 Solucion exacta:
 - Re-ejecutar `npm audit --json` y confirmar que los 14 IDs no reaparecen.
-- Verificar que archivos .env reales están fuera del workspace y .gitignore actualizado.
+- Verificar que archivos .env están protegidos en .gitignore y NO versionados en Git.
 Hecho cuando:
 - Estado final: 14/14 RESUELTAS.
 
@@ -167,7 +169,8 @@ Hecho cuando:
 
 - IDs asignados resueltos: 14/14.
 - IDs fuera de alcance tocados accidentalmente: 0 sin registrar.
-- Archivos .env con secretos reales en workspace: 0.
+- Archivos .env protegidos en .gitignore: 100%.
+- Archivos .env versionados en Git: 0.
 
 ### Bloque 2: Meta numerica
 

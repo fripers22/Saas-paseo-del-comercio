@@ -116,7 +116,7 @@
   "overrides": {
     "fast-xml-parser": "5.5.7",
     "yaml": "1.10.3",
-    "flatted": "3.2.9"
+    "flatted": "3.4.2"
   },
   "engines": {
     "node": ">=20.9.0"

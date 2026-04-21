@@ -1,6 +1,6 @@
 {
   "statistics": {
-    "detectionDate": "2026-04-19T23:23:29.440Z",
+    "detectionDate": "2026-04-21T00:38:25.211Z",
     "formats": {
       "javascript": {
         "sources": {
@@ -726,7 +726,7 @@
           },
           "pages/api/payments/epayco/_bridge/webhook.bridge.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -738,7 +738,7 @@
           },
           "pages/api/payments/epayco/_bridge/subscription-current.bridge.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -750,7 +750,7 @@
           },
           "pages/api/payments/epayco/_bridge/subscription-cancel.bridge.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -762,7 +762,7 @@
           },
           "pages/api/payments/epayco/_bridge/plans.bridge.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -774,7 +774,7 @@
           },
           "pages/api/payments/epayco/_bridge/index.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -786,7 +786,7 @@
           },
           "pages/api/payments/epayco/_bridge/health.bridge.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -798,7 +798,7 @@
           },
           "pages/api/payments/epayco/_bridge/checkout-create.bridge.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -810,7 +810,7 @@
           },
           "pages/api/payments/epayco/_bridge/checkout-confirm.bridge.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -822,7 +822,7 @@
           },
           "pages/api/payments/epayco/_bridge/access-check.bridge.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -834,7 +834,7 @@
           },
           "pages/api/payments/epayco/webhook/index.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -846,7 +846,7 @@
           },
           "pages/api/payments/epayco/subscription/current.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -858,7 +858,7 @@
           },
           "pages/api/payments/epayco/subscription/cancel.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -870,7 +870,7 @@
           },
           "pages/api/payments/epayco/plans/index.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -882,7 +882,7 @@
           },
           "pages/api/payments/epayco/checkout/create.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -894,7 +894,7 @@
           },
           "pages/api/payments/epayco/checkout/confirm.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -906,7 +906,7 @@
           },
           "pages/api/payments/epayco/access/check.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -1002,7 +1002,7 @@
           },
           "pages/api/payments/epayco/health.js": {
             "lines": 6,
-            "tokens": 57,
+            "tokens": 63,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -1686,7 +1686,7 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/equipo-marketing/members/[id].js": {
             "lines": 135,
-            "tokens": 861,
+            "tokens": 986,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -1998,7 +1998,7 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/_middleware/auth.js": {
             "lines": 174,
-            "tokens": 1107,
+            "tokens": 1257,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -2010,7 +2010,7 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/upload/producto-imagen.js": {
             "lines": 209,
-            "tokens": 1638,
+            "tokens": 1824,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -2022,25 +2022,25 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/upload/image.js": {
             "lines": 133,
-            "tokens": 1170,
+            "tokens": 1291,
             "sources": 1,
             "clones": 1,
             "duplicatedLines": 17,
-            "duplicatedTokens": 181,
+            "duplicatedTokens": 197,
             "percentage": 12.78,
-            "percentageTokens": 15.47,
+            "percentageTokens": 15.26,
             "newDuplicatedLines": 0,
             "newClones": 0
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/redes-sociales/create.js": {
             "lines": 84,
-            "tokens": 493,
+            "tokens": 556,
             "sources": 1,
             "clones": 1,
             "duplicatedLines": 23,
-            "duplicatedTokens": 149,
+            "duplicatedTokens": 166,
             "percentage": 27.38,
-            "percentageTokens": 30.22,
+            "percentageTokens": 29.86,
             "newDuplicatedLines": 0,
             "newClones": 0
           },
@@ -2094,19 +2094,19 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/images/upload-with-variants.js": {
             "lines": 205,
-            "tokens": 1389,
+            "tokens": 1547,
             "sources": 1,
             "clones": 1,
             "duplicatedLines": 47,
-            "duplicatedTokens": 412,
+            "duplicatedTokens": 451,
             "percentage": 22.93,
-            "percentageTokens": 29.66,
+            "percentageTokens": 29.15,
             "newDuplicatedLines": 0,
             "newClones": 0
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/images/stats.js": {
             "lines": 62,
-            "tokens": 434,
+            "tokens": 485,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -2118,7 +2118,7 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/images/signed.js": {
             "lines": 74,
-            "tokens": 521,
+            "tokens": 581,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -2130,7 +2130,7 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/images/proxy.js": {
             "lines": 413,
-            "tokens": 3192,
+            "tokens": 3547,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -2142,19 +2142,19 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/imagenes/upload.js": {
             "lines": 168,
-            "tokens": 1340,
+            "tokens": 1484,
             "sources": 1,
             "clones": 3,
             "duplicatedLines": 63,
-            "duplicatedTokens": 632,
+            "duplicatedTokens": 687,
             "percentage": 37.5,
-            "percentageTokens": 47.16,
+            "percentageTokens": 46.29,
             "newDuplicatedLines": 0,
             "newClones": 0
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/imagenes/delete.js": {
             "lines": 95,
-            "tokens": 568,
+            "tokens": 638,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -2202,19 +2202,19 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/equipo-marketing/upload-image.js": {
             "lines": 114,
-            "tokens": 856,
+            "tokens": 956,
             "sources": 1,
             "clones": 1,
             "duplicatedLines": 17,
-            "duplicatedTokens": 181,
+            "duplicatedTokens": 197,
             "percentage": 14.91,
-            "percentageTokens": 21.14,
+            "percentageTokens": 20.61,
             "newDuplicatedLines": 0,
             "newClones": 0
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/equipo-marketing/members.js": {
             "lines": 97,
-            "tokens": 629,
+            "tokens": 717,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -2226,7 +2226,7 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/equipo-marketing/config.js": {
             "lines": 97,
-            "tokens": 597,
+            "tokens": 684,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -2238,7 +2238,7 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/debug/simular-dashboard.js": {
             "lines": 97,
-            "tokens": 789,
+            "tokens": 878,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -2250,7 +2250,7 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/debug/diagnostico-fechas.js": {
             "lines": 96,
-            "tokens": 998,
+            "tokens": 1090,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -2262,13 +2262,13 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/contactos-empresa/create.js": {
             "lines": 84,
-            "tokens": 495,
+            "tokens": 558,
             "sources": 1,
             "clones": 1,
             "duplicatedLines": 23,
-            "duplicatedTokens": 149,
+            "duplicatedTokens": 166,
             "percentage": 27.38,
-            "percentageTokens": 30.1,
+            "percentageTokens": 29.75,
             "newDuplicatedLines": 0,
             "newClones": 0
           },
@@ -2286,7 +2286,7 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/cache/stats.js": {
             "lines": 135,
-            "tokens": 1080,
+            "tokens": 1206,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -2298,7 +2298,7 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/cache/invalidate.js": {
             "lines": 154,
-            "tokens": 996,
+            "tokens": 1120,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -2310,7 +2310,7 @@
           },
           "src/features/legacy-api/infrastructure/repositories/pages-api/auth/logout.js": {
             "lines": 78,
-            "tokens": 331,
+            "tokens": 373,
             "sources": 1,
             "clones": 0,
             "duplicatedLines": 0,
@@ -7147,13 +7147,13 @@
         },
         "total": {
           "lines": 57554,
-          "tokens": 464230,
+          "tokens": 466626,
           "sources": 595,
           "clones": 45,
           "duplicatedLines": 1019,
-          "duplicatedTokens": 9718,
+          "duplicatedTokens": 9798,
           "percentage": 1.77,
-          "percentageTokens": 2.09,
+          "percentageTokens": 2.1,
           "newDuplicatedLines": 0,
           "newClones": 0
         }
@@ -9509,13 +9509,13 @@
     },
     "total": {
       "lines": 84530,
-      "tokens": 695657,
+      "tokens": 698053,
       "sources": 788,
       "clones": 61,
       "duplicatedLines": 1285,
-      "duplicatedTokens": 13013,
+      "duplicatedTokens": 13093,
       "percentage": 1.52,
-      "percentageTokens": 1.87,
+      "percentageTokens": 1.88,
       "newDuplicatedLines": 0,
       "newClones": 0
     }
@@ -10136,7 +10136,7 @@
     {
       "format": "javascript",
       "lines": 48,
-      "fragment": "import ImageStorageService from '@/lib/storage/ImageStorageService.js';\nimport { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config';\nimport formidable from 'formidable';\nimport fs from 'fs';\n\n// Desactivar el parser de body por defecto de Next.js\nexport const config = {\n  api: {\n    bodyParser: false,\n  },\n};\n\n// Helper para parsear FormData\nfunction parseForm(req) {\n  return new Promise((resolve, reject) => {\n    const form = formidable({ multiples: false });\n    form.parse(req, (err, fields, files) => {\n      if (err) reject(err);\n      else resolve({ fields, files });\n    });\n  });\n}\n\nexport default async function handler(req, res) {\n  // Solo permitir POST\n  if (req.method !== 'POST') {\n    return res.status(405).json({ \n      success: false, \n      error: 'Método no permitido. Usa POST.' \n    });\n  }\n\n  try {\n    // Parsear el formulario\n    const { fields, files } = await parseForm(req);\n    \n    const uploadedFile = files.file;\n    const folder = fields.folder?.[0] || fields.folder || 'uploads';\n    const metadataStr = fields.metadata?.[0] || fields.metadata || '{}';\n    \n    if (!uploadedFile) {\n      return res.status(400).json({ \n        success: false, \n        error: 'No se recibió ningún archivo' \n      });\n    }\n\n    // Leer el archivo",
+      "fragment": "import ImageStorageService from '@/lib/storage/ImageStorageService.js';\r\nimport { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config';\r\nimport formidable from 'formidable';\r\nimport fs from 'fs';\r\n\r\n// Desactivar el parser de body por defecto de Next.js\r\nexport const config = {\r\n  api: {\r\n    bodyParser: false,\r\n  },\r\n};\r\n\r\n// Helper para parsear FormData\r\nfunction parseForm(req) {\r\n  return new Promise((resolve, reject) => {\r\n    const form = formidable({ multiples: false });\r\n    form.parse(req, (err, fields, files) => {\r\n      if (err) reject(err);\r\n      else resolve({ fields, files });\r\n    });\r\n  });\r\n}\r\n\r\nexport default async function handler(req, res) {\r\n  // Solo permitir POST\r\n  if (req.method !== 'POST') {\r\n    return res.status(405).json({ \r\n      success: false, \r\n      error: 'Método no permitido. Usa POST.' \r\n    });\r\n  }\r\n\r\n  try {\r\n    // Parsear el formulario\r\n    const { fields, files } = await parseForm(req);\r\n    \r\n    const uploadedFile = files.file;\r\n    const folder = fields.folder?.[0] || fields.folder || 'uploads';\r\n    const metadataStr = fields.metadata?.[0] || fields.metadata || '{}';\r\n    \r\n    if (!uploadedFile) {\r\n      return res.status(400).json({ \r\n        success: false, \r\n        error: 'No se recibió ningún archivo' \r\n      });\r\n    }\r\n\r\n    // Leer el archivo",
       "tokens": 0,
       "firstFile": {
         "name": "src\\features\\legacy-api\\infrastructure\\repositories\\pages-api\\imagenes\\upload.js",
@@ -10145,12 +10145,12 @@
         "startLoc": {
           "line": 16,
           "column": 1,
-          "position": 3
+          "position": 5
         },
         "endLoc": {
           "line": 63,
           "column": 19,
-          "position": 415
+          "position": 456
         }
       },
       "secondFile": {
@@ -10160,19 +10160,19 @@
         "startLoc": {
           "line": 39,
           "column": 1,
-          "position": 3
+          "position": 5
         },
         "endLoc": {
           "line": 86,
           "column": 20,
-          "position": 415
+          "position": 456
         }
       }
     },
     {
       "format": "javascript",
       "lines": 9,
-      "fragment": "return res.status(200).json({\n      success: true,\n      url: uploadResult.url,\n      url_thumb: uploadResult.variants?.thumb?.url || null,\n      url_medium: uploadResult.variants?.medium?.url || null,\n      url_large: uploadResult.variants?.large?.url || null,\n      variantes: uploadResult.variants || null,\n      storage: uploadResult,\n      supabase: data",
+      "fragment": "return res.status(200).json({\r\n      success: true,\r\n      url: uploadResult.url,\r\n      url_thumb: uploadResult.variants?.thumb?.url || null,\r\n      url_medium: uploadResult.variants?.medium?.url || null,\r\n      url_large: uploadResult.variants?.large?.url || null,\r\n      variantes: uploadResult.variants || null,\r\n      storage: uploadResult,\r\n      supabase: data",
       "tokens": 0,
       "firstFile": {
         "name": "src\\features\\legacy-api\\infrastructure\\repositories\\pages-api\\imagenes\\upload.js",
@@ -10181,12 +10181,12 @@
         "startLoc": {
           "line": 150,
           "column": 5,
-          "position": 1151
+          "position": 1276
         },
         "endLoc": {
           "line": 158,
           "column": 5,
-          "position": 1261
+          "position": 1394
         }
       },
       "secondFile": {
@@ -10196,12 +10196,12 @@
         "startLoc": {
           "line": 107,
           "column": 7,
-          "position": 734
+          "position": 817
         },
         "endLoc": {
           "line": 115,
           "column": 5,
-          "position": 844
+          "position": 935
         }
       }
     },
@@ -10424,7 +10424,7 @@
     {
       "format": "javascript",
       "lines": 18,
-      "fragment": "function parseForm(req) {\n  return new Promise((resolve, reject) => {\n    const form = new IncomingForm({\n      maxFileSize: 5 * 1024 * 1024, // 5MB\n      keepExtensions: true,\n    });\n\n    form.parse(req, (err, fields, files) => {\n      if (err) reject(err);\n      resolve({ fields, files });\n    });\n  });\n}\n\nexport default async function handler(req, res) {\n  if (req.method !== 'POST') {\n    return res.status(405).json({ \n      success",
+      "fragment": "function parseForm(req) {\r\n  return new Promise((resolve, reject) => {\r\n    const form = new IncomingForm({\r\n      maxFileSize: 5 * 1024 * 1024, // 5MB\r\n      keepExtensions: true,\r\n    });\r\n\r\n    form.parse(req, (err, fields, files) => {\r\n      if (err) reject(err);\r\n      resolve({ fields, files });\r\n    });\r\n  });\r\n}\r\n\r\nexport default async function handler(req, res) {\r\n  if (req.method !== 'POST') {\r\n    return res.status(405).json({ \r\n      success",
       "tokens": 0,
       "firstFile": {
         "name": "src\\features\\legacy-api\\infrastructure\\repositories\\pages-api\\equipo-marketing\\upload-image.js",
@@ -10433,12 +10433,12 @@
         "startLoc": {
           "line": 20,
           "column": 1,
-          "position": 68
+          "position": 81
         },
         "endLoc": {
           "line": 37,
           "column": 8,
-          "position": 249
+          "position": 278
         }
       },
       "secondFile": {
@@ -10448,19 +10448,19 @@
         "startLoc": {
           "line": 38,
           "column": 1,
-          "position": 249
+          "position": 281
         },
         "endLoc": {
           "line": 54,
           "column": 6,
-          "position": 428
+          "position": 476
         }
       }
     },
     {
       "format": "javascript",
       "lines": 24,
-      "fragment": ";\nimport { invalidateImages } from '@/backend/cache/imageStorageCache.js';\n\nfunction isHttpUrl(value) {\n  return typeof value === 'string' && /^https?:\\/\\//i.test(value.trim());\n}\n\n/**\n * Handler principal de la API\n * @param {Object} req - Request de Next.js\n * @param {Object} res - Response de Next.js\n */\nexport default async function handler(req, res) {\n  // Solo permitir método POST\n  if (req.method !== 'POST') {\n    return res.status(405).json({ \n      success: false, \n      error: 'Método no permitido',\n      message: 'Solo se permite POST'\n    });\n  }\n\n  try {\n    const { nombre, valor",
+      "fragment": ";\r\nimport { invalidateImages } from '@/backend/cache/imageStorageCache.js';\r\n\r\nfunction isHttpUrl(value) {\r\n  return typeof value === 'string' && /^https?:\\/\\//i.test(value.trim());\r\n}\r\n\r\n/**\r\n * Handler principal de la API\r\n * @param {Object} req - Request de Next.js\r\n * @param {Object} res - Response de Next.js\r\n */\r\nexport default async function handler(req, res) {\r\n  // Solo permitir método POST\r\n  if (req.method !== 'POST') {\r\n    return res.status(405).json({ \r\n      success: false, \r\n      error: 'Método no permitido',\r\n      message: 'Solo se permite POST'\r\n    });\r\n  }\r\n\r\n  try {\r\n    const { nombre, valor",
       "tokens": 0,
       "firstFile": {
         "name": "src\\features\\legacy-api\\infrastructure\\repositories\\pages-api\\contactos-empresa\\create.js",
@@ -10469,12 +10469,12 @@
         "startLoc": {
           "line": 16,
           "column": 59,
-          "position": 10
+          "position": 12
         },
         "endLoc": {
           "line": 39,
           "column": 6,
-          "position": 159
+          "position": 178
         }
       },
       "secondFile": {
@@ -10484,12 +10484,12 @@
         "startLoc": {
           "line": 16,
           "column": 56,
-          "position": 10
+          "position": 12
         },
         "endLoc": {
           "line": 39,
           "column": 8,
-          "position": 159
+          "position": 178
         }
       }
     },
