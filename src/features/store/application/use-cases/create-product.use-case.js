@@ -6,7 +6,7 @@
  * Valida los datos y delega la persistencia al API.
  */
 
-export async function createProductUseCase(productPayload) {
+export async function createProductUseCase(productPayload, options = {}) {
   try {
     if (!productPayload) {
       throw new Error('Datos del producto requeridos');
@@ -24,7 +24,8 @@ export async function createProductUseCase(productPayload) {
     const response = await fetch('/api/products/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(productPayload)
+      body: JSON.stringify(productPayload),
+      signal: options.signal
     });
 
     const result = await response.json();
@@ -45,6 +46,16 @@ export async function createProductUseCase(productPayload) {
       status: response.status
     };
   } catch (error) {
+    if (error?.name === 'AbortError' || error === 'timeout' || error?.message === 'timeout' || options.signal?.aborted) {
+      return {
+        success: false,
+        error: 'Solicitud cancelada',
+        status: 499,
+        product: null,
+        aborted: true
+      };
+    }
+
     console.error('❌ Error en createProductUseCase:', error);
     return {
       success: false,

@@ -22,6 +22,7 @@ import {
 
 export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode = false, initialProduct = null }) {
   const { isDark } = useTheme();
+  const menuPortalTarget = typeof window !== 'undefined' ? document.body : null;
   
   // Estilos personalizados para react-select
   const getSelectStyles = (hasError = false) => ({
@@ -55,6 +56,10 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
       boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
       overflow: 'hidden',
       zIndex: 9999
+    }),
+    menuPortal: (base) => ({
+      ...base,
+      zIndex: 10050
     }),
     menuList: (base) => ({
       ...base,
@@ -150,11 +155,18 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
     addCustomDetail,
     removeCustomDetail,
     handleSubmit,
+    cancelSubmit: cancelSubmitRaw,
     clearForm,
     handleCloseSecurityModal,
     handleClearAndContinue,
     LIMITS
   } = useProductForm(editMode ? initialProduct : null);
+
+  const cancelSubmit = useCallback(() => {
+    if (typeof cancelSubmitRaw === 'function') {
+      cancelSubmitRaw();
+    }
+  }, [cancelSubmitRaw]);
 
   const [activeHint, setActiveHint] = useState(null);
   const [showGuides, setShowGuides] = useState(true);
@@ -366,6 +378,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === 'Escape' && isOpen) {
+        cancelSubmit();
         clearForm();
         onClose();
       }
@@ -373,7 +386,12 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
     
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose, clearForm]);
+  }, [isOpen, onClose, clearForm, cancelSubmit]);
+
+  const handleModalClose = useCallback(() => {
+    cancelSubmit();
+    onClose();
+  }, [cancelSubmit, onClose]);
 
   // Manejar cuando el producto se crea exitosamente
   useEffect(() => {
@@ -387,10 +405,14 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
 
   // Limpiar formulario cuando el modal se cierra
   useEffect(() => {
+    if (!isOpen) {
+      cancelSubmit();
+    }
+
     if (!isOpen && !editMode) {
       clearForm();
     }
-  }, [isOpen, editMode, clearForm]);
+  }, [isOpen, editMode, clearForm, cancelSubmit]);
 
   if (!isOpen) return null;
 
@@ -421,7 +443,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
               </button>
             </div>
             <button 
-              onClick={onClose} 
+              onClick={handleModalClose} 
               className="create-product-modal-close"
               aria-label="Cerrar modal"
             >
@@ -505,12 +527,23 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                           value: selectedOption?.value || '' 
                         } 
                       });
+
+                      if (fieldErrors.categoria) {
+                        setFieldErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.categoria;
+                          return next;
+                        });
+                      }
                     }}
                     options={categoryOptions}
                     placeholder="Seleccionar categoría"
                     styles={getSelectStyles(Boolean(fieldErrors.categoria))}
                     isSearchable
                     isClearable
+                    menuPortalTarget={menuPortalTarget}
+                    menuPosition="fixed"
+                    menuPlacement="auto"
                   />
                   {fieldErrors.categoria && (
                     <small className="error-text">{fieldErrors.categoria}</small>
@@ -534,11 +567,22 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                           value: selectedOption?.value || '' 
                         } 
                       });
+
+                      if (fieldErrors.estado) {
+                        setFieldErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.estado;
+                          return next;
+                        });
+                      }
                     }}
                     options={productStatusOptions.map(status => ({ value: status.value, label: status.label }))}
                     styles={getSelectStyles(Boolean(fieldErrors.estado))}
                     isSearchable
                     isClearable
+                    menuPortalTarget={menuPortalTarget}
+                    menuPosition="fixed"
+                    menuPlacement="auto"
                   />
                   {fieldErrors.estado && (
                     <small className="error-text">{fieldErrors.estado}</small>
@@ -973,6 +1017,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
               <button 
                 type="button" 
                 onClick={() => {
+                  cancelSubmit();
                   clearForm();
                   onClose();
                 }}
