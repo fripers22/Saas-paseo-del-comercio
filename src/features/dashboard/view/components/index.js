@@ -14,6 +14,3 @@ export { default as StatsSectionNew } from './StatsSectionNew';
 export { default as ProductsSection } from './ProductsSection';
 export { default as SubscriptionSection } from './SubscriptionSection';
 
-// Utilities
-export { default as ProductModal } from './ProductModal';
-export { default as DashboardStarRating } from './DashboardStarRating';

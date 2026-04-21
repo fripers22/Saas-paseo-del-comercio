@@ -341,7 +341,7 @@ git branch -a
 # Crear nueva rama
 git branch nueva-funcionalidad
 
-# Cambiar a una rama
+# Cambiar a rama
 git checkout nueva-funcionalidad
 
 # Crear y cambiar a nueva rama

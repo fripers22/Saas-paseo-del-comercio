@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import ProductsSection from './ProductsSection';
 import StatsSectionNew from './StatsSectionNew';
 import SubscriptionSection from './SubscriptionSection';
@@ -24,7 +24,7 @@ export default function FunctionalDashboard({ activeSection }) {
   const renderSection = () => {
     switch (activeSection) {
       case 'productos':
-        return <ProductsSection onProductClick={handleProductClick} />;
+        return <ProductsSection />;
       case 'estadisticas':
         return <StatsSectionNew />;
       case 'suscripcion':
@@ -34,16 +34,13 @@ export default function FunctionalDashboard({ activeSection }) {
       case 'informacion':
         return <StoreInfoSection />;
       default:
-        return <ProductsSection onProductClick={handleProductClick} />;
+        return <ProductsSection />;
     }
   };
 
   return (
     <div>
       {renderSection()}
-      {isModalOpen && selectedProduct && (
-        <ProductModal product={selectedProduct} onClose={closeModal} />
-      )}
     </div>
   );
 }
