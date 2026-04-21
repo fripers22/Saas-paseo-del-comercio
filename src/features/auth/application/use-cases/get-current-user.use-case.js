@@ -17,7 +17,7 @@ function mapUserPayload(usuario = {}) {
   };
 }
 
-export async function getCurrentUserUseCase(clerkUserId) {
+export async function getCurrentUserUseCase(clerkUserId, clerkEmail = null) {
   if (!clerkUserId) {
     return {
       statusCode: 401,
@@ -25,7 +25,7 @@ export async function getCurrentUserUseCase(clerkUserId) {
     };
   }
 
-  const result = await getCurrentSyncedUserUseCase(clerkUserId);
+  const result = await getCurrentSyncedUserUseCase(clerkUserId, clerkEmail);
 
   if (result.statusCode === 404) {
     return {
@@ -39,10 +39,12 @@ export async function getCurrentUserUseCase(clerkUserId) {
   }
 
   return {
-    statusCode: 200,
+    statusCode: result.statusCode,
     body: {
       success: true,
-      usuario: mapUserPayload(result.body.usuario)
+      usuario: mapUserPayload(result.body.usuario),
+      isNewUser: result.body.isNewUser || false,
+      message: result.body.message || 'Usuario encontrado'
     }
   };
 }

@@ -9,8 +9,14 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { userId } = getAuth(req);
-    const result = await getCurrentUserUseCase(userId);
+    const auth = getAuth(req);
+    const { userId: clerkUserId } = auth;
+    
+    // Obtener email del usuario autenticado (si está disponible)
+    // Esto se usa para auto-sincronización por email si no se encuentra por clerk_user_id
+    const clerkEmail = auth.claims?.email || null;
+    
+    const result = await getCurrentUserUseCase(clerkUserId, clerkEmail);
     return res.status(result.statusCode).json(result.body);
   } catch (error) {
     console.error('Error en /api/usuarios/me', { error: error.message });

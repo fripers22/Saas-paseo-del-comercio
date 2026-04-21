@@ -14,29 +14,112 @@ async function resolveRole(rolesId, repo) {
   return repo.getRoleById(rolesId);
 }
 
-export async function getCurrentSyncedUserUseCase(clerkUserId, repo = userSyncRepository) {
-  const usuario = await repo.getUserByClerkId(clerkUserId);
+export async function getCurrentSyncedUserUseCase(clerkUserId, clerkEmail = null, repo = userSyncRepository) {
+  // 1️⃣ Intentar buscar por clerk_user_id (más confiable)
+  let usuario = await repo.getUserByClerkId(clerkUserId);
 
-  if (!usuario) {
+  if (usuario) {
+    const rol = await resolveRole(usuario.roles_id, repo);
     return {
-      statusCode: 404,
+      statusCode: 200,
       body: {
-        error: 'Usuario no encontrado',
-        message: 'Este usuario no está registrado en la base de datos'
+        success: true,
+        authenticated: true,
+        usuario: attachRole(usuario, rol)
       }
     };
   }
 
-  const rol = await resolveRole(usuario.roles_id, repo);
+  // 2️⃣ Si no existe por clerk_user_id, intentar por email (fallback)
+  // Esto resuelve el caso donde el usuario se registró con email y luego se autentica con Clerk
+  if (clerkEmail) {
+    console.log(`[getCurrentSyncedUserUseCase] No encontrado por clerk_id. Buscando por email: ${clerkEmail}`);
+    
+    try {
+      usuario = await repo.getUserByEmail(clerkEmail);
+      
+      if (usuario) {
+        // ENCONTRADO por email → Auto-heal: actualizar con clerk_user_id
+        console.log(`[getCurrentSyncedUserUseCase] Usuario encontrado por email (ID: ${usuario.id}). Actualizando clerk_user_id...`);
+        
+        const usuarioActualizado = await repo.updateUser(usuario.id, {
+          clerk_user_id: clerkUserId
+        });
 
-  return {
-    statusCode: 200,
-    body: {
-      success: true,
-      authenticated: true,
-      usuario: attachRole(usuario, rol)
+        const rol = await resolveRole(usuarioActualizado.roles_id, repo);
+
+        return {
+          statusCode: 200,
+          body: {
+            success: true,
+            authenticated: true,
+            message: 'Usuario sincronizado por email (auto-heal)',
+            usuario: attachRole(usuarioActualizado, rol)
+          }
+        };
+      }
+    } catch (emailSearchError) {
+      console.warn(`[getCurrentSyncedUserUseCase] Error buscando por email:`, emailSearchError.message);
+      // Continuar al siguiente paso
     }
-  };
+  }
+
+  // 3️⃣ Usuario no existe en BD → Crear nuevo
+  // Esto solo ocurre si es realmente un usuario nuevo
+  console.log(`[getCurrentSyncedUserUseCase] Usuario no encontrado. Creando nuevo usuario...`);
+  
+  try {
+    const rolCliente = await repo.getRoleByType('cliente');
+    
+    if (!rolCliente) {
+      return {
+        statusCode: 500,
+        body: {
+          error: 'Error de configuración',
+          message: 'El rol "cliente" no existe en la base de datos'
+        }
+      };
+    }
+
+    const newUser = await repo.createUser({
+      clerk_user_id: clerkUserId,
+      nombre_completo: 'Usuario de Clerk',
+      email: clerkEmail || '',
+      telefono: '',
+      roles_id: rolCliente.id,
+      fecha_registro: new Date().toISOString(),
+      ultimo_login: new Date().toISOString(),
+      perfil_publico: true,
+      estado_usuario: 'activo'
+    });
+
+    console.log(`[getCurrentSyncedUserUseCase] ✅ Usuario creado: ${newUser.id}`);
+
+    return {
+      statusCode: 201,
+      body: {
+        success: true,
+        authenticated: true,
+        isNewUser: true,
+        message: 'Usuario creado',
+        usuario: {
+          ...newUser,
+          rol: 'cliente',
+          rol_info: rolCliente
+        }
+      }
+    };
+  } catch (createError) {
+    console.error(`[getCurrentSyncedUserUseCase] Error al crear usuario:`, createError.message);
+    
+    return {
+      statusCode: 500,
+      body: {
+        error: 'Error al sincronizar usuario',
+        message: 'No se pudo crear ni sincronizar el usuario'
+      }
+    };
+  }
 }
 
 export async function syncUserWithClerkUseCase(clerkUserId, userData = {}, repo = userSyncRepository) {
