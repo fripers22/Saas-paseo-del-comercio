@@ -24,11 +24,22 @@ export const setCachedCategories = (categories) => {
  */
 export const getCategoryIdByName = (categoryName) => {
   if (!categoryName) return null;
-  
-  const category = cachedCategories.find(
-    cat => cat.nombre.toLowerCase() === categoryName.toLowerCase()
-  );
-  
+
+  const rawValue = String(categoryName).trim();
+  if (!rawValue) return null;
+
+  const asNumber = Number(rawValue);
+  if (!Number.isNaN(asNumber)) {
+    const byId = cachedCategories.find((cat) => Number(cat.id) === asNumber);
+    if (byId) return byId.id;
+  }
+
+  const normalized = rawValue.toLowerCase();
+  const category = cachedCategories.find((cat) => {
+    const name = String(cat.nombre ?? cat.name ?? '').trim().toLowerCase();
+    return name === normalized;
+  });
+
   return category ? category.id : null;
 };
 
@@ -40,9 +51,10 @@ export const getCategoryIdByName = (categoryName) => {
 export const getCategoryNameById = (categoryId) => {
   if (!categoryId) return null;
   
-  const category = cachedCategories.find(cat => cat.id === categoryId);
+  const normalizedId = Number(categoryId);
+  const category = cachedCategories.find(cat => Number(cat.id) === normalizedId);
   
-  return category ? category.nombre : null;
+  return category ? (category.nombre || category.name || null) : null;
 };
 
 /**
@@ -52,9 +64,12 @@ export const getCategoryNameById = (categoryId) => {
  */
 export const categoryExists = (categoryName) => {
   if (!categoryName) return false;
+
+  const normalized = String(categoryName).trim().toLowerCase();
+  if (!normalized) return false;
   
   return cachedCategories.some(
-    cat => cat.nombre.toLowerCase() === categoryName.toLowerCase()
+    cat => String(cat.nombre ?? cat.name ?? '').trim().toLowerCase() === normalized
   );
 };
 
@@ -65,9 +80,12 @@ export const categoryExists = (categoryName) => {
  */
 export const getCategoryByName = (categoryName) => {
   if (!categoryName) return null;
+
+  const normalized = String(categoryName).trim().toLowerCase();
+  if (!normalized) return null;
   
   return cachedCategories.find(
-    cat => cat.nombre.toLowerCase() === categoryName.toLowerCase()
+    cat => String(cat.nombre ?? cat.name ?? '').trim().toLowerCase() === normalized
   ) || null;
 };
 
