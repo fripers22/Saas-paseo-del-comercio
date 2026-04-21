@@ -1,3 +1,8 @@
+import {
+  STORE_OWNERSHIP_STATUS,
+  resolveStoreOwnershipStatus
+} from '@/features/store/application/contracts/store-ownership-status.contract';
+
 const NO_CACHE_HEADERS = {
   'Content-Type': 'application/json',
   'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -11,17 +16,22 @@ export const getStoreIdByClerkUserId = async (clerkUserId) => {
   }
 
   const response = await fetch(`/api/tiendas/by-user?clerkUserId=${clerkUserId}`);
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error || `Error al obtener tienda: ${response.status}`);
+  const storeData = await response.json().catch(() => ({}));
+
+  const ownershipStatus = resolveStoreOwnershipStatus({
+    responseOk: response.ok,
+    result: storeData
+  });
+
+  if (ownershipStatus === STORE_OWNERSHIP_STATUS.HAS_STORE) {
+    return storeData.data[0].id;
   }
 
-  const storeData = await response.json();
-  if (!storeData.success || !storeData.data || storeData.data.length === 0) {
+  if (ownershipStatus === STORE_OWNERSHIP_STATUS.NO_STORE) {
     return null;
   }
 
-  return storeData.data[0].id;
+  throw new Error(storeData.error || `Error al obtener tienda: ${response.status}`);
 };
 
 export const getDashboardProductsByStoreId = async (storeId) => {

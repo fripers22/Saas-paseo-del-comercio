@@ -1,12 +1,12 @@
 import {
-  countStoresByOwnerId,
-  getUserByAuthIdentity
+  countStoresByOwnerId
 } from '../../infrastructure/repositories/store-read-api.repository.js';
+import { resolveUserIdentityUseCase } from '../../../auth/application/use-cases/resolve-user-identity.use-case.js';
 
 const MAX_STORES_PER_OWNER = 1;
 
 export async function checkStoreLimitApiUseCase(input = {}) {
-  const userRecord = await getUserByAuthIdentity(input);
+  const { user: userRecord } = await resolveUserIdentityUseCase(input);
 
   if (!userRecord || !userRecord.id) {
     return {
