@@ -616,7 +616,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
             {/* Imágenes */}
             <div className="form-section">
               
-              <div className="form-group info-wrapper">
+              <div className="form-group info-wrapper product-image-upload-group">
                 <div className="label-with-counter">
                   <div className="form-label-with-info info-floating" style={{ marginBottom: 0 }}>
                     <label htmlFor="images" style={{ margin: 0 }}>Subir Imágenes</label>
@@ -633,15 +633,32 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                     {imagePreviews.length}/5
                   </span>
                 </div>
-                <input
-                  type="file"
-                  id="images"
-                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                  multiple
-                  onChange={handleImageUpload}
-                  disabled={imagePreviews.length >= 5}
-                  className={fieldErrors.images ? 'input-error' : ''}
-                />
+                <div className="product-image-upload-dropzone">
+                  <input
+                    type="file"
+                    id="images"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    multiple
+                    onChange={handleImageUpload}
+                    disabled={imagePreviews.length >= 5}
+                    className="product-image-upload-input"
+                  />
+                  <div
+                    className={`product-image-upload-box ${fieldErrors.images ? 'has-error' : ''} ${imagePreviews.length >= 5 ? 'is-disabled' : ''}`}
+                    aria-hidden="true"
+                  >
+                    <div className="product-image-upload-content">
+                      <span className="product-image-upload-button">
+                        {imagePreviews.length >= 5 ? 'Máximo alcanzado (5)' : 'Subir Imagen'}
+                      </span>
+                      <span className="product-image-upload-hint">
+                        {imagePreviews.length >= 5
+                          ? 'Ya has subido el máximo de imágenes permitidas'
+                          : 'Formatos: JPG, PNG, WEBP • Máx. 5MB por imagen'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
                 {fieldErrors.images && (
                   <div className="image-validation-error-container">
                     <div className="image-validation-error-content">

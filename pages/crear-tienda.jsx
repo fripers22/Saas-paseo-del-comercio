@@ -22,7 +22,7 @@ export default function CrearTienda() {
       }}
     >
       <CreateStorePage
-        initialStoreData={storeData}
+        initialData={storeData}
         isLoading={loading || initializing}
         isEditing={isEditMode}
       />
