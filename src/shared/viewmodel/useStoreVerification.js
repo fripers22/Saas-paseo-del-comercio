@@ -16,10 +16,15 @@
 
 import { useEffect, useState } from 'react';
 import { useUser } from '@clerk/nextjs';
+import {
+  STORE_OWNERSHIP_STATUS,
+  hasStoreFromStatus,
+  resolveStoreOwnershipStatus
+} from '@/features/store/application/contracts/store-ownership-status.contract';
 
 export function useStoreVerification() {
   const { isLoaded, isSignedIn, user } = useUser();
-  const [hasStore, setHasStore] = useState(null); // null = no verificado
+  const [storeOwnershipStatus, setStoreOwnershipStatus] = useState(STORE_OWNERSHIP_STATUS.SYNC_PENDING);
   const [checkingStore, setCheckingStore] = useState(true);
   const [attemptCount, setAttemptCount] = useState(0);
   const [lastError, setLastError] = useState(null);
@@ -33,7 +38,7 @@ export function useStoreVerification() {
 
       // Si no está autenticado, no tiene tienda
       if (!isSignedIn || !user) {
-        setHasStore(false);
+        setStoreOwnershipStatus(STORE_OWNERSHIP_STATUS.NO_STORE);
         setCheckingStore(false);
         return;
       }
@@ -104,6 +109,8 @@ export function useStoreVerification() {
 
     checkUserStore();
   }, [isLoaded, isSignedIn, user]);
+
+  const hasStore = hasStoreFromStatus(storeOwnershipStatus);
 
   return {
     hasStore,
