@@ -1,4 +1,5 @@
 import { getStoresByUserApiUseCase } from '../../../src/features/store/application/use-cases/get-stores-by-user-api.use-case.js';
+import { resolveUserIdentityUseCase } from '../../../src/features/auth/application/use-cases/resolve-user-identity.use-case.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -14,11 +15,19 @@ export default async function handler(req, res) {
   }
 
   try {
-    const result = await getStoresByUserApiUseCase({
+    const identity = await resolveUserIdentityUseCase({
       clerkUserId,
       firebaseUserId,
       authUserId,
       authProvider
+    });
+
+    const result = await getStoresByUserApiUseCase({
+      clerkUserId,
+      firebaseUserId,
+      authUserId,
+      authProvider,
+      resolvedUserId: identity?.user?.id || null
     });
 
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');

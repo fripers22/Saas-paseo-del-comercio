@@ -8,7 +8,7 @@ import { useTheme } from '../../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../../shared/components/Notifications';
 import { useProductsSectionViewModel } from '../../viewmodel/useProductsSectionViewModel';
 
-export default function ProductsSection({ onProductClick }) {
+export default function ProductsSection() {
   const { isDark, toggleTheme } = useTheme();
   const { state, actions } = useProductsSectionViewModel();
   const {
@@ -133,9 +133,6 @@ export default function ProductsSection({ onProductClick }) {
                     setMobileMenuOpen(mobileMenuOpen === product.id ? null : product.id);
                   } else {
                     // En desktop, abrir modal directamente
-                    if (onProductClick) {
-                      onProductClick(productCard);
-                    }
                     handleOpenProductModal(productCard.id);
                   }
                 }}
@@ -149,9 +146,6 @@ export default function ProductsSection({ onProductClick }) {
                     onClick={(e) => {
                       e.stopPropagation();
                       setMobileMenuOpen(null);
-                      if (onProductClick) {
-                        onProductClick(productCard);
-                      }
                       handleOpenProductModal(productCard.id);
                     }}
                   >

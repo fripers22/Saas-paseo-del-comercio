@@ -71,6 +71,11 @@
   width: 100%;
 }
 
+/* Separación cuando la sección está en modo unified (panel unificado de crear tienda sin wrapper) */
+:global(.create-store-tab-panel) .location-header {
+  margin-top: 32px;
+}
+
 .location-header h3 {
   margin: 0 0 20px 0;
   font-size: 1.9rem;
@@ -350,8 +355,8 @@
   }
 
   .location-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    display: flex;
+    flex-direction: column;
     gap: 12px;
     align-items: start;
   }
@@ -389,8 +394,8 @@
   }
 
   .location-map-panel {
-    position: sticky;
-    top: 84px;
+    position: static;
+    width: 100%;
   }
 
   .map-container {
@@ -400,7 +405,7 @@
 
   .map-frame,
   .map-container iframe {
-    height: 190px;
+    height: 320px;
   }
 
   .map-credit {

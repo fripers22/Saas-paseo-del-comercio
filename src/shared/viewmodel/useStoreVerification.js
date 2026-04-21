@@ -14,10 +14,15 @@
 
 import { useEffect, useState } from 'react';
 import { useUser } from '@clerk/nextjs';
+import {
+  STORE_OWNERSHIP_STATUS,
+  hasStoreFromStatus,
+  resolveStoreOwnershipStatus
+} from '@/features/store/application/contracts/store-ownership-status.contract';
 
 export function useStoreVerification() {
   const { isLoaded, isSignedIn, user } = useUser();
-  const [hasStore, setHasStore] = useState(null); // null = no verificado
+  const [storeOwnershipStatus, setStoreOwnershipStatus] = useState(STORE_OWNERSHIP_STATUS.SYNC_PENDING);
   const [checkingStore, setCheckingStore] = useState(true);
 
   useEffect(() => {
@@ -29,7 +34,7 @@ export function useStoreVerification() {
 
       // Si no está autenticado, no tiene tienda
       if (!isSignedIn || !user) {
-        setHasStore(false);
+        setStoreOwnershipStatus(STORE_OWNERSHIP_STATUS.NO_STORE);
         setCheckingStore(false);
         return;
       }
@@ -38,14 +43,15 @@ export function useStoreVerification() {
         const response = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
         const result = await response.json();
 
-        if (result.success && result.data && result.data.length > 0) {
-          setHasStore(true);
-        } else {
-          setHasStore(false);
-        }
+        // Evita clasificar errores tecnicos como NO_STORE.
+        const status = resolveStoreOwnershipStatus({
+          responseOk: response.ok,
+          result
+        });
+        setStoreOwnershipStatus(status);
       } catch (error) {
         console.error('Error al verificar tienda del usuario:', error);
-        setHasStore(false);
+        setStoreOwnershipStatus(STORE_OWNERSHIP_STATUS.TRANSIENT_ERROR);
       } finally {
         setCheckingStore(false);
       }
@@ -54,8 +60,11 @@ export function useStoreVerification() {
     checkUserStore();
   }, [isLoaded, isSignedIn, user]);
 
+  const hasStore = hasStoreFromStatus(storeOwnershipStatus);
+
   return {
     hasStore,
-    checkingStore
+    checkingStore,
+    storeOwnershipStatus
   };
 }

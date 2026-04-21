@@ -88,7 +88,7 @@ export const LocationSection = ({
                   loading="lazy"
                   allowFullScreen
                   referrerPolicy="no-referrer-when-downgrade"
-                  src={`https://maps.google.com/maps?q=${encodeURIComponent(storeData.location.address)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(storeData.location.address)}&t=k&z=15&ie=UTF8&iwloc=&output=embed`}
                   title="Ubicación de la tienda"
                 >
                 </iframe>

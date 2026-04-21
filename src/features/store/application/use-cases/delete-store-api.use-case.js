@@ -1,6 +1,4 @@
-import {
-  getUserByAuthIdentity
-} from '../../infrastructure/repositories/store-read-api.repository.js';
+import { resolveUserIdentityUseCase } from '../../../auth/application/use-cases/resolve-user-identity.use-case.js';
 import {
   deleteStoreImageRecords,
   deleteStoreRecord,
@@ -22,7 +20,7 @@ async function resolveOwnerId(userId) {
     const parsed = Number.parseInt(userId, 10);
     if (!Number.isNaN(parsed)) return parsed;
 
-    const userRecord = await getUserByAuthIdentity({
+    const { user: userRecord } = await resolveUserIdentityUseCase({
       authUserId: userId,
       clerkUserId: userId,
       firebaseUserId: userId

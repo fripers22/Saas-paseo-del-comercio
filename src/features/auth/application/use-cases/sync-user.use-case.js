@@ -1,4 +1,5 @@
 import { userSyncRepository } from '../../infrastructure/repositories/user-sync.repository.js';
+import { autoHealIdentityUseCase } from './auto-heal-identity.use-case.js';
 
 function attachRole(usuario, rol) {
   return {
@@ -67,8 +68,14 @@ export async function syncUserWithClerkUseCase(clerkUserId, userData = {}, repo 
   const existingByEmail = userData.email ? await repo.getUserByEmail(userData.email) : null;
 
   if (existingByEmail) {
-    if (!existingByEmail.clerk_user_id) {
-      await repo.updateUser(existingByEmail.id, { clerk_user_id: clerkUserId });
+    const hasMissingClerkId = !existingByEmail.clerk_user_id;
+    const hasMismatch = Boolean(existingByEmail.clerk_user_id && existingByEmail.clerk_user_id !== clerkUserId);
+
+    if (hasMissingClerkId || hasMismatch) {
+      await autoHealIdentityUseCase({
+        clerkUserId,
+        existingUser: existingByEmail
+      }, repo);
     }
 
     const updatedUser = await repo.updateUser(existingByEmail.id, {

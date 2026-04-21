@@ -24,6 +24,7 @@ export function useNotifications(dbUser, clerkUser) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const eventSourceRef = useRef(null);
+  const sseErrorLoggedRef = useRef(false);
 
   /**
    * Cargar notificaciones desde la API
@@ -214,10 +215,16 @@ export function useNotifications(dbUser, clerkUser) {
    * Conectar con SSE para notificaciones en tiempo real
    */
   useEffect(() => {
-    if (!dbUser) return;
+    if (!dbUser || !clerkUser) return;
+
+    sseErrorLoggedRef.current = false;
 
     const eventSource = new EventSource('/api/notificaciones/stream');
     eventSourceRef.current = eventSource;
+
+    eventSource.addEventListener('open', () => {
+      sseErrorLoggedRef.current = false;
+    });
 
     eventSource.addEventListener('message', (event) => {
       try {
@@ -235,22 +242,48 @@ export function useNotifications(dbUser, clerkUser) {
           default:
             break;
         }
+
+        sseErrorLoggedRef.current = false;
       } catch (error) {
         console.error('❌ [SSE] Error parsing mensaje:', error);
       }
     });
 
-    eventSource.addEventListener('error', (error) => {
-      console.error('❌ [SSE] Error de conexión:', error);
+    eventSource.addEventListener('error', () => {
+      const state = eventSource.readyState;
+
+      // CONNECTING es normal durante reintentos automáticos de SSE.
+      if (state === EventSource.CONNECTING) {
+        if (!sseErrorLoggedRef.current) {
+          console.warn('⚠️ [SSE] Conexión inestable, reintentando...');
+          sseErrorLoggedRef.current = true;
+        }
+        return;
+      }
+
+      if (!sseErrorLoggedRef.current) {
+        console.warn('⚠️ [SSE] Conexión cerrada, se desactiva stream en esta sesión.');
+        sseErrorLoggedRef.current = true;
+      }
+
+      if (state === EventSource.CLOSED) {
+        eventSource.close();
+        if (eventSourceRef.current === eventSource) {
+          eventSourceRef.current = null;
+        }
+      }
     });
 
     return () => {
-      if (eventSourceRef.current) {
-        eventSourceRef.current.close();
+      if (eventSource) {
+        eventSource.close();
+      }
+
+      if (eventSourceRef.current === eventSource) {
         eventSourceRef.current = null;
       }
     };
-  }, [dbUser]);
+  }, [dbUser, clerkUser]);
 
   return {
     notifications,

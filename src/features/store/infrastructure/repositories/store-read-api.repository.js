@@ -2,7 +2,6 @@ import { supabaseAdmin } from '../../../../../backend/supabase/config/supabase.c
 
 const LIST_SELECT_FIELDS = 'id,nombre_tienda,descripcion,redes_sociales,fecha_creacion,organizacion_id,id_propietario,imagen_tienda!imagen_tienda_tienda_id_fkey(url_imagen,url_thumb,url_medium,url_large,tipo_imagen,activa)';
 const DETAIL_SELECT_FIELDS = 'id,nombre_tienda,descripcion,direccion,email_contacto,telefono_contacto,redes_sociales,fecha_creacion,id_propietario,imagen_tienda!imagen_tienda_tienda_id_fkey(url_imagen,url_thumb,url_medium,url_large,tipo_imagen,activa)';
-const USER_TABLE = 'usuario';
 const STORE_TABLE = 'tienda';
 
 function uniqueStoreIds(rows = []) {
@@ -17,23 +16,6 @@ async function resolveCountWithFallback(primaryQuery, fallbackQueryBuilder) {
   const { data, error: fallbackError } = await fallbackQueryBuilder();
   if (fallbackError) throw fallbackError;
   return Array.isArray(data) ? data.length : 0;
-}
-
-async function getUserByField(fieldName, value) {
-  if (!value) return null;
-  const { data, error } = await supabaseAdmin.from(USER_TABLE).select('*').eq(fieldName, value).maybeSingle();
-  if (error) throw error;
-  return data;
-}
-
-export async function getUserByAuthIdentity({ clerkUserId, firebaseUserId, authUserId, authProvider } = {}) {
-  const provider = String(authProvider || '').toLowerCase();
-  if (provider === 'clerk') return getUserByField('clerk_user_id', clerkUserId || authUserId);
-  if (provider === 'firebase') return getUserByField('firebase_user_id', firebaseUserId || authUserId);
-
-  const byClerk = await getUserByField('clerk_user_id', clerkUserId || authUserId);
-  if (byClerk) return byClerk;
-  return getUserByField('firebase_user_id', firebaseUserId || authUserId);
 }
 
 export async function getStoresByOwnerId(ownerId) {
