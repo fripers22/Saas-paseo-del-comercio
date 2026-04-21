@@ -14,15 +14,10 @@
 
 import { useEffect, useState } from 'react';
 import { useUser } from '@clerk/nextjs';
-import {
-  STORE_OWNERSHIP_STATUS,
-  hasStoreFromStatus,
-  resolveStoreOwnershipStatus
-} from '@/features/store/application/contracts/store-ownership-status.contract';
 
 export function useStoreVerification() {
   const { isLoaded, isSignedIn, user } = useUser();
-  const [storeOwnershipStatus, setStoreOwnershipStatus] = useState(STORE_OWNERSHIP_STATUS.SYNC_PENDING);
+  const [hasStore, setHasStore] = useState(null); // null = no verificado
   const [checkingStore, setCheckingStore] = useState(true);
 
   useEffect(() => {
@@ -34,7 +29,7 @@ export function useStoreVerification() {
 
       // Si no está autenticado, no tiene tienda
       if (!isSignedIn || !user) {
-        setStoreOwnershipStatus(STORE_OWNERSHIP_STATUS.NO_STORE);
+        setHasStore(false);
         setCheckingStore(false);
         return;
       }
@@ -43,15 +38,14 @@ export function useStoreVerification() {
         const response = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
         const result = await response.json();
 
-        // Evita clasificar errores tecnicos como NO_STORE.
-        const status = resolveStoreOwnershipStatus({
-          responseOk: response.ok,
-          result
-        });
-        setStoreOwnershipStatus(status);
+        if (result.success && result.data && result.data.length > 0) {
+          setHasStore(true);
+        } else {
+          setHasStore(false);
+        }
       } catch (error) {
         console.error('Error al verificar tienda del usuario:', error);
-        setStoreOwnershipStatus(STORE_OWNERSHIP_STATUS.TRANSIENT_ERROR);
+        setHasStore(false);
       } finally {
         setCheckingStore(false);
       }
@@ -60,11 +54,8 @@ export function useStoreVerification() {
     checkUserStore();
   }, [isLoaded, isSignedIn, user]);
 
-  const hasStore = hasStoreFromStatus(storeOwnershipStatus);
-
   return {
     hasStore,
-    checkingStore,
-    storeOwnershipStatus
+    checkingStore
   };
 }

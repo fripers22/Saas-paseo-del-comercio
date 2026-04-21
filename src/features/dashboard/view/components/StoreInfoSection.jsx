@@ -11,10 +11,6 @@ import {
 import { useToast } from '../../../../shared/components/Toast';
 import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import { deleteStoreUseCase } from '../../application/use-cases/delete-store.use-case';
-import {
-  STORE_OWNERSHIP_STATUS,
-  resolveStoreOwnershipStatus
-} from '@/features/store/application/contracts/store-ownership-status.contract';
 
 // Componentes modulares
 import StoreHeader from './store/StoreHeader';

@@ -68,7 +68,6 @@ Para
 
 
 
-
 ## 🔁 Flujo Esperado
 
 - El usuario obtiene la fecha de proceso desde la interfaz.
@@ -624,3 +623,4 @@ sudo ./docker-commands.sh build
 
 
 Si todos los comandos anteriores ejecutan sin problemas *Ya se puede subir al repositorio* o hacer *push a la rama*
+

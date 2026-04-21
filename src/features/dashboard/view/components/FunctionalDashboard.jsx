@@ -4,8 +4,23 @@ import StatsSectionNew from './StatsSectionNew';
 import SubscriptionSection from './SubscriptionSection';
 import OrganizationSection from './OrganizationSection';
 import StoreInfoSection from './StoreInfoSection';
+import ProductModal from './ProductModal';
 
 export default function FunctionalDashboard({ activeSection }) {
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleProductClick = (product) => {
+    // Product tracking removido (era solo memoria local sin persistencia)
+    setSelectedProduct(product);
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setSelectedProduct(null);
+    setIsModalOpen(false);
+  };
+
   const renderSection = () => {
     switch (activeSection) {
       case 'productos':
