@@ -65,7 +65,7 @@ const base64ToFile = (base64String, filename) => {
  * @param {number} index - Índice de la imagen
  * @returns {Promise<string>} URL de la imagen en storage
  */
-export const uploadImageToStorage = async (base64Image, productId, index) => {
+export const uploadImageToStorage = async (base64Image, productId, index, options = {}) => {
   try {
     // Convertir a string de forma segura
     const imageStr = typeof base64Image === 'string' ? base64Image : String(base64Image || '');
@@ -105,6 +105,7 @@ export const uploadImageToStorage = async (base64Image, productId, index) => {
     const response = await fetch('/api/upload/producto-imagen', {
       method: 'POST',
       body: formData,
+      signal: options.signal
     });
     
     const data = await response.json();
@@ -140,6 +141,9 @@ export const uploadImageToStorage = async (base64Image, productId, index) => {
     };
     
   } catch (error) {
+    if (error?.name === 'AbortError') {
+      throw error;
+    }
     console.error('Error al subir imagen:', error);
     throw error;
   }
@@ -152,7 +156,7 @@ export const uploadImageToStorage = async (base64Image, productId, index) => {
  * @param {string} productName - Nombre del producto para el alt_text
  * @returns {Promise<Array<Object>>} Array de objetos con URLs y metadata
  */
-export const uploadMultipleImages = async (base64Images, productId, productName = 'producto', originalImages = []) => {
+export const uploadMultipleImages = async (base64Images, productId, productName = 'producto', originalImages = [], options = {}) => {
   try {
     console.log('🖼️ [uploadMultipleImages] Iniciando con:', {
       total: base64Images?.length || 0,
@@ -288,7 +292,7 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
       
       // Si es base64 o File, subirla (retornará objeto con variantes)
       console.log(`📤 [uploadMultipleImages] Imagen ${index} es nueva, subiéndola...`);
-      return await uploadImageToStorage(image, productId, index);
+      return await uploadImageToStorage(image, productId, index, options);
     });
     
     const uploadResults = await Promise.all(uploadPromises);
@@ -323,6 +327,9 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
     return imagenesConMetadata;
     
   } catch (error) {
+    if (error?.name === 'AbortError') {
+      throw error;
+    }
     console.error('Error al subir múltiples imágenes:', error);
     throw error;
   }
