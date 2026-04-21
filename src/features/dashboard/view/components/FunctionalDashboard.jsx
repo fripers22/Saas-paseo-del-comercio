@@ -1,10 +1,9 @@
-import React from 'react';
-import ProductsSection from './ProductsSection';
-import StatsSectionNew from './StatsSectionNew';
-import SubscriptionSection from './SubscriptionSection';
-import OrganizationSection from './OrganizationSection';
-import StoreInfoSection from './StoreInfoSection';
-import ProductModal from './ProductModal';
+import React from "react";
+import ProductsSection from "./ProductsSection";
+import StatsSectionNew from "./StatsSectionNew";
+import SubscriptionSection from "./SubscriptionSection";
+import OrganizationSection from "./OrganizationSection";
+import StoreInfoSection from "./StoreInfoSection";
 
 export default function FunctionalDashboard({ activeSection }) {
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -23,24 +22,20 @@ export default function FunctionalDashboard({ activeSection }) {
 
   const renderSection = () => {
     switch (activeSection) {
-      case 'productos':
+      case "productos":
         return <ProductsSection />;
-      case 'estadisticas':
+      case "estadisticas":
         return <StatsSectionNew />;
-      case 'suscripcion':
+      case "suscripcion":
         return <SubscriptionSection />;
-      case 'organizacion':
+      case "organizacion":
         return <OrganizationSection />;
-      case 'informacion':
+      case "informacion":
         return <StoreInfoSection />;
       default:
         return <ProductsSection />;
     }
   };
 
-  return (
-    <div>
-      {renderSection()}
-    </div>
-  );
+  return <div>{renderSection()}</div>;
 }
