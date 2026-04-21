@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { processImage, validateImageFile } from '../../../shared/utils/imageCompression';
+import { processImage } from '../../../shared/utils/imageCompression';
 
 const LIMITS = {
   // Tamaños en bytes
-  LOGO_MAX_SIZE: 5 * 1024 * 1024, // 5MB
+  LOGO_MAX_SIZE: 2 * 1024 * 1024, // 2MB
   BANNER_MAX_SIZE: 10 * 1024 * 1024, // 10MB
   // Formatos permitidos
   ALLOWED_FORMATS: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'],
 };
+
+const UPLOAD_TIMEOUT_MS = 45 * 1000;
 
 export const useFileUpload = () => {
   const [logoPreview, setLogoPreview] = useState('');
@@ -31,10 +33,16 @@ export const useFileUpload = () => {
     formData.append('folder', folder);
     formData.append('tipoImagen', tipoImagen);
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => {
+      controller.abort();
+    }, UPLOAD_TIMEOUT_MS);
+
     try {
       const response = await fetch('/api/upload/image', {
         method: 'POST',
-        body: formData
+        body: formData,
+        signal: controller.signal
       });
 
       const result = await response.json();
@@ -53,8 +61,13 @@ export const useFileUpload = () => {
         processed: result.processed || false
       };
     } catch (error) {
+      if (error?.name === 'AbortError') {
+        throw new Error('La subida tardó demasiado. Intenta nuevamente con una imagen más liviana.');
+      }
       console.error('Error al subir imagen:', error);
       throw error;
+    } finally {
+      clearTimeout(timeoutId);
     }
   };
 
@@ -104,14 +117,6 @@ export const useFileUpload = () => {
   
       setCompressionProgress('Subiendo imagen...');
   
-      // Crear preview
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (type === 'logo') setLogoPreview(reader.result);
-        else setBannerPreview(reader.result);
-      };
-      reader.readAsDataURL(compressedFile);
-  
       // Subir a storage
       const uploadResult = await uploadToStorage(compressedFile, 'tiendas', type);
   
@@ -121,6 +126,14 @@ export const useFileUpload = () => {
         [type]: uploadResult.url,
         [`${type}Data`]: uploadResult,
       }));
+
+      // Crear preview solo cuando la subida terminó correctamente
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (type === 'logo') setLogoPreview(reader.result);
+        else setBannerPreview(reader.result);
+      };
+      reader.readAsDataURL(compressedFile);
   
       setCompressionProgress('');
     } catch (error) {

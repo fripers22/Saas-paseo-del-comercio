@@ -1,6 +1,20 @@
 import { useState, useCallback, useEffect } from 'react';
 import { validateAndFormatWhatsApp } from '@/shared/utils/whatsappHelpers';
 
+function hasPersistedStoreLogo(storeData = {}) {
+  const logoDataUrl = storeData?.logoData?.url || storeData?.logoData?.url_imagen;
+  if (typeof logoDataUrl === 'string' && logoDataUrl.trim()) return true;
+
+  if (typeof storeData?.logo === 'string' && storeData.logo.trim()) return true;
+
+  if (storeData?.logo && typeof storeData.logo === 'object') {
+    const objectLogoUrl = storeData.logo.url_imagen || storeData.logo.url;
+    return typeof objectLogoUrl === 'string' && objectLogoUrl.trim().length > 0;
+  }
+
+  return false;
+}
+
 /**
  * Hook para la validación del formulario de creación de tienda
  */
@@ -64,7 +78,10 @@ export const useStoreValidation = (storeData, businessDaysHook, fileUploadHook) 
     }
     
     // Validar logo
-    if (!fileUploadHook.logoPreview) {
+    if (fileUploadHook.uploading) {
+      newErrors.logo = 'Espera a que termine la subida del logo para continuar';
+      if (!firstErrorField) firstErrorField = 'logo-upload';
+    } else if (!hasPersistedStoreLogo(storeData)) {
       newErrors.logo = 'El logo de la tienda es obligatorio';
       if (!firstErrorField) firstErrorField = 'logo-upload';
     }
@@ -119,14 +136,18 @@ export const useStoreValidation = (storeData, businessDaysHook, fileUploadHook) 
     }
     
     return { isValid: true, firstErrorField: null };
-  }, [storeData, businessDaysHook.businessDays, fileUploadHook.logoPreview, scrollToField]);
+  }, [storeData, businessDaysHook.businessDays, fileUploadHook.uploading, scrollToField]);
 
   // Efecto para limpiar error de logo cuando se sube uno
   const clearLogoError = useCallback(() => {
-    if (fileUploadHook.logoPreview && fieldErrors.logo) {
+    if (!fileUploadHook.uploading && hasPersistedStoreLogo(storeData) && fieldErrors.logo) {
       setFieldErrors(prev => ({ ...prev, logo: '' }));
     }
-  }, [fileUploadHook.logoPreview, fieldErrors.logo]);
+  }, [fileUploadHook.uploading, fieldErrors.logo, storeData]);
+
+  useEffect(() => {
+    clearLogoError();
+  }, [clearLogoError]);
 
   // Efecto para limpiar error de horarios cuando se selecciona un día
   const clearBusinessDaysError = useCallback(() => {
