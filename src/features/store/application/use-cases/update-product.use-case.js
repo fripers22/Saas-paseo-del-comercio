@@ -6,7 +6,7 @@
  * Valida los datos y delega la persistencia al API.
  */
 
-export async function updateProductUseCase(productId, productPayload) {
+export async function updateProductUseCase(productId, productPayload, options = {}) {
   try {
     if (!productId) {
       throw new Error('ID del producto requerido');
@@ -28,7 +28,8 @@ export async function updateProductUseCase(productId, productPayload) {
     const response = await fetch(`/api/products/${productId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(productPayload)
+      body: JSON.stringify(productPayload),
+      signal: options.signal
     });
 
     const result = await response.json();
@@ -49,6 +50,16 @@ export async function updateProductUseCase(productId, productPayload) {
       status: response.status
     };
   } catch (error) {
+    if (error?.name === 'AbortError' || error === 'timeout' || error?.message === 'timeout' || options.signal?.aborted) {
+      return {
+        success: false,
+        error: 'Solicitud cancelada',
+        status: 499,
+        product: null,
+        aborted: true
+      };
+    }
+
     console.error('❌ Error en updateProductUseCase:', error);
     return {
       success: false,
