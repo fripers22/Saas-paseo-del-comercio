@@ -7,281 +7,75 @@
  * Permite agregar Facebook, Instagram, WhatsApp, etc., con iconos personalizados.
  * 
  * Estructura: src/features/administracionBD/view/pages/
+ * 
+ * ARQUITECTURA: Clean Architecture + MVVM
+ * - Esta es una VIEW presentacional
+ * - Toda lógica de negocio está en useRedesSocialesViewModel
+ * - Usa use-cases para operaciones de datos
  */
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useRouter } from 'next/router';
+import { useRedesSocialesViewModel } from '../../viewmodel/useRedesSocialesViewModel';
 import { clearRedesSocialesCache } from '../../../../shared/utils/cacheInvalidation';
-import { toProxyUrl, isExternalStorageUrl, touchImageUrlsFromData } from '../../../../shared/utils/imageProxy';
+import { toProxyUrl } from '../../../../shared/utils/imageProxy';
 
 const GestionarRedesSocialesPage = () => {
   const router = useRouter();
   
-  const [redesSociales, setRedesSociales] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingRedes, setLoadingRedes] = useState(true);
-  const [message, setMessage] = useState({ type: '', text: '' });
+  // ✅ ARQUITECTURA: Toda la lógica de negocio está en el ViewModel
+  const {
+    // Datos
+    redesSociales,
+    loadingRedes,
+    
+    // Formulario
+    formData,
+    editingId,
+    
+    // Archivos
+    iconoFile,
+    iconoPreview,
+    
+    // Estado de operaciones
+    loading,
+    message,
+    
+    // Acciones
+    handleInputChange,
+    handleFileChange,
+    handleRemovePreview,
+    handleSubmit,
+    handleEdit,
+    handleCancelEdit,
+    handleDelete
+  } = useRedesSocialesViewModel();
 
-  const [formData, setFormData] = useState({
-    nombre: '',
-    linkRed: '',
-    urlIcono: ''
-  });
-
-  const [iconoFile, setIconoFile] = useState(null);
-  const [iconoPreview, setIconoPreview] = useState('');
-  const [editingId, setEditingId] = useState(null);
-  const [iconoRemovidoUrl, setIconoRemovidoUrl] = useState(null); // 🗑️ Track icono eliminado manualmente
-
-  // Cargar redes sociales existentes
-  useEffect(() => {
-    fetchRedesSociales();
-  }, []);
-
-  const fetchRedesSociales = async () => {
-    console.log('🟣 [REDES PAGE] Cargando redes sociales...');
-    try {
-      setLoadingRedes(true);
-      const response = await fetch('/api/redes-sociales/get-all');
-      const result = await response.json();
-
-      console.log('🟣 [REDES PAGE] Respuesta de API:', result);
-
-      if (result.success) {
-        console.log('✅ [REDES PAGE] Redes sociales recibidas:', result.data?.length || 0);
-        result.data?.forEach((r, idx) => {
-          console.log(`  📱 Red Social ${idx + 1}:`, {
-            id: r.id,
-            nombre: r.nombre,
-            urlIcono: r.urlIcono || 'NO TIENE'
-          });
-        });
-        setRedesSociales(result.data || []);
-      }
-    } catch (error) {
-      console.error('❌ [REDES PAGE] Error cargando redes sociales:', error);
-    } finally {
-      setLoadingRedes(false);
-    }
+  // Callback para invalidar caché después de operaciones exitosas
+  const handleSuccessCallback = () => {
+    clearRedesSocialesCache();
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  // Manejar selección de archivo de icono
-  const handleFileChange = (e) => {
+  // Handler para cambio de archivo (adaptador entre event y viewmodel)
+  const onFileChange = (e) => {
     const file = e.target.files[0];
-    if (!file) return;
-
-    // Validar tipo de archivo
-    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
-    if (!validTypes.includes(file.type)) {
-      setMessage({ 
-        type: 'error', 
-        text: '❌ Solo se permiten imágenes (JPG, PNG, WEBP, SVG)' 
-      });
-      return;
-    }
-
-    // Validar tamaño (2MB máximo)
-    if (file.size > 2 * 1024 * 1024) {
-      setMessage({ 
-        type: 'error', 
-        text: '❌ La imagen no debe superar 2MB' 
-      });
-      return;
-    }
-
-    setIconoFile(file);
-    setIconoPreview(URL.createObjectURL(file));
+    handleFileChange(file);
   };
 
-  // Subir imagen de icono al storage configurado
-  const uploadIconoToStorage = async (file) => {
-    const formDataUpload = new FormData();
-    formDataUpload.append('file', file);
-    formDataUpload.append('folder', 'redes-sociales/iconos');
-    formDataUpload.append('metadata', JSON.stringify({ tipo: 'icono-red-social' }));
-
-    const response = await fetch('/api/imagenes/upload', {
-      method: 'POST',
-      body: formDataUpload
-    });
-
-    if (!response.ok) {
-      throw new Error('Error al subir imagen del icono');
-    }
-
-    const result = await response.json();
-    if (!result.success) {
-      throw new Error(result.error || 'Error al subir imagen');
-    }
-
-    return result.url || result.storage?.url || null;
+  // Handler para submit (incluye callback de éxito)
+  const onSubmit = (e) => {
+    handleSubmit(e, handleSuccessCallback);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setMessage({ type: '', text: '' });
-
-    try {
-      let iconoUrl = formData.urlIcono;
-      const iconoAnterior = formData.urlIcono; // 🗑️ Guardar referencia al icono anterior
-
-      // Si hay archivo de icono, subirlo primero
-      if (iconoFile) {
-        iconoUrl = await uploadIconoToStorage(iconoFile);
-        
-        // 🗑️ Eliminar icono anterior de storage si existe y es una URL válida
-        if (editingId && iconoAnterior && isExternalStorageUrl(iconoAnterior)) {
-          try {
-            console.log('🗑️ [LIMPIAR] Eliminando icono anterior:', iconoAnterior);
-            await fetch('/api/imagenes/delete', {
-              method: 'DELETE',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ url: iconoAnterior })
-            });
-            console.log('✅ [LIMPIAR] Icono anterior eliminado exitosamente');
-          } catch (deleteError) {
-            console.warn('⚠️ [LIMPIAR] Error eliminando icono anterior (no crítico):', deleteError);
-            // No lanzar error - continuar con la actualización
-          }
-        }
-      }
-
-      // Crear o actualizar red social
-      const endpoint = editingId 
-        ? `/api/redes-sociales/update/${editingId}` 
-        : '/api/redes-sociales/create';
-      
-      const method = editingId ? 'PUT' : 'POST';
-
-      const response = await fetch(endpoint, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          nombre: formData.nombre,
-          linkRed: formData.linkRed,
-          urlIcono: iconoUrl
-        })
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        touchImageUrlsFromData(iconoAnterior, iconoUrl, result, redesSociales);
-
-        setMessage({ 
-          type: 'success', 
-          text: editingId 
-            ? '✅ Red social actualizada exitosamente!' 
-            : '✅ Red social creada exitosamente!' 
-        });
-        
-        // 🔄 Invalidar caché del footer para que obtenga datos frescos
-        clearRedesSocialesCache();
-        
-        // 🗑️ Si el usuario quitó un icono de storage manualmente, eliminarlo ahora
-        if (iconoRemovidoUrl) {
-          try {
-            console.log('🗑️ [LIMPIAR] Eliminando icono removido manualmente:', iconoRemovidoUrl);
-            await fetch('/api/imagenes/delete', {
-              method: 'DELETE',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ url: iconoRemovidoUrl })
-            });
-            console.log('✅ [LIMPIAR] Icono removido eliminado exitosamente');
-          } catch (deleteError) {
-            console.warn('⚠️ [LIMPIAR] Error eliminando icono removido (no crítico):', deleteError);
-          }
-        }
-        
-        // Resetear formulario
-        setFormData({ nombre: '', linkRed: '', urlIcono: '' });
-        setIconoFile(null);
-        setIconoPreview('');
-        setEditingId(null);
-        setIconoRemovidoUrl(null); // 🗑️ Reset tracking
-
-        // Recargar lista de redes sociales
-        await fetchRedesSociales();
-
-        // Limpiar mensaje después de 3 segundos
-        setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-      } else {
-        setMessage({ 
-          type: 'error', 
-          text: `❌ Error: ${result.message}` 
-        });
-      }
-    } catch (error) {
-      setMessage({ 
-        type: 'error', 
-        text: `❌ Error: ${error.message}` 
-      });
-    } finally {
-      setLoading(false);
-    }
+  // Handler para delete (incluye callback de éxito)
+  const onDelete = (id) => {
+    handleDelete(id, handleSuccessCallback);
   };
 
-  const handleEdit = (redSocial) => {
-    setFormData({
-      nombre: redSocial.nombre,
-      linkRed: redSocial.linkRed,
-      urlIcono: redSocial.urlIcono || ''
-    });
-    setEditingId(redSocial.id);
-    setIconoFile(null);
-    setIconoRemovidoUrl(null); // 🗑️ Reset tracking al editar
-    // 🔄 Mostrar preview de la imagen existente si es una URL (no emoji)
-    const urlIconoStr = typeof redSocial.urlIcono === 'string' ? redSocial.urlIcono : (redSocial.urlIcono?.url_imagen ? String(redSocial.urlIcono.url_imagen) : '');
-    setIconoPreview(
-      urlIconoStr && urlIconoStr.startsWith('http') 
-        ? urlIconoStr 
-        : ''
-    );
+  // Handler para edit (incluye scroll)
+  const onEdit = (redSocial) => {
+    handleEdit(redSocial);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCancelEdit = () => {
-    setFormData({ nombre: '', linkRed: '', urlIcono: '' });
-    setEditingId(null);
-    setIconoFile(null);
-    setIconoPreview('');
-    setIconoRemovidoUrl(null); // 🗑️ Reset tracking
-  };
-
-  const handleDelete = async (id) => {
-    if (!confirm('¿Estás seguro de eliminar esta red social?')) return;
-
-    try {
-      const response = await fetch(`/api/redes-sociales/delete/${id}`, {
-        method: 'DELETE'
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        touchImageUrlsFromData(result, redesSociales);
-
-        setMessage({ type: 'success', text: 'Red social eliminada' });
-        
-        // 🔄 Invalidar caché del footer para que obtenga datos frescos
-        clearRedesSocialesCache();
-        
-        await fetchRedesSociales();
-        setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-      } else {
-        setMessage({ type: 'error', text: `Error: ${result.message}` });
-      }
-    } catch (error) {
-      setMessage({ type: 'error', text: `Error: ${error.message}` });
-    }
   };
 
   return (
@@ -355,15 +149,7 @@ const GestionarRedesSocialesPage = () => {
                 />
                 <button
                   type="button"
-                  onClick={() => {
-                    // 🗑️ Si estamos editando y hay un icono de storage, guardarlo para eliminarlo después
-                    if (editingId && formData.urlIcono && isExternalStorageUrl(formData.urlIcono)) {
-                      setIconoRemovidoUrl(formData.urlIcono);
-                    }
-                    setIconoFile(null);
-                    setIconoPreview('');
-                    setFormData(prev => ({ ...prev, urlIcono: '' }));
-                  }}
+                  onClick={handleRemovePreview}
                   style={styles.removeButton}
                 >
                   ✕ Quitar
@@ -458,13 +244,13 @@ const GestionarRedesSocialesPage = () => {
                     </div>
                     <div style={styles.actions}>
                       <button
-                        onClick={() => handleEdit(red)}
+                        onClick={() => onEdit(red)}
                         style={styles.editButton}
                       >
                         ✏️ Editar
                       </button>
                       <button
-                        onClick={() => handleDelete(red.id)}
+                        onClick={() => onDelete(red.id)}
                         style={styles.deleteButton}
                       >
                         🗑️ Eliminar
@@ -570,7 +356,7 @@ const styles = {
   },
   buttonPrimary: {
     padding: '12px 24px',
-    backgroundColor: '#8b5cf6',
+    backgroundColor: '#3b82f6',
     color: 'white',
     border: 'none',
     borderRadius: '8px',

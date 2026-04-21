@@ -1,0 +1,41 @@
+rules:
+  - id: no-supabase-query-outside-repository
+    message: "Las queries Supabase solo se permiten en infrastructure/repositories"
+    severity: ERROR
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-regex: "\\.from\\(\\s*['\"]"
+    paths:
+      include:
+        - "/src/**/*.js"
+        - "/src/**/*.jsx"
+        - "/pages/**/*.js"
+        - "/pages/**/*.jsx"
+        - "/backend/**/*.js"
+      exclude:
+        - "/src/features/**/infrastructure/repositories/**"
+        - "/backend/supabase/config/**"
+        - "/backend/**/repositories/**"
+
+  - id: no-shared-data-import-in-view
+    message: "view y pages no deben importar src/shared/data directo"
+    severity: ERROR
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-regex: "from\\s+['\"][^'\"]*src/shared/data"
+    paths:
+      include:
+        - "/src/features/**/view/**/*.js"
+        - "/src/features/**/view/**/*.jsx"
+        - "/pages/**/*.js"
+        - "/pages/**/*.jsx"
+
+  - id: no-error-stack-response
+    message: "No retornar error.stack en respuestas de API"
+    severity: ERROR
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-regex: "error\\.stack"
+    paths:
+      include:
+        - "/pages/api/**/*.js"

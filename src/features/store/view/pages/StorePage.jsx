@@ -20,6 +20,7 @@ import useStoreViewModel from "../../viewmodel/useStoreViewModel";
 import { useTracking } from "@/shared/hooks/useTracking";
 import { toProxyUrl } from "@/shared/utils/imageProxy";
 import { selectBestImageUrl } from "@/components/OptimizedImage";
+import { useProductTracking } from "../../../products/viewmodel/useProductTracking";
 // Importar iconos de Tabler para las etiquetas
 import * as TablerIcons from "@tabler/icons-react";
 // CSS importado en _app.jsx
@@ -89,6 +90,7 @@ const StorePage = () => {
 
   // Hook de tracking para estadísticas
   const { trackStoreVisit, trackInstagram, trackFacebook, trackContact } = useTracking();
+  const { trackView: trackProductView } = useProductTracking();
 
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -162,25 +164,6 @@ const StorePage = () => {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
-  /**
-   * Registra visualización de producto de forma silenciosa
-   * No afecta la UI, se ejecuta en background
-   */
-  const trackProductView = async (productId) => {
-    if (!productId) return;
-
-    try {
-      // Fire and forget - no esperamos respuesta
-      fetch("/api/products/increment-view", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId }),
-      }).catch(() => {}); // Ignorar errores silenciosamente
-    } catch (error) {
-      // Tracking falla silenciosamente, no afecta UX
-    }
-  };
 
   /**
    * Maneja el click en un producto

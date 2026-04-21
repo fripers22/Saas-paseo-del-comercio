@@ -8,7 +8,7 @@
  */
 
 import styles from "./StoreCard.module.css";
-import { getBrandIcon } from "../../../../shared/data/organizaciones";
+import { getBrandIcon } from "../../viewmodel/organization-data.contract";
 import { useNavigate } from "@/lib/navigation";
 import { selectBestImageUrl } from '@/components/OptimizedImage';
 

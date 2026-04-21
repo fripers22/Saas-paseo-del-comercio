@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Select from 'react-select';
-import { createOrganization, uploadOrganizationLogo } from '@/store/data/organizationData';
-import { useAuthUser } from '@/shared/data/Login/useAuthUser';
-import { useTheme } from '@/shared/context/ThemeContext';
-import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
+import { createOrganizationUseCase } from '../../../organization/application/use-cases/create-organization.use-case';
+import { uploadOrganizationLogoUseCase } from '../../../organization/application/use-cases/upload-organization-logo.use-case';
 import {
+  useAuthUser,
   initialOrganizationData,
   organizationConfig,
   placeholders,
@@ -14,9 +13,12 @@ import {
   validateOrganizationForm,
   validateLogoFile,
   getCharCount
-} from '@/shared/data/CrearOrganizacion/organizationFormData';
+} from '../../viewmodel/dashboard-data.contract';
+import { useTheme } from '../../../../shared/context/ThemeContext';
+import { touchImageUrlsFromData } from '../../../../shared/utils/imageProxy';
+import { getOrganizationTypesUseCase } from '../../application/use-cases/organization-operations.use-case';
 import PoliciesModal from './PoliciesModal';
-import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
+import ProfessionalModal from '../../../../shared/components/Modal/ProfessionalModal';
 import * as TablerIcons from '@tabler/icons-react';
 import styles from './CreateOrganizationModal.module.css';
 
@@ -271,25 +273,12 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
     const fetchTipos = async () => {
       setLoadingTipos(true);
       try {
-        const response = await fetch('/api/organizaciones/tipos');
+        const result = await getOrganizationTypesUseCase();
         
-        const contentType = response.headers.get('content-type');
-        if (!contentType || !contentType.includes('application/json')) {
-          setTiposOrganizacion([
-            { value: 'fundacion', label: 'Fundación' },
-            { value: 'asociacion', label: 'Asociación' },
-            { value: 'cooperativa', label: 'Cooperativa' },
-            { value: 'empresa', label: 'Empresa' },
-            { value: 'comunidad', label: 'Comunidad' },
-            { value: 'otro', label: 'Otro' }
-          ]);
-          return;
-        }
-        
-        if (response.ok) {
-          const result = await response.json();
-          setTiposOrganizacion(result.data || []);
+        if (result.success && result.types) {
+          setTiposOrganizacion(result.types);
         } else {
+          // Fallback con tipos por defecto
           setTiposOrganizacion([
             { value: 'fundacion', label: 'Fundación' },
             { value: 'asociacion', label: 'Asociación' },
@@ -300,6 +289,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
           ]);
         }
       } catch (error) {
+        // Fallback en caso de error
         setTiposOrganizacion([
           { value: 'fundacion', label: 'Fundación' },
           { value: 'asociacion', label: 'Asociación' },
@@ -418,7 +408,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
       }
 
       // Crear organización con el ID del usuario real
-      const newOrg = await createOrganization({
+      const newOrg = await createOrganizationUseCase({
         nombre: formData.nombre,
         tipo: formData.tipo,
         email_anfitrion: formData.email_anfitrion,
@@ -432,7 +422,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
       // Subir logo si hay
       if (formData.logo && logoPreview) {
         try {
-          const logoResult = await uploadOrganizationLogo(newOrg.id, logoPreview, `Logo de ${formData.nombre}`);
+          const logoResult = await uploadOrganizationLogoUseCase(newOrg.id, logoPreview, `Logo de ${formData.nombre}`);
           touchImageUrlsFromData(logoResult, logoPreview);
         } catch (logoError) {
           // No lanzar el error para que la organización se cree de todos modos

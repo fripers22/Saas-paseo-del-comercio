@@ -153,6 +153,27 @@
   padding: 0 0.5rem;  /* Espaciado lateral */
 }
 
+/* En responsive, nunca partir el nombre de la tienda */
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
+  .storeInfo {
+    min-width: 0;
+  }
+
+  .storeName {
+    display: block !important;
+    width: 100%;
+    max-width: 100%;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    -webkit-line-clamp: unset !important;
+    -webkit-box-orient: unset !important;
+    word-break: normal !important;
+    line-height: 1.2 !important;
+    letter-spacing: 1.25px !important;
+  }
+}
+
 /* ===== BOTONES DE NAVEGACION ===== */
 .navButton {
   position: absolute;

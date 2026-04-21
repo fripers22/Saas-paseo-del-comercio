@@ -7,9 +7,10 @@ import {
   getEtiquetas,
   getHorarios,
   getImagenes
-} from '../../../../shared/data';
+} from '@/features/dashboard/viewmodel/dashboard-data.contract';
 import { useToast } from '../../../../shared/components/Toast';
 import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
+import { deleteStoreUseCase } from '../../application/use-cases/delete-store.use-case';
 
 // Componentes modulares
 import StoreHeader from './store/StoreHeader';
@@ -106,20 +107,10 @@ export default function StoreInfoSection() {
     setIsDeleting(true);
     
     try {
-      const response = await fetch(`/api/tiendas/${storeData.id}/delete`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          userId: user.id
-        })
-      });
+      const result = await deleteStoreUseCase(storeData.id, user.id);
 
-      const data = await response.json();
-
-      if (response.ok && data.success) {
-        touchImageUrlsFromData(storeData, imagenes, data);
+      if (result.success) {
+        touchImageUrlsFromData(storeData, imagenes, result);
         toast.success('Tienda eliminada exitosamente', 5000);
         setShowDeleteModal(false);
         
@@ -127,7 +118,7 @@ export default function StoreInfoSection() {
           router.push('/crear-tienda');
         }, 1000);
       } else {
-        toast.error(data.error || 'Error al eliminar la tienda', 5000);
+        toast.error(result.error || 'Error al eliminar la tienda', 5000);
       }
     } catch (error) {
       console.error('❌ Error al eliminar tienda:', error);
