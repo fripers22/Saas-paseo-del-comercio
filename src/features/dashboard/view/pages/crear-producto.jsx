@@ -1,5 +1,5 @@
-import SellerDashboard from '../../src/store/view/pages/SellerDashboard';
-import CreateProductPage from '../../src/features/store/view/pages/CreateProductPage';
+import SellerDashboard from './SellerDashboard';
+import CreateProductPage from '../../../store/view/pages/CreateProductPage';
 
 export default function CrearProducto() {
   return (

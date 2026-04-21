@@ -18,6 +18,8 @@
   z-index: 3500;
   padding: 1rem;
   animation: fadeIn 0.2s ease;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 @keyframes fadeIn {
@@ -36,10 +38,11 @@
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   max-width: 700px;
   width: 100%;
-  max-height: 90vh;
+  max-height: min(90vh, 90dvh);
   display: flex;
   flex-direction: column;
   animation: slideUp 0.3s ease;
+  overflow: hidden;
 }
 
 @keyframes slideUp {
@@ -127,11 +130,14 @@
 /* Modal Content - Scrollable */
 .policies-modal-content {
   padding: 0;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   max-height: 300px;
   border: 1px solid #e5e7eb;
   margin: 1.5rem;
   border-radius: 8px;
+  -webkit-overflow-scrolling: touch;
 }
 
 [data-theme="dark"] .policies-modal-content {
@@ -215,6 +221,7 @@
   background: linear-gradient(135deg, rgba(201, 162, 39, 0.05), transparent);
   border-top: 1px solid #e5e7eb;
   border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
 }
 
 [data-theme="dark"] .policies-checkboxes {
@@ -291,6 +298,7 @@
   padding: 20px 24px;
   border-top: 1px solid #e5e7eb;
   background: #ffffff;
+  flex-shrink: 0;
 }
 
 [data-theme="dark"] .policies-modal-footer {
@@ -380,12 +388,14 @@
 @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .policies-modal-overlay {
     padding: 0;
+    align-items: flex-end;
   }
 
   .policies-modal-container {
     max-width: 100%;
     margin: 0;
-    max-height: 100vh;
+    height: min(100vh, 100dvh);
+    max-height: min(100vh, 100dvh);
     border-radius: 0;
   }
 
@@ -396,7 +406,7 @@
 
   .policies-modal-content {
     margin: 1rem;
-    max-height: calc(100vh - 320px);
+    max-height: none;
   }
 
   .policies-text {

@@ -1,3 +1,16 @@
+/**
+ * =========================================
+ * VISTA: Página de Filtros y Búsqueda de Productos
+ * =========================================
+ * 
+ * Permite filtrar y buscar productos por categoría, precio, tienda y valoración.
+ * 
+ * ARQUITECTURA: Clean Architecture + MVVM
+ * - Esta es una VIEW presentacional
+ * - Toda lógica de negocio está en useFiltroViewModel
+ * - Usa use-cases para operaciones de datos
+ */
+
 'use client';
 
 import { useRouter } from 'next/router';
@@ -9,7 +22,7 @@ import StoresCarousel from './StoresCarousel';
 import FilterSidebar from './FilterSidebar';
 import ProductGrid from './ProductGrid';
 import { ProductDetailModal } from '../../features/products/view/components/ProductDetailModal/ProductDetailModal';
-import filtrosData from '../../shared/data/Filtro/index';
+import { useFiltroViewModel } from './viewmodel/useFiltroViewModel';
 
 const DEBUG_LOGS = process.env.NEXT_PUBLIC_DEBUG_LOGS === 'true';
 
@@ -18,26 +31,35 @@ export default function FiltrosPage() {
   const { q } = router.query;
   const { isDark } = useTheme();
   
-  const [productos, setProductos] = useState([]);
-  const [productosFiltrados, setProductosFiltrados] = useState([]);
-  const [tiendas, setTiendas] = useState([]);
-  const [busquedaProducto, setBusquedaProducto] = useState('');
-  const [cargando, setCargando] = useState(true);
-  const [error, setError] = useState(null);
+  // ✅ ARQUITECTURA: Toda la lógica de negocio está en el ViewModel
+  const {
+    // Datos
+    productos,
+    productosFiltrados,
+    tiendas,
+    
+    // Búsqueda y filtros
+    busquedaProducto,
+    setBusquedaProducto,
+    filtrosActivos,
+    rangoPrecio,
+    
+    // Estado de UI
+    cargando,
+    error,
+    
+    // Acciones
+    handleFiltroChange,
+    handleFiltroTienda,
+    handleRangoPrecioChange,
+    limpiarFiltros
+  } = useFiltroViewModel();
+
+  // Estado de UI local (no es lógica de negocio)
   const [windowSize, setWindowSize] = useState({ width: 0 });
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
-  const [filtrosActivos, setFiltrosActivos] = useState({
-    categoria: '',
-    precioMin: 0,
-    precioMax: 10000000,
-    orden: '',
-    marca: '',
-    tienda: '',
-    ratingMin: 0
-  });
-  const [rangoPrecio, setRangoPrecio] = useState([0, 10000000]);
 
   // Marcar que el componente está montado en el cliente
   useEffect(() => {
@@ -74,307 +96,6 @@ export default function FiltrosPage() {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-
-  // Mapeo de nombres de categoría a valores
-  const mapearCategoria = (categoriaNombre) => {
-    const mapaCategories = {
-      'electronica': 'electronica',
-      'electrónica': 'electronica',
-      'tecnologia': 'tecnologia',
-      'tecnología': 'tecnologia',
-      'ropa': 'ropa',
-      'moda': 'ropa',
-      'hogar': 'hogar',
-      'deportes': 'deportes',
-      'libros': 'libros',
-      'alimentos': 'alimentos',
-      'comida': 'alimentos',
-      'comidas': 'alimentos',
-      'food': 'alimentos',
-      'belleza': 'belleza',
-      'beauty': 'belleza',
-      'juguetes': 'juguetes',
-      'toys': 'juguetes',
-      'muebles': 'muebles',
-      'automotriz': 'automotriz',
-      'automotive': 'automotriz',
-      'salud': 'salud',
-      'health': 'salud',
-      'servicios': 'servicios',
-      'services': 'servicios'
-    };
-    
-    if (!categoriaNombre) return 'sin-categoria';
-    const key = categoriaNombre.toLowerCase().trim();
-    return mapaCategories[key] || key.replace(/\s+/g, '-');
-  };
-
-  // Cargar productos reales de la API (se recarga cuando cambia refresh en URL)
-  useEffect(() => {
-    const cargarDatos = async () => {
-      try {
-        setCargando(true);
-        
-        // Si hay búsqueda activa (parámetro q), usar el nuevo endpoint de búsqueda
-        if (q && q.trim().length >= 2) {
-          if (DEBUG_LOGS) {
-            console.log('🔍 Usando búsqueda avanzada para:', q);
-          }
-          
-          const respBusqueda = await fetch('/api/search', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              query: q,
-              searchType: 'all',
-              limit: 100,
-              offset: 0
-            })
-          });
-
-          if (respBusqueda.ok) {
-            const dataBusqueda = await respBusqueda.json();
-            
-            if (dataBusqueda.success) {
-              // Formatear productos de búsqueda
-              const productosFormateados = (dataBusqueda.products || []).map(prod => ({
-                id: prod.id,
-                nombre: prod.name,
-                categoria: mapearCategoria(prod.categoria),
-                precio: parseFloat(prod.price) || 0,
-                marca: prod.marca || '',
-                descripcion: prod.description || '',
-                imagen: prod.image,
-                tiendaId: prod.storeId,
-                tiendaNombre: prod.storeName || 'Tienda',
-                rating: prod.rating || 0,
-                reviewCount: prod.reviewCount || 0,
-                relevance: prod.relevance || 0
-              }));
-              
-              // Formatear tiendas de búsqueda
-              const tiendasFormateadas = (dataBusqueda.stores || []).map(store => ({
-                id: store.id,
-                nombre: store.name,
-                descripcion: store.description,
-                logo: store.logo,
-                image: store.image,
-                relevance: store.relevance || 0
-              }));
-              
-              if (DEBUG_LOGS) {
-                console.log(`✅ Búsqueda: ${productosFormateados.length} productos, ${tiendasFormateadas.length} tiendas`);
-              }
-              
-              setProductos(productosFormateados);
-              setProductosFiltrados(productosFormateados);
-              setTiendas(tiendasFormateadas);
-            }
-          }
-        } else {
-          // Si NO hay búsqueda, cargar todos los productos (comportamiento normal)
-          if (DEBUG_LOGS) {
-            console.log('📦 Cargando todos los productos...');
-          }
-          
-          const respProductos = await fetch('/api/cardsproductos', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              limit: 1000,
-              offset: 0
-            })
-          });
-
-          if (!respProductos.ok) {
-            throw new Error('Error al cargar productos');
-          }
-
-          const dataProductos = await respProductos.json();
-          
-          if (dataProductos.success && (dataProductos.data || dataProductos.products)) {
-            const productosRaw = (dataProductos.data || dataProductos.products);
-            
-            const productosFormateados = productosRaw.map(prod => {
-              let categoriaNombre = prod.categoria || 'sin-categoria';
-              
-              return {
-                id: prod.id,
-                nombre: prod.nombre || prod.name,
-                categoria: mapearCategoria(categoriaNombre),
-                precio: parseFloat(prod.precio || prod.price) || 0,
-                marca: prod.marca || '',
-                descripcion: prod.descripcion || '',
-                imagen: prod.imagen || prod.image,
-                tiendaId: prod.tienda?.id || prod.storeId || prod.tiendaId,
-                tiendaNombre: prod.tienda?.nombre || prod.storeName || 'Tienda',
-                rating: prod.rating || 0,
-                reviewCount: prod.reviewCount || 0
-              };
-            });
-            
-            if (DEBUG_LOGS) {
-              console.log('Productos formateados:', productosFormateados.slice(0, 3));
-              console.log('Categorías encontradas:', [...new Set(productosFormateados.map(p => p.categoria))]);
-            }
-            setProductos(productosFormateados);
-            setProductosFiltrados(productosFormateados);
-          }
-
-          // Cargar tiendas
-          const respTiendas = await fetch('/api/tiendas?limit=20');
-          
-          if (respTiendas.ok) {
-            const dataTiendas = await respTiendas.json();
-            if (dataTiendas.success && (dataTiendas.data || dataTiendas.stores || dataTiendas.tiendas)) {
-              setTiendas(dataTiendas.data || dataTiendas.stores || dataTiendas.tiendas);
-            }
-          }
-        }
-      } catch (err) {
-        console.error('Error cargando datos:', err);
-        setError('No se pudieron cargar los datos');
-      } finally {
-        setCargando(false);
-      }
-    };
-
-    cargarDatos();
-  }, [q, router.query.refresh]); // Recargar cuando cambia q o refresh
-
-  // Aplicar búsqueda inicial desde parámetro q
-  useEffect(() => {
-    if (q) {
-      setBusquedaProducto(decodeURIComponent(q));
-    }
-  }, [q]);
-
-  const aplicarFiltros = () => {
-    let resultados = [...productos];
-
-    // Si vienen de búsqueda avanzada (tienen relevance), NO filtrar por nombre de nuevo
-    // porque ya vienen filtrados y ordenados por relevancia del backend
-    const esResultadoBusqueda = productos.length > 0 && productos[0].relevance !== undefined;
-    
-    // Búsqueda por nombre - solo aplicar si NO es resultado de búsqueda del backend
-    if (busquedaProducto.trim() && !esResultadoBusqueda) {
-      resultados = resultados.filter(producto =>
-        producto.nombre.toLowerCase().includes(busquedaProducto.toLowerCase())
-      );
-    }
-
-    // Filtro por categoría
-    if (filtrosActivos.categoria) {
-      if (DEBUG_LOGS) {
-        console.log('Filtrando por categoría:', filtrosActivos.categoria);
-        console.log('Productos antes de filtrar:', resultados.length);
-      }
-      resultados = resultados.filter(producto => {
-        const match = producto.categoria === filtrosActivos.categoria;
-        if (DEBUG_LOGS) {
-          console.log(`Producto: ${producto.nombre}, categoría: ${producto.categoria}, match: ${match}`);
-        }
-        return match;
-      });
-      if (DEBUG_LOGS) {
-        console.log('Productos después de filtrar categoría:', resultados.length);
-      }
-    }
-
-    // Filtro por tienda
-    if (filtrosActivos.tienda) {
-      if (DEBUG_LOGS) {
-        console.log('Filtrando por tienda:', filtrosActivos.tienda);
-        console.log('Productos antes de filtrar:', resultados.length);
-      }
-      resultados = resultados.filter(producto => {
-        const match = String(producto.tiendaId) === String(filtrosActivos.tienda);
-        if (DEBUG_LOGS && !match && resultados.length < 5) {
-          console.log('Producto tiendaId:', producto.tiendaId, 'tipo:', typeof producto.tiendaId, 'vs filtro:', filtrosActivos.tienda, 'tipo:', typeof filtrosActivos.tienda);
-        }
-        return match;
-      });
-      if (DEBUG_LOGS) {
-        console.log('Productos después de filtrar:', resultados.length);
-      }
-    }
-
-    // Filtro por rango de precio (mostrar productos sin precio también)
-    resultados = resultados.filter(producto =>
-      !producto.precio || producto.precio === 0 || (producto.precio >= filtrosActivos.precioMin && 
-      producto.precio <= filtrosActivos.precioMax)
-    );
-
-    // Filtro por valoración (rating exacto por categoría de estrellas)
-    if (filtrosActivos.ratingMin && filtrosActivos.ratingMin > 0) {
-      if (DEBUG_LOGS) {
-        console.log('Filtrando por rating:', filtrosActivos.ratingMin);
-      }
-      const rating = filtrosActivos.ratingMin;
-      
-      if (rating === 5) {
-        resultados = resultados.filter(p => (p.rating || 0) >= 4.5);
-      } else if (rating === 4) {
-        resultados = resultados.filter(p => (p.rating || 0) >= 3.5 && (p.rating || 0) < 4.5);
-      } else if (rating === 3) {
-        resultados = resultados.filter(p => (p.rating || 0) >= 2.5 && (p.rating || 0) < 3.5);
-      } else if (rating === 2) {
-        resultados = resultados.filter(p => (p.rating || 0) >= 1.5 && (p.rating || 0) < 2.5);
-      } else if (rating === 1) {
-        resultados = resultados.filter(p => (p.rating || 0) < 1.5);
-      }
-      
-      if (DEBUG_LOGS) {
-        console.log('Productos después de filtrar rating:', resultados.length);
-      }
-    }
-
-    // Ordenamiento - solo si NO son resultados de búsqueda (que ya vienen ordenados por relevancia)
-    if (filtrosActivos.orden && !esResultadoBusqueda) {
-      resultados = filtrosData.ordenarProductos(resultados, filtrosActivos.orden);
-    }
-
-    setProductosFiltrados(resultados);
-  };
-
-  useEffect(() => {
-    aplicarFiltros();
-  }, [filtrosActivos, busquedaProducto, productos]);
-
-  const handleFiltroChange = (tipo, valor) => {
-    setFiltrosActivos(prev => ({ ...prev, [tipo]: valor }));
-  };
-
-  const handleFiltroTienda = (tiendaId) => {
-    if (DEBUG_LOGS) {
-      console.log('Seleccionando tienda:', tiendaId, 'tipo:', typeof tiendaId);
-    }
-    setFiltrosActivos(prev => ({ 
-      ...prev, 
-      tienda: prev.tienda === tiendaId ? '' : tiendaId 
-    }));
-  };
-
-  const handleRangoPrecioChange = (min, max) => {
-    setRangoPrecio([min, max]);
-    setFiltrosActivos(prev => ({ ...prev, precioMin: min, precioMax: max }));
-  };
-
-  const limpiarFiltros = () => {
-    setBusquedaProducto('');
-    setFiltrosActivos({ 
-      categoria: '', 
-      precioMin: 0, 
-      precioMax: 10000000, 
-      orden: '', 
-      marca: '',
-      tienda: '',
-      ratingMin: 0
-    });
-    setRangoPrecio([0, 10000000]);
-    // Limpiar la URL eliminando el parámetro q
-    router.push('/filtros', undefined, { shallow: false });
-  };
 
   return (
     <div style={{ background: 'var(--color-bg-primary)', minHeight: '100vh' }}>

@@ -4,23 +4,39 @@
  * y dropdown con lista de notificaciones al hacer clic
  * 
  * Usa Server-Sent Events (SSE) para notificaciones en tiempo real
+ * 
+ * @refactored Activity #11 - TAREA-02 Sprint 2
+ * Lógica de fetch movida a viewmodel (useNotifications)
  */
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useAuthUser } from '@/shared/data/Login/useAuthUser';
+import { useAuthUser } from '@/shared/hooks/auth/useAuthUser.contract';
+import { useNotifications } from '@/shared/viewmodel/useNotifications';
 import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
 import * as TablerIcons from '@tabler/icons-react';
 import styles from './NotificationBell.module.css';
 
 const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscreenModal = false }) => {
   const { dbUser, clerkUser } = useAuthUser();
-  const [notifications, setNotifications] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
+  
+  // Hook de viewmodel: toda la lógica de notificaciones
+  const {
+    notifications,
+    unreadCount,
+    isLoading,
+    fetchNotifications,
+    markAsRead,
+    markAllAsRead,
+    deleteNotification,
+    checkExistingMembership,
+    acceptInvitation,
+    rejectInvitation
+  } = useNotifications(dbUser, clerkUser);
+  
+  // Estados locales de UI (no de datos)
   const [isOpen, setIsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
-  const eventSourceRef = useRef(null);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   const [portalTarget, setPortalTarget] = useState(null);
   
@@ -79,122 +95,10 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
 
   // Cargar notificaciones cuando se abre el dropdown
   useEffect(() => {
-    if (isOpen) {
-      if (clerkUser) {
-        fetchNotifications();
-      } else {
-        // Si no hay usuario autenticado, detener carga
-        setIsLoading(false);
-      }
+    if (isOpen && clerkUser) {
+      fetchNotifications();
     }
-    
-    // Timeout de seguridad: si después de 10 segundos sigue cargando, detener
-    const timeout = setTimeout(() => {
-      if (isLoading) {
-        console.warn('⚠️ Timeout de carga de notificaciones');
-        setIsLoading(false);
-      }
-    }, 10000);
-    
-    return () => clearTimeout(timeout);
-  }, [isOpen, clerkUser]);
-
-  // Conexión SSE para notificaciones en tiempo real
-  useEffect(() => {
-    if (!dbUser) return;
-
-    // Crear conexión EventSource
-    const eventSource = new EventSource('/api/notificaciones/stream');
-    eventSourceRef.current = eventSource;
-
-    // Evento: Conexión establecida
-    eventSource.addEventListener('open', () => {
-      // Conexión SSE establecida
-    });
-
-    // Evento: Mensaje recibido
-    eventSource.addEventListener('message', (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        
-        switch (data.type) {
-          case 'connected':
-            // Stream activo
-            break;
-            
-          case 'count':
-            // Actualizar conteo inicial
-            setUnreadCount(data.count);
-            break;
-            
-          case 'new_notification':
-            // Nueva notificación recibida
-            setUnreadCount(data.count);
-            
-            // Si el dropdown está abierto, recargar notificaciones
-            if (isOpen) {
-              fetchNotifications();
-            }
-            break;
-            
-          default:
-            // Mensaje recibido
-            break;
-        }
-      } catch (error) {
-        console.error('❌ [SSE] Error parsing mensaje:', error);
-      }
-    });
-
-    // Evento: Error de conexión
-    eventSource.addEventListener('error', (error) => {
-      console.error('❌ [SSE] Error de conexión:', error);
-      
-      // EventSource reconecta automáticamente, pero podemos agregar lógica adicional
-      if (eventSource.readyState === EventSource.CLOSED) {
-        // Conexión cerrada, reconectando...
-      }
-    });
-
-    // Cleanup: cerrar conexión al desmontar
-    return () => {
-      if (eventSourceRef.current) {
-        eventSourceRef.current.close();
-        eventSourceRef.current = null;
-      }
-    };
-  }, [dbUser]);
-
-  const fetchNotifications = async () => {
-    setIsLoading(true);
-    try {
-      const response = await fetch('/api/notificaciones?limit=10');
-      
-      // Verificar que la respuesta sea JSON válido
-      const contentType = response.headers.get('content-type');
-      if (!contentType || !contentType.includes('application/json')) {
-        console.warn('API no devuelve JSON');
-        setNotifications([]);
-        return;
-      }
-      
-      if (response.ok) {
-        const result = await response.json();
-        setNotifications(result.notificaciones || []);
-        setUnreadCount(result.no_leidas || 0);
-      } else {
-        // Error en la respuesta, mostrar vacío
-        console.warn('Error al cargar notificaciones:', response.status);
-        setNotifications([]);
-      }
-    } catch (error) {
-      console.warn('Error al cargar notificaciones:', error.message);
-      setNotifications([]);
-    } finally {
-      // SIEMPRE detener el estado de carga
-      setIsLoading(false);
-    }
-  };
+  }, [isOpen, clerkUser, fetchNotifications]);
 
   const handleToggleDropdown = () => {
     if (!isOpen && buttonRef.current) {
@@ -220,43 +124,6 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
     setIsOpen(!isOpen);
   };
 
-  const handleMarkAsRead = async (notificationId) => {
-    try {
-      const response = await fetch(`/api/notificaciones/${notificationId}`, {
-        method: 'PUT'
-      });
-
-      if (response.ok) {
-        // Actualizar localmente
-        setNotifications(prev =>
-          prev.map(n =>
-            n.id === notificationId ? { ...n, leida: true } : n
-          )
-        );
-        setUnreadCount(prev => Math.max(0, prev - 1));
-      }
-    } catch (error) {
-      console.error('Error al marcar notificación como leída:', error);
-    }
-  };
-
-  const handleMarkAllAsRead = async () => {
-    try {
-      const response = await fetch('/api/notificaciones', {
-        method: 'PUT'
-      });
-
-      if (response.ok) {
-        setNotifications(prev =>
-          prev.map(n => ({ ...n, leida: true }))
-        );
-        setUnreadCount(0);
-      }
-    } catch (error) {
-      console.error('Error al marcar todas como leídas:', error);
-    }
-  };
-
   const handleNotificationClick = async (notification, event) => {
     // Evitar que el click se propague si viene de un botón interactivo
     if (event && (event.target.tagName === 'BUTTON' || event.target.closest('button'))) {
@@ -271,7 +138,7 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
 
     // Marcar como leída si no lo está
     if (!notification.leida) {
-      await handleMarkAsRead(notification.id);
+      await markAsRead(notification.id);
     }
 
     setIsOpen(false);
@@ -284,39 +151,21 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
       : notification.metadata;
 
     // PASO 1: Verificar si el usuario ya pertenece a alguna organización
-    try {
-      const checkResponse = await fetch(`/api/organizaciones/miembros/by-usuario?usuario_id=${dbUser.id}`);
-      
-      if (checkResponse.ok) {
-        const { data: memberships } = await checkResponse.json();
-        
-        // Verificar si tiene membresías activas (como miembro)
-        const activeMembership = memberships?.find(m => m.estado === 'Activo');
-        
-        // Verificar si es propietario de alguna organización
-        const ownerCheckResponse = await fetch(`/api/organizaciones/by-anfitrion?anfitrion_id=${dbUser.id}`);
-        const ownerData = ownerCheckResponse.ok ? await ownerCheckResponse.json() : null;
-        const isOwner = ownerData?.success && ownerData?.data;
+    const membershipCheck = await checkExistingMembership();
+    
+    if (membershipCheck.hasOrganization) {
+      const organizacionActual = membershipCheck.type === 'member'
+        ? `la organización a la que perteneces como miembro`
+        : `tu organización propia`;
 
-        // Si ya pertenece a una organización (como miembro o propietario)
-        if (activeMembership || isOwner) {
-          const organizacionActual = activeMembership 
-            ? `la organización a la que perteneces como miembro`
-            : `tu organización propia`;
-
-          setModalState({
-            isOpen: true,
-            type: 'info',
-            title: 'Ya Perteneces a una Organización',
-            message: `Ya perteneces a una organización. Solo puedes pertenecer a una organización a la vez, ya sea como propietario o como invitado.\n\nPara aceptar esta invitación, primero debes abandonar o eliminar ${organizacionActual}.`,
-            redirectUrl: null
-          });
-          return;
-        }
-      }
-    } catch (error) {
-      console.error('Error al verificar membresías existentes:', error);
-      // Continuar con el flujo normal si falla la verificación
+      setModalState({
+        isOpen: true,
+        type: 'info',
+        title: 'Ya Perteneces a una Organización',
+        message: `Ya perteneces a una organización. Solo puedes pertenecer a una organización a la vez, ya sea como propietario o como invitado.\n\nPara aceptar esta invitación, primero debes abandonar o eliminar ${organizacionActual}.`,
+        redirectUrl: null
+      });
+      return;
     }
 
     // PASO 2: Si no tiene organización, mostrar modal de confirmación
@@ -330,40 +179,22 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
       onConfirm: async () => {
         setConfirmModal({ ...confirmModal, isOpen: false });
         
-        try {
-          const response = await fetch(`/api/organizaciones/${metadata.organizacion_id}/miembros/${metadata.miembro_id}/aceptar`, {
-            method: 'PUT'
+        const result = await acceptInvitation(metadata.organizacion_id, metadata.miembro_id);
+        
+        if (result.success) {
+          setModalState({
+            isOpen: true,
+            type: 'success',
+            title: '¡Invitación Aceptada!',
+            message: `Ahora eres miembro de ${metadata.organizacion_nombre || 'la organización'}. Serás redirigido al dashboard de organizaciones.`,
+            redirectUrl: '/dashboard?section=organizaciones'
           });
-
-          if (response.ok) {
-            // Recargar notificaciones (la notificación se eliminó en el backend)
-            await fetchNotifications();
-            
-            // Mostrar modal estético de éxito
-            setModalState({
-              isOpen: true,
-              type: 'success',
-              title: '¡Invitación Aceptada!',
-              message: `Ahora eres miembro de ${metadata.organizacion_nombre || 'la organización'}. Serás redirigido al dashboard de organizaciones.`,
-              redirectUrl: '/dashboard?section=organizaciones'
-            });
-          } else {
-            const error = await response.json();
-            setModalState({
-              isOpen: true,
-              type: 'error',
-              title: 'Error al Aceptar',
-              message: error.message || 'No se pudo aceptar la invitación. Por favor, intenta nuevamente.',
-              redirectUrl: null
-            });
-          }
-        } catch (error) {
-          console.error('Error al aceptar invitación:', error);
+        } else {
           setModalState({
             isOpen: true,
             type: 'error',
-            title: 'Error de Conexión',
-            message: 'Ocurrió un error al procesar la invitación. Verifica tu conexión e intenta nuevamente.',
+            title: 'Error al Aceptar',
+            message: result.message || 'No se pudo aceptar la invitación. Por favor, intenta nuevamente.',
             redirectUrl: null
           });
         }
@@ -374,24 +205,7 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
   // Eliminar notificación
   const handleDeleteNotification = async (notificationId, event) => {
     event.stopPropagation();
-    
-    try {
-      const response = await fetch(`/api/notificaciones/${notificationId}`, {
-        method: 'DELETE'
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        // Actualizar estado local eliminando la notificación
-        setNotifications(prev => prev.filter(n => n.id !== notificationId));
-        setUnreadCount(prev => Math.max(0, prev - 1));
-      } else {
-        console.error('Error al eliminar notificación:', result.error);
-      }
-    } catch (error) {
-      console.error('Error al eliminar notificación:', error);
-    }
+    await deleteNotification(notificationId);
   };
 
   const handleRejectInvitation = async (notification, event) => {
@@ -411,40 +225,22 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
       onConfirm: async () => {
         setConfirmModal({ ...confirmModal, isOpen: false });
         
-        try {
-          const response = await fetch(`/api/organizaciones/${metadata.organizacion_id}/miembros/${metadata.miembro_id}/rechazar`, {
-            method: 'PUT'
+        const result = await rejectInvitation(metadata.organizacion_id, metadata.miembro_id);
+        
+        if (result.success) {
+          setModalState({
+            isOpen: true,
+            type: 'info',
+            title: 'Invitación Rechazada',
+            message: `Has rechazado la invitación a ${metadata.organizacion_nombre || 'la organización'}.`,
+            redirectUrl: null
           });
-
-          if (response.ok) {
-            // Recargar notificaciones (la notificación se eliminó en el backend)
-            await fetchNotifications();
-            
-            // Mostrar modal estético de información
-            setModalState({
-              isOpen: true,
-              type: 'info',
-              title: 'Invitación Rechazada',
-              message: `Has rechazado la invitación a ${metadata.organizacion_nombre || 'la organización'}.`,
-              redirectUrl: null
-            });
-          } else {
-            const error = await response.json();
-            setModalState({
-              isOpen: true,
-              type: 'error',
-              title: 'Error al Rechazar',
-              message: error.message || 'No se pudo rechazar la invitación. Por favor, intenta nuevamente.',
-              redirectUrl: null
-            });
-          }
-        } catch (error) {
-          console.error('Error al rechazar invitación:', error);
+        } else {
           setModalState({
             isOpen: true,
             type: 'error',
-            title: 'Error de Conexión',
-            message: 'Ocurrió un error al procesar la invitación. Verifica tu conexión e intenta nuevamente.',
+            title: 'Error al Rechazar',
+            message: result.message || 'No se pudo rechazar la invitación. Por favor, intenta nuevamente.',
             redirectUrl: null
           });
         }
@@ -683,7 +479,7 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
             {unreadCount > 0 && (
               <button
                 className={styles.markAllButton}
-                onClick={handleMarkAllAsRead}
+                onClick={markAllAsRead}
                 title="Marcar todas como leídas"
               >
                 Marcar todas

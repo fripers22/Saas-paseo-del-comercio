@@ -874,6 +874,222 @@
   }
 }
 
+/* ===== Ultra-pequeño - Móvil muy pequeño (<390px) ===== */
+@media (max-width: 389px) {
+  .header-container {
+    padding: 0.55rem 0.5rem;
+    gap: 0.35rem;
+  }
+
+  .header-logo {
+    margin: 0.15rem 0 0.3rem 0;
+    gap: 7px;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .header-logo-img {
+    height: clamp(23px, 6vw, 29px);
+    width: clamp(23px, 6vw, 29px);
+    min-width: clamp(23px, 6vw, 29px);
+    min-height: clamp(23px, 6vw, 29px);
+    flex-shrink: 0;
+  }
+
+  .header-logo-text {
+    font-size: clamp(0.92rem, 3.2vw, 1.1rem);
+    letter-spacing: clamp(0.8px, 0.35vw, 1.5px);
+    line-height: 1.1;
+  }
+
+  .header-logo-content {
+    gap: 0.08rem;
+  }
+
+  .header-logo-subtitle {
+    font-size: clamp(0.56rem, 1.5vw, 0.62rem);
+    letter-spacing: 0.25px;
+    line-height: 1;
+  }
+
+  .header-search-wrapper {
+    gap: 0.3rem;
+  }
+
+  .search-input {
+    font-size: 0.8rem;
+    padding: 0.5rem 1.9rem 0.5rem 0.8rem;
+    height: 37px;
+    min-height: 37px;
+    max-height: 37px;
+  }
+
+  .search-btn {
+    right: 0.4rem;
+    height: 15px;
+    width: 15px;
+  }
+
+  .search-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .mobile-menu-btn {
+    width: 37px;
+    height: 37px;
+    min-width: 37px;
+    flex-shrink: 0;
+  }
+
+  .mobile-theme-toggle-btn {
+    width: 37px;
+    height: 37px;
+    min-width: 37px;
+    flex-shrink: 0;
+    font-size: 0.7rem;
+  }
+}
+
+/* ===== Galaxy S8 / Ultra-pequeño (<=360px) - OVERRIDE AGRESIVO ===== */
+@media (max-width: 360px) {
+  .header-container {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0.4rem 0.35rem !important;
+    gap: 0.2rem !important;
+    grid-template-columns: unset !important;
+  }
+
+  .header-left {
+    order: 1 !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 0.25rem !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  .header-center {
+    order: 2 !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 0.2rem !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .site-header .header-center {
+    flex: 1 1 auto !important;
+    max-width: 100% !important;
+  }
+
+  .header-search-wrapper {
+    gap: 0.15rem !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .header-search {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .site-header .header-search {
+    flex: 1 1 auto !important;
+    max-width: 100% !important;
+  }
+
+  .header-logo {
+    margin: 0 !important;
+    gap: 5px !important;
+    width: auto !important;
+    text-align: center !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .header-logo-img {
+    height: 20px !important;
+    width: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .header-logo-text {
+    font-size: 0.78rem !important;
+    letter-spacing: 0.4px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  .header-logo-content {
+    gap: 0 !important;
+  }
+
+  .header-logo-subtitle {
+    font-size: 0.48rem !important;
+    letter-spacing: 0.1px !important;
+    line-height: 0.8 !important;
+    white-space: nowrap !important;
+  }
+
+  .search-form {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .search-input {
+    font-size: 0.7rem !important;
+    padding: 0.35rem 1.6rem 0.35rem 0.65rem !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    width: 100% !important;
+  }
+
+  .search-btn {
+    right: 0.25rem !important;
+    height: 12px !important;
+    width: 12px !important;
+  }
+
+  .search-btn svg {
+    width: 10px !important;
+    height: 10px !important;
+  }
+
+  .mobile-menu-btn {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .mobile-menu-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .mobile-theme-toggle-btn {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    flex-shrink: 0 !important;
+    font-size: 0.55rem !important;
+  }
+}
+
 /* ===== iPhone SE (390px) ===== */
 @media (max-width: 480px), (max-aspect-ratio: 1/2.5), (max-aspect-ratio: 1/2.5) {
   .header-search {

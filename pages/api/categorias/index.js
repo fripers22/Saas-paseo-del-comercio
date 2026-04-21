@@ -1,9 +1,9 @@
-/**
+﻿/**
  * =========================================
  * API ROUTE: /api/categorias
  * =========================================
  * 
- * Endpoint para obtener categorías desde Supabase
+ * Endpoint para obtener categorÃ­as desde Supabase
  * 
  * @method GET
  */
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ 
       success: false,
-      error: 'Método no permitido. Use GET' 
+      error: 'MÃ©todo no permitido. Use GET' 
     });
   }
 
@@ -30,9 +30,10 @@ export default async function handler(req, res) {
   } catch (error) {
     return res.status(500).json({
       success: false,
-      error: 'Error al obtener categorías',
+      error: 'Error al obtener categorÃ­as',
       message: error.message,
-      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      details: undefined
     });
   }
 }
+

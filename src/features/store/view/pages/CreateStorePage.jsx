@@ -9,12 +9,12 @@ import { useTheme } from '../../../../shared/context/ThemeContext';
 import { useToast } from '../../../../shared/components/Toast';
 
 // Hooks personalizados
-import { useStoreForm } from './hooks/useStoreForm';
-import { useStoreInit } from './hooks/useStoreInit';
-import { useStoreAuth } from './hooks/useStoreAuth';
-import { useStoreValidation } from './hooks/useStoreValidation';
-import { useStoreModals } from './hooks/useStoreModals';
-import { useStoreSubmission } from './hooks/useStoreSubmission';
+import { useStoreForm } from '../../viewmodel/useStoreForm';
+import { useStoreInit } from '../../viewmodel/useStoreInit';
+import { useStoreAuth } from '../../viewmodel/useStoreAuth';
+import { useStoreValidation } from '../../viewmodel/useStoreValidation';
+import { useStoreModals } from '../../viewmodel/useStoreModals';
+import { useStoreSubmission } from '../../viewmodel/useStoreSubmission';
 
 // Components
 import { ThemeToggleButton } from './components/ThemeToggleButton';
@@ -29,7 +29,7 @@ import ErrorModal from './components/modals/ErrorModal';
 import { validateAndFormatWhatsApp } from '../../../../shared/utils/whatsappHelpers';
 
 // Constants
-import { initialStoreData } from '../../../../shared/data/CreateStore/storeData';
+import { initialStoreData } from '../../viewmodel/create-store.contract';
 
 const STORE_FORM_TABS = [
   { id: 'info_tags', label: 'Info y Etiquetas', icon: IconTag },

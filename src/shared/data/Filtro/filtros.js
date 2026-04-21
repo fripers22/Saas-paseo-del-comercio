@@ -3,8 +3,8 @@
 
 import { useRouter } from 'next/router';
 import { useState, useEffect } from 'react';
-import Header from '../src/shared/components/Header/Header';
-import filtrosData from '../src/shared/data/Filtro/index';
+import Header from '../../components/Header/Header';
+import filtrosData from './index';
 
 export default function FiltrosPage() {
   const router = useRouter();

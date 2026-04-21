@@ -3,7 +3,8 @@ import {
   invitationConfig, 
   invitationTexts, 
   invitationEndpoints 
-} from '@/shared/data/GestionOrganizacion/manageOrganizationData';
+} from '@/features/dashboard/viewmodel/dashboard-data.contract';
+import { searchUsersForInviteUseCase, inviteMembersUseCase } from '../../application/use-cases/organization-operations.use-case';
 import styles from './InviteMemberModal.module.css';
 
 /**
@@ -64,12 +65,15 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
       setIsSearching(true);
       try {
         // Pasar organizacionId para filtrar usuarios que ya son miembros o propietarios
-        const response = await fetch(invitationEndpoints.searchUsers(searchQuery, organizacionId));
-        const result = await response.json();
+        const result = await searchUsersForInviteUseCase(
+          searchQuery,
+          organizacionId,
+          invitationEndpoints.searchUsers(searchQuery, organizacionId)
+        );
         
-        if (result.success && result.data) {
-          setUsers(result.data);
-          setFilteredUsers(result.data);
+        if (result.success && result.users) {
+          setUsers(result.users);
+          setFilteredUsers(result.users);
         } else {
           setUsers([]);
           setFilteredUsers([]);
@@ -156,170 +160,50 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
     setIsLoading(true);
     
     try {
-      // Enviar cada invitación individualmente
-      const resultados = { exitosos: [], fallidos: [] };
-      
-      for (const user of selectedUsers) {
-        try {
-          const response = await fetch(invitationEndpoints.inviteMembers(organizacionId), {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              usuario_id: user.id, // ID del usuario a invitar
-              email: user.email,
-              nombre: user.nombre_completo,
-              rol_id: 2, // Emprendedor por defecto
-              invitado_por: null // Se obtiene del token Clerk en el backend
-            })
-          });
+      // Preparar array de miembros para invitar
+      const membersToInvite = selectedUsers.map(user => ({
+        usuario_id: user.id,
+        email: user.email,
+        nombre: user.nombre_completo,
+        rol_id: 2, // Emprendedor por defecto
+        invitado_por: null // Se obtiene del token Clerk en el backend
+      }));
 
-          const result = await response.json();
+      const result = await inviteMembersUseCase(
+        organizacionId,
+        membersToInvite,
+        invitationEndpoints.inviteMembers(organizacionId)
+      );
 
-          if (response.ok) {
-            resultados.exitosos.push({
-              email: user.email,
-              nombre: user.nombre_completo,
-              miembro_id: result.data?.id
-            });
-          } else {
-            // Identificar el tipo de error
-            const esErrorTienda = result.errorType === 'NO_STORE';
-            const esErrorRol = result.error === 'Usuario no es emprendedor';
-            
-            resultados.fallidos.push({
-              email: user.email,
-              nombre: user.nombre_completo,
-              razon: result.message || result.error || 'Error desconocido',
-              sinTienda: esErrorTienda,
-              sinRolEmprendedor: esErrorRol
-            });
-          }
-        } catch (error) {
-          resultados.fallidos.push({
-            email: user.email,
-            nombre: user.nombre_completo,
-            razon: 'Error de conexión',
-            sinTienda: false
-          });
-        }
-      }
+      if (result.success) {
+        // Procesar resultados exitosos
+        const invitations = result.invitations || [];
+        const exitosos = invitations.filter(inv => inv.success);
+        const fallidos = invitations.filter(inv => !inv.success);
+        
+        setSuccessResults({
+          exitosos: exitosos.map(inv => inv.nombre || inv.email),
+          fallidos: fallidos.map(inv => ({
+            nombre: inv.nombre || inv.email,
+            error: inv.error || 'Error desconocido'
+          }))
+        });
 
-      // Procesar resultados
-      if (resultados.exitosos.length > 0) {
-        // Si todos fueron exitosos, mostrar éxito y cerrar modal
-        if (resultados.fallidos.length === 0) {
-          
-          // Notificar éxito
-          onSuccess({ 
-            exitosos: resultados.exitosos,
-            fallidos: resultados.fallidos,
-            total: resultados.exitosos.length
-          });
-          
-          handleClose();
-        } else {
-          // Hay errores, guardar resultados exitosos para mostrar después
-          setSuccessResults({
-            exitosos: resultados.exitosos,
-            fallidos: resultados.fallidos,
-            total: resultados.exitosos.length
-          });
-          
-          // Separar usuarios por tipo de error
-          const sinTienda = resultados.fallidos.filter(f => f.sinTienda);
-          const sinRol = resultados.fallidos.filter(f => f.sinRolEmprendedor);
-          const otrosErrores = resultados.fallidos.filter(f => !f.sinTienda && !f.sinRolEmprendedor);
-
-          let mensajeError = '';
-          
-          if (resultados.exitosos.length > 0) {
-            mensajeError += `${resultados.exitosos.length} invitación(es) enviada(s) exitosamente.\n\n`;
-          }
-
-          if (sinRol.length > 0 || sinTienda.length > 0) {
-            const usuariosSinRequisitos = [...sinRol, ...sinTienda];
-            mensajeError += `Los siguientes usuarios no cuentan con una tienda creada:\n`;
-            usuariosSinRequisitos.forEach(f => {
-              mensajeError += `• ${f.nombre} (${f.email})\n`;
-            });
-            mensajeError += '\n';
-            
-            // Deseleccionar usuarios sin requisitos automáticamente
-            const emailsARemover = usuariosSinRequisitos.map(u => u.email);
-            setSelectedUsers(prev => prev.filter(u => !emailsARemover.includes(u.email)));
-          }
-
-          if (otrosErrores.length > 0) {
-            mensajeError += `❌ Otros errores:\n`;
-            otrosErrores.forEach(f => {
-              mensajeError += `• ${f.nombre}: ${f.razon}\n`;
-            });
-          }
-
-          setErrors({ 
-            general: mensajeError.trim(),
-            hasSuccess: resultados.exitosos.length > 0, // Indicador de que hay éxitos
-            modalError: true // Mostrar como modal grande
-          });
-          
-          // Remover usuarios exitosos de la selección
-          const exitososEmails = resultados.exitosos.map(e => e.email);
-          setSelectedUsers(prev => prev.filter(u => !exitososEmails.includes(u.email)));
+        // Si hay al menos un exitoso, notificar éxito
+        if (exitosos.length > 0 && onSuccess) {
+          await onSuccess();
         }
       } else {
-        // Ninguno fue exitoso - verificar tipo de error
-        const todosSinTienda = resultados.fallidos.every(f => f.sinTienda);
-        const todosSinRol = resultados.fallidos.every(f => f.sinRolEmprendedor);
-        
-        if ((todosSinTienda || todosSinRol) && resultados.fallidos.length === 1) {
-          // Caso especial: invitación individual con error específico - mostrar modal
-          const usuario = resultados.fallidos[0];
-          
-          setErrors({ 
-            general: `${usuario.nombre} no puede ser invitado porque no cuenta con una tienda creada.`,
-            modalError: true
-          });
-          
-          // Deseleccionar el usuario automáticamente
-          setSelectedUsers(prev => prev.filter(u => u.id !== usuario.id));
-        } else {
-          // Múltiples usuarios o errores mixtos
-          const sinTienda = resultados.fallidos.filter(f => f.sinTienda);
-          const sinRol = resultados.fallidos.filter(f => f.sinRolEmprendedor);
-          const otrosErrores = resultados.fallidos.filter(f => !f.sinTienda && !f.sinRolEmprendedor);
-
-          let mensajeError = '';
-
-          if (sinRol.length > 0 || sinTienda.length > 0) {
-            const usuariosSinRequisitos = [...sinRol, ...sinTienda];
-            mensajeError += `Los siguientes usuarios no cuentan con una tienda creada:\n`;
-            usuariosSinRequisitos.forEach(f => {
-              mensajeError += `• ${f.nombre} (${f.email})\n`;
-            });
-            mensajeError += '\n';
-            
-            // Deseleccionar usuarios sin requisitos automáticamente
-            const emailsARemover = usuariosSinRequisitos.map(u => u.email);
-            setSelectedUsers(prev => prev.filter(u => !emailsARemover.includes(u.email)));
-          }
-
-          if (otrosErrores.length > 0) {
-            mensajeError += `❌ Otros errores:\n`;
-            otrosErrores.forEach(f => {
-              mensajeError += `• ${f.nombre}: ${f.razon}\n`;
-            });
-          }
-
-          setErrors({ 
-            general: mensajeError.trim(),
-            modalError: true // Mostrar como modal grande
-          });
-        }
+        // Error general en la operación
+        setErrors({ 
+          submit: result.error || invitationTexts.errorInviting 
+        });
       }
     } catch (error) {
-      setErrors({ general: error.message || invitationTexts.result.unexpectedError });
+      console.error('Error invitando miembros:', error);
+      setErrors({ 
+        submit: error.message || invitationTexts.errorInviting 
+      });
     } finally {
       setIsLoading(false);
     }

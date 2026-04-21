@@ -7,9 +7,14 @@ import {
   getEtiquetas,
   getHorarios,
   getImagenes
-} from '../../../../shared/data';
+} from '@/features/dashboard/viewmodel/dashboard-data.contract';
 import { useToast } from '../../../../shared/components/Toast';
 import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
+import { deleteStoreUseCase } from '../../application/use-cases/delete-store.use-case';
+import {
+  STORE_OWNERSHIP_STATUS,
+  resolveStoreOwnershipStatus
+} from '@/features/store/application/contracts/store-ownership-status.contract';
 
 // Componentes modulares
 import StoreHeader from './store/StoreHeader';
@@ -35,6 +40,7 @@ export default function StoreInfoSection() {
   const [showFechaCreacion, setShowFechaCreacion] = useState(true);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [storeOwnershipStatus, setStoreOwnershipStatus] = useState(STORE_OWNERSHIP_STATUS.SYNC_PENDING);
   
   // Hook responsive para detectar tamaño de pantalla
   const [isMobile, setIsMobile] = useState(false);
@@ -67,15 +73,26 @@ export default function StoreInfoSection() {
   }, []);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setStoreOwnershipStatus(STORE_OWNERSHIP_STATUS.NO_STORE);
+      setLoading(false);
+      return;
+    }
 
     const fetchStoreData = async () => {
       try {
         setLoading(true); // Agregar loading al inicio
         
         const result = await getStoresByUser(user.id);
+        const ownershipStatus = resolveStoreOwnershipStatus({
+          // Si la respuesta trae success=false, se trata como error funcional,
+          // no como ausencia de tienda.
+          responseOk: result?.success !== false,
+          result
+        });
+        setStoreOwnershipStatus(ownershipStatus);
         
-        if (result.success && result.data.length > 0) {
+        if (ownershipStatus === STORE_OWNERSHIP_STATUS.HAS_STORE) {
           const store = result.data[0];
           setStoreData(store);
           
@@ -88,9 +105,12 @@ export default function StoreInfoSection() {
           setEtiquetas(etiquetasData);
           setHorarios(horariosData);
           setImagenes(imagenesData);
+        } else {
+          setStoreData(null);
         }
       } catch (error) {
         console.error('❌ Error al cargar datos de la tienda:', error);
+        setStoreOwnershipStatus(STORE_OWNERSHIP_STATUS.TRANSIENT_ERROR);
       } finally {
         setLoading(false);
       }
@@ -106,20 +126,10 @@ export default function StoreInfoSection() {
     setIsDeleting(true);
     
     try {
-      const response = await fetch(`/api/tiendas/${storeData.id}/delete`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          userId: user.id
-        })
-      });
+      const result = await deleteStoreUseCase(storeData.id, user.id);
 
-      const data = await response.json();
-
-      if (response.ok && data.success) {
-        touchImageUrlsFromData(storeData, imagenes, data);
+      if (result.success) {
+        touchImageUrlsFromData(storeData, imagenes, result);
         toast.success('Tienda eliminada exitosamente', 5000);
         setShowDeleteModal(false);
         
@@ -127,7 +137,7 @@ export default function StoreInfoSection() {
           router.push('/crear-tienda');
         }, 1000);
       } else {
-        toast.error(data.error || 'Error al eliminar la tienda', 5000);
+        toast.error(result.error || 'Error al eliminar la tienda', 5000);
       }
     } catch (error) {
       console.error('❌ Error al eliminar tienda:', error);
@@ -170,10 +180,17 @@ export default function StoreInfoSection() {
   }
 
   if (!storeData) {
+    const stateMessageMap = {
+      [STORE_OWNERSHIP_STATUS.NO_STORE]: 'No tienes una tienda registrada todavía',
+      [STORE_OWNERSHIP_STATUS.IDENTITY_ERROR]: 'No se pudo validar tu identidad. Intenta sincronizar sesión.',
+      [STORE_OWNERSHIP_STATUS.SYNC_PENDING]: 'Sincronizando identidad de usuario...',
+      [STORE_OWNERSHIP_STATUS.TRANSIENT_ERROR]: 'Ocurrió un error temporal cargando tu tienda. Intenta nuevamente.'
+    };
+
     return (
       <div style={{ padding: '24px', textAlign: 'center' }}>
         <div style={{ fontSize: '18px', color: isDarkMode ? '#9ca3af' : '#6b7280' }}>
-          No se encontró información de la tienda
+          {stateMessageMap[storeOwnershipStatus] || 'No se encontró información de la tienda'}
         </div>
       </div>
     );

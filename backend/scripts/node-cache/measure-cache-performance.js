@@ -6,7 +6,7 @@
  * Segunda descarga = rápida (desde cache)
  */
 
-import { supabaseAdmin } from '../../supabase/config/supabase.client.config.js';
+import { listActivePlazoletaImageUrls } from '../../node-cache/repositories/plazoleta-image.repository.js';
 import http from 'http';
 
 const SERVER_PORT = process.env.PORT || 3000;
@@ -76,19 +76,14 @@ async function main() {
   // Obtener una imagen de prueba
   log('⏳', 'Obteniendo URL de imagen desde BD...');
   
-  const { data: plazoletas, error } = await supabaseAdmin
-    .from('imagen_plazoleta')
-    .select('url_imagen')
-    .eq('activa', true)
-    .not('url_imagen', 'is', null)
-    .limit(1);
+  const firstImageUrls = await listActivePlazoletaImageUrls(1);
 
-  if (error || !plazoletas || plazoletas.length === 0) {
+  if (firstImageUrls.length === 0) {
     log('✗', 'No se encontraron imágenes en BD');
     process.exit(1);
   }
 
-  const testUrl = plazoletas[0].url_imagen;
+  const testUrl = firstImageUrls[0];
   log('✓', `URL: ${testUrl.substring(0, 70)}...\n`);
 
   // TEST 1: Primera descarga (debería ser lenta - descarga remota)
@@ -159,25 +154,20 @@ async function main() {
   // Descargar 5 imágenes adicionales para medir promedio
   log('⏳', 'Descargando 5 imágenes adicionales para análisis...');
   
-  const { data: moreImages } = await supabaseAdmin
-    .from('imagen_plazoleta')
-    .select('url_imagen')
-    .eq('activa', true)
-    .not('url_imagen', 'is', null)
-    .limit(5);
+  const moreImageUrls = await listActivePlazoletaImageUrls(5);
 
   const timings = [];
   
-  for (const img of moreImages || []) {
-    if (!img.url_imagen) continue;
+  for (const imageUrl of moreImageUrls) {
+    if (!imageUrl) continue;
     
     try {
       // Primera descarga
-      const first = await fetchWithTiming(img.url_imagen);
+      const first = await fetchWithTiming(imageUrl);
       if (!first.success) continue;
       
       // Segunda descarga inmediata (cache)
-      const second = await fetchWithTiming(img.url_imagen);
+      const second = await fetchWithTiming(imageUrl);
       if (!second.success) continue;
       
       timings.push({

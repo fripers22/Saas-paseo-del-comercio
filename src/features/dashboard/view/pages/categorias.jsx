@@ -1,5 +1,5 @@
-import SellerDashboard from '../../src/store/view/pages/SellerDashboard';
-import DashboardCategoriesPage from '../../src/store/view/pages/DashboardCategoriesPage';
+import SellerDashboard from './SellerDashboard';
+import DashboardCategoriesPage from './DashboardCategoriesPage';
 
 export default function Categorias() {
   return (

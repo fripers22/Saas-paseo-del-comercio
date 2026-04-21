@@ -1,6 +1,8 @@
-import filtrosData from '../../shared/data/Filtro/index';
+import { getFiltroData } from './viewmodel/filtro-data.contract';
 import { useState, useEffect } from 'react';
 import styled from '@emotion/styled';
+
+const filtrosData = getFiltroData();
 
 /* ============================================
    COMPONENTES ESTILIZADOS CON EMOTION - GTK DESIGN SYSTEM

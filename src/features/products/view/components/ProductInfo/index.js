@@ -5,7 +5,7 @@
 export { ProductInfo, default } from './ProductInfo';
 
 // Hooks
-export { useReviews } from './hooks/useReviews';
+export { useProductReviews as useReviews } from '../../../viewmodel/useProductReviews';
 
 // Utilidades
 export { formatPrice, renderStars, getIconForType, calculateRatingStats } from './utils/formatters';
