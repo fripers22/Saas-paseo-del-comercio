@@ -276,7 +276,7 @@ setSearchHistory(updated);
               <h1 className="header-logo-text">Paseo del Comercio</h1>
               <p className="header-logo-subtitle">Centro Comercial Virtual</p>
             </div>
-            {isCategoryRoute && (
+            {mounted && isCategoryRoute && (
               <button
                 type="button"
                 className="header-back-btn"
