@@ -1,17 +1,32 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SignIn, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/router";
 import { esES } from "@clerk/localizations";
 import dynamic from "next/dynamic";
-import { useTheme } from "../src/shared/context/ThemeContext";
 
 const Header = dynamic(() => import("../src/shared/components/Header"), { ssr: false });
 
 export default function Login() {
   const { isSignedIn, isLoaded } = useUser();
   const router = useRouter();
-  const { isDark } = useTheme();
   const hasRedirected = useRef(false);
+  
+  // Detectar tema sin usar ThemeContext para evitar problemas de SSR
+  const [isDark, setIsDark] = useState(false);
+  
+  useEffect(() => {
+    const checkTheme = () => {
+      const theme = document.documentElement.getAttribute('data-theme');
+      setIsDark(theme === 'dark');
+    };
+    checkTheme();
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     // Solo ejecutar la redirección una vez
