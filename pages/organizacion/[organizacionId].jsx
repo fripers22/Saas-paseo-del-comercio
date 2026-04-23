@@ -2,14 +2,6 @@ import { useRouter } from "next/router";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 
-export async function getStaticPaths() {
-  return { paths: [], fallback: "blocking" };
-}
-
-export async function getStaticProps(context) {
-  return { revalidate: false, notFound: true };
-}
-
 // Cargar OrganizationPage dinámicamente sin SSR para evitar problemas de hidratación
 const OrganizationPageComponent = dynamic(
   () => import("../../src/features/organization/view/pages/OrganizationPage"),
