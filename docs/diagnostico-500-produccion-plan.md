@@ -25,9 +25,30 @@ console.log('App URL:', process.env.NEXT_PUBLIC_APP_URL);
 - ✅ `NEXT_PUBLIC_APP_URL` debe ser la URL correcta de producción
 
 **❌ Si alguna variable está incorrecta:**
-→ Actualizar las variables de entorno en el servidor de producción
-→ Reiniciar la aplicación
-→ Verificar de nuevo
+
+### Flujo para Dockploy:
+
+1. **Actualizar variables de entorno en Dockploy:**
+   - Ir al panel de Dockploy
+   - Seleccionar el proyecto/aplicación
+   - Ir a la sección de "Environment Variables" o "Settings"
+   - Actualizar las variables necesarias (ej: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`)
+   - Guardar cambios
+
+2. **Hacer push del código actualizado:**
+   ```bash
+   git push origin main  # O la rama que esté configurada en Dockploy
+   ```
+
+3. **Triggear rebuild desde Dockploy:**
+   - En el panel de Dockploy, ir a "Deployments" o "Deploy"
+   - Click en "Redeploy" o "Rebuild"
+   - Esperar a que termine el build (puede tomar 5-10 minutos)
+   - Verificar logs de build para confirmar éxito
+
+4. **Verificar de nuevo:**
+   - Recargar la página de producción (Ctrl+Shift+R para bypass cache)
+   - Verificar las variables en consola del navegador
 
 ---
 

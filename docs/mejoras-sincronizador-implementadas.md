@@ -295,17 +295,24 @@ Después de implementar, verificar:
   - [x] `src/features/auth/application/use-cases/sync-user.use-case.js` - Validación de email + logging
   - [x] `src/features/auth/application/use-cases/auto-heal-identity.use-case.js` - Logging detallado
 
-- [ ] **Pruebas funcionales:**
+- [ ] **Pruebas funcionales (desarrollo local):**
   - [ ] Usuario con email existente puede hacer login
   - [ ] clerk_user_id se actualiza automáticamente
   - [ ] Reintentos funcionan en caso de error temporal
   - [ ] Logs aparecen correctamente en la consola
 
-- [ ] **Verificación en producción:**
-  - [ ] Actualizar código en servidor de producción
-  - [ ] Rebuildir aplicación
+- [ ] **Deployment a producción (Dockploy):**
+  - [ ] Commit y push del código a la rama configurada en Dockploy
+  - [ ] Actualizar variables de entorno en panel de Dockploy (si necesario)
+  - [ ] Triggear redeploy/rebuild desde panel de Dockploy
+  - [ ] Verificar logs de build - confirmar build exitoso
+  - [ ] Verificar que el contenedor se reinició correctamente
+
+- [ ] **Verificación post-deployment:**
   - [ ] Pedirle a usuarios afectados que intenten login
-  - [ ] Monitorear logs del servidor
+  - [ ] Monitorear logs del contenedor en Dockploy
+  - [ ] Verificar en consola del navegador que aparecen los nuevos logs
+  - [ ] Confirmar que clerk_user_id se actualiza en BD
 
 ---
 
@@ -382,5 +389,102 @@ Si un usuario reporta problemas de login:
 ---
 
 **Fecha de implementación:** 2026-04-22  
-**Estado:** ✅ Listo para producción  
-**Próximo paso:** Probar en ambiente de desarrollo antes de desplegar
+**Estado:** ✅ Listo para deployment  
+
+---
+
+## 🚀 DEPLOYMENT A PRODUCCIÓN (DOCKPLOY)
+
+Como la aplicación se despliega con **Dockploy** (que carga directamente el contenedor), el proceso es:
+
+### **PASO 1: Push del código a Git**
+
+```bash
+# Ya está hecho - commit 21515b9 creado
+git push origin main  # O la rama configurada en Dockploy
+```
+
+### **PASO 2: Actualizar variables de entorno en Dockploy** (si es necesario)
+
+1. Ir al panel de Dockploy
+2. Seleccionar el proyecto "Paseo del Comercio"
+3. Ir a **Settings** → **Environment Variables**
+4. Actualizar las keys de Clerk a producción:
+   ```
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_...
+   CLERK_SECRET_KEY=sk_live_...
+   ```
+   > **Nota:** Si ya están configuradas correctamente, saltar este paso
+5. Guardar cambios
+
+### **PASO 3: Triggear Rebuild en Dockploy**
+
+1. En el panel de Dockploy, ir a **Deployments**
+2. Click en **"Redeploy"** o **"Rebuild"**
+3. Esperar a que termine el build (5-10 minutos)
+4. Monitorear logs de build para confirmar éxito
+
+### **PASO 4: Verificar Deployment**
+
+1. **Abrir la app en producción:**
+   - Ir a la URL de producción
+   - Recargar con bypass de cache: `Ctrl+Shift+R` (Windows/Linux) o `Cmd+Shift+R` (Mac)
+
+2. **Abrir consola del navegador:**
+   - Presionar `F12`
+   - Ir a la pestaña **Console**
+
+3. **Hacer login con usuario de prueba:**
+   - Login con credenciales conocidas
+   - Verificar que aparecen los nuevos logs:
+     ```
+     🔄 [UserSyncProvider] Sincronizando usuario (intento 1/3)...
+     [syncUserWithClerkUseCase] Iniciando sincronización...
+     ✅ [UserSyncProvider] Usuario sincronizado exitosamente
+     ```
+
+4. **Monitorear logs del contenedor:**
+   - En Dockploy: **Logs** → Ver logs en tiempo real
+   - Buscar logs de sincronización de usuarios
+   - Confirmar que no hay errores 500/400
+
+### **PASO 5: Comunicar a Usuarios Afectados**
+
+Enviar comunicación a los 24 usuarios que están en la BD pero no en el nuevo Clerk:
+
+**Mensaje sugerido:**
+> Estimado usuario,
+> 
+> Hemos migrado nuestro sistema de autenticación. Para continuar usando la plataforma, necesitas registrarte nuevamente con el mismo correo electrónico que usabas antes.
+> 
+> Tu información y tiendas se vincularán automáticamente cuando inicies sesión.
+> 
+> Gracias por tu comprensión.
+
+**Lista de usuarios a contactar:**
+- gigadrenado07@gmail.com
+- pollosleal.bga@gmail.com  
+- opticaprovision2020@gmail.com
+- (ver lista completa en `artifacts/clerk-migration-report-1776904818346.json`)
+
+---
+
+## 🧪 PRUEBAS EN DESARROLLO (Antes de producción)
+
+Antes de desplegar a producción, probar localmente:
+
+1. **Iniciar el proyecto en desarrollo:**
+   ```bash
+   npm run dev
+   ```
+
+2. **Simular el escenario:**
+   - Crear/tener un usuario en BD con `clerk_user_id` antiguo
+   - Hacer login con ese usuario en Clerk
+   - Verificar logs en consola
+   - Confirmar que `clerk_user_id` se actualiza en BD
+
+3. **Simular errores temporales:**
+   - Desconectar internet brevemente durante login
+   - Verificar que el sistema reintenta automáticamente
+   - Confirmar que eventualmente sincroniza
