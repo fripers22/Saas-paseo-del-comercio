@@ -106,7 +106,3 @@ Si un archivo supera su límite, dividirlo por responsabilidad antes de seguir a
 - Nunca exponer `SUPABASE_SERVICE_ROLE_KEY` ni `EPAYCO_PRIVATE_KEY` en respuestas de API ni en logs
 - Nunca retornar `error.stack` en respuestas de producción
 - Siempre validar los parámetros de entrada en las API routes antes de procesarlos
-
-## Agente disponible
-
-Para tareas de reorganización arquitectónica, usar el agente `refactorizacion-arquitectura`.

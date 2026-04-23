@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import StoreActionsMenu from './StoreActionsMenu';
+import dynamic from 'next/dynamic';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
+
+const StoreActionsMenu = dynamic(() => import('./StoreActionsMenu'), { ssr: false });
 import { NotificationBell } from '../../../../../shared/components/Notifications';
 import { IconSun, IconMoon } from '@tabler/icons-react';
 import { selectBestImageUrl } from '@/components/OptimizedImage';

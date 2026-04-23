@@ -1,8 +1,9 @@
 import { useRouter } from "next/router";
-import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import Header from "../src/shared/components/Header/Header";
-import Footer from "../src/shared/components/Footer/Footer";
+
+const Header = dynamic(() => import("../src/shared/components/Header/Header"), { ssr: false });
+const Footer = dynamic(() => import("../src/shared/components/Footer/Footer"), { ssr: false });
 
 /**
  * Página de error personalizada para Next.js Pages Router
@@ -16,11 +17,7 @@ import Footer from "../src/shared/components/Footer/Footer";
  */
 function ErrorPage({ statusCode = 500, message = null, err = null }) {
   const router = useRouter();
-  const [currentPath, setCurrentPath] = useState("");
-
-  useEffect(() => {
-    setCurrentPath(router.asPath);
-  }, [router.asPath]);
+  const currentPath = router.asPath || "";
 
   // Mensajes personalizados según el código de estado
   const getErrorTitle = () => {

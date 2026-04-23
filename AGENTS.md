@@ -28,8 +28,4 @@ Contexto de seguridad integral y plan SEC:
 Si haces cambios en reglas de agentes, tareas o criterios de cierre:
 
 1. Edita primero `.github/agents/AGENTS.md`.
-2. Mantén consistencia con `.github/agents/refactorizacion-arquitectura.agent.md`.
-3. Verifica referencias en `.github/tasks/TAREA-01-completar-features-mvvm.md`.
-4. Verifica referencias en `.github/tasks/TAREA-02-refactorizar-api-routes.md`.
-5. Verifica referencias en `.github/tasks/TAREA-03-consolidar-capa-datos.md`.
 

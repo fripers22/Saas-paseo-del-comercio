@@ -6,8 +6,13 @@
  * SOLO accesible por usuarios con rol de administrador.
  */
 
-import AgregarProductoPage from '../../src/features/administracionBD/view/pages/AgregarProductoPage';
 import AdminRoute from '../../components/AdminRoute';
+import dynamic from 'next/dynamic';
+
+const AgregarProductoPage = dynamic(
+  () => import('../../src/features/administracionBD/view/pages/AgregarProductoPage'),
+  { ssr: false }
+);
 
 export default function AgregarProducto() {
   return (
