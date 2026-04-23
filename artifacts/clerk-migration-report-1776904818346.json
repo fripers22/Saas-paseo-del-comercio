@@ -1,0 +1,234 @@
+{
+  "fecha": "2026-04-23T00:40:18.346Z",
+  "estadisticas": {
+    "total": 37,
+    "actualizados": 2,
+    "yaActualizados": 11,
+    "noExistenEnClerk": 24,
+    "errores": 0
+  },
+  "detalles": [
+    {
+      "email": "gigadrenado07@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_38a02HVL9ro5TbMSDJHu3EKyV5K",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "comoavvioc9@gmail.com",
+      "status": "YA_ACTUALIZADO",
+      "clerkIdAntiguo": "user_3CfkryDmNQd5CQl91evQsgRG3s4",
+      "clerkIdNuevo": "user_3CfkryDmNQd5CQl91evQsgRG3s4"
+    },
+    {
+      "email": "comoavvioc13@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_38PM7DtEs3JyeA5RWaKP21cpEad",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "juanpablomontoyajpmv@gmail.com",
+      "status": "YA_ACTUALIZADO",
+      "clerkIdAntiguo": "user_3CBseYaWzzVyu1JHkkTRoVzYjNl",
+      "clerkIdNuevo": "user_3CBseYaWzzVyu1JHkkTRoVzYjNl"
+    },
+    {
+      "email": "fripers22@gmail.com",
+      "status": "YA_ACTUALIZADO",
+      "clerkIdAntiguo": "user_3CfklM8aGzOtK34NuqaKAUqeYML",
+      "clerkIdNuevo": "user_3CfklM8aGzOtK34NuqaKAUqeYML"
+    },
+    {
+      "email": "pollosleal.bga@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_39lmC6sbuDPhFKNw2neoP3r5YO8",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "opticaprovision2020@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_39nhpScB7taZS9mUsp3JjO60Yzv",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "johanstiven.vargas100@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_39oNuTfRPgnlhOeWeH8rYCpma2Y",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "comoavvioc2@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_38PMH9LR20qqQUJ0wLC9T6gzesX",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "masteracademy255@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_3AABHy5G1SS5WgXgtRFdaEaLt8L",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "gcorrea353@unab.edu.co",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_3AAhf7dWUCjWjba6YmM7mBNxT97",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "test-1772457594650@test.local",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "test-clerk-1772457594650",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "test-emp-1772457595479@test.local",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "test-clerk-1772457595479",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "test-1772457595860@test.local",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "test-clerk-1772457595860",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "yakkypeluches@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "firebase_HhGZUvA1hZP3D8uPuf95TJoSYen1",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "yamatokatsuki2014@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "firebase_npSXnMpssifpDGl6fl2yB33Hk753",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "juandavidduranmalaver@gmail.com",
+      "status": "YA_ACTUALIZADO",
+      "clerkIdAntiguo": "user_3Cg94UbjniwpDxm8asieDhazg51",
+      "clerkIdNuevo": "user_3Cg94UbjniwpDxm8asieDhazg51"
+    },
+    {
+      "email": "juanduranwhatsapp@gmail.com",
+      "status": "YA_ACTUALIZADO",
+      "clerkIdAntiguo": "user_3CgdflgU7k9yU4rcCpSE0U4URXF",
+      "clerkIdNuevo": "user_3CgdflgU7k9yU4rcCpSE0U4URXF"
+    },
+    {
+      "email": "paseodelcomerciojuandavid@gmail.com",
+      "status": "ACTUALIZADO",
+      "clerkIdAntiguo": "user_38UkIfQwEOLspOVyzE3YbJdtX2Y",
+      "clerkIdNuevo": "user_3Cg9LV9NQ8V2IjjcQ9euOBH9ybk"
+    },
+    {
+      "email": "asoprovicol.ventas@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_3AosjrzTIkI07czH0Gz9qLpTOwa",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "juandavidduran@uts.edu.co",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_3B2vH7Nl63Atu2dS13L3Ln90w5n",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "marketing.kreativevision@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_3B5TGoX7GuEMGXpGiTY59W6erpp",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "sofiagamboa301@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_3B7zYGbvxnp8289mszieCVgzALQ",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "thomasvillalba353@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_3BHrpxaZhkUvpVjgyMqrKwIxujP",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "reinaalexandra.19@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_3BUUnauo3JPBCl0pWyWN1KT0ukB",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "juanpablomontoyajpmvn1@hotmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "firebase_J4SVmC6kNHag4pH2dnviW21SiAl2",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "varia2ytra@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_3BpM8JD3U8u2NZuBu6kIP4bJ0EH",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "gigadrenado030@gmail.com",
+      "status": "YA_ACTUALIZADO",
+      "clerkIdAntiguo": "user_3C6Elky9LvTXwlmF3Mh0Ap0unr7",
+      "clerkIdNuevo": "user_3C6Elky9LvTXwlmF3Mh0Ap0unr7"
+    },
+    {
+      "email": "gigadrenado06@gmail.com",
+      "status": "YA_ACTUALIZADO",
+      "clerkIdAntiguo": "user_3C9CiU9vj86aLxHc7KSWwp9TcWe",
+      "clerkIdNuevo": "user_3C9CiU9vj86aLxHc7KSWwp9TcWe"
+    },
+    {
+      "email": "alexisjaimes089@gmail.com",
+      "status": "ACTUALIZADO",
+      "clerkIdAntiguo": "user_3CfzOi7IYHL24Qa6bVHP19ebF0o",
+      "clerkIdNuevo": "user_3CBsZWrimRRpNkOHIA4f8e6cNq3"
+    },
+    {
+      "email": "danielitacamargob@gmail.com",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_3CRgX4hsRF8uRGm8pmj60wEJhzx",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "smoke.user_3CRr8g7NNCEeQCqmq5bGw0YmMwP@example.local",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_3CRr8g7NNCEeQCqmq5bGw0YmMwP",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "juanpablomontoya2005@hotmail.com",
+      "status": "YA_ACTUALIZADO",
+      "clerkIdAntiguo": "user_3CfMwLrOe2n9SeKSNIDjWcOHURt",
+      "clerkIdNuevo": "user_3CfMwLrOe2n9SeKSNIDjWcOHURt"
+    },
+    {
+      "email": "juansologit@gmail.com",
+      "status": "YA_ACTUALIZADO",
+      "clerkIdAntiguo": "user_3Cg9d7SGYJ8hXVn6Ldg8VdShZjv",
+      "clerkIdNuevo": "user_3Cg9d7SGYJ8hXVn6Ldg8VdShZjv"
+    },
+    {
+      "email": "",
+      "status": "NO_EXISTE_EN_CLERK",
+      "clerkIdAntiguo": "user_3CfkryDmNQd5CQl91evQsgRG3s4_replaced_1776806459496",
+      "clerkIdNuevo": null
+    },
+    {
+      "email": "iaplay789@gmail.com",
+      "status": "YA_ACTUALIZADO",
+      "clerkIdAntiguo": "user_3CiPT1lHOnrSL3aRNvns80lnh0F",
+      "clerkIdNuevo": "user_3CiPT1lHOnrSL3aRNvns80lnh0F"
+    },
+    {
+      "email": "nuestraferiafargin@gmail.com",
+      "status": "YA_ACTUALIZADO",
+      "clerkIdAntiguo": "user_3CifCoaCobMZPFIhtHZuPIJAf78",
+      "clerkIdNuevo": "user_3CifCoaCobMZPFIhtHZuPIJAf78"
+    }
+  ]
+}
