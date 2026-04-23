@@ -16,32 +16,17 @@ async function syncExistingEmailOwner(repo, existingByEmail, clerkUserId, userDa
   const hasMissingClerkId = !existingByEmail.clerk_user_id;
   const hasMismatch = Boolean(existingByEmail.clerk_user_id && existingByEmail.clerk_user_id !== clerkUserId);
 
-  if (hasMissingClerkId || hasMismatch) {
-    await autoHealIdentityUseCase({
-      clerkUserId,
-      existingUser: existingByEmail
-    }, repo);
-  }
-
-  const updatedUser = await repo.updateUser(existingByEmail.id, {
-    ultimo_login: now,
-    nombre_completo: userData.nombre_completo || existingByEmail.nombre_completo,
-    telefono: userData.telefono || existingByEmail.telefono
+  console.log(`[syncExistingEmailOwner] Sincronizando usuario existente:`, {
+    userId: existingByEmail.id,
+    email: existingByEmail.email,
+    hasMissingClerkId,
+    hasMismatch,
+    currentClerkId: existingByEmail.clerk_user_id?.substring(0, 20),
+    newClerkId: clerkUserId?.substring(0, 20)
   });
 
-  const rol = await resolveRole(updatedUser.roles_id, repo);
-
-  return {
-    statusCode: 200,
-    body: {
-      success: true,
-      authenticated: true,
-      message: 'Usuario actualizado correctamente (por email)',
-      isNewUser: false,
-      usuario: attachRole(updatedUser, rol)
-    }
-  };
-}
+  if (hasMissingClerkId || hasMismatch) {
+    console.log(`[syncExistingEmailOwner] Ejecutando auto-heal...`);\n    \n    await autoHealIdentityUseCase({\n      clerkUserId,\n      existingUser: existingByEmail\n    }, repo);\n  }\n\n  const updatedUser = await repo.updateUser(existingByEmail.id, {\n    ultimo_login: now,\n    nombre_completo: userData.nombre_completo || existingByEmail.nombre_completo,\n    telefono: userData.telefono || existingByEmail.telefono\n  });\n\n  console.log(`[syncExistingEmailOwner] ✅ Usuario sincronizado: ID ${updatedUser.id}`);\n\n  const rol = await resolveRole(updatedUser.roles_id, repo);\n\n  return {\n    statusCode: 200,\n    body: {\n      success: true,\n      authenticated: true,\n      message: 'Usuario actualizado correctamente (por email)',\n      isNewUser: false,\n      usuario: attachRole(updatedUser, rol)\n    }\n  };\n}
 
 function attachRole(usuario, rol) {
   return {
@@ -125,6 +110,24 @@ export async function getCurrentSyncedUserUseCase(clerkUserId, clerkEmail = null
       };
     }
 
+    // VALIDACIÓN FINAL: Verificar una última vez por email antes de crear
+    // (evita race conditions)
+    if (clerkEmail) {
+      console.log(`[getCurrentSyncedUserUseCase] Verificación final por email antes de crear...`);
+      const finalEmailCheck = await repo.getUserByEmail(clerkEmail);
+      
+      if (finalEmailCheck) {
+        console.log(`[getCurrentSyncedUserUseCase] ⚠️ Email encontrado en verificación final. Sincronizando...`);
+        
+        // Email existe → Sincronizar en lugar de crear
+        const now = new Date().toISOString();
+        return syncExistingEmailOwner(repo, finalEmailCheck, clerkUserId, {
+          nombre_completo: 'Usuario de Clerk',
+          email: clerkEmail
+        }, now);
+      }
+    }
+
     const newUser = await repo.createUser({
       clerk_user_id: clerkUserId,
       nombre_completo: 'Usuario de Clerk',
@@ -174,14 +177,29 @@ export async function syncUserWithClerkUseCase(clerkUserId, userData = {}, repo 
     email: normalizedEmail
   };
 
+  console.log(`[syncUserWithClerkUseCase] Iniciando sincronización:`, {
+    clerkUserId: clerkUserId?.substring(0, 20),
+    email: normalizedEmail,
+    timestamp: now
+  });
+
   const existingUser = await repo.getUserByClerkId(clerkUserId);
   const existingByEmail = normalizedEmail ? await repo.getUserByEmail(normalizedEmail) : null;
 
+  console.log(`[syncUserWithClerkUseCase] Estado de usuarios:`, {
+    existingByClerkId: !!existingUser,
+    existingByEmail: !!existingByEmail,
+    sameUser: existingUser && existingByEmail && existingUser.id === existingByEmail.id
+  });
+
   if (existingByEmail && existingUser && existingByEmail.id !== existingUser.id) {
+    console.log(`[syncUserWithClerkUseCase] Conflicto detectado: email pertenece a otro usuario. Sincronizando...`);
     return syncExistingEmailOwner(repo, existingByEmail, clerkUserId, payload, now);
   }
 
   if (existingUser) {
+    console.log(`[syncUserWithClerkUseCase] Usuario existente encontrado por clerk_id. Actualizando...`);
+    
     const emailOwnedByAnotherUser = existingByEmail && existingByEmail.id !== existingUser.id;
 
     const updatedUser = await repo.updateUser(existingUser.id, {
@@ -190,6 +208,8 @@ export async function syncUserWithClerkUseCase(clerkUserId, userData = {}, repo 
       email: emailOwnedByAnotherUser ? existingUser.email : (payload.email || existingUser.email),
       telefono: payload.telefono || existingUser.telefono
     });
+
+    console.log(`[syncUserWithClerkUseCase] ✅ Usuario actualizado: ID ${updatedUser.id}`);
 
     const rol = await resolveRole(updatedUser.roles_id, repo);
 
@@ -206,6 +226,7 @@ export async function syncUserWithClerkUseCase(clerkUserId, userData = {}, repo 
   }
 
   if (existingByEmail) {
+    console.log(`[syncUserWithClerkUseCase] Usuario encontrado por email. Sincronizando clerk_user_id...`);
     return syncExistingEmailOwner(repo, existingByEmail, clerkUserId, payload, now);
   }
 
@@ -224,6 +245,8 @@ export async function syncUserWithClerkUseCase(clerkUserId, userData = {}, repo 
   let newUser;
 
   try {
+    console.log(`[syncUserWithClerkUseCase] Creando nuevo usuario...`);
+    
     newUser = await repo.createUser({
       clerk_user_id: clerkUserId,
       nombre_completo: payload.nombre_completo || payload.fullName || '',
@@ -235,16 +258,26 @@ export async function syncUserWithClerkUseCase(clerkUserId, userData = {}, repo 
       perfil_publico: true,
       estado_usuario: 'activo'
     });
+    
+    console.log(`[syncUserWithClerkUseCase] ✅ Usuario creado: ID ${newUser.id}`);
+    
   } catch (createError) {
+    console.warn(`[syncUserWithClerkUseCase] ⚠️ Error al crear usuario:`, createError.message);
+    
     if (!isEmailUniqueViolation(createError) || !normalizedEmail) {
+      console.error(`[syncUserWithClerkUseCase] ❌ Error no recuperable:`, createError);
       throw createError;
     }
 
+    console.log(`[syncUserWithClerkUseCase] Violación de email único detectada. Buscando dueño del email...`);
+    
     const emailOwner = await repo.getUserByEmail(normalizedEmail);
     if (!emailOwner) {
+      console.error(`[syncUserWithClerkUseCase] ❌ Email duplicado pero no se encontró dueño`);
       throw createError;
     }
 
+    console.log(`[syncUserWithClerkUseCase] Dueño del email encontrado: ID ${emailOwner.id}. Sincronizando...`);
     return syncExistingEmailOwner(repo, emailOwner, clerkUserId, payload, now);
   }
 

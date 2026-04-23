@@ -103,12 +103,21 @@ export async function syncUserWithDatabase(clerkUser) {
     });
 
     if (!response.ok) {
-      // Retornar objeto usuario básico de Clerk para que la app continúe
-      return {
-        clerk_user_id: clerkUser.id,
-        nombre_completo: clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim(),
-        email: clerkUser.primaryEmailAddress?.emailAddress
-      };
+      const errorData = await response.json().catch(() => ({}));
+      
+      // Log detallado del error para debugging
+      console.error('❌ [syncUserWithDatabase] Error sincronizando usuario:', {
+        status: response.status,
+        clerkUserId: clerkUser.id?.substring(0, 20),
+        email: clerkUser.primaryEmailAddress?.emailAddress,
+        error: errorData
+      });
+      
+      // LANZAR ERROR para que UserSyncProvider pueda reintentar
+      const error = new Error(`Error al sincronizar usuario: ${response.status}`);
+      error.status = response.status;
+      error.details = errorData;
+      throw error;
     }
 
     const { usuario, isNewUser } = await response.json();
