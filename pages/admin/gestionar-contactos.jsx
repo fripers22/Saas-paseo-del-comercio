@@ -8,8 +8,13 @@
  * SOLO accesible por usuarios con rol de administrador.
  */
 
-import { GestionarContactosPage } from '@/features/administracionBD';
 import AdminRoute from '../../components/AdminRoute';
+import dynamic from 'next/dynamic';
+
+const GestionarContactosPage = dynamic(
+  () => import('@/features/administracionBD').then((mod) => ({ default: mod.GestionarContactosPage })),
+  { ssr: false }
+);
 
 export default function GestionarContactos() {
   return (
