@@ -2,16 +2,26 @@ import dynamic from "next/dynamic";
 import Head from "next/head";
 import { useState } from "react";
 import useEquipoMarketing from "../src/features/equipo_marketing/hooks/useEquipoMarketing";
-import ContactFloatingButton from "../src/features/equipo_marketing/components/ContactFloatingButton";
-import ContactModal from "../src/features/equipo_marketing/components/ContactModal";
-import ContactHookModal from "../src/features/equipo_marketing/components/ContactHookModal";
 
-// Cargar HomePage dinámicamente sin SSR para evitar problemas de hidratación
+// Cargar componentes dinámicamente sin SSR
 const HomePage = dynamic(
   () => import("../src/features/home/view/pages/HomePage"),
-  {
-    ssr: false,
-  },
+  { ssr: false }
+);
+
+const ContactFloatingButton = dynamic(
+  () => import("../src/features/equipo_marketing/components/ContactFloatingButton"),
+  { ssr: false }
+);
+
+const ContactModal = dynamic(
+  () => import("../src/features/equipo_marketing/components/ContactModal"),
+  { ssr: false }
+);
+
+const ContactHookModal = dynamic(
+  () => import("../src/features/equipo_marketing/components/ContactHookModal"),
+  { ssr: false }
 );
 
 const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://paseodelcomercio.com").replace(/\/$/, "");

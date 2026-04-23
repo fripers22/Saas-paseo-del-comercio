@@ -20,9 +20,14 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
-import Header from '../../src/shared/components/Header';
-import { ProductDetailModal } from '../../src/features/products';
+import dynamic from 'next/dynamic';
 import { useTracking } from '../../src/shared/hooks/useTracking';
+
+const Header = dynamic(() => import('../../src/shared/components/Header'), { ssr: false });
+const ProductDetailModal = dynamic(
+  () => import('../../src/features/products').then(mod => ({ default: mod.ProductDetailModal })),
+  { ssr: false }
+);
 
 export default function ProductPage({ product, store }) {
   const router = useRouter();

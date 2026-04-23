@@ -2,8 +2,10 @@ import { useEffect, useRef } from "react";
 import { SignIn, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/router";
 import { esES } from "@clerk/localizations";
-import Header from "../src/shared/components/Header";
+import dynamic from "next/dynamic";
 import { useTheme } from "../src/shared/context/ThemeContext";
+
+const Header = dynamic(() => import("../src/shared/components/Header"), { ssr: false });
 
 export default function Login() {
   const { isSignedIn, isLoaded } = useUser();
