@@ -26,7 +26,35 @@ async function syncExistingEmailOwner(repo, existingByEmail, clerkUserId, userDa
   });
 
   if (hasMissingClerkId || hasMismatch) {
-    console.log(`[syncExistingEmailOwner] Ejecutando auto-heal...`);\n    \n    await autoHealIdentityUseCase({\n      clerkUserId,\n      existingUser: existingByEmail\n    }, repo);\n  }\n\n  const updatedUser = await repo.updateUser(existingByEmail.id, {\n    ultimo_login: now,\n    nombre_completo: userData.nombre_completo || existingByEmail.nombre_completo,\n    telefono: userData.telefono || existingByEmail.telefono\n  });\n\n  console.log(`[syncExistingEmailOwner] ✅ Usuario sincronizado: ID ${updatedUser.id}`);\n\n  const rol = await resolveRole(updatedUser.roles_id, repo);\n\n  return {\n    statusCode: 200,\n    body: {\n      success: true,\n      authenticated: true,\n      message: 'Usuario actualizado correctamente (por email)',\n      isNewUser: false,\n      usuario: attachRole(updatedUser, rol)\n    }\n  };\n}
+    console.log(`[syncExistingEmailOwner] Ejecutando auto-heal...`);
+    
+    await autoHealIdentityUseCase({
+      clerkUserId,
+      existingUser: existingByEmail
+    }, repo);
+  }
+
+  const updatedUser = await repo.updateUser(existingByEmail.id, {
+    ultimo_login: now,
+    nombre_completo: userData.nombre_completo || existingByEmail.nombre_completo,
+    telefono: userData.telefono || existingByEmail.telefono
+  });
+
+  console.log(`[syncExistingEmailOwner] ✅ Usuario sincronizado: ID ${updatedUser.id}`);
+
+  const rol = await resolveRole(updatedUser.roles_id, repo);
+
+  return {
+    statusCode: 200,
+    body: {
+      success: true,
+      authenticated: true,
+      message: 'Usuario actualizado correctamente (por email)',
+      isNewUser: false,
+      usuario: attachRole(updatedUser, rol)
+    }
+  };
+}
 
 function attachRole(usuario, rol) {
   return {
