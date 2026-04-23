@@ -8,8 +8,13 @@
  * SOLO accesible por usuarios con rol de administrador.
  */
 
-import { GestionarRedesSocialesPage } from '@/features/administracionBD';
 import AdminRoute from '../../components/AdminRoute';
+import dynamic from 'next/dynamic';
+
+const GestionarRedesSocialesPage = dynamic(
+  () => import('@/features/administracionBD').then((mod) => ({ default: mod.GestionarRedesSocialesPage })),
+  { ssr: false }
+);
 
 export default function GestionarRedesSociales() {
   return (
