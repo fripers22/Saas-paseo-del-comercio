@@ -1,8 +1,12 @@
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
-import CreateStorePage from '../src/features/store/view/pages/CreateStorePage';
 import { useTheme } from '../src/shared/context/ThemeContext';
 import { useStoreEdit } from '../src/shared/viewmodel/useStoreEdit';
+
+const CreateStorePage = dynamic(() => import('../src/features/store/view/pages/CreateStorePage'), {
+  ssr: false
+});
 
 export default function CrearTienda() {
   const router = useRouter();
