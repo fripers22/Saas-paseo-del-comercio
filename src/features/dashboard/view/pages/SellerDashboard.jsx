@@ -1,11 +1,20 @@
 
 // Componentes del Dashboard - COMPONENTES PROFESIONALES INTEGRADOS
-import SidebarDashboard from "../../../../store/view/components/SidebarDashboard";
-import ProfileImageUploader from "../../../../store/view/components/ProfileImageUploader";
-import BottomNavigation from "../../../../store/view/components/BottomNavigation";
-// CSS importado en _app.jsx
-
+import dynamic from 'next/dynamic';
 import React, { useState, useEffect } from "react";
+
+// Importaciones dinámicas para evitar errores de SSR con hooks
+const SidebarDashboard = dynamic(() => import("../../../../store/view/components/SidebarDashboard"), {
+  ssr: false
+});
+
+const ProfileImageUploader = dynamic(() => import("../../../../store/view/components/ProfileImageUploader"), {
+  ssr: false
+});
+
+const BottomNavigation = dynamic(() => import("../../../../store/view/components/BottomNavigation"), {
+  ssr: false
+});
 // ...existing imports...
 
 // Estado global simulado para demo (puedes conectar con contexto real)
