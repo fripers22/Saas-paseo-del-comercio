@@ -9,7 +9,12 @@
  */
 
 import AdminRoute from '../../components/AdminRoute';
-import AdminEquipoMarketingPage from '../../src/features/equipo_marketing/pages/AdminEquipoMarketingPage';
+import dynamic from 'next/dynamic';
+
+const AdminEquipoMarketingPage = dynamic(
+  () => import('../../src/features/equipo_marketing/pages/AdminEquipoMarketingPage'),
+  { ssr: false }
+);
 
 export default function GestionarEquipoMarketing() {
   return (

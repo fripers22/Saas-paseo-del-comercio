@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useUser } from '@clerk/nextjs';
 import { useRouter } from 'next/router';
 import { useTheme } from '../../../../shared/context/ThemeContext';
@@ -16,9 +17,11 @@ import {
   resolveStoreOwnershipStatus
 } from '@/features/store/application/contracts/store-ownership-status.contract';
 
-// Componentes modulares
-import StoreHeader from './store/StoreHeader';
-import StoreDescription from './store/StoreDescription';
+// Componentes con hooks → dynamic import
+const StoreHeader = dynamic(() => import('./store/StoreHeader'), { ssr: false });
+const StoreDescription = dynamic(() => import('./store/StoreDescription'), { ssr: false });
+
+// Componentes sin hooks → import estático OK
 import StoreLocation from './store/StoreLocation';
 import StoreTags from './store/StoreTags';
 import StoreSchedule from './store/StoreSchedule';

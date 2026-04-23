@@ -24,10 +24,25 @@ const initialProducts = [
   { id: 3, name: "Juguete Educativo", clicks: 8 }
 ];
 
-const SellerDashboard = ({ children, activeSection, onSectionChange }) => {
+const SellerDashboard = ({ children }) => {
   const [products] = useState(initialProducts);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  
+  // Manejo interno de activeSection con sessionStorage
+  const [activeSection, setActiveSection] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return sessionStorage.getItem('dashboardActiveSection') || 'productos';
+    }
+    return 'productos';
+  });
+
+  // Guardar en sessionStorage cuando cambie
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('dashboardActiveSection', activeSection);
+    }
+  }, [activeSection]);
 
   // Detectar cambios de tema
   useEffect(() => {
@@ -69,9 +84,7 @@ const SellerDashboard = ({ children, activeSection, onSectionChange }) => {
 
   // Manejo de cambio de sección
   const handleSectionChange = (sectionId) => {
-    if (onSectionChange) {
-      onSectionChange(sectionId);
-    }
+    setActiveSection(sectionId);
     // Cerrar sidebar móvil al cambiar sección
     setIsMobileSidebarOpen(false);
   };
