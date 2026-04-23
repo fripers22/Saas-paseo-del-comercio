@@ -1,5 +1,9 @@
 import { useRouter } from 'next/router';
-import StorePage from '../../src/features/store/view/pages/StorePage';
+import dynamic from 'next/dynamic';
+
+const StorePage = dynamic(() => import('../../src/features/store/view/pages/StorePage'), {
+  ssr: false
+});
 
 export default function Store() {
   const router = useRouter();
