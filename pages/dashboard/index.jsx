@@ -1,6 +1,9 @@
 import dynamic from 'next/dynamic';
 import React, { useState, useEffect } from 'react';
-import FunctionalDashboard from '../../src/features/dashboard/view/components/FunctionalDashboard';
+
+const FunctionalDashboard = dynamic(() => import('../../src/features/dashboard/view/components/FunctionalDashboard'), {
+  ssr: false
+});
 
 const SellerDashboard = dynamic(() => import('../../src/features/dashboard/view/pages/SellerDashboard'), {
   ssr: false,
