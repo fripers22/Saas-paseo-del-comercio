@@ -105,7 +105,7 @@ const MobileFloorButtons = ({
             }}
             title="Bajar a Piso 1"
           >
-            <IconStairsUp
+            <IconStairsDown
               size={iconSize}
               stroke={2}
               color={isDark ? "#1a1a1a" : "#ffffff"}
@@ -134,7 +134,7 @@ const MobileFloorButtons = ({
             }}
             title="Subir a Piso 2"
           >
-            <IconStairsDown
+            <IconStairsUp
               size={iconSize}
               stroke={2}
               color={isDark ? "#1a1a1a" : "#ffffff"}
