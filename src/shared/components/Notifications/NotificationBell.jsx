@@ -98,7 +98,7 @@ const NotificationBell = ({ inSidebar = false, inMobileMenu = false, useFullscre
     if (isOpen && clerkUser) {
       fetchNotifications();
     }
-  }, [isOpen, clerkUser, fetchNotifications]);
+  }, [isOpen, clerkUser?.id, fetchNotifications]);
 
   const handleToggleDropdown = () => {
     if (!isOpen && buttonRef.current) {

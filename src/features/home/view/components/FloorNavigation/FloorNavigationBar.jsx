@@ -32,10 +32,10 @@ const FloorNavigationBar = ({
         className={`${styles.floorNavBtn} ${showPulse ? styles.pulseOnce : ""}`}
         onClick={pisoActual === 1 ? handleNextClick : handlePrevClick}
         disabled={false}
-        title={pisoActual === 1 ? "Bajar a Piso 2" : "Subir a Piso 1"}
+        title={pisoActual === 1 ? "Subir a Piso 2" : "Bajar a Piso 1"}
       >
         {pisoActual === 1 ? (
-          <IconStairsDown
+          <IconStairsUp
             size={isCompactDesktop ? 82 : 96}
             stroke={2}
             color={isDark ? "#1a1a1a" : "#ffffff"}
@@ -44,7 +44,7 @@ const FloorNavigationBar = ({
             }}
           />
         ) : (
-          <IconStairsUp
+          <IconStairsDown
             size={isCompactDesktop ? 82 : 96}
             stroke={2}
             color={isDark ? "#1a1a1a" : "#ffffff"}
