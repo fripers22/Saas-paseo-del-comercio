@@ -513,7 +513,9 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
   const desktopTabsLayoutStyle = isDesktopTabs
     ? {
         position: 'relative',
-        display: 'block',
+        display: 'grid',
+        gridTemplateColumns: '86px minmax(0, 1fr)',
+        columnGap: '18px',
         alignItems: 'start'
       }
     : undefined;
@@ -524,8 +526,8 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
         borderRadius: '0',
         border: 'none',
         background: 'transparent',
-        position: 'absolute',
-        left: '-300px',
+        position: 'sticky',
+        left: 'auto',
         top: '8px',
         width: '86px',
         zIndex: 40,
@@ -580,7 +582,8 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
         paddingLeft: '0',
         paddingRight: '0',
         margin: '0',
-        boxSizing: 'border-box'
+        boxSizing: 'border-box',
+        overflow: 'hidden'
       }
     : undefined;
 

@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/setup-env.js && next dev",
+    "dev": "node scripts/setup-env.js && next dev --webpack",
+    "dev:webpack": "node scripts/setup-env.js && next dev --webpack",
+    "clean:next": "node -e \"const fs=require('fs');try{fs.rmSync('.next',{recursive:true,force:true});console.log('Removed .next');}catch(e){console.error(e.message);process.exit(1)}\"",
     "build": "node scripts/setup-env.js && next build --webpack",
     "start": "next start",
     "preview": "next start",
