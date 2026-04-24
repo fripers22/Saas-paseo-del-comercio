@@ -58,20 +58,14 @@ Este contexto aun no es inventario archivo por archivo de TODO el repo. Para cie
 
 ## 0.3 Archivos de raiz con impacto en buenas practicas
 
-- `package.json`: scripts y dependencias (incluye tooling de arquitectura por fases).
+- `package.json`: scripts y dependencias.
 - `docker-compose*.yml`, `Dockerfile*`: estrategia de despliegue y consistencia de entornos.
 - `.env.example` y derivados: contrato de configuracion.
-- `README.md`, `AGENTS.md`, `.github/**`: gobernanza de proyecto y flujo de equipo.
+- `README.md`, `.github/**`: gobernanza de proyecto y flujo de equipo.
 
 ## 1. Lo que ya esta bien
 
 - El proyecto ya tiene una direccion arquitectonica clara: Clean Architecture + MVVM por feature.
-- El agente `refactorizacion-arquitectura` ya tiene skills, reglas y ejecucion por fases.
-- El tooling arquitectonico ya esta integrado en `package.json`:
-  - `arch:scan:phase1`
-  - `arch:scan:phase2`
-  - `arch:scan:phase3`
-- La carpeta `.github/agent-tooling/` ya centraliza configuracion de `dependency-cruiser`, `knip`, `madge`, `jscpd` y `semgrep`.
 - El dominio de pagos `backend/epayco/` tiene una estructura mejor que el resto del proyecto y sirve como referencia positiva.
 - El subsistema de imagenes y cache (`backend/cache/`, `pages/api/images/`) esta mas evolucionado que el promedio del repositorio.
 
@@ -285,21 +279,6 @@ Estas areas no deben usarse como excusa para ignorar deuda, pero si como referen
 - lista de endpoints que aun importan backend legacy directo.
 - inventario de carpetas raiz fuera del modelo por features (`components/`, `lib/`, `src/services/`, `src/store/`, `src/pages/`).
 - inventario de archivos backup y legado visible en `pages/` y `public/`.
-
-### TAREA-02 debe atacar
-
-- reconstruccion de `store`, `products`, `dashboard`, `category`, `auth`, `catalog`.
-- extraccion de fetch fuera de componentes y paginas.
-- migracion de hooks legacy a `viewmodel/`.
-- eliminacion gradual de dependencia a `src/shared/data/` desde UI.
-
-### TAREA-03 debe atacar
-
-- `pages/api/usuarios/buscar.js`
-- `pages/api/usuarios/sync.js`
-- `pages/api/search/index.js`
-- resto de API routes con acceso directo a modelos/backend legacy.
-- consolidacion final de ownership para componentes/lib globales que queden fuera de features.
 
 ## 7. Reglas adicionales para cualquier refactor futuro
 

@@ -4,7 +4,6 @@ Asignada a: Squad Seguridad C
 Ventana: Paralelo (Sprint Seguridad)
 Regla de inicio: Puede iniciar en paralelo con TAREA-SEC-01 y TAREA-SEC-02
 Agente: seguridad-integral
-Skills obligatorias: api-route-refactoring, dead-code-detector, feature-module-creator, naming-conventions, service-layer-extraction, solid-principles-checker, task-completion-validator
 Rama sugerida: security/tarea-sec-03-api-connections-hardening
 
 ---

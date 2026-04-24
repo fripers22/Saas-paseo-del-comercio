@@ -63,6 +63,12 @@ const nextConfig = {
         port: "",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "images.paseodelcomercio.com",
+        port: "",
+        pathname: "/**",
+      },
       ...(r2PublicHost
         ? [{
             protocol: "https",
