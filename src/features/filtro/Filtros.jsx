@@ -136,11 +136,12 @@ export default function FiltrosPage() {
 
   const aplicarFiltros = () => {
     let resultados = [...productos];
+    const busquedaNormalizada = String(busquedaProducto || '').toLowerCase();
 
     // Búsqueda por nombre
-    if (busquedaProducto.trim()) {
+    if (busquedaNormalizada.trim()) {
       resultados = resultados.filter(producto =>
-        producto.nombre.toLowerCase().includes(busquedaProducto.toLowerCase())
+        String(producto?.nombre || '').toLowerCase().includes(busquedaNormalizada)
       );
     }
 

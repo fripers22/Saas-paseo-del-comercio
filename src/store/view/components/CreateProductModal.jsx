@@ -174,6 +174,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
   const [showGuideHint, setShowGuideHint] = useState(false);
   const [showImageWarning, setShowImageWarning] = useState(false);
   const [imageWarningMessage, setImageWarningMessage] = useState('');
+  const [isMobileGuides, setIsMobileGuides] = useState(false);
   const guideHintTimeoutRef = useRef(null);
 
   useEffect(() => {
@@ -230,6 +231,18 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
   useEffect(() => () => {
     stopGuideHint();
   }, [stopGuideHint]);
+
+  useEffect(() => {
+    const evaluateMobileGuides = () => {
+      if (typeof window === 'undefined') return;
+      setIsMobileGuides(window.innerWidth <= 768);
+    };
+
+    evaluateMobileGuides();
+    window.addEventListener('resize', evaluateMobileGuides);
+
+    return () => window.removeEventListener('resize', evaluateMobileGuides);
+  }, []);
 
     const fieldGuides = {
       nombre_producto: {
@@ -312,12 +325,12 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
       );
     };
 
-    const renderInfoPanel = () => {
+    const renderInfoPanel = (isInlineMobile = false) => {
       if (!showGuides || !activeHint || !fieldGuides[activeHint]) return null;
       const guide = fieldGuides[activeHint];
       const panelTitle = fieldGuideTitles[activeHint] || 'Información del campo';
       return (
-        <aside className="info-panel" onClick={(e) => e.stopPropagation()}>
+        <aside className={`info-panel ${isInlineMobile ? 'mobile-inline' : ''}`} onClick={(e) => e.stopPropagation()}>
           <div className="info-panel-header">
             <div>
               <span className="info-panel-label">Guía interactiva</span>
@@ -425,7 +438,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
           <h2 className="create-product-modal-title">
             {editMode ? 'Editar Producto' : 'Crear Nuevo Producto'}
           </h2>
-          <div className="modal-header-actions">
+          <div className="modal-header-actions create-product-modal-header-actions">
             <div className={`guide-switch-container ${isGuideSwitchPulsing ? 'pulse' : ''} ${showGuideHint ? 'hint-visible' : ''}`}>
               {showGuideHint && (
                 <div className="guide-switch-tooltip">
@@ -455,6 +468,8 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
         {/* Contenido del Modal */}
         <div className="create-product-modal-content">
           <form onSubmit={handleSubmit} className="create-product-form">
+            {isMobileGuides && renderInfoPanel(true)}
+
             {/* Información básica */}
             <div className="form-section">
               
@@ -1068,7 +1083,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
           suggestion={errorSuggestion}
         />
         </div>
-        {renderInfoPanel()}
+        {!isMobileGuides && renderInfoPanel()}
       </div>
     </div>
   );

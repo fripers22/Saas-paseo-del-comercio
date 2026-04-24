@@ -93,29 +93,30 @@ export function formatearProductosCards(productos) {
   if (!Array.isArray(productos)) return [];
 
   return productos.map(prod => {
-    const categoriaNombre = prod.categoria || 'sin-categoria';
+    const categoriaNombre = prod.categoria || prod.categoria_principal || 'sin-categoria';
     const categoriaKey = mapearCategoria(categoriaNombre);
     
-    // Normalizar imagen (puede venir como objeto o string)
+    // Normalizar imagen (puede venir como objeto o string, en imagen o image)
     let imagenFinal = '';
-    if (typeof prod.imagen === 'object' && prod.imagen !== null) {
-      imagenFinal = prod.imagen.url_imagen || prod.imagen.imagen || '';
-    } else if (typeof prod.imagen === 'string') {
-      imagenFinal = prod.imagen;
+    const imageSource = prod.imagen ?? prod.image;
+    if (typeof imageSource === 'object' && imageSource !== null) {
+      imagenFinal = imageSource.url_medium || imageSource.url_thumb || imageSource.url_large || imageSource.url_imagen || imageSource.imagen || '';
+    } else if (typeof imageSource === 'string') {
+      imagenFinal = imageSource;
     }
 
     return {
       id: prod.id,
-      nombre: prod.nombre,
+      nombre: prod.nombre || prod.name || 'Producto sin nombre',
       categoria: categoriaKey,
-      precio: parseFloat(prod.precio) || 0,
+      precio: parseFloat(prod.precio ?? prod.price) || 0,
       marca: prod.marca || '',
-      descripcion: prod.descripcion || '',
+      descripcion: prod.descripcion || prod.description || '',
       imagen: imagenFinal,
-      tiendaId: prod.tienda_id,
+      tiendaId: prod.tienda_id ?? prod.storeId,
       tiendaNombre: prod.tienda_nombre || 'Tienda',
       rating: prod.rating || 0,
-      reviewCount: prod.review_count || 0
+      reviewCount: prod.review_count ?? prod.reviewCount ?? 0
     };
   });
 }
