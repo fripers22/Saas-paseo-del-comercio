@@ -17,7 +17,7 @@
  * @created Activity #11 - TAREA-02 Sprint 2
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
 export function useNotifications(dbUser, clerkUser) {
   const [notifications, setNotifications] = useState([]);
@@ -29,10 +29,22 @@ export function useNotifications(dbUser, clerkUser) {
   /**
    * Cargar notificaciones desde la API
    */
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
+    if (!clerkUser) {
+      setNotifications([]);
+      setUnreadCount(0);
+      setIsLoading(false);
+      return;
+    }
+
     setIsLoading(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
     try {
-      const response = await fetch('/api/notificaciones?limit=10');
+      const response = await fetch('/api/notificaciones?limit=10', {
+        signal: controller.signal,
+      });
       
       const contentType = response.headers.get('content-type');
       if (!contentType || !contentType.includes('application/json')) {
@@ -50,12 +62,17 @@ export function useNotifications(dbUser, clerkUser) {
         setNotifications([]);
       }
     } catch (error) {
-      console.warn('Error al cargar notificaciones:', error.message);
+      if (error?.name === 'AbortError') {
+        console.warn('Timeout al cargar notificaciones');
+      } else {
+        console.warn('Error al cargar notificaciones:', error.message);
+      }
       setNotifications([]);
     } finally {
+      clearTimeout(timeoutId);
       setIsLoading(false);
     }
-  };
+  }, [clerkUser]);
 
   /**
    * Marcar una notificación como leída
