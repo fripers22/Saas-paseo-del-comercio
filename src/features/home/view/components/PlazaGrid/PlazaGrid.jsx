@@ -192,8 +192,11 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "", isOrganization = fa
       const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
       // Mobile: 3 columnas (±1). Desktop: 5 columnas (±2).
       const maxVisibleOffset = isMobile ? 1 : 2;
-      const rowCurrentIndex = normalizeIndex(currentRowIndex, rowPlazas.length);
-      const position = getCardPosition(index, rowCurrentIndex, rowPlazas.length, maxVisibleOffset);
+      // En organizaciones, ambas filas deben desplazarse por la misma columna activa
+      // aunque una fila tenga menos elementos (caso impar).
+      const virtualColumns = isOrganization ? maxColumns : rowPlazas.length;
+      const rowCurrentIndex = normalizeIndex(currentRowIndex, virtualColumns);
+      const position = getCardPosition(index, rowCurrentIndex, virtualColumns, maxVisibleOffset);
       const isVisible = Math.abs(position) <= maxVisibleOffset;
 
       if (!isVisible) return null;
