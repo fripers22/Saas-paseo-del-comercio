@@ -112,7 +112,11 @@ export const invitationTexts = {
     maxMembersReached: (max) => `Has alcanzado el límite máximo de ${max} miembros`,
     wouldExceedLimit: (max) => `Excederías el límite de ${max} miembros`,
     userAlreadySelected: 'Este usuario ya está en la lista de selección',
-    noOrganizationId: 'No se ha proporcionado ID de organización'
+    noOrganizationId: 'No se ha proporcionado ID de organizacion',
+    noStore: 'Esta persona no tiene tienda. Debe crear una tienda primero.',
+    notEntrepreneur: 'Este usuario no es emprendedor y no puede ser invitado.',
+    limitReached: (max) => `Se alcanzo el limite de ${max} miembros activos.`,
+    emailDuplicate: 'Este usuario ya es miembro de la organizacion.'
   },
   
   // Mensajes de resultado

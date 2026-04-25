@@ -387,7 +387,9 @@ export async function inviteMembersUseCase(organizationId, members, apiEndpoint)
             nombre: member.nombre,
             email: member.email,
             usuario_id: member.usuario_id,
-            error: result.error || result.message || 'Error al invitar'
+            error: result.error || result.message || 'Error al invitar',
+            errorType: result.errorType,
+            errorData: result.data
           });
         }
       } catch (memberError) {
