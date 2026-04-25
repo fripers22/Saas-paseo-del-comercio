@@ -18,6 +18,7 @@ cp .env.example .env.local
 cp backend/.env.example backend/.env.local
 ```
 
+
 **Paso 3:** Editar `.env.local` y `backend/.env.local` con tus credenciales reales:
 
 **Variables obligatorias para frontend (`.env.local`):**
