@@ -118,19 +118,19 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
 
   // Manejar cierre del modal
   const handleClose = () => {
-    // Si hay resultados exitosos pendientes, mostrarlos ahora
-    if (successResults) {
+    // Solo notificar éxito si NO hay fallos
+    if (successResults && successResults.fallidos && successResults.fallidos.length === 0) {
       onSuccess(successResults);
-      setSuccessResults(null);
     }
+    setSuccessResults(null);
     onClose();
   };
 
   // Función para limpiar errores y continuar (mantener modal abierto)
   const handleAcknowledgeError = () => {
     setErrors({});
-    // Si había éxitos, notificarlos ahora
-    if (successResults) {
+    // Si había éxitos sin fallos, notificarlos ahora
+    if (successResults && successResults.fallidos && successResults.fallidos.length === 0) {
       onSuccess(successResults);
       setSuccessResults(null);
     }
@@ -183,14 +183,28 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
         
         setSuccessResults({
           exitosos: exitosos.map(inv => inv.nombre || inv.email),
-          fallidos: fallidos.map(inv => ({
-            nombre: inv.nombre || inv.email,
-            error: inv.error || 'Error desconocido'
-          }))
+          fallidos: fallidos.map(inv => {
+            let errorMessage = inv.error || 'Error desconocido';
+            
+            if (inv.errorType === 'NO_STORE') {
+              errorMessage = `${inv.nombre || inv.email}: Esta persona no tiene tienda`;
+            } else if (inv.errorType === 'NOT_ENTREPRENEUR') {
+              errorMessage = `${inv.nombre || inv.email}: No es emprendedor`;
+            } else if (inv.errorType === 'LIMIT_REACHED') {
+              errorMessage = `${inv.nombre || inv.email}: Limite de miembros alcanzado`;
+            } else if (inv.errorType === 'EMAIL_DUPLICATE') {
+              errorMessage = `${inv.nombre || inv.email}: Ya es miembro`;
+            }
+            
+            return {
+              nombre: inv.nombre || inv.email,
+              error: errorMessage
+            };
+          })
         });
 
-        // Si hay al menos un exitoso, notificar éxito
-        if (exitosos.length > 0 && onSuccess) {
+        // Solo notificar éxito si TODOS fueron exitosos (sin fallos)
+        if (exitosos.length > 0 && fallidos.length === 0 && onSuccess) {
           await onSuccess({
             total: exitosos.length,
             exitosos: exitosos.map(inv => inv.nombre || inv.email),
@@ -269,6 +283,52 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
         </div>
 
         <form onSubmit={handleSubmit} className={styles.modalContent}>
+          {/* SECCION: Mostrar resultados de invitaciones */}
+          {successResults ? (
+            <div style={{ padding: '20px', textAlign: 'center' }}>
+              {/* Invitaciones exitosas */}
+              {successResults.exitosos && successResults.exitosos.length > 0 && (
+                <div style={{ marginBottom: '20px' }}>
+                  <h3 style={{ color: '#10b981', marginBottom: '12px', fontSize: '1.1rem', fontWeight: 'bold' }}>
+                    ✓ Invitaciones Exitosas ({successResults.exitosos.length})
+                  </h3>
+                  <div style={{ textAlign: 'left', backgroundColor: '#f0fdf4', padding: '12px', borderRadius: '8px', border: '1px solid #bbf7d0' }}>
+                    <ul style={{ listStyle: 'none', paddingLeft: 0, margin: 0 }}>
+                      {successResults.exitosos.map((nombre, idx) => (
+                        <li key={idx} style={{ padding: '8px', color: '#166534', borderBottom: idx < successResults.exitosos.length - 1 ? '1px solid #bbf7d0' : 'none' }}>
+                          ✓ {nombre}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+              
+              {/* Invitaciones fallidas */}
+              {successResults.fallidos && successResults.fallidos.length > 0 && (
+                <div style={{ marginBottom: '20px' }}>
+                  <h3 style={{ color: '#ef4444', marginBottom: '12px', fontSize: '1.1rem', fontWeight: 'bold' }}>
+                    ✗ Invitaciones Fallidas ({successResults.fallidos.length})
+                  </h3>
+                  <div style={{ textAlign: 'left', backgroundColor: '#fef2f2', padding: '12px', borderRadius: '8px', border: '1px solid #fecaca' }}>
+                    <ul style={{ listStyle: 'none', paddingLeft: 0, margin: 0 }}>
+                      {successResults.fallidos.map((item, idx) => (
+                        <li key={idx} style={{ padding: '12px', borderBottom: idx < successResults.fallidos.length - 1 ? '1px solid #fecaca' : 'none', borderLeft: '4px solid #ef4444', backgroundColor: '#fff7f7', marginBottom: '0' }}>
+                          <div style={{ color: '#991b1b', fontWeight: 'bold', marginBottom: '4px' }}>
+                            ✗ {item.nombre}
+                          </div>
+                          <div style={{ color: '#7f1d1d', fontSize: '0.9rem' }}>
+                            {item.error}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
           {errors.general && (
             <div className={errors.modalError ? styles.errorModal : styles.errorBanner}>
               {errors.modalError && <div className={styles.errorIcon}>⚠️</div>}
@@ -391,6 +451,8 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
                 : invitationTexts.submitButton(selectedUsers.length)}
             </button>
           </div>
+            </>
+          )}
         </form>
       </div>
     </div>
