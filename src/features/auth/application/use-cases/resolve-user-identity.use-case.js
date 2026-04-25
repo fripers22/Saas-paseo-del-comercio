@@ -29,9 +29,26 @@ export async function resolveUserIdentityUseCase(input = {}, repo = identityRead
   }
 
   const byFirebase = await repo.getUserByFirebaseId(firebaseId);
-  return {
-    user: byFirebase,
-    matchedBy: byFirebase ? 'firebase_user_id' : null,
-    provider: provider || 'auto'
-  };
+  if (byFirebase) {
+    return {
+      user: byFirebase,
+      matchedBy: 'firebase_user_id',
+      provider: provider || 'auto'
+    };
+  }
+
+  // ✅ Fallback: Buscar por email si no se encontró por Clerk ni Firebase
+  if (input.email) {
+    try {
+      const byEmail = await repo.getUserByEmail(input.email);
+      if (byEmail) {
+        console.log(`[resolveUserIdentityUseCase] ✅ Usuario encontrado por email: ${input.email}`);
+        return { user: byEmail, matchedBy: 'email', provider: provider || 'auto' };
+      }
+    } catch (error) {
+      console.warn(`[resolveUserIdentityUseCase] ⚠️ Error buscando por email:`, error.message);
+    }
+  }
+
+  return { user: null, matchedBy: null, provider: provider || 'auto' };
 }
