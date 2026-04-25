@@ -19,6 +19,12 @@ async function resolveCountWithFallback(primaryQuery, fallbackQueryBuilder) {
 }
 
 export async function getStoresByOwnerId(ownerId) {
+  // ✅ Guard clause: validar que ownerId no sea null/undefined
+  if (!ownerId) {
+    console.warn('[getStoresByOwnerId] ⚠️ ownerId es null/undefined, retornando array vacío');
+    return [];
+  }
+
   const { data, error } = await supabaseAdmin
     .from(STORE_TABLE)
     .select('*')

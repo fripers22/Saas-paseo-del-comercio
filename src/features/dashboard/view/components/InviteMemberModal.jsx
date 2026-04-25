@@ -165,7 +165,7 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
         usuario_id: user.id,
         email: user.email,
         nombre: user.nombre_completo,
-        rol_id: 2, // Emprendedor por defecto
+        rol_id: 5, // ✅ EMPRENDEDOR (role_id correcto)
         invitado_por: null // Se obtiene del token Clerk en el backend
       }));
 
@@ -191,7 +191,11 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
 
         // Si hay al menos un exitoso, notificar éxito
         if (exitosos.length > 0 && onSuccess) {
-          await onSuccess();
+          await onSuccess({
+            total: exitosos.length,
+            exitosos: exitosos.map(inv => inv.nombre || inv.email),
+            fallidos: fallidos
+          });
         }
       } else {
         // Error general en la operación
