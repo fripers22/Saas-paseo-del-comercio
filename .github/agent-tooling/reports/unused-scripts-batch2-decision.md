@@ -1,0 +1,58 @@
+﻿# Clasificacion Segunda Tanda - Scripts
+
+- Total evaluados: 50
+- Eliminar: 47
+- Conservar: 3
+
+## Decision Uno Por Uno
+
+- ELIMINAR | scripts/cache/check-server-cache.js | sin referencias operativas
+- ELIMINAR | scripts/cache/clear-all-cache.js | sin referencias operativas
+- ELIMINAR | scripts/check-usuario-schema.mjs | sin referencias operativas
+- ELIMINAR | scripts/data-quality/check-products-without-name.js | sin referencias operativas
+- ELIMINAR | scripts/diagnostics/dashboard/debug-dashboard.js | sin referencias operativas
+- ELIMINAR | scripts/diagnostics/dashboard/diagnose-estadisticas.js | sin referencias operativas
+- ELIMINAR | scripts/diagnostics/dashboard/diagnose-estadisticas-simple.js | sin referencias operativas
+- ELIMINAR | scripts/diagnostics/diagnose-estadisticas-401.js | sin referencias operativas
+- ELIMINAR | scripts/diagnostics/diagnose-firebase-field-vs-estadisticas.js | sin referencias operativas
+- ELIMINAR | scripts/diagnostics/diagnose-sync-infinite-loop-root-cause.js | sin referencias operativas
+- ELIMINAR | scripts/diagnostics/general/diagnostic-console.js | sin referencias operativas
+- ELIMINAR | scripts/diagnostics/home/diagnose-cards.js | sin referencias operativas
+- ELIMINAR | scripts/diagnostics/home/diagnose-header-buttons.js | sin referencias operativas
+- ELIMINAR | scripts/diagnostics/verify-estadisticas-first-load-race.js | sin referencias operativas
+- ELIMINAR | scripts/images/migration/make-images-public.js | sin referencias operativas
+- ELIMINAR | scripts/images/migration/verify-organization-images.js | sin referencias operativas
+- ELIMINAR | scripts/images/variants/check-image-variants.js | sin referencias operativas
+- ELIMINAR | scripts/images/variants/test-service-variants.js | sin referencias operativas
+- CONSERVAR | scripts/qa/generate-architecture-full-audit.cjs | tooling QA activo
+- CONSERVAR | scripts/qa/smoke-endpoints-real-auth.mjs | tooling QA activo
+- ELIMINAR | scripts/qa/verify-activities-04-05-06.mjs | sin referencias operativas
+- ELIMINAR | scripts/qa/verify-activity-01.mjs | sin referencias operativas
+- ELIMINAR | scripts/qa/verify-activity-02.mjs | sin referencias operativas
+- ELIMINAR | scripts/qa/verify-activity-03.mjs | sin referencias operativas
+- ELIMINAR | scripts/qa/verify-activity-07.mjs | sin referencias operativas
+- ELIMINAR | scripts/qa/verify-activity-08.mjs | sin referencias operativas
+- ELIMINAR | scripts/qa/verify-activity-09.mjs | sin referencias operativas
+- ELIMINAR | scripts/qa/verify-activity-10.mjs | sin referencias operativas
+- CONSERVAR | scripts/qa/verify-parallel-imports.mjs | tooling QA activo
+- ELIMINAR | scripts/storage/CloudflareR2/benchmark-image-loading.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/diagnose-plazoletas-variants.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/diagnose-product-edit-prefill-and-images.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/regenerate-plazoleta-variants.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/simulate-full-upload-flow.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/test-generate-variants.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/verify-browser-cache-busting-scope.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/verify-cache/verify-cache-invalidation-runtime.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/verify-cache-busting-crud-coverage.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/verify-database/verify-storage-url-sources.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/verify-gif-principal-skip.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/verify-hybrid/verify-hybrid-url-rendering.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/verify-product-variants-preservation.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/verify-review-images-cache-flow.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/verify-server-cache-invalidation-integrity.js | sin referencias operativas
+- ELIMINAR | scripts/storage/CloudflareR2/verify-variants-all-tables.js | sin referencias operativas
+- ELIMINAR | scripts/testing/load-test-proxy.js | sin referencias operativas
+- ELIMINAR | scripts/update-thomas-to-maria.js | sin referencias operativas
+- ELIMINAR | scripts/validate-auth-support.js | sin referencias operativas
+- ELIMINAR | scripts/validate-auth-support.mjs | sin referencias operativas
+- ELIMINAR | scripts/verify-usuario-schema.mjs | sin referencias operativas

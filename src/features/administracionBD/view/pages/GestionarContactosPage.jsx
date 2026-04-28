@@ -7,31 +7,50 @@
  * Permite agregar email, teléfono, dirección, etc., con iconos personalizados.
  * 
  * Estructura: src/features/administracionBD/view/pages/
+ * 
+ * ARQUITECTURA: Clean Architecture + MVVM
+ * - Esta es una VIEW presentacional
+ * - Toda lógica de negocio está en useContactosViewModel
+ * - Usa use-cases para operaciones de datos
  */
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useRouter } from 'next/router';
+import { useContactosViewModel } from '../../viewmodel/useContactosViewModel';
 import { clearContactosCache } from '../../../../shared/utils/cacheInvalidation';
-import { toProxyUrl, isExternalStorageUrl, touchImageUrlsFromData } from '../../../../shared/utils/imageProxy';
+import { toProxyUrl } from '../../../../shared/utils/imageProxy';
 
 const GestionarContactosPage = () => {
   const router = useRouter();
   
-  const [contactos, setContactos] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingContactos, setLoadingContactos] = useState(true);
-  const [message, setMessage] = useState({ type: '', text: '' });
-
-  const [formData, setFormData] = useState({
-    nombre: '',
-    valor: '',
-    urlIcono: ''
-  });
-
-  const [iconoFile, setIconoFile] = useState(null);
-  const [iconoPreview, setIconoPreview] = useState('');
-  const [editingId, setEditingId] = useState(null);
-  const [iconoRemovidoUrl, setIconoRemovidoUrl] = useState(null); // 🗑️ Track icono eliminado manualmente
+  // ✅ ARQUITECTURA: Toda la lógica de negocio está en el ViewModel
+  const {
+    // Datos
+    contactos,
+    loadingContactos,
+    
+    // Formulario
+    formData,
+    editingId,
+    
+    // Archivos
+    iconoFile,
+    iconoPreview,
+    
+    // Estado de operaciones
+    loading,
+    message,
+    
+    // Acciones
+    handleInputChange,
+    selectPredefinedIcon,
+    handleFileChange,
+    handleRemovePreview,
+    handleSubmit,
+    handleEdit,
+    handleCancelEdit,
+    handleDelete
+  } = useContactosViewModel();
 
   // Opciones de iconos predefinidos (emojis)
   const iconosPredefinidos = [
@@ -45,265 +64,31 @@ const GestionarContactosPage = () => {
     { emoji: '⏰', label: 'Horario' }
   ];
 
-  // Cargar contactos existentes
-  useEffect(() => {
-    fetchContactos();
-  }, []);
-
-  const fetchContactos = async () => {
-    console.log('🟢 [CONTACTOS PAGE] Cargando contactos...');
-    try {
-      setLoadingContactos(true);
-      const response = await fetch('/api/contactos-empresa/get-all');
-      const result = await response.json();
-
-      console.log('🟢 [CONTACTOS PAGE] Respuesta de API:', result);
-
-      if (result.success) {
-        console.log('✅ [CONTACTOS PAGE] Contactos recibidos:', result.data?.length || 0);
-        result.data?.forEach((c, idx) => {
-          const urlIconoStr = typeof c.urlIcono === 'string' ? c.urlIcono : (c.urlIcono?.url_imagen ? String(c.urlIcono.url_imagen) : '');
-          console.log(`  📞 Contacto ${idx + 1}:`, {
-            id: c.id,
-            nombre: c.nombre,
-            urlIcono: c.urlIcono || 'NO TIENE',
-            tipoIcono: urlIconoStr && urlIconoStr.startsWith('http') ? 'URL' : 'EMOJI'
-          });
-        });
-        setContactos(result.data || []);
-      }
-    } catch (error) {
-      console.error('❌ [CONTACTOS PAGE] Error cargando contactos:', error);
-    } finally {
-      setLoadingContactos(false);
-    }
+  // Callback para invalidar caché después de operaciones exitosas
+  const handleSuccessCallback = () => {
+    clearContactosCache();
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  // Seleccionar icono predefinido
-  const selectPredefinedIcon = (emoji) => {
-    setFormData(prev => ({ ...prev, urlIcono: emoji }));
-    setIconoFile(null);
-    setIconoPreview('');
-  };
-
-  // Manejar selección de archivo de icono
-  const handleFileChange = (e) => {
+  // Handler para cambio de archivo (adaptador entre event y viewmodel)
+  const onFileChange = (e) => {
     const file = e.target.files[0];
-    if (!file) return;
-
-    // Validar tipo de archivo
-    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
-    if (!validTypes.includes(file.type)) {
-      setMessage({ 
-        type: 'error', 
-        text: '❌ Solo se permiten imágenes (JPG, PNG, WEBP, SVG)' 
-      });
-      return;
-    }
-
-    // Validar tamaño (2MB máximo)
-    if (file.size > 2 * 1024 * 1024) {
-      setMessage({ 
-        type: 'error', 
-        text: '❌ La imagen no debe superar 2MB' 
-      });
-      return;
-    }
-
-    setIconoFile(file);
-    setIconoPreview(URL.createObjectURL(file));
-    setFormData(prev => ({ ...prev, urlIcono: '' })); // Limpiar emoji si hay archivo
+    handleFileChange(file);
   };
 
-  // Subir imagen de icono al storage configurado
-  const uploadIconoToStorage = async (file) => {
-    const formDataUpload = new FormData();
-    formDataUpload.append('file', file);
-    formDataUpload.append('folder', 'contactos-empresa/iconos');
-    formDataUpload.append('metadata', JSON.stringify({ tipo: 'icono-contacto' }));
-
-    const response = await fetch('/api/imagenes/upload', {
-      method: 'POST',
-      body: formDataUpload
-    });
-
-    if (!response.ok) {
-      throw new Error('Error al subir imagen del icono');
-    }
-
-    const result = await response.json();
-    if (!result.success) {
-      throw new Error(result.error || 'Error al subir imagen');
-    }
-
-    return result.url || result.storage?.url || null;
+  // Handler para submit (incluye callback de éxito)
+  const onSubmit = (e) => {
+    handleSubmit(e, handleSuccessCallback);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setMessage({ type: '', text: '' });
-
-    try {
-      let iconoUrl = formData.urlIcono;
-      const iconoAnterior = formData.urlIcono; // 🗑️ Guardar referencia al icono anterior
-
-      // Si hay archivo de icono, subirlo primero
-      if (iconoFile) {
-        iconoUrl = await uploadIconoToStorage(iconoFile);
-        
-        // 🗑️ Eliminar icono anterior de storage si existe y es una URL válida
-        if (editingId && iconoAnterior && isExternalStorageUrl(iconoAnterior)) {
-          try {
-            console.log('🗑️ [LIMPIAR] Eliminando icono anterior:', iconoAnterior);
-            await fetch('/api/imagenes/delete', {
-              method: 'DELETE',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ url: iconoAnterior })
-            });
-            console.log('✅ [LIMPIAR] Icono anterior eliminado exitosamente');
-          } catch (deleteError) {
-            console.warn('⚠️ [LIMPIAR] Error eliminando icono anterior (no crítico):', deleteError);
-            // No lanzar error - continuar con la actualización
-          }
-        }
-      }
-
-      // Crear o actualizar contacto
-      const endpoint = editingId 
-        ? `/api/contactos-empresa/update/${editingId}` 
-        : '/api/contactos-empresa/create';
-      
-      const method = editingId ? 'PUT' : 'POST';
-
-      const response = await fetch(endpoint, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          nombre: formData.nombre,
-          valor: formData.valor,
-          urlIcono: iconoUrl
-        })
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        touchImageUrlsFromData(iconoAnterior, iconoUrl, result, contactos);
-
-        setMessage({ 
-          type: 'success', 
-          text: editingId 
-            ? '✅ Contacto actualizado exitosamente!' 
-            : '✅ Contacto creado exitosamente!' 
-        });
-        
-        // 🔄 Invalidar caché del footer para que obtenga datos frescos
-        clearContactosCache();
-        
-        // 🗑️ Si el usuario quitó un icono de storage manualmente, eliminarlo ahora
-        if (iconoRemovidoUrl) {
-          try {
-            console.log('🗑️ [LIMPIAR] Eliminando icono removido manualmente:', iconoRemovidoUrl);
-            await fetch('/api/imagenes/delete', {
-              method: 'DELETE',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ url: iconoRemovidoUrl })
-            });
-            console.log('✅ [LIMPIAR] Icono removido eliminado exitosamente');
-          } catch (deleteError) {
-            console.warn('⚠️ [LIMPIAR] Error eliminando icono removido (no crítico):', deleteError);
-          }
-        }
-        
-        // Resetear formulario
-        setFormData({ nombre: '', valor: '', urlIcono: '' });
-        setIconoFile(null);
-        setIconoPreview('');
-        setEditingId(null);
-        setIconoRemovidoUrl(null); // 🗑️ Reset tracking
-
-        // Recargar lista de contactos
-        await fetchContactos();
-
-        // Limpiar mensaje después de 3 segundos
-        setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-      } else {
-        setMessage({ 
-          type: 'error', 
-          text: `❌ Error: ${result.message}` 
-        });
-      }
-    } catch (error) {
-      setMessage({ 
-        type: 'error', 
-        text: `❌ Error: ${error.message}` 
-      });
-    } finally {
-      setLoading(false);
-    }
+  // Handler para delete (incluye callback de éxito)
+  const onDelete = (id) => {
+    handleDelete(id, handleSuccessCallback);
   };
 
-  const handleEdit = (contacto) => {
-    setFormData({
-      nombre: contacto.nombre,
-      valor: contacto.valor,
-      urlIcono: contacto.urlIcono || ''
-    });
-    setEditingId(contacto.id);
-    setIconoFile(null);
-    setIconoRemovidoUrl(null); // 🗑️ Reset tracking al editar
-    // 🔄 Mostrar preview de la imagen existente si es una URL (no emoji)
-    const urlIconoStr = typeof contacto.urlIcono === 'string' ? contacto.urlIcono : (contacto.urlIcono?.url_imagen ? String(contacto.urlIcono.url_imagen) : '');
-    setIconoPreview(
-      urlIconoStr && urlIconoStr.startsWith('http') 
-        ? urlIconoStr 
-        : ''
-    );
+  // Handler para edit (incluye scroll)
+  const onEdit = (contacto) => {
+    handleEdit(contacto);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCancelEdit = () => {
-    setFormData({ nombre: '', valor: '', urlIcono: '' });
-    setEditingId(null);
-    setIconoFile(null);
-    setIconoPreview('');
-    setIconoRemovidoUrl(null); // 🗑️ Reset tracking
-  };
-
-  const handleDelete = async (id) => {
-    if (!confirm('¿Estás seguro de eliminar este contacto?')) return;
-
-    try {
-      const response = await fetch(`/api/contactos-empresa/delete/${id}`, {
-        method: 'DELETE'
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        touchImageUrlsFromData(result, contactos);
-
-        setMessage({ type: 'success', text: 'Contacto eliminado' });
-        
-        // 🔄 Invalidar caché del footer para que obtenga datos frescos
-        clearContactosCache();
-        
-        await fetchContactos();
-        setTimeout(() => setMessage({ type: '', text: '' }), 3000);
-      } else {
-        setMessage({ type: 'error', text: `Error: ${result.message}` });
-      }
-    } catch (error) {
-      setMessage({ type: 'error', text: `Error: ${error.message}` });
-    }
   };
 
   return (
@@ -314,7 +99,7 @@ const GestionarContactosPage = () => {
           <p style={styles.subtitle}>Panel de administración - Información de contacto</p>
         </div>
 
-        <form onSubmit={handleSubmit} style={styles.form}>
+        <form onSubmit={onSubmit} style={styles.form}>
           {/* Nombre del contacto */}
           <div style={styles.formGroup}>
             <label style={styles.label}>
@@ -382,7 +167,7 @@ const GestionarContactosPage = () => {
                 type="file"
                 id="iconoFile"
                 accept="image/jpeg,image/jpg,image/png,image/webp,image/svg+xml"
-                onChange={handleFileChange}
+                onChange={onFileChange}
                 style={styles.fileInput}
               />
               <label htmlFor="iconoFile" style={styles.fileLabel}>
@@ -398,15 +183,7 @@ const GestionarContactosPage = () => {
                 />
                 <button
                   type="button"
-                  onClick={() => {
-                    // 🗑️ Si estamos editando y hay un icono de storage, guardarlo para eliminarlo después
-                    if (editingId && formData.urlIcono && isExternalStorageUrl(formData.urlIcono)) {
-                      setIconoRemovidoUrl(formData.urlIcono);
-                    }
-                    setIconoFile(null);
-                    setIconoPreview('');
-                    setFormData(prev => ({ ...prev, urlIcono: '' }));
-                  }}
+                  onClick={handleRemovePreview}
                   style={styles.removeButton}
                 >
                   ✕ Quitar

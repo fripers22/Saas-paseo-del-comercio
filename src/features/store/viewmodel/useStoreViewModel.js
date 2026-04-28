@@ -1,6 +1,4 @@
 import { useState, useEffect, useMemo } from 'react';
-import { getStoreById } from '../../../shared/data/BannerTienda';
-import { getProductsByStore } from '../../../shared/data/CardsProductos';
 
 /**
  * useStoreViewModel - ViewModel para la página de tienda individual

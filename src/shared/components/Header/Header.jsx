@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from '../../../lib/navigation';
 import { useFlexibleTheme } from '../../context/useFlexibleTheme';
+import { useStoreVerification } from '../../viewmodel/useStoreVerification';
 import CategoryDropdown from './CategoryDropdown/CategoryDropdown';
 import filtrosData from '../../data/Filtro/index.js';
 import { NotificationBell } from '../Notifications';
@@ -29,12 +30,13 @@ export function Header({ onNavigate }) {
   const [suggestions, setSuggestions] = useState([]);
   const [showSearch, setShowSearch] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [hasStore, setHasStore] = useState(null); // null = no verificado, true = tiene tienda, false = no tiene
-  const [checkingStore, setCheckingStore] = useState(true);
   const { isSignedIn, isLoaded, user } = useUser();
   const { signOut } = useClerk();
   const router = useRouter();
   const pathname = usePathname();
+  
+  // Hook de viewmodel para verificación de tienda
+  const { hasStore, checkingStore } = useStoreVerification();
 
   // Montar componente en cliente para evitar SSR issues
   useEffect(() => {
@@ -121,33 +123,7 @@ useEffect(() => {
   const navigate = useNavigate();
   const { theme, toggleTheme, isDark } = useFlexibleTheme();
 
-  // Verificar si el usuario tiene tienda registrada
-  useEffect(() => {
-    const checkUserStore = async () => {
-      if (!isLoaded || !isSignedIn || !user) {
-        setCheckingStore(false);
-        return;
-      }
-
-      try {
-        const response = await fetch(`/api/tiendas/by-user?clerkUserId=${user.id}`);
-        const result = await response.json();
-
-        if (result.success && result.data && result.data.length > 0) {
-          setHasStore(true);
-        } else {
-          setHasStore(false);
-        }
-      } catch (error) {
-        console.error('Error al verificar tienda del usuario:', error);
-        setHasStore(false);
-      } finally {
-        setCheckingStore(false);
-      }
-    };
-
-    checkUserStore();
-  }, [isLoaded, isSignedIn, user]);
+  // Nota: La verificación de tienda ahora se hace con useStoreVerification hook
 
 const handleSearch = (e) => {
   e.preventDefault();
@@ -300,7 +276,7 @@ setSearchHistory(updated);
               <h1 className="header-logo-text">Paseo del Comercio</h1>
               <p className="header-logo-subtitle">Centro Comercial Virtual</p>
             </div>
-            {isCategoryRoute && (
+            {mounted && isCategoryRoute && (
               <button
                 type="button"
                 className="header-back-btn"

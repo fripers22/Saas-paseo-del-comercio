@@ -18,6 +18,20 @@ export const DaySelector = ({ businessDays, toggleDaySelection, unwrapped = fals
           >
             <div className={styles["day-content"]}>
               <h4 className={styles["day-name"]}>{day.label}</h4>
+              {day.selected && !day.closed && (
+                <div className={styles["day-hours-summary"]}>
+                  <span>
+                    {day.openTime && day.closeTime
+                      ? `${day.openTime} - ${day.closeTime}`
+                      : 'Sin horario'}
+                  </span>
+                </div>
+              )}
+              {day.closed && (
+                <div className={styles["day-hours-summary"]} style={{color: 'var(--error-color)', fontSize: '0.85em'}}>
+                  Cerrado
+                </div>
+              )}
               <div className={`${styles["day-checkbox"]} ${day.selected ? styles["selected"] : ''}`}>
                 {day.selected && <IconCheck size={14} />}
               </div>

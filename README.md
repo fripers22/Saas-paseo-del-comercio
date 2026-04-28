@@ -1,6 +1,74 @@
 # paseo-del-comercio
 Centro comercial virtual 24/7 que conecta clientes con los productos de los propietarios de tiendas. Este repositorio contiene el desarrollo de la plataforma para facilitar la visualización de productos y la interacción entre usuarios y comerciantes.
 
+---
+
+## 🔧 Configuración de Variables de Entorno
+
+### Configuración local (desarrollo)
+
+**Paso 1:** Copiar el archivo de ejemplo en la raíz del proyecto:
+```bash
+cp .env.example .env.local
+```
+
+**Paso 2:** Copiar el archivo de ejemplo para el backend:
+```bash
+cp backend/.env.example backend/.env.local
+```
+
+
+**Paso 3:** Editar `.env.local` y `backend/.env.local` con tus credenciales reales:
+
+**Variables obligatorias para frontend (`.env.local`):**
+- `NEXT_PUBLIC_SUPABASE_URL`: URL de tu proyecto Supabase
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Clave anónima pública de Supabase
+- `SUPABASE_SERVICE_ROLE_KEY`: Clave de servicio de Supabase (⚠️ **NUNCA** subir a Git)
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`: Clave pública de Clerk para autenticación
+- `CLERK_SECRET_KEY`: Clave secreta de Clerk (⚠️ **NUNCA** subir a Git)
+
+**Variables obligatorias para backend (`backend/.env.local`):**
+- `SUPABASE_URL`: URL de tu proyecto Supabase
+- `SUPABASE_SERVICE_ROLE_KEY`: Clave de servicio de Supabase (⚠️ **NUNCA** subir a Git)
+- `CLOUDFLARE_R2_ACCOUNT_ID`: ID de cuenta de Cloudflare R2
+- `CLOUDFLARE_R2_ACCESS_KEY_ID`: Access key de Cloudflare R2
+- `CLOUDFLARE_R2_SECRET_ACCESS_KEY`: Secret key de Cloudflare R2 (⚠️ **NUNCA** subir a Git)
+
+### ⚠️ IMPORTANTE - Seguridad de Variables de Entorno
+
+- ✅ `.env.example` contiene la estructura de variables sin valores reales
+- ✅ `.env.local` y `backend/.env.local` están en `.gitignore` y **NUNCA** deben subirse a Git
+- ✅ Usa `.env.example` como referencia de estructura, **NO** contenga secretos reales
+- ✅ Para producción, usa variables de entorno del sistema o secretos del proveedor de hosting
+- ❌ **NUNCA** commits archivos `.env`, `.env.local` o `.env.production` con credenciales reales
+
+### Configuración Docker
+
+Para desarrollo con Docker:
+```bash
+cp .env.docker .env.local
+# Edita .env.local con tus credenciales
+npm run docker:dev
+```
+
+Para producción:
+```bash
+# Usa variables de entorno del sistema en lugar de archivos .env
+npm run docker:prod
+```
+
+---
+
+# '[HU-XXX] EJEMPLO HISTORIAS DE USUARIO '
+
+## 📖 Historia de Usuario
+
+Como 
+Quiero
+Para
+
+
+
 ## 🔁 Flujo Esperado
 
 - El usuario obtiene la fecha de proceso desde la interfaz.
@@ -274,7 +342,7 @@ git branch -a
 # Crear nueva rama
 git branch nueva-funcionalidad
 
-# Cambiar a una rama
+# Cambiar a rama
 git checkout nueva-funcionalidad
 
 # Crear y cambiar a nueva rama
@@ -556,4 +624,3 @@ sudo ./docker-commands.sh build
 
 
 Si todos los comandos anteriores ejecutan sin problemas *Ya se puede subir al repositorio* o hacer *push a la rama*
->>>>>>> e94f19a2bce704bb8d5b30dc79b2e4cc179d58e4

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://unpkg.com/knip@latest/schema.json",
+  "entry": [
+    "pages/**/*.js",
+    "pages/**/*.jsx",
+    "src/**/*.js",
+    "src/**/*.jsx",
+    "backend/**/*.js",
+    "backend/**/*.mjs",
+    "scripts/qa/generate-architecture-full-audit.cjs",
+    "scripts/qa/smoke-endpoints-real-auth.mjs",
+    "scripts/qa/verify-parallel-imports.mjs"
+  ],
+  "project": [
+    "**/*.{js,jsx,mjs,cjs}",
+    "!node_modules/**",
+    "!.next/**",
+    "!coverage/**",
+    "!artifacts/**"
+  ],
+  "ignore": [
+    "**/*.backup.*",
+    "**/*.deprecated.*",
+    "**/*.old.*",
+    "**/*.bak"
+  ],
+  "ignoreDependencies": [
+    "@vitest/ui",
+    "playwright-core"
+  ]
+}

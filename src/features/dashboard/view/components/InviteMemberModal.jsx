@@ -3,7 +3,8 @@ import {
   invitationConfig, 
   invitationTexts, 
   invitationEndpoints 
-} from '@/shared/data/GestionOrganizacion/manageOrganizationData';
+} from '@/features/dashboard/viewmodel/dashboard-data.contract';
+import { searchUsersForInviteUseCase, inviteMembersUseCase } from '../../application/use-cases/organization-operations.use-case';
 import styles from './InviteMemberModal.module.css';
 
 /**
@@ -64,12 +65,15 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
       setIsSearching(true);
       try {
         // Pasar organizacionId para filtrar usuarios que ya son miembros o propietarios
-        const response = await fetch(invitationEndpoints.searchUsers(searchQuery, organizacionId));
-        const result = await response.json();
+        const result = await searchUsersForInviteUseCase(
+          searchQuery,
+          organizacionId,
+          invitationEndpoints.searchUsers(searchQuery, organizacionId)
+        );
         
-        if (result.success && result.data) {
-          setUsers(result.data);
-          setFilteredUsers(result.data);
+        if (result.success && result.users) {
+          setUsers(result.users);
+          setFilteredUsers(result.users);
         } else {
           setUsers([]);
           setFilteredUsers([]);
@@ -114,19 +118,19 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
 
   // Manejar cierre del modal
   const handleClose = () => {
-    // Si hay resultados exitosos pendientes, mostrarlos ahora
-    if (successResults) {
+    // Solo notificar éxito si NO hay fallos
+    if (successResults && successResults.fallidos && successResults.fallidos.length === 0) {
       onSuccess(successResults);
-      setSuccessResults(null);
     }
+    setSuccessResults(null);
     onClose();
   };
 
   // Función para limpiar errores y continuar (mantener modal abierto)
   const handleAcknowledgeError = () => {
     setErrors({});
-    // Si había éxitos, notificarlos ahora
-    if (successResults) {
+    // Si había éxitos sin fallos, notificarlos ahora
+    if (successResults && successResults.fallidos && successResults.fallidos.length === 0) {
       onSuccess(successResults);
       setSuccessResults(null);
     }
@@ -156,170 +160,68 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
     setIsLoading(true);
     
     try {
-      // Enviar cada invitación individualmente
-      const resultados = { exitosos: [], fallidos: [] };
-      
-      for (const user of selectedUsers) {
-        try {
-          const response = await fetch(invitationEndpoints.inviteMembers(organizacionId), {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              usuario_id: user.id, // ID del usuario a invitar
-              email: user.email,
-              nombre: user.nombre_completo,
-              rol_id: 2, // Emprendedor por defecto
-              invitado_por: null // Se obtiene del token Clerk en el backend
-            })
-          });
+      // Preparar array de miembros para invitar
+      const membersToInvite = selectedUsers.map(user => ({
+        usuario_id: user.id,
+        email: user.email,
+        nombre: user.nombre_completo,
+        rol_id: 5, // ✅ EMPRENDEDOR (role_id correcto)
+        invitado_por: null // Se obtiene del token Clerk en el backend
+      }));
 
-          const result = await response.json();
+      const result = await inviteMembersUseCase(
+        organizacionId,
+        membersToInvite,
+        invitationEndpoints.inviteMembers(organizacionId)
+      );
 
-          if (response.ok) {
-            resultados.exitosos.push({
-              email: user.email,
-              nombre: user.nombre_completo,
-              miembro_id: result.data?.id
-            });
-          } else {
-            // Identificar el tipo de error
-            const esErrorTienda = result.errorType === 'NO_STORE';
-            const esErrorRol = result.error === 'Usuario no es emprendedor';
+      if (result.success) {
+        // Procesar resultados exitosos
+        const invitations = result.invitations || [];
+        const exitosos = invitations.filter(inv => inv.success);
+        const fallidos = invitations.filter(inv => !inv.success);
+        
+        setSuccessResults({
+          exitosos: exitosos.map(inv => inv.nombre || inv.email),
+          fallidos: fallidos.map(inv => {
+            let errorMessage = inv.error || 'Error desconocido';
             
-            resultados.fallidos.push({
-              email: user.email,
-              nombre: user.nombre_completo,
-              razon: result.message || result.error || 'Error desconocido',
-              sinTienda: esErrorTienda,
-              sinRolEmprendedor: esErrorRol
-            });
-          }
-        } catch (error) {
-          resultados.fallidos.push({
-            email: user.email,
-            nombre: user.nombre_completo,
-            razon: 'Error de conexión',
-            sinTienda: false
-          });
-        }
-      }
-
-      // Procesar resultados
-      if (resultados.exitosos.length > 0) {
-        // Si todos fueron exitosos, mostrar éxito y cerrar modal
-        if (resultados.fallidos.length === 0) {
-          
-          // Notificar éxito
-          onSuccess({ 
-            exitosos: resultados.exitosos,
-            fallidos: resultados.fallidos,
-            total: resultados.exitosos.length
-          });
-          
-          handleClose();
-        } else {
-          // Hay errores, guardar resultados exitosos para mostrar después
-          setSuccessResults({
-            exitosos: resultados.exitosos,
-            fallidos: resultados.fallidos,
-            total: resultados.exitosos.length
-          });
-          
-          // Separar usuarios por tipo de error
-          const sinTienda = resultados.fallidos.filter(f => f.sinTienda);
-          const sinRol = resultados.fallidos.filter(f => f.sinRolEmprendedor);
-          const otrosErrores = resultados.fallidos.filter(f => !f.sinTienda && !f.sinRolEmprendedor);
-
-          let mensajeError = '';
-          
-          if (resultados.exitosos.length > 0) {
-            mensajeError += `${resultados.exitosos.length} invitación(es) enviada(s) exitosamente.\n\n`;
-          }
-
-          if (sinRol.length > 0 || sinTienda.length > 0) {
-            const usuariosSinRequisitos = [...sinRol, ...sinTienda];
-            mensajeError += `Los siguientes usuarios no cuentan con una tienda creada:\n`;
-            usuariosSinRequisitos.forEach(f => {
-              mensajeError += `• ${f.nombre} (${f.email})\n`;
-            });
-            mensajeError += '\n';
+            if (inv.errorType === 'NO_STORE') {
+              errorMessage = `${inv.nombre || inv.email}: Esta persona no tiene tienda`;
+            } else if (inv.errorType === 'NOT_ENTREPRENEUR') {
+              errorMessage = `${inv.nombre || inv.email}: No es emprendedor`;
+            } else if (inv.errorType === 'LIMIT_REACHED') {
+              errorMessage = `${inv.nombre || inv.email}: Limite de miembros alcanzado`;
+            } else if (inv.errorType === 'EMAIL_DUPLICATE') {
+              errorMessage = `${inv.nombre || inv.email}: Ya es miembro`;
+            }
             
-            // Deseleccionar usuarios sin requisitos automáticamente
-            const emailsARemover = usuariosSinRequisitos.map(u => u.email);
-            setSelectedUsers(prev => prev.filter(u => !emailsARemover.includes(u.email)));
-          }
+            return {
+              nombre: inv.nombre || inv.email,
+              error: errorMessage
+            };
+          })
+        });
 
-          if (otrosErrores.length > 0) {
-            mensajeError += `❌ Otros errores:\n`;
-            otrosErrores.forEach(f => {
-              mensajeError += `• ${f.nombre}: ${f.razon}\n`;
-            });
-          }
-
-          setErrors({ 
-            general: mensajeError.trim(),
-            hasSuccess: resultados.exitosos.length > 0, // Indicador de que hay éxitos
-            modalError: true // Mostrar como modal grande
+        // Solo notificar éxito si TODOS fueron exitosos (sin fallos)
+        if (exitosos.length > 0 && fallidos.length === 0 && onSuccess) {
+          await onSuccess({
+            total: exitosos.length,
+            exitosos: exitosos.map(inv => inv.nombre || inv.email),
+            fallidos: fallidos
           });
-          
-          // Remover usuarios exitosos de la selección
-          const exitososEmails = resultados.exitosos.map(e => e.email);
-          setSelectedUsers(prev => prev.filter(u => !exitososEmails.includes(u.email)));
         }
       } else {
-        // Ninguno fue exitoso - verificar tipo de error
-        const todosSinTienda = resultados.fallidos.every(f => f.sinTienda);
-        const todosSinRol = resultados.fallidos.every(f => f.sinRolEmprendedor);
-        
-        if ((todosSinTienda || todosSinRol) && resultados.fallidos.length === 1) {
-          // Caso especial: invitación individual con error específico - mostrar modal
-          const usuario = resultados.fallidos[0];
-          
-          setErrors({ 
-            general: `${usuario.nombre} no puede ser invitado porque no cuenta con una tienda creada.`,
-            modalError: true
-          });
-          
-          // Deseleccionar el usuario automáticamente
-          setSelectedUsers(prev => prev.filter(u => u.id !== usuario.id));
-        } else {
-          // Múltiples usuarios o errores mixtos
-          const sinTienda = resultados.fallidos.filter(f => f.sinTienda);
-          const sinRol = resultados.fallidos.filter(f => f.sinRolEmprendedor);
-          const otrosErrores = resultados.fallidos.filter(f => !f.sinTienda && !f.sinRolEmprendedor);
-
-          let mensajeError = '';
-
-          if (sinRol.length > 0 || sinTienda.length > 0) {
-            const usuariosSinRequisitos = [...sinRol, ...sinTienda];
-            mensajeError += `Los siguientes usuarios no cuentan con una tienda creada:\n`;
-            usuariosSinRequisitos.forEach(f => {
-              mensajeError += `• ${f.nombre} (${f.email})\n`;
-            });
-            mensajeError += '\n';
-            
-            // Deseleccionar usuarios sin requisitos automáticamente
-            const emailsARemover = usuariosSinRequisitos.map(u => u.email);
-            setSelectedUsers(prev => prev.filter(u => !emailsARemover.includes(u.email)));
-          }
-
-          if (otrosErrores.length > 0) {
-            mensajeError += `❌ Otros errores:\n`;
-            otrosErrores.forEach(f => {
-              mensajeError += `• ${f.nombre}: ${f.razon}\n`;
-            });
-          }
-
-          setErrors({ 
-            general: mensajeError.trim(),
-            modalError: true // Mostrar como modal grande
-          });
-        }
+        // Error general en la operación
+        setErrors({ 
+          submit: result.error || invitationTexts.errorInviting 
+        });
       }
     } catch (error) {
-      setErrors({ general: error.message || invitationTexts.result.unexpectedError });
+      console.error('Error invitando miembros:', error);
+      setErrors({ 
+        submit: error.message || invitationTexts.errorInviting 
+      });
     } finally {
       setIsLoading(false);
     }
@@ -381,6 +283,52 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
         </div>
 
         <form onSubmit={handleSubmit} className={styles.modalContent}>
+          {/* SECCION: Mostrar resultados de invitaciones */}
+          {successResults ? (
+            <div style={{ padding: '20px', textAlign: 'center' }}>
+              {/* Invitaciones exitosas */}
+              {successResults.exitosos && successResults.exitosos.length > 0 && (
+                <div style={{ marginBottom: '20px' }}>
+                  <h3 style={{ color: '#10b981', marginBottom: '12px', fontSize: '1.1rem', fontWeight: 'bold' }}>
+                    ✓ Invitaciones Exitosas ({successResults.exitosos.length})
+                  </h3>
+                  <div style={{ textAlign: 'left', backgroundColor: '#f0fdf4', padding: '12px', borderRadius: '8px', border: '1px solid #bbf7d0' }}>
+                    <ul style={{ listStyle: 'none', paddingLeft: 0, margin: 0 }}>
+                      {successResults.exitosos.map((nombre, idx) => (
+                        <li key={idx} style={{ padding: '8px', color: '#166534', borderBottom: idx < successResults.exitosos.length - 1 ? '1px solid #bbf7d0' : 'none' }}>
+                          ✓ {nombre}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+              
+              {/* Invitaciones fallidas */}
+              {successResults.fallidos && successResults.fallidos.length > 0 && (
+                <div style={{ marginBottom: '20px' }}>
+                  <h3 style={{ color: '#ef4444', marginBottom: '12px', fontSize: '1.1rem', fontWeight: 'bold' }}>
+                    ✗ Invitaciones Fallidas ({successResults.fallidos.length})
+                  </h3>
+                  <div style={{ textAlign: 'left', backgroundColor: '#fef2f2', padding: '12px', borderRadius: '8px', border: '1px solid #fecaca' }}>
+                    <ul style={{ listStyle: 'none', paddingLeft: 0, margin: 0 }}>
+                      {successResults.fallidos.map((item, idx) => (
+                        <li key={idx} style={{ padding: '12px', borderBottom: idx < successResults.fallidos.length - 1 ? '1px solid #fecaca' : 'none', borderLeft: '4px solid #ef4444', backgroundColor: '#fff7f7', marginBottom: '0' }}>
+                          <div style={{ color: '#991b1b', fontWeight: 'bold', marginBottom: '4px' }}>
+                            ✗ {item.nombre}
+                          </div>
+                          <div style={{ color: '#7f1d1d', fontSize: '0.9rem' }}>
+                            {item.error}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
           {errors.general && (
             <div className={errors.modalError ? styles.errorModal : styles.errorBanner}>
               {errors.modalError && <div className={styles.errorIcon}>⚠️</div>}
@@ -503,6 +451,8 @@ const InviteMemberModal = ({ isOpen, onClose, onSuccess, currentMembersCount = 0
                 : invitationTexts.submitButton(selectedUsers.length)}
             </button>
           </div>
+            </>
+          )}
         </form>
       </div>
     </div>

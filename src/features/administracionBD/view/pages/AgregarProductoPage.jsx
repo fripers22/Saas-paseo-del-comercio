@@ -13,6 +13,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import { useAdminProducts } from '../../viewmodel/useAdminProducts';
 import styles from './AgregarProductoPage.module.css';
 
 const AgregarProductoPage = () => {
@@ -32,7 +33,10 @@ const AgregarProductoPage = () => {
 
   const [imagenes, setImagenes] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
-  const [tiendas, setTiendas] = useState([]);
+  
+  // Hook de viewmodel para gestión de productos
+  const { tiendas, loadingTiendas, submitting, createProduct } = useAdminProducts();
+  const loading = loadingTiendas || submitting;
   
   // Nuevos estados para características y etiquetas
   const [caracteristicas, setCaracteristicas] = useState([]);
@@ -41,7 +45,6 @@ const AgregarProductoPage = () => {
   const [etiquetas, setEtiquetas] = useState([]);
   const [nuevaEtiqueta, setNuevaEtiqueta] = useState({ nombre: '', icono: '', color: '#8b5cf6' });
   
-  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
 
   // Lista predefinida de iconos para etiquetas
@@ -83,22 +86,7 @@ const AgregarProductoPage = () => {
     { id: 'professional', nombre: 'Profesionales' }
   ];
 
-  // Cargar tiendas al montar
-  useEffect(() => {
-    cargarTiendas();
-  }, []);
-
-  const cargarTiendas = async () => {
-    try {
-      const response = await fetch('/api/tiendas');
-      if (response.ok) {
-        const data = await response.json();
-        setTiendas(data.tiendas || []);
-      }
-    } catch (error) {
-      console.error('Error al cargar tiendas:', error);
-    }
-  };
+  // Las tiendas se cargan automáticamente desde useAdminProducts
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -181,56 +169,49 @@ const AgregarProductoPage = () => {
       return;
     }
 
-    setLoading(true);
     setMessage({ type: '', text: '' });
 
-    try {
-      // Crear FormData para enviar archivos
-      const formDataToSend = new FormData();
+    // Crear FormData para enviar archivos
+    const formDataToSend = new FormData();
+    
+    // Agregar datos del producto
+    Object.keys(formData).forEach(key => {
+      formDataToSend.append(key, formData[key]);
+    });
+
+    // Agregar imágenes
+    imagenes.forEach((imagen, index) => {
+      formDataToSend.append(`imagen_${index}`, imagen);
+    });
+    formDataToSend.append('total_imagenes', imagenes.length);
+
+    // Agregar características
+    formDataToSend.append('caracteristicas', JSON.stringify(caracteristicas));
+    
+    // Agregar etiquetas
+    formDataToSend.append('etiquetas', JSON.stringify(etiquetas));
+
+    // Delegar a viewmodel
+    const result = await createProduct(formDataToSend);
+
+    if (result.success) {
+      setMessage({ 
+        type: 'success', 
+        text: `Producto "${formData.nombre}" creado exitosamente con ID: ${result.data.productoId}` 
+      });
       
-      // Agregar datos del producto
-      Object.keys(formData).forEach(key => {
-        formDataToSend.append(key, formData[key]);
+      // Limpiar formulario
+      setFormData({
+        nombre: '',
+        descripcion: '',
+        precio_base: '',
+        cantidad: '',
+        categoria_id: '',
+        tienda_id: '',
+        calificacion_promedio: 0,
+        total_valoracion: 0,
+        estado_producto: 'publicado'
       });
-
-      // Agregar imágenes
-      imagenes.forEach((imagen, index) => {
-        formDataToSend.append(`imagen_${index}`, imagen);
-      });
-      formDataToSend.append('total_imagenes', imagenes.length);
-
-      // Agregar características
-      formDataToSend.append('caracteristicas', JSON.stringify(caracteristicas));
-      
-      // Agregar etiquetas
-      formDataToSend.append('etiquetas', JSON.stringify(etiquetas));
-
-      // Enviar a la API
-      const response = await fetch('/api/admin/productos', {
-        method: 'POST',
-        body: formDataToSend
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setMessage({ 
-          type: 'success', 
-          text: `Producto "${formData.nombre}" creado exitosamente con ID: ${data.productoId}` 
-        });
-        
-        // Limpiar formulario
-        setFormData({
-          nombre: '',
-          descripcion: '',
-          precio_base: '',
-          cantidad: '',
-          categoria_id: '',
-          tienda_id: '',
-          calificacion_promedio: 0,
-          total_valoracion: 0,
-          estado_producto: 'publicado'
-        });
         setImagenes([]);
         setImagePreviews([]);
         setCaracteristicas([]);
@@ -238,28 +219,17 @@ const AgregarProductoPage = () => {
 
         // Scroll al top para ver mensaje
         window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      } else {
-        setMessage({ 
-          type: 'error', 
-          text: data.error || 'Error al crear el producto' 
-        });
-      }
-
-    } catch (error) {
-      console.error('Error:', error);
+    } else {
       setMessage({ 
         type: 'error', 
-        text: 'Error al conectar con el servidor' 
+        text: result.error || 'Error al crear el producto' 
       });
-    } finally {
-      setLoading(false);
     }
   };
 
-  const formatPrice = (value) => {
-    if (!value) return '';
-    return new Intl.NumberFormat('es-CO').format(value);
+  const formatPrice = (price) => {
+    const numericPrice = Number(price) || 0;
+    return numericPrice.toLocaleString('es-CO');
   };
 
   return (

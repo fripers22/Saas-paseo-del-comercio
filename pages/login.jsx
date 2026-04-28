@@ -1,15 +1,32 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SignIn, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/router";
 import { esES } from "@clerk/localizations";
-import Header from "../src/shared/components/Header";
-import { useTheme } from "../src/shared/context/ThemeContext";
+import dynamic from "next/dynamic";
+
+const Header = dynamic(() => import("../src/shared/components/Header"), { ssr: false });
 
 export default function Login() {
   const { isSignedIn, isLoaded } = useUser();
   const router = useRouter();
-  const { isDark } = useTheme();
   const hasRedirected = useRef(false);
+  
+  // Detectar tema sin usar ThemeContext para evitar problemas de SSR
+  const [isDark, setIsDark] = useState(false);
+  
+  useEffect(() => {
+    const checkTheme = () => {
+      const theme = document.documentElement.getAttribute('data-theme');
+      setIsDark(theme === 'dark');
+    };
+    checkTheme();
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     // Solo ejecutar la redirección una vez
@@ -202,8 +219,18 @@ export default function Login() {
   }
 
   .cl-headerSubtitle,
+   33333333333333333333333333333333
   .cl-formField p {
     color: ${isDark ? "#ccc" : "#666"} !important;
+  }
+
+  /* ========== OCULTAR ELEMENTOS DE CLERK ========== */
+  .cl-internal-1fpq5at {
+    display: none !important;
+  }
+
+  .cl-internal-17uj465 {
+    display: none !important;
   }
 
   /* ========== RESPONSIVE ========== */

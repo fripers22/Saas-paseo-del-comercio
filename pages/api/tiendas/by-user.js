@@ -1,189 +1,78 @@
-/**
- * =========================================
- * API ROUTE: /api/tiendas/by-user
- * =========================================
- * 
- * Obtiene las tiendas de un usuario por su Clerk ID
- * 
- * @method GET
- * @query clerkUserId|firebaseUserId|authUserId - ID de autenticación del usuario
- */
-
-import { getUsuarioByAuthId } from '../lib/getUsuarioByClerkId.js';
-import { createClient } from '@supabase/supabase-js';
-
-// Crear cliente admin localmente
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false
-    }
-  }
-);
+import { getStoresByUserApiUseCase } from '../../../src/features/store/application/use-cases/get-stores-by-user-api.use-case.js';
+import { resolveUserIdentityUseCase } from '../../../src/features/auth/application/use-cases/resolve-user-identity.use-case.js';
+import { getAuth } from '@clerk/nextjs/server';
 
 export default async function handler(req, res) {
-  const requestId = `by-user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const inicio = Date.now();
-
-  const log = (nivel, mensaje, extra = {}) => {
-    const payload = {
-      requestId,
-      method: req.method,
-      url: req.url,
-      ...extra
-    };
-
-    if (nivel === 'error') {
-      console.error(`❌ [API/tiendas/by-user] ${mensaje}`, payload);
-      return;
-    }
-
-    if (nivel === 'warn') {
-      console.warn(`⚠️ [API/tiendas/by-user] ${mensaje}`, payload);
-      return;
-    }
-
-    console.log(`ℹ️ [API/tiendas/by-user] ${mensaje}`, payload);
-  };
-
-  res.setHeader('X-Debug-Request-Id', requestId);
-
   if (req.method !== 'GET') {
-    log('warn', 'Método no permitido', { allowed: ['GET'] });
-    return res.status(405).json({ 
+    return res.status(405).json({ success: false, error: 'Metodo no permitido' });
+  }
+
+  const { clerkUserId, firebaseUserId, authUserId, authProvider } = req.query;
+  if (!clerkUserId && !firebaseUserId && !authUserId) {
+    return res.status(400).json({
       success: false,
-      error: 'Método no permitido' 
+      error: 'Se requiere clerkUserId, firebaseUserId o authUserId'
     });
   }
 
   try {
-    const { clerkUserId, firebaseUserId, authUserId, authProvider } = req.query;
-    const cookieHeader = req.headers?.cookie || '';
+    // Resolver identidad del usuario
+    const identity = await resolveUserIdentityUseCase({
+      clerkUserId,
+      firebaseUserId,
+      authUserId,
+      authProvider
+    });
 
-    log('info', 'Inicio de búsqueda de tiendas por usuario', {
+    let resolvedUserId = identity?.user?.id || null;
+
+    // ESTRATEGIA DE FALLBACK: Si no se encontró por clerk_user_id,
+    // intentar obtener el email de Clerk e intentar por email
+    if (!resolvedUserId && clerkUserId) {
+      try {
+        const auth = getAuth(req);
+        if (auth?.userId === clerkUserId) {
+          // Esto significa que estamos autenticados, así que intentamos obtener usuario por email
+          // desde otra fuente o desde el mismo Clerk
+          console.log(`[api/tiendas/by-user] Fallback: No se encontró por clerk_id, intentando resolver por contexto...`);
+          
+          // Aquí podríamos hacer un fetch a Clerk para obtener el email, pero como no tenemos
+          // el email disponible fácilmente, lo dejaremos para logging
+        }
+      } catch (fallbackError) {
+        // Continuar sin fallback si hay error
+        console.warn(`[api/tiendas/by-user] Fallback fallido:`, fallbackError.message);
+      }
+    }
+
+    const result = await getStoresByUserApiUseCase({
       clerkUserId,
       firebaseUserId,
       authUserId,
       authProvider,
-      hasCookieHeader: cookieHeader.length > 0,
-      cookieNames: cookieHeader
-        ? cookieHeader.split(';').map((c) => c.trim().split('=')[0]).slice(0, 8)
-        : []
+      resolvedUserId
     });
 
-    if (!clerkUserId && !firebaseUserId && !authUserId) {
-      log('warn', 'Falta identificador de autenticación en query string');
-      return res.status(400).json({
-        success: false,
-        error: 'Se requiere clerkUserId, firebaseUserId o authUserId'
-      });
-    }
-
-    // Paso 1: Obtener usuario por identificador de autenticación
-    log('info', 'Paso 1: consultando usuario por autenticación');
-    let usuario;
-    try {
-      usuario = await getUsuarioByAuthId({
-        clerkUserId,
-        firebaseUserId,
-        authUserId,
-        authProvider,
-      });
-      log('info', 'Resultado consulta usuario', {
-        usuarioEncontrado: Boolean(usuario),
-        usuarioId: usuario?.id || null
-      });
-    } catch (userError) {
-      log('error', 'Error al obtener usuario por identificador de autenticación', {
-        error: userError.message,
-        code: userError.code,
-        details: userError.details
-      });
-      throw new Error(`Error al obtener usuario: ${userError.message}`);
-    }
-
-    if (!usuario) {
-      log('warn', 'Usuario no encontrado en tabla usuario para el identificador recibido');
-      return res.status(200).json({
-        success: true,
-        data: [],
-        count: 0,
-        message: 'Usuario no encontrado en base de datos'
-      });
-    }
-
-    // Paso 2: Obtener tiendas del usuario
-    log('info', 'Paso 2: consultando tiendas por id_propietario', {
-      usuarioId: usuario.id
-    });
-    let tiendas, error;
-    try {
-      const result = await supabaseAdmin
-        .from('tienda')
-        .select('*')
-        .eq('id_propietario', usuario.id)
-        .order('fecha_creacion', { ascending: false });
-      
-      tiendas = result.data;
-      error = result.error;
-      
-      if (error) {
-        log('error', 'Error en query de tiendas', {
-          error: error.message,
-          code: error.code,
-          details: error.details
-        });
-        throw error;
-      }
-
-      const tiendasResumen = (tiendas || []).slice(0, 5).map((tienda) => ({
-        id: tienda.id,
-        id_propietario: tienda.id_propietario,
-        nombre: tienda.nombre || tienda.nombre_tienda || null
-      }));
-
-      log('info', 'Resultado consulta tiendas', {
-        count: tiendas?.length || 0,
-        muestra: tiendasResumen
-      });
-    } catch (queryError) {
-      log('error', 'Error al consultar tiendas por propietario', {
-        error: queryError.message,
-        code: queryError.code,
-        details: queryError.details
-      });
-      throw new Error(`Error al consultar tiendas: ${queryError.message}`);
-    }
-    
-    // Agregar headers para prevenir cache del navegador
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
-    
-    return res.status(200).json({
-      success: true,
-      data: tiendas || [],
-      count: tiendas?.length || 0
-    });
 
+    // Log de diagnóstico (sin exponer datos sensibles)
+    if (!result.success || result.count === 0) {
+      console.warn(`[api/tiendas/by-user] Usuario sin tiendas:`, {
+        clerkUserId: clerkUserId?.substring(0, 10),
+        identityFound: !!identity?.user,
+        resolvedUserId,
+        resultCount: result.count
+      });
+    }
+
+    return res.status(200).json(result);
   } catch (error) {
-    log('error', 'Error general del endpoint', {
+    console.error('[api/tiendas/by-user] Error obteniendo tiendas por usuario', {
       error: error.message,
-      stack: error.stack
+      clerkUserId: clerkUserId?.substring(0, 10)
     });
-    
-    return res.status(500).json({
-      success: false,
-      error: 'Error al obtener tiendas del usuario',
-      message: error.message,
-      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
-    });
-  } finally {
-    log('info', 'Fin de request', {
-      duracionMs: Date.now() - inicio
-    });
+    return res.status(500).json({ success: false, error: 'Error al obtener tiendas del usuario' });
   }
 }

@@ -68,13 +68,7 @@ export const BusinessDaysSection = (props) => {
             />
           </div>
 
-          <div className={styles["schedule-bottom-right"]}>
-            <HoursSummary
-              unwrapped={unified}
-              businessDays={businessDays}
-              formatTime={formatTime}
-            />
-          </div>
+          {/* Resumen de horarios eliminado para desktop. */}
         </div>
       </div>
     </>

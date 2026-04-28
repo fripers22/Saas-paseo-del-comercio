@@ -174,7 +174,7 @@
 }
 
 .store-name {
-  font-size: 10.9em !important;  /* ⬅️ AQUÍ: Ajusta el tamaño (0.7rem - 1.2rem) */
+  font-size: clamp(0.7rem, 12vw, 1.2rem) !important;
   font-weight: 600;
   color: #c9a227;
   text-transform: uppercase;
@@ -191,6 +191,39 @@
   line-height: 1.4 !important;  /* Espaciado entre líneas */
   word-break: break-word;  /* Romper palabras largas si es necesario */
   max-width: 100%;
+}
+
+/* En responsive, el nombre de tienda va en una sola línea */
+@media (max-width: 1024px), (max-aspect-ratio: 1/1) {
+  .store-name {
+    display: block !important;
+    width: 100%;
+    max-width: 100%;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    -webkit-line-clamp: unset !important;
+    -webkit-box-orient: unset !important;
+    word-break: normal !important;
+    line-height: 1.2 !important;
+    letter-spacing: 1.25px !important;
+  }
+}
+
+/* ===== RESPONSIVE - Móvil pequeño (< 400px) ===== */
+@media (max-width: 399px) {
+  .store-name {
+    font-size: clamp(0.65rem, 10vw, 1rem) !important;
+    letter-spacing: 2px;
+  }
+}
+
+/* ===== RESPONSIVE - Móvil (400px - 480px) ===== */
+@media (min-width: 400px) and (max-width: 479px) {
+  .store-name {
+    font-size: clamp(0.75rem, 11vw, 1.1rem) !important;
+    letter-spacing: 2.5px;
+  }
 }
 
 /* Placeholder cuando no hay logo */

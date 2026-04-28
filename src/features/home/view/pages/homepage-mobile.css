@@ -44,9 +44,11 @@
     max-width: 100vw;
     right: 0;
     min-height: 100dvh;
-    height: auto;
+    height: 100dvh;
     overflow-x: hidden;
-    overflow-y: auto;
+    overflow-y: hidden;
+    display: flex;
+    flex-direction: column;
     /* Variables CSS para zoom origin personalizables */
     --zoom-origin-x: var(--ref-mobile-x, 50%);
     --zoom-origin-y: var(--ref-mobile-y, 50%);
@@ -77,9 +79,9 @@
    ============================================ */
 
 @media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
-  /* Permitir overflow para tarjetas 3D en móvil */
+  /* Mantener scroll consistente en móviles pequeños */
   .hero-fullscreen {
-    overflow: visible !important;
+    overflow-y: hidden;
   }
 }
 

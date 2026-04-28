@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import styles from './MemberCard.module.css';
 import sharedStyles from './shared.module.css';
-import { getStatusBadge, canModifyMember, MEMBER_STATUS, buttons } from '@/shared/data/GestionOrganizacion';
+import { getStatusBadge, canModifyMember, MEMBER_STATUS, buttons } from '@/features/dashboard/viewmodel/dashboard-data.contract';
 
 /**
  * Componente: Tarjeta de Miembro (Vista Móvil)

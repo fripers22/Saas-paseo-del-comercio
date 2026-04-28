@@ -23,6 +23,7 @@ import React, { useEffect, useState } from "react";
 import { useTracking } from '@/shared/hooks/useTracking';
 import { toProxyUrl } from '@/shared/utils/imageProxy';
 import { TrackingBatch } from '@/shared/utils/tracking/TrackingBatch';
+import { useSimpleReviews } from "../../../../viewmodel/useSimpleReviews";
 // CSS importado en _app.jsx
 
 /**
@@ -62,8 +63,22 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
   // Estado para mostrar confirmación cuando se copia el link del producto
   const [copied, setCopied] = useState(false);
 
-  // Estados para reseñas
-  const [reviews, setReviews] = useState([]);
+  // Hook de viewmodel para gestión de reseñas
+  const {
+    reviews,
+    loadingReviews,
+    submittingReview,
+    reviewMessage,
+    loadReviews,
+    submitReview,
+    clearReviewMessage,
+  } = useSimpleReviews();
+
+  const [reviewForm, setReviewForm] = useState({
+    nombre_usuario: "",
+    calificacion: 0,
+    comentario: "",
+  });
 
   // Trackear visualización del producto al abrir el modal
   useEffect(() => {
@@ -73,10 +88,8 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
   }, [isOpen, product?.id, store?.id, trackView]);
 
   // Hacer flush del tracking cuando se cierra el modal
-  // Esto asegura que compartido, click_whatsapp y otras interacciones se envíen
   useEffect(() => {
     if (!isOpen) {
-      // Modal se cerró, enviar tracking pendiente
       const trackingBatch = new TrackingBatch();
       if (trackingBatch && trackingBatch.size() > 0) {
         console.log(`[ProductModal] Modal cerrado, enviando ${trackingBatch.size()} interacciones pendientes...`);
@@ -84,29 +97,18 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
       }
     }
   }, [isOpen]);
-  const [loadingReviews, setLoadingReviews] = useState(false);
-  const [reviewForm, setReviewForm] = useState({
-    nombre_usuario: "",
-    calificacion: 0,
-    comentario: "",
-  });
-  const [submittingReview, setSubmittingReview] = useState(false);
-  const [reviewMessage, setReviewMessage] = useState({ type: "", text: "" });
 
   // Efecto para cerrar modal con tecla Escape y prevenir scroll del body
   useEffect(() => {
-    // Handler que escucha la tecla Escape
     const handleEscape = (e) => {
       if (e.key === "Escape") onClose();
     };
 
-    // Solo agregar listeners si el modal está abierto
     if (isOpen) {
       document.addEventListener("keydown", handleEscape);
-      document.body.style.overflow = "hidden"; // Prevenir scroll de la página
+      document.body.style.overflow = "hidden";
     }
 
-    // Cleanup: remover listeners y restaurar scroll cuando se cierre
     return () => {
       document.removeEventListener("keydown", handleEscape);
       document.body.style.overflow = "unset";
@@ -114,102 +116,64 @@ const ProductModal = ({ product, store, isOpen, onClose }) => {
   }, [isOpen, onClose]);
 
   // Efecto para resetear estado cuando cambia el producto
-  // Vuelve a la primera imagen y limpia el estado de "copiado"
   useEffect(() => {
     setSelectedImage(0);
     setCopied(false);
     setReviewForm({ nombre_usuario: "", calificacion: 0, comentario: "" });
-    setReviewMessage({ type: "", text: "" });
+    clearReviewMessage();
 
     // Cargar reseñas del producto
     if (product?.id) {
-      loadReviews();
+      loadReviews(product.id);
     }
-  }, [product]);
-
-  // Cargar reseñas del producto
-  const loadReviews = async () => {
-    if (!product?.id) return;
-
-    setLoadingReviews(true);
-    try {
-      const response = await fetch(`/api/products/${product.id}/reviews`);
-      if (response.ok) {
-        const data = await response.json();
-        setReviews(data.reviews || []);
-      }
-    } catch (error) {
-      console.error("Error cargando reseñas:", error);
-    } finally {
-      setLoadingReviews(false);
-    }
-  };
+  }, [product, loadReviews, clearReviewMessage]);
 
   // Enviar nueva reseña
   const handleSubmitReview = async (e) => {
     e.preventDefault();
 
     if (!reviewForm.calificacion || reviewForm.calificacion < 1) {
-      setReviewMessage({
-        type: "error",
-        text: "Por favor selecciona una calificación",
-      });
+      clearReviewMessage();
+      setTimeout(() => {
+        setReviewMessage({
+          type: "error",
+          text: "Por favor selecciona una calificación",
+        });
+      }, 10);
       return;
     }
 
     if (reviewForm.comentario.trim().length < 10) {
-      setReviewMessage({
-        type: "error",
-        text: "El comentario debe tener al menos 10 caracteres",
-      });
+      clearReviewMessage();
+      setTimeout(() => {
+        setReviewMessage({
+          type: "error",
+          text: "El comentario debe tener al menos 10 caracteres",
+        });
+      }, 10);
       return;
     }
 
     if (!reviewForm.nombre_usuario.trim()) {
-      setReviewMessage({ type: "error", text: "Por favor ingresa tu nombre" });
+      clearReviewMessage();
+      setTimeout(() => {
+        setReviewMessage({ type: "error", text: "Por favor ingresa tu nombre" });
+      }, 10);
       return;
     }
 
-    setSubmittingReview(true);
-    setReviewMessage({ type: "", text: "" });
+    const result = await submitReview(product.id, reviewForm);
 
-    try {
-      const response = await fetch(`/api/products/${product.id}/reviews`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(reviewForm),
-      });
+    if (result?.success) {
+      setReviewForm({ nombre_usuario: "", calificacion: 0, comentario: "" });
 
-      const data = await response.json();
-
-      if (response.ok) {
-        setReviewMessage({
-          type: "success",
-          text: "¡Reseña publicada exitosamente!",
-        });
-        setReviewForm({ nombre_usuario: "", calificacion: 0, comentario: "" });
-        loadReviews(); // Recargar reseñas
-
-        // Actualizar rating del producto en el modal
-        if (data.stats) {
-          product.rating = data.stats.avgRating;
-          product.reviewCount = data.stats.totalReviews;
-        }
-
-        setTimeout(() => setReviewMessage({ type: "", text: "" }), 3000);
-      } else {
-        setReviewMessage({
-          type: "error",
-          text: data.error || "Error al publicar reseña",
-        });
+      // Actualizar rating del producto en el modal si viene en la respuesta
+      if (result.data?.stats) {
+        product.rating = result.data.stats.avgRating;
+        product.reviewCount = result.data.stats.totalReviews;
       }
-    } catch (error) {
-      setReviewMessage({
-        type: "error",
-        text: "Error al conectar con el servidor",
-      });
-    } finally {
-      setSubmittingReview(false);
+
+      setTimeout(() => clearReviewMessage(), 3000);
     }
   };
 

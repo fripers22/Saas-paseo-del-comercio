@@ -2,12 +2,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Select from 'react-select';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
 import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
-import { 
-  getOrganization, 
-  updateOrganization, 
-  uploadOrganizationLogo, 
-  getOrganizationLogo 
-} from '@/store/data/organizationData';
+import { getOrganizationTypesUseCase, updateOrganizationUseCase, updateOrganizationImagesUseCase } from '../../application/use-cases/organization-operations.use-case';
+import { uploadOrganizationLogoUseCase } from '../../../organization/application/use-cases/upload-organization-logo.use-case';
 import { useTheme } from '@/shared/context/ThemeContext';
 import {
   organizationConfig,
@@ -18,7 +14,7 @@ import {
   validateLogoFile,
   getCharCount,
   mapDatabaseToFormData
-} from '@/shared/data/CrearOrganizacion/organizationFormData';
+} from '@/features/dashboard/viewmodel/dashboard-data.contract';
 import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
 import * as TablerIcons from '@tabler/icons-react';
 import styles from './EditOrganizationModal.module.css';
@@ -268,26 +264,12 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
     const fetchTipos = async () => {
       setLoadingTipos(true);
       try {
-        const response = await fetch('/api/organizaciones/tipos');
+        const result = await getOrganizationTypesUseCase();
         
-        const contentType = response.headers.get('content-type');
-        if (!contentType || !contentType.includes('application/json')) {
-          setTiposOrganizacion([
-            { value: 'fundacion', label: 'Fundación' },
-            { value: 'asociacion', label: 'Asociación' },
-            { value: 'asociasion', label: 'Asociación' },
-            { value: 'cooperativa', label: 'Cooperativa' },
-            { value: 'empresa', label: 'Empresa' },
-            { value: 'comunidad', label: 'Comunidad' },
-            { value: 'otro', label: 'Otro' }
-          ]);
-          return;
-        }
-        
-        if (response.ok) {
-          const result = await response.json();
-          setTiposOrganizacion(result.data || []);
+        if (result.success && result.types) {
+          setTiposOrganizacion(result.types);
         } else {
+          // Fallback con tipos por defecto
           setTiposOrganizacion([
             { value: 'fundacion', label: 'Fundación' },
             { value: 'asociacion', label: 'Asociación' },
@@ -299,10 +281,10 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
           ]);
         }
       } catch (error) {
+        // Fallback en caso de error
         setTiposOrganizacion([
           { value: 'fundacion', label: 'Fundación' },
           { value: 'asociacion', label: 'Asociación' },
-          { value: 'asociasion', label: 'Asociación' },
           { value: 'cooperativa', label: 'Cooperativa' },
           { value: 'empresa', label: 'Empresa' },
           { value: 'comunidad', label: 'Comunidad' },
@@ -434,21 +416,16 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
     try {
       // 1. Actualizar datos de organización
       console.log('[EDIT ORG] Enviando actualización con redes sociales:', formData.organizacion_redes_sociales);
-      const response = await fetch(`/api/organizaciones/${organization.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nombre: formData.nombre.trim(),
-          tipo: formData.tipo.trim(), // Ya viene en formato BD correcto
-          descripcion: formData.descripcion.trim(),
-          organizacion_redes_sociales: formData.organizacion_redes_sociales || null
-        })
+      
+      const result = await updateOrganizationUseCase(organization.id, {
+        nombre: formData.nombre.trim(),
+        tipo: formData.tipo.trim(), // Ya viene en formato BD correcto
+        descripcion: formData.descripcion.trim(),
+        organizacion_redes_sociales: formData.organizacion_redes_sociales || null
       });
 
-      const result = await response.json();
-
       if (!result.success) {
-        throw new Error(result.message || 'Error al actualizar organización');
+        throw new Error(result.error || 'Error al actualizar organización');
       }
 
       touchImageUrlsFromData(organization, result, logoData);
@@ -460,16 +437,14 @@ const EditOrganizationModal = ({ isOpen, onClose, onSuccess, organization, logoD
         logoFormData.append('tipo_imagen', 'logo');
         logoFormData.append('alt', `Logo de ${formData.nombre}`);
 
-        const logoResponse = await fetch(`/api/organizaciones/${organization.id}/imagenes`, {
-          method: 'POST',
-          body: logoFormData
-        });
-
-        const logoResult = await logoResponse.json();
+        const logoResult = await updateOrganizationImagesUseCase(
+          organization.id,
+          logoFormData
+        );
 
         if (!logoResult.success) {
           // No fallar la operación completa, solo advertir
-          throw new Error(logoResult.message || logoResult.error || 'Error al subir logo');
+          throw new Error(logoResult.error || 'Error al subir logo');
         }
 
         touchImageUrlsFromData(logoResult, formData.logo, logoPreview);

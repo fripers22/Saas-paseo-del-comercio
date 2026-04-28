@@ -19,6 +19,8 @@
   z-index: 3000;
   padding: 1rem;
   animation: fadeIn 0.2s ease;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 @keyframes fadeIn {
@@ -37,10 +39,11 @@
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   max-width: 800px;
   width: 100%;
-  max-height: 90vh;
+  max-height: min(90vh, 90dvh);
   display: flex;
   flex-direction: column;
   animation: slideUp 0.3s ease;
+  overflow: hidden;
 }
 
 @keyframes slideUp {
@@ -72,6 +75,53 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  flex-shrink: 0;
+}
+
+/* Ajustes locales para evitar recorte del sistema de guias en este modal */
+.modal-overlay :global(.guide-switch-container) {
+  margin-right: 0;
+  flex-shrink: 0;
+}
+
+.modal-overlay :global(.guide-switch-tooltip) {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.modal-overlay :global(.info-panel) {
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  width: min(300px, calc(100vw - 32px));
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-overlay :global(.info-panel.mobile-inline) {
+  position: static;
+  top: auto;
+  right: auto;
+  left: auto;
+  transform: none;
+  width: 100%;
+  max-height: none;
+  margin: 0 0 12px 0;
+}
+
+.modal-overlay :global(.info-panel::-webkit-scrollbar) {
+  width: 6px;
+}
+
+.modal-overlay :global(.info-panel::-webkit-scrollbar-thumb) {
+  background: #d1d5db;
+  border-radius: 999px;
+}
+
+[data-theme="dark"] .modal-overlay :global(.info-panel::-webkit-scrollbar-thumb) {
+  background: #4b5563;
 }
 
 [data-theme="dark"] .modal-header {
@@ -120,7 +170,8 @@
 
   .modal-container {
     max-width: 100%;
-    max-height: 95vh;
+    height: min(95vh, 95dvh);
+    max-height: min(95vh, 95dvh);
     border-radius: 16px 16px 0 0;
     margin: 0;
   }
@@ -137,6 +188,18 @@
     font-size: 1.75rem;
     padding: 0.5rem;
   }
+
+  .modal-overlay :global(.info-panel) {
+    top: auto;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+    left: 12px;
+    transform: none;
+    width: auto;
+    max-height: 44vh;
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
 }
 
 /* Modal Content */
@@ -144,33 +207,8 @@
   padding: 1.5rem;
   overflow-y: auto;
   flex: 1;
-}
-
-/* Scrollbar personalizado */
-.modal-content::-webkit-scrollbar {
-  width: 8px;
-}
-
-.modal-content::-webkit-scrollbar-track {
-  background: #f3f4f6;
-  border-radius: 4px;
-}
-
-[data-theme="dark"] .modal-content::-webkit-scrollbar-track {
-  background: #2d2d2d;
-}
-
-.modal-content::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 4px;
-}
-
-.modal-content::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
-}
-
-[data-theme="dark"] .modal-content::-webkit-scrollbar-thumb {
-  background: #4b5563;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Scrollbar personalizado */
@@ -268,12 +306,14 @@
 @media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
   .modal-overlay {
     padding: 0;
+    align-items: flex-end;
   }
 
   .modal-container {
     max-width: 100%;
     margin: 0;
-    max-height: 100vh;
+    height: min(100vh, 100dvh);
+    max-height: min(100vh, 100dvh);
     border-radius: 0;
   }
 
@@ -283,9 +323,51 @@
 
   .modal-content {
     padding: 1rem;
+    min-height: 0;
   }
 
   .modal-title {
     font-size: 1.1rem;
+  }
+
+  .modal-header-actions {
+    gap: 8px;
+  }
+
+  .modal-overlay :global(.guide-switch-container) {
+    padding: 4px 6px;
+  }
+
+  .modal-overlay :global(.guide-switch-tooltip) {
+    display: none;
+  }
+
+  .modal-overlay :global(.info-panel) {
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+    left: 12px;
+    transform: none;
+    width: auto;
+    max-height: 44vh;
+  }
+
+  .modal-overlay :global(.info-panel-header h4) {
+    font-size: 16px;
+  }
+
+  .modal-overlay :global(.info-panel-text) {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 480px), (max-aspect-ratio: 1/2.3) {
+  .modal-overlay :global(.info-panel) {
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    max-height: 48vh;
+    padding: 12px 14px;
   }
 }

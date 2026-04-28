@@ -98,7 +98,7 @@ export const ImageUpload = ({
                 <p>Arrastra o haz clic para subir</p>
                 <p className={styles["upload-hint"]}>Recomendado: Cuadrado, mínimo 400x400 px</p>
                 <p className={styles["upload-hint"]} style={{ fontSize: '12px', marginTop: '8px', color: '#9ca3af' }}>
-                  ✅ Formatos: JPG, PNG, WEBP • ✅ Máximo: 5MB
+                  ✅ Formatos: JPG, PNG, WEBP • ✅ Máximo: 2MB
                 </p>
               </>
             )}

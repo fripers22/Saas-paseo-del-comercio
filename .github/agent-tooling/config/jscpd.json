@@ -1,0 +1,26 @@
+{
+  "threshold": 2,
+  "reporters": ["console", "json"],
+  "output": ".github/agent-tooling/reports/jscpd",
+  "ignore": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/coverage/**",
+    "**/artifacts/**",
+    "**/*.test.js",
+    "**/*.test.jsx",
+    "**/*.spec.js",
+    "**/*.spec.jsx",
+    "**/src/store/**",
+    "**/src/shared/data/**",
+    "**/src/features/administracionBD/**",
+    "**/src/features/dashboard/view/components/CreateOrganizationModal.jsx",
+    "**/src/features/dashboard/view/components/EditOrganizationModal.jsx",
+    "**/src/shared/components/Notifications/NotificationBell.jsx",
+    "**/pages/404.jsx",
+    "**/pages/_error.jsx"
+  ],
+  "format": ["javascript", "jsx", "javascriptreact"],
+  "minTokens": 70,
+  "absolute": false
+}

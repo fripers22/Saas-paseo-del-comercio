@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Select from 'react-select';
-import { createOrganization, uploadOrganizationLogo } from '@/store/data/organizationData';
-import { useAuthUser } from '@/shared/data/Login/useAuthUser';
-import { useTheme } from '@/shared/context/ThemeContext';
-import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
+import { createOrganizationUseCase } from '../../../organization/application/use-cases/create-organization.use-case';
+import { uploadOrganizationLogoUseCase } from '../../../organization/application/use-cases/upload-organization-logo.use-case';
 import {
+  useAuthUser,
   initialOrganizationData,
   organizationConfig,
   placeholders,
@@ -14,9 +13,12 @@ import {
   validateOrganizationForm,
   validateLogoFile,
   getCharCount
-} from '@/shared/data/CrearOrganizacion/organizationFormData';
+} from '../../viewmodel/dashboard-data.contract';
+import { useTheme } from '../../../../shared/context/ThemeContext';
+import { touchImageUrlsFromData } from '../../../../shared/utils/imageProxy';
+import { getOrganizationTypesUseCase } from '../../application/use-cases/organization-operations.use-case';
 import PoliciesModal from './PoliciesModal';
-import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
+import ProfessionalModal from '../../../../shared/components/Modal/ProfessionalModal';
 import * as TablerIcons from '@tabler/icons-react';
 import styles from './CreateOrganizationModal.module.css';
 
@@ -42,6 +44,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
   const [activeHint, setActiveHint] = useState(null);
   const [showGuideHint, setShowGuideHint] = useState(false);
   const [isGuideSwitchPulsing, setIsGuideSwitchPulsing] = useState(false);
+  const [isMobileGuides, setIsMobileGuides] = useState(false);
   const guideHintTimeoutRef = useRef(null);
 
   // Funciones para el hint del switch
@@ -204,12 +207,12 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
     );
   };
 
-  const renderInfoPanel = () => {
+  const renderInfoPanel = (isInlineMobile = false) => {
     if (!showGuides || !activeHint || !fieldGuides[activeHint]) return null;
     const guide = fieldGuides[activeHint];
     const panelTitle = fieldGuideTitles[activeHint] || 'Información del campo';
     return (
-      <aside className="info-panel" onClick={(e) => e.stopPropagation()}>
+      <aside className={`info-panel ${isInlineMobile ? 'mobile-inline' : ''}`} onClick={(e) => e.stopPropagation()}>
         <div className="info-panel-header">
           <div>
             <span className="info-panel-label">Guía interactiva</span>
@@ -266,30 +269,29 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
     stopGuideHint();
   }, [stopGuideHint]);
 
+  useEffect(() => {
+    const evaluateMobileGuides = () => {
+      if (typeof window === 'undefined') return;
+      setIsMobileGuides(window.innerWidth <= 768);
+    };
+
+    evaluateMobileGuides();
+    window.addEventListener('resize', evaluateMobileGuides);
+
+    return () => window.removeEventListener('resize', evaluateMobileGuides);
+  }, []);
+
   // Cargar tipos de organización desde la API
   useEffect(() => {
     const fetchTipos = async () => {
       setLoadingTipos(true);
       try {
-        const response = await fetch('/api/organizaciones/tipos');
+        const result = await getOrganizationTypesUseCase();
         
-        const contentType = response.headers.get('content-type');
-        if (!contentType || !contentType.includes('application/json')) {
-          setTiposOrganizacion([
-            { value: 'fundacion', label: 'Fundación' },
-            { value: 'asociacion', label: 'Asociación' },
-            { value: 'cooperativa', label: 'Cooperativa' },
-            { value: 'empresa', label: 'Empresa' },
-            { value: 'comunidad', label: 'Comunidad' },
-            { value: 'otro', label: 'Otro' }
-          ]);
-          return;
-        }
-        
-        if (response.ok) {
-          const result = await response.json();
-          setTiposOrganizacion(result.data || []);
+        if (result.success && result.types) {
+          setTiposOrganizacion(result.types);
         } else {
+          // Fallback con tipos por defecto
           setTiposOrganizacion([
             { value: 'fundacion', label: 'Fundación' },
             { value: 'asociacion', label: 'Asociación' },
@@ -300,6 +302,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
           ]);
         }
       } catch (error) {
+        // Fallback en caso de error
         setTiposOrganizacion([
           { value: 'fundacion', label: 'Fundación' },
           { value: 'asociacion', label: 'Asociación' },
@@ -418,7 +421,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
       }
 
       // Crear organización con el ID del usuario real
-      const newOrg = await createOrganization({
+      const newOrg = await createOrganizationUseCase({
         nombre: formData.nombre,
         tipo: formData.tipo,
         email_anfitrion: formData.email_anfitrion,
@@ -432,7 +435,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
       // Subir logo si hay
       if (formData.logo && logoPreview) {
         try {
-          const logoResult = await uploadOrganizationLogo(newOrg.id, logoPreview, `Logo de ${formData.nombre}`);
+          const logoResult = await uploadOrganizationLogoUseCase(newOrg.id, logoPreview, `Logo de ${formData.nombre}`);
           touchImageUrlsFromData(logoResult, logoPreview);
         } catch (logoError) {
           // No lanzar el error para que la organización se cree de todos modos
@@ -467,7 +470,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
             <h2 className={styles['modal-title']}>
               🏢 Crear Organización
             </h2>
-            <div className="modal-header-actions">
+            <div className={styles['modal-header-actions']}>
               <div className={`guide-switch-container ${isGuideSwitchPulsing ? 'pulse' : ''} ${showGuideHint ? 'hint-visible' : ''}`}>
                 {showGuideHint && (
                   <div className="guide-switch-tooltip">
@@ -496,6 +499,8 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
 
           {/* Content */}
           <form onSubmit={handleContinue} className={styles['modal-content']}>
+            {isMobileGuides && renderInfoPanel(true)}
+
             <div className="info-wrapper">
               {/* Nombre */}
               <div className="global-form-group">
@@ -783,7 +788,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
           </form>
         </div>
         {/* Panel de información fuera del modal */}
-        {renderInfoPanel()}
+        {!isMobileGuides && renderInfoPanel()}
       </div>
 
       {/* Modal de Políticas */}

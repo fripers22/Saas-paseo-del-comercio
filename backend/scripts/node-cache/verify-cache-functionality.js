@@ -5,8 +5,9 @@
  * usando el proxy que genera signed URLs automáticamente
  */
 
-import { supabaseAdmin } from '../../supabase/config/supabase.client.config.js';
 import { getCacheStats, getCache } from '../../cache/imageStorageCache.js';
+import { listActivePlazoletaImageUrls } from '../../node-cache/repositories/plazoleta-image.repository.js';
+import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
 import http from 'http';
 
 const SERVER_PORT = process.env.PORT || 3000;
@@ -115,20 +116,14 @@ async function main() {
   // 2. Obtener imágenes de la BD
   log('⏳', 'Obteniendo URLs de imágenes desde BD...');
   
-  const { data: plazoletas, error } = await supabaseAdmin
-    .from('imagen_plazoleta')
-    .select('url_imagen')
-    .eq('activa', true)
-    .not('url_imagen', 'is', null)
-    .limit(10);
+  const imageUrls = await listActivePlazoletaImageUrls(10);
 
-  if (error || !plazoletas || plazoletas.length === 0) {
+  if (!imageUrls || imageUrls.length === 0) {
     log('✗', 'No se encontraron imágenes en BD');
     process.exit(1);
   }
 
-  const testUrls = plazoletas
-    .map(img => img.url_imagen)
+  const testUrls = imageUrls
     .filter(url => url && ImageStorageService.isValidUrl(url));
 
   log('✓', `Encontradas ${testUrls.length} URLs para probar\n`);

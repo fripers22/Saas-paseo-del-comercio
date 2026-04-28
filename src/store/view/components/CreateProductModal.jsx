@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import Select from 'react-select';
 import { IconTag } from '@tabler/icons-react';
 import { useTheme } from '../../../shared/context/ThemeContext';
-import { useProductForm } from '../../../features/store/view/pages/hooks/useProductForm';
+import { useProductForm } from '../../../features/store/viewmodel/useProductForm';
 import { TagCreator } from '../../../features/store/view/pages/components/TagCreator';
 import SecurityModal from '../../../features/store/view/pages/components/modals/SecurityModal';
 import SuccessModal from '../../../features/store/view/pages/components/modals/SuccessModal';
@@ -22,6 +22,7 @@ import {
 
 export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode = false, initialProduct = null }) {
   const { isDark } = useTheme();
+  const menuPortalTarget = typeof window !== 'undefined' ? document.body : null;
   
   // Estilos personalizados para react-select
   const getSelectStyles = (hasError = false) => ({
@@ -55,6 +56,10 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
       boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
       overflow: 'hidden',
       zIndex: 9999
+    }),
+    menuPortal: (base) => ({
+      ...base,
+      zIndex: 10050
     }),
     menuList: (base) => ({
       ...base,
@@ -150,11 +155,18 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
     addCustomDetail,
     removeCustomDetail,
     handleSubmit,
+    cancelSubmit: cancelSubmitRaw,
     clearForm,
     handleCloseSecurityModal,
     handleClearAndContinue,
     LIMITS
   } = useProductForm(editMode ? initialProduct : null);
+
+  const cancelSubmit = useCallback(() => {
+    if (typeof cancelSubmitRaw === 'function') {
+      cancelSubmitRaw();
+    }
+  }, [cancelSubmitRaw]);
 
   const [activeHint, setActiveHint] = useState(null);
   const [showGuides, setShowGuides] = useState(true);
@@ -162,6 +174,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
   const [showGuideHint, setShowGuideHint] = useState(false);
   const [showImageWarning, setShowImageWarning] = useState(false);
   const [imageWarningMessage, setImageWarningMessage] = useState('');
+  const [isMobileGuides, setIsMobileGuides] = useState(false);
   const guideHintTimeoutRef = useRef(null);
 
   useEffect(() => {
@@ -218,6 +231,18 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
   useEffect(() => () => {
     stopGuideHint();
   }, [stopGuideHint]);
+
+  useEffect(() => {
+    const evaluateMobileGuides = () => {
+      if (typeof window === 'undefined') return;
+      setIsMobileGuides(window.innerWidth <= 768);
+    };
+
+    evaluateMobileGuides();
+    window.addEventListener('resize', evaluateMobileGuides);
+
+    return () => window.removeEventListener('resize', evaluateMobileGuides);
+  }, []);
 
     const fieldGuides = {
       nombre_producto: {
@@ -300,12 +325,12 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
       );
     };
 
-    const renderInfoPanel = () => {
+    const renderInfoPanel = (isInlineMobile = false) => {
       if (!showGuides || !activeHint || !fieldGuides[activeHint]) return null;
       const guide = fieldGuides[activeHint];
       const panelTitle = fieldGuideTitles[activeHint] || 'Información del campo';
       return (
-        <aside className="info-panel" onClick={(e) => e.stopPropagation()}>
+        <aside className={`info-panel ${isInlineMobile ? 'mobile-inline' : ''}`} onClick={(e) => e.stopPropagation()}>
           <div className="info-panel-header">
             <div>
               <span className="info-panel-label">Guía interactiva</span>
@@ -366,6 +391,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === 'Escape' && isOpen) {
+        cancelSubmit();
         clearForm();
         onClose();
       }
@@ -373,7 +399,12 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
     
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose, clearForm]);
+  }, [isOpen, onClose, clearForm, cancelSubmit]);
+
+  const handleModalClose = useCallback(() => {
+    cancelSubmit();
+    onClose();
+  }, [cancelSubmit, onClose]);
 
   // Manejar cuando el producto se crea exitosamente
   useEffect(() => {
@@ -387,10 +418,14 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
 
   // Limpiar formulario cuando el modal se cierra
   useEffect(() => {
+    if (!isOpen) {
+      cancelSubmit();
+    }
+
     if (!isOpen && !editMode) {
       clearForm();
     }
-  }, [isOpen, editMode, clearForm]);
+  }, [isOpen, editMode, clearForm, cancelSubmit]);
 
   if (!isOpen) return null;
 
@@ -403,7 +438,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
           <h2 className="create-product-modal-title">
             {editMode ? 'Editar Producto' : 'Crear Nuevo Producto'}
           </h2>
-          <div className="modal-header-actions">
+          <div className="modal-header-actions create-product-modal-header-actions">
             <div className={`guide-switch-container ${isGuideSwitchPulsing ? 'pulse' : ''} ${showGuideHint ? 'hint-visible' : ''}`}>
               {showGuideHint && (
                 <div className="guide-switch-tooltip">
@@ -421,7 +456,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
               </button>
             </div>
             <button 
-              onClick={onClose} 
+              onClick={handleModalClose} 
               className="create-product-modal-close"
               aria-label="Cerrar modal"
             >
@@ -433,6 +468,8 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
         {/* Contenido del Modal */}
         <div className="create-product-modal-content">
           <form onSubmit={handleSubmit} className="create-product-form">
+            {isMobileGuides && renderInfoPanel(true)}
+
             {/* Información básica */}
             <div className="form-section">
               
@@ -505,12 +542,23 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                           value: selectedOption?.value || '' 
                         } 
                       });
+
+                      if (fieldErrors.categoria) {
+                        setFieldErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.categoria;
+                          return next;
+                        });
+                      }
                     }}
                     options={categoryOptions}
                     placeholder="Seleccionar categoría"
                     styles={getSelectStyles(Boolean(fieldErrors.categoria))}
                     isSearchable
                     isClearable
+                    menuPortalTarget={menuPortalTarget}
+                    menuPosition="fixed"
+                    menuPlacement="auto"
                   />
                   {fieldErrors.categoria && (
                     <small className="error-text">{fieldErrors.categoria}</small>
@@ -534,11 +582,22 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                           value: selectedOption?.value || '' 
                         } 
                       });
+
+                      if (fieldErrors.estado) {
+                        setFieldErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.estado;
+                          return next;
+                        });
+                      }
                     }}
                     options={productStatusOptions.map(status => ({ value: status.value, label: status.label }))}
                     styles={getSelectStyles(Boolean(fieldErrors.estado))}
                     isSearchable
                     isClearable
+                    menuPortalTarget={menuPortalTarget}
+                    menuPosition="fixed"
+                    menuPlacement="auto"
                   />
                   {fieldErrors.estado && (
                     <small className="error-text">{fieldErrors.estado}</small>
@@ -616,7 +675,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
             {/* Imágenes */}
             <div className="form-section">
               
-              <div className="form-group info-wrapper">
+              <div className="form-group info-wrapper product-image-upload-group">
                 <div className="label-with-counter">
                   <div className="form-label-with-info info-floating" style={{ marginBottom: 0 }}>
                     <label htmlFor="images" style={{ margin: 0 }}>Subir Imágenes</label>
@@ -633,15 +692,32 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
                     {imagePreviews.length}/5
                   </span>
                 </div>
-                <input
-                  type="file"
-                  id="images"
-                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                  multiple
-                  onChange={handleImageUpload}
-                  disabled={imagePreviews.length >= 5}
-                  className={fieldErrors.images ? 'input-error' : ''}
-                />
+                <div className="product-image-upload-dropzone">
+                  <input
+                    type="file"
+                    id="images"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    multiple
+                    onChange={handleImageUpload}
+                    disabled={imagePreviews.length >= 5}
+                    className="product-image-upload-input"
+                  />
+                  <div
+                    className={`product-image-upload-box ${fieldErrors.images ? 'has-error' : ''} ${imagePreviews.length >= 5 ? 'is-disabled' : ''}`}
+                    aria-hidden="true"
+                  >
+                    <div className="product-image-upload-content">
+                      <span className="product-image-upload-button">
+                        {imagePreviews.length >= 5 ? 'Máximo alcanzado (5)' : 'Subir Imagen'}
+                      </span>
+                      <span className="product-image-upload-hint">
+                        {imagePreviews.length >= 5
+                          ? 'Ya has subido el máximo de imágenes permitidas'
+                          : 'Formatos: JPG, PNG, WEBP • Máx. 5MB por imagen'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
                 {fieldErrors.images && (
                   <div className="image-validation-error-container">
                     <div className="image-validation-error-content">
@@ -956,6 +1032,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
               <button 
                 type="button" 
                 onClick={() => {
+                  cancelSubmit();
                   clearForm();
                   onClose();
                 }}
@@ -1006,7 +1083,7 @@ export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode
           suggestion={errorSuggestion}
         />
         </div>
-        {renderInfoPanel()}
+        {!isMobileGuides && renderInfoPanel()}
       </div>
     </div>
   );

@@ -35,12 +35,26 @@ Recibe peticiones desde frontend y las pasa al backend de pagos sin mezclar resp
 - `_bridge/access-check.bridge.js`: conecta validación de acceso con backend.
 - `_bridge/health.bridge.js`: conecta endpoint de salud con backend.
 
+## Estado temporal actual
+
+Los endpoints de esta carpeta están en modo mantenimiento temporal y responden `503`.
+Motivo: se detectó corrupción masiva en handlers y adapters del módulo `backend/epayco` (archivos vacíos o reemplazados con contenido ajeno).
+
+Mientras se restaura el backend de pagos, esta capa solo expone respuestas controladas para evitar errores de compilación y rutas rotas en runtime.
+
 ## Flujo simple
 
 1. El frontend llama un endpoint en `pages/api/payments/epayco`.
 2. Ese endpoint pasa la petición al archivo correspondiente en `_bridge`.
 3. El bridge la envía al módulo backend en `backend/epayco`.
 4. El backend aplica reglas de negocio y devuelve la respuesta.
+
+## Restauración pendiente (obligatoria)
+
+- Rehidratar adapters de `backend/epayco/interfaces/http/adapters/nextjs/**`.
+- Rehidratar controladores y use-cases del módulo `backend/epayco`.
+- Reemplazar handlers `503` por thin controllers funcionales por endpoint.
+- Validar con `npm run build` y `npm run arch:scan:phase2` al cierre.
 
 ## Por desarrollar
 

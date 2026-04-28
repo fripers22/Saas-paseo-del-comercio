@@ -86,14 +86,22 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "", isOrganization = fa
   const row1 = plazas.slice(0, plazasPerRow);
   const row2 = plazas.slice(plazasPerRow);
 
-  // Calcular posición relativa de cada card respecto al centro
-  const getCardPosition = (index, currentRowIndex) => {
-    let position = index - currentRowIndex;
-    const rowLength = index < plazasPerRow ? row1.length : row2.length;
+  // Normalizar índice para evitar saltos cuando las filas tienen distinta longitud
+  const normalizeIndex = (index, length) => {
+    if (length <= 0) return 0;
+    return ((index % length) + length) % length;
+  };
 
-    // Ajustar para cards que están fuera del rango visible
-    if (position < -2) position += rowLength;
-    if (position > 2) position -= rowLength;
+  // Calcular posición relativa de cada card respecto al centro
+  const getCardPosition = (index, currentRowIndex, rowLength, maxVisibleOffset) => {
+    const direct = index - currentRowIndex;
+    const wrappedLeft = direct + rowLength;
+    const wrappedRight = direct - rowLength;
+
+    // Elegir siempre la distancia circular más corta para comportamiento simétrico izq/dr
+    let position = direct;
+    if (Math.abs(wrappedLeft) < Math.abs(position)) position = wrappedLeft;
+    if (Math.abs(wrappedRight) < Math.abs(position)) position = wrappedRight;
 
     return position;
   };
@@ -103,74 +111,93 @@ const PlazaGrid = forwardRef(({ plazas = [], className = "", isOrganization = fa
     const absPosition = Math.abs(position);
     const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
 
-    // Escala y posicionamiento diferenciado por desktop/mobile
-    let scale;
-    let translateX;
-    let translateZ;
-    let baseVerticalOffset;
-    let opacity;
+    if (isMobile) {
+      // MOBILE: Sin rotación 3D, solo escala y traslación lineal
+      let scale = 1;
+      let translateX = 0;
+      let opacity = 1;
 
-    if (position === 0) {
-      // Centro: siempre igual
-      scale = 1.15;
-      translateX = 0;
-      translateZ = 40;
-      baseVerticalOffset = 58;
-      opacity = 1;
-    } else if (absPosition === 1) {
-      // ±1: siempre igual
-      scale = 0.88;
-      translateX = position * 110;
-      translateZ = -25;
-      baseVerticalOffset = 48;
-      opacity = 1;
-    } else if (absPosition === 2) {
-      // ±2: más pequeño en desktop, oculto en mobile
-      if (isMobile) {
-        scale = 0.68;
-        translateX = position * 95;
-        translateZ = -70;
-        baseVerticalOffset = 42;
-        opacity = 1;
+      if (position === 0) {
+        scale = 1.1;
+        translateX = 0;
+      } else if (absPosition === 1) {
+        scale = 0.84;
+        // Usar Math.sign para garantizar simetría perfecta
+        translateX = Math.sign(position) * 100;
+      } else if (absPosition === 2) {
+        scale = 0.64;
+        translateX = Math.sign(position) * 90;
       } else {
-        // Desktop: mostrar cardscon escala reducida
+        scale = 0.47;
+        translateX = Math.sign(position) * 86;
+      }
+
+      const translateY = rowIndex === 0 ? -66 : 66;
+
+      return {
+        transform: `translate(-50%, -50%) translateX(${translateX}%) translateY(${translateY}%) scale(${scale})`,
+        opacity,
+        zIndex: 10 - absPosition,
+      };
+    } else {
+      // DESKTOP: Con rotación 3D
+      let scale;
+      let translateX;
+      let translateZ;
+      let baseVerticalOffset;
+      let opacity;
+
+      if (position === 0) {
+        scale = 1.15;
+        translateX = 0;
+        translateZ = 40;
+        baseVerticalOffset = 58;
+        opacity = 1;
+      } else if (absPosition === 1) {
+        scale = 0.88;
+        translateX = position * 110;
+        translateZ = -25;
+        baseVerticalOffset = 48;
+        opacity = 1;
+      } else if (absPosition === 2) {
         scale = 0.55;
         translateX = position * 95;
         translateZ = -110;
         baseVerticalOffset = 35;
         opacity = 1;
+      } else {
+        scale = 0.4;
+        translateX = position * 90;
+        translateZ = -140;
+        baseVerticalOffset = 30;
+        opacity = 1;
       }
-    } else {
-      // Fallback (no debería ocurrir)
-      scale = 0.4;
-      translateX = position * 90;
-      translateZ = -140;
-      baseVerticalOffset = 30;
-      opacity = 1;
+
+      const rotationFactor = 12;
+      const rotateY = position * rotationFactor;
+
+      const translateY = rowIndex === 0 ? -baseVerticalOffset : baseVerticalOffset;
+
+      return {
+        transform: `translate(-50%, -50%) translateX(${translateX}%) translateY(${translateY}%) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+        opacity,
+        zIndex: 10 - absPosition,
+      };
     }
-
-    // RotateY para efecto 3D de rueda (igual en mobile y desktop para consistencia visual)
-    const rotationFactor = 12;
-    const rotateY = position * rotationFactor;
-
-    // TranslateY ajustado: más separación para cards centrales, menos para laterales
-    const translateY =
-      rowIndex === 0 ? -baseVerticalOffset : baseVerticalOffset;
-
-    return {
-      transform: `translate(-50%, -50%) translateX(${translateX}%) translateY(${translateY}%) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
-      opacity,
-      zIndex: 10 - absPosition,
-    };
   };
 
   // Renderizar una fila del carrusel
   const renderRow = (rowPlazas, rowIndex, currentRowIndex) => {
     return rowPlazas.map((plaza, index) => {
-      const position = getCardPosition(index, currentRowIndex);
-      // Mostrar ±2 (5 columnas) tanto en mobile como en desktop para efecto visual consistente
       const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
-      const isVisible = Math.abs(position) <= 2;
+      // Mobile: 3 columnas (±1). Desktop: 5 columnas (±2).
+      const maxVisibleOffset = isMobile ? 1 : 2;
+      // En organizaciones, ambas filas deben desplazarse por la misma columna activa
+      // aunque una fila tenga menos elementos (caso impar).
+      const virtualColumns = isOrganization ? maxColumns : rowPlazas.length;
+      const rowCurrentIndex = normalizeIndex(currentRowIndex, virtualColumns);
+      const position = getCardPosition(index, rowCurrentIndex, virtualColumns, maxVisibleOffset);
+      const isVisible = Math.abs(position) <= maxVisibleOffset;
 
       if (!isVisible) return null;
 

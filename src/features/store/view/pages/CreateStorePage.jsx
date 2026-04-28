@@ -9,12 +9,12 @@ import { useTheme } from '../../../../shared/context/ThemeContext';
 import { useToast } from '../../../../shared/components/Toast';
 
 // Hooks personalizados
-import { useStoreForm } from './hooks/useStoreForm';
-import { useStoreInit } from './hooks/useStoreInit';
-import { useStoreAuth } from './hooks/useStoreAuth';
-import { useStoreValidation } from './hooks/useStoreValidation';
-import { useStoreModals } from './hooks/useStoreModals';
-import { useStoreSubmission } from './hooks/useStoreSubmission';
+import { useStoreForm } from '../../viewmodel/useStoreForm';
+import { useStoreInit } from '../../viewmodel/useStoreInit';
+import { useStoreAuth } from '../../viewmodel/useStoreAuth';
+import { useStoreValidation } from '../../viewmodel/useStoreValidation';
+import { useStoreModals } from '../../viewmodel/useStoreModals';
+import { useStoreSubmission } from '../../viewmodel/useStoreSubmission';
 
 // Components
 import { ThemeToggleButton } from './components/ThemeToggleButton';
@@ -29,7 +29,7 @@ import ErrorModal from './components/modals/ErrorModal';
 import { validateAndFormatWhatsApp } from '../../../../shared/utils/whatsappHelpers';
 
 // Constants
-import { initialStoreData } from '../../../../shared/data/CreateStore/storeData';
+import { initialStoreData } from '../../viewmodel/create-store.contract';
 
 const STORE_FORM_TABS = [
   { id: 'info_tags', label: 'Info y Etiquetas', icon: IconTag },
@@ -54,16 +54,16 @@ const ERROR_FIELD_TAB_MAP = {
   whatsapp: 'contact_social'
 };
 
-export function CreateStorePage({ initialData = null }) {
+export function CreateStorePage({ initialData = null, initialStoreData = null, isEditing = false }) {
   const router = useRouter();
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
   
   // CSS layout fix v2 - Force recompile
   
-  // Detectar modo edición
-  const { edit, storeId } = router.query;
-  const isEditMode = !!(initialData?.storeId && initialData?.storeData);
+  // Detectar modo edición y normalizar alias de props para compatibilidad.
+  const normalizedInitialData = initialData || initialStoreData;
+  const isEditMode = Boolean(isEditing || (normalizedInitialData?.storeId && normalizedInitialData?.storeData));
 
   // ============ Hooks principales ============
   
@@ -82,7 +82,7 @@ export function CreateStorePage({ initialData = null }) {
     handleChange,
     handleSocialMediaChange,
     clearForm
-  } = useStoreInit(initialData, isLoaded, firebaseAuthUserId);
+  } = useStoreInit(normalizedInitialData, isLoaded, firebaseAuthUserId);
   
   // Hook de validación
   const { fieldErrors, setFieldErrors, validateForm, scrollToField } = useStoreValidation(
@@ -102,7 +102,7 @@ export function CreateStorePage({ initialData = null }) {
     authUserId,
     authProvider,
     isEditMode,
-    storeId: initialData?.storeId,
+    storeId: normalizedInitialData?.storeId,
     modals,
     toast,
     navigate
@@ -121,6 +121,7 @@ export function CreateStorePage({ initialData = null }) {
 
   const isLastTab = activeTabIndex === STORE_FORM_TABS.length - 1;
   const isFirstTab = activeTabIndex === 0;
+  const isSubmitDisabled = loading || fileUploadHook.uploading;
 
   // Debug modo edición
   useEffect(() => {
@@ -415,6 +416,12 @@ export function CreateStorePage({ initialData = null }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (fileUploadHook.uploading) {
+      setActiveTab('logo');
+      submission.toast?.warning('Espera a que termine la subida del logo antes de crear la tienda.', 5000);
+      return;
+    }
     
     // Asegurar que la dirección se guarde
     if (storeData.location?.enabled && addressInput.trim()) {
@@ -506,7 +513,9 @@ export function CreateStorePage({ initialData = null }) {
   const desktopTabsLayoutStyle = isDesktopTabs
     ? {
         position: 'relative',
-        display: 'block',
+        display: 'grid',
+        gridTemplateColumns: '86px minmax(0, 1fr)',
+        columnGap: '18px',
         alignItems: 'start'
       }
     : undefined;
@@ -517,8 +526,8 @@ export function CreateStorePage({ initialData = null }) {
         borderRadius: '0',
         border: 'none',
         background: 'transparent',
-        position: 'absolute',
-        left: '-300px',
+        position: 'sticky',
+        left: 'auto',
         top: '8px',
         width: '86px',
         zIndex: 40,
@@ -573,7 +582,8 @@ export function CreateStorePage({ initialData = null }) {
         paddingLeft: '0',
         paddingRight: '0',
         margin: '0',
-        boxSizing: 'border-box'
+        boxSizing: 'border-box',
+        overflow: 'hidden'
       }
     : undefined;
 
@@ -718,10 +728,12 @@ export function CreateStorePage({ initialData = null }) {
                   <button 
                     type={isLastTab ? 'submit' : 'button'}
                     className="btn-primary create-store-tab-nav-btn"
-                    disabled={loading}
+                    disabled={isSubmitDisabled}
                     onClick={!isLastTab ? handleNextTab : undefined}
                   >
-                    {loading
+                    {fileUploadHook.uploading
+                      ? 'Subiendo logo...'
+                      : loading
                       ? (isEditMode ? 'Actualizando...' : 'Creando...')
                       : (isLastTab
                         ? (isEditMode ? 'Actualizar Tienda' : 'Crear Mi Tienda')
@@ -748,12 +760,12 @@ export function CreateStorePage({ initialData = null }) {
               <button 
                 type="submit" 
                 className="btn-primary"
-                disabled={loading || !storeData.name || !storeData.description || !storeData.contactEmail}
+                disabled={isSubmitDisabled || !storeData.name || !storeData.description || !storeData.contactEmail}
               >
-                {loading ? (
+                {isSubmitDisabled ? (
                   <>
                     <span className="spinner"></span>
-                    {isEditMode ? 'Actualizando...' : 'Creando...'}
+                    {fileUploadHook.uploading ? 'Subiendo logo...' : (isEditMode ? 'Actualizando...' : 'Creando...')}
                   </>
                 ) : (
                   <>

@@ -1,50 +1,40 @@
-import React, { useState } from 'react';
-import ProductsSection from './ProductsSection';
-import StatsSectionNew from './StatsSectionNew';
-import SubscriptionSection from './SubscriptionSection';
-import OrganizationSection from './OrganizationSection';
-import StoreInfoSection from './StoreInfoSection';
-import ProductModal from './ProductModal';
-import { registerProductClick } from '../../../../store/data/dynamicStats';
+import React from "react";
+import dynamic from "next/dynamic";
+
+// Importaciones dinámicas para evitar errores de SSR
+const ProductsSection = dynamic(() => import("./ProductsSection"), {
+  ssr: false,
+});
+const StatsSectionNew = dynamic(() => import("./StatsSectionNew"), {
+  ssr: false,
+});
+const SubscriptionSection = dynamic(() => import("./SubscriptionSection"), {
+  ssr: false,
+});
+const OrganizationSection = dynamic(() => import("./OrganizationSection"), {
+  ssr: false,
+});
+const StoreInfoSection = dynamic(() => import("./StoreInfoSection"), {
+  ssr: false,
+});
 
 export default function FunctionalDashboard({ activeSection }) {
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const handleProductClick = (product) => {
-    registerProductClick(product.id);
-    setSelectedProduct(product);
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setSelectedProduct(null);
-    setIsModalOpen(false);
-  };
-
   const renderSection = () => {
     switch (activeSection) {
-      case 'productos':
-        return <ProductsSection onProductClick={handleProductClick} />;
-      case 'estadisticas':
+      case "productos":
+        return <ProductsSection />;
+      case "estadisticas":
         return <StatsSectionNew />;
-      case 'suscripcion':
+      case "suscripcion":
         return <SubscriptionSection />;
-      case 'organizacion':
+      case "organizacion":
         return <OrganizationSection />;
-      case 'informacion':
+      case "informacion":
         return <StoreInfoSection />;
       default:
-        return <ProductsSection onProductClick={handleProductClick} />;
+        return <ProductsSection />;
     }
   };
 
-  return (
-    <div>
-      {renderSection()}
-      {isModalOpen && selectedProduct && (
-        <ProductModal product={selectedProduct} onClose={closeModal} />
-      )}
-    </div>
-  );
+  return <div>{renderSection()}</div>;
 }
