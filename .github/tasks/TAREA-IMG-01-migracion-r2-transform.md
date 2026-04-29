@@ -504,6 +504,32 @@ npm run verify:zero-legacy -- --strict=true
 - Confirmación explícita de que no se persistieron URLs `images.paseodelcomercio.com` en BD.
 - Resultado antes/después de los checks ejecutables.
 
+### Evidencia de cierre
+
+- Estado: PASSED
+- Fecha UTC: 2026-04-29T00:00:00Z
+- Scope ejecutado: `scripts/storage/CloudflareR2/normalize/normalize-legacy-db-urls-to-r2.js`, `scripts/storage/CloudflareR2/verify-legacy/smoke-test-legacy-urls.js`, `scripts/storage/CloudflareR2/verify-integrity/verify-zero-legacy-cleanup.js`
+- Archivos tocados: `scripts/storage/CloudflareR2/normalize/normalize-legacy-db-urls-to-r2.js`, `scripts/storage/CloudflareR2/normalize/README.md`, `.github/tasks/TAREA-IMG-01-migracion-r2-transform.md`
+- Validaciones ejecutadas:
+  - `npm run smoke:legacy-urls -- --limit=20` (antes) -> ok
+  - `node scripts/storage/CloudflareR2/normalize/normalize-legacy-db-urls-to-r2.js` -> ok
+  - `npm run smoke:legacy-urls -- --limit=20` (después) -> ok
+  - `npm run verify:zero-legacy -- --strict=true` -> ok (sin residuos runtime)
+  - `supabase ilike images.paseodelcomercio.com` (url_imagen/url_icono) -> ok
+- Conteo por tabla (actualizadas/faltantes R2): `imagen_productos 20/0`, `imagen_tienda 4/0`, `imagen_plazoleta 33/0`, `imagen_organizacion 0/0`, `imagen_valoracion_producto 0/0`, `contactos_empresa 0/0`, `redes_sociales 0/0`
+- Lógica muerta eliminada:
+  - `ninguna en Sprint 4 (normalización de datos)`
+- Compatibilidad legacy verificada:
+  - `url_imagen/url_icono normalizadas a R2, variantes legacy se mantienen como fallback de lectura`
+  - `buildImageUrl mantiene contrato sin persistir transform en BD`
+- Estado de flujo persistido:
+  - `completed`: `Sprint 4 normalización de URLs legacy en BD`
+  - `pending`: `Sprint 5 a Sprint 9`
+  - `deferredRemoval`: `toProxyUrl e imageProxy.js se mantienen hasta cierre de Sprint 5/9`
+  - `nextAction`: `Ejecutar Sprint 5 (simplificar /api/images/proxy)`
+- Riesgos pendientes:
+  - `ninguno`
+
 ---
 
 ## Sprint 5 — Simplificar proxy endpoint `/api/images/proxy`
@@ -537,6 +563,27 @@ import { getVariantImageCache } from '@/backend/cache/variantImageCache';   // E
 
 **Archivo:** `components/OptimizedImage.jsx` (línea ~25)
 - El import `import { getClientImageCache } from '@/shared/utils/clientImageCache'` puede **mantenerse** — este es caché de cliente (localStorage), no de servidor. No requiere cambios.
+
+### Evidencia de cierre
+
+- Estado: PASSED
+- Fecha UTC: 2026-04-29T00:00:00Z
+- Scope ejecutado: `src/features/legacy-api/infrastructure/repositories/pages-api/images/proxy.js`
+- Archivos tocados: `src/features/legacy-api/infrastructure/repositories/pages-api/images/proxy.js`, `.github/tasks/TAREA-IMG-01-migracion-r2-transform.md`
+- Validaciones ejecutadas:
+  - `npm run dev` -> ok
+  - `Invoke-WebRequest http://localhost:3000/api/images/proxy?url=https%3A%2F%2Fpub-5ac18bb135b54199bf43e5a95bdaf10f.r2.dev%2Fproductos%2F1771271238562-197332698-large.png` -> 200
+- Lógica muerta eliminada:
+  - `caches server-side y variantes removidas del proxy`
+- Compatibilidad legacy verificada:
+  - `passthrough mantiene soporte de ?url= y ?path= sin cambiar el contrato`
+- Estado de flujo persistido:
+  - `completed`: `Sprint 5 proxy thin`
+  - `pending`: `Sprint 6 a Sprint 9`
+  - `deferredRemoval`: `toProxyUrl e imageProxy.js se mantienen hasta cierre de Sprint 9`
+  - `nextAction`: `Ejecutar Sprint 6 (uploads sin variantes)`
+- Riesgos pendientes:
+  - `ninguno`
 
 ---
 
