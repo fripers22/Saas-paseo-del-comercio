@@ -2,7 +2,7 @@
  * Modal de galería de imágenes
  */
 import React from 'react';
-import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { buildImageUrl } from '@/shared/utils/imageTransform';
 
 export function ImageGalleryModal({
   showImageModal,
@@ -84,7 +84,7 @@ export function ImageGalleryModal({
       >
         {/* Imagen */}
         <img
-          src={toProxyUrl(currentImageGallery[currentImageIndex])}
+          src={buildImageUrl(currentImageGallery[currentImageIndex], 'large')}
           alt={`Imagen ${currentImageIndex + 1}`}
           style={{
             maxWidth: '100%',

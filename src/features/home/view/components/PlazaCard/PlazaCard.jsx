@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTheme } from "../../../../../shared/context/ThemeContext";
 import { selectBestImageUrl } from "@/components/OptimizedImage";
-import { toProxyUrl } from "@/shared/utils/imageProxy";
 // CSS importado en _app.jsx
 
 /**

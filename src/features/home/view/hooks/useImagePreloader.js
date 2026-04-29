@@ -145,7 +145,11 @@ export const useImagePreloader = (imageUrls = []) => {
       // Cargar todas en paralelo usando Promise.all
       await Promise.all(imageUrls.map(url => loadWithProgress(url)));
 
-      // Todas cargadas exitosamente
+      // Pequeño delay (100ms) para asegurar que el navegador ha composado
+      // el frame visual después de la decodificación de imágenes
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      // Todas cargadas y visualmente listas
       setImagesLoaded(true);
       setError(null);
       

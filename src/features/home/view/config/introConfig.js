@@ -8,31 +8,74 @@
 // Breakpoint para detectar dispositivo móvil (mismo que HomePage.jsx línea 244)
 export const MOBILE_BREAKPOINT = 768; // px
 
-// Rutas base para las imágenes de introducción
-// NOTA: No incluir "public/" porque Next.js sirve esa carpeta desde la raíz
-// El API endpoint añadirá "public/" internamente al buscar en filesystem
-const IMAGE_BASE_PATH = 'assets/ImagesBackgroundHome/intro';
+// Base canónica de assets para la intro multimedia
+const INTRO_BASE_PATH = 'assets/intro';
+const FALLBACK_BASE_PATH = `${INTRO_BASE_PATH}/images-fallback`;
+
+// Convención de nombres para clip principal por dispositivo
+export const INTRO_NAMING_CONVENTION = {
+  source: 'intro-main-{desktop|mobile}-source.mp4',
+  ultra: 'intro-main-{desktop|mobile}-ultra.mp4',
+  high: 'intro-main-{desktop|mobile}-high.mp4',
+  low: 'intro-main-{desktop|mobile}-low.mp4',
+  poster: 'intro-main-{desktop|mobile}-poster.jpg',
+  desktopFallback: 'intro-scene-XX-desktop.webp',
+  mobileFallback: 'intro-scene-XX-mobile.webp',
+};
+
+// Rutas canónicas para video y pósters (se usarán desde Sprint 2+)
+export const INTRO_VIDEO_ASSETS = {
+  source: {
+    desktop: '/assets/intro/videos/source/intro-main-desktop-source.mp4',
+    mobile: '/assets/intro/videos/source/intro-main-mobile-source.mp4',
+  },
+  ultra: {
+    desktop: '/assets/intro/videos/ultra/intro-main-desktop-ultra.mp4',
+    mobile: '/assets/intro/videos/ultra/intro-main-mobile-ultra.mp4',
+  },
+  high: {
+    desktop: '/assets/intro/videos/high/intro-main-desktop-high.mp4',
+    mobile: '/assets/intro/videos/high/intro-main-mobile-high.mp4',
+  },
+  low: {
+    desktop: '/assets/intro/videos/low/intro-main-desktop-low.mp4',
+    mobile: '/assets/intro/videos/low/intro-main-mobile-low.mp4',
+  },
+  posters: {
+    desktop: '/assets/intro/posters/intro-main-desktop-poster.jpg',
+    mobile: '/assets/intro/posters/intro-main-mobile-poster.jpg',
+  },
+};
+
+export const INTRO_VIDEO_LOADING_CONFIG = {
+  timeouts: {
+    ultra: 4500,
+    high: 2800,
+    low: 2200,
+  },
+};
+
+export const CALENDAR_GIF_PATH = '/assets/intro/animations/calendar.gif';
 
 /**
- * Construye la URL del API endpoint para servir imágenes con cache
+ * Construye URL pública para assets estáticos de Next.js
  * @param {string} relativePath - Ruta relativa de la imagen
- * @returns {string} URL del API endpoint
+ * @returns {string} URL pública del asset
  */
-const getAPIImageUrl = (relativePath) => {
-  return `/api/intro-images?path=${encodeURIComponent(relativePath)}`;
+const getPublicAssetUrl = (relativePath) => {
+  return `/${relativePath}`;
 };
 
 // Rutas específicas para imágenes móviles (portrait 2:3)
-// Se sirven a través del API para aprovechar Node-cache
 export const MOBILE_IMAGES = {
-  dron: getAPIImageUrl(`${IMAGE_BASE_PATH}/mobile/dron.png`),
-  transeunte: getAPIImageUrl(`${IMAGE_BASE_PATH}/mobile/transeunte.png`),
+  dron: getPublicAssetUrl(`${FALLBACK_BASE_PATH}/mobile/intro-scene-01-mobile.webp`),
+  transeunte: getPublicAssetUrl(`${FALLBACK_BASE_PATH}/mobile/intro-scene-02-mobile.webp`),
 };
 
 // Rutas específicas para imágenes desktop (landscape 16:9)
 export const DESKTOP_IMAGES = {
-  dron: getAPIImageUrl(`${IMAGE_BASE_PATH}/desktop/dron.png`),
-  transeunte: getAPIImageUrl(`${IMAGE_BASE_PATH}/desktop/transeunte.png`),
+  dron: getPublicAssetUrl(`${FALLBACK_BASE_PATH}/desktop/intro-scene-01-desktop.webp`),
+  transeunte: getPublicAssetUrl(`${FALLBACK_BASE_PATH}/desktop/intro-scene-02-desktop.webp`),
 };
 
 // Duraciones de animación (en milisegundos)

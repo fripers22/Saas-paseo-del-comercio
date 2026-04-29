@@ -38,6 +38,8 @@ const nextConfig = {
     webpackBuildWorker: true,
     // Otras configuraciones
     optimizeCss: false,
+    // Habilita MCP integrado de Next.js para herramientas compatibles
+    mcpServer: true,
     // Turbopack está activo por defecto en Next.js 16, lo deshabilitamos
   },
 

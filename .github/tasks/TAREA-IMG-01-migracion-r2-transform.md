@@ -221,7 +221,7 @@ export function buildImageSrcSet(imageData) {
   - `no se realizaron cambios de escritura en BD ni migraciones`
 - Estado de flujo persistido:
   - `completed`: `Sprint 1.1 variable de entorno, Sprint 1.2 util buildImageUrl/buildImageSrcSet, Sprint 1.3 dominio transform en next.config`
-  - `pending`: `Sprint 2 a Sprint 8`
+  - `pending`: `Sprint 2 a Sprint 9`
   - `deferredRemoval`: `toProxyUrl, imageProxy y caches server-side se remueven en sprints posteriores segun plan`
   - `nextAction`: `Ejecutar Sprint 2 en components/OptimizedImage.jsx para delegar selectBestImageUrl a buildImageUrl`
 - Riesgos pendientes:
@@ -321,7 +321,7 @@ const src = buildImageUrl(imagen.url, 'medium');
 **`useProductReviews.js`** importa `touchImageUrlsFromData` de imageProxy (línea 12):
 - **ELIMINAR** `import { touchImageUrlsFromData } from '@/shared/utils/imageProxy'`
 
-> Las imágenes de reseñas NO usan variantes: se suben con `ImageStorageService.uploadImage()` (no `uploadImageWithVariants`), y se leen directamente como `url_imagen`. Esto las excluye del Sprint 5 (upload endpoints) pero sí requieren actualizar las dos vistas arriba.
+> Las imágenes de reseñas NO usan variantes: se suben con `ImageStorageService.uploadImage()` (no `uploadImageWithVariants`), y se leen directamente como `url_imagen`. Esto las excluye del Sprint 6 (upload endpoints) pero sí requieren actualizar las dos vistas arriba.
 
 ### Nota sobre formularios administrativos con iconos persistidos
 
@@ -333,7 +333,7 @@ Los dos formularios administrativos siguientes también insertan y actualizan UR
 Cobertura requerida en este plan:
 
 - **Sprint 3:** mantener explícitamente la migración visual de previews y render de iconos existentes en ambas vistas (`toProxyUrl(...)` → `buildImageUrl(...)`).
-- **Sprint 5:** verificar que el flujo de subida usado por ambos formularios sigue funcionando, porque ambos llaman `uploadIconoUseCase()` y este usa `POST /api/imagenes/upload` antes de persistir `urlIcono` en `redes_sociales.url_icono` o `contactos_empresa.url_icono`.
+- **Sprint 6:** verificar que el flujo de subida usado por ambos formularios sigue funcionando, porque ambos llaman `uploadIconoUseCase()` y este usa `POST /api/imagenes/upload` antes de persistir `urlIcono` en `redes_sociales.url_icono` o `contactos_empresa.url_icono`.
 
 Archivos de inserción/edición verificados:
 
@@ -342,13 +342,152 @@ Archivos de inserción/edición verificados:
 
 **Check de salida:** `grep -rn "toProxyUrl" src/` → sin resultados.
 
+### Revalidación MCP frontend (2026-04-25) — SPRINT 3 RESIDUALES COMPLETADO ✅
+
+Ejecución 1 (pre-migración): `npm run verify:image-proxy-flow` detectó 6 residuales de import innecesario:
+
+- `src/features/home/view/components/PlazaCard/PlazaCard.jsx`
+- `src/features/filtro/ProductGrid.jsx`
+- `src/features/filtro/StoresCarousel.jsx`
+- `src/features/category/view/components/StoreCard/StoreCard.jsx`
+- `src/features/category/view/components/StoreShowcase/StoreShowcase.jsx`
+- `src/features/dashboard/view/components/organization/OrganizationHeader.jsx`
+
+Acción ejecutada:
+
+- Remover imports no utilizados de `toProxyUrl` de todos 6 archivos (estos usaban `selectBestImageUrl` que ya delega a `buildImageUrl`).
+- No había llamadas reales a `toProxyUrl()`, solo imports huérfanos.
+
+Ejecución 2 (residual adicional detectado en revisión final):
+
+- `src/features/store/view/pages/StorePage.jsx`
+- `src/features/store/view/pages/components/StoreStand/StoreStand.jsx`
+- `src/features/store/view/pages/components/StoreProducts/StoreProducts.jsx`
+- `src/features/products/view/components/ProductGallery/ProductGallery.jsx`
+
+Acción ejecutada (Ejecución 2):
+
+- Remover imports no utilizados de `toProxyUrl` en 4 archivos adicionales.
+- Se confirmó que eran imports huérfanos y que los componentes ya usan `selectBestImageUrl` (delegando a `buildImageUrl`).
+
+### ⚠️ SPRINT 3 — BLOQUEADO: Validación crítica fallida (2026-04-25)
+
+**Descubrimiento:** El usuario reporta inconsistencia en carga de imágenes post-Sprint-3:
+- Algunas imágenes cargan ✅
+- Otras no cargan ❌
+
+**Raíz del problema:** Sprint 3 removió imports huérfanos de `toProxyUrl`, pero NO validó que **el API devuelva URLs en formato R2**.
+
+**Análisis técnico:**
+- `buildImageUrl()` espera URLs con dominio R2: `img.paseodelcomercio.com` o `*.r2.dev`
+- Si el API devuelve URLs legacy (ej: `usc1.contabostorage.com`), `buildImageUrl()` las retorna sin transformar
+- Esas URLs legacy no están en Cloudflare R2 transform → 404 de imagen
+- **Inconsistencia observada** = mezcla de URLs R2 (cargan) + URLs legacy (no cargan) en la misma respuesta API
+
+**¿Qué debería pasar si Sprint 3 estuviera REALMENTE completo?**
+- Si todos los datos del API fueron migrados a R2 → **TODAS las imágenes deberían cargar** ✅
+- Si aún hay URLs legacy → **NINGUNA debería cargar** (sin fallback) ❌
+- Si hay MEZCLA = **Sprint 3 está incompleto**
+
+**Scope real incompleto:**
+- ✅ Removió 10 imports innecesarios (`toProxyUrl`) en total
+- ❌ **NO validó que el API/BD devuelva SOLO URLs R2** — esto es un bloqueo crítico
+- ❌ **NO migró URLs legacy en la fuente** (BD, API responses, etc.)
+
+### Evidencia de cierre Sprint 3: **FAILED** ❌
+
+- Estado: **BLOCKED**
+- Fecha UTC: 2026-04-25T20:00:00Z
+- Razón: **Inconsistencia en datos de API detectada en validación final**
+- Validaciones fallidas:
+  - User reported: "almost all images don't load" in Home/Filtro/Category/Organization/Dashboard
+  - Root cause: Mixed URLs (R2 + legacy) in API responses
+  - Verification: `buildImageUrl()` devuelve URLs legacy sin transformar → 404 de carga
+- Acción requerida:
+  - Auditar cuáles endpoints del API devuelven URLs legacy
+  - Migrar esas respuestas a formato R2 O activar proxy transform para legacy
+  - Revalidar con script MCP de forma integral (no solo imports)
+- Estado de flujo persistido:
+  - `completed`: Remoción de 10 imports huérfanos
+  - `inProgress`: Validación de datos API (FALLIDA)
+  - `pending`: Normalización de URLs legacy persistidas en BD a URLs públicas R2 válidas
+  - `deferredRemoval`: toProxyUrl y imageProxy.js mantienen en stand-by hasta resolver datos
+  - `nextAction`: **Ejecutar Sprint 4 para normalizar filas legacy en BD hacia URLs públicas R2 y revalidar las vistas**
+- Riesgos pendientes:
+  - **CRÍTICO**: Datos API inconsistentes; Sprint 3 no puede cerrarse hasta validar integridad de fuente
+
 ---
 
-## Sprint 4 — Simplificar proxy endpoint `/api/images/proxy`
+## Sprint 4 — Normalizar URLs legacy persistidas en BD hacia R2
+
+**Objetivo:** Normalizar las referencias persistidas que siguen apuntando a hosts legacy hacia URLs públicas R2 estables, sin persistir URLs de transform y sin cambiar el contrato de `buildImageUrl`.
+
+**Contrato obligatorio de este sprint:**
+- La BD debe quedar apuntando a origen R2 público (`img.paseodelcomercio.com/<key>` o `*.r2.dev/<key>` cuando aplique), no a `images.paseodelcomercio.com`.
+- `buildImageUrl` debe seguir construyendo la URL transform a partir del origen R2; no se debe mover lógica de proxy o fallback legacy a esa utilidad.
+- No hay migración de esquema: solo actualización de filas en columnas persistidas.
+
+### 4.1 — Implementar script de normalización por lotes
+
+**Ruta sugerida:** `scripts/storage/CloudflareR2/normalize/normalize-legacy-db-urls-to-r2.js`
+
+**Responsabilidad mínima:**
+1. Leer por lotes las tablas:
+   - `imagen_productos`
+   - `imagen_tienda`
+   - `imagen_plazoleta`
+   - `imagen_organizacion`
+   - `imagen_valoracion_producto`
+   - `contactos_empresa`
+   - `redes_sociales`
+2. Detectar columnas con host legacy:
+   - `url_imagen`
+   - `url_icono`
+   - `url_large` solo como fallback de rescate si `url_imagen` está vacío
+3. Extraer el `key` con la misma lógica del adapter R2.
+4. Verificar existencia del objeto en R2 antes de actualizar la fila.
+5. Reescribir la fila con la URL pública R2 estable del objeto.
+
+### 4.2 — Reglas de actualización para no afectar transform
+
+- Si `url_imagen` es legacy y el objeto existe en R2 -> actualizar `url_imagen` a URL pública R2.
+- Si `url_imagen` está vacío y `url_large` es legacy y el objeto existe en R2 -> promover a `url_imagen` con URL pública R2.
+- Si `url_icono` es legacy y el objeto existe en R2 -> actualizar `url_icono` a URL pública R2.
+- Si el objeto no existe en R2 -> no tocar la fila; registrar el caso para remediación manual.
+- No escribir parámetros de transform ni signed URLs en BD.
+
+### 4.3 — Validaciones ejecutables
+
+**Antes:**
+```bash
+npm run smoke:legacy-urls -- --limit=20
+```
+
+**Después:**
+```bash
+npm run smoke:legacy-urls -- --limit=20
+npm run verify:zero-legacy -- --strict=true
+```
+
+**Check de salida:**
+- Las filas tocadas dejan de exponer `usc1.contabostorage.com` en `url_imagen` o `url_icono`.
+- Las URLs actualizadas apuntan a origen R2 público, nunca al dominio de transform.
+- Las vistas que dependen de `buildImageUrl` dejan de mezclar imágenes que cargan con imágenes que fallan por host legacy dentro del scope migrado.
+
+### 4.4 — Evidencia obligatoria de cierre
+
+- Conteo por tabla de filas normalizadas.
+- Conteo de filas legacy no actualizadas por ausencia del objeto en R2.
+- Confirmación explícita de que no se persistieron URLs `images.paseodelcomercio.com` en BD.
+- Resultado antes/después de los checks ejecutables.
+
+---
+
+## Sprint 5 — Simplificar proxy endpoint `/api/images/proxy`
 
 **Objetivo:** El proxy ya no necesita lógica de caché de servidor ni variantes. Debe quedar como thin passthrough o eliminarse si ya no tiene llamadas.
 
-### 4.1 — Simplificar `pages/api/images/proxy.js`
+### 5.1 — Simplificar `pages/api/images/proxy.js`
 
 > **Ruta real del archivo** (via legacy-api): `src/features/legacy-api/infrastructure/repositories/pages-api/images/proxy.js`
 
@@ -365,24 +504,24 @@ import { getVariantImageCache } from '@/backend/cache/variantImageCache';   // E
 
 **DEJAR** solo el passthrough básico: recibir `?url=` o `?path=`, hacer fetch, devolver la imagen con los headers apropiados. El límite es 40 líneas reales.
 
-**Alternativamente**, si después del Sprint 3 ya no hay llamadas a `/api/images/proxy` desde el cliente, marcar el endpoint como `@deprecated` y programar su eliminación en Sprint 8.
+**Alternativamente**, si después del Sprint 4 ya no hay llamadas a `/api/images/proxy` desde el cliente, marcar el endpoint como `@deprecated` y programar su eliminación en Sprint 9.
 
 **Check de salida:** El endpoint responde correctamente a `GET /api/images/proxy?url=<url_valida>` sin importar los módulos de caché eliminados.
 
 ---
 
-### 4.2 — Verificar que `clientImageCache` en `OptimizedImage.jsx` sigue funcionando
+### 5.2 — Verificar que `clientImageCache` en `OptimizedImage.jsx` sigue funcionando
 
 **Archivo:** `components/OptimizedImage.jsx` (línea ~25)
 - El import `import { getClientImageCache } from '@/shared/utils/clientImageCache'` puede **mantenerse** — este es caché de cliente (localStorage), no de servidor. No requiere cambios.
 
 ---
 
-## Sprint 5 — Simplificar upload endpoints (dejar de generar variantes)
+## Sprint 6 — Simplificar upload endpoints (dejar de generar variantes)
 
 **Objetivo:** Los endpoints de subida ya no necesitan generar ni guardar url_thumb/url_medium/url_large. Solo guardan `url_imagen` (la original en R2). Las variantes se generan on-demand por Cloudflare.
 
-### 5.1 — `src/features/legacy-api/.../imagenes/upload.js`
+### 6.1 — `src/features/legacy-api/.../imagenes/upload.js`
 
 **ELIMINAR** las líneas que guardan variantes (aprox 121–123):
 ```js
@@ -396,15 +535,15 @@ url_large: variants.large,
 url_imagen: uploadResult.url,
 ```
 
-### 5.2 — `src/features/legacy-api/.../upload/image.js`
+### 6.2 — `src/features/legacy-api/.../upload/image.js`
 
-**Mismo patrón** que 5.1: eliminar asignación de `url_thumb`, `url_medium`, `url_large` en el objeto de inserción/actualización a Supabase (líneas ~121–123).
+**Mismo patrón** que 6.1: eliminar asignación de `url_thumb`, `url_medium`, `url_large` en el objeto de inserción/actualización a Supabase (líneas ~121–123).
 
-### 5.3 — `src/features/legacy-api/.../upload/producto-imagen.js`
+### 6.3 — `src/features/legacy-api/.../upload/producto-imagen.js`
 
 **ELIMINAR** asignación de variantes al objeto de actualización (líneas ~187–189).
 
-### 5.4 — `src/features/legacy-api/.../images/upload-with-variants.js`
+### 6.4 — `src/features/legacy-api/.../images/upload-with-variants.js`
 
 **ELIMINAR** el mapeo de variantes a nombres de campo DB (líneas ~120–123):
 ```js
@@ -417,7 +556,7 @@ url_large: variants.large?.url,
 
 **ACTUALIZAR** el nombre del endpoint de `/api/images/upload-with-variants` a `/api/images/upload` en una tarea futura, o simplemente conservar el nombre por compatibilidad.
 
-### 5.5 — `src/features/legacy-api/.../equipo-marketing/upload-image.js`
+### 6.5 — `src/features/legacy-api/.../equipo-marketing/upload-image.js`
 
 **Mismo patrón**: eliminar guardado de variantes, conservar solo `url_imagen`.
 
@@ -425,11 +564,11 @@ url_large: variants.large?.url,
 
 ---
 
-## Sprint 6 — Eliminar generación de variantes en el adapter de storage
+## Sprint 7 — Eliminar generación de variantes en el adapter de storage
 
 **Objetivo:** `CloudflareR2Adapter.uploadImageWithVariants()` genera 3 copias físicas en R2. Ya no se necesitan. El adapter debe subir solo la imagen original.
 
-### 6.1 — `lib/storage/adapters/CloudflareR2Adapter.js`
+### 7.1 — `lib/storage/adapters/CloudflareR2Adapter.js`
 
 **ELIMINAR** importación (línea ~17):
 ```js
@@ -442,27 +581,27 @@ import { getCachedImage, setCachedImage } from '@/backend/cache/imageStorageCach
 1. Sube la imagen original al bucket R2 bajo la ruta dada
 2. Retorna `{ url: <url_publica_bucket> }` (la URL `img.paseodelcomercio.com/...`)
 
-### 6.2 — `lib/storage/ImageStorageService.js`
+### 7.2 — `lib/storage/ImageStorageService.js`
 
 **ELIMINAR** el método `uploadImageWithVariants()` (línea ~230).
 
 **ACTUALIZAR** todos los call-sites dentro de `ImageStorageService` que llamaban a `adapter.uploadImageWithVariants()` para llamar a `adapter.uploadOriginal()`.
 
-**Check de salida:** `grep -rn "uploadImageWithVariants" lib/` → sin resultados. Los endpoints de upload del Sprint 5 deben funcionar llamando al método simplificado.
+**Check de salida:** `grep -rn "uploadImageWithVariants" lib/` → sin resultados. Los endpoints de upload del Sprint 6 deben funcionar llamando al método simplificado.
 
 ---
 
-## Sprint 7 — Limpiar repositorios que guardan/leen variantes
+## Sprint 8 — Limpiar repositorios que guardan/leen variantes
 
 **Objetivo:** Los repositorios de features deben dejar de propagar campos de variantes.
 
-### 7.1 — `src/features/store/services/imageUploadService.js`
+### 8.1 — `src/features/store/services/imageUploadService.js`
 
 **ELIMINAR** todas las referencias a `url_thumb`, `url_medium`, `url_large` en el payload de respuesta/retorno.
 
 **MANTENER** solo `url_imagen`.
 
-### 7.2 — `src/features/store/viewmodel/useFileUpload.js`
+### 8.2 — `src/features/store/viewmodel/useFileUpload.js`
 
 **ELIMINAR** líneas ~57–59:
 ```js
@@ -473,7 +612,7 @@ url_large: data.url_large,
 
 **MANTENER** solo `url_imagen: data.url_imagen`.
 
-### 7.3 — `src/features/store/viewmodel/useStoreSubmission.js`
+### 8.3 — `src/features/store/viewmodel/useStoreSubmission.js`
 
 **ELIMINAR** del payload (líneas ~146–148):
 ```js
@@ -482,15 +621,15 @@ url_medium: logoData.url_medium,
 url_large: logoData.url_large,
 ```
 
-### 7.4 — `src/features/store/application/services/store-logo-api.service.js`
+### 8.4 — `src/features/store/application/services/store-logo-api.service.js`
 
 **ELIMINAR** referencias a variantes (líneas ~17–19 y ~32–34).
 
-### 7.5 — `src/features/store/application/services/store-api-mapper.service.js`
+### 8.5 — `src/features/store/application/services/store-api-mapper.service.js`
 
 **ELIMINAR** mapeo de variantes (líneas ~10–13). El mapper solo debe pasar `url_imagen`.
 
-### 7.6 — `src/features/organization/application/use-cases/upload-organization-image-api.use-case.js`
+### 8.6 — `src/features/organization/application/use-cases/upload-organization-image-api.use-case.js`
 
 **ELIMINAR** del objeto retornado (líneas ~95–97):
 ```js
@@ -499,7 +638,7 @@ url_medium: result.url_medium,
 url_large: result.url_large,
 ```
 
-### 7.7 — `src/features/organization/infrastructure/repositories/organization-image-api.repository.js`
+### 8.7 — `src/features/organization/infrastructure/repositories/organization-image-api.repository.js`
 
 **ELIMINAR** del objeto de inserción/update (líneas ~108–110):
 ```js
@@ -510,27 +649,27 @@ url_large: data.url_large,
 
 **ELIMINAR** la lógica de borrar variantes al actualizar (líneas ~66–76) — ya no existen rutas de variantes que borrar en R2. Solo borrar la imagen original.
 
-### 7.8 — `src/features/products/application/services/product-api-mapper.service.js`
+### 8.8 — `src/features/products/application/services/product-api-mapper.service.js`
 
 **ELIMINAR** mapeo de variantes (líneas ~13–16).
 
-### 7.9 — `src/features/products/application/use-cases/update-product-api.use-case.js`
+### 8.9 — `src/features/products/application/use-cases/update-product-api.use-case.js`
 
 **ELIMINAR** uso de variantes (líneas ~10–12).
 
-### 7.10 — `src/features/plazoletas/application/use-cases/update-plazoleta-api.use-case.js`
+### 8.10 — `src/features/plazoletas/application/use-cases/update-plazoleta-api.use-case.js`
 
 **ELIMINAR** escritura de variantes (líneas ~35–37).
 
-### 7.11 — `src/features/plazoletas/application/services/plazoleta-api-image.service.js`
+### 8.11 — `src/features/plazoletas/application/services/plazoleta-api-image.service.js`
 
 **ELIMINAR** todas las referencias a `url_thumb`, `url_medium`, `url_large`.
 
-### 7.12 — `src/features/dashboard/viewmodel/useOrganizationData.js`
+### 8.12 — `src/features/dashboard/viewmodel/useOrganizationData.js`
 
 **ELIMINAR** propagación de variantes (líneas ~64–66 y ~148–150).
 
-### 7.13 — `src/shared/data/CreateStore/storeData.js`
+### 8.13 — `src/shared/data/CreateStore/storeData.js`
 
 **ELIMINAR** de `formData.logoData` (líneas ~701–716):
 ```js
@@ -543,11 +682,11 @@ url_large: ...,
 
 ---
 
-## Sprint 8 — Eliminar server-side caches de imágenes + limpieza final
+## Sprint 9 — Eliminar server-side caches de imágenes + limpieza final
 
 **Objetivo:** Los tres módulos de caché de servidor para imágenes ya no tienen consumidores. Eliminarlos.
 
-### 8.1 — Verificar que no quedan importaciones de los caches
+### 9.1 — Verificar que no quedan importaciones de los caches
 
 Antes de eliminar, confirmar con grep:
 ```bash
@@ -556,7 +695,7 @@ grep -rn "imageStorageCache\|variantImageCache\|getCachedImageWithStatus\|getCac
 
 Solo deben aparecer en los repositorios de invalidación de caché (siguiente paso) y en los propios archivos de caché.
 
-### 8.2 — Eliminar llamadas a `invalidateImages` en repositorios de features
+### 9.2 — Eliminar llamadas a `invalidateImages` en repositorios de features
 
 Los cuatro repositorios de cache-invalidación ya no necesitan invalidar el cache de imágenes (que va a desaparecer). Para cada uno:
 
@@ -573,7 +712,7 @@ import { invalidateImages } from '@/backend/cache/imageStorageCache'; // ELIMINA
 
 **ELIMINAR** todas las llamadas a `invalidateImages(...)`.
 
-### 8.3 — Eliminar archivos de caché de imágenes de servidor
+### 9.3 — Eliminar archivos de caché de imágenes de servidor
 
 Una vez confirmado que no tienen importadores:
 
@@ -583,7 +722,7 @@ Una vez confirmado que no tienen importadores:
 
 > ⚠️ Confirmar con grep antes de eliminar. Si algún archivo aún los importa, resolver primero.
 
-### 8.4 — Limpiar `src/shared/utils/imageProxy.js`
+### 9.4 — Limpiar `src/shared/utils/imageProxy.js`
 
 **ELIMINAR** (o vaciar) la constante y lógica de `IMAGE_VERSION_STORAGE_KEY` si ya no se usa.
 
@@ -591,13 +730,13 @@ Si `toProxyUrl` ya no tiene importadores (`grep -rn "toProxyUrl" src/ pages/ com
 
 Si todavía hay algún importador residual, mantener el archivo pero deprecar `toProxyUrl` con un wrapper que llame a `buildImageUrl`.
 
-### 8.5 — Actualizar `src/features/store/infrastructure/repositories/store-read-api.repository.js`
+### 9.5 — Actualizar `src/features/store/infrastructure/repositories/store-read-api.repository.js`
 
 **Archivo:** `src/features/store/infrastructure/repositories/store-read-api.repository.js`
 
 El SELECT actual incluye `url_thumb,url_medium,url_large` (líneas ~3–4). **Mantenerlos** en el SELECT de lectura como fallback pasivo (por si hay filas legacy sin `url_imagen`). No es necesario cambiarlos.
 
-### 8.6 — Verificación final integral
+### 9.6 — Verificación final integral
 
 ```bash
 # No deben quedar importaciones de proxy viejo en vistas
@@ -628,14 +767,15 @@ grep -rn "buildImageUrl" src/ components/ | wc -l
 Sprint 1 (base)
   └─ Sprint 2 (OptimizedImage usa buildImageUrl)
        └─ Sprint 3 (vistas directas con toProxyUrl)
-            └─ Sprint 4 (uploads no generan variantes)
-                 └─ Sprint 5 (adapter no genera copias físicas)
-                      └─ Sprint 6 (repositorios no propagan variantes)
-                           └─ Sprint 7 (eliminar caches servidor)
-                                └─ Sprint 8 (limpieza final y verificación)
+            └─ Sprint 4 (normalizar URLs legacy persistidas en BD hacia R2)
+                 └─ Sprint 5 (simplificar proxy endpoint)
+                      └─ Sprint 6 (uploads no generan variantes)
+                           └─ Sprint 7 (adapter no genera copias físicas)
+                                └─ Sprint 8 (repositorios no propagan variantes)
+                                     └─ Sprint 9 (limpieza final y verificación)
 ```
 
-Los sprints 2 y 3 pueden ejecutarse en paralelo una vez terminado el Sprint 1. Los sprints 4, 5 y 6 pueden ejecutarse en paralelo entre sí una vez terminado el Sprint 3.
+Los sprints 2 y 3 pueden ejecutarse en paralelo una vez terminado el Sprint 1. El Sprint 4 debe cerrarse antes de simplificar proxy y uploads, porque normaliza la fuente persistida sin alterar el contrato de transform. Los sprints 6, 7 y 8 solo deben ampliarse después de cerrar Sprint 4 y revalidar visualización real.
 
 ---
 
@@ -673,7 +813,7 @@ Reglas de uso:
 
 ## Archivos que NO cambian
 
-- Todas las tablas de Supabase (sin migraciones de BD)
+- Todas las tablas de Supabase (sin migraciones de esquema; Sprint 4 sí puede actualizar filas de datos)
 - Campos `url_thumb`, `url_medium`, `url_large` en las tablas (se conservan como fallback de lectura)
 - `src/features/store/infrastructure/repositories/store-read-api.repository.js` — el SELECT puede conservar los campos legacy
 - Worker de Cloudflare R2 Transform (ya deployado y validado)
@@ -687,13 +827,13 @@ Auditoría realizada sobre migraciones SQL, modelos y repositorios. Confirma que
 
 | Tabla | Columnas de imagen | Tipo | Sprint que la cubre |
 |-------|-------------------|------|---------------------|
-| `imagen_productos` | `url_imagen`, `url_thumb`, `url_medium`, `url_large`, `variantes` | imagen + variantes | Sprint 5 (upload), Sprint 7 (repositorios) |
-| `imagen_tienda` | `url_imagen`, `url_thumb`, `url_medium`, `url_large`, `variantes` | imagen + variantes | Sprint 5 (upload), Sprint 7 (repositorios) |
-| `imagen_plazoleta` | `url_imagen`, `url_thumb`, `url_medium`, `url_large`, `variantes` | imagen + variantes | Sprint 5 (upload), Sprint 7 (repositorios) |
-| `imagen_organizacion` | `url_imagen`, `url_thumb`, `url_medium`, `url_large`, `variantes` | imagen + variantes | Sprint 5 (upload), Sprint 7 (repositorios) |
-| `imagen_valoracion_producto` | `url_imagen` | solo original (sin variantes) | Sprint 3 (vistas de reseñas: `ReviewForm.jsx`, `ReviewCard.jsx`) |
-| `contactos_empresa` | `url_icono` | icono persistido (emoji o imagen URL) | Sprint 3 (preview/render en formulario y listado), Sprint 5 (upload via `/api/imagenes/upload`) |
-| `redes_sociales` | `url_icono` | icono persistido (imagen URL) | Sprint 3 (preview/render en formulario y listado), Sprint 5 (upload via `/api/imagenes/upload`) |
+| `imagen_productos` | `url_imagen`, `url_thumb`, `url_medium`, `url_large`, `variantes` | imagen + variantes | Sprint 4 (normalización de datos), Sprint 6 (upload), Sprint 8 (repositorios) |
+| `imagen_tienda` | `url_imagen`, `url_thumb`, `url_medium`, `url_large`, `variantes` | imagen + variantes | Sprint 4 (normalización de datos), Sprint 6 (upload), Sprint 8 (repositorios) |
+| `imagen_plazoleta` | `url_imagen`, `url_thumb`, `url_medium`, `url_large`, `variantes` | imagen + variantes | Sprint 4 (normalización de datos), Sprint 6 (upload), Sprint 8 (repositorios) |
+| `imagen_organizacion` | `url_imagen`, `url_thumb`, `url_medium`, `url_large`, `variantes` | imagen + variantes | Sprint 4 (normalización de datos), Sprint 6 (upload), Sprint 8 (repositorios) |
+| `imagen_valoracion_producto` | `url_imagen` | solo original (sin variantes) | Sprint 3 (vistas de reseñas: `ReviewForm.jsx`, `ReviewCard.jsx`), Sprint 4 (normalización de datos) |
+| `contactos_empresa` | `url_icono` | icono persistido (emoji o imagen URL) | Sprint 3 (preview/render en formulario y listado), Sprint 4 (normalización de datos), Sprint 6 (upload via `/api/imagenes/upload`) |
+| `redes_sociales` | `url_icono` | icono persistido (imagen URL) | Sprint 3 (preview/render en formulario y listado), Sprint 4 (normalización de datos), Sprint 6 (upload via `/api/imagenes/upload`) |
 
 ### Tablas verificadas SIN columnas de imagen directas
 
@@ -713,5 +853,5 @@ Las siguientes tablas de negocio NO almacenan URLs de imagen directamente. Sus i
 
 - `GestionarContactosPage.jsx` permite elegir emoji o subir imagen personalizada; el submit persiste `urlIcono` en `contactos_empresa.url_icono`.
 - `GestionarRedesSocialesPage.jsx` permite subir imagen personalizada; el submit persiste `urlIcono` en `redes_sociales.url_icono`.
-- Ambos formularios usan `uploadIconoUseCase()` que llama a `/api/imagenes/upload`, así que también dependen del Sprint 5 además del Sprint 3.
+- Ambos formularios usan `uploadIconoUseCase()` que llama a `/api/imagenes/upload`, así que también dependen del Sprint 6 además del Sprint 3 y del Sprint 4 si existen iconos legacy persistidos.
 - En `contactos_empresa`, `url_icono` puede ser emoji o URL. Si es emoji no pasa por R2; si es imagen sí entra al flujo de transform/render.

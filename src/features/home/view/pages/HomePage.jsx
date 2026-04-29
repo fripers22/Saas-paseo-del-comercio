@@ -7,7 +7,7 @@
  * con correcciones para móvil y compatibilidad de imágenes
  */
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { useNavigate } from "../../../../lib/navigation";
 import Header from "../../../../shared/components/Header";
 import { useFlexibleTheme } from "../../../../shared/context/useFlexibleTheme";
@@ -37,7 +37,7 @@ import MobileFloorButtons from "../components/FloorNavigation/MobileFloorButtons
 import FloorNavigationBar from "../components/FloorNavigation/FloorNavigationBar";
 import ColombiaBadge from "../components/Badges/ColombiaBadge";
 
-const HomePage = () => {
+const HomePage = ({ showIntro = true, onIntroComplete }) => {
   const navigate = useNavigate();
   const { isDark } = useFlexibleTheme();
   const { user, isLoaded: isUserLoaded } = useUser();
@@ -79,17 +79,6 @@ const HomePage = () => {
   // Usar hooks para viewport y header sync
   useViewportMeta();
   useHeaderHeightSync();
-  const [showIntro, setShowIntro] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    return sessionStorage.getItem('intro_completed') !== 'true';
-  }); // Vista de introducción (solo la primera vez por sesión)
-
-  const handleIntroComplete = () => {
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('intro_completed', 'true');
-    }
-    setShowIntro(false);
-  };
 
   // ✅ Usar context para cargar plazoletas
   const {
@@ -175,7 +164,7 @@ const HomePage = () => {
     <div style={containerStyle} className="hero-fullscreen home-page">
       {/* Vista de introducción - Aparece siempre al cargar */}
       {showIntro && (
-        <IntroductionView onComplete={handleIntroComplete} />
+        <IntroductionView onComplete={onIntroComplete} />
       )}
 
       {/* Modal de bienvenida - Solo aparece después de cerrar la intro */}

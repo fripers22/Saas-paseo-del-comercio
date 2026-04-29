@@ -18,7 +18,6 @@ import Header from "../../../../shared/components/Header";
 import { ProductDetailModal } from "../../../products";
 import useStoreViewModel from "../../viewmodel/useStoreViewModel";
 import { useTracking } from "@/shared/hooks/useTracking";
-import { toProxyUrl } from "@/shared/utils/imageProxy";
 import { selectBestImageUrl } from "@/components/OptimizedImage";
 import { useProductTracking } from "../../../products/viewmodel/useProductTracking";
 // Importar iconos de Tabler para las etiquetas

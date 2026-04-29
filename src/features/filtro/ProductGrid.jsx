@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { toProxyUrl } from '@/shared/utils/imageProxy';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
 
 export default function ProductGrid({ productos, isDark, cargando, error, onProductClick }) {

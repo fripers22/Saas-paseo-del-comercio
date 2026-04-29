@@ -16,6 +16,7 @@
     "qa:responsive-matrix": "node scripts/qa/responsive-matrix.js",
     "images:optimize": "node scripts/optimize-images.cjs",
     "images:fallbacks": "node scripts/generate-fallbacks.cjs",
+    "intro:fallback:optimize": "node scripts/intro/optimize-intro-fallback-images.js",
     "images:migrate": "node scripts/images/migration/migrate-existing-images.js",
     "images:regenerate": "node scripts/images/variants/regenerate-image-variants.js",
     "db:validate": "node backend/supabase/test-models-validation.js",

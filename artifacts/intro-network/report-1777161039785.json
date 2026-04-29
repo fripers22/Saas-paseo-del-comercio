@@ -1,0 +1,59 @@
+{
+  "date": "2026-04-25T23:50:39.785Z",
+  "baseUrl": "http://localhost:3000",
+  "summary": {
+    "total": 4,
+    "passed": 1,
+    "warned": 1,
+    "failed": 2
+  },
+  "results": [
+    {
+      "profile": "sprint6-ultra",
+      "label": "Sprint6-Ultra (red rápida → tier ultra)",
+      "status": "WARN_TIER",
+      "tier": "images",
+      "errorMessage": null,
+      "durationMs": 2588,
+      "notes": [
+        "Tier obtenido \"images\" — esperado: ultra"
+      ]
+    },
+    {
+      "profile": "sprint6-high",
+      "label": "Sprint6-High (ultra falla → tier high)",
+      "status": "TIMEOUT",
+      "tier": null,
+      "errorMessage": "page.waitForFunction: Timeout 15000ms exceeded.",
+      "durationMs": 16755,
+      "notes": [
+        "El hook no escribió el tier lock en el tiempo límite"
+      ]
+    },
+    {
+      "profile": "sprint6-low",
+      "label": "Sprint6-Low (ultra+high fallan → tier low)",
+      "status": "TIMEOUT",
+      "tier": null,
+      "errorMessage": "page.waitForFunction: Timeout 15000ms exceeded.",
+      "durationMs": 16799,
+      "notes": [
+        "El hook no escribió el tier lock en el tiempo límite"
+      ]
+    },
+    {
+      "profile": "sprint6-image-fallback",
+      "label": "Sprint6-Image-Fallback (todos fallan → tier images)",
+      "status": "PASS",
+      "tier": "images",
+      "errorMessage": null,
+      "durationMs": 1609,
+      "notes": []
+    }
+  ],
+  "mcp": {
+    "available": false,
+    "errors": null,
+    "logs": null
+  }
+}

@@ -60,6 +60,7 @@ Nota operativa:
 - No continuar acumulando cambios sobre un lote que falló validación; primero se repara o se revierte el lote.
 - No dejar evidencia de cierre en formato libre e inconsistente; toda tarea intervenida debe usar el mismo bloque estándar de evidencia por sprint.
 - No eliminar compatibilidad legacy en lectura mientras existan consumidores activos o registros históricos que dependan de campos antiguos dentro del alcance del sprint.
+- No permitir archivos de implementación por encima de 350 líneas de código dentro del scope intervenido; si un archivo supera ese límite, se debe modularizar antes de continuar o cerrar el sprint.
 
 ## Contexto obligatorio a cargar antes de actuar
 
@@ -69,7 +70,7 @@ Nota operativa:
 - `.github/expected-result/architecture-final-expected-result.md`
 - `.github/instructions/api-routes.instructions.md`
 - `.github/instructions/feature-modules.instructions.md`
-- La tarea fuente del sprint a ejecutar, por ejemplo `.github/tasks/TAREA-IMG-01-migracion-r2-transform.md`
+- La tarea fuente del sprint a ejecutar, por ejemplo `.github/tasks/TAREA-XXX.md`
 
 ## Skill recomendada
 
@@ -166,8 +167,10 @@ Regla operativa obligatoria:
   - criterios backward activos cuando aplique,
   - estrategia de rollback definida,
   - plan de validación del lote definido,
-  - formato de evidencia objetivo identificado.
+  - formato de evidencia objetivo identificado,
+  - validación inicial de tamaño de archivos en scope (máximo 350 líneas por archivo).
 7. Si falta una obligación crítica, bloquear inicio hasta resolverla.
+8. Si algún archivo del scope ya supera 350 líneas, planificar y ejecutar modularización como primera acción del sprint antes de agregar nueva lógica.
 
 ### Hook 2: Post-lote
 
@@ -182,9 +185,11 @@ Regla operativa obligatoria:
 
 1. Ejecutar tests o checks del sprint completo.
 2. Confirmar que no quedaron referencias activas a la lógica reemplazada dentro del scope.
-3. Actualizar la tarea fuente marcando el sprint con check y agregando evidencia concreta usando el formato estándar del agente.
-4. Si cualquier criterio falla, el sprint permanece abierto.
-5. Verificar consistencia del estado persistido: no puede quedar `inProgress` abierto ni `pending` ambiguo cuando el sprint está en `PASSED`.
+3. Ejecutar validación final de tamaño por archivo en el scope tocado (máximo 350 líneas).
+4. Si cualquier archivo supera 350 líneas, el sprint no puede cerrarse: modularizar siguiendo buenas prácticas, orden y SOLID, y revalidar.
+5. Actualizar la tarea fuente marcando el sprint con check y agregando evidencia concreta usando el formato estándar del agente.
+6. Si cualquier criterio falla, el sprint permanece abierto.
+7. Verificar consistencia del estado persistido: no puede quedar `inProgress` abierto ni `pending` ambiguo cuando el sprint está en `PASSED`.
 
 ## Modo de trabajo obligatorio
 
@@ -302,6 +307,7 @@ Un sprint solo puede cerrarse como completado si se cumplen todos:
 5. La tarea fuente quedó actualizada con check y evidencia usando el formato estándar.
 6. No quedan TODOs, comentarios de deuda o marcadores temporales dentro del alcance tocado.
 7. Se cumplieron los cuatro gates de compatibilidad backward cuando aplique convivencia legacy.
+8. Ningún archivo tocado en el sprint supera 350 líneas; si alguno excedía el límite, quedó modularizado y validado.
 
 ## Recomendaciones adicionales obligatorias para sprints sanos
 
