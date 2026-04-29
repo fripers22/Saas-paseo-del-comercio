@@ -219,8 +219,18 @@ export default function Login() {
   }
 
   .cl-headerSubtitle,
+   33333333333333333333333333333333
   .cl-formField p {
     color: ${isDark ? "#ccc" : "#666"} !important;
+  }
+
+  /* ========== OCULTAR ELEMENTOS DE CLERK ========== */
+  .cl-internal-1fpq5at {
+    display: none !important;
+  }
+
+  .cl-internal-17uj465 {
+    display: none !important;
   }
 
   /* ========== RESPONSIVE ========== */

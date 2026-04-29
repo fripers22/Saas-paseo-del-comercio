@@ -306,7 +306,7 @@ export async function searchUsersForInviteUseCase(searchQuery, organizationId, a
   }
 
   try {
-    const response = await fetch(apiEndpoint || `/api/organizaciones/${organizationId}/search-users?q=${encodeURIComponent(searchQuery)}`);
+    const response = await fetch(apiEndpoint || `/api/usuarios/buscar?query=${encodeURIComponent(searchQuery)}&organizacionId=${organizationId}`);
     
     const result = await response.json();
 
@@ -335,6 +335,7 @@ export async function searchUsersForInviteUseCase(searchQuery, organizationId, a
 
 /**
  * Use Case: Invitar miembros a organización
+ * Hace un POST individual por cada miembro (no array)
  * 
  * @param {string} organizationId - ID de la organización
  * @param {Array} members - Array de miembros a invitar
@@ -350,27 +351,61 @@ export async function inviteMembersUseCase(organizationId, members, apiEndpoint)
   }
 
   try {
-    const response = await fetch(apiEndpoint || `/api/organizaciones/${organizationId}/invite`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ members })
-    });
+    const results = [];
+    const baseEndpoint = apiEndpoint || `/api/organizaciones/${organizationId}/miembros`;
 
-    const result = await response.json();
+    // ✅ Procesar cada miembro de forma INDIVIDUAL
+    for (const member of members) {
+      try {
+        const response = await fetch(baseEndpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            email: member.email,
+            nombre: member.nombre,
+            usuario_id: member.usuario_id,
+            rol_id: member.rol_id,
+            invitado_por: member.invitado_por || null
+          })
+        });
 
-    if (!response.ok) {
-      return {
-        success: false,
-        error: result.error || result.message || 'Error al invitar miembros',
-        status: response.status
-      };
+        const result = await response.json();
+
+        if (response.ok) {
+          results.push({
+            success: true,
+            nombre: member.nombre,
+            email: member.email,
+            usuario_id: member.usuario_id,
+            data: result.data || result
+          });
+        } else {
+          results.push({
+            success: false,
+            nombre: member.nombre,
+            email: member.email,
+            usuario_id: member.usuario_id,
+            error: result.error || result.message || 'Error al invitar',
+            errorType: result.errorType,
+            errorData: result.data
+          });
+        }
+      } catch (memberError) {
+        results.push({
+          success: false,
+          nombre: member.nombre,
+          email: member.email,
+          usuario_id: member.usuario_id,
+          error: memberError.message
+        });
+      }
     }
 
     return {
       success: true,
-      invitations: result.invitations || result.data || []
+      invitations: results
     };
   } catch (error) {
     console.error('❌ Error en inviteMembersUseCase:', error);

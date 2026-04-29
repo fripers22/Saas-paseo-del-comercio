@@ -611,6 +611,112 @@
 [data-theme="dark"] .detail-inline-label label {
   color: #9ca3af;
 }
+
+/* ==============================
+   FIX GUIA INTERACTIVA (ROBUSTO)
+   ============================== */
+
+.create-product-modal-wrapper {
+  width: min(800px, 100%);
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.create-product-modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.create-product-modal-overlay .guide-switch-container {
+  margin-right: 0;
+  flex-shrink: 0;
+}
+
+.create-product-modal-overlay .guide-switch-tooltip {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.create-product-modal-overlay .info-panel {
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  width: min(300px, calc(100vw - 32px));
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  z-index: 10020;
+}
+
+.create-product-modal-content .info-panel.mobile-inline {
+  position: static;
+  top: auto;
+  right: auto;
+  left: auto;
+  transform: none;
+  width: 100%;
+  max-height: none;
+  margin: 0 0 12px 0;
+}
+
+.create-product-modal-overlay .info-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.create-product-modal-overlay .info-panel::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 999px;
+}
+
+[data-theme="dark"] .create-product-modal-overlay .info-panel::-webkit-scrollbar-thumb {
+  background: #4b5563;
+}
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .create-product-modal-header-actions {
+    gap: 8px;
+  }
+
+  .create-product-modal-overlay .guide-switch-tooltip {
+    display: none;
+  }
+
+  .create-product-modal-overlay .info-panel {
+    top: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    right: 10px;
+    left: 10px;
+    transform: none;
+    width: auto;
+    max-height: 44vh;
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+
+  .create-product-modal-overlay .info-panel-header h4 {
+    font-size: 16px;
+  }
+
+  .create-product-modal-overlay .info-panel-text {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 480px), (max-aspect-ratio: 1/2.3) {
+  .create-product-modal-overlay .info-panel {
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    max-height: 48vh;
+    padding: 12px 14px;
+  }
+}
 .form-section-title-row {
   display: flex;
   justify-content: flex-start;

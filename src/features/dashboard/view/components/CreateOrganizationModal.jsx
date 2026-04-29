@@ -44,6 +44,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
   const [activeHint, setActiveHint] = useState(null);
   const [showGuideHint, setShowGuideHint] = useState(false);
   const [isGuideSwitchPulsing, setIsGuideSwitchPulsing] = useState(false);
+  const [isMobileGuides, setIsMobileGuides] = useState(false);
   const guideHintTimeoutRef = useRef(null);
 
   // Funciones para el hint del switch
@@ -206,12 +207,12 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
     );
   };
 
-  const renderInfoPanel = () => {
+  const renderInfoPanel = (isInlineMobile = false) => {
     if (!showGuides || !activeHint || !fieldGuides[activeHint]) return null;
     const guide = fieldGuides[activeHint];
     const panelTitle = fieldGuideTitles[activeHint] || 'Información del campo';
     return (
-      <aside className="info-panel" onClick={(e) => e.stopPropagation()}>
+      <aside className={`info-panel ${isInlineMobile ? 'mobile-inline' : ''}`} onClick={(e) => e.stopPropagation()}>
         <div className="info-panel-header">
           <div>
             <span className="info-panel-label">Guía interactiva</span>
@@ -267,6 +268,18 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
   useEffect(() => () => {
     stopGuideHint();
   }, [stopGuideHint]);
+
+  useEffect(() => {
+    const evaluateMobileGuides = () => {
+      if (typeof window === 'undefined') return;
+      setIsMobileGuides(window.innerWidth <= 768);
+    };
+
+    evaluateMobileGuides();
+    window.addEventListener('resize', evaluateMobileGuides);
+
+    return () => window.removeEventListener('resize', evaluateMobileGuides);
+  }, []);
 
   // Cargar tipos de organización desde la API
   useEffect(() => {
@@ -457,7 +470,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
             <h2 className={styles['modal-title']}>
               🏢 Crear Organización
             </h2>
-            <div className="modal-header-actions">
+            <div className={styles['modal-header-actions']}>
               <div className={`guide-switch-container ${isGuideSwitchPulsing ? 'pulse' : ''} ${showGuideHint ? 'hint-visible' : ''}`}>
                 {showGuideHint && (
                   <div className="guide-switch-tooltip">
@@ -486,6 +499,8 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
 
           {/* Content */}
           <form onSubmit={handleContinue} className={styles['modal-content']}>
+            {isMobileGuides && renderInfoPanel(true)}
+
             <div className="info-wrapper">
               {/* Nombre */}
               <div className="global-form-group">
@@ -773,7 +788,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
           </form>
         </div>
         {/* Panel de información fuera del modal */}
-        {renderInfoPanel()}
+        {!isMobileGuides && renderInfoPanel()}
       </div>
 
       {/* Modal de Políticas */}
