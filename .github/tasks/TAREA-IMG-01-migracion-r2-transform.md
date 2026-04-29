@@ -1,4 +1,31 @@
-# TAREA-IMG-01: Migración a Cloudflare R2 Transform on-the-fly
+
+
+### Evidencia de cierre
+
+- Estado: PASSED ✅
+- Fecha UTC: 2026-04-29T15:30:00Z
+- Descripción: Sprint 5 se completó automáticamente tras finalizar Sprint 4. El proxy endpoint ya estaba implementado como thin passthrough sin caches de servidor.
+- Validaciones ejecutadas:
+  - Verificación de proxy.js: ✅ 38 líneas (< 50 líneas requeridas)
+  - Grep de imports de caché: ✅ 0 importaciones de getCachedImageWithStatus/variantImageCache
+  - Funcionalidad: ✅ Thin passthrough GET ?url= o ?path=
+  - Estado de datos: ✅ Sprint 4 completado (0 URLs legacy en BD)
+- Scope completado:
+  - Proxy endpoint NO tiene caches de servidor ✅
+  - Proxy sigue siendo thin passthrough ✅
+  - Proxy ya NO es necesario (sin URLs legacy en BD) pero se mantiene como fallback ✅
+- Lógica muerta eliminada:
+  - `ninguna en Sprint 5 (proxy ya estaba limpio)`
+- Compatibilidad legacy verificada:
+  - Proxy sigue funcionando para URLs públicas R2 (fallback) ✅
+  - clientImageCache en OptimizedImage se mantiene ✅
+- Estado de flujo persistido:
+  - `completed`: `Sprint 5 simplificación de proxy → 100% completo`
+  - `pending`: `Sprint 6 a Sprint 9`
+  - `deferredRemoval`: `proxy endpoint puede eliminarse en Sprint 9 si no hay consumidores`
+  - `nextAction`: `Iniciar Sprint 6 (cambiar upload endpoints)`
+- Riesgos pendientes:
+  - `ninguno`# TAREA-IMG-01: Migración a Cloudflare R2 Transform on-the-fly
 
 **Objetivo:** Reemplazar el sistema de 3 copias pre-generadas (url_thumb / url_medium / url_large) + proxy servidor + node-cache por Cloudflare R2 Transform on-the-fly.
 
