@@ -272,6 +272,29 @@ function getAllImageUrls(imageData) {
 
 **Check de salida:** `grep -n "toProxyUrl" components/OptimizedImage.jsx` → sin resultados.
 
+### Evidencia de cierre
+
+- Estado: PASSED
+- Fecha UTC: 2026-04-28T00:00:00Z
+- Scope ejecutado: `components/OptimizedImage.jsx`
+- Archivos tocados: `components/OptimizedImage.jsx`, `.github/tasks/TAREA-IMG-01-migracion-r2-transform.md`
+- Validaciones ejecutadas:
+  - `Select-String -Path "components/OptimizedImage.jsx" -Pattern "buildImageUrl, buildImageSrcSet|function selectBestImageUrl|return buildImageUrl\(|function getAllImageUrls|const set = buildImageSrcSet"` -> ok
+  - `npm run build` -> ok
+- Logica muerta eliminada:
+  - `uso directo de toProxyUrl en selectBestImageUrl de OptimizedImage removido`
+  - `getAllImageUrls delega en buildImageSrcSet sin dependencias de imageProxy`
+- Compatibilidad legacy verificada:
+  - `el contrato publico de selectBestImageUrl se mantiene para consumidores existentes`
+  - `buildImageUrl conserva fallback de lectura para url_large/url_medium/url_thumb`
+- Estado de flujo persistido:
+  - `completed`: `Sprint 1, Sprint 2`
+  - `pending`: `Sprint 3 a Sprint 9`
+  - `deferredRemoval`: `imageProxy.js y endpoint proxy se mantienen hasta completar Sprint 3/4/5`
+  - `nextAction`: `Revalidar y cerrar Sprint 3 tras resolver normalizacion de URLs legacy definida en Sprint 4`
+- Riesgos pendientes:
+  - `Sprint 3 permanece bloqueado por mezcla de URLs legacy en datos persistidos`
+
 ---
 
 ## Sprint 3 — Migrar vistas con `toProxyUrl` directo
