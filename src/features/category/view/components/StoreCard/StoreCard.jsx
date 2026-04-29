@@ -1,5 +1,4 @@
 import { useNavigate } from '../../../../../lib/navigation';
-import { toProxyUrl } from '@/shared/utils/imageProxy';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
 // CSS importado en _app.jsx
 

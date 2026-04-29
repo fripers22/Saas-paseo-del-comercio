@@ -2,7 +2,7 @@
 import { useContactosEmpresa } from '../../context/ContactosEmpresaContext';
 import { useRedesSociales } from '../../context/RedesSocialesContext';
 import { renderSocialIcon } from '../../data/RedesSociales/socialData';
-import { toProxyUrl } from '../../utils/imageProxy';
+import { buildImageUrl } from '../../utils/imageTransform';
 import { useEffect } from 'react';
 
 export function Footer() {
@@ -40,7 +40,7 @@ export function Footer() {
                 <span className="footer-icon">
                   {isImageUrl(contactoUrlIconoStr) ? (
                     <img 
-                      src={toProxyUrl(contactoUrlIconoStr)} 
+                      src={buildImageUrl(contactoUrlIconoStr, 'medium')} 
                       alt={contacto.nombre}
                       style={{ width: '24px', height: '24px', objectFit: 'contain' }}
                     />
@@ -80,7 +80,7 @@ export function Footer() {
                 >
                   {iconoPersonalizado ? (
                     <img 
-                      src={toProxyUrl(urlIconoStr)} 
+                      src={buildImageUrl(urlIconoStr, 'medium')} 
                       alt={redSocial.nombre}
                       style={{ width: '24px', height: '24px', objectFit: 'contain' }}
                     />

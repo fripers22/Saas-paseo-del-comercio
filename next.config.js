@@ -44,6 +44,8 @@ const nextConfig = {
     webpackBuildWorker: true,
     // Otras configuraciones
     optimizeCss: false,
+    // Habilita MCP integrado de Next.js para herramientas compatibles
+    mcpServer: true,
     // Turbopack está activo por defecto en Next.js 16, lo deshabilitamos
   },
 
@@ -66,6 +68,12 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "pub-5ac18bb135b54199bf43e5a95bdaf10f.r2.dev",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "images.paseodelcomercio.com",
         port: "",
         pathname: "/**",
       },

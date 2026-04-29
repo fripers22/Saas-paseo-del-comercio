@@ -4,7 +4,7 @@
  * Muestra tiendas con fachada de centro comercial realista.
  * El banner superior es adaptativo según la tienda.
  * Usa imagen PNG con transparencia para integración perfecta.
- * Incluye proxy automático para imágenes remotas.
+ * Usa el flujo centralizado de transformación de imágenes.
  * 
  * @param {Object} props
  * @param {Array} props.stores - Array de tiendas a mostrar
@@ -13,7 +13,6 @@
 
 import { useRouter } from 'next/router';
 import { useState, useEffect, useRef } from 'react';
-import { toProxyUrl } from '@/shared/utils/imageProxy';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
 import styles from './StoreShowcase.module.css';
 

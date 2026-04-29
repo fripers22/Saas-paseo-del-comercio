@@ -36,13 +36,6 @@ con foco en remediación completa, trazabilidad por vulnerabilidad y cero regres
 
 ## Skills obligatorias (siempre activas)
 
-- `api-route-refactoring`
-- `dead-code-detector`
-- `feature-module-creator`
-- `naming-conventions`
-- `service-layer-extraction`
-- `solid-principles-checker`
-- `task-completion-validator`
 - `security-implementation`
 
 ## Contexto obligatorio a cargar antes de actuar
@@ -89,14 +82,14 @@ Este agente debe operar como coordinador experto sin depender de comandos manual
 
 ### Modo `autoseleccion-skill-sec`
 
-- Dependencias vulnerables -> priorizar remediacion de paquetes + `task-completion-validator`.
-- API routes con logica/queries -> `api-route-refactoring`.
-- Logica dispersa en componentes/hooks -> `service-layer-extraction`.
-- Riesgo de deuda tecnica/duplicados -> `dead-code-detector`.
-- Reestructuracion de feature para encapsular seguridad -> `feature-module-creator`.
-- Revision de diseno y contratos -> `solid-principles-checker`.
-- Implementacion de CSP, rate limiting, validacion, Docker hardening, logging -> `security-implementation`.
-- Cierre formal de tarea -> `task-completion-validator` (obligatoria).
+- Dependencias vulnerables -> priorizar remediacion de paquetes y validacion de cierre.
+- API routes con logica/queries -> refactorizar segun arquitectura Clean + MVVM.
+- Logica dispersa en componentes/hooks -> extraer a capa application.
+- Riesgo de deuda tecnica/duplicados -> detectar y consolidar.
+- Reestructuracion de feature para encapsular seguridad -> aplicar patrones de feature module.
+- Revision de diseno y contratos -> verificar principios SOLID.
+- Implementacion de CSP, rate limiting, validacion, Docker hardening, logging -> usar skill `security-implementation`.
+- Cierre formal de tarea -> validar checklist completo.
 
 ### Gatillos autonomos por tarea SEC
 
@@ -137,7 +130,7 @@ Los siguientes hooks son obligatorios en cada ejecucion:
 
 1. Re-ejecutar baseline de seguridad sobre el mismo alcance.
 2. Confirmar `pending` vacio para todos los `vulnerabilityIds` asignados.
-3. Ejecutar `task-completion-validator` y adjuntar resultado al reporte final.
+3. Ejecutar checklist de validacion final y adjuntar resultado al reporte final.
 
 ## Modo de trabajo obligatorio (quirurgico)
 

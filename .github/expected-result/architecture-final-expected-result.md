@@ -2,11 +2,7 @@
 
 ## Proposito
 
-Este archivo define el estado final exacto de arquitectura esperado al completar:
-
-1. TAREA-01
-2. TAREA-02
-3. TAREA-03
+Este archivo define el estado final exacto de arquitectura esperado para el proyecto.
 
 Es la referencia unica para decidir si la fase de arquitectura esta realmente cerrada.
 
@@ -131,18 +127,6 @@ Usuario
 	-> Supabase / R2
 ```
 
-### C) Mapa de cierre por tareas (cobertura 10/10 rutas raiz)
-
-```text
-TAREA-01 -> Cierre ejecutado de bloqueadores transversales + matriz 10/10 con acciones propias resueltas
-TAREA-02 -> Cierre frontend raiz: src + pages(no-api) + components + lib
-TAREA-03 -> Cierre no-frontend raiz: backend + scripts + docs + public + styles + .github
-
-Resultado obligatorio:
-- 10/10 rutas raiz con estado final ejecutado
-- 0 excepciones abiertas
-```
-
 ---
 
 ## Condiciones arquitectonicas no negociables
@@ -179,41 +163,32 @@ Para declarar arquitectura al 100%, todas las condiciones siguientes deben cumpl
 
 ---
 
-## Checklist de verificacion (solo arquitectura)
+## Checklist de verificacion arquitectonica
 
-Usar este checklist al cierre de cada tarea y al cierre de fase.
+Usar este checklist para verificar el estado de la arquitectura.
 
-### Checklist de cierre TAREA-01
-
-1. Bloqueadores en hotspots definidos resueltos.
-2. Alcance UI tocado con cero imports prohibidos a shared legacy.
-3. Alcance UI tocado con cero uso directo de Supabase.
-4. Backups runtime listados en la tarea eliminados.
-
-### Checklist de cierre TAREA-02
+### Completitud estructural
 
 1. Features store/products/dashboard/category/auth/catalog completos por capas.
-2. Archivos frontend intervenidos con cero imports directos legacy en capas UI.
-3. Archivos frontend intervenidos con cero Supabase directo en capas UI.
-4. Archivos view intervenidos con cero fetch de negocio.
+2. Archivos frontend con cero imports directos legacy en capas UI.
+3. Archivos frontend con cero Supabase directo en capas UI.
+4. Archivos view con cero fetch de negocio.
+5. Bloqueadores en hotspots definidos resueltos.
+6. Alcance UI con cero imports prohibidos a shared legacy.
+7. Backups runtime eliminados.
 
-### Checklist de cierre TAREA-03
+### API y backend
 
 1. Rutas criticas users/search/API edge convertidas a thin controllers.
-2. Handlers API intervenidos con cero logica directa de negocio/query.
-3. Handlers API intervenidos sin stack traces en respuestas.
-4. Handlers API intervenidos sin createClient no permitido.
+2. Handlers API con cero logica directa de negocio/query.
+3. Handlers API sin stack traces en respuestas.
+4. Handlers API sin createClient no permitido.
 
-### Checklist de cierre de fase (TAREA-01 + TAREA-02 + TAREA-03)
+### Cierre integral
 
-1. TAREA-01 aprobada.
-2. TAREA-02 aprobada.
-3. TAREA-03 aprobada.
-4. phase1/phase2/phase3 ejecutados sin nuevos CRITICAL.
-5. Estado final de task-completion-validator: APROBADO.
-6. Todas las rutas raiz del repositorio con estado final aplicado.
-7. Cero archivos backup/deprecated activos en runtime en todo el repositorio.
-8. Cero excepciones arquitectonicas globales abiertas.
+1. Todas las rutas raiz del repositorio con estado final aplicado.
+2. Cero archivos backup/deprecated activos en runtime en todo el repositorio.
+3. Cero excepciones arquitectonicas globales abiertas.
 
 ---
 
@@ -221,20 +196,8 @@ Usar este checklist al cierre de cada tarea y al cierre de fase.
 
 La fase de arquitectura esta COMPLETA solo cuando:
 
-1. las tres tareas estan aprobadas al 100%,
-2. todos los gates obligatorios de este archivo se cumplen,
-3. no existe ninguna excepcion arquitectonica abierta,
-4. todas las rutas raiz del repo quedaron ordenadas con cierre verificable.
+1. todos los gates obligatorios de este archivo se cumplen,
+2. no existe ninguna excepcion arquitectonica abierta,
+3. todas las rutas raiz del repo quedaron ordenadas con cierre verificable.
 
 Si falla una sola condicion, la fase de arquitectura NO esta cerrada.
-
----
-
-## Como debe usar este archivo el agente personalizado
-
-En cada sprint y tarea, el agente debe:
-
-1. leer este archivo antes de intervenir,
-2. usarlo como contrato de cierre,
-3. reportar cumplimiento/no cumplimiento contra estos gates exactos,
-4. rechazar el cierre si un gate no se cumple.

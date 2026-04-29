@@ -34,6 +34,19 @@ export default function HomeClient() {
   const [showHookModal, setShowHookModal] = useState(false);
   const whatsappUrl = getWhatsAppUrl();
 
+  // Estado de intro elevado aquí para ocultar el botón flotante durante la introducción
+  const [introVisible, setIntroVisible] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return sessionStorage.getItem('intro_completed') !== 'true';
+  });
+
+  const handleIntroComplete = () => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('intro_completed', 'true');
+    }
+    setIntroVisible(false);
+  };
+
   return (
     <>
       <Head>
@@ -54,12 +67,12 @@ export default function HomeClient() {
         {isTestDomain ? <meta name="robots" content="noindex,nofollow" /> : null}
       </Head>
 
-      <HomePage />
+      <HomePage showIntro={introVisible} onIntroComplete={handleIntroComplete} />
 
-      <ContactFloatingButton 
+      {!introVisible && <ContactFloatingButton 
         onClickHandler={() => setShowHookModal(true)} 
         logoUrl={config?.logo}
-      />
+      />}
 
       <ContactHookModal
         isOpen={showHookModal}

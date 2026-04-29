@@ -2,7 +2,7 @@
  * Tarjeta individual de reseña
  */
 import React from 'react';
-import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { buildImageUrl } from '@/shared/utils/imageTransform';
 
 export function ReviewCard({ 
   review, 
@@ -78,7 +78,7 @@ export function ReviewCard({
               }}
             >
               <img
-                src={toProxyUrl(imagen)}
+                src={buildImageUrl(imagen, 'thumb')}
                 alt={`Imagen ${imgIndex + 1} de reseña`}
                 style={{
                   width: '100%',
