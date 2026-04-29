@@ -43,10 +43,10 @@ if (!SUPABASE_URL || !SUPABASE_KEY) {
 }
 
 const TABLES = [
-  { name: 'imagen_productos', primaryKey: 'id', columns: ['url_imagen', 'url_large'] },
-  { name: 'imagen_tienda', primaryKey: 'id_imagen', columns: ['url_imagen', 'url_large'] },
-  { name: 'imagen_plazoleta', primaryKey: 'id', columns: ['url_imagen', 'url_large'] },
-  { name: 'imagen_organizacion', primaryKey: 'id', columns: ['url_imagen', 'url_large'] },
+  { name: 'imagen_productos', primaryKey: 'id', columns: ['url_imagen', 'url_thumb', 'url_medium', 'url_large'] },
+  { name: 'imagen_tienda', primaryKey: 'id_imagen', columns: ['url_imagen', 'url_thumb', 'url_medium', 'url_large'] },
+  { name: 'imagen_plazoleta', primaryKey: 'id', columns: ['url_imagen', 'url_thumb', 'url_medium', 'url_large'] },
+  { name: 'imagen_organizacion', primaryKey: 'id', columns: ['url_imagen', 'url_thumb', 'url_medium', 'url_large'] },
   { name: 'imagen_valoracion_producto', primaryKey: 'id', columns: ['url_imagen'] },
   { name: 'contactos_empresa', primaryKey: 'id', columns: ['url_icono'] },
   { name: 'redes_sociales', primaryKey: 'id', columns: ['url_icono'] },
@@ -173,6 +173,8 @@ async function processRow(table, row, stats, missingSamples) {
 
   const urlImagen = row.url_imagen;
   const urlIcono = row.url_icono;
+  const urlThumb = row.url_thumb;
+  const urlMedium = row.url_medium;
   const urlLarge = row.url_large;
 
   const imagenCandidate = buildUpdatePayload(urlImagen, stats, 'url_imagen', 'url_imagen');
@@ -192,6 +194,41 @@ async function processRow(table, row, stats, missingSamples) {
         updates.url_imagen = publicUrl;
         stats.promotedFromLarge += 1;
         stats.updatedByColumn.url_imagen = (stats.updatedByColumn.url_imagen || 0) + 1;
+      }
+    }
+  }
+
+  if (urlThumb) {
+    const thumbCandidate = buildUpdatePayload(urlThumb, stats, 'url_thumb', 'url_thumb');
+    if (thumbCandidate?.type === 'candidate') {
+      const publicUrl = await resolvePublicUrl(thumbCandidate, stats, missingSamples);
+      if (publicUrl) {
+        updates.url_thumb = publicUrl;
+        stats.updatedByColumn.url_thumb = (stats.updatedByColumn.url_thumb || 0) + 1;
+      }
+    }
+  }
+
+  if (urlMedium) {
+    const mediumCandidate = buildUpdatePayload(urlMedium, stats, 'url_medium', 'url_medium');
+    if (mediumCandidate?.type === 'candidate') {
+      const publicUrl = await resolvePublicUrl(mediumCandidate, stats, missingSamples);
+      if (publicUrl) {
+        updates.url_medium = publicUrl;
+        stats.updatedByColumn.url_medium = (stats.updatedByColumn.url_medium || 0) + 1;
+      }
+    }
+  }
+
+  // Procesar url_large como su propio campo si es legacy
+  // (no solo como fallback de url_imagen)
+  if (urlLarge && !updates.url_imagen) {
+    const largeCandidate = buildUpdatePayload(urlLarge, stats, 'url_large', 'url_large');
+    if (largeCandidate?.type === 'candidate') {
+      const publicUrl = await resolvePublicUrl(largeCandidate, stats, missingSamples);
+      if (publicUrl) {
+        updates.url_large = publicUrl;
+        stats.updatedByColumn.url_large = (stats.updatedByColumn.url_large || 0) + 1;
       }
     }
   }
