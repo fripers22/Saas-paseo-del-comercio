@@ -92,8 +92,8 @@ export default async function handler(req, res) {
       size: fileBuffer.length
     };
     
-    // 🆕 Subir con variantes (thumb, medium, large)
-    const result = await ImageStorageService.uploadImageWithVariants(fileObject, folder, {
+    // 🆕 Subir sin variantes (transform on-demand en Cloudflare)
+    const result = await ImageStorageService.uploadImage(fileObject, folder, {
       fileName: file.originalFilename || file.newFilename,
       mimeType: file.mimetype,
       tipoImagen: String(tipoImagen || 'principal').toLowerCase()

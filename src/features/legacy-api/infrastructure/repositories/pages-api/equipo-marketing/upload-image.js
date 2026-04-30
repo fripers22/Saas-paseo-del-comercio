@@ -72,8 +72,8 @@ export default async function handler(req, res) {
       size: fileBuffer.length
     };
 
-    // ✅ Subir a Cloudflare R2 con variantes
-    const result = await ImageStorageService.uploadImageWithVariants(
+    // ✅ Subir a Cloudflare R2 sin variantes (transform on-demand)
+    const result = await ImageStorageService.uploadImage(
       fileObject, 
       'equipo_marketing',  // Carpeta específica en R2
       {

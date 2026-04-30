@@ -106,14 +106,14 @@ export default async function handler(req, res) {
       options: uploadOptions
     });
 
-    // ✅ INTENTAR subir con variantes - PASAR DIRECTAMENTE EL BUFFER
-    let result = await ImageStorageService.uploadImageWithVariants(
+    // ✅ INTENTAR subir sin variantes (transform on-demand en Cloudflare) - PASAR DIRECTAMENTE EL BUFFER
+    let result = await ImageStorageService.uploadImage(
       fileBuffer,  // 👈 Pasar el Buffer directamente (no como objeto)
       'productos',
       uploadOptions
     );
     
-    console.log('📦 Resultado de imageStorageService.uploadImageWithVariants:');
+    console.log('📦 Resultado de imageStorageService.uploadImage:');
     console.log('  result.processed:', result.processed);
     console.log('  result.success:', result.success);
     console.log('  result.url:', result.url);

@@ -75,8 +75,8 @@ export default async function handler(req, res) {
 
     const metadata = JSON.parse(metadataStr);
 
-    // PASO 1: Subir al storage activo con variantes
-    const uploadResult = await ImageStorageService.uploadImageWithVariants(fileObject, folder, {
+    // PASO 1: Subir al storage activo sin variantes
+    const uploadResult = await ImageStorageService.uploadImage(fileObject, folder, {
       tipoImagen: metadata.tipo || 'principal',
       fileName,
       mimeType

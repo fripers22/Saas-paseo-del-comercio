@@ -100,8 +100,8 @@ export default async function handler(req, res) {
       size: fileBuffer.length
     };
 
-    // PASO 1: Subir al storage activo con variantes optimizadas
-    const uploadResult = await ImageStorageService.uploadImageWithVariants(
+    // PASO 1: Subir al storage activo sin variantes (transform on-demand)
+    const uploadResult = await ImageStorageService.uploadImage(
       fileObject, 
       folder,
       { tipoImagen }
