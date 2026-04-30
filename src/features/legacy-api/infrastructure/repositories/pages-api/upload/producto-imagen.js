@@ -175,23 +175,17 @@ export default async function handler(req, res) {
     // Limpiar archivo temporal
     fs.unlinkSync(imageFile.filepath);
 
-    // Retornar URL pública Y variantes para guardar en BD
+    // Retornar URL pública
     const response = {
       success: true,
       url: result.url, // URL de la variante "large" (original)
       key: result.key,
       size: result.stats?.originalSize || result.size,
       
-      // ✅ VARIANTES PARA BD (thumb, medium, large)
-      variants: result.variants || null,
-      url_thumb: result.variants?.thumb?.url || null,
-      url_medium: result.variants?.medium?.url || null,
-      url_large: result.variants?.large?.url || null,
-      
       // Información adicional
       processed: result.processed || false,
       stats: result.stats || null,
-      message: 'Imagen subida exitosamente con variantes'
+      message: 'Imagen subida exitosamente'
     };
     
     console.log('✅ Respuesta que se envía al cliente:', response);

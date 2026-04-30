@@ -115,12 +115,7 @@ export default async function handler(req, res) {
       key: result.key,
       fileName: result.fileName,
       size: result.size,
-      // 🆕 Agregar URLs de variantes generadas
       processed: result.processed || false,
-      variants: result.variants || null,
-      url_thumb: result.variants?.thumb?.url || null,
-      url_medium: result.variants?.medium?.url || null,
-      url_large: result.variants?.large?.url || null,
       stats: result.stats || null
     });
 

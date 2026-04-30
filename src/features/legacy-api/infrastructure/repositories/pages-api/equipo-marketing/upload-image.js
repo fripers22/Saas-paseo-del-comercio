@@ -3,7 +3,7 @@
  * POST /api/equipo-marketing/upload-image
  *
  * Recibe: FormData con imagen
- * Retorna: { success, url, url_medium, url_thumb, url_large, key, error }
+ * Retorna: { success, url, key, error }
  */
 
 import { IncomingForm } from 'formidable';
@@ -97,12 +97,8 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       url: result.url,                    // URL principal
-      url_medium: result.url_medium || result.url,  // Para guardar en BD
-      url_thumb: result.url_thumb,        // Para listados (150x150)
-      url_large: result.url_large,        // Para vista grande (1000x1000)
       key: result.key,                    // Key para eliminar después
-      processed: result.processed || false,
-      variants: result.variants || null
+      processed: result.processed || false
     });
 
   } catch (error) {
