@@ -106,14 +106,14 @@ export default async function handler(req, res) {
       options: uploadOptions
     });
 
-    // ✅ INTENTAR subir con variantes - PASAR DIRECTAMENTE EL BUFFER
-    let result = await ImageStorageService.uploadImageWithVariants(
+    // ✅ INTENTAR subir sin variantes (transform on-demand en Cloudflare) - PASAR DIRECTAMENTE EL BUFFER
+    let result = await ImageStorageService.uploadImage(
       fileBuffer,  // 👈 Pasar el Buffer directamente (no como objeto)
       'productos',
       uploadOptions
     );
     
-    console.log('📦 Resultado de imageStorageService.uploadImageWithVariants:');
+    console.log('📦 Resultado de imageStorageService.uploadImage:');
     console.log('  result.processed:', result.processed);
     console.log('  result.success:', result.success);
     console.log('  result.url:', result.url);
@@ -175,23 +175,17 @@ export default async function handler(req, res) {
     // Limpiar archivo temporal
     fs.unlinkSync(imageFile.filepath);
 
-    // Retornar URL pública Y variantes para guardar en BD
+    // Retornar URL pública
     const response = {
       success: true,
       url: result.url, // URL de la variante "large" (original)
       key: result.key,
       size: result.stats?.originalSize || result.size,
       
-      // ✅ VARIANTES PARA BD (thumb, medium, large)
-      variants: result.variants || null,
-      url_thumb: result.variants?.thumb?.url || null,
-      url_medium: result.variants?.medium?.url || null,
-      url_large: result.variants?.large?.url || null,
-      
       // Información adicional
       processed: result.processed || false,
       stats: result.stats || null,
-      message: 'Imagen subida exitosamente con variantes'
+      message: 'Imagen subida exitosamente'
     };
     
     console.log('✅ Respuesta que se envía al cliente:', response);

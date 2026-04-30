@@ -79,7 +79,7 @@ async function removePreviousLogoIfNeeded(organizationId, imageType, urlsToInval
 export async function uploadOrganizationImage(organizationId, imageFile, imageType, altText) {
   const fileBuffer = fs.readFileSync(imageFile.filepath);
 
-  const uploadResult = await ImageStorageService.uploadImageWithVariants(fileBuffer, 'organizaciones', {
+  const uploadResult = await ImageStorageService.uploadImage(fileBuffer, 'organizaciones', {
     fileName: imageFile.originalFilename || imageFile.newFilename,
     mimeType: imageFile.mimetype,
     tipoImagen: imageType

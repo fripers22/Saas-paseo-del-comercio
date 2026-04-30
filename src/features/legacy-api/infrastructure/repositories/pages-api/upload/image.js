@@ -92,8 +92,8 @@ export default async function handler(req, res) {
       size: fileBuffer.length
     };
     
-    // 🆕 Subir con variantes (thumb, medium, large)
-    const result = await ImageStorageService.uploadImageWithVariants(fileObject, folder, {
+    // 🆕 Subir sin variantes (transform on-demand en Cloudflare)
+    const result = await ImageStorageService.uploadImage(fileObject, folder, {
       fileName: file.originalFilename || file.newFilename,
       mimeType: file.mimetype,
       tipoImagen: String(tipoImagen || 'principal').toLowerCase()
@@ -115,12 +115,7 @@ export default async function handler(req, res) {
       key: result.key,
       fileName: result.fileName,
       size: result.size,
-      // 🆕 Agregar URLs de variantes generadas
       processed: result.processed || false,
-      variants: result.variants || null,
-      url_thumb: result.variants?.thumb?.url || null,
-      url_medium: result.variants?.medium?.url || null,
-      url_large: result.variants?.large?.url || null,
       stats: result.stats || null
     });
 

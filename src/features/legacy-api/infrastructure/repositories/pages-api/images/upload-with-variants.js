@@ -100,8 +100,8 @@ export default async function handler(req, res) {
       size: fileBuffer.length
     };
 
-    // PASO 1: Subir al storage activo con variantes optimizadas
-    const uploadResult = await ImageStorageService.uploadImageWithVariants(
+    // PASO 1: Subir al storage activo sin variantes (transform on-demand)
+    const uploadResult = await ImageStorageService.uploadImage(
       fileObject, 
       folder,
       { tipoImagen }
@@ -148,22 +148,6 @@ export default async function handler(req, res) {
       activa: metadata.activa !== undefined ? metadata.activa : true,
       alt_text: metadata.alt_text || ''
     };
-
-    // Si se generaron variantes, agregar sus URLs
-    if (uploadResult.processed && uploadResult.variants) {
-      insertData = {
-        ...insertData,
-        url_thumb: uploadResult.variants?.thumb?.url || null,
-        url_medium: uploadResult.variants?.medium?.url || null,
-        url_large: uploadResult.variants?.large?.url || null,
-        variantes: uploadResult.stats ? {
-          originalSize: uploadResult.stats.originalSize,
-          compressedSize: uploadResult.stats.compressedSize,
-          compressionRatio: uploadResult.stats.compressionRatio,
-          processedAt: new Date().toISOString()
-        } : null
-      };
-    }
 
     // Insertar en Supabase usando Admin client (bypasea RLS)
     const { data, error: supabaseError } = await supabaseAdmin
