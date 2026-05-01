@@ -105,17 +105,10 @@ export async function uploadOrganizationImage(organizationId, imageFile, imageTy
 
   const imagePayload = {
     url_imagen: uploadResult.url || uploadResult.variants?.large?.url,
-    url_thumb: uploadResult.variants?.thumb?.url || null,
-    url_medium: uploadResult.variants?.medium?.url || null,
-    url_large: uploadResult.variants?.large?.url || null,
     tipo_imagen: imageType,
     alt: altText,
     organizacion_id: organizationId
   };
-
-  if (uploadResult.processed && uploadResult.variants) {
-    imagePayload.variantes = uploadResult.variants;
-  }
 
   const createdImage = await ImagenOrganizacionModel.create(imagePayload);
 

@@ -32,10 +32,6 @@ function pickImagePayload(imageData, orden, altText) {
 
   return {
     url_imagen: source.url_imagen,
-    url_thumb: source.url_thumb || source.url_imagen,
-    url_medium: source.url_medium || source.url_imagen,
-    url_large: source.url_large || source.url_imagen,
-    variantes: source.variantes || null,
     orden,
     alt_text: source.alt_text || altText || '',
     activa: true,
