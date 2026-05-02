@@ -5,10 +5,10 @@ export const VIEWED_PRODUCTS_KEY = 'viewed_products';
 
 export const resolveImageSrc = (value) => {
   if (!value) return '';
-  if (typeof value === 'string') return buildImageUrl(value, 'medium');
+  if (typeof value === 'string') return buildImageUrl(value, 'tiny');
   if (typeof value === 'object') {
     const candidate = value.url_thumb || value.url_medium || value.url_large || value.url_imagen || '';
-    return candidate ? buildImageUrl(candidate, 'medium') : '';
+    return candidate ? buildImageUrl(candidate, 'tiny') : '';
   }
   return '';
 };

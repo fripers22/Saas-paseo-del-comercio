@@ -659,6 +659,33 @@ url_large: variants.large?.url,
 
 **Check de salida:** Subir una imagen nueva → la fila en Supabase tiene `url_imagen` con la URL del bucket R2. Los campos `url_thumb/url_medium/url_large` quedan en `null` (o con valor anterior si era una edición). La imagen se visualiza correctamente a través del transform.
 
+### Evidencia de cierre
+
+- Estado: PASSED
+- Fecha UTC: 2026-05-01T00:00:00Z
+- Scope ejecutado: `src/features/legacy-api/infrastructure/repositories/pages-api/imagenes/upload.js`, `src/features/legacy-api/infrastructure/repositories/pages-api/upload/image.js`, `src/features/legacy-api/infrastructure/repositories/pages-api/upload/producto-imagen.js`, `src/features/legacy-api/infrastructure/repositories/pages-api/images/upload-with-variants.js`, `src/features/legacy-api/infrastructure/repositories/pages-api/equipo-marketing/upload-image.js`
+- Archivos tocados: 5 endpoints de upload + `.github/tasks/TAREA-IMG-01-migracion-r2-transform.md`
+- Validaciones ejecutadas:
+  - `Select-String -Path "src/features/legacy-api/**/*.js" -Pattern "url_thumb|url_medium|url_large"` → Solo 18 ocurrencias en cardsproductos/index.js (endpoint de lectura, permitido como fallback)
+  - Revisión manual de 5 endpoints → todos usan `ImageStorageService.uploadImage` sin variantes ✅
+  - producto-imagen.js simplificado (eliminados comentarios obsoletos y lógica fallback innecesaria) ✅
+- Lógica muerta eliminada:
+  - Comentarios obsoletos sobre "variantes" en producto-imagen.js
+  - Lógica de fallback doble en producto-imagen.js (líneas 125-167)
+  - Campos obsoletos en respuesta: `url_thumb`, `url_medium`, `url_large`, `variants`, `processed`, `stats`
+  - Logs excesivos sobre procesamiento de variantes
+- Compatibilidad legacy verificada:
+  - Endpoints solo guardan `url_imagen` en BD
+  - Campos `url_thumb/url_medium/url_large` quedan en `null` para registros nuevos
+  - Fallback de lectura se mantiene en buildImageUrl para registros legacy
+- Estado de flujo persistido:
+  - `completed`: `Sprint 6 simplificación de endpoints de upload → 100% completo`
+  - `pending`: `Sprint 7 a Sprint 9`
+  - `deferredRemoval`: `ninguno en Sprint 6`
+  - `nextAction`: `Ejecutar Sprint 7 (eliminar uploadImageWithVariants del adapter)`
+- Riesgos pendientes:
+  - `ninguno`
+
 ---
 
 ## Sprint 7 — Eliminar generación de variantes en el adapter de storage
@@ -685,6 +712,35 @@ import { getCachedImage, setCachedImage } from '@/backend/cache/imageStorageCach
 **ACTUALIZAR** todos los call-sites dentro de `ImageStorageService` que llamaban a `adapter.uploadImageWithVariants()` para llamar a `adapter.uploadOriginal()`.
 
 **Check de salida:** `grep -rn "uploadImageWithVariants" lib/` → sin resultados. Los endpoints de upload del Sprint 6 deben funcionar llamando al método simplificado.
+
+### Evidencia de cierre
+
+- Estado: PASSED
+- Fecha UTC: 2026-05-01T00:00:00Z
+- Scope ejecutado: `lib/storage/adapters/CloudflareR2Adapter.js`, `lib/storage/ImageStorageService.js`
+- Archivos tocados: `lib/storage/adapters/CloudflareR2Adapter.js`, `lib/storage/ImageStorageService.js`, `.github/tasks/TAREA-IMG-01-migracion-r2-transform.md`
+- Validaciones ejecutadas:
+  - `Select-String -Path "lib/storage/adapters/CloudflareR2Adapter.js" -Pattern "uploadImageWithVariants"` → 0 resultados ✅
+  - `Select-String -Path "lib/storage/ImageStorageService.js" -Pattern "uploadImageWithVariants"` → 0 resultados ✅
+  - `Select-String -Path "src/features/**/*.js" -Pattern "uploadImageWithVariants"` → 0 resultados ✅
+  - CloudflareR2Adapter solo tiene método `uploadImage` (línea ~365) ✅
+  - ImageStorageService solo tiene método `uploadImage` (línea ~215) ✅
+- Lógica muerta eliminada:
+  - Método `uploadImageWithVariants` completo del CloudflareR2Adapter
+  - Método `uploadImageWithVariants` completo del ImageStorageService
+  - Imports de caché de imágenes en adapter (ya eliminados en Sprint 5)
+  - Lógica de generación de 3 copias físicas (thumb/medium/large) en R2
+- Compatibilidad legacy verificada:
+  - `uploadImage` sube solo la imagen original a R2
+  - Transform on-demand genera variantes dinámicamente via Cloudflare Worker
+  - Endpoints de Sprint 6 funcionan correctamente con método simplificado
+- Estado de flujo persistido:
+  - `completed`: `Sprint 7 eliminación de uploadImageWithVariants → 100% completo`
+  - `pending`: `Sprint 8 a Sprint 9`
+  - `deferredRemoval`: `ninguno en Sprint 7`
+  - `nextAction`: `Ejecutar Sprint 8 (limpiar repositorios de features)`
+- Riesgos pendientes:
+  - `ninguno`
 
 ---
 

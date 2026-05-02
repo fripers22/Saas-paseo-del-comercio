@@ -348,7 +348,7 @@ const StorePage = () => {
                 style={{
                   backgroundImage:
                     store.image || store.logo
-                      ? `url(${selectBestImageUrl(store.image || store.logo, "thumb")})`
+                      ? `url(${selectBestImageUrl(store.image || store.logo, "xsmall")})`
                       : "none",
                 }}
               >
@@ -384,7 +384,7 @@ const StorePage = () => {
                       className="showcase-product-image"
                       style={{
                         backgroundImage: product.image
-                          ? `url(${selectBestImageUrl(product.image, "thumb")})`
+                          ? `url(${selectBestImageUrl(product.image, "card")})`
                           : "none",
                       }}
                     >
@@ -641,7 +641,7 @@ const StorePage = () => {
                     className="featured-product-image"
                     style={{
                       backgroundImage: product.image
-                        ? `url(${selectBestImageUrl(product.image, "medium")})`
+                        ? `url(${selectBestImageUrl(product.image, "card")})`
                         : "none",
                     }}
                   >

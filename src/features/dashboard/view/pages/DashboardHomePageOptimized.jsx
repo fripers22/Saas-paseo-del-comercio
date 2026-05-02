@@ -11,6 +11,7 @@ import ProfileImageUploader from "../../../../store/view/components/ProfileImage
 import CategoryFilter from "../../../../store/view/components/dashboard/CategoryFilter/CategoryFilter";
 import { CreateProductModal } from "../../../store/view/pages/components/CreateProductModal";
 import { sheinProducts, sheinCategories } from "../../../../store/data";
+import { buildImageUrl } from '@/shared/utils/imageTransform';
 // CSS importado en _app.jsx
 import React, { useState, useCallback, useMemo } from "react";
 import { getProductByIdUseCase } from '../../application/use-cases/products-dashboard.use-case';
@@ -58,7 +59,7 @@ const ProductGrid = React.memo(({ products, onEditProduct, onDeleteProduct, onPr
           return (
             <div key={product.id} className="product-card-responsive" onClick={() => handleProductCardClick(product)}>
               <div className="product-image-container-responsive">
-                <img src={product.image} alt={product.name} className="product-image-responsive" />
+                <img src={buildImageUrl(product.image, 'small')} alt={product.name} className="product-image-responsive" />
                 <div className={`stock-badge-responsive ${stockStatus.class}`}>{stockStatus.text}</div>
                 <div className="product-actions-overlay">
                   <button className="action-btn edit" onClick={e => handleEditClick(e, product)}>✏️</button>
@@ -212,7 +213,7 @@ const ProductDetailModal = ({ product, onClose, onEdit, onDelete }) => {
         
         <div className="product-detail-content">
           <div className="product-detail-image">
-            <img src={product.image} alt={product.name} />
+            <img src={buildImageUrl(product.image, 'small')} alt={product.name} />
             <div className={`stock-badge ${stockStatus.class}`} style={{ backgroundColor: stockStatus.color }}>
               {stockStatus.text}
             </div>

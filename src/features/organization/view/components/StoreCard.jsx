@@ -19,7 +19,7 @@ export default function StoreCard({ store, onClick }) {
   const iconPath = getBrandIcon(store);
   const storeLogoSource = store.logo || store.brandIcon || iconPath;
   const storeLogoUrl = storeLogoSource
-    ? selectBestImageUrl(storeLogoSource, 'thumb')
+    ? selectBestImageUrl(storeLogoSource, 'icon')
     : null;
 
   const handleCardClick = (e) => {

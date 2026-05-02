@@ -178,7 +178,7 @@ const GestionarContactosPage = () => {
             {iconoPreview && (
               <div style={styles.imagePreview}>
                 <img 
-                  src={typeof iconoPreview === 'string' && iconoPreview.startsWith('blob:') ? iconoPreview : buildImageUrl(String(iconoPreview), 'medium')} 
+                  src={typeof iconoPreview === 'string' && iconoPreview.startsWith('blob:') ? iconoPreview : buildImageUrl(String(iconoPreview), 'icon')} 
                   alt="Vista previa icono" 
                   style={styles.previewImage} 
                 />
@@ -259,7 +259,7 @@ const GestionarContactosPage = () => {
                         <span style={styles.contactIcon}>{contacto.urlIcono}</span>
                       ) : (
                         <img 
-                          src={buildImageUrl(contacto.urlIcono, 'medium')} 
+                          src={buildImageUrl(contacto.urlIcono, 'icon')} 
                           alt={contacto.nombre}
                           style={styles.contactIconImg}
                           onLoad={() => console.log(`✅ [IMG LOADED] Icono de contacto ${contacto.id}`)}

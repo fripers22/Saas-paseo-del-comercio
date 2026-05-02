@@ -15,8 +15,8 @@ import { selectBestImageUrl } from '@/components/OptimizedImage';
 // CSS importado en _app.jsx
 
 export function CategoryHeader({ categoryName, categoryIcon, backgroundImage, onBack }) {
-  // Hero header usa 'large' (1600px) para mejor calidad en pantallas grandes
-  const optimizedBgUrl = selectBestImageUrl(backgroundImage, 'large');
+  // Hero header usa 'xxlarge' (1200px q=95) para calidad óptima en banners de ancho completo
+  const optimizedBgUrl = selectBestImageUrl(backgroundImage, 'xxlarge');
   
   const headerStyle = optimizedBgUrl ? {
     backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), url(${optimizedBgUrl})`,

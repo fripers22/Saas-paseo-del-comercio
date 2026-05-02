@@ -176,7 +176,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
         >
           {producto.imagen ? (
             <img
-              src={selectBestImageUrl(producto.imagen, 'medium')}
+              src={selectBestImageUrl(producto.imagen, 'card')}
               alt={producto.nombre}
               style={{
                 position: 'absolute',

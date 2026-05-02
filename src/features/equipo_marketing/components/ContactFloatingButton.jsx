@@ -8,6 +8,7 @@
  */
 
 import React from 'react';
+import { buildImageUrl } from '@/shared/utils/imageTransform';
 import styles from '../styles/ContactModal.module.css';
 
 export const ContactFloatingButton = ({ onClickHandler, logoUrl }) => {
@@ -20,7 +21,7 @@ export const ContactFloatingButton = ({ onClickHandler, logoUrl }) => {
     >
       {logoUrl ? (
         <img 
-          src={logoUrl} 
+          src={buildImageUrl(logoUrl, 'micro')} 
           alt="Logo" 
           className={styles.floatingButtonIcon}
           style={{ width: '60px', height: '60px', borderRadius: '50%', objectFit: 'cover' }}

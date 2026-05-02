@@ -3,18 +3,33 @@
  * Wrapper around next/image con caché inteligente y fallback automático
  * 
  * Características:
- * - Selección automática de variantes (thumb/medium/large)
+ * - Selección automática de variantes via Cloudflare R2 Transform
  * - Fallback a resolución inferior en error
  * - Integración con caché cliente (localStorage)
  * - Soporta GIF preservando animación
  * 
  * @param {Object|string} src - Objeto imagen con variantes o URL directa
- * @param {string} size - Tamaño deseado: 'thumb' | 'medium' | 'large' | 'original'
+ * @param {string} size - Tamaño deseado (11 opciones optimizadas):
+ *   - 'micro' (40px): Footer icons, badges, social buttons
+ *   - 'tiny' (80px): Search results, avatars
+ *   - 'icon' (120px): Store logos mini, thumbnails
+ *   - 'xsmall' (180px): Store stand logos, dashboard
+ *   - 'small' (240px): PlazaCards, previews, team photos
+ *   - 'card' (320px): Product/Store cards, filtro cards
+ *   - 'medium' (400px): Sliders, previews [DEFAULT]
+ *   - 'mdlarge' (600px): Product modals, store banners
+ *   - 'large' (800px): Gallery main, product page
+ *   - 'xlarge' (1000px): Review modals, gallery modals
+ *   - 'xxlarge' (1200px): Organization banners, intro screens
+ *   - 'original': No transform
  * @param {string} alt - Texto alternativo
  * @param {number} width - Ancho en pixeles
  * @param {number} height - Alto en pixeles
  * @param {boolean} priority - Cargar con prioridad (para LCP)
  * @param {number} quality - Calidad de compresión (1-100)
+ * 
+ * @see src/shared/utils/imageTransform.js - Configuración de tamaños SIZE_PARAMS
+ * @see .github/tasks/PLAN-IMG-OPTIMIZATION-BY-CONTAINER.md - Guía de uso por vista
  */
 'use client';
 

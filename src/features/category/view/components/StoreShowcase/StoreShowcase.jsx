@@ -213,7 +213,7 @@ const StoreShowcase = ({ stores, categoryId }) => {
                 <div className={styles.storeLogoContainer}>
                   {store.image || store.logo ? (
                     <img
-                      src={selectBestImageUrl(store.image || store.logo, 'thumb')}
+                      src={selectBestImageUrl(store.image || store.logo, 'xsmall')}
                       alt={`${store.name} logo`}
                       className={styles.storeLogo}
                       loading="lazy"

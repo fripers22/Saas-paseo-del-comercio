@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { buildImageUrl } from '@/shared/utils/imageTransform';
 import TeamMemberCard from './TeamMemberCard';
 import styles from '../styles/ContactModal.module.css';
 
@@ -77,7 +78,7 @@ export const MarketingTeamRight = ({ miembros, loading, title = 'Nuestro Equipo'
                   >
                     {link.logoSrc ? (
                       <img
-                        src={link.logoSrc}
+                        src={buildImageUrl(link.logoSrc, 'medium')}
                         alt={link.label}
                         className={styles.carouselSocialBrandImage}
                         data-social={link.id}

@@ -27,14 +27,14 @@ const PlazaCard = ({
   const [fallbackAttempt, setFallbackAttempt] = useState(0);
   
   // Seleccionar mejor variante usando el sistema de optimización
-  // Para Home cards usamos 'thumb' (300px) para máxima performance
+  // Para Home cards usamos 'small' (240px q=92) para óptimo balance performance/calidad
   const optimizedImageUrl = React.useMemo(() => 
-    selectBestImageUrl(image, 'thumb'), 
+    selectBestImageUrl(image, 'small'), 
     [image]
   );
   
   const optimizedBackgroundUrl = React.useMemo(() => 
-    selectBestImageUrl(backgroundImage, isOrganization ? 'thumb' : 'medium'), 
+    selectBestImageUrl(backgroundImage, isOrganization ? 'small' : 'medium'), 
     [backgroundImage, isOrganization]
   );
 
@@ -56,7 +56,7 @@ const PlazaCard = ({
 
   // Reiniciar estados cuando cambia la imagen prop
   useEffect(() => {
-    const newUrl = selectBestImageUrl(image, 'thumb');
+    const newUrl = selectBestImageUrl(image, 'small');
     setCurrentImageSrc(newUrl || "");
     setImageError(false);
     setFallbackAttempt(0);

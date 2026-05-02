@@ -259,7 +259,7 @@ export function ProductGallery({ images = [], productName = 'Producto', category
               }}
               aria-label={`Ver imagen ${index + 1}`}
             >
-              <img src={selectBestImageUrl(image, 'thumb')} alt={`${productName} thumbnail ${index + 1}`} />
+              <img src={selectBestImageUrl(image, 'icon')} alt={`${productName} thumbnail ${index + 1}`} />
             </button>
           ))}
         </div>

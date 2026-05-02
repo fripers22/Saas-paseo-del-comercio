@@ -78,7 +78,7 @@ export function ReviewCard({
               }}
             >
               <img
-                src={buildImageUrl(imagen, 'thumb')}
+                src={buildImageUrl(imagen, 'icon')}
                 alt={`Imagen ${imgIndex + 1} de reseña`}
                 style={{
                   width: '100%',

@@ -41,7 +41,7 @@ export function useProductImages(initialProduct = null) {
           rawUrl = typeof img === 'string' ? img : '';
         }
         
-        return buildImageUrl(rawUrl, 'large');
+        return buildImageUrl(rawUrl, 'mdlarge');
       }).filter(url => url);
       
       console.log('🖼️ Imágenes normalizadas para preview:', normalizedImages);
