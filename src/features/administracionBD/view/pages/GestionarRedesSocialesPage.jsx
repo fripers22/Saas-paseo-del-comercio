@@ -144,7 +144,7 @@ const GestionarRedesSocialesPage = () => {
             {iconoPreview && (
               <div style={styles.imagePreview}>
                 <img 
-                  src={typeof iconoPreview === 'string' && iconoPreview.startsWith('blob:') ? iconoPreview : buildImageUrl(String(iconoPreview), 'medium')} 
+                  src={typeof iconoPreview === 'string' && iconoPreview.startsWith('blob:') ? iconoPreview : buildImageUrl(String(iconoPreview), 'icon')} 
                   alt="Vista previa icono" 
                   style={styles.previewImage} 
                 />
@@ -219,7 +219,7 @@ const GestionarRedesSocialesPage = () => {
                     <div style={styles.socialInfo}>
                       {red.urlIcono ? (
                         <img 
-                          src={buildImageUrl(red.urlIcono, 'medium')} 
+                          src={buildImageUrl(red.urlIcono, 'icon')} 
                           alt={red.nombre}
                           style={styles.socialIcon}
                           onLoad={() => console.log(`✅ [IMG LOADED] Icono red social ${red.id}`)}

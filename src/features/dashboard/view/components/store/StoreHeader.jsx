@@ -42,8 +42,8 @@ export default function StoreHeader({
   };
 
   // Seleccionar mejor variante para logo
-  // Dashboard header usa 'medium' (800px) para balancear calidad/performance
-  let logoUrl = logoImagen ? selectBestImageUrl(logoImagen, 'medium') : null;
+  // Dashboard header usa 'xsmall' (180px) para balancear calidad/performance
+  let logoUrl = logoImagen ? selectBestImageUrl(logoImagen, 'xsmall') : null;
 
   return (
     <div className={styles.headerContainer}>

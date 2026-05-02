@@ -116,7 +116,7 @@ export function ProductModalReviewsSection({
                   {review.imagenes.map((imgUrl, idx) => (
                     <div key={idx} className="review-image-wrapper">
                       <img
-                        src={buildImageUrl(imgUrl, 'large')}
+                        src={buildImageUrl(imgUrl, 'xlarge')}
                         alt={`Foto ${idx + 1} de la reseña`}
                         className="review-image"
                         loading="lazy"

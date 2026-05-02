@@ -12,7 +12,7 @@ export default function OrganizationLogo({ organization }) {
   if (!organization) return null;
 
   const logoSource = organization.logoData || organization.logoImage || organization.logo;
-  const logoUrl = logoSource ? selectBestImageUrl(logoSource, 'thumb') : null;
+  const logoUrl = logoSource ? selectBestImageUrl(logoSource, 'small') : null;
   const initial = (organization.name || 'O').trim().charAt(0).toUpperCase();
   const fallbackSvg = encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">

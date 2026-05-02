@@ -28,7 +28,7 @@ const OrganizationHeader = ({
   useEffect(() => {
     console.log('🖼️ [OrganizationHeader] logoData cambió:', logoData);
     if (logoData) {
-      const imageUrl = selectBestImageUrl(logoData, 'thumb');
+      const imageUrl = selectBestImageUrl(logoData, 'xsmall');
       console.log('🖼️ [OrganizationHeader] URL seleccionada:', imageUrl);
       setLogoImageUrl(imageUrl);
       setLogoError(false);

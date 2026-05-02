@@ -55,7 +55,7 @@ const StoreProducts = ({ products = [], onProductClick }) => {
           >
             <div className="product-image-container">
               <img 
-                src={selectBestImageUrl(product.image, 'thumb')} 
+                src={selectBestImageUrl(product.image, 'card')} 
                 alt={product.name}
                 className="product-image"
                 loading="lazy"

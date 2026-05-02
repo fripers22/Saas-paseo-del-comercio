@@ -1,4 +1,5 @@
 import React from 'react';
+import { buildImageUrl } from '@/shared/utils/imageTransform';
 import { ProductModalReviewsSection } from './ProductModalReviewsSection';
 import { WhatsAppIcon, InstagramIcon, FacebookIcon } from './ProductModalIcons';
 
@@ -26,7 +27,7 @@ export function ProductModalContent({
     <div className="product-modal-grid">
       <div className="product-modal-image-section">
         <div className="product-modal-main-image">
-          <img src={images[selectedImage]} alt={product.name} />
+          <img src={buildImageUrl(images[selectedImage], 'mdlarge')} alt={product.name} />
         </div>
         {images.length > 1 && (
           <div className="product-modal-thumbnails">
@@ -36,7 +37,7 @@ export function ProductModalContent({
                 className={`thumbnail ${idx === selectedImage ? 'active' : ''}`}
                 onClick={() => setSelectedImage(idx)}
               >
-                <img src={img} alt={`${product.name} vista ${idx + 1}`} />
+                <img src={buildImageUrl(img, 'tiny')} alt={`${product.name} vista ${idx + 1}`} />
               </button>
             ))}
           </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { buildImageUrl } from '@/shared/utils/imageTransform';
 import DashboardSearchBar from "../../../../store/view/components/dashboard/DashboardSearchBar";
 import sheinCategories from "../../../../store/data/sheinCategories";
 import { fetchProductsAndStats, registerProductClick } from "../../../../store/view/data/dashboardData";
@@ -72,7 +73,7 @@ const DashboardProductsPage = () => {
                 onClick={() => handleProductClick(product.id)}
               >
                 <div style={{ width: 120, height: 120, background: '#111', borderRadius: 12, marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                  <img src={product.image || '/public/assets/IconsButtonsHome/tienda.avif'} alt={product.name} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+                  <img src={buildImageUrl(product.image || '/public/assets/IconsButtonsHome/tienda.avif', 'xsmall')} alt={product.name} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
                 </div>
                 <h3 style={{ color: '#c9a227', fontWeight: 700, fontSize: '1.2rem', marginBottom: '0.5rem', textAlign: 'center' }}>{highlight(product.name)}</h3>
                 <div style={{ color: '#1976d2', fontWeight: 700, fontSize: '1.1rem', marginBottom: '0.5rem' }}>{product.price?.toLocaleString('es-CO') ?? 'N/A'}</div>

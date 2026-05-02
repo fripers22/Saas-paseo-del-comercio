@@ -40,7 +40,7 @@ export function Footer() {
                 <span className="footer-icon">
                   {isImageUrl(contactoUrlIconoStr) ? (
                     <img 
-                      src={buildImageUrl(contactoUrlIconoStr, 'medium')} 
+                      src={buildImageUrl(contactoUrlIconoStr, 'micro')} 
                       alt={contacto.nombre}
                       style={{ width: '24px', height: '24px', objectFit: 'contain' }}
                     />
@@ -80,7 +80,7 @@ export function Footer() {
                 >
                   {iconoPersonalizado ? (
                     <img 
-                      src={buildImageUrl(urlIconoStr, 'medium')} 
+                      src={buildImageUrl(urlIconoStr, 'micro')} 
                       alt={redSocial.nombre}
                       style={{ width: '24px', height: '24px', objectFit: 'contain' }}
                     />

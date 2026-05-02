@@ -54,7 +54,7 @@ const AssociatedStoresSection = ({ tiendas, organizationId }) => {
             <div className={styles.storeHeader}>
               {(() => {
                 console.log('🏪 [AssociatedStores] Tienda:', tienda.nombre, 'logo_url:', tienda.logo_url);
-                const logoUrl = tienda.logo_url ? selectBestImageUrl(tienda.logo_url, 'thumb') : null;
+                const logoUrl = tienda.logo_url ? selectBestImageUrl(tienda.logo_url, 'icon') : null;
                 console.log('🏪 [AssociatedStores] URL procesada:', logoUrl);
                 const hasError = storeImageErrors[tienda.id];
                 

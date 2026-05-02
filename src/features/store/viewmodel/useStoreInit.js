@@ -84,7 +84,7 @@ export const useStoreInit = (initialData, isLoaded, firebaseAuthUserId) => {
       
       // Cargar logo
       if (initialData.logo) {
-        const logoUrl = selectBestImageUrl(initialData.logo, 'medium');
+        const logoUrl = selectBestImageUrl(initialData.logo, 'xsmall');
         if (logoUrl) {
           fileUploadHook.setLogoPreview(logoUrl);
           

@@ -84,7 +84,7 @@ export function ImageGalleryModal({
       >
         {/* Imagen */}
         <img
-          src={buildImageUrl(currentImageGallery[currentImageIndex], 'large')}
+          src={buildImageUrl(currentImageGallery[currentImageIndex], 'xlarge')}
           alt={`Imagen ${currentImageIndex + 1}`}
           style={{
             maxWidth: '100%',
