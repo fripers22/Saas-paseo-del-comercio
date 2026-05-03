@@ -89,7 +89,7 @@ export default clerkMiddleware(async (auth, request) => {
 export const config = {
   matcher: [
     // Aplicar a todas las rutas excepto las estáticas
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|avif)).*)",
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|avif|mp4|webm|ogg|m4v)).*)",
     // Siempre aplicar a rutas API
     "/(api|trpc)(.*)",
   ],

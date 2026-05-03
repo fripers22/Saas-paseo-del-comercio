@@ -92,6 +92,29 @@
   z-index: 9999;
 }
 
+.mediaStage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.mediaHidden,
+.mediaVisible {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-color: var(--color-bg-primary);
+}
+
+.mediaHidden {
+  opacity: 0;
+}
+
+.mediaVisible {
+  opacity: 1;
+}
+
 /* ============================================
    3D PERSPECTIVE - Contenedor de imágenes
    ============================================ */
