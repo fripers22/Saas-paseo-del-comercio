@@ -23,35 +23,42 @@ export const INTRO_NAMING_CONVENTION = {
   mobileFallback: 'intro-scene-XX-mobile.webp',
 };
 
+// Version de los assets de video. Incrementar este numero cada vez que se
+// reemplacen los archivos de video en un deploy, para forzar cache busting
+// en los navegadores que ya tengan la version anterior cacheada.
+export const INTRO_ASSETS_VERSION = 1;
+
+const v = `?v=${INTRO_ASSETS_VERSION}`;
+
 // Rutas canónicas para video y pósters (se usarán desde Sprint 2+)
 export const INTRO_VIDEO_ASSETS = {
   source: {
-    desktop: '/assets/intro/videos/source/intro-main-desktop-source.mp4',
-    mobile: '/assets/intro/videos/source/intro-main-mobile-source.mp4',
+    desktop: `/assets/intro/videos/source/intro-main-desktop-source.mp4${v}`,
+    mobile: `/assets/intro/videos/source/intro-main-mobile-source.mp4${v}`,
   },
   ultra: {
-    desktop: '/assets/intro/videos/ultra/intro-main-desktop-ultra.mp4',
-    mobile: '/assets/intro/videos/ultra/intro-main-mobile-ultra.mp4',
+    desktop: `/assets/intro/videos/ultra/intro-main-desktop-ultra.mp4${v}`,
+    mobile: `/assets/intro/videos/ultra/intro-main-mobile-ultra.mp4${v}`,
   },
   high: {
-    desktop: '/assets/intro/videos/high/intro-main-desktop-high.mp4',
-    mobile: '/assets/intro/videos/high/intro-main-mobile-high.mp4',
+    desktop: `/assets/intro/videos/high/intro-main-desktop-high.mp4${v}`,
+    mobile: `/assets/intro/videos/high/intro-main-mobile-high.mp4${v}`,
   },
   low: {
-    desktop: '/assets/intro/videos/low/intro-main-desktop-low.mp4',
-    mobile: '/assets/intro/videos/low/intro-main-mobile-low.mp4',
+    desktop: `/assets/intro/videos/low/intro-main-desktop-low.mp4${v}`,
+    mobile: `/assets/intro/videos/low/intro-main-mobile-low.mp4${v}`,
   },
   posters: {
-    desktop: '/assets/intro/posters/intro-main-desktop-poster.jpg',
-    mobile: '/assets/intro/posters/intro-main-mobile-poster.jpg',
+    desktop: `/assets/intro/posters/intro-main-desktop-poster.jpg${v}`,
+    mobile: `/assets/intro/posters/intro-main-mobile-poster.jpg${v}`,
   },
 };
 
 export const INTRO_VIDEO_LOADING_CONFIG = {
   timeouts: {
-    ultra: 4500,
-    high: 2800,
-    low: 2200,
+    ultra: 9000,
+    high: 7000,
+    low: 5000,
   },
 };
 

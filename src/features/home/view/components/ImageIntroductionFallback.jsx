@@ -6,6 +6,7 @@ import styles from './IntroductionView.module.css';
 
 export default function ImageIntroductionFallback({ imagePaths, onComplete }) {
   const fadeTimerRef = useRef(null);
+  const imageElementRef = useRef(null);
   const loadedImagesRef = useRef(new Set());
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showButton, setShowButton] = useState(false);
@@ -27,6 +28,28 @@ export default function ImageIntroductionFallback({ imagePaths, onComplete }) {
     }
 
     setIsCurrentImageReady(false);
+
+    const imageElement = imageElementRef.current;
+    if (
+      imageElement &&
+      imageElement.complete &&
+      imageElement.naturalWidth > 0 &&
+      ((imageElement.currentSrc || imageElement.src).includes(currentImage))
+    ) {
+      loadedImagesRef.current.add(currentImage);
+      setIsCurrentImageReady(true);
+      return;
+    }
+
+    const probeImage = new Image();
+    probeImage.onload = () => {
+      loadedImagesRef.current.add(currentImage);
+      setIsCurrentImageReady(true);
+    };
+    probeImage.onerror = () => {
+      setIsCurrentImageReady(true);
+    };
+    probeImage.src = currentImage;
   }, [currentImageIndex, imagePaths]);
 
   useEffect(() => {
@@ -87,6 +110,8 @@ export default function ImageIntroductionFallback({ imagePaths, onComplete }) {
       <div className={styles.perspectiveContainer}>
         <div className={`${styles.imageWrapper} ${isTransitioning ? styles.transitioning : ''}`}>
           <img
+            key={currentImage}
+            ref={imageElementRef}
             src={currentImage}
             alt={`Perspectiva ${IMAGE_SEQUENCE[currentImageIndex]}`}
             className={`${styles.introImage} ${currentImageIndex < 1 ? styles.zoomedImage : ''}`}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { INTRO_VIDEO_ASSETS } from '../../view/config/introConfig';
 import {
   buildIntroVideoCandidates,
@@ -7,9 +7,9 @@ import {
   persistTierByIndex,
   persistTierByProfile,
 } from './introVideoLoader.helpers';
-import { fetchVideoObjectUrl, waitForVideoReadyFrame } from './introVideoFetch.helpers';
 
 export const useIntroVideoLoader = (isMobile) => {
+  const readyTimeoutRef = useRef(null);
   const [attemptIndex, setAttemptIndex] = useState(0);
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [videoLoadingProgress, setVideoLoadingProgress] = useState(0);
@@ -26,13 +26,30 @@ export const useIntroVideoLoader = (isMobile) => {
 
   const introMode = currentVideo ? `video-${currentVideo.profile}` : 'images';
 
+  const clearReadyTimeout = useCallback(() => {
+    if (readyTimeoutRef.current) {
+      window.clearTimeout(readyTimeoutRef.current);
+      readyTimeoutRef.current = null;
+    }
+  }, []);
+
   const markVideoError = useCallback(() => {
+    clearReadyTimeout();
     setAttemptIndex((currentIndex) => {
       const nextIndex = getNextAttemptIndex(currentIndex, videoCandidates.length);
       persistTierByIndex(videoCandidates, nextIndex, tierVariant);
       return nextIndex;
     });
-  }, [tierVariant, videoCandidates]);
+  }, [clearReadyTimeout, tierVariant, videoCandidates]);
+
+  const markVideoReady = useCallback(() => {
+    if (!currentVideo) return;
+
+    clearReadyTimeout();
+    persistTierByProfile(currentVideo.profile, tierVariant);
+    setVideoLoadingProgress(100);
+    setIsVideoReady((current) => (current ? current : true));
+  }, [clearReadyTimeout, currentVideo, tierVariant]);
 
   useEffect(() => {
     setAttemptIndex(getInitialAttemptIndex(videoCandidates, tierVariant));
@@ -40,69 +57,26 @@ export const useIntroVideoLoader = (isMobile) => {
 
   useEffect(() => {
     if (!currentVideo) {
+      clearReadyTimeout();
       setIsVideoReady(false);
       setVideoLoadingProgress(0);
       setVideoPlaybackSrc('');
       return undefined;
     }
 
-    let isMounted = true;
-    let didTimeout = false;
-    let objectUrl = '';
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => {
-      didTimeout = true;
-      controller.abort();
+    clearReadyTimeout();
+    setIsVideoReady(false);
+    setVideoLoadingProgress(35);
+    setVideoPlaybackSrc(videoSrc);
+
+    readyTimeoutRef.current = window.setTimeout(() => {
+      markVideoError();
     }, currentVideo.timeoutMs);
 
-    setIsVideoReady(false);
-    setVideoLoadingProgress(0);
-    setVideoPlaybackSrc('');
-
-    const preloadVideo = async () => {
-      try {
-        objectUrl = await fetchVideoObjectUrl({
-          videoSrc,
-          profile: currentVideo.profile,
-          signal: controller.signal,
-          onProgress: (progress) => {
-            if (!isMounted) return;
-            setVideoLoadingProgress(progress);
-          },
-        });
-
-        if (!isMounted) return;
-        window.clearTimeout(timeoutId);
-        setVideoPlaybackSrc(objectUrl);
-        setVideoLoadingProgress(100);
-        persistTierByProfile(currentVideo.profile, tierVariant);
-
-        // Delay breve para evitar mostrar el medio antes de su primer frame estable.
-        await waitForVideoReadyFrame();
-
-        if (!isMounted) return;
-        setIsVideoReady(true);
-      } catch (error) {
-        if (!isMounted) return;
-        if (didTimeout) {
-          markVideoError();
-          return;
-        }
-        if (controller.signal.aborted) return;
-        markVideoError();
-      }
-    };
-    preloadVideo();
-
     return () => {
-      isMounted = false;
-      window.clearTimeout(timeoutId);
-      controller.abort();
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-      }
+      clearReadyTimeout();
     };
-  }, [currentVideo, markVideoError, tierVariant, videoSrc]);
+  }, [clearReadyTimeout, currentVideo, markVideoError, videoSrc]);
 
   return {
     introMode,
@@ -112,6 +86,7 @@ export const useIntroVideoLoader = (isMobile) => {
     posterSrc,
     isVideoReady,
     videoLoadingProgress,
+    markVideoReady,
     markVideoError,
   };
 };

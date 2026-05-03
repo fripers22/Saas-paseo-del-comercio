@@ -23,19 +23,20 @@ const getAdaptiveTimeoutMs = (profile) => {
   const { effectiveType, saveData } = getNetworkHints();
 
   let multiplier = 1;
-  if (effectiveType === '4g') multiplier = 0.85;
-  if (effectiveType === '3g') multiplier = 0.65;
-  if (effectiveType === '2g' || effectiveType === 'slow-2g') multiplier = 0.5;
-  if (saveData) multiplier = Math.min(multiplier, 0.55);
+  if (effectiveType === '4g') multiplier = 1.05;
+  if (effectiveType === '3g') multiplier = 1.3;
+  if (effectiveType === '2g' || effectiveType === 'slow-2g') multiplier = 1.7;
+  if (!effectiveType) multiplier = 1.2;
+  if (saveData) multiplier = Math.max(multiplier, 1.45);
 
   const minimumByProfile = {
-    ultra: 1200,
-    high: 1000,
-    low: 800,
+    ultra: 6000,
+    high: 4500,
+    low: 3500,
   };
 
   const adaptiveTimeout = Math.round(baseTimeout * multiplier);
-  return Math.max(adaptiveTimeout, minimumByProfile[profile] || 800);
+  return Math.max(adaptiveTimeout, minimumByProfile[profile] || 3500);
 };
 
 const shouldSkipVideosForExtremeNetwork = (variant = 'global') => {
@@ -49,24 +50,23 @@ const shouldSkipVideosForExtremeNetwork = (variant = 'global') => {
 };
 
 const getRecommendedStartIndex = () => {
-  const { effectiveType, saveData } = getNetworkHints();
+  const { effectiveType } = getNetworkHints();
 
-  if (saveData) return 2;
-  if (effectiveType === '2g' || effectiveType === 'slow-2g') return 2;
+  // Red desconocida (sin Network Information API) → intentar el video siempre.
+  // Solo degradamos si la red es explicitamente lenta y conocida.
   if (effectiveType === '3g') return 1;
   return 0;
 };
 
 const VIDEO_LOADING_MESSAGES = {
-  ultra: 'Preparando experiencia premium...',
   high: 'Ajustando calidad para entrar mas rapido...',
-  low: 'Optimizando carga para red lenta...',
 };
 
 export const buildIntroVideoCandidates = (isMobile) => {
   const variant = isMobile ? 'mobile' : 'desktop';
 
-  return ['ultra', 'high', 'low'].map((profile) => ({
+  // Estrategia simplificada: un unico video "high" y luego fallback a imagenes.
+  return ['high'].map((profile) => ({
     profile,
     src: INTRO_VIDEO_ASSETS[profile][variant],
     timeoutMs: getAdaptiveTimeoutMs(profile),
@@ -106,6 +106,12 @@ export const getInitialAttemptIndex = (candidates, variant = 'global') => {
   }
 
   const smartStart = getRecommendedStartIndex();
+  // Nunca saltear todos los candidatos: si el indice calculado supera el array,
+  // intentar el ultimo video disponible en lugar de ir directo a imagenes.
+  if (smartStart >= candidates.length) {
+    return candidates.length - 1;
+  }
+
   return smartStart;
 };
 

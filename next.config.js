@@ -137,6 +137,29 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Videos de introduccion: cache larga en disco del navegador.
+        // Las URLs incluyen ?v=N (ver introConfig.js INTRO_ASSETS_VERSION).
+        // Cuando se cambia el video, se sube N y el navegador descarga el nuevo.
+        // Con URL versionada, immutable es seguro: URLs distintas = archivos distintos.
+        source: "/assets/intro/videos/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        // Posters e imagenes de fallback de la intro: cache moderada.
+        source: "/assets/intro/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
         source: "/:path*",
         headers: [
           {
