@@ -76,6 +76,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Máxima calidad de interpolación para productos en slider */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
 }
 
 .slider-product-placeholder {

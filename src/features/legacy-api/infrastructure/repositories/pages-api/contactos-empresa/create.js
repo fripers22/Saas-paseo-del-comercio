@@ -14,7 +14,6 @@
  */
 
 import contactosEmpresaService from '@/backend/supabase/services/contactos-empresa.service.js';
-import { invalidateImages } from '@/backend/cache/imageStorageCache.js';
 
 function isHttpUrl(value) {
   return typeof value === 'string' && /^https?:\/\//i.test(value.trim());
@@ -54,16 +53,8 @@ export default async function handler(req, res) {
       urlIcono: urlIcono || '📞' // Default icon si no se proporciona
     });
 
-    if (isHttpUrl(urlIcono)) {
-      try {
-        invalidateImages([urlIcono]);
-      } catch (cacheError) {
-        console.warn('[CONTACTOS CREATE] Advertencia invalidando cache de imagen:', cacheError.message);
-      }
-    }
-
     // Respuesta exitosa
-    // 🔄 Notificar al cliente que debe invalidar caché (opcional)
+    // Notificar al cliente que debe invalidar caché (opcional)
     res.setHeader('X-Invalidate-Cache', 'contactos');
     
     return res.status(201).json({

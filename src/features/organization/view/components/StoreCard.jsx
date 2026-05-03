@@ -19,7 +19,7 @@ export default function StoreCard({ store, onClick }) {
   const iconPath = getBrandIcon(store);
   const storeLogoSource = store.logo || store.brandIcon || iconPath;
   const storeLogoUrl = storeLogoSource
-    ? selectBestImageUrl(storeLogoSource, 'icon')
+    ? selectBestImageUrl(storeLogoSource, 'mdlarge')
     : null;
 
   const handleCardClick = (e) => {
@@ -54,7 +54,12 @@ export default function StoreCard({ store, onClick }) {
             <img
               src={storeLogoUrl}
               alt={`${store.name} icon`}
-              style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              style={{ 
+                width: "100%", 
+                height: "100%", 
+                objectFit: "contain",
+                imageRendering: '-webkit-optimize-contrast'
+              }}
               onError={(e) => {
                 e.target.style.display = 'none';
               }}

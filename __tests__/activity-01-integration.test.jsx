@@ -95,7 +95,7 @@ describe('Actividad #1 - Integración useProductForm refactorizado', () => {
       const { result } = renderHook(() => useProductFormState());
 
       expect(result.current.productData).toBeDefined();
-      expect(result.current.productData.nombre).toBe('');
+      expect(result.current.productData.nombre_producto).toBe('');
       expect(result.current.loading).toBe(false);
     });
   });

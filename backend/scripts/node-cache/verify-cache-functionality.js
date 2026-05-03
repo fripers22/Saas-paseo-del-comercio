@@ -5,7 +5,11 @@
  * usando el proxy que genera signed URLs automáticamente
  */
 
-import { getCacheStats, getCache } from '../../cache/imageStorageCache.js';
+const getCacheStats = () => ({
+  enabled: false,
+  note: 'server image cache removed in Sprint 9',
+});
+const getCache = () => null;
 import { listActivePlazoletaImageUrls } from '../../node-cache/repositories/plazoleta-image.repository.js';
 import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
 import http from 'http';
@@ -269,7 +273,7 @@ async function main() {
     log('→', 'Las imágenes se están almacenando y sirviendo desde cache');
   } else {
     log('❌', 'CACHE NO ESTÁ FUNCIONANDO');
-    log('→', 'Revisar configuración de imageStorageCache.js');
+    log('→', 'Revisar configuración de cache legado (deprecado en Sprint 9)');
   }
   
   console.log();

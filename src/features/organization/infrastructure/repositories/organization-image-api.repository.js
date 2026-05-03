@@ -64,16 +64,10 @@ async function removePreviousLogoIfNeeded(organizationId, imageType, urlsToInval
   if (!previousLogo) return;
 
   await deleteImageUrl(previousLogo.url_imagen);
-  await deleteImageUrl(previousLogo.url_thumb);
-  await deleteImageUrl(previousLogo.url_medium);
-  await deleteImageUrl(previousLogo.url_large);
 
   await ImagenOrganizacionModel.delete(previousLogo.id);
 
   urlsToInvalidate.add(previousLogo.url_imagen);
-  urlsToInvalidate.add(previousLogo.url_thumb);
-  urlsToInvalidate.add(previousLogo.url_medium);
-  urlsToInvalidate.add(previousLogo.url_large);
 }
 
 export async function uploadOrganizationImage(organizationId, imageFile, imageType, altText) {

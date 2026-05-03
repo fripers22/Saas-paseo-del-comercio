@@ -42,7 +42,7 @@ export function ProductsSlider({ products, formatPrice, onProductClick, title = 
             >
               <div className="slider-product-image">
                 {product.image ? (
-                  <img src={buildImageUrl(product.image, 'medium')} alt={product.name} />
+                  <img src={buildImageUrl(product.image, 'mdlarge')} alt={product.name} />
                 ) : (
                   <div className="slider-product-placeholder"></div>
                 )}

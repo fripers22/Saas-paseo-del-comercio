@@ -13,7 +13,6 @@
 
 import redesSocialesService from '@/backend/supabase/services/redes-sociales.service.js';
 import ImageStorageService from '@/lib/storage/ImageStorageService.js';
-import { invalidateImage } from '@/backend/cache/imageStorageCache.js';
 
 /**
  * Handler principal de la API
@@ -49,14 +48,13 @@ export default async function handler(req, res) {
     // Eliminar imagen original del storage (redes no manejan variantes)
     if (redSocial?.urlIcono) {
       await ImageStorageService.deleteImageByUrl(redSocial.urlIcono);
-      invalidateImage(redSocial.urlIcono);
     }
 
     // Eliminar red social
     await redesSocialesService.deleteRedSocial(redSocialId);
 
     // Respuesta exitosa
-    // 🔄 Notificar al cliente que debe invalidar caché (opcional)
+    // Notificar al cliente que debe invalidar caché (opcional)
     res.setHeader('X-Invalidate-Cache', 'redes');
     
     return res.status(200).json({

@@ -12,7 +12,11 @@
 import https from 'https';
 import { supabaseAdmin } from '../../supabase/config/supabase.client.config.js';
 import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
-import { getCacheStats, getCache } from '../../cache/imageStorageCache.js';
+const getCacheStats = () => ({
+  enabled: false,
+  note: 'server image cache removed in Sprint 9',
+});
+const getCache = () => null;
 
 const COLORS = {
   reset: '\x1b[0m',

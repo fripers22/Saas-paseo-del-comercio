@@ -80,7 +80,7 @@ describe('Sistema de Cache', () => {
   });
 
   describe('Productos Cache (15 minutos)', () => {
-    it('debe cachear productos con diferentes filtros', async () => {
+    it('NO debe cachear productos en cliente (cache solo en servidor)', async () => {
       const mockData = {
         products: [{ id: 1, nombre: 'Producto Test' }],
       };
@@ -95,14 +95,14 @@ describe('Sistema de Cache', () => {
       await getAllProducts(filter1);
       expect(global.fetch).toHaveBeenCalledTimes(1);
 
-      // Misma llamada - debe usar cache
+      // Misma llamada - sin cache de cliente, hace otro fetch
       await getAllProducts(filter1);
-      expect(global.fetch).toHaveBeenCalledTimes(1);
+      expect(global.fetch).toHaveBeenCalledTimes(2);
 
-      // Llamada con diferente filtro - debe hacer fetch
+      // Llamada con diferente filtro - también hace fetch
       const filter2 = { category: 'fashion' };
       await getAllProducts(filter2);
-      expect(global.fetch).toHaveBeenCalledTimes(2);
+      expect(global.fetch).toHaveBeenCalledTimes(3);
     });
 
     it('debe expirar cache después de 15 minutos', async () => {

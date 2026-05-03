@@ -1,6 +1,10 @@
 import ImageStorageService from '../../../lib/storage/ImageStorageService.js';
 import { supabaseAdmin } from '../../supabase/config/supabase.client.config.js';
-import { getCacheStats, getCache } from '../../cache/imageStorageCache.js';
+const getCacheStats = () => ({
+  enabled: false,
+  note: 'server image cache removed in Sprint 9',
+});
+const getCache = () => null;
 
 const DEFAULT_CONCURRENCY = 4;
 const DEFAULT_LIMIT = 0;

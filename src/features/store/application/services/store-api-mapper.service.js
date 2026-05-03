@@ -7,10 +7,7 @@ function mapImageVariants(image) {
   if (!image) return null;
 
   return {
-    url_imagen: image.url_imagen,
-    url_thumb: image.url_thumb,
-    url_medium: image.url_medium,
-    url_large: image.url_large
+    url_imagen: image.url_imagen
   };
 }
 

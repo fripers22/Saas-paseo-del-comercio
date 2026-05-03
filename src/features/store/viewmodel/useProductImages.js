@@ -36,7 +36,7 @@ export function useProductImages(initialProduct = null) {
         let rawUrl = '';
         
         if (typeof img === 'object' && img !== null) {
-          rawUrl = img.url_medium || img.url_imagen || img.url_large || img.url_thumb || img.url || img.src || '';
+          rawUrl = img.url_imagen || img.url || img.src || '';
         } else {
           rawUrl = typeof img === 'string' ? img : '';
         }
