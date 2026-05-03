@@ -60,7 +60,7 @@ export const ConfiguracionForm = ({ config, onSuccess }) => {
 
       if (!res.ok) throw new Error('Error al subir imagen');
       const data = await res.json();
-      return data.url_medium;
+      return data.url_imagen || data.url;
     } catch (err) {
       throw err;
     }

@@ -578,7 +578,7 @@ export function ProductDetailModal({
                         }}
                       >
                         <img
-                          src={selectBestImageUrl(suggestedProduct.image, 'thumb')}
+                          src={selectBestImageUrl(suggestedProduct.image, 'mdlarge')}
                           alt={suggestedProduct.name || "Producto"}
                           onError={(e) => {
                             e.target.src = "/placeholder.png";
@@ -587,6 +587,7 @@ export function ProductDetailModal({
                             width: "100%",
                             height: "100%",
                             objectFit: "cover",
+                            imageRendering: "-webkit-optimize-contrast",
                           }}
                         />
                       </div>

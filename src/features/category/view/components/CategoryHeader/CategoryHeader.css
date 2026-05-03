@@ -9,6 +9,12 @@
   align-items: center;
   justify-content: center;
   transition: var(--theme-transition);
+  /* Forzar máxima calidad de interpolación en navegadores para hero banners */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: high-quality;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 .category-back-btn {
@@ -95,6 +101,9 @@
   max-height: 95% !important;
   object-fit: contain !important;
   filter: drop-shadow(0 0 12px rgba(201, 162, 39, 0.4));
+  /* Máxima calidad para iconos de categoría */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
 }
 
 /* ===== RESPONSIVE - Tablets (768px - 1024px) ===== */

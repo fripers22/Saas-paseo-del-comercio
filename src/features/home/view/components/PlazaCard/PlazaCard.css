@@ -80,6 +80,10 @@
   /* Mobile: opacidad media */
   filter: opacity(0.85);
   transition: all 0.3s ease;
+  /* Forzar alta calidad de interpolación en navegadores */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: high-quality;
 }
 
 .plaza-card-text {

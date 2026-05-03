@@ -76,9 +76,6 @@ async function fetchProductsFromDatabase(filters) {
       ),
       imagen_productos!left (
         url_imagen,
-        url_thumb,
-        url_medium,
-        url_large,
         orden,
         activa
       )
@@ -152,16 +149,10 @@ async function fetchProductsFromDatabase(filters) {
       // ✅ Devolver objeto completo con variantes para optimización de imágenes
       image: primeraImagen ? {
         url_imagen: primeraImagen.url_imagen,
-        url_thumb: primeraImagen.url_thumb,
-        url_medium: primeraImagen.url_medium,
-        url_large: primeraImagen.url_large,
       } : null, // null para que selectBestImageUrl muestre placeholder correcto
       // ✅ NUEVO: Exponer arreglo completo para fallback de edición
       images: todasLasImagenes.map((img) => ({
         url_imagen: img.url_imagen,
-        url_thumb: img.url_thumb,
-        url_medium: img.url_medium,
-        url_large: img.url_large,
         orden: img.orden,
         activa: img.activa,
       })),

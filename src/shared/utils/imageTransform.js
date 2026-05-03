@@ -1,6 +1,6 @@
 /**
  * Utilidad para construir URLs de imagen via Cloudflare R2 Transform.
- * Reemplaza la logica de selectBestImageUrl + toProxyUrl + variantes pre-generadas.
+ * Reemplaza la logica legacy de proxy y variantes pre-generadas.
  *
  * @module src/shared/utils/imageTransform
  */
@@ -40,7 +40,10 @@ const SIZE_PARAMS = {
   // Imágenes grandes
   large:   'w=800&h=800&q=95&f=webp&fit=cover',  // Galería principal, product page (800px)
   xlarge:  'w=1000&h=1000&q=95&f=webp&fit=cover',// Review modals, gallery modals (1000px)
-  xxlarge: 'w=1200&h=1200&q=95&f=webp&fit=cover',// Organization banners, intro screens (1200px)
+  xxlarge: 'w=1200&h=1200&q=98&f=webp&fit=cover',// Organization banners, intro screens, PlazaCards (1200px) - q=98 para máxima nitidez en Retina 3x
+  
+  // Banners hero ancho completo
+  hero:    'w=2560&h=800&q=100&f=webp&fit=cover', // Hero banners full-width, CategoryHeader (2560x800) - máxima resolución y calidad para computadores y pantallas 4K
   
   // Sin procesamiento
   original: null,

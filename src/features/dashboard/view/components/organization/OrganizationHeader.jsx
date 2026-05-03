@@ -28,7 +28,7 @@ const OrganizationHeader = ({
   useEffect(() => {
     console.log('🖼️ [OrganizationHeader] logoData cambió:', logoData);
     if (logoData) {
-      const imageUrl = selectBestImageUrl(logoData, 'xsmall');
+      const imageUrl = selectBestImageUrl(logoData, 'large');
       console.log('🖼️ [OrganizationHeader] URL seleccionada:', imageUrl);
       setLogoImageUrl(imageUrl);
       setLogoError(false);
@@ -99,6 +99,7 @@ const OrganizationHeader = ({
               src={logoImageUrl}
               alt={`Logo de ${organization.nombre}`}
               className={styles['org-logo']}
+              style={{ imageRendering: '-webkit-optimize-contrast' }}
               onError={(e) => {
                 console.error('❌ [OrganizationHeader] Error cargando imagen:', e.target.src);
                 // Intentar con url_imagen directa si existe

@@ -54,7 +54,7 @@ const AssociatedStoresSection = ({ tiendas, organizationId }) => {
             <div className={styles.storeHeader}>
               {(() => {
                 console.log('🏪 [AssociatedStores] Tienda:', tienda.nombre, 'logo_url:', tienda.logo_url);
-                const logoUrl = tienda.logo_url ? selectBestImageUrl(tienda.logo_url, 'icon') : null;
+                const logoUrl = tienda.logo_url ? selectBestImageUrl(tienda.logo_url, 'mdlarge') : null;
                 console.log('🏪 [AssociatedStores] URL procesada:', logoUrl);
                 const hasError = storeImageErrors[tienda.id];
                 
@@ -63,6 +63,7 @@ const AssociatedStoresSection = ({ tiendas, organizationId }) => {
                     src={logoUrl}
                     alt={`Logo de ${tienda.nombre}`}
                     className={styles.storeLogo}
+                    style={{ imageRendering: '-webkit-optimize-contrast' }}
                     onError={(e) => {
                       // Intentar con url original si es un objeto
                       if (typeof tienda.logo_url === 'object' && tienda.logo_url?.url_imagen && e.target.src !== tienda.logo_url.url_imagen) {

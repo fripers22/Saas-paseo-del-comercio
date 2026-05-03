@@ -170,7 +170,7 @@ export function isExternalStorageUrl(url) {
  * @param {string} url - URL de almacenamiento
  * @returns {string} URL del proxy, URL directa (bypass) o URL original
  */
-export function toProxyUrl(url) {
+export function resolveImageUrl(url) {
   if (!url || typeof url !== 'string') {
     return url;
   }
@@ -220,9 +220,9 @@ export function toProxyUrl(url) {
  * @param {Array<string>} urls - Array de URLs
  * @returns {Array<string>} Array de URLs convertidas
  */
-export function toProxyUrls(urls) {
+export function resolveImageUrls(urls) {
   if (!Array.isArray(urls)) return urls;
-  return urls.map(url => toProxyUrl(url));
+  return urls.map(url => resolveImageUrl(url));
 }
 
 /**
@@ -244,7 +244,7 @@ export async function getImageUrlWithFallback(url, options = {}) {
   }
 
   // Usar proxy
-  const proxyUrl = toProxyUrl(url);
+  const proxyUrl = resolveImageUrl(url);
 
   // En el navegador, verificar si el proxy está disponible
   if (typeof window !== 'undefined') {
@@ -287,7 +287,7 @@ export function createImageProps(url, options = {}) {
     lazy = true
   } = options;
 
-  const src = toProxyUrl(url);
+  const src = resolveImageUrl(url);
 
   return {
     src,
@@ -316,14 +316,14 @@ export function generateSrcSet(url, widths = [320, 640, 1024, 1920]) {
   }
 
   return widths
-    .map(w => `${toProxyUrl(url)}&w=${w} ${w}w`)
+    .map(w => `${resolveImageUrl(url)}&w=${w} ${w}w`)
     .join(', ');
 }
 
 export default {
   isExternalStorageUrl,
-  toProxyUrl,
-  toProxyUrls,
+  resolveImageUrl,
+  resolveImageUrls,
   getImageUrlVersion,
   touchImageUrlVersion,
   touchImageUrlVersions,

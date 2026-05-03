@@ -14,10 +14,6 @@ function buildImageVariantObject(image, fallbackUrl, altFallback) {
 
   return {
     url_imagen: image.url_imagen || fallbackUrl,
-    url_thumb: image.url_thumb || null,
-    url_medium: image.url_medium || null,
-    url_large: image.url_large || null,
-    variantes: image.variantes || null,
     alt: image.alt || altFallback
   };
 }

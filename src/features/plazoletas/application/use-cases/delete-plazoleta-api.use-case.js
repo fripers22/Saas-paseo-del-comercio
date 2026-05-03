@@ -17,7 +17,7 @@ function fail(status, error, message) {
 function collectUrls(images) {
   const urls = new Set();
   (images || []).forEach((img) => {
-    [img.url_imagen, img.url_thumb, img.url_medium, img.url_large]
+    [img.url_imagen]
       .filter(Boolean)
       .forEach((url) => urls.add(url));
   });

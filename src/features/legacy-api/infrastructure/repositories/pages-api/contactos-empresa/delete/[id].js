@@ -13,7 +13,6 @@
 
 import contactosEmpresaService from '@/backend/supabase/services/contactos-empresa.service.js';
 import ImageStorageService from '@/lib/storage/ImageStorageService.js';
-import { invalidateImage } from '@/backend/cache/imageStorageCache.js';
 
 /**
  * Handler principal de la API
@@ -49,14 +48,13 @@ export default async function handler(req, res) {
     // Eliminar imagen original del storage (contactos no manejan variantes)
     if (contacto?.urlIcono) {
       await ImageStorageService.deleteImageByUrl(contacto.urlIcono);
-      invalidateImage(contacto.urlIcono);
     }
 
     // Eliminar contacto
     await contactosEmpresaService.deleteContactoEmpresa(contactoId);
 
     // Respuesta exitosa
-    // 🔄 Notificar al cliente que debe invalidar caché (opcional)
+    // Notificar al cliente que debe invalidar caché (opcional)
     res.setHeader('X-Invalidate-Cache', 'contactos');
     
     return res.status(200).json({

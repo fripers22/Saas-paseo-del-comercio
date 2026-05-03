@@ -7,24 +7,15 @@
  */
 
 export async function updateProductUseCase(productId, productPayload, options = {}) {
+  // Validaciones previas: deben propagarse como errores (no capturarse)
+  if (!productId) {
+    throw new Error('ID del producto requerido');
+  }
+  if (!productPayload) {
+    throw new Error('Datos del producto requeridos');
+  }
+
   try {
-    if (!productId) {
-      throw new Error('ID del producto requerido');
-    }
-
-    if (!productPayload) {
-      throw new Error('Datos del producto requeridos');
-    }
-
-    // Validaciones básicas
-    if (!productPayload.tienda_id) {
-      throw new Error('ID de tienda requerido');
-    }
-
-    if (!productPayload.nombre) {
-      throw new Error('Nombre del producto requerido');
-    }
-
     const response = await fetch(`/api/products/${productId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },

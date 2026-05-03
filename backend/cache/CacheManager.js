@@ -4,7 +4,7 @@
  * =========================================
  * 
  * Abstracción para operaciones comunes de cache.
- * Heredada por VariantImageCache (servidor) y ClientImageCache (cliente).
+ * Heredada por implementaciones de cache de cliente y utilidades compartidas.
  * Evita código repetitivo y asegura interfaz consistente.
  * 
  * @module backend/cache/CacheManager

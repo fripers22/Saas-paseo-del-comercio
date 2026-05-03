@@ -7,9 +7,6 @@ function collectUpdatedImageUrls(updatedProduct) {
 
   return updatedProduct.images.flatMap((image) => [
     image?.url_imagen,
-    image?.url_thumb,
-    image?.url_medium,
-    image?.url_large,
     image?.url
   ]).filter(Boolean);
 }

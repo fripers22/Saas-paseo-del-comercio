@@ -18,7 +18,7 @@ export const TeamMemberCard = ({ miembro }) => {
       <div className={styles.memberPhotoContainer}>
         {!imageError && foto_url ? (
           <img
-            src={buildImageUrl(foto_url, 'small')}
+            src={buildImageUrl(foto_url, 'card')}
             alt={nombre}
             className={styles.memberPhoto}
             onError={() => setImageError(true)}

@@ -100,7 +100,7 @@ export function formatearProductosCards(productos) {
     let imagenFinal = '';
     const imageSource = prod.imagen ?? prod.image;
     if (typeof imageSource === 'object' && imageSource !== null) {
-      imagenFinal = imageSource.url_medium || imageSource.url_thumb || imageSource.url_large || imageSource.url_imagen || imageSource.imagen || '';
+      imagenFinal = imageSource.url_imagen || imageSource.imagen || '';
     } else if (typeof imageSource === 'string') {
       imagenFinal = imageSource;
     }

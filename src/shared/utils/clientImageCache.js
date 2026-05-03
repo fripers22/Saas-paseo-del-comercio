@@ -8,7 +8,7 @@
  * TTL: 7 días con versioning automático por checksum.
  * 
  * Se ejecuta en el CLIENTE (browser), no en servidor.
- * Abstracción similar a VariantImageCache pero con localStorage.
+ * Abstracción de cache cliente basada en localStorage.
  * 
  * @module src/shared/utils/clientImageCache.js
  * @author Comercio en Santander

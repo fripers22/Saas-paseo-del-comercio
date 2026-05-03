@@ -142,11 +142,7 @@ export const useStoreSubmission = ({
       };
       
       const logoPayload = storeData.logoData ? {
-        url_imagen: storeData.logoData.url || storeData.logo,
-        url_thumb: storeData.logoData.url_thumb || null,
-        url_medium: storeData.logoData.url_medium || null,
-        url_large: storeData.logoData.url_large || null,
-        variants: storeData.logoData.variants || null
+        url_imagen: storeData.logoData.url_imagen || storeData.logoData.url || storeData.logo
       } : storeData.logo;
       
       const response = await fetch(`/api/tiendas/${storeId}/update`, {

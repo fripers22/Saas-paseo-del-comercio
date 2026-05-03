@@ -496,6 +496,9 @@
     height: 110px !important; /* Píxel fijo: altura de imagen */
     object-fit: cover;
     border-radius: 8px 8px 0 0;
+    /* Máxima calidad de interpolación para imágenes de productos sugeridos */
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: high-quality;
   }
 
   /* Información del producto - Padding reducido */

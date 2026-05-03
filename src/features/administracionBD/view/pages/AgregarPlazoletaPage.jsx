@@ -254,10 +254,6 @@ const AgregarPlazoletaPage = () => {
     const urlImagen = result.url || result.storage?.url;
     return {
       url_imagen: urlImagen,
-      url_thumb: result.url_thumb || result.storage?.variants?.thumb?.url || null,
-      url_medium: result.url_medium || result.storage?.variants?.medium?.url || null,
-      url_large: result.url_large || result.storage?.variants?.large?.url || null,
-      variantes: result.variantes || result.storage?.variants || null
     };
   };
 

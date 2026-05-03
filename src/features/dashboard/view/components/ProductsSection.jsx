@@ -8,7 +8,7 @@ import { useTheme } from '../../../../shared/context/ThemeContext';
 import { NotificationBell } from '../../../../shared/components/Notifications';
 import { useProductsSectionViewModel } from '../../viewmodel/useProductsSectionViewModel';
 
-export default function ProductsSection() {
+export default function ProductsSection({ onProductClick } = {}) {
   const { isDark, toggleTheme } = useTheme();
   const { state, actions } = useProductsSectionViewModel();
   const {
@@ -134,6 +134,7 @@ export default function ProductsSection() {
                   } else {
                     // En desktop, abrir modal directamente
                     handleOpenProductModal(productCard.id);
+                    if (onProductClick) onProductClick(productCard.id);
                   }
                 }}
               />

@@ -28,9 +28,9 @@ export function StoreCard({ store, isSelected, onClick, categoryType = 'technolo
         {/* Parte superior - Banner/Logo */}
         <div className="store-banner-area">
           {store.banner ? (
-            <img src={buildImageUrl(store.banner, 'card')} alt={`Banner de ${store.name}`} className="store-banner-img" />
+            <img src={buildImageUrl(store.banner, 'mdlarge')} alt={`Banner de ${store.name}`} className="store-banner-img" />
           ) : store.image || store.logo ? (
-            <img src={selectBestImageUrl(store.image || store.logo, 'icon')} alt={`Logo de ${store.name}`} className="store-logo-img" />
+            <img src={selectBestImageUrl(store.image || store.logo, 'mdlarge')} alt={`Logo de ${store.name}`} className="store-logo-img" />
           ) : (
             <div className="store-banner-placeholder">
               <span className="store-name-placeholder">{store.name}</span>

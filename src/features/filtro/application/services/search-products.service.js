@@ -43,10 +43,7 @@ function mapProductResult(product) {
     reviewCount: product.total_valoracion || 0,
     image: mainImage
       ? {
-          url_imagen: mainImage.url_imagen,
-          url_thumb: mainImage.url_thumb,
-          url_medium: mainImage.url_medium,
-          url_large: mainImage.url_large
+          url_imagen: mainImage.url_imagen
         }
       : null,
     storeId: product.tienda_id,
