@@ -13,6 +13,7 @@ cp .env.example .env.local
 ```
 
 
+
 **Paso 2:** Copiar el archivo de ejemplo para el backend:
 ```bash
 cp backend/.env.example backend/.env.local
