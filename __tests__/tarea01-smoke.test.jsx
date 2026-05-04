@@ -111,10 +111,12 @@ vi.mock('../src/features/dashboard/viewmodel/useProductsSectionViewModel.js', ()
 }));
 
 vi.mock('../src/features/store/view/components/CreateProductModal.jsx', () => ({
+  CreateProductModal: () => <div data-testid="create-product-modal" />,
   default: () => <div data-testid="create-product-modal" />
 }));
 
 vi.mock('../src/store/view/components/CreateProductModal.jsx', () => ({
+  CreateProductModal: () => <div data-testid="create-product-modal" />,
   default: () => <div data-testid="create-product-modal" />
 }));
 

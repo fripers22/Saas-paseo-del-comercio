@@ -1,0 +1,65 @@
+{
+  "date": "2026-04-25T21:59:03.088Z",
+  "baseUrl": "http://localhost:3000",
+  "summary": {
+    "total": 4,
+    "passed": 0,
+    "warned": 0,
+    "failed": 4
+  },
+  "results": [
+    {
+      "profile": "sprint6-ultra",
+      "label": "Sprint6-Ultra (wifi bueno, ≥4 Mbps)",
+      "status": "TIMEOUT",
+      "tier": null,
+      "completedIntro": false,
+      "errorMessage": "page.waitForFunction: Timeout 30000ms exceeded.",
+      "durationMs": 35875,
+      "notes": [
+        "El intro no completó dentro del tiempo límite para este perfil"
+      ]
+    },
+    {
+      "profile": "sprint6-high",
+      "label": "Sprint6-High (Fast 3G, ~1.5 Mbps)",
+      "status": "TIMEOUT",
+      "tier": null,
+      "completedIntro": false,
+      "errorMessage": "page.waitForFunction: Timeout 30000ms exceeded.",
+      "durationMs": 42012,
+      "notes": [
+        "El intro no completó dentro del tiempo límite para este perfil"
+      ]
+    },
+    {
+      "profile": "sprint6-low",
+      "label": "Sprint6-Low (Slow 3G, ~400 Kbps)",
+      "status": "TIMEOUT",
+      "tier": null,
+      "completedIntro": false,
+      "errorMessage": "page.goto: Timeout 35000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/\", waiting until \"domcontent",
+      "durationMs": 35011,
+      "notes": [
+        "El intro no completó dentro del tiempo límite para este perfil"
+      ]
+    },
+    {
+      "profile": "sprint6-image-fallback",
+      "label": "Sprint6-Image-Fallback (extremo, ~50 Kbps)",
+      "status": "TIMEOUT",
+      "tier": null,
+      "completedIntro": false,
+      "errorMessage": "page.goto: Timeout 50000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/\", waiting until \"domcontent",
+      "durationMs": 50006,
+      "notes": [
+        "El intro no completó dentro del tiempo límite para este perfil"
+      ]
+    }
+  ],
+  "mcp": {
+    "available": false,
+    "errors": null,
+    "logs": null
+  }
+}

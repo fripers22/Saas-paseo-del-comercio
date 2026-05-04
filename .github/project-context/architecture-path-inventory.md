@@ -7,48 +7,13 @@ Este inventario enumera carpetas y archivos de las rutas principales de arquitec
 ## .github
 
 - D .github/agents/
-- F .github/agents/refactorizacion-arquitectura.agent.md
-- D .github/agent-tooling/
-- D .github/agent-tooling/config/
-- F .github/agent-tooling/config/dependency-cruiser.cjs
-- F .github/agent-tooling/config/jscpd.json
-- F .github/agent-tooling/config/knip.json
-- F .github/agent-tooling/config/semgrep.yml
-- F .github/agent-tooling/README.md
-- D .github/agent-tooling/reports/
-- D .github/agent-tooling/reports/jscpd/
-- F .github/agent-tooling/reports/jscpd/.gitkeep
-- F .github/agent-tooling/reports/jscpd/jscpd-report.json
-- F .github/copilot-instructions.md
+- D .github/copilot-instructions.md
 - D .github/instructions/
 - F .github/instructions/api-routes.instructions.md
 - F .github/instructions/feature-modules.instructions.md
 - D .github/project-context/
 - F .github/project-context/architecture-current-state.md
-- D .github/prompts/
-- F .github/prompts/audit-feature.prompt.md
-- F .github/prompts/create-feature-module.prompt.md
-- F .github/prompts/refactor-api-route.prompt.md
-- F .github/prompts/solid-review.prompt.md
-- D .github/skills/
-- D .github/skills/api-route-refactoring/
-- F .github/skills/api-route-refactoring/SKILL.md
-- D .github/skills/dead-code-detector/
-- F .github/skills/dead-code-detector/SKILL.md
-- D .github/skills/feature-module-creator/
-- F .github/skills/feature-module-creator/SKILL.md
-- D .github/skills/naming-conventions/
-- F .github/skills/naming-conventions/SKILL.md
-- D .github/skills/service-layer-extraction/
-- F .github/skills/service-layer-extraction/SKILL.md
-- D .github/skills/solid-principles-checker/
-- F .github/skills/solid-principles-checker/SKILL.md
-- D .github/skills/task-completion-validator/
-- F .github/skills/task-completion-validator/SKILL.md
 - D .github/tasks/
-- F .github/tasks/TAREA-01-completar-features-mvvm.md
-- F .github/tasks/TAREA-02-refactorizar-api-routes.md
-- F .github/tasks/TAREA-03-consolidar-capa-datos.md
 
 ## backend
 

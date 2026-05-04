@@ -65,7 +65,7 @@ const base64ToFile = (base64String, filename) => {
  * @param {number} index - Índice de la imagen
  * @returns {Promise<string>} URL de la imagen en storage
  */
-export const uploadImageToStorage = async (base64Image, productId, index) => {
+export const uploadImageToStorage = async (base64Image, productId, index, options = {}) => {
   try {
     // Convertir a string de forma segura
     const imageStr = typeof base64Image === 'string' ? base64Image : String(base64Image || '');
@@ -75,10 +75,6 @@ export const uploadImageToStorage = async (base64Image, productId, index) => {
       console.log('🔗 Imagen ya es URL, no se requiere subir:', imageStr.substring(0, 50) + '...');
       return {
         url_imagen: imageStr,
-        url_thumb: null,
-        url_medium: null,
-        url_large: imageStr,
-        variantes: null,
         processed: false
       };
     }
@@ -105,6 +101,7 @@ export const uploadImageToStorage = async (base64Image, productId, index) => {
     const response = await fetch('/api/upload/producto-imagen', {
       method: 'POST',
       body: formData,
+      signal: options.signal
     });
     
     const data = await response.json();
@@ -129,17 +126,16 @@ export const uploadImageToStorage = async (base64Image, productId, index) => {
       throw new Error(errorMsg);
     }
     
-    // ✅ Retornar objeto completo con variantes
+    // Retornar objeto con url_imagen
     return {
-      url_imagen: data.url, // URL principal (large)
-      url_thumb: data.url_thumb || null,
-      url_medium: data.url_medium || null,
-      url_large: data.url_large || data.url,
-      variantes: data.variants || null,
+      url_imagen: data.url_imagen || data.url,
       processed: data.processed || false
     };
     
   } catch (error) {
+    if (error?.name === 'AbortError') {
+      throw error;
+    }
     console.error('Error al subir imagen:', error);
     throw error;
   }
@@ -152,7 +148,7 @@ export const uploadImageToStorage = async (base64Image, productId, index) => {
  * @param {string} productName - Nombre del producto para el alt_text
  * @returns {Promise<Array<Object>>} Array de objetos con URLs y metadata
  */
-export const uploadMultipleImages = async (base64Images, productId, productName = 'producto', originalImages = []) => {
+export const uploadMultipleImages = async (base64Images, productId, productName = 'producto', originalImages = [], options = {}) => {
   try {
     console.log('🖼️ [uploadMultipleImages] Iniciando con:', {
       total: base64Images?.length || 0,
@@ -199,8 +195,8 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
       // Buscar en originalImages por coincidencia de URL
       return originalImages.find(orig => {
         if (typeof orig === 'object' && orig !== null) {
-          // Comparar con cada propiedad de URL
-          const urlsToCheck = [orig.url_imagen, orig.url_medium, orig.url_large, orig.url_thumb];
+          // Comparar con url_imagen
+          const urlsToCheck = [orig.url_imagen];
           return urlsToCheck.some(url => url && (
             url === searchUrl || 
             url.includes(typeof searchUrl === 'string' ? searchUrl.split('/').pop() || '' : '') ||
@@ -250,14 +246,9 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
           console.log(`🔍 [uploadMultipleImages] Encontrado dato original con variantes para imagen ${index}`);
           const variantesNormalizadas = normalizeVariantes(originalImageData.variantes);
 
-          // ✅ Devolver imagen con sus variantes originales
+          // Devolver imagen con url_imagen original
           return {
-            // Usar URL canónica de BD para evitar borrar/recrear por mismatch de variante mostrada
             url_imagen: originalImageData.url_imagen || originalUrl,
-            ...(originalImageData.url_thumb && { url_thumb: originalImageData.url_thumb }),
-            ...(originalImageData.url_medium && { url_medium: originalImageData.url_medium }),
-            ...(originalImageData.url_large && { url_large: originalImageData.url_large }),
-            ...(variantesNormalizadas && { variantes: variantesNormalizadas }),
             processed: false
           };
         }
@@ -274,21 +265,16 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
         console.log(`♻️ [uploadMultipleImages] Imagen ${index} es objeto con URL, no resubir`);
         const variantesNormalizadas = normalizeVariantes(image.variantes);
 
-        // ✅ IMPORTANTE: Solo retornar url_imagen, sin forzar variantes a null
-        // Esto permite que el backend preserve las variantes existentes en la BD
+        // Solo retornar url_imagen
         return {
           url_imagen: image.url_imagen,
-          ...(image.url_thumb && { url_thumb: image.url_thumb }),
-          ...(image.url_medium && { url_medium: image.url_medium }),
-          ...(image.url_large && { url_large: image.url_large }),
-          ...(variantesNormalizadas && { variantes: variantesNormalizadas }),
           processed: image.processed || false
         };
       }
       
       // Si es base64 o File, subirla (retornará objeto con variantes)
       console.log(`📤 [uploadMultipleImages] Imagen ${index} es nueva, subiéndola...`);
-      return await uploadImageToStorage(image, productId, index);
+      return await uploadImageToStorage(image, productId, index, options);
     });
     
     const uploadResults = await Promise.all(uploadPromises);
@@ -309,12 +295,6 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
         processed: result.processed || false
       };
       
-      // ✅ SOLO incluir variantes si existen (no null)
-      if (result.url_thumb) imageMetadata.url_thumb = result.url_thumb;
-      if (result.url_medium) imageMetadata.url_medium = result.url_medium;
-      if (result.url_large) imageMetadata.url_large = result.url_large;
-      if (result.variantes) imageMetadata.variantes = result.variantes;
-      
       return imageMetadata;
     });
     
@@ -323,6 +303,9 @@ export const uploadMultipleImages = async (base64Images, productId, productName 
     return imagenesConMetadata;
     
   } catch (error) {
+    if (error?.name === 'AbortError') {
+      throw error;
+    }
     console.error('Error al subir múltiples imágenes:', error);
     throw error;
   }

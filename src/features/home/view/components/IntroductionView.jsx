@@ -1,14 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useDeviceDetection } from '../hooks/useDeviceDetection';
 import { useImagePreloader } from '../hooks/useImagePreloader';
-import { 
-  IMAGE_SEQUENCE, 
-  ANIMATION_CONFIG, 
-  UI_TEXTS,
-  getImagePathsArray 
-} from '../config/introConfig';
+import { CALENDAR_GIF_PATH, UI_TEXTS, getImagePathsArray } from '../config/introConfig';
+import { useIntroVideoLoader } from '../../viewmodel/hooks/useIntroVideoLoader';
+import { getVideoLoadingMessage } from '../../viewmodel/hooks/introVideoLoader.helpers';
+import ImageIntroductionFallback from './ImageIntroductionFallback';
 import styles from './IntroductionView.module.css';
 
 /**
@@ -20,61 +18,24 @@ import styles from './IntroductionView.module.css';
  */
 export default function IntroductionView({ onComplete }) {
   const { isMobile, isLoading: deviceLoading } = useDeviceDetection();
+  const {
+    introMode,
+    activeVideoProfile,
+    videoPlaybackSrc,
+    posterSrc,
+    isVideoReady,
+    videoLoadingProgress,
+    markVideoReady,
+    markVideoError,
+  } =
+    useIntroVideoLoader(isMobile);
+
   const imagePaths = useMemo(() => getImagePathsArray(isMobile), [isMobile]);
-  const { imagesLoaded, loadingProgress, error } = useImagePreloader(imagePaths);
-  
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [showButton, setShowButton] = useState(false);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [animationStarted, setAnimationStarted] = useState(false);
+  const preloadPaths = useMemo(() => [...imagePaths, CALENDAR_GIF_PATH], [imagePaths]);
+  const { imagesLoaded, loadingProgress } = useImagePreloader(preloadPaths);
+  const hasVideoMode = introMode !== 'images';
 
-  /**
-   * Inicia la animación solo cuando las imágenes están cargadas
-   */
-  useEffect(() => {
-    if (imagesLoaded && !animationStarted) {
-      setAnimationStarted(true);
-    }
-  }, [imagesLoaded, animationStarted]);
-
-  /**
-   * Maneja la transición automática entre imágenes
-   */
-  useEffect(() => {
-    if (!animationStarted) return;
-
-    // Si estamos en la última imagen, mostrar botón después de la pausa
-    if (currentImageIndex === IMAGE_SEQUENCE.length - 1) {
-      const timer = setTimeout(() => {
-        setShowButton(true);
-      }, ANIMATION_CONFIG.PAUSE_DURATION);
-      return () => clearTimeout(timer);
-    }
-
-    // Transición automática a la siguiente imagen
-    const timer = setTimeout(() => {
-      setIsTransitioning(true);
-      
-      // Cambiar imagen después de que termine el fade-out
-      setTimeout(() => {
-        // Usar requestAnimationFrame doble para sincronizar con el navegador
-        requestAnimationFrame(() => {
-          setCurrentImageIndex((prev) => prev + 1);
-          requestAnimationFrame(() => {
-            setIsTransitioning(false);
-          });
-        });
-      }, ANIMATION_CONFIG.FADE_OUT_DURATION);
-    }, ANIMATION_CONFIG.PAUSE_DURATION);
-
-    return () => clearTimeout(timer);
-  }, [currentImageIndex, animationStarted]);
-
-  /**
-   * Maneja el clic en el botón de explorar
-   */
-  const handleExploreClick = useCallback(() => {
-    // Marcar que el usuario viene desde la intro (para mostrar modal de bienvenida)
+  const handleIntroComplete = useCallback(() => {
     if (typeof window !== 'undefined') {
       sessionStorage.setItem('coming_from_intro', 'true');
     }
@@ -83,69 +44,65 @@ export default function IntroductionView({ onComplete }) {
     }
   }, [onComplete]);
 
-  // Mostrar spinner mientras detectamos dispositivo o cargamos imágenes
-  if (deviceLoading || !imagesLoaded) {
+  const handleVideoError = useCallback(() => {
+    markVideoError();
+  }, [markVideoError]);
+
+  const isVideoLoading = hasVideoMode && !isVideoReady;
+  const isImageLoading = introMode === 'images' && !imagesLoaded;
+  const currentProgress = hasVideoMode ? videoLoadingProgress : loadingProgress;
+  const loadingLabel = hasVideoMode ? getVideoLoadingMessage(activeVideoProfile) : UI_TEXTS.LOADING;
+
+  if (deviceLoading || (!hasVideoMode && isImageLoading)) {
     return (
       <div className={styles.loadingContainer}>
         <div className={styles.spinner} />
         <p className={styles.loadingText}>
-          {error ? UI_TEXTS.ERROR : UI_TEXTS.LOADING}
+          {loadingLabel}
         </p>
-        {!error && (
-          <div className={styles.progressBar}>
-            <div 
-              className={styles.progressFill} 
-              style={{ width: `${loadingProgress}%` }}
-            />
-          </div>
-        )}
-        {error && (
-          <button 
-            className={styles.retryButton}
-            onClick={() => window.location.reload()}
-          >
-            {UI_TEXTS.RETRY}
-          </button>
-        )}
+        <div className={styles.progressBar}>
+          <div
+            className={styles.progressFill}
+            style={{ width: `${currentProgress}%` }}
+          />
+        </div>
       </div>
     );
   }
 
-  const currentImage = imagePaths[currentImageIndex];
-
   return (
     <div className={styles.introContainer}>
-      {/* Contenedor de imágenes con perspective 3D */}
-      <div className={styles.perspectiveContainer}>
-        <div 
-          className={`${styles.imageWrapper} ${isTransitioning ? styles.transitioning : ''}`}
-        >
-          <img
-            src={currentImage}
-            alt={`Perspectiva ${IMAGE_SEQUENCE[currentImageIndex]}`}
-            className={`${styles.introImage} ${currentImageIndex < 1 ? styles.zoomedImage : ''}`}
-            loading="eager"
+      {hasVideoMode ? (
+        <div className={styles.mediaStage}>
+          <video
+            className={isVideoReady ? styles.mediaVisible : styles.mediaHidden}
+            src={videoPlaybackSrc}
+            poster={posterSrc}
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            data-ready={isVideoReady ? 'true' : 'false'}
+            onLoadedData={markVideoReady}
+            onCanPlay={markVideoReady}
+            onEnded={handleIntroComplete}
+            onError={handleVideoError}
           />
+          {isVideoLoading && (
+            <div className={styles.loadingContainer}>
+              <div className={styles.spinner} />
+              <p className={styles.loadingText}>{loadingLabel}</p>
+              <div className={styles.progressBar}>
+                <div
+                  className={styles.progressFill}
+                  style={{ width: `${currentProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
         </div>
-      </div>
-
-      {/* Botón de explorar con animación pulse + GIF de fecha */}
-      {showButton && (
-        <div className={styles.buttonContainer}>
-          {/* GIF animado de fecha - Visible en móvil y desktop */}
-          <img 
-            src="/assets/animations/calendar.gif"
-            alt="Fecha animada"
-            className={`${styles.calendarGif} ${styles.pulse}`}
-          />
-          
-          <button 
-            className={`${styles.exploreButton} ${styles.pulse}`}
-            onClick={handleExploreClick}
-          >
-            {UI_TEXTS.EXPLORE_BUTTON}
-          </button>
-        </div>
+      ) : (
+        <ImageIntroductionFallback imagePaths={imagePaths} onComplete={handleIntroComplete} />
       )}
     </div>
   );

@@ -241,8 +241,8 @@ export const useEquipoMarketing = () => {
         throw new Error(data.error || 'Error al subir imagen');
       }
 
-      // Retornar URL medium (mejor para BD)
-      return data.url_medium || data.url;
+      // Retornar URL principal persistida
+      return data.url_imagen || data.url;
 
     } catch (err) {
       console.error('❌ Error subiendo foto:', err);

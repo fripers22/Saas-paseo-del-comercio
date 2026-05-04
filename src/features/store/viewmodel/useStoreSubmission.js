@@ -12,6 +12,20 @@ import {
   convertToValidURL
 } from '@/features/store/viewmodel/create-store.contract';
 
+function hasPersistedStoreLogo(storeData = {}) {
+  const logoDataUrl = storeData?.logoData?.url || storeData?.logoData?.url_imagen;
+  if (typeof logoDataUrl === 'string' && logoDataUrl.trim()) return true;
+
+  if (typeof storeData?.logo === 'string' && storeData.logo.trim()) return true;
+
+  if (storeData?.logo && typeof storeData.logo === 'object') {
+    const objectLogoUrl = storeData.logo.url_imagen || storeData.logo.url;
+    return typeof objectLogoUrl === 'string' && objectLogoUrl.trim().length > 0;
+  }
+
+  return false;
+}
+
 /**
  * Hook para manejar el envío de datos de la tienda
  */
@@ -128,11 +142,7 @@ export const useStoreSubmission = ({
       };
       
       const logoPayload = storeData.logoData ? {
-        url_imagen: storeData.logoData.url || storeData.logo,
-        url_thumb: storeData.logoData.url_thumb || null,
-        url_medium: storeData.logoData.url_medium || null,
-        url_large: storeData.logoData.url_large || null,
-        variants: storeData.logoData.variants || null
+        url_imagen: storeData.logoData.url_imagen || storeData.logoData.url || storeData.logo
       } : storeData.logo;
       
       const response = await fetch(`/api/tiendas/${storeId}/update`, {
@@ -164,6 +174,18 @@ export const useStoreSubmission = ({
   const handleSubmit = useCallback(async (storeData, tagsHook, businessDaysHook, fileUploadHook, setLoading, isEditMode) => {
     if (!authUserId || !authProvider) {
       toast?.warning('Por favor inicia sesión para crear una tienda (Clerk o Firebase).', 5000);
+      setLoading(false);
+      return;
+    }
+
+    if (fileUploadHook?.uploading) {
+      toast?.warning('Espera a que termine la subida del logo antes de continuar.', 5000);
+      setLoading(false);
+      return;
+    }
+
+    if (!hasPersistedStoreLogo(storeData)) {
+      toast?.warning('Debes subir un logo válido de la tienda antes de continuar.', 5000);
       setLoading(false);
       return;
     }

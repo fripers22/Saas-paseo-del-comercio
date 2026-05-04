@@ -24,10 +24,7 @@ function mapStoreResult(store) {
   const logoImage = selectStoreLogo(store.imagen_tienda);
   const mappedImage = logoImage
     ? {
-        url_imagen: logoImage.url_imagen,
-        url_thumb: logoImage.url_thumb,
-        url_medium: logoImage.url_medium,
-        url_large: logoImage.url_large
+        url_imagen: logoImage.url_imagen
       }
     : null;
 

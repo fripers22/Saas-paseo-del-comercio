@@ -151,7 +151,7 @@ export function useFiltroViewModel() {
     // Búsqueda por nombre - solo aplicar si NO es resultado de búsqueda del backend
     if (busquedaProducto.trim() && !esResultadoBusqueda) {
       resultados = resultados.filter(producto =>
-        producto.nombre.toLowerCase().includes(busquedaProducto.toLowerCase())
+        (producto.nombre || '').toLowerCase().includes(busquedaProducto.toLowerCase())
       );
     }
 

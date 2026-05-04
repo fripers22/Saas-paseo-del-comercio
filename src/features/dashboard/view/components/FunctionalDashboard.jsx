@@ -1,9 +1,12 @@
 import React from 'react';
-import ProductsSection from './ProductsSection';
-import StatsSectionNew from './StatsSectionNew';
-import SubscriptionSection from './SubscriptionSection';
-import OrganizationSection from './OrganizationSection';
-import StoreInfoSection from './StoreInfoSection';
+import dynamic from 'next/dynamic';
+
+// Importaciones dinámicas para evitar errores de SSR
+const ProductsSection = dynamic(() => import('./ProductsSection'), { ssr: false });
+const StatsSectionNew = dynamic(() => import('./StatsSectionNew'), { ssr: false });
+const SubscriptionSection = dynamic(() => import('./SubscriptionSection'), { ssr: false });
+const OrganizationSection = dynamic(() => import('./OrganizationSection'), { ssr: false });
+const StoreInfoSection = dynamic(() => import('./StoreInfoSection'), { ssr: false });
 
 export default function FunctionalDashboard({ activeSection }) {
   const renderSection = () => {

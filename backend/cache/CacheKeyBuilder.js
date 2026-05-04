@@ -4,7 +4,7 @@
  * =========================================
  * 
  * Generador consistente de claves de cache para evitar duplicación.
- * Usado por variantImageCache (servidor) y clientImageCache (cliente).
+ * Usado por utilidades de cache de cliente y módulos compartidos.
  * 
  * @module backend/cache/CacheKeyBuilder
  * @author Comercio en Santander

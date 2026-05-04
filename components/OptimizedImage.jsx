@@ -3,24 +3,39 @@
  * Wrapper around next/image con caché inteligente y fallback automático
  * 
  * Características:
- * - Selección automática de variantes (thumb/medium/large)
+ * - Selección automática de variantes via Cloudflare R2 Transform
  * - Fallback a resolución inferior en error
  * - Integración con caché cliente (localStorage)
  * - Soporta GIF preservando animación
  * 
  * @param {Object|string} src - Objeto imagen con variantes o URL directa
- * @param {string} size - Tamaño deseado: 'thumb' | 'medium' | 'large' | 'original'
+ * @param {string} size - Tamaño deseado (11 opciones optimizadas):
+ *   - 'micro' (40px): Footer icons, badges, social buttons
+ *   - 'tiny' (80px): Search results, avatars
+ *   - 'icon' (120px): Store logos mini, thumbnails
+ *   - 'xsmall' (180px): Store stand logos, dashboard
+ *   - 'small' (240px): PlazaCards, previews, team photos
+ *   - 'card' (320px): Product/Store cards, filtro cards
+ *   - 'medium' (400px): Sliders, previews [DEFAULT]
+ *   - 'mdlarge' (600px): Product modals, store banners
+ *   - 'large' (800px): Gallery main, product page
+ *   - 'xlarge' (1000px): Review modals, gallery modals
+ *   - 'xxlarge' (1200px): Organization banners, intro screens
+ *   - 'original': No transform
  * @param {string} alt - Texto alternativo
  * @param {number} width - Ancho en pixeles
  * @param {number} height - Alto en pixeles
  * @param {boolean} priority - Cargar con prioridad (para LCP)
  * @param {number} quality - Calidad de compresión (1-100)
+ * 
+ * @see src/shared/utils/imageTransform.js - Configuración de tamaños SIZE_PARAMS
+ * @see .github/tasks/PLAN-IMG-OPTIMIZATION-BY-CONTAINER.md - Guía de uso por vista
  */
 'use client';
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { buildImageUrl, buildImageSrcSet } from '@/shared/utils/imageTransform';
 import { getClientImageCache } from '@/shared/utils/clientImageCache';
 
 /**
@@ -31,69 +46,7 @@ import { getClientImageCache } from '@/shared/utils/clientImageCache';
  * @returns {string} URL de la mejor variante disponible
  */
 function selectBestImageUrl(imageData, preferredSize = 'medium') {
-  // Si es solo un string, retornar directamente
-  if (typeof imageData === 'string') {
-    const result = toProxyUrl(imageData);
-    return result;
-  }
-
-  // Si no es un objeto o es null, retornar null
-  if (!imageData || typeof imageData !== 'object') {
-    return null;
-  }
-
-  // ✅ DETECCIÓN DE GIF: Usar siempre la imagen original para preservar animación
-  if (imageData.url_imagen) {
-    const extension = imageData.url_imagen.toLowerCase().split('.').pop().split('?')[0];
-    if (extension === 'gif') {
-      const gifUrl = toProxyUrl(imageData.url_imagen);
-      return gifUrl;
-    }
-  }
-
-  // Mapeo de tamaño a nombre de propiedad
-  const sizeMap = {
-    thumb: 'url_thumb',
-    thumbnail: 'url_thumb',
-    small: 'url_thumb',
-    medium: 'url_medium',
-    md: 'url_medium',
-    large: 'url_large',
-    lg: 'url_large',
-    full: 'url_imagen',
-    original: 'url_imagen'
-  };
-
-  // Prioridad de fallback según tamaño solicitado
-  const fallbackPriority = {
-    thumb: ['url_thumb', 'url_medium', 'url_large', 'url_imagen'],
-    medium: ['url_medium', 'url_large', 'url_thumb', 'url_imagen'],
-    large: ['url_large', 'url_medium', 'url_thumb', 'url_imagen'],
-    original: ['url_imagen', 'url_large', 'url_medium', 'url_thumb']
-  };
-
-  const normalizedSize = preferredSize.toLowerCase();
-  const priority = fallbackPriority[normalizedSize] || fallbackPriority.medium;
-
-  // Buscar primera URL disponible en orden de prioridad
-  for (const prop of priority) {
-    if (imageData[prop] && imageData[prop].trim() !== '') {
-      const finalUrl = toProxyUrl(imageData[prop]);
-      return finalUrl;
-    }
-  }
-
-  // Fallback final: buscar cualquier URL disponible
-  const possibleUrls = ['url_imagen', 'url_large', 'url_medium', 'url_thumb'];
-  for (const prop of possibleUrls) {
-    if (imageData[prop] && imageData[prop].trim() !== '') {
-      const finalUrl = toProxyUrl(imageData[prop]);
-      return finalUrl;
-    }
-  }
-
-  console.error('[selectBestImageUrl] NO URLS FOUND:', imageData);
-  return null;
+  return buildImageUrl(imageData, preferredSize);
 }
 
 /**
@@ -102,24 +55,11 @@ function selectBestImageUrl(imageData, preferredSize = 'medium') {
  * @returns {Array<string>} Array de URLs de mayor a menor resolución
  */
 function getAllImageUrls(imageData) {
-  if (!imageData || typeof imageData !== 'object') {
-    return typeof imageData === 'string' ? [toProxyUrl(imageData)] : [];
-  }
-
-  const urls = [];
-  const resolutionOrder = ['url_large', 'url_medium', 'url_thumb', 'url_imagen'];
-  
-  for (const prop of resolutionOrder) {
-    if (imageData[prop] && imageData[prop].trim() !== '') {
-      urls.push({
-        url: toProxyUrl(imageData[prop]),
-        size: prop.replace('url_', ''),
-        raw: imageData[prop]
-      });
-    }
-  }
-  
-  return urls;
+  if (!imageData || (typeof imageData !== 'object' && typeof imageData !== 'string')) return [];
+  const set = buildImageSrcSet(imageData);
+  return Object.entries(set)
+    .filter(([, url]) => Boolean(url))
+    .map(([size, url]) => ({ url, size, raw: url }));
 }
 
 export default function OptimizedImage({ 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { toProxyUrl } from '../../../shared/utils/imageProxy';
+import { buildImageUrl } from '../../../shared/utils/imageTransform';
 
 const LIMITS = {
   IMAGES: { min: 0, max: 5, sizeInMB: 5 }
@@ -36,12 +36,12 @@ export function useProductImages(initialProduct = null) {
         let rawUrl = '';
         
         if (typeof img === 'object' && img !== null) {
-          rawUrl = img.url_medium || img.url_imagen || img.url_large || img.url_thumb || img.url || img.src || '';
+          rawUrl = img.url_imagen || img.url || img.src || '';
         } else {
           rawUrl = typeof img === 'string' ? img : '';
         }
         
-        return toProxyUrl(rawUrl);
+        return buildImageUrl(rawUrl, 'mdlarge');
       }).filter(url => url);
       
       console.log('🖼️ Imágenes normalizadas para preview:', normalizedImages);

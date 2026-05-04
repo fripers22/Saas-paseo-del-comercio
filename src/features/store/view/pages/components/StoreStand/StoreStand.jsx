@@ -19,8 +19,6 @@
  * @component
  */
 
-import { toProxyUrl } from '@/shared/utils/imageProxy';
-
 import React from 'react';
 // CSS importado en _app.jsx
 
@@ -183,7 +181,7 @@ const StoreStand = ({ store, colorPalette = 'turquoise' }) => {
         <div className="sign-frame">
           {store?.image || store?.logo ? (
             <img 
-              src={selectBestImageUrl(store.image || store.logo, 'thumb')} 
+              src={selectBestImageUrl(store.image || store.logo, 'xsmall')} 
               alt={store.name} 
               className="sign-logo"
             />

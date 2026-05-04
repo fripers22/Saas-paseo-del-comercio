@@ -13,11 +13,11 @@ import { subscribeToProductsRealtime } from '../../infrastructure/repositories/p
  * @param {Function} onProductChange - Callback (type, payload)
  * @returns {Function} Función para desuscribirse
  */
-export function subscribeProductsRealtimeUseCase(storeId, onProductChange) {
+export function subscribeProductsRealtimeUseCase(storeId, onProductChange, onStatusChange) {
   if (!storeId || !onProductChange) {
     console.warn('[UseCase] subscribeProductsRealtime requiere storeId y callback');
     return () => {};
   }
 
-  return subscribeToProductsRealtime(storeId, onProductChange);
+  return subscribeToProductsRealtime(storeId, onProductChange, onStatusChange);
 }

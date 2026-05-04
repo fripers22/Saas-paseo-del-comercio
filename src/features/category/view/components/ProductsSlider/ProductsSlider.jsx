@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { buildImageUrl } from '@/shared/utils/imageTransform';
 // CSS importado en _app.jsx
 
 export function ProductsSlider({ products, formatPrice, onProductClick, title = 'Productos' }) {
@@ -42,7 +42,7 @@ export function ProductsSlider({ products, formatPrice, onProductClick, title = 
             >
               <div className="slider-product-image">
                 {product.image ? (
-                  <img src={toProxyUrl(product.image)} alt={product.name} />
+                  <img src={buildImageUrl(product.image, 'mdlarge')} alt={product.name} />
                 ) : (
                   <div className="slider-product-placeholder"></div>
                 )}

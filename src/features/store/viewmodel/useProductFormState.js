@@ -3,6 +3,7 @@ import { useUser } from '@clerk/nextjs';
 import { initialProductData } from './create-product.contract';
 import { getUserStoresUseCase } from '../application/use-cases/get-user-stores.use-case';
 import { getCategoriesUseCase } from '../application/use-cases/get-categories.use-case';
+import { setCachedCategories } from '../utils/categoryHelper';
 
 /**
  * Hook que gestiona los estados principales del formulario de productos.
@@ -93,6 +94,7 @@ export function useProductFormState(initialProduct = null) {
         
         if (result.success) {
           setCategories(result.data);
+          setCachedCategories(result.data || []);
         }
       } catch (error) {
         console.error('Error al cargar categorías:', error);

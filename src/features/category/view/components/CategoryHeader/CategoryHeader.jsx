@@ -15,8 +15,9 @@ import { selectBestImageUrl } from '@/components/OptimizedImage';
 // CSS importado en _app.jsx
 
 export function CategoryHeader({ categoryName, categoryIcon, backgroundImage, onBack }) {
-  // Hero header usa 'large' (1600px) para mejor calidad en pantallas grandes
-  const optimizedBgUrl = selectBestImageUrl(backgroundImage, 'large');
+  // Hero header usa 'hero' (1920x600 q=98) para máxima calidad en banners de ancho completo
+  // Resolución especial para pantallas 4K y Retina con aspect ratio optimizado para headers
+  const optimizedBgUrl = selectBestImageUrl(backgroundImage, 'hero');
   
   const headerStyle = optimizedBgUrl ? {
     backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), url(${optimizedBgUrl})`,
@@ -29,7 +30,7 @@ export function CategoryHeader({ categoryName, categoryIcon, backgroundImage, on
   const isImageIcon = isStringIcon
     ? (categoryIcon.includes('/') || categoryIcon.includes('.'))
     : (categoryIcon && typeof categoryIcon === 'object');
-  const iconImageUrl = isImageIcon ? selectBestImageUrl(categoryIcon, 'thumb') : null;
+  const iconImageUrl = isImageIcon ? selectBestImageUrl(categoryIcon, 'card') : null;
 
   const handleBack = () => {
     if (typeof onBack === 'function') {

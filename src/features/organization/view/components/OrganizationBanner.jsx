@@ -21,7 +21,7 @@ export default function OrganizationBanner({ organization, children }) {
     organization.banner ||
     organization.bannerImage ||
     "/assets/backgrounds/default-banner.jpg";
-  const bannerUrl = selectBestImageUrl(bannerSource, "large");
+  const bannerUrl = selectBestImageUrl(bannerSource, "xxlarge");
 
   // Extract organization name
   const organizationName =

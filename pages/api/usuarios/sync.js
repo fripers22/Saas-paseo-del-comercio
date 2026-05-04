@@ -14,14 +14,20 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { userId } = getAuth(req);
+    const auth = getAuth(req);
+    const { userId } = auth;
+    const clerkEmail = auth?.claims?.email || null;
+
     if (!userId) {
       return res.status(200).json({ success: false, message: 'Usuario no autenticado', authenticated: false });
     }
 
     const result = req.method === 'GET'
-      ? await getCurrentSyncedUserUseCase(userId)
-      : await syncUserWithClerkUseCase(userId, req.body || {});
+      ? await getCurrentSyncedUserUseCase(userId, clerkEmail)
+      : await syncUserWithClerkUseCase(userId, {
+          ...(req.body || {}),
+          email: req.body?.email || clerkEmail || ''
+        });
 
     return res.status(result.statusCode).json(result.body);
   } catch (error) {

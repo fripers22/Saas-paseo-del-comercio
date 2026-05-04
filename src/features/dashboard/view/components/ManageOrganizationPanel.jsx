@@ -74,23 +74,36 @@ const ManageOrganizationPanel = ({ organization: organizationProp, currentUser, 
 
   // Handlers de modales
   const handleInviteSuccess = async (result) => {
+    // ✅ Validar que result existe y tiene los datos esperados
+    if (!result || !result.total) {
+      console.warn('[handleInviteSuccess] ⚠️ Result vacío o sin total, recargar miembros de todas formas');
+    }
+    
     // Recargar lista de miembros desde la API
     if (organization?.id) {
       await loadMembers(organization.id);
       await loadMemberStores(organization.id);
     }
     
-    // Mostrar mensaje de éxito
-    if (result.total === 1) {
-      toast.success(`Invitación enviada a ${result.exitosos[0].email}`, 5000);
-    } else {
-      toast.success(`${result.total} invitaciones enviadas exitosamente`, 5000);
-      
-      if (result.fallidos && result.fallidos.length > 0) {
-        setTimeout(() => {
-          toast.warning(`${result.fallidos.length} invitaciones no pudieron ser enviadas`, 5000);
-        }, 1000);
+    // Mostrar mensaje de éxito (solo si result tiene datos)
+    if (result && result.total) {
+      if (result.total === 1) {
+        const email = result.exitosos && result.exitosos.length > 0 
+          ? result.exitosos[0] 
+          : 'usuario';
+        toast.success(`Invitación enviada a ${email}`, 5000);
+      } else {
+        toast.success(`${result.total} invitaciones enviadas exitosamente`, 5000);
+        
+        if (result.fallidos && result.fallidos.length > 0) {
+          setTimeout(() => {
+            toast.warning(`${result.fallidos.length} invitaciones no pudieron ser enviadas`, 5000);
+          }, 1000);
+        }
       }
+    } else {
+      // Fallback: mostrar mensaje genérico
+      toast.success('Invitación enviada exitosamente', 5000);
     }
   };
 

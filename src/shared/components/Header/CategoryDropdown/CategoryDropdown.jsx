@@ -279,7 +279,7 @@ const CategoryDropdown = ({ onNavigate, inMobileMenu = false }) => {
                 {categoryTree && categoryTree.length > 0 && (
                   categoryTree.map((category) => {
                     const iconUrl = category.icon
-                      ? selectBestImageUrl(category.icon, 'thumb')
+                      ? selectBestImageUrl(category.icon, 'icon')
                       : '';
 
                     return (

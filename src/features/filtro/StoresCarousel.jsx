@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { toProxyUrl } from '@/shared/utils/imageProxy';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
 
 export default function StoresCarousel({ tiendas, isDark, onTiendaClick, tiendaActiva, screenWidth = 0 }) {
@@ -163,7 +162,7 @@ export default function StoresCarousel({ tiendas, isDark, onTiendaClick, tiendaA
                  >
                   {tienda.logo || tienda.image || tienda.logo_url ? (
                     <img
-                      src={selectBestImageUrl(tienda.logo || tienda.image || tienda.logo_url, 'thumb')}
+                      src={selectBestImageUrl(tienda.logo || tienda.image || tienda.logo_url, 'icon')}
                       alt={tienda.nombre}
                       style={{
                         width: '100%',
@@ -362,7 +361,7 @@ export default function StoresCarousel({ tiendas, isDark, onTiendaClick, tiendaA
           >
             {tienda.logo || tienda.image || tienda.logo_url ? (
               <img
-                src={selectBestImageUrl(tienda.logo || tienda.image || tienda.logo_url, 'thumb')}
+                src={selectBestImageUrl(tienda.logo || tienda.image || tienda.logo_url, 'icon')}
                 alt={tienda.nombre}
                 style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center' }}
                 draggable={false}

@@ -1,4 +1,3 @@
-import { invalidateImages } from '../../../../../backend/cache/imageStorageCache.js';
 import { invalidateOrganizacionesCache } from '../../../../../backend/node-cache/dataCache.js';
 
 export function invalidateOrganizationsDataCache() {
@@ -6,8 +5,5 @@ export function invalidateOrganizationsDataCache() {
 }
 
 export function invalidateOrganizationImageCache(urls = []) {
-  const validUrls = urls.filter(Boolean);
-  if (validUrls.length === 0) return;
-
-  invalidateImages(validUrls);
+  // Image cache invalidation removed (Sprint 9)
 }

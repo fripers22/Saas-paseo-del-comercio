@@ -163,7 +163,7 @@ export default function FiltrosPage() {
                   }}>
                     {tienda.logo || tienda.image ? (
                       <img
-                        src={selectBestImageUrl(tienda.logo || tienda.image, 'thumb')}
+                        src={selectBestImageUrl(tienda.logo || tienda.image, 'icon')}
                         alt={tienda.nombre}
                         style={{
                           width: '100%',

@@ -9,7 +9,6 @@
 import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { useToast } from '@/shared/components/Toast/Toast';
-import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import { getProductReviewsUseCase } from '../application/use-cases/get-product-reviews.use-case';
 import { getUserReviewUseCase } from '../application/use-cases/get-user-review.use-case';
 import { submitReviewUseCase } from '../application/use-cases/submit-review.use-case';
@@ -144,9 +143,6 @@ export function useProductReviews(productId) {
       const result = await submitReviewUseCase(productId, reviewData);
 
       if (result.success) {
-        const removedExistingImages = initialExistingImages.filter(url => !existingImages.includes(url));
-        touchImageUrlsFromData(result.review, existingImages, removedExistingImages);
-
         const successMessage = existingReviewId 
           ? '¡Reseña actualizada correctamente!' 
           : '¡Gracias por tu reseña! Ha sido enviada correctamente.';

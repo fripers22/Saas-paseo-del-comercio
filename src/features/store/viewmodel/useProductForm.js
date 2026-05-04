@@ -52,7 +52,7 @@ export const useProductForm = (initialProduct = null) => {
   } = useProductTags(initialProduct);
 
   const {
-    validateForm, handleSubmit: handleSubmitBase, isExampleData
+    validateForm, handleSubmit: handleSubmitBase, isExampleData, cancelSubmit
   } = useProductSubmit({
     initialProduct, productData, simpleTags, customDetails, storeId,
     imagesModified, originalImages, convertFilesToBase64, setLoading,
@@ -111,7 +111,7 @@ export const useProductForm = (initialProduct = null) => {
   };
 
   return {
-    productData, simpleTags, customDetails, imagePreviews, loading, categories,
+    productData, setProductData, simpleTags, customDetails, imagePreviews, loading, categories,
     newSimpleTagContent, setNewSimpleTagContent, newSimpleTagColor, setNewSimpleTagColor,
     tagIcon, setTagIcon, showIconPicker, setShowIconPicker, showColorPicker, setShowColorPicker,
     searchIcon, setSearchIcon, iconPickerRef, colorPickerRef, selectIcon,
@@ -123,6 +123,6 @@ export const useProductForm = (initialProduct = null) => {
     showSecurityModal, setShowSecurityModal, showErrorModal, setShowErrorModal,
     errorMessages, errorSuggestion, fieldErrors, setFieldErrors,
     handleGoToDashboard, handleAddAnotherProduct, handleCloseSecurityModal,
-    handleClearAndContinue, LIMITS
+    handleClearAndContinue, LIMITS, cancelSubmit, validateForm
   };
 };

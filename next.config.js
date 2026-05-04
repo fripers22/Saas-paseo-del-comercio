@@ -1,4 +1,10 @@
 /** @type {import('next').NextConfig} */
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const r2PublicHost = (() => {
   try {
     return new URL(process.env.CLOUDFLARE_R2_PUBLIC_DOMAIN || '').hostname;
@@ -38,6 +44,8 @@ const nextConfig = {
     webpackBuildWorker: true,
     // Otras configuraciones
     optimizeCss: false,
+    // Habilita MCP integrado de Next.js para herramientas compatibles
+    mcpServer: true,
     // Turbopack está activo por defecto en Next.js 16, lo deshabilitamos
   },
 
@@ -60,6 +68,12 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "pub-5ac18bb135b54199bf43e5a95bdaf10f.r2.dev",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "images.paseodelcomercio.com",
         port: "",
         pathname: "/**",
       },
@@ -123,6 +137,29 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Videos de introduccion: cache larga en disco del navegador.
+        // Las URLs incluyen ?v=N (ver introConfig.js INTRO_ASSETS_VERSION).
+        // Cuando se cambia el video, se sube N y el navegador descarga el nuevo.
+        // Con URL versionada, immutable es seguro: URLs distintas = archivos distintos.
+        source: "/assets/intro/videos/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        // Posters e imagenes de fallback de la intro: cache moderada.
+        source: "/assets/intro/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
         source: "/:path*",
         headers: [
           {
@@ -153,6 +190,23 @@ const nextConfig = {
       },
     ];
   },
+};
+
+// Mapear aliases de jsconfig.json en webpack para que funcionen en producción
+nextConfig.webpack = (config, { isServer }) => {
+  config.resolve.alias = {
+    ...config.resolve.alias,
+    '@': path.resolve(__dirname, './src'),
+    '@/features': path.resolve(__dirname, './src/features'),
+    '@/shared': path.resolve(__dirname, './src/shared'),
+    '@/lib': path.resolve(__dirname, './lib'),
+    '@/backend': path.resolve(__dirname, './backend'),
+    '@/components': path.resolve(__dirname, './components'),
+    '@/pages': path.resolve(__dirname, './pages'),
+    '@/styles': path.resolve(__dirname, './styles'),
+    '@/public': path.resolve(__dirname, './public'),
+  };
+  return config;
 };
 
 export default nextConfig;

@@ -611,6 +611,112 @@
 [data-theme="dark"] .detail-inline-label label {
   color: #9ca3af;
 }
+
+/* ==============================
+   FIX GUIA INTERACTIVA (ROBUSTO)
+   ============================== */
+
+.create-product-modal-wrapper {
+  width: min(800px, 100%);
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.create-product-modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.create-product-modal-overlay .guide-switch-container {
+  margin-right: 0;
+  flex-shrink: 0;
+}
+
+.create-product-modal-overlay .guide-switch-tooltip {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.create-product-modal-overlay .info-panel {
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  width: min(300px, calc(100vw - 32px));
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  z-index: 10020;
+}
+
+.create-product-modal-content .info-panel.mobile-inline {
+  position: static;
+  top: auto;
+  right: auto;
+  left: auto;
+  transform: none;
+  width: 100%;
+  max-height: none;
+  margin: 0 0 12px 0;
+}
+
+.create-product-modal-overlay .info-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.create-product-modal-overlay .info-panel::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 999px;
+}
+
+[data-theme="dark"] .create-product-modal-overlay .info-panel::-webkit-scrollbar-thumb {
+  background: #4b5563;
+}
+
+@media (max-width: 768px), (max-aspect-ratio: 1/1.5) {
+  .create-product-modal-header-actions {
+    gap: 8px;
+  }
+
+  .create-product-modal-overlay .guide-switch-tooltip {
+    display: none;
+  }
+
+  .create-product-modal-overlay .info-panel {
+    top: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    right: 10px;
+    left: 10px;
+    transform: none;
+    width: auto;
+    max-height: 44vh;
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+
+  .create-product-modal-overlay .info-panel-header h4 {
+    font-size: 16px;
+  }
+
+  .create-product-modal-overlay .info-panel-text {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 480px), (max-aspect-ratio: 1/2.3) {
+  .create-product-modal-overlay .info-panel {
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    max-height: 48vh;
+    padding: 12px 14px;
+  }
+}
 .form-section-title-row {
   display: flex;
   justify-content: flex-start;
@@ -739,96 +845,114 @@
 }
 
 /* Input de archivo personalizado */
-.form-group input[type="file"] {
+.product-image-upload-group {
+  position: relative;
+}
+
+.product-image-upload-dropzone {
+  position: relative;
+}
+
+.product-image-upload-input {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  padding: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.product-image-upload-input:disabled {
+  cursor: not-allowed;
+}
+
+.product-image-upload-box {
+  width: 100%;
+  min-height: 142px;
   border: 2px dashed #cbd5e1;
   border-radius: 12px;
   background: transparent;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  position: relative;
-  min-height: 160px;
+  transition: all 0.25s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: transparent;
+  padding: 18px 14px;
 }
 
-.form-group input[type="file"]::file-selector-button {
-  display: none;
+.product-image-upload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  pointer-events: none;
 }
 
-.form-group input[type="file"]::before {
-  content: 'Subir Imagen';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+.product-image-upload-button {
   padding: 12px 32px;
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  color: white;
+  color: #ffffff;
   font-size: 15px;
   font-weight: 600;
   border-radius: 10px;
   box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-  transition: all 0.3s ease;
-  cursor: pointer;
-  z-index: 2;
+  transition: all 0.25s ease;
 }
 
-.form-group input[type="file"]::after {
-  content: 'Formatos: JPG, PNG, WEBP • Máx. 5MB por imagen';
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+.product-image-upload-hint {
   color: #6b7280;
   font-size: 12px;
   font-weight: 500;
-  text-align: center;
-  width: 90%;
-  z-index: 1;
+  line-height: 1.4;
 }
 
-.form-group input[type="file"]:hover {
+.product-image-upload-dropzone:hover .product-image-upload-box {
   border-color: #10b981;
   background: rgba(16, 185, 129, 0.02);
 }
 
-.form-group input[type="file"]:hover::before {
-  transform: translate(-50%, -50%) translateY(-2px);
-  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+.product-image-upload-dropzone:hover .product-image-upload-button {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
 }
 
-[data-theme="dark"] .form-group input[type="file"] {
-  border-color: #4b5563;
-  background: transparent;
+.product-image-upload-dropzone .product-image-upload-input:disabled + .product-image-upload-box .product-image-upload-button {
+  transform: none;
 }
 
-[data-theme="dark"] .form-group input[type="file"]::after {
-  color: #9ca3af;
+.product-image-upload-box.has-error {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.04);
 }
 
-[data-theme="dark"] .form-group input[type="file"]:hover {
-  border-color: #10b981;
-  background: rgba(16, 185, 129, 0.05);
+.product-image-upload-box.has-error .product-image-upload-button {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
 }
 
-.form-group input[type="file"]:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  border-color: #e5e7eb;
+.product-image-upload-box.is-disabled {
+  opacity: 0.65;
+  border-color: #9ca3af;
 }
 
-.form-group input[type="file"]:disabled::before {
-  content: 'Máximo alcanzado (5)';
+.product-image-upload-box.is-disabled .product-image-upload-button {
   background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
   box-shadow: none;
 }
 
-.form-group input[type="file"]:disabled::after {
-  content: 'Ya has subido el máximo de imágenes permitidas';
+[data-theme="dark"] .product-image-upload-box {
+  border-color: #4b5563;
+}
+
+[data-theme="dark"] .product-image-upload-hint {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .product-image-upload-dropzone:hover .product-image-upload-box {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.05);
 }
 
 /* Previsualizaciones de imágenes */
@@ -1355,6 +1479,25 @@
   .image-previews {
     grid-template-columns: repeat(3, 1fr);
   }
+
+  .product-image-upload-box {
+    min-height: 124px;
+    padding: 14px 10px;
+  }
+
+  .product-image-upload-content {
+    gap: 10px;
+  }
+
+  .product-image-upload-button {
+    font-size: 14px;
+    padding: 10px 24px;
+  }
+
+  .product-image-upload-hint {
+    font-size: 11px;
+    line-height: 1.35;
+  }
 }
 
 @media (max-width: 480px), (max-aspect-ratio: 1/2.5) {
@@ -1421,6 +1564,27 @@
   
   .guide-switch.active .guide-switch-handle {
     transform: translateX(16px);
+  }
+
+  .product-image-upload-box {
+    min-height: 108px;
+    padding: 12px 8px;
+  }
+
+  .product-image-upload-content {
+    gap: 8px;
+  }
+
+  .product-image-upload-button {
+    width: min(220px, 100%);
+    padding: 9px 16px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .product-image-upload-hint {
+    font-size: 10px;
+    line-height: 1.3;
   }
   
   .create-product-modal-content-full {

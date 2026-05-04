@@ -1,0 +1,55 @@
+{
+  "date": "2026-04-25T22:08:10.813Z",
+  "baseUrl": "http://localhost:3000",
+  "summary": {
+    "total": 4,
+    "passed": 3,
+    "warned": 0,
+    "failed": 1
+  },
+  "results": [
+    {
+      "profile": "sprint6-ultra",
+      "label": "Sprint6-Ultra (wifi bueno, ≥4 Mbps)",
+      "status": "PASS",
+      "tier": "high",
+      "errorMessage": null,
+      "durationMs": 6146,
+      "notes": []
+    },
+    {
+      "profile": "sprint6-high",
+      "label": "Sprint6-High (Fast 3G, ~1.5 Mbps)",
+      "status": "PASS",
+      "tier": "high",
+      "errorMessage": null,
+      "durationMs": 8062,
+      "notes": []
+    },
+    {
+      "profile": "sprint6-low",
+      "label": "Sprint6-Low (Slow 3G, ~400 Kbps)",
+      "status": "PASS",
+      "tier": "low",
+      "errorMessage": null,
+      "durationMs": 18511,
+      "notes": []
+    },
+    {
+      "profile": "sprint6-image-fallback",
+      "label": "Sprint6-Image-Fallback (extremo, ~50 Kbps)",
+      "status": "TIMEOUT",
+      "tier": null,
+      "errorMessage": "page.waitForFunction: Timeout 25000ms exceeded.",
+      "durationMs": 25762,
+      "notes": [
+        "El hook no escribió el tier lock en el tiempo límite"
+      ]
+    }
+  ],
+  "mcp": {
+    "available": false,
+    "errors": null,
+    "logs": null
+  }
+}

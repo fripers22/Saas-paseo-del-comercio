@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import StoreActionsMenu from './StoreActionsMenu';
+import dynamic from 'next/dynamic';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
+
+const StoreActionsMenu = dynamic(() => import('./StoreActionsMenu'), { ssr: false });
 import { NotificationBell } from '../../../../../shared/components/Notifications';
 import { IconSun, IconMoon } from '@tabler/icons-react';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
@@ -40,8 +42,8 @@ export default function StoreHeader({
   };
 
   // Seleccionar mejor variante para logo
-  // Dashboard header usa 'medium' (800px) para balancear calidad/performance
-  let logoUrl = logoImagen ? selectBestImageUrl(logoImagen, 'medium') : null;
+  // Subimos un nivel para mejorar nitidez en desktop y pantallas de alta densidad
+  const logoUrl = logoImagen ? selectBestImageUrl(logoImagen, 'xlarge') : null;
 
   return (
     <div className={styles.headerContainer}>

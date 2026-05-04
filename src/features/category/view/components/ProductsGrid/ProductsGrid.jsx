@@ -17,8 +17,8 @@ import { selectBestImageUrl } from '@/components/OptimizedImage';
 // CSS importado en _app.jsx
 
 export function ProductsGrid({ products, formatPrice, onProductClick, title = 'Productos destacados', backgroundImage }) {
-  // Fondo de sección usa 'large' (1600px) para calidad óptima
-  const optimizedBgUrl = selectBestImageUrl(backgroundImage, 'large');
+  // Fondo de sección usa 'xxlarge' (1200px q=95) para calidad óptima en fondos de ancho completo
+  const optimizedBgUrl = selectBestImageUrl(backgroundImage, 'xxlarge');
   
   return (
     <section 

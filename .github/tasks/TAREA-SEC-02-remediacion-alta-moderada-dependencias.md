@@ -4,7 +4,6 @@ Asignada a: Squad Seguridad B
 Ventana: Paralelo (Sprint Seguridad)
 Regla de inicio: Puede iniciar en paralelo con TAREA-SEC-01 y TAREA-SEC-03
 Agente: seguridad-integral
-Skills obligatorias: api-route-refactoring, dead-code-detector, feature-module-creator, naming-conventions, service-layer-extraction, solid-principles-checker, task-completion-validator
 Rama sugerida: security/tarea-sec-02-high-moderate-deps
 
 ---

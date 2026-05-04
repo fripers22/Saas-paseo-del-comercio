@@ -89,12 +89,20 @@ describe('Services Integration Tests', () => {
       expect(global.fetch).toHaveBeenCalledWith('/api/tiendas?categoria=technology');
     });
 
-    it('debe cachear tiendas por categoría independientemente', async () => {
+    it('NO debe cachear tiendas en cliente (cache solo en servidor)', async () => {
       const mockTech = { stores: [{ id: 1, name: 'Tech' }] };
       const mockFashion = { stores: [{ id: 2, name: 'Fashion' }] };
 
       global.fetch = vi
         .fn()
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => mockTech,
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => mockFashion,
+        })
         .mockResolvedValueOnce({
           ok: true,
           json: async () => mockTech,
@@ -112,11 +120,11 @@ describe('Services Integration Tests', () => {
       const fashion1 = await getStoresByCategory('fashion');
       expect(fashion1[0].name).toBe('Fashion');
 
-      // Verificar cache independiente
+      // Sin cache de cliente: repite fetch
       const tech2 = await getStoresByCategory('technology');
       const fashion2 = await getStoresByCategory('fashion');
 
-      expect(global.fetch).toHaveBeenCalledTimes(2); // Solo 2 llamadas iniciales
+      expect(global.fetch).toHaveBeenCalledTimes(4); // Sin cache de cliente
       expect(tech2).toEqual(tech1);
       expect(fashion2).toEqual(fashion1);
     });
