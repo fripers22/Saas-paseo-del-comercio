@@ -1,0 +1,38 @@
+﻿comercio-en-santander@0.0.0 C:\Users\gigad\OneDrive\Desktop\paseo-del-comercio
+Ôö£ÔöÇÔö¼ @aws-sdk/client-s3@3.1033.0
+Ôöé ÔööÔöÇÔö¼ @aws-sdk/core@3.974.2
+Ôöé   ÔööÔöÇÔö¼ @aws-sdk/xml-builder@3.972.18
+Ôöé     ÔööÔöÇÔöÇ fast-xml-parser@5.7.2 overridden
+Ôö£ÔöÇÔö¼ @vitejs/plugin-react@4.7.0
+Ôöé ÔööÔöÇÔöÇ vite@6.4.2 deduped
+Ôö£ÔöÇÔö¼ @vitest/ui@4.1.4
+Ôöé ÔööÔöÇÔö¼ tinyglobby@0.2.16
+Ôöé   ÔööÔöÇÔöÇ picomatch@4.0.4 deduped
+Ôö£ÔöÇÔö¼ dependency-cruiser@17.3.10
+Ôöé ÔööÔöÇÔöÇ picomatch@4.0.4 overridden
+Ôö£ÔöÇÔö¼ jscpd@4.0.9
+Ôöé ÔööÔöÇÔö¼ @jscpd/finder@4.0.5
+Ôöé   ÔööÔöÇÔö¼ fast-glob@3.3.3
+Ôöé     ÔööÔöÇÔö¼ micromatch@4.0.8
+Ôöé       ÔööÔöÇÔöÇ picomatch@4.0.4 deduped
+Ôö£ÔöÇÔö¼ knip@6.5.0
+Ôöé ÔööÔöÇÔöÇ picomatch@4.0.4 deduped
+Ôö£ÔöÇÔö¼ nodemon@3.1.14
+Ôöé Ôö£ÔöÇÔö¼ chokidar@3.6.0
+Ôöé Ôöé Ôö£ÔöÇÔö¼ anymatch@3.1.3
+Ôöé Ôöé Ôöé ÔööÔöÇÔöÇ picomatch@4.0.4 deduped
+Ôöé Ôöé ÔööÔöÇÔö¼ readdirp@3.6.0
+Ôöé Ôöé   ÔööÔöÇÔöÇ picomatch@4.0.4 deduped
+Ôöé ÔööÔöÇÔö¼ minimatch@10.2.5 overridden
+Ôöé   ÔööÔöÇÔöÇ brace-expansion@5.0.5 overridden
+Ôö£ÔöÇÔö¼ vite@6.4.2
+Ôöé Ôö£ÔöÇÔö¼ fdir@6.5.0
+Ôöé Ôöé ÔööÔöÇÔöÇ picomatch@4.0.4 deduped
+Ôöé Ôö£ÔöÇÔöÇ picomatch@4.0.4 deduped
+Ôöé ÔööÔöÇÔöÇ rollup@4.60.2
+ÔööÔöÇÔö¼ vitest@4.1.4
+  Ôö£ÔöÇÔö¼ @vitest/mocker@4.1.4
+  Ôöé ÔööÔöÇÔöÇ vite@6.4.2 deduped
+  Ôö£ÔöÇÔöÇ picomatch@4.0.4 deduped
+  ÔööÔöÇÔöÇ vite@6.4.2 deduped
+

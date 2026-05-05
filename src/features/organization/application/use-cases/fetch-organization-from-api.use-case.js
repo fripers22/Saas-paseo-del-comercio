@@ -17,23 +17,26 @@
  * @module src/features/organization/application/use-cases/fetch-organization-from-api.use-case
  */
 
+import logger from '@/lib/logger';
+
 const API_BASE_URL = '/api/organizaciones';
+const log = logger.child('organization:fetch');
 
 const STORAGE_KEYS = {
   ORGANIZATION: 'mock_organization',
 };
 
 export async function fetchOrganizationFromAPIUseCase(anfitrionId, clerkUserId) {
-  console.log('[USE-CASE] fetchOrganizationFromAPI: Iniciando búsqueda...', { anfitrionId, clerkUserId });
+  log.info('fetchOrganizationFromAPI: inicio', { anfitrionId, clerkUserId });
   
   try {
     // Siempre limpiar cache primero
     localStorage.removeItem(STORAGE_KEYS.ORGANIZATION);
-    console.log('[USE-CASE] Cache limpiado');
+    log.info('fetchOrganizationFromAPI: cache limpiado');
     
     // PASO 1: Buscar por anfitrion_id
     if (anfitrionId) {
-      console.log('[USE-CASE] PASO 1: Buscando por anfitrion_id:', anfitrionId);
+      log.info('fetchOrganizationFromAPI: paso 1 anfitrion', { anfitrionId });
       const apiUrl = `${API_BASE_URL}?anfitrion_id=${anfitrionId}`;
       
       const response = await fetch(apiUrl);
@@ -52,7 +55,7 @@ export async function fetchOrganizationFromAPIUseCase(anfitrionId, clerkUserId) 
             });
             
             if (organization) {
-              console.log('[USE-CASE] Organización encontrada por anfitrion_id:', organization.name);
+              log.info('fetchOrganizationFromAPI: organizacion por anfitrion', { name: organization.name });
               localStorage.setItem(STORAGE_KEYS.ORGANIZATION, JSON.stringify(organization));
               return organization;
             }
@@ -63,7 +66,7 @@ export async function fetchOrganizationFromAPIUseCase(anfitrionId, clerkUserId) 
     
     // PASO 2: Buscar por membresía
     if (anfitrionId) {
-      console.log('[USE-CASE] PASO 2: Buscando en membresías...');
+      log.info('fetchOrganizationFromAPI: paso 2 membresias');
       const miembrosUrl = `/api/organizaciones/miembros/by-usuario?usuario_id=${anfitrionId}`;
       
       try {
@@ -87,7 +90,7 @@ export async function fetchOrganizationFromAPIUseCase(anfitrionId, clerkUserId) 
                     const orgResult = await orgResponse.json();
                     
                     if (orgResult.success && orgResult.data) {
-                      console.log('[USE-CASE] Organización encontrada por membresía:', orgResult.data.name);
+                      log.info('fetchOrganizationFromAPI: organizacion por membresia', { name: orgResult.data.name });
                       localStorage.setItem(STORAGE_KEYS.ORGANIZATION, JSON.stringify(orgResult.data));
                       return orgResult.data;
                     }
@@ -98,13 +101,13 @@ export async function fetchOrganizationFromAPIUseCase(anfitrionId, clerkUserId) 
           }
         }
       } catch (error) {
-        console.log('[USE-CASE] Error al buscar membresías:', error);
+        log.warn('fetchOrganizationFromAPI: error buscando membresias', error);
       }
     }
     
     // PASO 3: Buscar por tiendas
     if (clerkUserId) {
-      console.log('[USE-CASE] PASO 3: Buscando por tiendas...');
+      log.info('fetchOrganizationFromAPI: paso 3 tiendas');
       const tiendasUrl = `/api/tiendas/by-user?clerkUserId=${clerkUserId}`;
       const tiendasResponse = await fetch(tiendasUrl);
       
@@ -125,7 +128,7 @@ export async function fetchOrganizationFromAPIUseCase(anfitrionId, clerkUserId) 
                   const orgResult = await orgResponse.json();
                   
                   if (orgResult.success && orgResult.data) {
-                    console.log('[USE-CASE] Organización encontrada por tienda:', orgResult.data.name);
+                    log.info('fetchOrganizationFromAPI: organizacion por tienda', { name: orgResult.data.name });
                     localStorage.setItem(STORAGE_KEYS.ORGANIZATION, JSON.stringify(orgResult.data));
                     return orgResult.data;
                   }
@@ -137,10 +140,10 @@ export async function fetchOrganizationFromAPIUseCase(anfitrionId, clerkUserId) 
       }
     }
     
-    console.log('[USE-CASE] No se encontró organización para el usuario');
+    log.info('fetchOrganizationFromAPI: sin organizacion');
     return null;
   } catch (error) {
-    console.error('[USE-CASE] Error en fetchOrganizationFromAPI:', error);
+    log.error('fetchOrganizationFromAPI: error', error);
     return null;
   }
 }

@@ -12,6 +12,9 @@
  */
 
 import { supabaseClient, supabaseAdmin } from '../config/supabase.client.config.js';
+import logger from '../../../../lib/logger.js';
+
+const log = logger.child('db:utils');
 
 // =========================================
 // FORMATEO DE DATOS
@@ -322,7 +325,7 @@ export function logDatabaseOperation(operation, table, details = {}) {
   };
   
   // En producción, esto iría a un sistema de logging real
-  console.log('📊 DB Operation:', JSON.stringify(logEntry));
+  log.info('DB Operation', logEntry);
 }
 
 // =========================================

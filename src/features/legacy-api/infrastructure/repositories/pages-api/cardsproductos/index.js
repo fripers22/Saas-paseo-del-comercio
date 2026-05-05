@@ -10,6 +10,9 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { getCachedProducts, invalidateAllProductsCache, invalidateStoreProductsCache } from '@/backend/node-cache/dataCache.js';
+import logger from '@/lib/logger';
+
+const log = logger.child('api:cardsproductos');
 
 // Cliente admin de Supabase (bypasea RLS para consultas públicas)
 const supabaseAdmin = createClient(
@@ -105,17 +108,21 @@ async function fetchProductsFromDatabase(filters) {
   const { data, error } = await query;
 
   if (error) {
-    console.error('❌ [API] Error en query de productos:', error);
+    log.error('Error en query de productos', error);
     throw error;
   }
 
-  // 🔍 DEBUG: Mostrar lo que se obtiene de la BD antes del mapeo
-  console.log(`📊 [fetchProductsFromDatabase] ${data?.length || 0} productos obtenidos de BD`);
+  log.info('Productos obtenidos de BD', { total: data?.length || 0 });
   
   if (data && data.length > 0) {
     // Mostrar detalles del primer producto
     const primerProducto = data[0];
-    console.log(`📦 Primer producto: ID=${primerProducto.id}, nombre=${primerProducto.nombre}, estado=${primerProducto.estado_producto}, imágenes=${primerProducto.imagen_productos?.length || 0}`);
+    log.debug('Primer producto obtenido', {
+      id: primerProducto.id,
+      nombre: primerProducto.nombre,
+      estado: primerProducto.estado_producto,
+      totalImagenes: primerProducto.imagen_productos?.length || 0
+    });
   }
 
   // Mapear datos al formato camelCase para frontend
@@ -131,7 +138,10 @@ async function fetchProductsFromDatabase(filters) {
     
     // 🔍 DEBUG: Mostrar si hay problemas
     if (!primeraImagen && todasLasImagenes.length > 0) {
-      console.warn(`⚠️ [Mapeo] Producto ${product.id} tiene ${todasLasImagenes.length} imágenes pero primeraImagen es null`);
+      log.warn('Producto sin primera imagen', {
+        id: product.id,
+        totalImagenes: todasLasImagenes.length
+      });
     }
 
     return {
@@ -203,14 +213,15 @@ export default async function handler(req, res) {
     );
 
     // ✅ LOG RESUMEN
-    console.log(`📄 [API/PRODUCTOS] ${products.length} productos devueltos (${cacheStatus})`);
+    log.info('Productos devueltos', { total: products.length, cacheStatus });
     
     // 🔍 DEBUG: Mostrar si hay productos sin imágenes
     const productsWithoutImages = products.filter(p => !p.image);
     if (productsWithoutImages.length > 0) {
-      console.warn(`⚠️ [API/PRODUCTOS] ${productsWithoutImages.length} productos sin imágenes:`, 
-        productsWithoutImages.map(p => ({ id: p.id, name: p.name, storeId: p.storeId }))
-      );
+      log.warn('Productos sin imagenes', {
+        total: productsWithoutImages.length,
+        productos: productsWithoutImages.map((p) => ({ id: p.id, name: p.name, storeId: p.storeId }))
+      });
     }
 
     // Agregar headers para prevenir cache del navegador
@@ -226,7 +237,7 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('Error en /api/cardsproductos:', error);
+    log.error('Error en /api/cardsproductos', error);
     return res.status(500).json({ 
       error: 'Error interno del servidor',
       details: error.message 
