@@ -108,10 +108,16 @@ function installSafeFetchInterceptor() {
   if (typeof window === 'undefined') return null;
 
   // Guardar referencia original
-  const originalFetch = window.fetch;
+  // Soporta navegador y Node (SSR/tests)
+  const originalFetch = (typeof globalThis !== 'undefined' && globalThis.fetch)
+    ? globalThis.fetch
+    : undefined;
 
   // Interceptor seguro
   const safeFetch = function(...args) {
+    if (!originalFetch) {
+      throw new TypeError('fetch no está disponible en este entorno. Si usas Node, instala un polyfill como node-fetch.');
+    }
     const url = args[0]?.url || args[0] || '';
     const method = args[1]?.method || 'GET';
 
