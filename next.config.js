@@ -34,6 +34,34 @@ const alternateHost = (() => {
   return `www.${canonicalHost}`;
 })();
 
+const cspConnectSources = [
+  "'self'",
+  'https://*.clerk.accounts.dev',
+  'https://clerk.com',
+  'https://*.supabase.co',
+  'wss://*.supabase.co',
+  'https://images.paseodelcomercio.com',
+  'https://pub-5ac18bb135b54199bf43e5a95bdaf10f.r2.dev',
+  ...(r2PublicHost ? [`https://${r2PublicHost}`] : []),
+  'https://checkout.epayco.co',
+  'https://api.clerk.com'
+];
+
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://clerk.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  `connect-src ${cspConnectSources.join(' ')}`,
+  "frame-src 'self' https://checkout.epayco.co https://*.clerk.accounts.dev",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+  'upgrade-insecure-requests'
+].join('; ');
+
 const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
@@ -162,6 +190,10 @@ const nextConfig = {
       {
         source: "/:path*",
         headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: contentSecurityPolicy,
+          },
           {
             key: "X-DNS-Prefetch-Control",
             value: "on",

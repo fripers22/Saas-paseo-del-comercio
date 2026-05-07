@@ -56,18 +56,70 @@ const isPrivateRoute = createRouteMatcher([
   "/admin(.*)",
 ]);
 
+const PUBLIC_API_ALLOWLIST = [
+  '/api/plazoletas',
+  '/api/contactos-empresa',
+  '/api/redes-sociales',
+  '/api/products',
+  '/api/tiendas',
+  '/api/cardsproductos',
+  '/api/imagenes',
+  '/api/organizaciones',
+  '/api/categorias',
+  '/api/etiquetas',
+  '/api/horarios',
+  '/api/intro-images',
+  '/api/auth/logout'
+];
+
+const SENSITIVE_API_PREFIXES = [
+  '/api/debug',
+  '/api/debug-tiendas',
+  '/api/upload',
+  '/api/usuarios/me',
+  '/api/usuarios/has-role',
+  '/api/admin'
+];
+
+function isApiPath(pathname: string) {
+  return pathname.startsWith('/api/');
+}
+
+function isAllowedPublicApi(pathname: string) {
+  return PUBLIC_API_ALLOWLIST.some((prefix) => pathname.startsWith(prefix));
+}
+
+function isSensitiveApi(pathname: string) {
+  return SENSITIVE_API_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+function isDebugApi(pathname: string) {
+  return pathname.startsWith('/api/debug') || pathname === '/api/debug-tiendas';
+}
+
 // Exportar el middleware de Clerk
 export default clerkMiddleware(async (auth, request) => {
   const { pathname } = request.nextUrl;
+  const authData = await auth();
+  const userId = authData?.userId;
+
+  if (isDebugApi(pathname)) {
+    const debugEnabled = process.env.ENABLE_DEBUG_ENDPOINTS === 'true';
+    const isProduction = process.env.NODE_ENV === 'production';
+
+    if (isProduction || !debugEnabled || !userId) {
+      return NextResponse.json({ error: 'Not Found' }, { status: 404 });
+    }
+  }
+
+  if (isApiPath(pathname) && isSensitiveApi(pathname) && !isAllowedPublicApi(pathname) && !userId) {
+    return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+  }
   
   // ✅ RUTA PÚBLICA: Permitir acceso sin autenticación
   if (isPublicRoute(request)) {
     return NextResponse.next();
   }
-
-  // ⚠️ IMPORTANTE: auth() debe ser await en Next.js 16
-  const authData = await auth();
-  const userId = authData?.userId;
 
   // 🔒 RUTA PRIVADA: Requiere autenticación
   if (isPrivateRoute(request)) {

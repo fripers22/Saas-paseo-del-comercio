@@ -1,12 +1,18 @@
 import { searchApiUseCase } from '../../../src/features/filtro/application/use-cases/search-api.use-case.js';
 import { searchSchema } from '../../../lib/validation/schemas.js';
 import { validateRequest } from '../../../lib/validation/validate-request.js';
+import { applyRateLimit, rateLimitConfigs } from '../../../lib/security/rate-limit.js';
 
 const ALLOWED_METHOD = 'POST';
 
 export default async function handler(req, res) {
   if (req.method !== ALLOWED_METHOD) {
     return res.status(405).json({ error: 'Método no permitido' });
+  }
+
+  const limit = applyRateLimit(req, res, rateLimitConfigs.search);
+  if (!limit.ok) {
+    return;
   }
 
   const validation = validateRequest({ schema: searchSchema, data: req.body || {} });
