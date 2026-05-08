@@ -1,4 +1,4 @@
-/**
+﻿/**
  * =========================================
  * API: STREAM DE NOTIFICACIONES (SSE)
  * =========================================
@@ -13,27 +13,25 @@
 
 import { getAuth } from '@clerk/nextjs/server';
 import { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config.js';
+import { resolveAuthUserUseCase } from '@/features/legacy-api/application/use-cases/resolve-auth-user.use-case.js';
+import { contarNoLeidas } from '@/backend/supabase/models/notificacion/Notificacion.model.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
-    return res.status(405).json({ error: 'Método no permitido' });
+    return res.status(405).json({ error: 'MÃ©todo no permitido' });
   }
 
   try {
-    // Verificar autenticación
+    // Verificar autenticaciÃ³n
     const { userId: clerkUserId } = getAuth(req);
     if (!clerkUserId) {
       return res.status(401).json({ error: 'No autenticado' });
     }
 
     // Obtener usuario de la base de datos
-    const { data: usuario, error: userError } = await supabaseAdmin
-      .from('usuario')
-      .select('id')
-      .eq('clerk_user_id', clerkUserId)
-      .single();
+    const usuario = await resolveAuthUserUseCase({ authProvider: 'clerk', clerkUserId });
 
-    if (userError || !usuario) {
+    if (!usuario) {
       return res.status(404).json({ error: 'Usuario no encontrado' });
     }
 
@@ -48,12 +46,8 @@ export default async function handler(req, res) {
     // Enviar mensaje inicial
     res.write(`data: ${JSON.stringify({ type: 'connected', timestamp: new Date().toISOString() })}\n\n`);
 
-    // Enviar conteo inicial de notificaciones no leídas
-    const { count: unreadCount } = await supabaseAdmin
-      .from('notificacion')
-      .select('*', { count: 'exact', head: true })
-      .eq('destinatario_id', usuarioId)
-      .eq('leida', false);
+    // Enviar conteo inicial de notificaciones no leÃ­das
+    const unreadCount = await contarNoLeidas(usuarioId);
 
     res.write(`data: ${JSON.stringify({ 
       type: 'count', 
@@ -74,11 +68,7 @@ export default async function handler(req, res) {
         },
         async (payload) => {
           try {
-            const { count: newCount } = await supabaseAdmin
-              .from('notificacion')
-              .select('*', { count: 'exact', head: true })
-              .eq('destinatario_id', usuarioId)
-              .eq('leida', false);
+            const newCount = await contarNoLeidas(usuarioId);
 
             // Enviar evento al cliente
             res.write(`data: ${JSON.stringify({
@@ -94,7 +84,7 @@ export default async function handler(req, res) {
       )
       .subscribe();
 
-    // Mantener la conexión abierta
+    // Mantener la conexiÃ³n abierta
     const keepAliveInterval = setInterval(() => {
       res.write(`: keepalive\n\n`);
     }, 30000); // Heartbeat cada 30 segundos
@@ -110,3 +100,4 @@ export default async function handler(req, res) {
     res.end();
   }
 }
+

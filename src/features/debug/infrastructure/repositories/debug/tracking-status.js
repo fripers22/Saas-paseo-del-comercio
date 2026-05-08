@@ -12,11 +12,13 @@
  */
 
 import { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config.js';
+import { ensureDebugAccess } from '@/backend/middleware/debug-guard.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Método no permitido' });
   }
+  if (!ensureDebugAccess(req, res)) return;
 
   try {
     const { producto_id } = req.query;

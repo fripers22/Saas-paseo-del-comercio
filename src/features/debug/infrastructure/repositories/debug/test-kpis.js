@@ -5,8 +5,10 @@
 
 import { getAuth } from '@clerk/nextjs/server';
 import { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config.js';
+import { ensureDebugAccess } from '@/backend/middleware/debug-guard.js';
 
 export default async function handler(req, res) {
+  if (!ensureDebugAccess(req, res)) return;
   try {
     const { userId: clerkId } = getAuth(req);
     

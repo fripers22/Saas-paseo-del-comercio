@@ -103,6 +103,7 @@ export default clerkMiddleware(async (auth, request) => {
   const authData = await auth();
   const userId = authData?.userId;
 
+  // Debug APIs: protegidas por flag + auth
   if (isDebugApi(pathname)) {
     const debugEnabled = process.env.ENABLE_DEBUG_ENDPOINTS === 'true';
     const isProduction = process.env.NODE_ENV === 'production';
@@ -112,29 +113,27 @@ export default clerkMiddleware(async (auth, request) => {
     }
   }
 
+  // APIs sensibles: requieren autenticación (V-ARC-07: deny-by-default)
   if (isApiPath(pathname) && isSensitiveApi(pathname) && !isAllowedPublicApi(pathname) && !userId) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
   }
   
-  // ✅ RUTA PÚBLICA: Permitir acceso sin autenticación
+  // ✅ Rutas públicas: permitir sin autenticación
   if (isPublicRoute(request)) {
     return NextResponse.next();
   }
 
-  // 🔒 RUTA PRIVADA: Requiere autenticación
+  // 🔒 Rutas privadas: requieren autenticación
   if (isPrivateRoute(request)) {
     if (!userId) {
-      // Usuario NO autenticado intenta acceder a ruta privada
-      // Redirigir a /login preservando la URL original
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect_url", pathname);
       return NextResponse.redirect(loginUrl);
     }
-    // Usuario autenticado, permitir acceso
     return NextResponse.next();
   }
 
-  // Para otras rutas, permitir acceso (por defecto público)
+  // ✅ Por defecto: permitir acceso (páginas y APIs públicas)
   return NextResponse.next();
 });
 

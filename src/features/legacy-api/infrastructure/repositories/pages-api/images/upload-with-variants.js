@@ -37,7 +37,7 @@
  */
 
 import ImageStorageService from '@/lib/storage/ImageStorageService.js';
-import { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config';
+import { saveImage } from '@/features/legacy-api/infrastructure/repositories/imagenes.repository.js';
 import formidable from 'formidable';
 import fs from 'fs';
 
@@ -149,17 +149,13 @@ export default async function handler(req, res) {
       alt_text: metadata.alt_text || ''
     };
 
-    // Insertar en Supabase usando Admin client (bypasea RLS)
-    const { data, error: supabaseError } = await supabaseAdmin
-      .from(tableName)
-      .insert(insertData)
-      .select()
-      .single();
+    // Insertar en Supabase usando repository (Admin client bypasea RLS)
+    const saveResult = await saveImage(tableName, insertData);
 
-    if (supabaseError) {
+    if (!saveResult.success) {
       return res.status(500).json({
         success: false,
-        error: `Error en Supabase: ${supabaseError.message}`,
+        error: `Error en Supabase: ${saveResult.error}`,
         url: uploadResult.url,
         variants: uploadResult.variants,
         storage: uploadResult // Imágenes ya están en storage
@@ -174,7 +170,7 @@ export default async function handler(req, res) {
       variants: uploadResult.variants || null,
       stats: uploadResult.stats || null,
       storage: uploadResult,
-      supabase: data,
+      supabase: saveResult.data,
       message: uploadResult.processed 
         ? 'Imagen procesada con variantes y guardada exitosamente'
         : `Imagen tipo "${tipoImagen}" subida sin procesamiento (protegida) y guardada exitosamente`
