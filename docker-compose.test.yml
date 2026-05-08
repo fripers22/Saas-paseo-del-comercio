@@ -49,17 +49,6 @@ services:
       - CLOUDFLARE_R2_SECRET_ACCESS_KEY=${CLOUDFLARE_R2_SECRET_ACCESS_KEY}
       - CLOUDFLARE_R2_PUBLIC_DOMAIN=${CLOUDFLARE_R2_PUBLIC_DOMAIN}
       # =========================================
-      # AWS/Contabo (mantenidas para compatibilidad)
-      # =========================================
-      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
-      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-      - AWS_S3_BUCKET_NAME=${AWS_S3_BUCKET_NAME}
-      - AWS_REGION=${AWS_REGION}
-      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL}
-      - S3_BASE_URL=${S3_BASE_URL}
-      - CONTABO_TENANT_ID=${CONTABO_TENANT_ID}
-      - CONTABO_BUCKET_FOLDER=paseocomercio
-      # =========================================
       # CLERK AUTH
       # =========================================
       - NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
