@@ -47,20 +47,27 @@ const cspConnectSources = [
   'https://api.clerk.com'
 ];
 
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.com",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https:",
-  "font-src 'self' data:",
-  `connect-src ${cspConnectSources.join(' ')}`,
-  "frame-src 'self' https://checkout.epayco.co https://*.clerk.accounts.dev",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'self'",
-  'upgrade-insecure-requests'
-].join('; ');
+const getContentSecurityPolicy = () => {
+  const isDev = process.env.NODE_ENV !== 'production';
+  const scriptSrcDirective = isDev
+    ? "'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://clerk.com"
+    : "'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.com";
+
+  return [
+    "default-src 'self'",
+    `script-src ${scriptSrcDirective}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    `connect-src ${cspConnectSources.join(' ')}`,
+    "frame-src 'self' https://checkout.epayco.co https://*.clerk.accounts.dev",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+    'upgrade-insecure-requests'
+  ].join('; ');
+};
 
 const nextConfig = {
   output: "standalone",
@@ -192,7 +199,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Content-Security-Policy',
-            value: contentSecurityPolicy,
+            value: getContentSecurityPolicy(),
           },
           {
             key: "X-DNS-Prefetch-Control",
