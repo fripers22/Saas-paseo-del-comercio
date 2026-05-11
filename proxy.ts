@@ -69,7 +69,12 @@ const PUBLIC_API_ALLOWLIST = [
   '/api/etiquetas',
   '/api/horarios',
   '/api/intro-images',
-  '/api/auth/logout'
+  '/api/auth/logout',
+  '/api/usuarios/is-admin',
+  '/api/payments/epayco/webhook',
+  '/api/payments/epayco/_bridge/webhook.bridge',
+  '/api/payments/epayco/health',
+  '/api/payments/epayco/_bridge/health.bridge'
 ];
 
 const SENSITIVE_API_PREFIXES = [
@@ -113,9 +118,15 @@ export default clerkMiddleware(async (auth, request) => {
     }
   }
 
-  // APIs sensibles: requieren autenticación (V-ARC-07: deny-by-default)
-  if (isApiPath(pathname) && isSensitiveApi(pathname) && !isAllowedPublicApi(pathname) && !userId) {
-    return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+  // Endurecer politica API:
+  // - Produccion: deny-by-default para APIs no publicas
+  // - No produccion: mantener exigencia minima en APIs sensibles
+  if (isApiPath(pathname) && !isAllowedPublicApi(pathname) && !userId) {
+    const isProduction = process.env.NODE_ENV === 'production';
+
+    if (isProduction || isSensitiveApi(pathname)) {
+      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+    }
   }
   
   // ✅ Rutas públicas: permitir sin autenticación
@@ -133,7 +144,7 @@ export default clerkMiddleware(async (auth, request) => {
     return NextResponse.next();
   }
 
-  // ✅ Por defecto: permitir acceso (páginas y APIs públicas)
+  // ✅ Por defecto: permitir acceso solo en rutas no sensibles
   return NextResponse.next();
 });
 
