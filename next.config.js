@@ -56,11 +56,16 @@ const getContentSecurityPolicy = () => {
   return [
     "default-src 'self'",
     `script-src ${scriptSrcDirective}`,
-    "style-src 'self' 'unsafe-inline'",
+    "script-src-attr 'none'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
-    "font-src 'self' data:",
+    "media-src 'self' data: https:",
+    "font-src 'self' data: https://fonts.gstatic.com",
     `connect-src ${cspConnectSources.join(' ')}`,
     "frame-src 'self' https://checkout.epayco.co https://*.clerk.accounts.dev",
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -191,6 +196,16 @@ const nextConfig = {
           {
             key: "Cache-Control",
             value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        // Fondos del home: cache larga (URLs versionadas con ?v=1)
+        source: "/assets/ImagesBackgroundHome/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
           },
         ],
       },

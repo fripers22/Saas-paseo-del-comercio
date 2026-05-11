@@ -12,7 +12,6 @@ export const useResponsiveDetection = () => {
   const [is390x844, setIs390x844] = useState(false);
   const [is360x740, setIs360x740] = useState(false);
   const [is412x915, setIs412x915] = useState(false);
-  const [backgroundImage, setBackgroundImage] = useState("");
 
   useEffect(() => {
     const checkMobile = () => {
@@ -56,12 +55,6 @@ export const useResponsiveDetection = () => {
       setIs390x844(isSpecific390x844);
       setIs360x740(isSpecific360x740);
       setIs412x915(isSpecific412x915);
-
-      if (mobile) {
-        setBackgroundImage("/assets/ImagesBackgroundHome/interior-mobile.png");
-      } else {
-        setBackgroundImage("/assets/ImagesBackgroundHome/interior.png");
-      }
     };
 
     if (typeof window === "undefined") return;
@@ -82,6 +75,5 @@ export const useResponsiveDetection = () => {
     is390x844,
     is360x740,
     is412x915,
-    backgroundImage,
   };
 };
