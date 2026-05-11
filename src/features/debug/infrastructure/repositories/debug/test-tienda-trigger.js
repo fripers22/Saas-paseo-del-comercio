@@ -17,8 +17,10 @@
  */
 
 import { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config.js';
+import { ensureDebugAccess } from '@/backend/middleware/debug-guard.js';
 
 export default async function handler(req, res) {
+  if (!ensureDebugAccess(req, res)) return;
   try {
     // 1. Obtener una tienda que tenga interacciones
     const { data: tiendas } = await supabaseAdmin

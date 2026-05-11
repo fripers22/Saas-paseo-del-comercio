@@ -1,0 +1,7 @@
+﻿{
+  "error": {
+    "code": "EOVERRIDE",
+    "summary": "Override for yaml@^2.8.4 conflicts with direct dependency",
+    "detail": ""
+  }
+}

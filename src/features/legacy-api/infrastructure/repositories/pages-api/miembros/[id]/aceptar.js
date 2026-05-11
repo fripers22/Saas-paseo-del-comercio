@@ -14,7 +14,10 @@ import {
   TIPOS_NOTIFICACION,
   TIPOS_REFERENCIA,
 } from "@/backend/supabase/models/notificacion/Notificacion.model.js";
-import { supabaseAdmin } from "@/backend/supabase/config/supabase.client.config.js";
+import { 
+  getUserByClerkId,
+  getOrganizacionById
+} from "@/features/legacy-api/infrastructure/repositories/miembros.repository.js";
 
 export default async function handler(req, res) {
   if (req.method !== "PUT") {
@@ -31,17 +34,12 @@ export default async function handler(req, res) {
     }
 
     // Obtener usuario desde la base de datos
-    const { data: usuarioData, error: usuarioError } = await supabaseAdmin
-      .from("usuario")
-      .select("id")
-      .eq("clerk_user_id", clerkUserId)
-      .single();
-
-    if (usuarioError || !usuarioData) {
+    const usuarioResult = await getUserByClerkId(clerkUserId);
+    if (!usuarioResult.success || !usuarioResult.data) {
       return res.status(404).json({ error: "Usuario no encontrado" });
     }
 
-    const usuarioId = usuarioData.id;
+    const usuarioId = usuarioResult.data.id;
 
     // Obtener el miembro
     const miembro = await getMiembroById(miembroId);
@@ -67,11 +65,8 @@ export default async function handler(req, res) {
     const miembroActualizado = await aceptarInvitacion(miembroId);
 
     // Obtener datos de la organización y el anfitrión
-    const { data: organizacion } = await supabaseAdmin
-      .from("organizacion")
-      .select("nombre, usuario_id")
-      .eq("id", miembro.organizacion_id)
-      .single();
+    const orgResult = await getOrganizacionById(miembro.organizacion_id);
+    const organizacion = orgResult.success ? orgResult.data : null;
 
     console.log(
       "🔔 [ACEPTAR INVITACIÓN] Creando notificación para el anfitrión:",

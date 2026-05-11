@@ -1,7 +1,7 @@
-/**
- * API Endpoint: Gestión de notificaciones
+﻿/**
+ * API Endpoint: GestiÃ³n de notificaciones
  * GET /api/notificaciones - Obtener notificaciones del usuario
- * PUT /api/notificaciones - Marcar todas como leídas
+ * PUT /api/notificaciones - Marcar todas como leÃ­das
  */
 
 import { getAuth } from '@clerk/nextjs/server';
@@ -11,23 +11,22 @@ import {
   marcarTodasComoLeidas,
   contarNoLeidas
 } from '@/backend/supabase/models/notificacion/Notificacion.model.js';
-import { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config.js';
+import { resolveAuthUserUseCase } from '@/features/legacy-api/application/use-cases/resolve-auth-user.use-case.js';
 
 export default async function handler(req, res) {
-  // Verificar autenticación
+  // Verificar autenticaciÃ³n
   const { userId: clerkUserId } = getAuth(req);
   if (!clerkUserId) {
     return res.status(401).json({ error: 'No autenticado' });
   }
 
   // Obtener usuario desde la base de datos
-  const { data: usuarioData, error: usuarioError } = await supabaseAdmin
-    .from('usuario')
-    .select('id')
-    .eq('clerk_user_id', clerkUserId)
-    .single();
+  const usuarioData = await resolveAuthUserUseCase({
+    authProvider: 'clerk',
+    clerkUserId,
+  });
 
-  if (usuarioError || !usuarioData) {
+  if (!usuarioData) {
     return res.status(404).json({ error: 'Usuario no encontrado' });
   }
 
@@ -41,7 +40,7 @@ export default async function handler(req, res) {
     return await marcarTodasLeidas(req, res, usuarioId);
   }
 
-  return res.status(405).json({ error: 'Método no permitido' });
+  return res.status(405).json({ error: 'MÃ©todo no permitido' });
 }
 
 /**
@@ -71,17 +70,18 @@ async function obtenerNotificaciones(req, res, usuarioId) {
 }
 
 /**
- * PUT - Marcar todas las notificaciones como leídas
+ * PUT - Marcar todas las notificaciones como leÃ­das
  */
 async function marcarTodasLeidas(req, res, usuarioId) {
   try {
     await marcarTodasComoLeidas(usuarioId);
 
     return res.status(200).json({
-      mensaje: 'Todas las notificaciones fueron marcadas como leídas'
+      mensaje: 'Todas las notificaciones fueron marcadas como leÃ­das'
     });
 
   } catch (error) {
     return res.status(500).json({ error: 'Error interno del servidor' });
   }
 }
+

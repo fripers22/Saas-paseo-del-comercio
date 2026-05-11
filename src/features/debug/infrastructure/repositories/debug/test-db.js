@@ -6,8 +6,10 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
+import { ensureDebugAccess } from '@/backend/middleware/debug-guard.js';
 
 export default async function handler(req, res) {
+  if (!ensureDebugAccess(req, res)) return;
   console.log('🧪 [TestDB] Iniciando test de BD...');
   console.log('Env vars:');
   console.log(`  - NEXT_PUBLIC_SUPABASE_URL: ${process.env.NEXT_PUBLIC_SUPABASE_URL ? '✅' : '❌'}`);

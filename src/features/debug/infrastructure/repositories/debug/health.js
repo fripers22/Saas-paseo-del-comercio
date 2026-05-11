@@ -8,8 +8,10 @@
  */
 
 import { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config.js';
+import { ensureDebugAccess } from '@/backend/middleware/debug-guard.js';
 
 export default async function handler(req, res) {
+  if (!ensureDebugAccess(req, res)) return;
   const health = {
     server: 'OK',
     timestamp: new Date().toISOString(),

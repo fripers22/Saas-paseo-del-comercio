@@ -12,6 +12,7 @@
 import ImageStorageService from '@/lib/storage/ImageStorageService.js';
 import formidable from 'formidable';
 import fs from 'fs';
+import { applyRateLimit, rateLimitConfigs } from '@/lib/security/rate-limit.js';
 
 // Configuración para Next.js
 export const config = {
@@ -27,6 +28,11 @@ export default async function handler(req, res) {
       success: false,
       error: 'Método no permitido. Use POST' 
     });
+  }
+
+  const limit = applyRateLimit(req, res, rateLimitConfigs.upload);
+  if (!limit.ok) {
+    return;
   }
 
   try {
@@ -87,8 +93,7 @@ export default async function handler(req, res) {
       console.error('❌ Error leyendo archivo:', readError);
       return res.status(500).json({
         success: false,
-        error: 'Error al leer el archivo subido',
-        details: readError.message
+        error: 'Error al leer el archivo subido'
       });
     }
 
@@ -141,8 +146,7 @@ export default async function handler(req, res) {
     return res.status(500).json({
       success: false,
       error: 'Error al subir la imagen',
-      message: error.message,
-      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      message: 'Error interno del servidor'
     });
   }
 }

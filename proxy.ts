@@ -56,33 +56,95 @@ const isPrivateRoute = createRouteMatcher([
   "/admin(.*)",
 ]);
 
+const PUBLIC_API_ALLOWLIST = [
+  '/api/plazoletas',
+  '/api/contactos-empresa',
+  '/api/redes-sociales',
+  '/api/products',
+  '/api/tiendas',
+  '/api/cardsproductos',
+  '/api/imagenes',
+  '/api/organizaciones',
+  '/api/categorias',
+  '/api/etiquetas',
+  '/api/horarios',
+  '/api/intro-images',
+  '/api/auth/logout',
+  '/api/usuarios/is-admin',
+  '/api/payments/epayco/webhook',
+  '/api/payments/epayco/_bridge/webhook.bridge',
+  '/api/payments/epayco/health',
+  '/api/payments/epayco/_bridge/health.bridge'
+];
+
+const SENSITIVE_API_PREFIXES = [
+  '/api/debug',
+  '/api/debug-tiendas',
+  '/api/upload',
+  '/api/usuarios/me',
+  '/api/usuarios/has-role',
+  '/api/admin'
+];
+
+function isApiPath(pathname: string) {
+  return pathname.startsWith('/api/');
+}
+
+function isAllowedPublicApi(pathname: string) {
+  return PUBLIC_API_ALLOWLIST.some((prefix) => pathname.startsWith(prefix));
+}
+
+function isSensitiveApi(pathname: string) {
+  return SENSITIVE_API_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+function isDebugApi(pathname: string) {
+  return pathname.startsWith('/api/debug') || pathname === '/api/debug-tiendas';
+}
+
 // Exportar el middleware de Clerk
 export default clerkMiddleware(async (auth, request) => {
   const { pathname } = request.nextUrl;
+  const authData = await auth();
+  const userId = authData?.userId;
+
+  // Debug APIs: protegidas por flag + auth
+  if (isDebugApi(pathname)) {
+    const debugEnabled = process.env.ENABLE_DEBUG_ENDPOINTS === 'true';
+    const isProduction = process.env.NODE_ENV === 'production';
+
+    if (isProduction || !debugEnabled || !userId) {
+      return NextResponse.json({ error: 'Not Found' }, { status: 404 });
+    }
+  }
+
+  // Endurecer politica API:
+  // - Produccion: deny-by-default para APIs no publicas
+  // - No produccion: mantener exigencia minima en APIs sensibles
+  if (isApiPath(pathname) && !isAllowedPublicApi(pathname) && !userId) {
+    const isProduction = process.env.NODE_ENV === 'production';
+
+    if (isProduction || isSensitiveApi(pathname)) {
+      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+    }
+  }
   
-  // ✅ RUTA PÚBLICA: Permitir acceso sin autenticación
+  // ✅ Rutas públicas: permitir sin autenticación
   if (isPublicRoute(request)) {
     return NextResponse.next();
   }
 
-  // ⚠️ IMPORTANTE: auth() debe ser await en Next.js 16
-  const authData = await auth();
-  const userId = authData?.userId;
-
-  // 🔒 RUTA PRIVADA: Requiere autenticación
+  // 🔒 Rutas privadas: requieren autenticación
   if (isPrivateRoute(request)) {
     if (!userId) {
-      // Usuario NO autenticado intenta acceder a ruta privada
-      // Redirigir a /login preservando la URL original
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect_url", pathname);
       return NextResponse.redirect(loginUrl);
     }
-    // Usuario autenticado, permitir acceso
     return NextResponse.next();
   }
 
-  // Para otras rutas, permitir acceso (por defecto público)
+  // ✅ Por defecto: permitir acceso solo en rutas no sensibles
   return NextResponse.next();
 });
 

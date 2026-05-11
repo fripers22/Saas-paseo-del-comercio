@@ -6,8 +6,10 @@
  */
 
 import { getAuth } from '@clerk/nextjs/server';
+import { ensureDebugAccess } from '@/backend/middleware/debug-guard.js';
 
 export default async function handler(req, res) {
+  if (!ensureDebugAccess(req, res)) return;
   try {
     const { userId: clerkId } = getAuth(req);
     
@@ -32,8 +34,7 @@ export default async function handler(req, res) {
     if (!tiendasData.success || !tiendasData.data || tiendasData.data.length === 0) {
       return res.status(500).json({
         success: false,
-        error: 'Sin tiendas',
-        detalles: tiendasData
+        error: 'No se pudieron obtener tiendas'
       });
     }
 
@@ -88,11 +89,10 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error:', error.message);
+    console.error('❌ Error:', error);
     return res.status(500).json({
       success: false,
-      error: error.message,
-      stack: error.stack
+      error: 'Error interno del servidor'
     });
   }
 }
