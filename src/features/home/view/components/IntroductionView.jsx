@@ -6,6 +6,7 @@ import { useImagePreloader } from '../hooks/useImagePreloader';
 import { CALENDAR_GIF_PATH, UI_TEXTS, getImagePathsArray } from '../config/introConfig';
 import { useIntroVideoLoader } from '../../viewmodel/hooks/useIntroVideoLoader';
 import { getVideoLoadingMessage } from '../../viewmodel/hooks/introVideoLoader.helpers';
+import { usePlazoletas } from '../../../../shared/context/PlazoletasContext';
 import ImageIntroductionFallback from './ImageIntroductionFallback';
 import styles from './IntroductionView.module.css';
 
@@ -18,6 +19,8 @@ import styles from './IntroductionView.module.css';
  */
 export default function IntroductionView({ onComplete }) {
   const { isMobile, isLoading: deviceLoading } = useDeviceDetection();
+  const { plazoletas } = usePlazoletas(); // Obtener plazoletas para precarga
+  
   const {
     introMode,
     activeVideoProfile,
@@ -31,7 +34,29 @@ export default function IntroductionView({ onComplete }) {
     useIntroVideoLoader(isMobile);
 
   const imagePaths = useMemo(() => getImagePathsArray(isMobile), [isMobile]);
-  const preloadPaths = useMemo(() => [...imagePaths, CALENDAR_GIF_PATH], [imagePaths]);
+  
+  // Incluir fondo del home en precarga para que esté listo al terminar intro
+  const homeBackgroundPath = isMobile 
+    ? '/assets/ImagesBackgroundHome/interior-mobile.avif?v=1'
+    : '/assets/ImagesBackgroundHome/interior-desktop.avif?v=1';
+  
+  // Incluir primeras plazoletas (Desktop: 10 | Mobile: 6)
+  const plazaImages = useMemo(() => {
+    if (!plazoletas?.length) return [];
+    const initialCount = isMobile ? 6 : 10;
+    return plazoletas
+      .slice(0, initialCount)
+      .map(p => p.url_imagen)
+      .filter(Boolean);
+  }, [plazoletas, isMobile]);
+  
+  const preloadPaths = useMemo(() => [
+    ...imagePaths, 
+    CALENDAR_GIF_PATH,
+    homeBackgroundPath,
+    ...plazaImages
+  ], [imagePaths, homeBackgroundPath, plazaImages]);
+  
   const { imagesLoaded, loadingProgress } = useImagePreloader(preloadPaths);
   const hasVideoMode = introMode !== 'images';
 

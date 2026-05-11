@@ -7,22 +7,10 @@
  */
 
 import { requireAdmin } from "@/pages/api/_middleware/auth.js";
-import { createClient } from '@supabase/supabase-js';
 import formidable from 'formidable';
 import fs from 'fs';
 import path from 'path';
-
-// Cliente admin de Supabase (bypasea RLS - solo para operaciones admin)
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false
-    }
-  }
-);
+import { createAdminProductUseCase } from '@/features/legacy-api/application/use-cases/create-admin-product.use-case.js';
 
 // Ya no usamos mapeo hardcodeado, las plazoletas crean categorías con su propio nombre
 // El trigger de la BD sincroniza automáticamente plazoleta.nombre → categoria.nombre
@@ -80,92 +68,7 @@ async function handler(req, res) {
 
     console.log('5. Validación básica OK');
 
-    // 1. Obtener o crear la categoría (usando nombre exacto)
-    console.log('6. Buscando categoría:', categoriaString);
-    
-    // Buscar si la categoría existe usando el nombre exacto (case-insensitive)
-    let { data: categoriaExistente, error: categoriaSearchError } = await supabaseAdmin
-      .from('categoria')
-      .select('id')
-      .ilike('nombre', categoriaString)
-      .eq('activa', true)
-      .limit(1)
-      .single();
-
-    console.log('7. Resultado búsqueda categoría:', { 
-      encontrada: !!categoriaExistente, 
-      categoriaId: categoriaExistente?.id,
-      error: categoriaSearchError?.message 
-    });
-
-    let categoriaId;
-    
-    if (categoriaSearchError && categoriaSearchError.code !== 'PGRST116') {
-      // Error diferente a "no encontrado"
-      console.error('8. ERROR al buscar categoría:', categoriaSearchError);
-      return res.status(500).json({ 
-        error: 'Error al verificar categoría',
-        details: categoriaSearchError.message 
-      });
-    }
-
-    if (categoriaExistente) {
-      categoriaId = categoriaExistente.id;
-      console.log('8. Categoría existente encontrada, ID:', categoriaId);
-    } else {
-      // Crear nueva categoría con el nombre exacto recibido
-      console.log('8. Categoría no existe, creando nueva...');
-      const { data: nuevaCategoria, error: categoriaCreateError } = await supabaseAdmin
-        .from('categoria')
-        .insert([{
-          nombre: categoriaString,
-          descripcion: `Categoría de ${categoriaString}`,
-          activa: true
-        }])
-        .select('id')
-        .single();
-
-      console.log('9. Resultado creación categoría:', { 
-        creada: !!nuevaCategoria, 
-        categoriaId: nuevaCategoria?.id,
-        error: categoriaCreateError?.message 
-      });
-
-      if (categoriaCreateError) {
-        console.error('ERROR al crear categoría:', categoriaCreateError);
-        return res.status(500).json({ 
-          error: 'Error al crear categoría',
-          details: categoriaCreateError.message 
-        });
-      }
-
-      categoriaId = nuevaCategoria.id;
-    }
-
-    // Agregar categoria_id al productData
-    productData.categoria_id = categoriaId;
-
-    // 2. Insertar producto en Supabase
-    console.log('11. Insertando producto en Supabase...');
-    const { data: producto, error: productoError } = await supabaseAdmin
-      .from('producto')
-      .insert([productData])
-      .select()
-      .single();
-
-    if (productoError) {
-      console.error('12. ERROR al insertar producto:', productoError);
-      return res.status(500).json({ 
-        error: 'Error al crear producto en BD',
-        details: productoError.message,
-        code: productoError.code
-      });
-    }
-
-    console.log('12. Producto insertado exitosamente:', { 
-      id: producto.id, 
-      nombre: producto.nombre 
-    });
+    const imageRows = [];
 
     // 3. Procesar y subir imágenes
     const totalImagenes = parseInt(fields.total_imagenes[0]);
@@ -202,26 +105,13 @@ async function handler(req, res) {
           
           const url_imagen = `/uploads/productos/${fileName}`;
           
-          // Insertar referencia de imagen en BD
-          const { data: imagen, error: imagenError } = await supabaseAdmin
-            .from('imagen_productos')
-            .insert([{
-              id_producto: producto.id,
-              url_imagen: url_imagen,
-              tipo_imagen: i === 0 ? 'principal' : 'adicional',
-              orden: i + 1,
-              activa: true,
-              alt_text: `${productData.nombre} - Imagen ${i + 1}`
-            }])
-            .select()
-            .single();
-
-          if (imagenError) {
-            console.error(`15.${i + 1}. ERROR al insertar imagen en BD:`, imagenError);
-          } else {
-            console.log(`15.${i + 1}. Imagen guardada exitosamente:`, imagen.id);
-            imagenesSubidas.push(imagen);
-          }
+          imageRows.push({
+            url_imagen,
+            tipo_imagen: i === 0 ? 'principal' : 'adicional',
+            orden: i + 1,
+            activa: true,
+            alt_text: `${productData.nombre} - Imagen ${i + 1}`
+          });
           
         } catch (imgError) {
           console.error(`16.${i + 1}. ERROR al procesar imagen ${i}:`, imgError);
@@ -238,31 +128,24 @@ async function handler(req, res) {
     });
 
     // 4. Procesar características
-    const caracteristicasInsertadas = [];
+    const caracteristicasData = [];
     if (fields.caracteristicas && fields.caracteristicas[0]) {
       try {
         const caracteristicas = JSON.parse(fields.caracteristicas[0]);
         console.log('18. Procesando características:', caracteristicas.length);
         
         if (caracteristicas.length > 0) {
-          const caracteristicasData = caracteristicas.map(c => ({
+          const mappedCaracteristicas = caracteristicas.map(c => ({
             producto_id: producto.id,
             nombre: c.nombre,
             valor: c.valor,
             unidad: c.unidad || null
           }));
-
-          const { data: caracteristicasResult, error: caracteristicasError } = await supabaseAdmin
-            .from('caracteristicas')
-            .insert(caracteristicasData)
-            .select();
-
-          if (caracteristicasError) {
-            console.error('19. ERROR al insertar características:', caracteristicasError);
-          } else {
-            console.log('19. Características insertadas:', caracteristicasResult.length);
-            caracteristicasInsertadas.push(...caracteristicasResult);
-          }
+          caracteristicasData.push(...mappedCaracteristicas.map((item) => ({
+            nombre: item.nombre,
+            valor: item.valor,
+            unidad: item.unidad,
+          })));
         }
       } catch (error) {
         console.error('ERROR al procesar características:', error);
@@ -270,36 +153,45 @@ async function handler(req, res) {
     }
 
     // 5. Procesar etiquetas
-    const etiquetasInsertadas = [];
+    const etiquetasData = [];
     if (fields.etiquetas && fields.etiquetas[0]) {
       try {
         const etiquetas = JSON.parse(fields.etiquetas[0]);
         console.log('20. Procesando etiquetas:', etiquetas.length);
         
         if (etiquetas.length > 0) {
-          const etiquetasData = etiquetas.map(e => ({
-            producto_id: producto.id,
+          const mappedEtiquetas = etiquetas.map(e => ({
             nombre: e.nombre,
             icono: e.icono || null,
             color: e.color || '#8b5cf6'
           }));
-
-          const { data: etiquetasResult, error: etiquetasError } = await supabaseAdmin
-            .from('etiqueta_producto')
-            .insert(etiquetasData)
-            .select();
-
-          if (etiquetasError) {
-            console.error('21. ERROR al insertar etiquetas:', etiquetasError);
-          } else {
-            console.log('21. Etiquetas insertadas:', etiquetasResult.length);
-            etiquetasInsertadas.push(...etiquetasResult);
-          }
+          etiquetasData.push(...mappedEtiquetas.map((item) => ({
+            nombre: item.nombre,
+            icono: item.icono,
+            color: item.color,
+          })));
         }
       } catch (error) {
         console.error('ERROR al procesar etiquetas:', error);
       }
     }
+
+    const {
+      product: producto,
+      insertedImages,
+      insertedFeatures,
+      insertedTags,
+    } = await createAdminProductUseCase({
+      categoryName: categoriaString,
+      productData,
+      imageRows,
+      featureRows: caracteristicasData,
+      tagRows: etiquetasData,
+    });
+
+    imagenesSubidas.push(...insertedImages);
+    const caracteristicasInsertadas = insertedFeatures;
+    const etiquetasInsertadas = insertedTags;
 
     console.log('=== FIN CREACIÓN DE PRODUCTO ===\n');
 
@@ -315,17 +207,13 @@ async function handler(req, res) {
 
   } catch (error) {
     console.error('=== ERROR GENERAL EN /api/admin/productos ===');
-    console.error('Tipo de error:', error.constructor.name);
-    console.error('Mensaje:', error.message);
-    console.error('Stack:', error.stack);
+    console.error('Tipo de error:', error.constructor?.name || 'Error');
+    console.error('Error:', error);
     console.error('==============================================\n');
     
     return res.status(500).json({ 
       error: 'Error interno del servidor',
-      message: process.env.NODE_ENV === 'production'
-        ? 'Error al procesar la solicitud'
-        : error.message
-      // NUNCA incluir stack en respuesta
+      message: 'Error al procesar la solicitud'
     });
   }
 }

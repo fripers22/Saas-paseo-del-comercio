@@ -19,7 +19,11 @@ Creé 3 archivos de debugging riguroso para descubrir exactamente dónde está e
 ```javascript
 fetch('/debug-dropdown-spacing.js')
   .then(r => r.text())
-  .then(code => eval(code))
+   .then(code => {
+      const script = document.createElement('script');
+      script.textContent = code;
+      document.body.appendChild(script);
+   })
 ```
 
 O copia directamente el contenido de `debug-dropdown-spacing.js` y pégalo.

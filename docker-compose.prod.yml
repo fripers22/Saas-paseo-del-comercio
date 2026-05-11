@@ -64,6 +64,14 @@ services:
       - IMAGE_PROXY_REQUEST_BUDGET_MS=${IMAGE_PROXY_REQUEST_BUDGET_MS}
       - IMAGE_PROXY_DOWNLOAD_SLA_MS=${IMAGE_PROXY_DOWNLOAD_SLA_MS}
 
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
     networks:
       - dokploy-network
 

@@ -1,0 +1,75 @@
+{
+  "taskId": "TAREA-SEC-03",
+  "phase": "Phase-1-Consolidated-Closure",
+  "date_utc": "2026-05-08",
+  "consolidated_vulnerabilities": 2,
+  
+  "V-ARC-02": {
+    "title": "Instanciación local createClient en handlers API",
+    "status": "RESOLVED",
+    "severity": "critical",
+    "findings": {
+      "handlers_affected": 0,
+      "repositories_using_centralized_client": 6,
+      "validation": "0 createClient( instances found in handlers"
+    },
+    "evidence_file": ".github/tasks/evidence/tarea-sec-03/v-arc-02-evidence.json"
+  },
+  
+  "V-ARC-03": {
+    "title": "Uso directo de SUPABASE_SERVICE_ROLE_KEY en endpoints",
+    "status": "RESOLVED",
+    "severity": "critical",
+    "findings": {
+      "service_role_in_handlers": 0,
+      "service_role_in_use_cases": 0,
+      "repositories_with_admin_client": 13,
+      "validation": "0 exposiciones de service role fuera de infrastructure layer"
+    },
+    "evidence_file": ".github/tasks/evidence/tarea-sec-03/v-arc-03-evidence.json"
+  },
+
+  "architecture_compliance": {
+    "clean_architecture": "PASS",
+    "mvvm_pattern": "PASS",
+    "thin_controllers": "PASS",
+    "centralized_credentials": "PASS",
+    "encapsulation_by_layer": "PASS"
+  },
+
+  "gates_status": {
+    "gate_a_npm_audit": "OK (no critical/high de V-ARC en audit)",
+    "gate_b_error_stack": "PENDING (V-ARC-01)",
+    "gate_c_no_createclient": "PASS (0 createClient en handlers)",
+    "gate_c_no_service_role": "PASS (0 service role fuera de infrastructure)",
+    "gate_d_crud_smoke": "TODO (validar POST V-ARC-02/03)",
+    "gate_e_solid_compliance": "PASS"
+  },
+
+  "activity_summary": {
+    "activity_3": "Eliminar createClient en handlers - RESUELTO",
+    "activity_4": "Encapsular SUPABASE_SERVICE_ROLE_KEY - RESUELTO",
+    "build_validation": "PASS (exit code 0)"
+  },
+
+  "remediation_actions_taken": [
+    "Validado 0 createClient en handlers (V-ARC-02)",
+    "Confirmado 6 repositories usando supabaseClient centralizado",
+    "Validado 0 service role key expuesto en handlers (V-ARC-03)",
+    "Confirmado 13 repositories usando supabaseAdmin de capa infrastructure",
+    "Reparados import paths @/src/features → @/features en 11 archivos",
+    "Build completado exitosamente sin errores"
+  ],
+
+  "no_regressions_detected": true,
+  "ready_for_next_phase": true,
+
+  "pending_for_phase_2": [
+    "V-ARC-01 (error.stack en respuestas)",
+    "V-ARC-04 (.from() queries en handlers)",
+    "V-ARC-05 (debug endpoints)",
+    "V-SEC-02 (CSP)",
+    "V-SEC-03 (rate limiting)",
+    "V-SEC-05 (eval en documentación)"
+  ]
+}

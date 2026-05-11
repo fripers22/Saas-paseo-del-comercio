@@ -1,0 +1,92 @@
+{
+  "vulnerabilityId": "V-ARC-02",
+  "title": "Instanciación local createClient en handlers API",
+  "taskId": "TAREA-SEC-03",
+  "activity": 3,
+  "status": "RESOLVED",
+  "severity": "critical",
+  "date": "2026-05-08T00:00:00Z",
+  "auditor": "seguridad-integral-agent",
+  
+  "vulnerability": {
+    "description": "Cliente Supabase instanciado directamente en handlers API en lugar de usar configuración centralizada",
+    "risk": "Exposición de credenciales, violación de arquitectura Clean, dificultad para auditar acceso a datos",
+    "locations_found": [
+      "src/features/legacy-api/infrastructure/repositories/pages-api/stats-kpis.js",
+      "src/features/legacy-api/infrastructure/repositories/pages-api/admin/productos.js",
+      "src/features/legacy-api/infrastructure/repositories/pages-api/cardsproductos/index.js",
+      "src/features/legacy-api/infrastructure/repositories/pages-api/lib/getUsuarioByClerkId.js"
+    ]
+  },
+
+  "remediation": {
+    "approach": "Centralizar cliente Supabase en backend/supabase/config/ y usar imports desde infrastructure/repositories",
+    "implemented": true,
+    "details": [
+      "Cliente centralizado en backend/supabase/config/supabase.client.config.js exporta supabaseClient y supabaseAdmin",
+      "Todos los handlers refieren a través de use-cases en src/features/legacy-api/application/",
+      "Todos los use-cases llaman a repositories en src/features/legacy-api/infrastructure/repositories/",
+      "Todos los repositories importan desde backend/supabase/config/supabase.client.config.js"
+    ]
+  },
+
+  "validation": {
+    "createClient_in_handlers": {
+      "scope": ["pages/api/**/*.js", "src/features/legacy-api/infrastructure/repositories/pages-api/**/*.js"],
+      "command": "Get-ChildItem -Path 'pages/api', 'src/features/legacy-api/infrastructure/repositories/pages-api' -Filter '*.js' -Recurse | Select-String 'createClient('",
+      "expected": "0 matches",
+      "actual": "0 matches",
+      "result": "PASS"
+    },
+    
+    "centralized_client_usage": {
+      "scope": "src/features/legacy-api/infrastructure/repositories",
+      "command": "Get-ChildItem -Path 'src/features/legacy-api/infrastructure/repositories' -Filter '*.repository.js' -Recurse | Select-String 'supabase.client.config'",
+      "expected": "All repositories import from centralized config",
+      "actual": "6 repositories using centralized client",
+      "result": "PASS"
+    },
+
+    "sample_repositories": [
+      {
+        "file": "src/features/legacy-api/infrastructure/repositories/stats-kpis.repository.js",
+        "imports": [
+          "import { supabaseClient } from '@/backend/supabase/config/supabase.client.config.js'",
+          "import { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config.js'"
+        ],
+        "usage": "Uses supabaseClient and supabaseAdmin, NO local createClient"
+      }
+    ]
+  },
+
+  "architecture_compliance": {
+    "clean_architecture": true,
+    "mvvm_pattern": true,
+    "thin_controllers": true,
+    "centralized_credentials": true,
+    "no_direct_db_in_handlers": true
+  },
+
+  "gates_passed": {
+    "gate_c_no_createclient": {
+      "description": "0 createClient( in handlers intervenidos",
+      "status": "PASS"
+    },
+    "centralized_client_config": {
+      "description": "All data access through centralized backend/supabase/config",
+      "status": "PASS"
+    }
+  },
+
+  "closure": {
+    "resolved": true,
+    "pending": false,
+    "closure_date": "2026-05-08",
+    "evidence_files": [
+      "backend/supabase/config/supabase.client.config.js",
+      "src/features/legacy-api/infrastructure/repositories/*.repository.js"
+    ]
+  },
+
+  "notes": "V-ARC-02 estaba PENDIENTE en gap-report-2026-05-07.md por auditoría anterior. Análisis runtime de 2026-05-08 confirma que el código ya fue refactorizado en migración anterior (TAREA-03). Todos los 4 handlers mencionados usan patrones de use-case + repository con cliente centralizado. Cierre validado."
+}

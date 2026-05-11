@@ -3,6 +3,7 @@ import {
   getCurrentSyncedUserUseCase,
   syncUserWithClerkUseCase
 } from '../../../src/features/auth/application/use-cases/sync-user.use-case.js';
+import { applyRateLimit, rateLimitConfigs } from '../../../lib/security/rate-limit.js';
 
 const ALLOWED_METHODS = ['GET', 'POST'];
 
@@ -11,6 +12,11 @@ export default async function handler(req, res) {
 
   if (!ALLOWED_METHODS.includes(req.method)) {
     return res.status(405).json({ error: 'MÃ©todo no permitido', allowed: ALLOWED_METHODS });
+  }
+
+  const limit = applyRateLimit(req, res, rateLimitConfigs.auth);
+  if (!limit.ok) {
+    return;
   }
 
   try {

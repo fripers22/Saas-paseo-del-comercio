@@ -1,0 +1,2 @@
+﻿C:\Users\fripe\OneDrive\Escritorio\proyecto\paseo-del-comercio\docs\frontend\debug\DEBUG-DROPDOWN-SPACING.md:26:.then(code => eval(code))
+C:\Users\fripe\OneDrive\Escritorio\proyecto\paseo-del-comercio\docs\frontend\debug\DROPDOWN-DEBUG-GUIDE.md:22:.then(code => eval(code))

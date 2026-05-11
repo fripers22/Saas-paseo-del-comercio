@@ -34,6 +34,46 @@ const alternateHost = (() => {
   return `www.${canonicalHost}`;
 })();
 
+const cspConnectSources = [
+  "'self'",
+  'https://*.clerk.accounts.dev',
+  'https://clerk.com',
+  'https://*.supabase.co',
+  'wss://*.supabase.co',
+  'https://images.paseodelcomercio.com',
+  'https://pub-5ac18bb135b54199bf43e5a95bdaf10f.r2.dev',
+  ...(r2PublicHost ? [`https://${r2PublicHost}`] : []),
+  'https://checkout.epayco.co',
+  'https://api.clerk.com'
+];
+
+const getContentSecurityPolicy = () => {
+  const isDev = process.env.NODE_ENV !== 'production';
+  const scriptSrcDirective = isDev
+    ? "'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://clerk.com"
+    : "'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.com";
+
+  return [
+    "default-src 'self'",
+    `script-src ${scriptSrcDirective}`,
+    "script-src-attr 'none'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "style-src-attr 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' data: https:",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    `connect-src ${cspConnectSources.join(' ')}`,
+    "frame-src 'self' https://checkout.epayco.co https://*.clerk.accounts.dev",
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+    'upgrade-insecure-requests'
+  ].join('; ');
+};
+
 const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
@@ -160,8 +200,22 @@ const nextConfig = {
         ],
       },
       {
+        // Fondos del home: cache larga (URLs versionadas con ?v=1)
+        source: "/assets/ImagesBackgroundHome/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         source: "/:path*",
         headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: getContentSecurityPolicy(),
+          },
           {
             key: "X-DNS-Prefetch-Control",
             value: "on",

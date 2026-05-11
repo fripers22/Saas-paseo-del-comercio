@@ -1,0 +1,72 @@
+{
+  "taskId": "TAREA-SEC-03",
+  "scope": [
+    "src/features/legacy-api/infrastructure/repositories/pages-api/stats-kpis.js",
+    "src/features/legacy-api/infrastructure/repositories/pages-api/admin/productos.js",
+    "src/features/legacy-api/infrastructure/repositories/pages-api/cardsproductos/index.js",
+    "src/features/legacy-api/infrastructure/repositories/pages-api/lib/getUsuarioByClerkId.js"
+  ],
+  "vulnerabilityIds": [
+    "V-DEP-25",
+    "V-DEP-26",
+    "V-DEP-27",
+    "V-DEP-28",
+    "V-DEP-29",
+    "V-ARC-01",
+    "V-ARC-02",
+    "V-ARC-03",
+    "V-ARC-04",
+    "V-ARC-05",
+    "V-ARC-06",
+    "V-ARC-07",
+    "V-SEC-02",
+    "V-SEC-03",
+    "V-SEC-05"
+  ],
+  "maxRiskLevel": "moderate",
+  "crudGuard": "strict",
+  "evidencePath": "artifacts/security/tarea-sec-03-activity-03-2026-05-08.json",
+  "status": "FAILED",
+  "skippedChecks": [
+    "crudSmoke"
+  ],
+  "resolved": [
+    "V-ARC-02"
+  ],
+  "pending": [
+    "V-DEP-25",
+    "V-DEP-26",
+    "V-DEP-27",
+    "V-DEP-28",
+    "V-DEP-29",
+    "V-ARC-01",
+    "V-ARC-03",
+    "V-ARC-04",
+    "V-ARC-05",
+    "V-ARC-06",
+    "V-ARC-07",
+    "V-SEC-02",
+    "V-SEC-03",
+    "V-SEC-05"
+  ],
+  "filesTouched": [
+    "src/features/legacy-api/infrastructure/repositories/pages-api/stats-kpis.js",
+    "src/features/legacy-api/infrastructure/repositories/pages-api/admin/productos.js",
+    "src/features/legacy-api/infrastructure/repositories/pages-api/cardsproductos/index.js",
+    "src/features/legacy-api/infrastructure/repositories/pages-api/lib/getUsuarioByClerkId.js",
+    "artifacts/security/tarea-sec-03-activity-03-2026-05-08.json"
+  ],
+  "crudSmoke": {
+    "usuarios": "fail",
+    "tiendas": "fail",
+    "productos": "fail",
+    "organizaciones": "fail",
+    "plazoletas": "fail"
+  },
+  "gates": {
+    "audit": "fail",
+    "apiLeaks": "ok",
+    "thinControllers": "fail",
+    "solid": "fail"
+  }
+}
