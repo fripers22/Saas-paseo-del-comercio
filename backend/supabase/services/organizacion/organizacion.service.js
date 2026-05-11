@@ -17,6 +17,9 @@ import * as OrganizacionModel from "../../models/organizacion/Organizacion.model
 import * as ImagenOrganizacionModel from "../../models/organizacion/ImagenOrganizacion.model.js";
 import * as StoreModel from "../../models/tienda/Store.model.js";
 import { getImagenesByTienda } from "../../models/imagenes/ImagenTienda.model.js";
+import logger from "../../../../lib/logger.js";
+
+const log = logger.child('organizacion:service');
 
 // Forzar recompilación de Turbopack - fix export getByTienda
 // =========================================
@@ -136,7 +139,8 @@ async function transformarTiendaParaFrontend(tiendaDB) {
     const logoUrl = imagenLogo?.url_imagen || "/assets/brand-icons/nike.png";
     const brandIcon = imagenLogo?.url_imagen || "/assets/brand-icons/nike.png";
 
-    console.log(`📸 Tienda ${tiendaDB.id}:`, {
+    log.info('Imagenes de tienda', {
+      tiendaId: tiendaDB.id,
       totalImagenes: imagenes.length,
       activas: imagenesActivas.length,
       logoSeleccionado: imagenLogo?.url_imagen,
@@ -155,10 +159,10 @@ async function transformarTiendaParaFrontend(tiendaDB) {
       imagenes: imagenes, // Para debugging
     };
   } catch (error) {
-    console.error(
-      `❌ Error al obtener imágenes para tienda ${tiendaDB.id}:`,
-      error,
-    );
+    log.error('Error al obtener imagenes de tienda', {
+      tiendaId: tiendaDB.id,
+      message: error.message
+    });
     // Fallback a datos mock
     return {
       id: tiendaDB.id.toString(),
@@ -213,7 +217,7 @@ export async function getOrganizacionCompleta(organizacionId) {
 
     return organizacionFrontend;
   } catch (error) {
-    console.error("❌ [SERVICE] Error en getOrganizacionCompleta:", error);
+    log.error('Error en getOrganizacionCompleta', { message: error.message });
     throw error;
   }
 }

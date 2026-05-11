@@ -13,8 +13,10 @@
  */
 
 import { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config.js';
+import { ensureDebugAccess } from '@/backend/middleware/debug-guard.js';
 
 export default async function handler(req, res) {
+  if (!ensureDebugAccess(req, res)) return;
   try {
     // 1. Contar interacciones por tipo
     const { data: interacciones, error: errorInteracciones } = await supabaseAdmin

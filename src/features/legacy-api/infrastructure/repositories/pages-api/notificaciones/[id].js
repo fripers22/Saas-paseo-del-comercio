@@ -10,7 +10,11 @@ import {
   marcarComoLeida,
   eliminarNotificacion
 } from '@/backend/supabase/models/notificacion/Notificacion.model.js';
-import { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config.js';
+import { 
+  getUserByClerkId,
+  updateNotificacion,
+  deleteNotificacion
+} from '@/features/legacy-api/infrastructure/repositories/notificaciones.repository.js';
 
 export default async function handler(req, res) {
   if (req.method === 'PUT') {
@@ -34,17 +38,12 @@ async function handlePut(req, res) {
     }
 
     // Obtener usuario desde la base de datos
-    const { data: usuarioData, error: usuarioError } = await supabaseAdmin
-      .from('usuario')
-      .select('id')
-      .eq('clerk_user_id', clerkUserId)
-      .single();
-
-    if (usuarioError || !usuarioData) {
+    const usuarioResult = await getUserByClerkId(clerkUserId);
+    if (!usuarioResult.success || !usuarioResult.data) {
       return res.status(404).json({ error: 'Usuario no encontrado' });
     }
 
-    const usuarioId = usuarioData.id;
+    const usuarioId = usuarioResult.data.id;
 
     // Obtener la notificación
     const notificacion = await obtenerNotificacionPorId(notificacionId);
@@ -83,17 +82,12 @@ async function handleDelete(req, res) {
     }
 
     // Obtener usuario desde la base de datos
-    const { data: usuarioData, error: usuarioError } = await supabaseAdmin
-      .from('usuario')
-      .select('id')
-      .eq('clerk_user_id', clerkUserId)
-      .single();
-
-    if (usuarioError || !usuarioData) {
+    const usuarioResult = await getUserByClerkId(clerkUserId);
+    if (!usuarioResult.success || !usuarioResult.data) {
       return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
     }
 
-    const usuarioId = usuarioData.id;
+    const usuarioId = usuarioResult.data.id;
 
     // Obtener la notificación
     const notificacion = await obtenerNotificacionPorId(notificacionId);

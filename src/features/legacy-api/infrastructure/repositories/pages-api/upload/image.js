@@ -5,6 +5,7 @@
 
 import { IncomingForm } from 'formidable';
 import fs from 'fs';
+import { applyRateLimit, rateLimitConfigs } from '@/lib/security/rate-limit.js';
 
 // Importar servicio de imágenes (instancia singleton)
 import ImageStorageService from '@/lib/storage/ImageStorageService.js';
@@ -52,6 +53,11 @@ function parseForm(req) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Método no permitido' });
+  }
+
+  const limit = applyRateLimit(req, res, rateLimitConfigs.upload);
+  if (!limit.ok) {
+    return;
   }
 
   try {
@@ -123,7 +129,7 @@ export default async function handler(req, res) {
     console.error('❌ Error al subir imagen:', error);
     return res.status(500).json({
       success: false,
-      error: error.message
+      error: 'Error interno del servidor'
     });
   }
 }

@@ -82,15 +82,19 @@
     "formidable": "^3.5.4",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.560.0",
-    "next": "^16.2.3",
+    "next": "^16.2.6",
     "node-cache": "^5.1.2",
     "pg": "^8.17.2",
+    "postcss": "8.5.14",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "react-icons": "^5.5.0",
     "react-router-dom": "^7.10.0",
     "react-select": "^5.10.2",
-    "recharts": "^3.5.1"
+    "recharts": "^3.5.1",
+    "swr": "^2.4.1",
+    "yaml": "^2.8.4",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.1",
@@ -98,7 +102,7 @@
     "@testing-library/react": "^16.3.1",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
-    "@vitejs/plugin-react": "^4.2.1",
+    "@vitejs/plugin-react": "^4.7.0",
     "@vitest/ui": "^4.0.17",
     "chrome-launcher": "^1.2.1",
     "cross-env": "^10.1.0",
@@ -107,18 +111,20 @@
     "jscpd": "^4.0.9",
     "jsdom": "^27.4.0",
     "knip": "^6.4.0",
-    "lighthouse": "^12.8.2",
     "nodemon": "^3.1.11",
     "playwright-core": "^1.59.1",
     "sharp": "^0.33.5",
     "typescript": "6.0.3",
-    "vite": "^6.0.0",
+    "vite": "^6.4.2",
     "vitest": "^4.0.18"
   },
   "overrides": {
-    "fast-xml-parser": "5.5.7",
-    "yaml": "1.10.3",
-    "flatted": "3.4.2"
+    "brace-expansion": "5.0.5",
+    "fast-xml-parser": "5.7.2",
+    "flatted": "3.4.2",
+    "minimatch": "10.2.5",
+    "picomatch": "4.0.4",
+    "postcss": "8.5.14"
   },
   "engines": {
     "node": ">=20.9.0"

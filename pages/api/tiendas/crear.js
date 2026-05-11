@@ -1,4 +1,6 @@
 import { createStoreApiUseCase } from '../../../src/features/store/application/use-cases/create-store-api.use-case.js';
+import { createStoreSchema } from '../../../lib/validation/schemas.js';
+import { validateRequest } from '../../../lib/validation/validate-request.js';
 
 // Configurar límite de body a 10MB
 export const config = {
@@ -14,8 +16,13 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Metodo no permitido' });
   }
 
+  const validation = validateRequest({ schema: createStoreSchema, data: req.body || {} });
+  if (!validation.ok) {
+    return res.status(validation.status).json({ success: false, error: validation.error });
+  }
+
   try {
-    const { status, body } = await createStoreApiUseCase(req.body || {});
+    const { status, body } = await createStoreApiUseCase(validation.data);
     return res.status(status).json(body);
   } catch (error) {
     console.error('[api/tiendas/crear] Error creando tienda', error);

@@ -28,14 +28,16 @@ import { EXIT_DURATION, ELEVATOR_DURATION } from "./HomePage/constants";
 import {
   mapOrganizationData,
   getContainerStyle,
-  getBackgroundStyle,
   getContentStyle,
 } from "./HomePage/utils";
+import { usePlazaImagePreloader } from "../hooks/usePlazaImagePreloader";
+import { useDynamicPlazaBuffer } from "../hooks/useDynamicPlazaBuffer";
 import MobileElevatorOverlay from "../components/ElevatorSystem/MobileElevatorOverlay";
 import DesktopElevatorIndicator from "../components/ElevatorSystem/DesktopElevatorIndicator";
 import MobileFloorButtons from "../components/FloorNavigation/MobileFloorButtons";
 import FloorNavigationBar from "../components/FloorNavigation/FloorNavigationBar";
 import ColombiaBadge from "../components/Badges/ColombiaBadge";
+import BackgroundImage from "../components/BackgroundImage";
 
 const HomePage = ({ showIntro = true, onIntroComplete }) => {
   const navigate = useNavigate();
@@ -56,7 +58,6 @@ const HomePage = ({ showIntro = true, onIntroComplete }) => {
     is390x844,
     is360x740,
     is412x915,
-    backgroundImage,
   } = useResponsiveDetection();
 
   const {
@@ -138,12 +139,16 @@ const HomePage = ({ showIntro = true, onIntroComplete }) => {
     }
   }, [hasLoaded, refetch]);
 
-  // Precargar imagen de fondo
-  useEffect(() => {
-    if (!backgroundImage) return;
-    const img = new Image();
-    img.src = backgroundImage;
-  }, [backgroundImage]);
+  // ✅ Precarga inteligente de imágenes de plazoletas
+  const { preloadImages } = usePlazaImagePreloader(plazoletas, isMobile);
+  
+  // ✅ Buffer dinámico: precarga columnas laterales al navegar
+  useDynamicPlazaBuffer(
+    plazoletas,
+    pisoActual, // columna actual del carrusel
+    isMobile,
+    preloadImages
+  );
 
   // Preparar datos de plazas con handlers usando datos del context
   const plazasWithHandlers = mapCategoriesToPlazas(plazoletas, navigate);
@@ -157,7 +162,6 @@ const HomePage = ({ showIntro = true, onIntroComplete }) => {
 
   // Estilos dinámicos usando helpers
   const containerStyle = getContainerStyle(isDark);
-  const backgroundStyle = getBackgroundStyle(isDark, backgroundImage);
   const contentStyle = getContentStyle(isMobile);
 
   return (
@@ -173,8 +177,8 @@ const HomePage = ({ showIntro = true, onIntroComplete }) => {
       {/* Header global sincronizado con ThemeContext */}
       <Header />
 
-      {/* Imagen de fondo o gradiente */}
-      <div style={backgroundStyle} aria-hidden="true" />
+      {/* Imagen de fondo optimizada con <picture> (precargada en intro) */}
+      <BackgroundImage isMobile={isMobile} isDark={isDark} />
 
       {/* Vista de transicion con fondo difuminado (solo movil) */}
       {isMobile && (

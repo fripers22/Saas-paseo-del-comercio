@@ -16,10 +16,13 @@
  * @module src/features/organization/application/use-cases/create-organization.use-case
  */
 
+import logger from '@/lib/logger';
+
 const API_BASE_URL = '/api/organizaciones';
+const log = logger.child('organization:create');
 
 export async function createOrganizationUseCase(data) {
-  console.log('[USE-CASE] createOrganization: Iniciando con datos:', { 
+  log.info('createOrganization: inicio', {
     nombre: data.nombre, 
     tipo: data.tipo,
     anfitrion_id: data.anfitrion_id,
@@ -41,7 +44,7 @@ export async function createOrganizationUseCase(data) {
       organizacion_redes_sociales: data.organizacion_redes_sociales || null
     };
 
-    console.log('[USE-CASE] createOrganization: Enviando POST a', API_BASE_URL);
+    log.info('createOrganization: enviando POST', { endpoint: API_BASE_URL });
     const response = await fetch(API_BASE_URL, {
       method: 'POST',
       headers: {
@@ -50,7 +53,7 @@ export async function createOrganizationUseCase(data) {
       body: JSON.stringify(organizationData)
     });
 
-    console.log('[USE-CASE] createOrganization: Respuesta recibida', {
+    log.info('createOrganization: respuesta recibida', {
       status: response.status,
       statusText: response.statusText,
       contentType: response.headers.get('content-type'),
@@ -60,7 +63,7 @@ export async function createOrganizationUseCase(data) {
     // Verificar content-type
     const contentType = response.headers.get('content-type');
     if (!contentType || !contentType.includes('application/json')) {
-      console.error('[USE-CASE] createOrganization: Content-Type incorrecto:', contentType);
+      log.error('createOrganization: content-type incorrecto', { contentType });
       throw new Error('El servidor no respondió con JSON. Verifica que la API esté funcionando correctamente.');
     }
 
@@ -69,16 +72,16 @@ export async function createOrganizationUseCase(data) {
       try {
         const error = await response.json();
         errorMessage = error.message || errorMessage;
-        console.log('[USE-CASE] createOrganization: Mensaje de error del servidor:', error);
+        log.warn('createOrganization: error del servidor', { error });
       } catch {
         errorMessage = `Error ${response.status}: ${response.statusText}`;
-        console.error('[USE-CASE] createOrganization: No pudo parsear el error JSON:', errorMessage);
+        log.error('createOrganization: no pudo parsear error JSON', { errorMessage });
       }
       throw new Error(errorMessage);
     }
 
     const result = await response.json();
-    console.log('[USE-CASE] createOrganization: Organización creada exitosamente:', { id: result.data?.id });
+    log.info('createOrganization: organizacion creada', { id: result.data?.id });
 
     if (!result.success) {
       throw new Error(result.message || 'Error al crear organización');
@@ -86,7 +89,7 @@ export async function createOrganizationUseCase(data) {
 
     return result.data;
   } catch (error) {
-    console.error('[USE-CASE] createOrganization: Error:', error);
+    log.error('createOrganization: error', error);
     throw error;
   }
 }

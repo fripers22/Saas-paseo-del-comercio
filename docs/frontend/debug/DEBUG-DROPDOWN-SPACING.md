@@ -23,7 +23,11 @@ O si quieres hacerlo más fácil, copia esto en la consola:
 ```javascript
 fetch('/debug-dropdown-spacing.js')
   .then(r => r.text())
-  .then(code => eval(code))
+  .then(code => {
+    const script = document.createElement('script');
+    script.textContent = code;
+    document.body.appendChild(script);
+  })
   .catch(e => console.error('Script no encontrado:', e));
 ```
 

@@ -1,0 +1,143 @@
+﻿{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "@clerk/backend": {
+      "name": "@clerk/backend",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1117316,
+          "name": "@clerk/backend",
+          "dependency": "@clerk/backend",
+          "title": "Clerk has an authorization bypass when combining organization, billing, or reverification checks",
+          "url": "https://github.com/advisories/GHSA-w24r-5266-9c3c",
+          "severity": "high",
+          "cwe": [
+            "CWE-754",
+            "CWE-863"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=2.0.0 <=2.33.2"
+        }
+      ],
+      "effects": [],
+      "range": "2.0.0 - 2.33.2",
+      "nodes": [
+        "node_modules/@clerk/backend"
+      ],
+      "fixAvailable": true
+    },
+    "@clerk/clerk-react": {
+      "name": "@clerk/clerk-react",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1117310,
+          "name": "@clerk/clerk-react",
+          "dependency": "@clerk/clerk-react",
+          "title": "Clerk has an authorization bypass when combining organization, billing, or reverification checks",
+          "url": "https://github.com/advisories/GHSA-w24r-5266-9c3c",
+          "severity": "high",
+          "cwe": [
+            "CWE-754",
+            "CWE-863"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=5.9.0 <=5.61.5"
+        }
+      ],
+      "effects": [],
+      "range": "5.9.0 - 5.61.5",
+      "nodes": [
+        "node_modules/@clerk/clerk-react"
+      ],
+      "fixAvailable": true
+    },
+    "@clerk/nextjs": {
+      "name": "@clerk/nextjs",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        {
+          "source": 1117314,
+          "name": "@clerk/nextjs",
+          "dependency": "@clerk/nextjs",
+          "title": "Clerk has an authorization bypass when combining organization, billing, or reverification checks",
+          "url": "https://github.com/advisories/GHSA-w24r-5266-9c3c",
+          "severity": "high",
+          "cwe": [
+            "CWE-754",
+            "CWE-863"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=6.0.0 <=6.39.2"
+        }
+      ],
+      "effects": [],
+      "range": "6.0.0 - 6.39.2",
+      "nodes": [
+        "node_modules/@clerk/nextjs"
+      ],
+      "fixAvailable": true
+    },
+    "@clerk/shared": {
+      "name": "@clerk/shared",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1117318,
+          "name": "@clerk/shared",
+          "dependency": "@clerk/shared",
+          "title": "Clerk has an authorization bypass when combining organization, billing, or reverification checks",
+          "url": "https://github.com/advisories/GHSA-w24r-5266-9c3c",
+          "severity": "high",
+          "cwe": [
+            "CWE-754",
+            "CWE-863"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=3.0.0 <=3.47.4"
+        }
+      ],
+      "effects": [],
+      "range": "3.0.0 - 3.47.4",
+      "nodes": [
+        "node_modules/@clerk/shared"
+      ],
+      "fixAvailable": true
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 4,
+      "critical": 0,
+      "total": 4
+    },
+    "dependencies": {
+      "prod": 330,
+      "dev": 421,
+      "optional": 153,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 787
+    }
+  }
+}

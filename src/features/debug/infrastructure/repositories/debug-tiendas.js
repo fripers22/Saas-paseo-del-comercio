@@ -4,6 +4,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
+import { ensureDebugAccess } from '@/backend/middleware/debug-guard.js';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -19,6 +20,7 @@ const supabaseAdmin = createClient(
 // Archivo de debug - Ya no se usa mapeo hardcodeado
 
 export default async function handler(req, res) {
+  if (!ensureDebugAccess(req, res)) return;
   const { categoria = 'food', tienda = 'alrock' } = req.query;
 
   try {

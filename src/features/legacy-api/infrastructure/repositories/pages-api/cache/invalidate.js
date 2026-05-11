@@ -148,8 +148,7 @@ export default async function handler(req, res) {
     return res.status(500).json({
       success: false,
       error: error.message || 'Error al invalidar cache',
-      message: 'No fue posible invalidar el cache',
-      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      message: 'No fue posible invalidar el cache'
     });
   }
 }
