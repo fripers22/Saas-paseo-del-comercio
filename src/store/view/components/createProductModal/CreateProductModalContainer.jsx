@@ -75,6 +75,7 @@ export function CreateProductModalContainer({ isOpen, onClose, onProductCreated,
   const [showGuides, setShowGuides] = useState(true);
   const [isGuideSwitchPulsing, setIsGuideSwitchPulsing] = useState(false);
   const [showGuideHint, setShowGuideHint] = useState(false);
+  const [isMobileGuide, setIsMobileGuide] = useState(false);
   const guideHintTimeoutRef = useRef(null);
 
   const clearGuideHintTimeout = useCallback(() => {
@@ -205,6 +206,9 @@ export function CreateProductModalContainer({ isOpen, onClose, onProductCreated,
 
           <div className="create-product-modal-content">
             <form onSubmit={handleSubmit} className="create-product-form">
+              {/* Panel de Guía Integrada */}
+              <GuidePanel showGuides={showGuides} activeHint={activeHint} onClose={() => setActiveHint(null)} isMobile={isMobileGuide} />
+
               <BasicInfoSection
                 labels={labels}
                 placeholders={placeholders}
@@ -291,8 +295,6 @@ export function CreateProductModalContainer({ isOpen, onClose, onProductCreated,
             errorSuggestion={errorSuggestion}
           />
         </div>
-
-        <GuidePanel showGuides={showGuides} activeHint={activeHint} onClose={() => setActiveHint(null)} />
       </div>
     </div>
   );

@@ -20,6 +20,7 @@ import useStoreViewModel from "../../viewmodel/useStoreViewModel";
 import { useTracking } from "@/shared/hooks/useTracking";
 import { selectBestImageUrl } from "@/components/OptimizedImage";
 import { useProductTracking } from "../../../products/viewmodel/useProductTracking";
+import { useStoreImagePreloader } from "../hooks/useStoreImagePreloader";
 // Importar iconos de Tabler para las etiquetas
 import * as TablerIcons from "@tabler/icons-react";
 // CSS importado en _app.jsx
@@ -88,7 +89,8 @@ const StorePage = () => {
   const navigate = useNavigate();
 
   // Hook de tracking para estadísticas
-  const { trackStoreVisit, trackInstagram, trackFacebook, trackContact } = useTracking();
+  const { trackStoreVisit, trackInstagram, trackFacebook, trackContact } =
+    useTracking();
   const { trackView: trackProductView } = useProductTracking();
 
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -102,7 +104,7 @@ const StorePage = () => {
   // Referencias para scroll
   const showcaseScrollRef = useRef(null);
   const featuredScrollRef = useRef(null);
-  
+
   // Obtener storeId y categoryType de router.query (Next.js)
   const storeId = router.query.storeId;
   const categoryType = router.query.category || "technology";
@@ -110,8 +112,9 @@ const StorePage = () => {
   // ✅ Función auxiliar para extraer valor como string
   const getValueAsString = (value) => {
     if (!value) return null;
-    if (typeof value === 'string') return value.trim();
-    if (typeof value === 'object' && value.url_imagen) return value.url_imagen.trim();
+    if (typeof value === "string") return value.trim();
+    if (typeof value === "object" && value.url_imagen)
+      return value.url_imagen.trim();
     return null;
   };
 
@@ -125,14 +128,17 @@ const StorePage = () => {
   const { store, products, featuredProducts, isLoading, error } =
     useStoreViewModel(storeId ? parseInt(storeId) : null, categoryType);
 
-  // Renderizar contenido inmediatamente cuando esté disponible
+  // Precargar imágenes de tienda y productos
+  const { imagesLoaded } = useStoreImagePreloader(store, products, isMobile);
+
+  // Mostrar contenido solo cuando datos E imágenes estén listos
   useEffect(() => {
-    if (!isLoading && store) {
+    if (!isLoading && store && imagesLoaded) {
       setShowContent(true);
     } else {
       setShowContent(false);
     }
-  }, [isLoading, store]);
+  }, [isLoading, store, imagesLoaded]);
 
   // useEffect para detectar viewport y ajustar items por página
   useEffect(() => {
@@ -193,15 +199,6 @@ const StorePage = () => {
     // Limpiar producto seleccionado después de la animación
     setTimeout(() => setSelectedProduct(null), 200);
   };
-
-  // Renderizar contenido inmediatamente cuando esté disponible
-  useEffect(() => {
-    if (!isLoading && store) {
-      setShowContent(true);
-    } else {
-      setShowContent(false);
-    }
-  }, [isLoading, store]);
 
   // useEffect para detectar viewport y ajustar items por página
   useEffect(() => {
@@ -695,12 +692,18 @@ const StorePage = () => {
         {(store.phone || store.redesSociales?.whatsapp) && (
           <a
             href={(() => {
-              const whatsappUrl = getValueAsString(store.redesSociales?.whatsapp);
-              if (whatsappUrl && (whatsappUrl.startsWith('http://') || whatsappUrl.startsWith('https://'))) {
+              const whatsappUrl = getValueAsString(
+                store.redesSociales?.whatsapp,
+              );
+              if (
+                whatsappUrl &&
+                (whatsappUrl.startsWith("http://") ||
+                  whatsappUrl.startsWith("https://"))
+              ) {
                 return whatsappUrl;
               }
               const phone = store.phone?.replace(/^\+/, "") || whatsappUrl;
-              return phone ? `https://wa.me/${phone}` : '#';
+              return phone ? `https://wa.me/${phone}` : "#";
             })()}
             onClick={() => {
               // Trackear el click en WhatsApp (no prevenir el comportamiento del link)
@@ -727,11 +730,14 @@ const StorePage = () => {
             href={(() => {
               const ig = getValueAsString(store.redesSociales.instagram);
               // Si ya es una URL completa, usarla tal cual
-              if (ig && (ig.startsWith('http://') || ig.startsWith('https://'))) {
+              if (
+                ig &&
+                (ig.startsWith("http://") || ig.startsWith("https://"))
+              ) {
                 return ig;
               }
               // Si es solo un username, construir la URL
-              return ig ? `https://instagram.com/${ig.replace('@', '')}` : '#';
+              return ig ? `https://instagram.com/${ig.replace("@", "")}` : "#";
             })()}
             onClick={() => {
               // Trackear el click en Instagram
@@ -758,11 +764,14 @@ const StorePage = () => {
             href={(() => {
               const fb = getValueAsString(store.redesSociales.facebook);
               // Si ya es una URL completa, usarla tal cual
-              if (fb && (fb.startsWith('http://') || fb.startsWith('https://'))) {
+              if (
+                fb &&
+                (fb.startsWith("http://") || fb.startsWith("https://"))
+              ) {
                 return fb;
               }
               // Si es solo un username, construir la URL
-              return fb ? `https://facebook.com/${fb}` : '#';
+              return fb ? `https://facebook.com/${fb}` : "#";
             })()}
             onClick={() => {
               // Trackear el click en Facebook
@@ -789,11 +798,14 @@ const StorePage = () => {
             href={(() => {
               const tk = getValueAsString(store.redesSociales.tiktok);
               // Si ya es una URL completa, usarla tal cual
-              if (tk && (tk.startsWith('http://') || tk.startsWith('https://'))) {
+              if (
+                tk &&
+                (tk.startsWith("http://") || tk.startsWith("https://"))
+              ) {
                 return tk;
               }
               // Si es solo un username, construir la URL
-              return tk ? `https://tiktok.com/@${tk.replace('@', '')}` : '#';
+              return tk ? `https://tiktok.com/@${tk.replace("@", "")}` : "#";
             })()}
             target="_blank"
             rel="noopener noreferrer"
