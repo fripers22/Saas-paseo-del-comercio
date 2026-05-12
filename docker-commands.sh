@@ -30,6 +30,7 @@ NC='\033[0m' # No Color
 # Configuración
 COMPOSE_FILE="docker-compose.simple.yml"
 COMPOSE_DEV_FILE="docker-compose.simple.yml"
+COMPOSE_TEST_FILE="docker-compose.test.yml"
 COMPOSE_PROD_FILE="docker-compose.prod.yml"
 SERVICE_NAME="app"
 CONTAINER_NAME="paseo-del-comercio-dev"
@@ -49,6 +50,7 @@ print_help() {
     echo ""
     echo "Comandos disponibles:"
     echo "  dev     - Iniciar entorno de desarrollo (hot reload)"
+    echo "  test    - Iniciar entorno de pruebas (staging)"
     echo "  prod    - Iniciar entorno de producción"
     echo "  build   - Construir imágenes Docker"
     echo "  up      - Iniciar servicios"
@@ -66,6 +68,7 @@ print_help() {
     echo ""
     echo "Ejemplos:"
     echo "  $0 dev          # Iniciar desarrollo"
+    echo "  $0 test         # Iniciar entorno de pruebas"
     echo "  $0 logsf        # Ver logs en tiempo real"
     echo "  $0 shell        # Acceder al contenedor"
     echo "  $0 exec npm test # Ejecutar tests"
@@ -150,6 +153,23 @@ cmd_prod() {
     echo -e "${GREEN}✅ Servicios de producción iniciados${NC}"
     echo -e "${BLUE}📊 Ver logs: $0 logs${NC}"
     echo -e "${BLUE}🌐 Aplicación disponible en: http://localhost:3000${NC}"
+}
+
+cmd_test() {
+    print_header
+    echo -e "${GREEN}🚀 Iniciando entorno de pruebas...${NC}"
+    check_docker
+    check_env_files
+
+    echo -e "${BLUE}📦 Construyendo imagen de pruebas...${NC}"
+    $DOCKER_COMPOSE_CMD -f $COMPOSE_TEST_FILE build
+
+    echo -e "${BLUE}🚀 Iniciando servicios de pruebas...${NC}"
+    $DOCKER_COMPOSE_CMD -f $COMPOSE_TEST_FILE up
+
+    echo -e "${GREEN}✅ Servicios de pruebas iniciados${NC}"
+    echo -e "${BLUE}📊 Ver logs: $0 logs${NC}"
+    echo -e "${BLUE}🌐 Aplicación disponible en: http://localhost:3010${NC}"
 }
 
 cmd_build() {
@@ -323,6 +343,9 @@ cmd_test() {
 case "$1" in
     "dev")
         cmd_dev
+        ;;
+    "test")
+        cmd_test
         ;;
     "prod")
         cmd_prod

@@ -1823,3 +1823,231 @@
     line-height: 1.4;
   }
 }
+
+
+
+/* ========================================
+   FLOATING GUIDE PANEL (MODAL OVERLAY STYLE)
+   ======================================== */
+
+.guide-float-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeInGuide 0.2s ease-out;
+}
+
+.guide-float-panel {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 20px 24px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+  border: 2px solid #f59e0b;
+  max-width: 380px;
+  width: 90%;
+  animation: scaleInGuide 0.25s ease-out;
+}
+
+[data-theme="dark"] .guide-float-panel {
+  background: #1f2937;
+  border-color: #fbbf24;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+}
+
+.guide-float-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.guide-float-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guide-float-badge {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+[data-theme="dark"] .guide-float-badge {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #1a1a1a;
+}
+
+.guide-float-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #92400e;
+}
+
+[data-theme="dark"] .guide-float-title {
+  color: #fef3c7;
+}
+
+.guide-float-close {
+  background: rgba(245, 158, 11, 0.12);
+  border: none;
+  color: #92400e;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.guide-float-close:hover {
+  background: rgba(245, 158, 11, 0.25);
+  transform: scale(1.08);
+}
+
+[data-theme="dark"] .guide-float-close {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fef3c7;
+}
+
+[data-theme="dark"] .guide-float-close:hover {
+  background: rgba(251, 191, 36, 0.25);
+}
+
+.guide-float-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #78350f;
+}
+
+[data-theme="dark"] .guide-float-text {
+  color: #fde68a;
+}
+
+.guide-float-example {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: #fef9e7;
+  border: 1px dashed #f59e0b;
+  border-radius: 12px;
+}
+
+[data-theme="dark"] .guide-float-example {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.guide-float-example span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #b45309;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+[data-theme="dark"] .guide-float-example span {
+  color: #fbbf24;
+}
+
+.guide-float-example p {
+  margin: 0;
+  font-size: 13px;
+  color: #92400e;
+  line-height: 1.5;
+}
+
+[data-theme="dark"] .guide-float-example p {
+  color: #fde68a;
+}
+
+/* Desktop floating variant (centered) */
+.guide-float-panel.desktop-float {
+  position: relative;
+}
+
+/* Mobile sheet variant (bottom sheet) */
+.guide-float-panel.mobile-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 100%;
+  width: 100%;
+  border-radius: 24px 24px 0 0;
+  border-bottom: none;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  animation: slideUpGuide 0.3s ease-out;
+}
+
+.guide-float-panel.mobile-sheet::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 4px;
+  background: #d1d5db;
+  border-radius: 2px;
+}
+
+[data-theme="dark"] .guide-float-panel.mobile-sheet::before {
+  background: #4b5563;
+}
+
+@keyframes fadeInGuide {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleInGuide {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideUpGuide {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .guide-float-panel {
+    padding: 18px 20px;
+  }
+
+  .guide-float-title {
+    font-size: 16px;
+  }
+
+  .guide-float-text {
+    font-size: 13px;
+  }
+}
