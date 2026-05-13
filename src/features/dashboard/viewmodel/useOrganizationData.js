@@ -215,7 +215,7 @@ export const useOrganizationData = (organizationProp, dbUser) => {
 
     // Filtrar por estado
     if (filterStatus && filterStatus !== 'all') {
-      filtered = filtered.filter((member) => member.status === filterStatus);
+      filtered = filtered.filter((member) => member.estado === filterStatus);
     }
 
     return filtered;
