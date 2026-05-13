@@ -499,9 +499,9 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
   };
 
   const headerStyle = {
-    width: '100%',
+    width: isDesktopTabs ? 'calc(100% - 104px)' : '100%',
     maxWidth: isDesktopTabs ? '100%' : '100%',
-    margin: isDesktopTabs ? '0 auto 14px auto' : '0 0 14px 0'
+    margin: isDesktopTabs ? '0 0 14px 104px' : '0 0 14px 0'
   };
 
   const formStyle = {
@@ -643,7 +643,14 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
           <div className="create-store-header-controls">
             <button 
               className="create-store-back-btn"
-              onClick={() => window.history.back()} 
+              onClick={() => {
+                // Si no estamos en modo edición ni hay tienda inicial, ir al home en lugar de usar el historial
+                if (!isEditMode && !normalizedInitialData?.storeId) {
+                  navigate('/');
+                } else {
+                  window.history.back();
+                }
+              }} 
               aria-label="Volver"
             >
               ←
@@ -712,9 +719,9 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
               </aside>
 
               <div className="create-store-tabs-main" style={desktopTabsMainStyle}>
-                <div className="create-store-tabs-scrollarea">
-                  {renderTabPanels()}
-                </div>
+                  <div className="create-store-tabs-scrollarea">
+                    {renderTabPanels()}
+                  </div>
 
                 <div className="create-store-tabs-actions">
                   <button
@@ -726,10 +733,16 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
                     Cancelar
                   </button>
                   <button 
-                    type={isLastTab ? 'submit' : 'button'}
+                    type="button"
                     className="btn-primary create-store-tab-nav-btn"
                     disabled={isSubmitDisabled}
-                    onClick={!isLastTab ? handleNextTab : undefined}
+                    onClick={(event) => {
+                      if (isLastTab) {
+                        handleSubmit(event);
+                        return;
+                      }
+                      handleNextTab();
+                    }}
                   >
                     {fileUploadHook.uploading
                       ? 'Subiendo logo...'
