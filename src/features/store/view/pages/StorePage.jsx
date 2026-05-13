@@ -576,18 +576,40 @@ const StorePage = () => {
             </div>
             {store?.direccion ? (
               <div className="store-map-container">
-                <iframe
-                  width="100%"
-                  height="300"
-                  style={{ border: 0, borderRadius: "10px" }}
-                  loading="lazy"
-                  allowFullScreen
-                  referrerPolicy="no-referrer-when-downgrade"
-                  src={`https://maps.google.com/maps?q=${encodeURIComponent(store.direccion)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-                  title="Ubicación de la tienda"
-                ></iframe>
+                <a
+                  href={`https://www.google.com/maps/search/${encodeURIComponent(store.direccion)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="map-link-box"
+                  style={{
+                    display: "flex",
+                    width: "100%",
+                    height: "250px",
+                    borderRadius: "10px",
+                    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    textDecoration: "none",
+                    cursor: "pointer",
+                    transition: "all 0.3s ease",
+                    boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
+                    color: "white",
+                    fontWeight: "600",
+                    fontSize: "16px",
+                    textAlign: "center",
+                    padding: "20px"
+                  }}
+                  onMouseEnter={e => e.currentTarget.style.transform = "translateY(-2px)"}
+                  onMouseLeave={e => e.currentTarget.style.transform = "translateY(0)"}
+                >
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+                    <TablerIcons.IconMap size={40} />
+                    <span>Ver en Google Maps</span>
+                    <small style={{ fontSize: "12px", opacity: 0.9 }}>{store.direccion}</small>
+                  </div>
+                </a>
                 <small className="map-credit">
-                  Mapa proporcionado por{" "}
+                  Haz click para ver la ubicación en{" "}
                   <a
                     href="https://www.google.com/maps"
                     target="_blank"

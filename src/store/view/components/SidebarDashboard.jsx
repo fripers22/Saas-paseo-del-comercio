@@ -231,7 +231,8 @@ const SidebarDashboard = ({
         padding: '12px 16px',
         display: 'flex',
         gap: '12px',
-        justifyContent: 'center'
+        justifyContent: 'center',
+        alignItems: 'center'
       }}>
         <NotificationBell inSidebar={!isMobile} inMobileMenu={isMobile} />
         <button 
