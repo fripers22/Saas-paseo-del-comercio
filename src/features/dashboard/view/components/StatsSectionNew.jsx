@@ -20,9 +20,7 @@ import { useUser } from '@clerk/nextjs';
 import { useRouter } from 'next/router';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import ProfessionalModal from '@/shared/components/Modal/ProfessionalModal';
-import { IconSun, IconMoon, IconBell } from '@tabler/icons-react';
 import { useTheme } from '@/shared/context/ThemeContext';
-import { NotificationBell } from '@/shared/components/Notifications';
 import {
   getKPIsPrincipales,
   getEstadisticasPorRango,
@@ -38,7 +36,7 @@ export default function StatsSectionNew() {
   const { user, isLoaded, isSignedIn } = useUser();
   const userId = user?.id;
   const router = useRouter();
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark } = useTheme();
   const [loading, setLoading] = useState(true);
   const [tiendaId, setTiendaId] = useState(null);
   const [resolviendoTienda, setResolviendoTienda] = useState(true);
@@ -247,6 +245,8 @@ export default function StatsSectionNew() {
         ? { inicio: fechaInicio, fin: fechaFin }
         : parsearPeriodo(periodo);
 
+      console.log('🔄 Iniciando cargarEstadisticas con tiendaId:', tiendaId);
+
       // Cargar datos en paralelo
       const [
         kpisData,
@@ -258,11 +258,22 @@ export default function StatsSectionNew() {
       ] = await Promise.all([
         getKPIsPrincipales(tiendaId, periodo, fechas),
         getEstadisticasPorRango(tiendaId, fechas),
-        getProductosMasVistos(tiendaId, { limit: 5 }),
-        getProductosMasContactados(tiendaId, { limit: 5 }),
-        getProductosMasCompartidos(tiendaId, { limit: 5 }),
+        getProductosMasVistos(tiendaId, { limit: 5 }).catch(e => {
+          console.error('❌ Error en getProductosMasVistos:', e);
+          return [];
+        }),
+        getProductosMasContactados(tiendaId, { limit: 5 }).catch(e => {
+          console.error('❌ Error en getProductosMasContactados:', e);
+          return [];
+        }),
+        getProductosMasCompartidos(tiendaId, { limit: 5 }).catch(e => {
+          console.error('❌ Error en getProductosMasCompartidos:', e);
+          return [];
+        }),
         periodo !== 'custom' ? getComparativaPeriodos(tiendaId, periodo) : null
       ]);
+
+      console.log('✅ Datos cargados:', { masVistos, masContactados, masCompartidos });
 
       setKpis(kpisData);
       setHistorico(historicoData);
@@ -365,18 +376,6 @@ export default function StatsSectionNew() {
           <p style={{ ...styles.subtitle, color: isDark ? '#a0a0a0' : '#6b7280' }}>
             Análisis de interacciones y rendimiento
           </p>
-        </div>
-
-        {/* Botones de utilidad - solo visible en móvil */}
-        <div className="dashboard-utility-buttons">
-          <button 
-            onClick={toggleTheme}
-            className="utility-btn theme-btn"
-            aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-          >
-            {isDark ? <IconSun size={20} /> : <IconMoon size={20} />}
-          </button>
-          <NotificationBell useFullscreenModal={isTabletOrMobile} />
         </div>
 
         {/* Filtros */}

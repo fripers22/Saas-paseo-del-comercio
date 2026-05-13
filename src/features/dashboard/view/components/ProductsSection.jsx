@@ -3,13 +3,9 @@ import { CreateProductModal } from '../../../store/view/pages/components/CreateP
 import { ProductCard } from '../../../category/view/components/ProductCard/ProductCard';
 import { ProductDetailModal } from '../../../products';
 import ProfessionalModal from '../../../../shared/components/Modal/ProfessionalModal';
-import { IconSun, IconMoon } from '@tabler/icons-react';
-import { useTheme } from '../../../../shared/context/ThemeContext';
-import { NotificationBell } from '../../../../shared/components/Notifications';
 import { useProductsSectionViewModel } from '../../viewmodel/useProductsSectionViewModel';
 
 export default function ProductsSection({ onProductClick } = {}) {
-  const { isDark, toggleTheme } = useTheme();
   const { state, actions } = useProductsSectionViewModel();
   const {
     currentProducts,
@@ -57,18 +53,6 @@ export default function ProductsSection({ onProductClick } = {}) {
           <span style={{ fontSize: '16px', fontWeight: 'bold' }}>+</span>
           Crear Producto
         </button>
-        
-        {/* Botones de utilidad - solo visible en móvil */}
-        <div className="dashboard-utility-buttons">
-          <button 
-            onClick={toggleTheme}
-            className="utility-btn theme-btn"
-            aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-          >
-            {isDark ? <IconSun size={20} /> : <IconMoon size={20} />}
-          </button>
-          <NotificationBell useFullscreenModal={isTabletOrMobile} />
-        </div>
       </div>
       
       {loading ? (
