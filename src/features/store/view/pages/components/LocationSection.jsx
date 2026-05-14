@@ -9,8 +9,21 @@ export const LocationSection = ({
   setAddressInput,
   toggleLocation,
   searchLocation,
+  locationCandidates = [],
+  isSearchingLocation = false,
+  locationSearchError = '',
+  selectLocationCandidate,
+  clearLocationCandidates,
   fieldErrors = {}
 }) => {
+  const mapQuery = encodeURIComponent(storeData.location.address || '');
+  const coordinates = storeData.location.coordinates;
+  const lat = coordinates?.lat ? Number(coordinates.lat) : null;
+  const lon = coordinates?.lon ? Number(coordinates.lon) : null;
+  const hasCoords = Number.isFinite(lat) && Number.isFinite(lon);
+  const mapSrc = hasCoords
+    ? `https://www.openstreetmap.org/export/embed.html?bbox=${lon - 0.01}%2C${lat - 0.01}%2C${lon + 0.01}%2C${lat + 0.01}&layer=mapnik&marker=${lat}%2C${lon}`
+    : `https://www.openstreetmap.org/export/embed.html?search=${mapQuery}&zoom=15&layer=mapnik`;
   const content = (
     <>
       <div className={styles["location-header"]}>
@@ -43,6 +56,9 @@ export const LocationSection = ({
                   onChange={(e) => {
                     const newAddress = e.target.value;
                     setAddressInput(newAddress);
+                    if (typeof clearLocationCandidates === 'function') {
+                      clearLocationCandidates();
+                    }
                     // Actualizar directamente storeData para que se guarde
                     if (typeof setAddressInput === 'function' && storeData.location.enabled) {
                       // Buscar setStoreData en el padre
@@ -75,6 +91,38 @@ export const LocationSection = ({
                   ⚠️ Importante: Presiona "Buscar" antes de guardar para confirmar la ubicación.
                 </span>
               </small>
+              {isSearchingLocation && (
+                <small className={styles["candidate-status"]}>
+                  Buscando ubicaciones...
+                </small>
+              )}
+              {!isSearchingLocation && locationSearchError && (
+                <small className={styles["candidate-error"]}>
+                  {locationSearchError}
+                </small>
+              )}
+              {Array.isArray(locationCandidates) && locationCandidates.length > 1 && (
+                <div className={styles["candidate-list"]}>
+                  <div className={styles["candidate-title"]}>Resultados sugeridos</div>
+                  {locationCandidates.map((candidate, index) => (
+                    <button
+                      key={`${candidate.lat}-${candidate.lon}-${index}`}
+                      type="button"
+                      className={styles["candidate-item"]}
+                      onClick={() => selectLocationCandidate?.(candidate)}
+                    >
+                      <span className={styles["candidate-main"]}>
+                        {candidate.displayName}
+                      </span>
+                      {candidate.type && (
+                        <span className={styles["candidate-meta"]}>
+                          {candidate.type}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -88,12 +136,15 @@ export const LocationSection = ({
                   loading="lazy"
                   allowFullScreen
                   referrerPolicy="no-referrer-when-downgrade"
-                  src={`https://maps.google.com/maps?q=${encodeURIComponent(storeData.location.address)}&t=k&z=15&ie=UTF8&iwloc=&output=embed`}
+                  src={mapSrc}
                   title="Ubicación de la tienda"
                 >
                 </iframe>
                 <small className={styles["map-credit"]}>
-                  Mapa proporcionado por <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps</a>
+                  Mapa proporcionado por{' '}
+                  <a href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer">
+                    OpenStreetMap
+                  </a>
                 </small>
               </div>
             </div>
