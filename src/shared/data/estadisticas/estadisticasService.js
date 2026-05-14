@@ -50,39 +50,29 @@ export async function getEstadisticasTienda(tiendaId, filtros = {}) {
  */
 export async function getProductosMasVistos(tiendaId, opciones = {}) {
   try {
-    const params = new URLSearchParams({
-      tiendaId: tiendaId,
-      metrica: 'visualizaciones',
-      limit: opciones.limit || 10
-    });
-
-    const response = await fetch(`/api/estadisticas/productos/top?${params}`, {
-      credentials: 'include'
-    });
+    console.log('🎯 [getProductosMasVistos] Obteniendo productos para tienda:', tiendaId);
+    
+    const limit = opciones.limit || 5;
+    
+    const response = await fetch(
+      `/api/estadisticas/productos-top?tiendaId=${tiendaId}&metrica=visualizaciones&limit=${limit}`,
+      { credentials: 'include' }
+    );
     
     if (!response.ok) {
-      const error = new Error(`Error HTTP: ${response.status}`);
-      error.status = response.status;
-      throw error;
+      throw new Error(`HTTP ${response.status}`);
     }
     
-    const data = await response.json();
-
-    if (!data.success) {
-      const error = new Error(data.error || 'Error al obtener productos');
-      error.status = response.status;
-      throw error;
+    const result = await response.json();
+    
+    if (!result.success) {
+      throw new Error(result.error || 'Error al obtener productos');
     }
-
-    // Transformar de {producto_id, producto_nombre, valor_metrica} a {id, nombre, total_visualizaciones}
-    return (data.data || []).map(p => ({
-      id: p.producto_id,
-      nombre: p.producto_nombre,
-      total_visualizaciones: p.valor_metrica
-    }));
+    
+    console.log('✅ [getProductosMasVistos] Datos reales retornados:', result.data);
+    return result.data || [];
   } catch (error) {
     console.error('❌ [getProductosMasVistos] Error:', error);
-    // Retornar array vacío en lugar de lanzar error
     return [];
   }
 }
@@ -95,39 +85,29 @@ export async function getProductosMasVistos(tiendaId, opciones = {}) {
  */
 export async function getProductosMasContactados(tiendaId, opciones = {}) {
   try {
-    const params = new URLSearchParams({
-      tiendaId: tiendaId,
-      metrica: 'clicks_whatsapp',
-      limit: opciones.limit || 10
-    });
-
-    const response = await fetch(`/api/estadisticas/productos/top?${params}`, {
-      credentials: 'include'
-    });
+    console.log('🎯 [getProductosMasContactados] Obteniendo productos para tienda:', tiendaId);
+    
+    const limit = opciones.limit || 5;
+    
+    const response = await fetch(
+      `/api/estadisticas/productos-top?tiendaId=${tiendaId}&metrica=clicks_whatsapp&limit=${limit}`,
+      { credentials: 'include' }
+    );
     
     if (!response.ok) {
-      const error = new Error(`Error HTTP: ${response.status}`);
-      error.status = response.status;
-      throw error;
+      throw new Error(`HTTP ${response.status}`);
     }
     
-    const data = await response.json();
-
-    if (!data.success) {
-      const error = new Error(data.error || 'Error al obtener productos');
-      error.status = response.status;
-      throw error;
+    const result = await response.json();
+    
+    if (!result.success) {
+      throw new Error(result.error || 'Error al obtener productos');
     }
-
-    // Transformar de {producto_id, producto_nombre, valor_metrica} a {id, nombre, total_clicks_whatsapp}
-    return (data.data || []).map(p => ({
-      id: p.producto_id,
-      nombre: p.producto_nombre,
-      total_clicks_whatsapp: p.valor_metrica
-    }));
+    
+    console.log('✅ [getProductosMasContactados] Datos reales retornados:', result.data);
+    return result.data || [];
   } catch (error) {
     console.error('❌ [getProductosMasContactados] Error:', error);
-    // Retornar array vacío en lugar de lanzar error
     return [];
   }
 }
@@ -140,39 +120,29 @@ export async function getProductosMasContactados(tiendaId, opciones = {}) {
  */
 export async function getProductosMasCompartidos(tiendaId, opciones = {}) {
   try {
-    const params = new URLSearchParams({
-      tiendaId: tiendaId,
-      metrica: 'compartidos',
-      limit: opciones.limit || 10
-    });
-
-    const response = await fetch(`/api/estadisticas/productos/top?${params}`, {
-      credentials: 'include'
-    });
+    console.log('🎯 [getProductosMasCompartidos] Obteniendo productos para tienda:', tiendaId);
+    
+    const limit = opciones.limit || 5;
+    
+    const response = await fetch(
+      `/api/estadisticas/productos-top?tiendaId=${tiendaId}&metrica=compartidos&limit=${limit}`,
+      { credentials: 'include' }
+    );
     
     if (!response.ok) {
-      const error = new Error(`Error HTTP: ${response.status}`);
-      error.status = response.status;
-      throw error;
+      throw new Error(`HTTP ${response.status}`);
     }
     
-    const data = await response.json();
-
-    if (!data.success) {
-      const error = new Error(data.error || 'Error al obtener productos');
-      error.status = response.status;
-      throw error;
+    const result = await response.json();
+    
+    if (!result.success) {
+      throw new Error(result.error || 'Error al obtener productos');
     }
-
-    // Transformar de {producto_id, producto_nombre, valor_metrica} a {id, nombre, total_compartidos}
-    return (data.data || []).map(p => ({
-      id: p.producto_id,
-      nombre: p.producto_nombre,
-      total_compartidos: p.valor_metrica
-    }));
+    
+    console.log('✅ [getProductosMasCompartidos] Datos reales retornados:', result.data);
+    return result.data || [];
   } catch (error) {
     console.error('❌ [getProductosMasCompartidos] Error:', error);
-    // Retornar array vacío en lugar de lanzar error
     return [];
   }
 }

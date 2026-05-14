@@ -31,7 +31,8 @@ export const EQUIPO_MARKETING_COLUMNS = {
  */
 export async function getAllMiembros(filters = {}) {
   try {
-    let query = supabaseClient.from(TABLE_NAME).select('*');
+    // Usar admin para lecturas server-side y evitar bloqueos por RLS
+    let query = supabaseAdmin.from(TABLE_NAME).select('*');
 
     // Solo traer activos por defecto
     if (filters.includeInactive !== true) {
@@ -47,10 +48,13 @@ export async function getAllMiembros(filters = {}) {
     }
 
     const { data, error } = await query;
-    if (error) throw error;
+    if (error) {
+      console.error('❌ [MODEL] Error de Supabase al obtener miembros:', error);
+      throw error;
+    }
     return data || [];
   } catch (error) {
-    console.error('❌ Error al obtener miembros equipo marketing:', error);
+    console.error('❌ [MODEL] Error al obtener miembros equipo marketing:', error);
     throw error;
   }
 }
@@ -60,16 +64,20 @@ export async function getAllMiembros(filters = {}) {
  */
 export async function getMiembroById(id) {
   try {
-    const { data, error } = await supabaseClient
+    // Usar admin para lecturas server-side y evitar bloqueos por RLS
+    const { data, error } = await supabaseAdmin
       .from(TABLE_NAME)
       .select('*')
       .eq(EQUIPO_MARKETING_COLUMNS.ID, id)
       .maybeSingle();
 
-    if (error) throw error;
+    if (error) {
+      console.error('❌ [MODEL] Error de Supabase al obtener miembro por ID:', error);
+      throw error;
+    }
     return data;
   } catch (error) {
-    console.error('❌ Error al obtener miembro por ID:', error);
+    console.error('❌ [MODEL] Error al obtener miembro por ID:', error);
     throw error;
   }
 }

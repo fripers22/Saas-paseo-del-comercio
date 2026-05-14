@@ -44,7 +44,8 @@ const cspConnectSources = [
   'https://pub-5ac18bb135b54199bf43e5a95bdaf10f.r2.dev',
   ...(r2PublicHost ? [`https://${r2PublicHost}`] : []),
   'https://checkout.epayco.co',
-  'https://api.clerk.com'
+  'https://api.clerk.com',
+  'https://nominatim.openstreetmap.org'
 ];
 
 const getContentSecurityPolicy = () => {
@@ -63,7 +64,7 @@ const getContentSecurityPolicy = () => {
     "media-src 'self' data: https:",
     "font-src 'self' data: https://fonts.gstatic.com",
     `connect-src ${cspConnectSources.join(' ')}`,
-    "frame-src 'self' https://checkout.epayco.co https://*.clerk.accounts.dev",
+    "frame-src 'self' https://checkout.epayco.co https://*.clerk.accounts.dev https://maps.google.com https://www.google.com https://www.openstreetmap.org",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "object-src 'none'",

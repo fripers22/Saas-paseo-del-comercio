@@ -52,10 +52,17 @@ export async function getAllPlazoletas(filters = {}) {
     }
 
     const { data, error } = await query;
-    if (error) throw error;
-    return data || [];
+    if (error) {
+      console.error('❌ [MODEL] Error de Supabase al obtener plazoletas:', error);
+      throw error;
+    }
+    if (!data) {
+      console.error('❌ [MODEL] No se obtuvieron datos de plazoletas.');
+      throw new Error('No se obtuvieron datos de plazoletas');
+    }
+    return data;
   } catch (error) {
-    console.error('❌ Error al obtener plazoletas:', error);
+    console.error('❌ [MODEL] Error al obtener plazoletas:', error);
     throw error;
   }
 }

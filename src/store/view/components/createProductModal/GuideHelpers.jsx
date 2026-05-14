@@ -6,40 +6,69 @@ export function renderInfoButton(showGuides, activeHint, toggleHint, fieldKey, a
   return (
     <button
       type="button"
-      className="info-badge"
+      className={`info-badge ${activeHint === fieldKey ? 'active' : ''}`}
       aria-label={ariaLabel}
       aria-expanded={activeHint === fieldKey}
       onClick={() => toggleHint(fieldKey)}
     >
-      <span>?</span>
+      ?
     </button>
   );
 }
 
-export function GuidePanel({ showGuides, activeHint, onClose }) {
+export function GuidePanel({ showGuides, activeHint, onClose, isMobile }) {
   if (!showGuides || !activeHint || !fieldGuides[activeHint]) return null;
 
   const guide = fieldGuides[activeHint];
   const panelTitle = fieldGuideTitles[activeHint] || 'Información del campo';
 
-  return (
-    <aside className="info-panel" onClick={(event) => event.stopPropagation()}>
-      <div className="info-panel-header">
-        <div>
-          <span className="info-panel-label">Guía interactiva</span>
-          <h4>{panelTitle}</h4>
-        </div>
-        <button type="button" className="info-panel-close" aria-label="Cerrar ayuda" onClick={onClose}>
-          ✕
-        </button>
+  // Mobile: bottom sheet with backdrop
+  if (isMobile) {
+    return (
+      <div className="guide-float-backdrop" onClick={onClose}>
+        <aside className="guide-float-panel mobile-sheet" onClick={(e) => e.stopPropagation()}>
+          <div className="guide-float-header">
+            <div className="guide-float-title-group">
+              <span className="guide-float-badge">📖 Guía</span>
+              <h4 className="guide-float-title">{panelTitle}</h4>
+            </div>
+            <button type="button" className="guide-float-close" aria-label="Cerrar guía" onClick={onClose}>
+              ✕
+            </button>
+          </div>
+          <p className="guide-float-text">{guide.text}</p>
+          {guide.example && (
+            <div className="guide-float-example">
+              <span>💡 Ejemplo</span>
+              <p>{guide.example}</p>
+            </div>
+          )}
+        </aside>
       </div>
-      <p className="info-panel-text">{guide.text}</p>
-      {guide.example && (
-        <div className="info-panel-example">
-          <span>Ejemplo</span>
-          <p>{guide.example}</p>
+    );
+  }
+
+  // Desktop: centered floating panel
+  return (
+    <div className="guide-float-backdrop" onClick={onClose}>
+      <aside className="guide-float-panel desktop-float" onClick={(e) => e.stopPropagation()}>
+        <div className="guide-float-header">
+          <div className="guide-float-title-group">
+            <span className="guide-float-badge">📖 Guía</span>
+            <h4 className="guide-float-title">{panelTitle}</h4>
+          </div>
+          <button type="button" className="guide-float-close" aria-label="Cerrar guía" onClick={onClose}>
+            ✕
+          </button>
         </div>
-      )}
-    </aside>
+        <p className="guide-float-text">{guide.text}</p>
+        {guide.example && (
+          <div className="guide-float-example">
+            <span>💡 Ejemplo</span>
+            <p>{guide.example}</p>
+          </div>
+        )}
+      </aside>
+    </div>
   );
 }
