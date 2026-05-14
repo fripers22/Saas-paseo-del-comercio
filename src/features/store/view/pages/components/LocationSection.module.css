@@ -212,6 +212,26 @@
   font-weight: 600;
 }
 
+.candidate-toggle {
+  margin-top: 12px;
+  align-self: flex-start;
+  background: transparent;
+  color: var(--gold-accent-light);
+  border: 1px solid var(--gold-accent-light);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.candidate-toggle:hover {
+  background: rgba(245, 196, 0, 0.12);
+  color: var(--text-primary);
+  border-color: var(--gold-accent);
+}
+
 .candidate-list {
   margin-top: 14px;
   display: flex;

@@ -116,6 +116,7 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
   const [isMounted, setIsMounted] = useState(false);
   const [isDesktopTabs, setIsDesktopTabs] = useState(false);
   const [activeTab, setActiveTab] = useState(STORE_FORM_TABS[0].id);
+  const [showLocationCandidates, setShowLocationCandidates] = useState(false);
 
   const activeTabIndex = Math.max(
     0,
@@ -341,6 +342,8 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
             locationSearchError={locationSearch.error}
             selectLocationCandidate={selectLocationCandidate}
             clearLocationCandidates={locationSearch.clearCandidates}
+            showLocationCandidates={showLocationCandidates}
+            onToggleLocationCandidates={() => setShowLocationCandidates(prev => !prev)}
             fieldErrors={fieldErrors}
           />
         </div>
@@ -428,6 +431,7 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
       setAddressInput(candidate.displayName);
     }
     locationSearch.clearCandidates();
+    setShowLocationCandidates(false);
   };
 
   const searchLocation = async () => {
@@ -443,14 +447,13 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
     }));
 
     const results = await locationSearch.searchAddress(query);
-    if (results.length === 1) {
-      selectLocationCandidate(results[0]);
+    if (results.length === 0) {
+      setShowLocationCandidates(false);
       return;
     }
 
-    if (results.length === 0) {
-      return;
-    }
+    selectLocationCandidate(results[0]);
+    setShowLocationCandidates(results.length > 1);
   };
 
   const handleSubmit = (e) => {

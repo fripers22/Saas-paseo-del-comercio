@@ -5,14 +5,22 @@ export const useLocationSearch = () => {
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState('');
 
+  const normalizeQuery = useCallback((query) => {
+    const trimmedQuery = query.trim();
+    if (!trimmedQuery) return '';
+
+    const hasCountry = /\bcolombia\b/i.test(trimmedQuery);
+    return hasCountry ? trimmedQuery : `${trimmedQuery}, Colombia`;
+  }, []);
+
   const clearCandidates = useCallback(() => {
     setCandidates([]);
     setError('');
   }, []);
 
   const searchAddress = useCallback(async (query) => {
-    const trimmedQuery = query.trim();
-    if (!trimmedQuery) {
+    const normalizedQuery = normalizeQuery(query);
+    if (!normalizedQuery) {
       setError('');
       setCandidates([]);
       return [];
@@ -23,7 +31,7 @@ export const useLocationSearch = () => {
 
     try {
       const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&q=${encodeURIComponent(trimmedQuery)}`
+        `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=co&accept-language=es&q=${encodeURIComponent(normalizedQuery)}`
       );
 
       if (!response.ok) {

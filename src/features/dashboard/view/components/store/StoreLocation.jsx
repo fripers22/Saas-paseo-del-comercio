@@ -23,9 +23,13 @@ export default function StoreLocation({ address, isMobile, isTablet }) {
         return;
       }
 
+      const normalizedAddress = /\bcolombia\b/i.test(address)
+        ? address
+        : `${address}, Colombia`;
+
       try {
         const response = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`
+          `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=co&accept-language=es&q=${encodeURIComponent(normalizedAddress)}`
         );
 
         if (!response.ok) {

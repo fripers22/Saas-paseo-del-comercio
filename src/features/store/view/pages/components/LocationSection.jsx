@@ -14,6 +14,8 @@ export const LocationSection = ({
   locationSearchError = '',
   selectLocationCandidate,
   clearLocationCandidates,
+  showLocationCandidates = false,
+  onToggleLocationCandidates,
   fieldErrors = {}
 }) => {
   const mapQuery = encodeURIComponent(storeData.location.address || '');
@@ -102,6 +104,15 @@ export const LocationSection = ({
                 </small>
               )}
               {Array.isArray(locationCandidates) && locationCandidates.length > 1 && (
+                <button
+                  type="button"
+                  className={styles["candidate-toggle"]}
+                  onClick={() => onToggleLocationCandidates?.()}
+                >
+                  {showLocationCandidates ? 'Ocultar opciones' : 'No es correcto? Ver otras opciones'}
+                </button>
+              )}
+              {showLocationCandidates && Array.isArray(locationCandidates) && locationCandidates.length > 1 && (
                 <div className={styles["candidate-list"]}>
                   <div className={styles["candidate-title"]}>Resultados sugeridos</div>
                   {locationCandidates.map((candidate, index) => (
