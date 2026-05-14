@@ -79,7 +79,6 @@ Para
 - pCieCarIntCau / Intereses causados
 - pCieCarIntCon / Intereses contingentes
 
-
 ## ✅ Criterios de Aceptación
 
 ### 1. 🔍 Estructura y lógica del servicio
@@ -343,7 +342,7 @@ git branch -a
 # Crear nueva rama
 git branch nueva-funcionalidad
 
-# Cambiar a una rama
+# Cambiar a rama
 git checkout nueva-funcionalidad
 
 # Crear y cambiar a nueva rama
@@ -554,6 +553,7 @@ git stash pop
 git stash list
 git stash apply stash@{0}
 ```
+
 
 
 # Comandos necesarios para ejecutar sobre docker
