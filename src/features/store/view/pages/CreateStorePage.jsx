@@ -15,6 +15,7 @@ import { useStoreAuth } from '../../viewmodel/useStoreAuth';
 import { useStoreValidation } from '../../viewmodel/useStoreValidation';
 import { useStoreModals } from '../../viewmodel/useStoreModals';
 import { useStoreSubmission } from '../../viewmodel/useStoreSubmission';
+import { useLocationSearch } from '../../viewmodel/useLocationSearch';
 
 // Components
 import { ThemeToggleButton } from './components/ThemeToggleButton';
@@ -108,11 +109,14 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
     navigate
   });
 
+  const locationSearch = useLocationSearch();
+
   // Estados locales
   const [loading, setLoading] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [isDesktopTabs, setIsDesktopTabs] = useState(false);
   const [activeTab, setActiveTab] = useState(STORE_FORM_TABS[0].id);
+  const [showLocationCandidates, setShowLocationCandidates] = useState(false);
 
   const activeTabIndex = Math.max(
     0,
@@ -333,6 +337,13 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
             setAddressInput={setAddressInput}
             toggleLocation={toggleLocation}
             searchLocation={searchLocation}
+            locationCandidates={locationSearch.candidates}
+            isSearchingLocation={locationSearch.isSearching}
+            locationSearchError={locationSearch.error}
+            selectLocationCandidate={selectLocationCandidate}
+            clearLocationCandidates={locationSearch.clearCandidates}
+            showLocationCandidates={showLocationCandidates}
+            onToggleLocationCandidates={() => setShowLocationCandidates(prev => !prev)}
             fieldErrors={fieldErrors}
           />
         </div>
@@ -403,15 +414,46 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
     }));
   };
 
-  const searchLocation = () => {
-    if (!addressInput.trim()) {
+  const selectLocationCandidate = (candidate) => {
+    setStoreData(prev => ({
+      ...prev,
+      location: {
+        ...prev.location,
+        address: candidate.displayName || addressInput,
+        coordinates: {
+          lat: candidate.lat,
+          lon: candidate.lon,
+          label: candidate.displayName || addressInput
+        }
+      }
+    }));
+    if (candidate.displayName) {
+      setAddressInput(candidate.displayName);
+    }
+    locationSearch.clearCandidates();
+    setShowLocationCandidates(false);
+  };
+
+  const searchLocation = async () => {
+    const query = addressInput.trim();
+    if (!query) {
       submission.toast?.warning('Por favor ingresa una dirección para buscar', 5000);
       return;
     }
+
     setStoreData(prev => ({
       ...prev,
-      location: { ...prev.location, address: addressInput }
+      location: { ...prev.location, address: query, coordinates: null }
     }));
+
+    const results = await locationSearch.searchAddress(query);
+    if (results.length === 0) {
+      setShowLocationCandidates(false);
+      return;
+    }
+
+    selectLocationCandidate(results[0]);
+    setShowLocationCandidates(results.length > 1);
   };
 
   const handleSubmit = (e) => {
