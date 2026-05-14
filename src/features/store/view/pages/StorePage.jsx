@@ -17,6 +17,7 @@ import { useRouter } from "next/router";
 import Header from "../../../../shared/components/Header";
 import { ProductDetailModal } from "../../../products";
 import useStoreViewModel from "../../viewmodel/useStoreViewModel";
+import { useStoreLocationGeocode } from "../../viewmodel/useStoreLocationGeocode";
 import { useTracking } from "@/shared/hooks/useTracking";
 import { selectBestImageUrl } from "@/components/OptimizedImage";
 import { useProductTracking } from "../../../products/viewmodel/useProductTracking";
@@ -283,6 +284,21 @@ const StorePage = () => {
       maximumFractionDigits: 0,
     }).format(price);
   };
+
+  const { coordinates: storeCoordinates } = useStoreLocationGeocode(
+    store?.direccion
+  );
+  const mapQuery = store?.direccion
+    ? encodeURIComponent(store.direccion)
+    : "";
+  const lat = storeCoordinates?.lat ? Number(storeCoordinates.lat) : null;
+  const lon = storeCoordinates?.lon ? Number(storeCoordinates.lon) : null;
+  const hasCoords = Number.isFinite(lat) && Number.isFinite(lon);
+  const storeMapSrc = store?.direccion
+    ? hasCoords
+      ? `https://www.openstreetmap.org/export/embed.html?bbox=${lon - 0.01}%2C${lat - 0.01}%2C${lon + 0.01}%2C${lat + 0.01}&layer=mapnik&marker=${lat}%2C${lon}`
+      : `https://www.openstreetmap.org/export/embed.html?search=${mapQuery}&zoom=15&layer=mapnik`
+    : "";
   // Loading y error
   if (error || (!store && !isLoading)) {
     return (
@@ -576,46 +592,23 @@ const StorePage = () => {
             </div>
             {store?.direccion ? (
               <div className="store-map-container">
-                <a
-                  href={`https://www.google.com/maps/search/${encodeURIComponent(store.direccion)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="map-link-box"
-                  style={{
-                    display: "flex",
-                    width: "100%",
-                    height: "250px",
-                    borderRadius: "10px",
-                    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    textDecoration: "none",
-                    cursor: "pointer",
-                    transition: "all 0.3s ease",
-                    boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
-                    color: "white",
-                    fontWeight: "600",
-                    fontSize: "16px",
-                    textAlign: "center",
-                    padding: "20px"
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.transform = "translateY(-2px)"}
-                  onMouseLeave={e => e.currentTarget.style.transform = "translateY(0)"}
-                >
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
-                    <TablerIcons.IconMap size={40} />
-                    <span>Ver en Google Maps</span>
-                    <small style={{ fontSize: "12px", opacity: 0.9 }}>{store.direccion}</small>
-                  </div>
-                </a>
+                <iframe
+                  title="Mapa de la tienda"
+                  src={storeMapSrc}
+                  width="100%"
+                  height="250"
+                  style={{ border: 0, borderRadius: "10px" }}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
                 <small className="map-credit">
                   Haz click para ver la ubicación en{" "}
                   <a
-                    href="https://www.google.com/maps"
+                    href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(store.direccion)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Google Maps
+                    OpenStreetMap
                   </a>
                 </small>
               </div>

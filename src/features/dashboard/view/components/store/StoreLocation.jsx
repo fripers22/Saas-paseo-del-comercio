@@ -1,10 +1,63 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTheme } from '../../../../../shared/context/ThemeContext';
 import styles from './StoreLocation.module.css';
 
 export default function StoreLocation({ address, isMobile, isTablet }) {
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark';
+  const [coordinates, setCoordinates] = useState(null);
+  const mapQuery = encodeURIComponent(address || '');
+  const lat = coordinates?.lat ? Number(coordinates.lat) : null;
+  const lon = coordinates?.lon ? Number(coordinates.lon) : null;
+  const hasCoords = Number.isFinite(lat) && Number.isFinite(lon);
+  const mapSrc = hasCoords
+    ? `https://www.openstreetmap.org/export/embed.html?bbox=${lon - 0.01}%2C${lat - 0.01}%2C${lon + 0.01}%2C${lat + 0.01}&layer=mapnik&marker=${lat}%2C${lon}`
+    : `https://www.openstreetmap.org/export/embed.html?search=${mapQuery}&zoom=15&layer=mapnik`;
+
+  useEffect(() => {
+    let isActive = true;
+
+    const geocodeAddress = async () => {
+      if (!address?.trim()) {
+        if (isActive) setCoordinates(null);
+        return;
+      }
+
+      const normalizedAddress = /\bcolombia\b/i.test(address)
+        ? address
+        : `${address}, Colombia`;
+
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=co&accept-language=es&q=${encodeURIComponent(normalizedAddress)}`
+        );
+
+        if (!response.ok) {
+          if (isActive) setCoordinates(null);
+          return;
+        }
+
+        const results = await response.json();
+        const bestMatch = Array.isArray(results) && results.length > 0 ? results[0] : null;
+
+        if (isActive) {
+          setCoordinates(
+            bestMatch?.lat && bestMatch?.lon
+              ? { lat: bestMatch.lat, lon: bestMatch.lon }
+              : null
+          );
+        }
+      } catch (error) {
+        if (isActive) setCoordinates(null);
+      }
+    };
+
+    geocodeAddress();
+
+    return () => {
+      isActive = false;
+    };
+  }, [address]);
 
   return (
     <div className={styles.container}>
@@ -24,19 +77,19 @@ export default function StoreLocation({ address, isMobile, isTablet }) {
               loading="lazy"
               allowFullScreen
               referrerPolicy="no-referrer-when-downgrade"
-              src={`https://maps.google.com/maps?q=${encodeURIComponent(address)}&t=h&z=15&ie=UTF8&iwloc=&output=embed`}
+              src={mapSrc}
               title="Ubicación de la tienda"
             />
           </div>
           <small className={`${styles.mapCredit} ${isDarkMode ? styles.dark : ''}`}>
             Mapa proporcionado por{' '}
-            <a 
-              href="https://www.google.com/maps" 
-              target="_blank" 
+            <a
+              href="https://www.openstreetmap.org"
+              target="_blank"
               rel="noopener noreferrer"
               className={styles.mapLink}
             >
-              Google Maps
+              OpenStreetMap
             </a>
           </small>
         </>
