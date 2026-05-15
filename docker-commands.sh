@@ -34,9 +34,11 @@ print_help() {
     echo "Uso: $0 [comando]"
     echo ""
     echo "Comandos disponibles:"
-    echo "  dev     - Iniciar entorno de desarrollo"
+    echo "  dev     - Iniciar entorno de desarrollo (docker-compose.simple.yml)"
+    echo "  test    - Iniciar entorno de pruebas (docker-compose.test.yml)"
+    echo "  prod    - Iniciar entorno de producción (docker-compose.prod.yml)"
     echo "  build   - Construir imágenes"
-    echo "  up      - Iniciar servicios"
+    echo "  up      - Iniciar servicios simples"
     echo "  down    - Detener servicios"
     echo "  logs    - Ver logs"
     echo "  logsf   - Ver logs en tiempo real"
@@ -79,6 +81,14 @@ check_env_files() {
     fi
 }
 
+check_env_production() {
+    if [ ! -f ".env.production" ] && [ ! -f ".env.production.local" ]; then
+        echo -e "${RED}❌ No se encontró archivo .env.production${NC}"
+        echo "Crea uno basado en .env.example o .env.docker"
+        exit 1
+    fi
+}
+
 # Comandos
 cmd_dev() {
     print_header
@@ -89,6 +99,30 @@ cmd_dev() {
     $DOCKER_COMPOSE_CMD -f $COMPOSE_DEV_FILE build
     echo -e "${BLUE}🚀 Iniciando servicios...${NC}"
     $DOCKER_COMPOSE_CMD -f $COMPOSE_DEV_FILE up
+}
+
+cmd_test() {
+    print_header
+    echo -e "${GREEN}🧪 Iniciando entorno de pruebas...${NC}"
+    check_docker
+    check_env_files
+    echo -e "${BLUE}📦 Construyendo imagen...${NC}"
+    $DOCKER_COMPOSE_CMD -f $COMPOSE_TEST_FILE build
+    echo -e "${BLUE}🚀 Iniciando servicios...${NC}"
+    $DOCKER_COMPOSE_CMD -f $COMPOSE_TEST_FILE up
+}
+
+cmd_prod() {
+    print_header
+    echo -e "${GREEN}🚀 Iniciando entorno de producción...${NC}"
+    check_docker
+    check_env_production
+    echo -e "${BLUE}📦 Construyendo imagen...${NC}"
+    $DOCKER_COMPOSE_CMD -f $COMPOSE_PROD_FILE build
+    echo -e "${BLUE}🚀 Iniciando servicios...${NC}"
+    $DOCKER_COMPOSE_CMD -f $COMPOSE_PROD_FILE up -d
+    echo -e "${GREEN}✅ Producción iniciada en puerto 3012${NC}"
+    echo -e "${BLUE}🌐 http://localhost:3012${NC}"
 }
 
 cmd_build() {
@@ -194,6 +228,8 @@ cmd_status() {
 # Manejo de comandos
 case "$1" in
     "dev")    cmd_dev ;;
+    "test")   cmd_test ;;
+    "prod")   cmd_prod ;;
     "build")  cmd_build ;;
     "up")     cmd_up ;;
     "down")   cmd_down ;;
