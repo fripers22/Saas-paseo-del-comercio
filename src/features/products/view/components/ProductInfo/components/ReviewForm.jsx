@@ -2,7 +2,7 @@
  * Formulario para agregar/editar reseña
  */
 import React from 'react';
-import { toProxyUrl } from '@/shared/utils/imageProxy';
+import { buildImageUrl } from '@/shared/utils/imageTransform';
 
 export function ReviewForm({
   existingReviewId,
@@ -213,7 +213,7 @@ export function ReviewForm({
                     }}
                   >
                     <img
-                      src={toProxyUrl(preview)}
+                      src={buildImageUrl(preview, 'medium')}
                       alt={`Preview ${index + 1}`}
                       style={{
                         position: 'absolute',

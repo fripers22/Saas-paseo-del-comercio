@@ -17,10 +17,11 @@ import { useRouter } from "next/router";
 import Header from "../../../../shared/components/Header";
 import { ProductDetailModal } from "../../../products";
 import useStoreViewModel from "../../viewmodel/useStoreViewModel";
+import { useStoreLocationGeocode } from "../../viewmodel/useStoreLocationGeocode";
 import { useTracking } from "@/shared/hooks/useTracking";
-import { toProxyUrl } from "@/shared/utils/imageProxy";
 import { selectBestImageUrl } from "@/components/OptimizedImage";
 import { useProductTracking } from "../../../products/viewmodel/useProductTracking";
+import { useStoreImagePreloader } from "../hooks/useStoreImagePreloader";
 // Importar iconos de Tabler para las etiquetas
 import * as TablerIcons from "@tabler/icons-react";
 // CSS importado en _app.jsx
@@ -89,7 +90,8 @@ const StorePage = () => {
   const navigate = useNavigate();
 
   // Hook de tracking para estadísticas
-  const { trackStoreVisit, trackInstagram, trackFacebook, trackContact } = useTracking();
+  const { trackStoreVisit, trackInstagram, trackFacebook, trackContact } =
+    useTracking();
   const { trackView: trackProductView } = useProductTracking();
 
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -103,7 +105,7 @@ const StorePage = () => {
   // Referencias para scroll
   const showcaseScrollRef = useRef(null);
   const featuredScrollRef = useRef(null);
-  
+
   // Obtener storeId y categoryType de router.query (Next.js)
   const storeId = router.query.storeId;
   const categoryType = router.query.category || "technology";
@@ -111,8 +113,9 @@ const StorePage = () => {
   // ✅ Función auxiliar para extraer valor como string
   const getValueAsString = (value) => {
     if (!value) return null;
-    if (typeof value === 'string') return value.trim();
-    if (typeof value === 'object' && value.url_imagen) return value.url_imagen.trim();
+    if (typeof value === "string") return value.trim();
+    if (typeof value === "object" && value.url_imagen)
+      return value.url_imagen.trim();
     return null;
   };
 
@@ -126,14 +129,17 @@ const StorePage = () => {
   const { store, products, featuredProducts, isLoading, error } =
     useStoreViewModel(storeId ? parseInt(storeId) : null, categoryType);
 
-  // Renderizar contenido inmediatamente cuando esté disponible
+  // Precargar imágenes de tienda y productos
+  const { imagesLoaded } = useStoreImagePreloader(store, products, isMobile);
+
+  // Mostrar contenido solo cuando datos E imágenes estén listos
   useEffect(() => {
-    if (!isLoading && store) {
+    if (!isLoading && store && imagesLoaded) {
       setShowContent(true);
     } else {
       setShowContent(false);
     }
-  }, [isLoading, store]);
+  }, [isLoading, store, imagesLoaded]);
 
   // useEffect para detectar viewport y ajustar items por página
   useEffect(() => {
@@ -194,15 +200,6 @@ const StorePage = () => {
     // Limpiar producto seleccionado después de la animación
     setTimeout(() => setSelectedProduct(null), 200);
   };
-
-  // Renderizar contenido inmediatamente cuando esté disponible
-  useEffect(() => {
-    if (!isLoading && store) {
-      setShowContent(true);
-    } else {
-      setShowContent(false);
-    }
-  }, [isLoading, store]);
 
   // useEffect para detectar viewport y ajustar items por página
   useEffect(() => {
@@ -287,6 +284,21 @@ const StorePage = () => {
       maximumFractionDigits: 0,
     }).format(price);
   };
+
+  const { coordinates: storeCoordinates } = useStoreLocationGeocode(
+    store?.direccion
+  );
+  const mapQuery = store?.direccion
+    ? encodeURIComponent(store.direccion)
+    : "";
+  const lat = storeCoordinates?.lat ? Number(storeCoordinates.lat) : null;
+  const lon = storeCoordinates?.lon ? Number(storeCoordinates.lon) : null;
+  const hasCoords = Number.isFinite(lat) && Number.isFinite(lon);
+  const storeMapSrc = store?.direccion
+    ? hasCoords
+      ? `https://www.openstreetmap.org/export/embed.html?bbox=${lon - 0.01}%2C${lat - 0.01}%2C${lon + 0.01}%2C${lat + 0.01}&layer=mapnik&marker=${lat}%2C${lon}`
+      : `https://www.openstreetmap.org/export/embed.html?search=${mapQuery}&zoom=15&layer=mapnik`
+    : "";
   // Loading y error
   if (error || (!store && !isLoading)) {
     return (
@@ -349,7 +361,7 @@ const StorePage = () => {
                 style={{
                   backgroundImage:
                     store.image || store.logo
-                      ? `url(${selectBestImageUrl(store.image || store.logo, "thumb")})`
+                      ? `url(${selectBestImageUrl(store.image || store.logo, "xsmall")})`
                       : "none",
                 }}
               >
@@ -385,7 +397,7 @@ const StorePage = () => {
                       className="showcase-product-image"
                       style={{
                         backgroundImage: product.image
-                          ? `url(${selectBestImageUrl(product.image, "thumb")})`
+                          ? `url(${selectBestImageUrl(product.image, "card")})`
                           : "none",
                       }}
                     >
@@ -581,23 +593,22 @@ const StorePage = () => {
             {store?.direccion ? (
               <div className="store-map-container">
                 <iframe
+                  title="Mapa de la tienda"
+                  src={storeMapSrc}
                   width="100%"
-                  height="300"
+                  height="250"
                   style={{ border: 0, borderRadius: "10px" }}
                   loading="lazy"
-                  allowFullScreen
                   referrerPolicy="no-referrer-when-downgrade"
-                  src={`https://maps.google.com/maps?q=${encodeURIComponent(store.direccion)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-                  title="Ubicación de la tienda"
-                ></iframe>
+                />
                 <small className="map-credit">
-                  Mapa proporcionado por{" "}
+                  Haz click para ver la ubicación en{" "}
                   <a
-                    href="https://www.google.com/maps"
+                    href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(store.direccion)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Google Maps
+                    OpenStreetMap
                   </a>
                 </small>
               </div>
@@ -642,7 +653,7 @@ const StorePage = () => {
                     className="featured-product-image"
                     style={{
                       backgroundImage: product.image
-                        ? `url(${selectBestImageUrl(product.image, "medium")})`
+                        ? `url(${selectBestImageUrl(product.image, "card")})`
                         : "none",
                     }}
                   >
@@ -696,12 +707,18 @@ const StorePage = () => {
         {(store.phone || store.redesSociales?.whatsapp) && (
           <a
             href={(() => {
-              const whatsappUrl = getValueAsString(store.redesSociales?.whatsapp);
-              if (whatsappUrl && (whatsappUrl.startsWith('http://') || whatsappUrl.startsWith('https://'))) {
+              const whatsappUrl = getValueAsString(
+                store.redesSociales?.whatsapp,
+              );
+              if (
+                whatsappUrl &&
+                (whatsappUrl.startsWith("http://") ||
+                  whatsappUrl.startsWith("https://"))
+              ) {
                 return whatsappUrl;
               }
               const phone = store.phone?.replace(/^\+/, "") || whatsappUrl;
-              return phone ? `https://wa.me/${phone}` : '#';
+              return phone ? `https://wa.me/${phone}` : "#";
             })()}
             onClick={() => {
               // Trackear el click en WhatsApp (no prevenir el comportamiento del link)
@@ -728,11 +745,14 @@ const StorePage = () => {
             href={(() => {
               const ig = getValueAsString(store.redesSociales.instagram);
               // Si ya es una URL completa, usarla tal cual
-              if (ig && (ig.startsWith('http://') || ig.startsWith('https://'))) {
+              if (
+                ig &&
+                (ig.startsWith("http://") || ig.startsWith("https://"))
+              ) {
                 return ig;
               }
               // Si es solo un username, construir la URL
-              return ig ? `https://instagram.com/${ig.replace('@', '')}` : '#';
+              return ig ? `https://instagram.com/${ig.replace("@", "")}` : "#";
             })()}
             onClick={() => {
               // Trackear el click en Instagram
@@ -759,11 +779,14 @@ const StorePage = () => {
             href={(() => {
               const fb = getValueAsString(store.redesSociales.facebook);
               // Si ya es una URL completa, usarla tal cual
-              if (fb && (fb.startsWith('http://') || fb.startsWith('https://'))) {
+              if (
+                fb &&
+                (fb.startsWith("http://") || fb.startsWith("https://"))
+              ) {
                 return fb;
               }
               // Si es solo un username, construir la URL
-              return fb ? `https://facebook.com/${fb}` : '#';
+              return fb ? `https://facebook.com/${fb}` : "#";
             })()}
             onClick={() => {
               // Trackear el click en Facebook
@@ -790,11 +813,14 @@ const StorePage = () => {
             href={(() => {
               const tk = getValueAsString(store.redesSociales.tiktok);
               // Si ya es una URL completa, usarla tal cual
-              if (tk && (tk.startsWith('http://') || tk.startsWith('https://'))) {
+              if (
+                tk &&
+                (tk.startsWith("http://") || tk.startsWith("https://"))
+              ) {
                 return tk;
               }
               // Si es solo un username, construir la URL
-              return tk ? `https://tiktok.com/@${tk.replace('@', '')}` : '#';
+              return tk ? `https://tiktok.com/@${tk.replace("@", "")}` : "#";
             })()}
             target="_blank"
             rel="noopener noreferrer"

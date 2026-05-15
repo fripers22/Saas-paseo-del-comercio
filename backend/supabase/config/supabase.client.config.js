@@ -23,6 +23,8 @@ const __dirname = path.dirname(__filename);
 
 // Cargar variables de entorno desde backend/.env.local (dos niveles arriba)
 dotenv.config({ path: path.join(__dirname, '../../.env.local') });
+// Fallback: cargar desde el .env.local de la raiz del proyecto
+dotenv.config({ path: path.join(__dirname, '../../../.env.local') });
 
 // =========================================
 // VALIDACIÓN DE VARIABLES DE ENTORNO

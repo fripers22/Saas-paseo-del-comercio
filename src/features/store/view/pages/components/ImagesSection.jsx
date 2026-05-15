@@ -54,7 +54,7 @@ const ImagesSection = ({ imagePreviews, onImageUpload, onRemoveImage, LIMITS, fi
               {imagePreviews.map((image, index) => {
                 // Obtener URL segura (normalizar si es objeto)
                 const imageUrl = typeof image === 'object' && image !== null
-                  ? (image.url_imagen || image.url_medium || image.url || image.src || '')
+                  ? (image.url_imagen || image.url || image.src || '')
                   : (typeof image === 'string' ? image : '');
                 
                 console.log(`🖼️ Preview ${index}:`, imageUrl);

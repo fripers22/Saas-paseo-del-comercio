@@ -14,7 +14,7 @@
  */
 
 import ImageStorageService from '@/lib/storage/ImageStorageService.js';
-import { supabaseAdmin } from '@/backend/supabase/config/supabase.client.config';
+import { saveImage } from '@/features/legacy-api/infrastructure/repositories/imagenes.repository.js';
 import formidable from 'formidable';
 import fs from 'fs';
 
@@ -75,8 +75,8 @@ export default async function handler(req, res) {
 
     const metadata = JSON.parse(metadataStr);
 
-    // PASO 1: Subir al storage activo con variantes
-    const uploadResult = await ImageStorageService.uploadImageWithVariants(fileObject, folder, {
+    // PASO 1: Subir al storage activo sin variantes
+    const uploadResult = await ImageStorageService.uploadImage(fileObject, folder, {
       tipoImagen: metadata.tipo || 'principal',
       fileName,
       mimeType
@@ -85,7 +85,7 @@ export default async function handler(req, res) {
     if (!uploadResult.success) {
       return res.status(500).json({
         success: false,
-        error: `Error al subir imagen: ${uploadResult.error}`
+        error: 'Error al subir imagen'
       });
     }
 
@@ -107,40 +107,28 @@ export default async function handler(req, res) {
       return res.status(200).json({
         success: true,
         url: uploadResult.url,
-        url_thumb: uploadResult.variants?.thumb?.url || null,
-        url_medium: uploadResult.variants?.medium?.url || null,
-        url_large: uploadResult.variants?.large?.url || null,
-        variantes: uploadResult.variants || null,
         storage: uploadResult,
         supabase: null,
         message: 'Imagen subida al storage activo (sin guardar en Supabase por falta de id_ubicacion)'
       });
     }
 
-    // Guardar en Supabase usando Admin client (bypasea RLS)
+    // Guardar en Supabase usando repository (Admin client bypasea RLS)
     const insertData = {
       id_ubicacion: metadata.id_ubicacion,
       url_imagen: uploadResult.url,
-      url_thumb: uploadResult.variants?.thumb?.url || null,
-      url_medium: uploadResult.variants?.medium?.url || null,
-      url_large: uploadResult.variants?.large?.url || null,
-      variantes: uploadResult.variants || null,
       tipo_imagen: metadata.tipo || 'principal',
       orden: metadata.orden || 1,
       activa: metadata.activa !== undefined ? metadata.activa : true,
       alt_text: metadata.alt_text || ''
     };
     
-    const { data, error: supabaseError } = await supabaseAdmin
-      .from(tableName)
-      .insert(insertData)
-      .select()
-      .single();
+    const saveResult = await saveImage(tableName, insertData);
 
-    if (supabaseError) {
+    if (!saveResult.success) {
       return res.status(500).json({
         success: false,
-        error: `Error en Supabase: ${supabaseError.message}`,
+        error: 'Error al guardar imagen en la base de datos',
         url: uploadResult.url,
         storage: uploadResult // Imagen ya está en storage
       });
@@ -150,12 +138,8 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       url: uploadResult.url,
-      url_thumb: uploadResult.variants?.thumb?.url || null,
-      url_medium: uploadResult.variants?.medium?.url || null,
-      url_large: uploadResult.variants?.large?.url || null,
-      variantes: uploadResult.variants || null,
       storage: uploadResult,
-      supabase: data,
+      supabase: saveResult.data,
       message: 'Imagen subida y guardada exitosamente'
     });
 
@@ -163,7 +147,7 @@ export default async function handler(req, res) {
     console.error('❌ Error en API upload-image:', error);
     return res.status(500).json({
       success: false,
-      error: error.message || 'Error interno del servidor'
+      error: 'Error interno del servidor'
     });
   }
 }

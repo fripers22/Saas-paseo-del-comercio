@@ -2,7 +2,6 @@
 
 **Fecha de cierre:** 17 Abril 2026  
 **Estado final:** ✅ **COMPLETADO AL 100%**  
-**Agente:** refactorizacion-arquitectura  
 **Rama:** refactor/tarea-02-frontend-features
 
 ---

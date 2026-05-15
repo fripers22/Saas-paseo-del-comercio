@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTheme } from "../../../../../shared/context/ThemeContext";
 import { selectBestImageUrl } from "@/components/OptimizedImage";
-import { toProxyUrl } from "@/shared/utils/imageProxy";
 // CSS importado en _app.jsx
 
 /**
@@ -28,14 +27,15 @@ const PlazaCard = ({
   const [fallbackAttempt, setFallbackAttempt] = useState(0);
   
   // Seleccionar mejor variante usando el sistema de optimización
-  // Para Home cards usamos 'thumb' (300px) para máxima performance
+  // Para Home cards usamos 'xxlarge' (1200px q=95) para máxima nitidez en pantallas Retina/HiDPI
+  // Pantallas 2x: 1200px/2 = 600px efectivos | Pantallas 3x: 1200px/3 = 400px efectivos
   const optimizedImageUrl = React.useMemo(() => 
-    selectBestImageUrl(image, 'thumb'), 
+    selectBestImageUrl(image, 'xxlarge'), 
     [image]
   );
   
   const optimizedBackgroundUrl = React.useMemo(() => 
-    selectBestImageUrl(backgroundImage, isOrganization ? 'thumb' : 'medium'), 
+    selectBestImageUrl(backgroundImage, 'xxlarge'), 
     [backgroundImage, isOrganization]
   );
 
@@ -57,7 +57,7 @@ const PlazaCard = ({
 
   // Reiniciar estados cuando cambia la imagen prop
   useEffect(() => {
-    const newUrl = selectBestImageUrl(image, 'thumb');
+    const newUrl = selectBestImageUrl(image, 'xxlarge');
     setCurrentImageSrc(newUrl || "");
     setImageError(false);
     setFallbackAttempt(0);

@@ -16,34 +16,12 @@ Cobertura: .github, backend, components, docs, lib, pages, public, scripts, src,
 
 | Archivo | Categoria | Lineas | Severidad | Hallazgos |
 |---|---:|---:|---|---|
-| .github/agent-tooling/README.md | other |  | N/A | - |
-| .github/agent-tooling/config/dependency-cruiser.cjs | other | 56 | OK | - |
-| .github/agent-tooling/config/jscpd.json | other |  | N/A | - |
-| .github/agent-tooling/config/knip.json | other |  | N/A | - |
-| .github/agent-tooling/config/semgrep.yml | other |  | N/A | - |
-| .github/agent-tooling/reports/jscpd/.gitkeep | other |  | N/A | - |
-| .github/agent-tooling/reports/jscpd/jscpd-report.json | other |  | N/A | - |
-| .github/agents/refactorizacion-arquitectura.agent.md | other |  | N/A | - |
 | .github/copilot-instructions.md | other |  | N/A | - |
 | .github/instructions/api-routes.instructions.md | other |  | N/A | - |
 | .github/instructions/feature-modules.instructions.md | other |  | N/A | - |
 | .github/project-context/architecture-current-state.md | other |  | N/A | - |
 | .github/project-context/architecture-full-audit.md | other |  | N/A | - |
 | .github/project-context/architecture-path-inventory.md | other |  | N/A | - |
-| .github/prompts/audit-feature.prompt.md | other |  | N/A | - |
-| .github/prompts/create-feature-module.prompt.md | other |  | N/A | - |
-| .github/prompts/refactor-api-route.prompt.md | other |  | N/A | - |
-| .github/prompts/solid-review.prompt.md | other |  | N/A | - |
-| .github/skills/api-route-refactoring/SKILL.md | other |  | N/A | - |
-| .github/skills/dead-code-detector/SKILL.md | other |  | N/A | - |
-| .github/skills/feature-module-creator/SKILL.md | other |  | N/A | - |
-| .github/skills/naming-conventions/SKILL.md | other |  | N/A | - |
-| .github/skills/service-layer-extraction/SKILL.md | other |  | N/A | - |
-| .github/skills/solid-principles-checker/SKILL.md | other |  | N/A | - |
-| .github/skills/task-completion-validator/SKILL.md | other |  | N/A | - |
-| .github/tasks/TAREA-01-completar-features-mvvm.md | other |  | N/A | - |
-| .github/tasks/TAREA-02-refactorizar-api-routes.md | other |  | N/A | - |
-| .github/tasks/TAREA-03-consolidar-capa-datos.md | other |  | N/A | - |
 | __tests__/cache.test.js | other | 209 | OK | - |
 | __tests__/data-mapping.test.js | other | 163 | OK | - |
 | __tests__/introduction-transitions.test.js | other | 8 | OK | - |

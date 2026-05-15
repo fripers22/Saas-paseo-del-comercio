@@ -64,22 +64,16 @@ async function removePreviousLogoIfNeeded(organizationId, imageType, urlsToInval
   if (!previousLogo) return;
 
   await deleteImageUrl(previousLogo.url_imagen);
-  await deleteImageUrl(previousLogo.url_thumb);
-  await deleteImageUrl(previousLogo.url_medium);
-  await deleteImageUrl(previousLogo.url_large);
 
   await ImagenOrganizacionModel.delete(previousLogo.id);
 
   urlsToInvalidate.add(previousLogo.url_imagen);
-  urlsToInvalidate.add(previousLogo.url_thumb);
-  urlsToInvalidate.add(previousLogo.url_medium);
-  urlsToInvalidate.add(previousLogo.url_large);
 }
 
 export async function uploadOrganizationImage(organizationId, imageFile, imageType, altText) {
   const fileBuffer = fs.readFileSync(imageFile.filepath);
 
-  const uploadResult = await ImageStorageService.uploadImageWithVariants(fileBuffer, 'organizaciones', {
+  const uploadResult = await ImageStorageService.uploadImage(fileBuffer, 'organizaciones', {
     fileName: imageFile.originalFilename || imageFile.newFilename,
     mimeType: imageFile.mimetype,
     tipoImagen: imageType
@@ -105,17 +99,10 @@ export async function uploadOrganizationImage(organizationId, imageFile, imageTy
 
   const imagePayload = {
     url_imagen: uploadResult.url || uploadResult.variants?.large?.url,
-    url_thumb: uploadResult.variants?.thumb?.url || null,
-    url_medium: uploadResult.variants?.medium?.url || null,
-    url_large: uploadResult.variants?.large?.url || null,
     tipo_imagen: imageType,
     alt: altText,
     organizacion_id: organizationId
   };
-
-  if (uploadResult.processed && uploadResult.variants) {
-    imagePayload.variantes = uploadResult.variants;
-  }
 
   const createdImage = await ImagenOrganizacionModel.create(imagePayload);
 

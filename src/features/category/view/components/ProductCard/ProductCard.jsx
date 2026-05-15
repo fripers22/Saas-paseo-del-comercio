@@ -10,8 +10,8 @@ export function ProductCard({ product, formatPrice, onClick }) {
   const cardRef = useRef(null);
   const hasTracked = useRef(false);
   
-  // Product grid usa 'thumb' (300px) para óptima performance con muchas imágenes
-  const imageUrl = selectBestImageUrl(product.image, 'thumb');
+  // Product grid usa 'mdlarge' (600px q=95) para máxima calidad visual en tarjetas de productos
+  const imageUrl = selectBestImageUrl(product.image, 'mdlarge');
   
   // Trackear visualización cuando el producto es visible en viewport
   useEffect(() => {

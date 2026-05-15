@@ -72,7 +72,7 @@ export default async function handler(req, res) {
     return res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
-      message: error.message,
+      message: 'No se pudo cerrar la sesión',
       timestamp: new Date().toISOString()
     });
   }

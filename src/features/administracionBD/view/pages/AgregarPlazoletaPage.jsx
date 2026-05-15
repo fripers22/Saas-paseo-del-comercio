@@ -12,6 +12,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
+import { buildImageUrl } from '@/shared/utils/imageTransform';
 import { touchImageUrlsFromData } from '@/shared/utils/imageProxy';
 import { useAdminPlazoletas } from '../../viewmodel/useAdminPlazoletas';
 
@@ -160,7 +161,11 @@ const AgregarPlazoletaPage = () => {
 
   const getPreviewUrl = (imageData, size = 'thumb') => {
     if (!imageData) return '';
-    return selectBestImageUrl(imageData, size) || '';
+    const baseUrl = selectBestImageUrl(imageData, size) || '';
+    if (!baseUrl) return '';
+    // Map size to optimal transform size
+    const sizeMap = { thumb: 'icon', large: 'mdlarge' };
+    return buildImageUrl(baseUrl, sizeMap[size] || 'medium');
   };
 
   const startEdit = (plazoleta) => {
@@ -249,10 +254,6 @@ const AgregarPlazoletaPage = () => {
     const urlImagen = result.url || result.storage?.url;
     return {
       url_imagen: urlImagen,
-      url_thumb: result.url_thumb || result.storage?.variants?.thumb?.url || null,
-      url_medium: result.url_medium || result.storage?.variants?.medium?.url || null,
-      url_large: result.url_large || result.storage?.variants?.large?.url || null,
-      variantes: result.variantes || result.storage?.variants || null
     };
   };
 
@@ -670,7 +671,7 @@ const AgregarPlazoletaPage = () => {
             <div style={styles.listGrid}>
               {plazoletas.map((plazoleta) => {
                 const iconUrl = plazoleta.url_imagen
-                  ? selectBestImageUrl(plazoleta.url_imagen, 'thumb')
+                  ? buildImageUrl(selectBestImageUrl(plazoleta.url_imagen, 'thumb'), 'icon')
                   : '';
                 return (
                   <div key={plazoleta.id} style={styles.listItem}>

@@ -11,7 +11,6 @@
  */
 
 import React, { useState, useRef } from 'react';
-import { toProxyUrl } from '@/shared/utils/imageProxy';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
 // CSS importado en _app.jsx
 
@@ -260,7 +259,7 @@ export function ProductGallery({ images = [], productName = 'Producto', category
               }}
               aria-label={`Ver imagen ${index + 1}`}
             >
-              <img src={selectBestImageUrl(image, 'thumb')} alt={`${productName} thumbnail ${index + 1}`} />
+              <img src={selectBestImageUrl(image, 'icon')} alt={`${productName} thumbnail ${index + 1}`} />
             </button>
           ))}
         </div>

@@ -1,17 +1,24 @@
 import { updateStoreApiUseCase } from '../../../../src/features/store/application/use-cases/update-store-api.use-case.js';
+import { storeIdParamSchema, updateStoreSchema } from '../../../../lib/validation/schemas.js';
+import { validateRequest } from '../../../../lib/validation/validate-request.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'PUT') {
     return res.status(405).json({ success: false, error: 'Metodo no permitido' });
   }
 
-  const storeId = Number.parseInt(req.query.id, 10);
-  if (Number.isNaN(storeId) || storeId <= 0) {
-    return res.status(400).json({ success: false, error: 'ID de tienda requerido' });
+  const idValidation = validateRequest({ schema: storeIdParamSchema, data: req.query });
+  if (!idValidation.ok) {
+    return res.status(idValidation.status).json({ success: false, error: idValidation.error });
+  }
+
+  const bodyValidation = validateRequest({ schema: updateStoreSchema, data: req.body || {} });
+  if (!bodyValidation.ok) {
+    return res.status(bodyValidation.status).json({ success: false, error: bodyValidation.error });
   }
 
   try {
-    const result = await updateStoreApiUseCase(storeId, req.body || {});
+    const result = await updateStoreApiUseCase(idValidation.data.id, bodyValidation.data);
 
     if (result.headers) {
       Object.entries(result.headers).forEach(([key, value]) => {

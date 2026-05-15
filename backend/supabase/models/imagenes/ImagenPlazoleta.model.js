@@ -34,10 +34,13 @@ export async function getImagenesByPlazoleta(plazoletaId) {
       console.error(`  ❌ [MODEL] Error en query para plazoleta ${plazoletaId}:`, error);
       throw error;
     }
-    
-    return data || [];
+    if (!data) {
+      console.error(`  ❌ [MODEL] No se obtuvieron imágenes para plazoleta ${plazoletaId}`);
+      throw new Error('No se obtuvieron imágenes para la plazoleta');
+    }
+    return data;
   } catch (error) {
-    console.error('❌ [MODEL] Error:', error);
+    console.error(`❌ [MODEL] Error general en getImagenesByPlazoleta para plazoleta ${plazoletaId}:`, error);
     throw error;
   }
 }

@@ -42,8 +42,8 @@ export default function StoreHeader({
   };
 
   // Seleccionar mejor variante para logo
-  // Dashboard header usa 'medium' (800px) para balancear calidad/performance
-  let logoUrl = logoImagen ? selectBestImageUrl(logoImagen, 'medium') : null;
+  // Subimos un nivel para mejorar nitidez en desktop y pantallas de alta densidad
+  const logoUrl = logoImagen ? selectBestImageUrl(logoImagen, 'xlarge') : null;
 
   return (
     <div className={styles.headerContainer}>

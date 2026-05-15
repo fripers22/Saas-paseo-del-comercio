@@ -1,23 +1,24 @@
 import { deleteStoreApiUseCase } from '../../../../src/features/store/application/use-cases/delete-store-api.use-case.js';
+import { deleteStoreSchema, storeIdParamSchema } from '../../../../lib/validation/schemas.js';
+import { validateRequest } from '../../../../lib/validation/validate-request.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'DELETE') {
     return res.status(405).json({ success: false, error: 'Metodo no permitido' });
   }
 
-  const storeId = Number.parseInt(req.query.id, 10);
-  const userId = req.body?.userId;
-
-  if (Number.isNaN(storeId) || storeId <= 0) {
-    return res.status(400).json({ success: false, error: 'ID de tienda requerido' });
+  const idValidation = validateRequest({ schema: storeIdParamSchema, data: req.query });
+  if (!idValidation.ok) {
+    return res.status(idValidation.status).json({ success: false, error: idValidation.error });
   }
 
-  if (!userId) {
-    return res.status(400).json({ success: false, error: 'ID de usuario requerido' });
+  const bodyValidation = validateRequest({ schema: deleteStoreSchema, data: req.body || {} });
+  if (!bodyValidation.ok) {
+    return res.status(bodyValidation.status).json({ success: false, error: bodyValidation.error });
   }
 
   try {
-    const result = await deleteStoreApiUseCase(storeId, userId);
+    const result = await deleteStoreApiUseCase(idValidation.data.id, bodyValidation.data.userId);
     return res.status(result.status).json(result.body);
   } catch (error) {
     console.error('[api/tiendas/[id]/delete] Error eliminando tienda', error);

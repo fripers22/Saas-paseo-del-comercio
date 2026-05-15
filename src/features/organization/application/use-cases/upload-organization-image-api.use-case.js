@@ -92,10 +92,6 @@ export async function uploadOrganizationImageApiUseCase(query = {}, req) {
       data: {
         id: uploadResult.createdImage.id,
         url_imagen: uploadResult.createdImage.url_imagen,
-        url_thumb: uploadResult.createdImage.url_thumb,
-        url_medium: uploadResult.createdImage.url_medium,
-        url_large: uploadResult.createdImage.url_large,
-        variantes: uploadResult.createdImage.variantes,
         tipo: uploadResult.createdImage.tipo_imagen,
         alt: uploadResult.createdImage.alt,
         organizacion_id: uploadResult.createdImage.organizacion_id,

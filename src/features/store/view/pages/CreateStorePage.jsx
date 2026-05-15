@@ -15,6 +15,7 @@ import { useStoreAuth } from '../../viewmodel/useStoreAuth';
 import { useStoreValidation } from '../../viewmodel/useStoreValidation';
 import { useStoreModals } from '../../viewmodel/useStoreModals';
 import { useStoreSubmission } from '../../viewmodel/useStoreSubmission';
+import { useLocationSearch } from '../../viewmodel/useLocationSearch';
 
 // Components
 import { ThemeToggleButton } from './components/ThemeToggleButton';
@@ -108,11 +109,14 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
     navigate
   });
 
+  const locationSearch = useLocationSearch();
+
   // Estados locales
   const [loading, setLoading] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [isDesktopTabs, setIsDesktopTabs] = useState(false);
   const [activeTab, setActiveTab] = useState(STORE_FORM_TABS[0].id);
+  const [showLocationCandidates, setShowLocationCandidates] = useState(false);
 
   const activeTabIndex = Math.max(
     0,
@@ -333,6 +337,13 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
             setAddressInput={setAddressInput}
             toggleLocation={toggleLocation}
             searchLocation={searchLocation}
+            locationCandidates={locationSearch.candidates}
+            isSearchingLocation={locationSearch.isSearching}
+            locationSearchError={locationSearch.error}
+            selectLocationCandidate={selectLocationCandidate}
+            clearLocationCandidates={locationSearch.clearCandidates}
+            showLocationCandidates={showLocationCandidates}
+            onToggleLocationCandidates={() => setShowLocationCandidates(prev => !prev)}
             fieldErrors={fieldErrors}
           />
         </div>
@@ -403,15 +414,46 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
     }));
   };
 
-  const searchLocation = () => {
-    if (!addressInput.trim()) {
+  const selectLocationCandidate = (candidate) => {
+    setStoreData(prev => ({
+      ...prev,
+      location: {
+        ...prev.location,
+        address: candidate.displayName || addressInput,
+        coordinates: {
+          lat: candidate.lat,
+          lon: candidate.lon,
+          label: candidate.displayName || addressInput
+        }
+      }
+    }));
+    if (candidate.displayName) {
+      setAddressInput(candidate.displayName);
+    }
+    locationSearch.clearCandidates();
+    setShowLocationCandidates(false);
+  };
+
+  const searchLocation = async () => {
+    const query = addressInput.trim();
+    if (!query) {
       submission.toast?.warning('Por favor ingresa una dirección para buscar', 5000);
       return;
     }
+
     setStoreData(prev => ({
       ...prev,
-      location: { ...prev.location, address: addressInput }
+      location: { ...prev.location, address: query, coordinates: null }
     }));
+
+    const results = await locationSearch.searchAddress(query);
+    if (results.length === 0) {
+      setShowLocationCandidates(false);
+      return;
+    }
+
+    selectLocationCandidate(results[0]);
+    setShowLocationCandidates(results.length > 1);
   };
 
   const handleSubmit = (e) => {
@@ -499,9 +541,9 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
   };
 
   const headerStyle = {
-    width: '100%',
+    width: isDesktopTabs ? 'calc(100% - 104px)' : '100%',
     maxWidth: isDesktopTabs ? '100%' : '100%',
-    margin: isDesktopTabs ? '0 auto 14px auto' : '0 0 14px 0'
+    margin: isDesktopTabs ? '0 0 14px 104px' : '0 0 14px 0'
   };
 
   const formStyle = {
@@ -643,7 +685,14 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
           <div className="create-store-header-controls">
             <button 
               className="create-store-back-btn"
-              onClick={() => window.history.back()} 
+              onClick={() => {
+                // Si no estamos en modo edición ni hay tienda inicial, ir al home en lugar de usar el historial
+                if (!isEditMode && !normalizedInitialData?.storeId) {
+                  navigate('/');
+                } else {
+                  window.history.back();
+                }
+              }} 
               aria-label="Volver"
             >
               ←
@@ -712,9 +761,9 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
               </aside>
 
               <div className="create-store-tabs-main" style={desktopTabsMainStyle}>
-                <div className="create-store-tabs-scrollarea">
-                  {renderTabPanels()}
-                </div>
+                  <div className="create-store-tabs-scrollarea">
+                    {renderTabPanels()}
+                  </div>
 
                 <div className="create-store-tabs-actions">
                   <button
@@ -726,7 +775,7 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
                     Cancelar
                   </button>
                   <button 
-                    type={isLastTab ? 'submit' : 'button'}
+                    type="button"
                     className="btn-primary create-store-tab-nav-btn"
                     disabled={isSubmitDisabled}
                     onClick={!isLastTab ? handleNextTab : undefined}

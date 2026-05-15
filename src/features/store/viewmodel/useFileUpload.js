@@ -25,7 +25,7 @@ export const useFileUpload = () => {
    * @param {File} file - Archivo a subir
    * @param {string} folder - Carpeta destino
    * @param {string} tipoImagen - Tipo de imagen (logo, producto, banner, etc.)
-   * @returns {Object} Resultado con URL y variantes (url_thumb, url_medium, url_large)
+   * @returns {Object} Resultado con url_imagen (original en R2)
    */
   const uploadToStorage = async (file, folder = 'tiendas', tipoImagen = 'default') => {
     const formData = new FormData();
@@ -51,13 +51,10 @@ export const useFileUpload = () => {
         throw new Error(result.error || 'Error al subir imagen');
       }
 
-      // 🆕 Retornar objeto completo con variantes
+      // Retornar objeto con url_imagen
       return {
         url: result.url,
-        url_thumb: result.url_thumb || null,
-        url_medium: result.url_medium || null,
-        url_large: result.url_large || null,
-        variants: result.variants || null,
+        url_imagen: result.url_imagen || result.url,
         processed: result.processed || false
       };
     } catch (error) {

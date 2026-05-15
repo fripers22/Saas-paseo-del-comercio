@@ -25,6 +25,7 @@ export async function updateProductUseCase(productId, productPayload, options = 
       throw new Error('Nombre del producto requerido');
     }
 
+  try {
     const response = await fetch(`/api/products/${productId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },

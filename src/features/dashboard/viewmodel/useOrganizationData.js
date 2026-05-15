@@ -60,10 +60,7 @@ export const useOrganizationData = (organizationProp, dbUser) => {
         
         if (logo) {
           console.log('✅ [useOrganizationData] Logo encontrado:', {
-            url_imagen: logo.url_imagen,
-            url_thumb: logo.url_thumb,
-            url_medium: logo.url_medium,
-            url_large: logo.url_large
+            url_imagen: logo.url_imagen
           });
           setLogoData(logo);
         } else {
@@ -144,10 +141,7 @@ export const useOrganizationData = (organizationProp, dbUser) => {
       orgName: organizationProp?.name,
       tieneLogoData: !!organizationProp?.logoData,
       logoDataPreview: organizationProp?.logoData ? {
-        url_imagen: organizationProp.logoData.url_imagen,
-        url_thumb: organizationProp.logoData.url_thumb,
-        url_medium: organizationProp.logoData.url_medium,
-        url_large: organizationProp.logoData.url_large
+        url_imagen: organizationProp.logoData.url_imagen
       } : null,
       tieneLogoImage: !!organizationProp?.logoImage
     });
@@ -221,7 +215,7 @@ export const useOrganizationData = (organizationProp, dbUser) => {
 
     // Filtrar por estado
     if (filterStatus && filterStatus !== 'all') {
-      filtered = filtered.filter((member) => member.status === filterStatus);
+      filtered = filtered.filter((member) => member.estado === filterStatus);
     }
 
     return filtered;

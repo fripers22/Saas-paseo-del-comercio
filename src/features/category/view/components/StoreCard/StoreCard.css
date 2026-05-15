@@ -48,6 +48,9 @@
   max-height: 80%;
   object-fit: contain;
   transition: transform 0.3s ease;
+  /* Forzar máxima calidad de interpolación para logos */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
 }
 
 .store-card:hover .store-logo-img,

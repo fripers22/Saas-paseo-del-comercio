@@ -64,7 +64,12 @@ export async function getPlazoletasApiUseCase(method, query = {}) {
         },
       },
     };
-  } catch {
+  } catch (error) {
+    // Log detallado para depuración
+    console.error('❌ [API] Error en getPlazoletasApiUseCase:', error);
+    if (error instanceof Error) {
+      return fail(500, 'GET_PLAZOLETAS_ERROR', `Error interno del servidor: ${error.message}`);
+    }
     return fail(500, 'GET_PLAZOLETAS_ERROR', 'Error interno del servidor');
   }
 }

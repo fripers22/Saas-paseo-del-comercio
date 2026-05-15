@@ -435,7 +435,7 @@ const CreateOrganizationModal = ({ isOpen, onClose, onSuccess }) => {
       // Subir logo si hay
       if (formData.logo && logoPreview) {
         try {
-          const logoResult = await uploadOrganizationLogoUseCase(newOrg.id, logoPreview, `Logo de ${formData.nombre}`);
+          const logoResult = await uploadOrganizationLogoUseCase(newOrg.id, formData.logo, `Logo de ${formData.nombre}`);
           touchImageUrlsFromData(logoResult, logoPreview);
         } catch (logoError) {
           // No lanzar el error para que la organización se cree de todos modos

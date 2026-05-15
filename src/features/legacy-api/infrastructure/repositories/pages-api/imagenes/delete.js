@@ -39,7 +39,7 @@ export default async function handler(req, res) {
       return res.status(400).json({
         success: false,
         error: 'Se requiere "url" o "key" en el body',
-        message: 'Debes proporcionar la URL completa o el key del archivo'
+        message: 'Debes proporcionar el identificador del archivo'
       });
     }
 
@@ -78,7 +78,7 @@ export default async function handler(req, res) {
       // Error en la eliminación
       return res.status(500).json({
         success: false,
-        error: result.error || 'Error al eliminar imagen',
+        error: 'Error al eliminar imagen',
         message: 'No fue posible eliminar la imagen'
       });
     }
@@ -88,9 +88,8 @@ export default async function handler(req, res) {
     
     return res.status(500).json({
       success: false,
-      error: error.message || 'Error al eliminar imagen',
-      message: 'Ocurrió un error inesperado al procesar la eliminación',
-      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      error: 'Error al eliminar imagen',
+      message: 'Ocurrió un error inesperado al procesar la eliminación'
     });
   }
 }

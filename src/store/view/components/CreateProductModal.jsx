@@ -1,24 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef, useCallback } from 'react';
-import Select from 'react-select';
-import { IconTag } from '@tabler/icons-react';
-import { useTheme } from '../../../shared/context/ThemeContext';
-import { useProductForm } from '../../../features/store/viewmodel/useProductForm';
-import { TagCreator } from '../../../features/store/view/pages/components/TagCreator';
-import SecurityModal from '../../../features/store/view/pages/components/modals/SecurityModal';
-import SuccessModal from '../../../features/store/view/pages/components/modals/SuccessModal';
-import ClearFormModal from '../../../features/store/view/pages/components/modals/ClearFormModal';
-import ErrorModal from '../../../features/store/view/pages/components/modals/ErrorModal';
-import { toProxyUrl } from '../../../shared/utils/imageProxy';
-import {
-  productCategories,
-  productStatusOptions,
-  labels,
-  placeholders,
-  productConfig,
-  helpTexts
-  } from '../../../shared/data/CreateProduct/productData';
+import { CreateProductModalContainer } from './createProductModal/CreateProductModalContainer';
 
 export function CreateProductModal({ isOpen, onClose, onProductCreated, editMode = false, initialProduct = null }) {
   const { isDark } = useTheme();

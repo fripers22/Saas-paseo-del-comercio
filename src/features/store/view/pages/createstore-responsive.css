@@ -16,8 +16,8 @@
 
   /* Header */
   .create-store-header {
-    width: 100% !important;
-    margin-bottom: 20px !important;
+    width: calc(100% - 104px) !important;
+    margin: 0 0 20px 104px !important;
   }
 
   /* Formulario - ANCHO LIMITADO */

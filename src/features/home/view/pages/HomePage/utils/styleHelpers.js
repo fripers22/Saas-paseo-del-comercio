@@ -12,7 +12,7 @@ export const getContainerStyle = (isDark) => ({
   height: "100vh",
   position: "relative",
   overflow: "visible",
-  backgroundColor: isDark ? "#0a0a0a" : "#f5f5f5",
+  backgroundColor: "transparent", // BackgroundImage maneja el fondo ahora
   display: "flex",
   flexDirection: "column",
   left: 0,

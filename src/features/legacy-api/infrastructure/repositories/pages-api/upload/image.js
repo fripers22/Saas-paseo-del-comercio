@@ -5,6 +5,7 @@
 
 import { IncomingForm } from 'formidable';
 import fs from 'fs';
+import { applyRateLimit, rateLimitConfigs } from '@/lib/security/rate-limit.js';
 
 // Importar servicio de imágenes (instancia singleton)
 import ImageStorageService from '@/lib/storage/ImageStorageService.js';
@@ -54,6 +55,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método no permitido' });
   }
 
+  const limit = applyRateLimit(req, res, rateLimitConfigs.upload);
+  if (!limit.ok) {
+    return;
+  }
+
   try {
     // Parsear formulario
     const { fields, files } = await parseForm(req);
@@ -92,8 +98,8 @@ export default async function handler(req, res) {
       size: fileBuffer.length
     };
     
-    // 🆕 Subir con variantes (thumb, medium, large)
-    const result = await ImageStorageService.uploadImageWithVariants(fileObject, folder, {
+    // 🆕 Subir sin variantes (transform on-demand en Cloudflare)
+    const result = await ImageStorageService.uploadImage(fileObject, folder, {
       fileName: file.originalFilename || file.newFilename,
       mimeType: file.mimetype,
       tipoImagen: String(tipoImagen || 'principal').toLowerCase()
@@ -115,12 +121,7 @@ export default async function handler(req, res) {
       key: result.key,
       fileName: result.fileName,
       size: result.size,
-      // 🆕 Agregar URLs de variantes generadas
       processed: result.processed || false,
-      variants: result.variants || null,
-      url_thumb: result.variants?.thumb?.url || null,
-      url_medium: result.variants?.medium?.url || null,
-      url_large: result.variants?.large?.url || null,
       stats: result.stats || null
     });
 
@@ -128,7 +129,7 @@ export default async function handler(req, res) {
     console.error('❌ Error al subir imagen:', error);
     return res.status(500).json({
       success: false,
-      error: error.message
+      error: 'Error interno del servidor'
     });
   }
 }

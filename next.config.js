@@ -34,6 +34,47 @@ const alternateHost = (() => {
   return `www.${canonicalHost}`;
 })();
 
+const cspConnectSources = [
+  "'self'",
+  'https://*.clerk.accounts.dev',
+  'https://clerk.com',
+  'https://*.supabase.co',
+  'wss://*.supabase.co',
+  'https://images.paseodelcomercio.com',
+  'https://pub-5ac18bb135b54199bf43e5a95bdaf10f.r2.dev',
+  ...(r2PublicHost ? [`https://${r2PublicHost}`] : []),
+  'https://checkout.epayco.co',
+  'https://api.clerk.com',
+  'https://nominatim.openstreetmap.org'
+];
+
+const getContentSecurityPolicy = () => {
+  const isDev = process.env.NODE_ENV !== 'production';
+  const scriptSrcDirective = isDev
+    ? "'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://clerk.com"
+    : "'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.com";
+
+  return [
+    "default-src 'self'",
+    `script-src ${scriptSrcDirective}`,
+    "script-src-attr 'none'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "style-src-attr 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' data: https:",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    `connect-src ${cspConnectSources.join(' ')}`,
+    "frame-src 'self' https://checkout.epayco.co https://*.clerk.accounts.dev https://maps.google.com https://www.google.com https://www.openstreetmap.org",
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+    'upgrade-insecure-requests'
+  ].join('; ');
+};
+
 const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
@@ -44,6 +85,8 @@ const nextConfig = {
     webpackBuildWorker: true,
     // Otras configuraciones
     optimizeCss: false,
+    // Habilita MCP integrado de Next.js para herramientas compatibles
+    mcpServer: true,
     // Turbopack está activo por defecto en Next.js 16, lo deshabilitamos
   },
 
@@ -66,6 +109,12 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "pub-5ac18bb135b54199bf43e5a95bdaf10f.r2.dev",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "images.paseodelcomercio.com",
         port: "",
         pathname: "/**",
       },
@@ -129,8 +178,45 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Videos de introduccion: cache larga en disco del navegador.
+        // Las URLs incluyen ?v=N (ver introConfig.js INTRO_ASSETS_VERSION).
+        // Cuando se cambia el video, se sube N y el navegador descarga el nuevo.
+        // Con URL versionada, immutable es seguro: URLs distintas = archivos distintos.
+        source: "/assets/intro/videos/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        // Posters e imagenes de fallback de la intro: cache moderada.
+        source: "/assets/intro/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        // Fondos del home: cache larga (URLs versionadas con ?v=1)
+        source: "/assets/ImagesBackgroundHome/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         source: "/:path*",
         headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: getContentSecurityPolicy(),
+          },
           {
             key: "X-DNS-Prefetch-Control",
             value: "on",

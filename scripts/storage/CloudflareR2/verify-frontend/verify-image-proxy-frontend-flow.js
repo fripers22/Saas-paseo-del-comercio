@@ -6,9 +6,33 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const projectRoot = path.resolve(__dirname, '../../..');
+const projectRoot = resolveProjectRoot();
 
 const checks = [];
+const residualToProxyUsages = [];
+
+const TARGET_VIEW_DIRS = [
+  'src/features/home',
+  'src/features/filtro',
+  'src/features/category',
+  'src/features/organization',
+  'src/features/dashboard',
+  'src/features/plazoletas',
+];
+
+function resolveProjectRoot() {
+  const fromScript = path.resolve(__dirname, '../../../..');
+  if (fs.existsSync(path.join(fromScript, 'package.json'))) {
+    return fromScript;
+  }
+
+  const fromCwd = process.cwd();
+  if (fs.existsSync(path.join(fromCwd, 'package.json'))) {
+    return fromCwd;
+  }
+
+  throw new Error('No se pudo resolver la raiz del proyecto (package.json no encontrado)');
+}
 
 function read(relPath) {
   const absPath = path.join(projectRoot, relPath);
@@ -27,29 +51,55 @@ function section(title) {
 }
 
 async function verifyHelperRuntime() {
-  section('1. HELPER FRONTEND toProxyUrl()');
+  section('1. HELPERS FRONTEND (buildImageUrl + toProxyUrl)');
 
-  const helperPath = path.join(projectRoot, 'src/shared/utils/imageProxy.js');
-  const module = await import(`file://${helperPath}`);
+  const transformPath = path.join(projectRoot, 'src/shared/utils/imageTransform.js');
+  const proxyPath = path.join(projectRoot, 'src/shared/utils/imageProxy.js');
 
-  const r2Url = 'https://demo.r2.dev/productos/test.jpg';
+  const transformModule = await import(`file://${transformPath}`);
+  const proxyModule = await import(`file://${proxyPath}`);
+
+  const r2Url = 'https://pub-5ac18bb135b54199bf43e5a95bdaf10f.r2.dev/productos/test.jpg';
+  const imgUrl = 'https://img.paseodelcomercio.com/productos/test.jpg';
   const legacyLikeUrl = `https://usc1.${['con', 'tabo'].join('')}storage.com/paseocomercio/productos/test.jpg`;
   const localUrl = '/assets/categories/moda.png';
 
-  const r2Proxied = module.toProxyUrl(r2Url);
-  const legacyProxied = module.toProxyUrl(legacyLikeUrl);
-  const localProxied = module.toProxyUrl(localUrl);
+  const transformedFromR2 = transformModule.buildImageUrl(r2Url, 'medium');
+  const transformedFromImg = transformModule.buildImageUrl(imgUrl, 'medium');
+  const transformedLegacy = transformModule.buildImageUrl(legacyLikeUrl, 'medium');
+
+  const r2Proxied = proxyModule.toProxyUrl(r2Url);
+  const legacyProxied = proxyModule.toProxyUrl(legacyLikeUrl);
+  const localProxied = proxyModule.toProxyUrl(localUrl);
 
   record(
-    'R2 URL se convierte a /api/images/proxy',
-    typeof r2Proxied === 'string' && r2Proxied.startsWith('/api/images/proxy?url='),
-    r2Proxied
+    'buildImageUrl transforma host img.paseodelcomercio.com',
+    typeof transformedFromImg === 'string' && transformedFromImg.startsWith('https://images.paseodelcomercio.com/'),
+    transformedFromImg
   );
 
   record(
-    'URL tipo legacy storage.com se convierte a /api/images/proxy',
+    'buildImageUrl transforma host R2 publico',
+    typeof transformedFromR2 === 'string' && transformedFromR2.startsWith('https://images.paseodelcomercio.com/'),
+    transformedFromR2
+  );
+
+  record(
+    'buildImageUrl conserva URL legacy sin transform (fallback de compatibilidad)',
+    transformedLegacy === legacyLikeUrl,
+    transformedLegacy
+  );
+
+  record(
+    'toProxyUrl convierte URL tipo legacy a /api/images/proxy',
     typeof legacyProxied === 'string' && legacyProxied.startsWith('/api/images/proxy?url='),
     legacyProxied
+  );
+
+  record(
+    'toProxyUrl para URL R2 publica mantiene comportamiento valido (directo o proxy)',
+    typeof r2Proxied === 'string' && (r2Proxied.startsWith('http') || r2Proxied.startsWith('/api/images/proxy?url=')),
+    r2Proxied
   );
 
   record(
@@ -84,22 +134,71 @@ function verifyProxyApiContract() {
 }
 
 function verifyFrontendUsage() {
-  section('3. USO EN FRONTEND (render)');
+  section('3. USO EN FRONTEND (render actual)');
 
   const optimizedImage = read('components/OptimizedImage.jsx');
-  const plazoletaPage = read('src/features/administracionBD/view/pages/AgregarPlazoletaPage.jsx');
+  const productsSlider = read('src/features/category/view/components/ProductsSlider/ProductsSlider.jsx');
 
   record(
-    'selectBestImageUrl aplica toProxyUrl',
-    optimizedImage.includes('const result = toProxyUrl(imageData);') &&
-      optimizedImage.includes('const finalUrl = toProxyUrl(imageData[prop]);'),
+    'OptimizedImage importa buildImageUrl',
+    optimizedImage.includes("import { buildImageUrl, buildImageSrcSet } from '@/shared/utils/imageTransform';"),
     'components/OptimizedImage.jsx'
   );
 
   record(
-    'AgregarPlazoleta usa selectBestImageUrl para previews/listado',
-    plazoletaPage.includes('selectBestImageUrl') && plazoletaPage.includes('getPreviewUrl('),
-    'src/features/administracionBD/view/pages/AgregarPlazoletaPage.jsx'
+    'selectBestImageUrl delega a buildImageUrl',
+    optimizedImage.includes('return buildImageUrl(imageData, preferredSize);'),
+    'components/OptimizedImage.jsx'
+  );
+
+  record(
+    'ProductsSlider usa buildImageUrl (migrado en Sprint 3)',
+    productsSlider.includes('buildImageUrl(product.image, \'medium\')'),
+    'src/features/category/view/components/ProductsSlider/ProductsSlider.jsx'
+  );
+}
+
+function walkFiles(dirPath, collector = []) {
+  if (!fs.existsSync(dirPath)) return collector;
+
+  const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+  for (const entry of entries) {
+    const absPath = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      walkFiles(absPath, collector);
+      continue;
+    }
+
+    if (!entry.isFile()) continue;
+    if (!/\.(js|jsx)$/.test(entry.name)) continue;
+    collector.push(absPath);
+  }
+
+  return collector;
+}
+
+function verifyTargetViewsResidualProxyUsage() {
+  section('4. BARRIDO DE VISTAS OBJETIVO (residuales toProxyUrl)');
+
+  for (const relDir of TARGET_VIEW_DIRS) {
+    const absDir = path.join(projectRoot, relDir);
+    const files = walkFiles(absDir, []);
+
+    for (const filePath of files) {
+      const content = fs.readFileSync(filePath, 'utf8');
+      if (!content.includes('toProxyUrl')) continue;
+
+      const relPath = path.relative(projectRoot, filePath).replace(/\\/g, '/');
+      const lines = content.split(/\r?\n/);
+      const firstLine = lines.findIndex((line) => line.includes('toProxyUrl')) + 1;
+      residualToProxyUsages.push(`${relPath}:${firstLine}`);
+    }
+  }
+
+  record(
+    'No quedan usos de toProxyUrl en vistas objetivo',
+    residualToProxyUsages.length === 0,
+    residualToProxyUsages.length === 0 ? 'Sin residuales' : `${residualToProxyUsages.length} archivo(s) con residual`
   );
 }
 
@@ -119,12 +218,17 @@ function printSummary() {
   console.log(`Pasadas: ${passed}`);
   console.log(`Fallidas: ${failed}`);
 
+  if (residualToProxyUsages.length > 0) {
+    console.log('\n▶ RESIDUALES toProxyUrl (vistas objetivo)');
+    residualToProxyUsages.forEach((item) => console.log(`- ${item}`));
+  }
+
   if (failed > 0) {
-    console.error('\n❌ Flujo proxy frontend NO validado completamente');
+    console.error('\n❌ Flujo frontend NO validado completamente para la migracion a transform');
     process.exit(1);
   }
 
-  console.log('\n✅ Flujo proxy frontend validado (helper -> API proxy -> capa storage)');
+  console.log('\n✅ Flujo frontend validado para helpers y vistas objetivo');
 }
 
 async function main() {
@@ -136,6 +240,7 @@ async function main() {
   await verifyHelperRuntime();
   verifyProxyApiContract();
   verifyFrontendUsage();
+  verifyTargetViewsResidualProxyUsage();
   printSummary();
 }
 

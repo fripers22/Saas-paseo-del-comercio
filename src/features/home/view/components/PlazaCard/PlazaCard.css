@@ -77,9 +77,11 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  /* Mobile: opacidad media */
-  filter: opacity(0.85);
+  /* Mobile: Sin filtro de opacidad para preservar nitidez en GIFs */
   transition: all 0.3s ease;
+  /* Alta calidad de interpolación para GIFs y otras imágenes */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
 }
 
 .plaza-card-text {
@@ -133,7 +135,6 @@
 }
 
 .plaza-card-active .plaza-card-image {
-  filter: opacity(1);
   /* Mobile: sin transform para mejor performance */
   transform: none;
 }
@@ -304,8 +305,7 @@
   }
 
   .plaza-card-image {
-    /* Desktop: opacidad más baja para destacar hover */
-    filter: opacity(0.8);
+    /* Desktop: preservar nitidez completa para GIFs y otras imágenes */
   }
 
   .plaza-card-subtitle {
@@ -331,7 +331,6 @@
   }
 
   .plaza-card-active .plaza-card-image {
-    filter: opacity(1);
     transform: scale(1.05);
   }
 
@@ -342,7 +341,6 @@
   }
 
   .plaza-card:hover .plaza-card-image {
-    filter: opacity(0.95);
     transform: scale(1.02);
   }
 

@@ -13,7 +13,6 @@
  */
 
 import redesSocialesService from '@/backend/supabase/services/redes-sociales.service.js';
-import { invalidateImages } from '@/backend/cache/imageStorageCache.js';
 
 function isHttpUrl(value) {
   return typeof value === 'string' && /^https?:\/\//i.test(value.trim());
@@ -73,26 +72,8 @@ export default async function handler(req, res) {
       updates
     );
 
-    if (urlIcono !== undefined) {
-      const urlsToInvalidate = [];
-      if (isHttpUrl(urlIcono) && urlIcono !== urlIconoAnterior) {
-        urlsToInvalidate.push(urlIcono);
-      }
-      if (isHttpUrl(urlIconoAnterior) && urlIconoAnterior !== urlIcono) {
-        urlsToInvalidate.push(urlIconoAnterior);
-      }
-
-      if (urlsToInvalidate.length > 0) {
-        try {
-          invalidateImages(urlsToInvalidate);
-        } catch (cacheError) {
-          console.warn('[REDES UPDATE] Advertencia invalidando cache de imagen:', cacheError.message);
-        }
-      }
-    }
-
     // Respuesta exitosa
-    // 🔄 Notificar al cliente que debe invalidar caché (opcional)
+    // Notificar al cliente que debe invalidar caché (opcional)
     res.setHeader('X-Invalidate-Cache', 'redes');
     
     return res.status(200).json({
@@ -107,8 +88,7 @@ export default async function handler(req, res) {
     return res.status(500).json({
       success: false,
       error: error.message || 'Error al actualizar red social',
-      message: 'No fue posible actualizar la red social en la base de datos',
-      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      message: 'No fue posible actualizar la red social en la base de datos'
     });
   }
 }

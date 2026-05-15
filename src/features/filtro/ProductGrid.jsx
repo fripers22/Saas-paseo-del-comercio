@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { toProxyUrl } from '@/shared/utils/imageProxy';
 import { selectBestImageUrl } from '@/components/OptimizedImage';
 
 export default function ProductGrid({ productos, isDark, cargando, error, onProductClick }) {
@@ -177,7 +176,7 @@ export default function ProductGrid({ productos, isDark, cargando, error, onProd
         >
           {producto.imagen ? (
             <img
-              src={selectBestImageUrl(producto.imagen, 'medium')}
+              src={selectBestImageUrl(producto.imagen, 'card')}
               alt={producto.nombre}
               style={{
                 position: 'absolute',

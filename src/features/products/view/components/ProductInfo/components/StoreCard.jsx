@@ -100,7 +100,7 @@ export function StoreCard({
             {/* Logo de la Tienda */}
             {storeLogo ? (
               <img 
-                src={selectBestImageUrl(storeLogo, 'thumb')}
+                src={selectBestImageUrl(storeLogo, 'icon')}
                 alt={storeName}
                 style={{
                   width: '100%',

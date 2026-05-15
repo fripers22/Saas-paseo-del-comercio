@@ -3,8 +3,10 @@
  */
 
 import { getAuth } from '@clerk/nextjs/server';
+import { ensureDebugAccess } from '@/backend/middleware/debug-guard.js';
 
 export default async function handler(req, res) {
+  if (!ensureDebugAccess(req, res)) return;
   try {
     const { userId: clerkId } = getAuth(req);
     
@@ -88,10 +90,10 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error:', error.message);
+    console.error('❌ Error:', error);
     return res.status(500).json({
       success: false,
-      error: error.message
+      error: 'Error interno del servidor'
     });
   }
 }

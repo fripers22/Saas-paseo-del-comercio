@@ -7,7 +7,7 @@
  * con correcciones para móvil y compatibilidad de imágenes
  */
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { useNavigate } from "../../../../lib/navigation";
 import Header from "../../../../shared/components/Header";
 import { useFlexibleTheme } from "../../../../shared/context/useFlexibleTheme";
@@ -28,16 +28,18 @@ import { EXIT_DURATION, ELEVATOR_DURATION } from "./HomePage/constants";
 import {
   mapOrganizationData,
   getContainerStyle,
-  getBackgroundStyle,
   getContentStyle,
 } from "./HomePage/utils";
+import { usePlazaImagePreloader } from "../hooks/usePlazaImagePreloader";
+import { useDynamicPlazaBuffer } from "../hooks/useDynamicPlazaBuffer";
 import MobileElevatorOverlay from "../components/ElevatorSystem/MobileElevatorOverlay";
 import DesktopElevatorIndicator from "../components/ElevatorSystem/DesktopElevatorIndicator";
 import MobileFloorButtons from "../components/FloorNavigation/MobileFloorButtons";
 import FloorNavigationBar from "../components/FloorNavigation/FloorNavigationBar";
 import ColombiaBadge from "../components/Badges/ColombiaBadge";
+import BackgroundImage from "../components/BackgroundImage";
 
-const HomePage = () => {
+const HomePage = ({ showIntro = true, onIntroComplete }) => {
   const navigate = useNavigate();
   const { isDark } = useFlexibleTheme();
   const { user, isLoaded: isUserLoaded } = useUser();
@@ -56,7 +58,6 @@ const HomePage = () => {
     is390x844,
     is360x740,
     is412x915,
-    backgroundImage,
   } = useResponsiveDetection();
 
   const {
@@ -79,17 +80,6 @@ const HomePage = () => {
   // Usar hooks para viewport y header sync
   useViewportMeta();
   useHeaderHeightSync();
-  const [showIntro, setShowIntro] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    return sessionStorage.getItem('intro_completed') !== 'true';
-  }); // Vista de introducción (solo la primera vez por sesión)
-
-  const handleIntroComplete = () => {
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('intro_completed', 'true');
-    }
-    setShowIntro(false);
-  };
 
   // ✅ Usar context para cargar plazoletas
   const {
@@ -149,12 +139,16 @@ const HomePage = () => {
     }
   }, [hasLoaded, refetch]);
 
-  // Precargar imagen de fondo
-  useEffect(() => {
-    if (!backgroundImage) return;
-    const img = new Image();
-    img.src = backgroundImage;
-  }, [backgroundImage]);
+  // ✅ Precarga inteligente de imágenes de plazoletas
+  const { preloadImages } = usePlazaImagePreloader(plazoletas, isMobile);
+  
+  // ✅ Buffer dinámico: precarga columnas laterales al navegar
+  useDynamicPlazaBuffer(
+    plazoletas,
+    pisoActual, // columna actual del carrusel
+    isMobile,
+    preloadImages
+  );
 
   // Preparar datos de plazas con handlers usando datos del context
   const plazasWithHandlers = mapCategoriesToPlazas(plazoletas, navigate);
@@ -168,14 +162,13 @@ const HomePage = () => {
 
   // Estilos dinámicos usando helpers
   const containerStyle = getContainerStyle(isDark);
-  const backgroundStyle = getBackgroundStyle(isDark, backgroundImage);
   const contentStyle = getContentStyle(isMobile);
 
   return (
     <div style={containerStyle} className="hero-fullscreen home-page">
       {/* Vista de introducción - Aparece siempre al cargar */}
       {showIntro && (
-        <IntroductionView onComplete={handleIntroComplete} />
+        <IntroductionView onComplete={onIntroComplete} />
       )}
 
       {/* Modal de bienvenida - Solo aparece después de cerrar la intro */}
@@ -184,8 +177,8 @@ const HomePage = () => {
       {/* Header global sincronizado con ThemeContext */}
       <Header />
 
-      {/* Imagen de fondo o gradiente */}
-      <div style={backgroundStyle} aria-hidden="true" />
+      {/* Imagen de fondo optimizada con <picture> (precargada en intro) */}
+      <BackgroundImage isMobile={isMobile} isDark={isDark} />
 
       {/* Vista de transicion con fondo difuminado (solo movil) */}
       {isMobile && (

@@ -1,0 +1,55 @@
+{
+  "date": "2026-04-25T23:38:23.046Z",
+  "baseUrl": "http://localhost:3000",
+  "summary": {
+    "total": 4,
+    "passed": 3,
+    "warned": 0,
+    "failed": 1
+  },
+  "results": [
+    {
+      "profile": "sprint6-ultra",
+      "label": "Sprint6-Ultra (red rápida → tier ultra)",
+      "status": "PASS",
+      "tier": "ultra",
+      "errorMessage": null,
+      "durationMs": 1435,
+      "notes": []
+    },
+    {
+      "profile": "sprint6-high",
+      "label": "Sprint6-High (ultra falla → tier high)",
+      "status": "PASS",
+      "tier": "high",
+      "errorMessage": null,
+      "durationMs": 1024,
+      "notes": []
+    },
+    {
+      "profile": "sprint6-low",
+      "label": "Sprint6-Low (ultra+high fallan → tier low)",
+      "status": "TIMEOUT",
+      "tier": null,
+      "errorMessage": "page.waitForFunction: Timeout 15000ms exceeded.",
+      "durationMs": 16627,
+      "notes": [
+        "El hook no escribió el tier lock en el tiempo límite"
+      ]
+    },
+    {
+      "profile": "sprint6-image-fallback",
+      "label": "Sprint6-Image-Fallback (todos fallan → tier images)",
+      "status": "PASS",
+      "tier": "images",
+      "errorMessage": null,
+      "durationMs": 887,
+      "notes": []
+    }
+  ],
+  "mcp": {
+    "available": false,
+    "errors": null,
+    "logs": null
+  }
+}

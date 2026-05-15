@@ -14,7 +14,6 @@
  */
 
 import redesSocialesService from '@/backend/supabase/services/redes-sociales.service.js';
-import { invalidateImages } from '@/backend/cache/imageStorageCache.js';
 
 function isHttpUrl(value) {
   return typeof value === 'string' && /^https?:\/\//i.test(value.trim());
@@ -54,14 +53,6 @@ export default async function handler(req, res) {
       urlIcono: urlIcono || ''
     });
 
-    if (isHttpUrl(urlIcono)) {
-      try {
-        invalidateImages([urlIcono]);
-      } catch (cacheError) {
-        console.warn('[REDES CREATE] Advertencia invalidando cache de imagen:', cacheError.message);
-      }
-    }
-
     // Respuesta exitosa
     // 🔄 Notificar al cliente que debe invalidar caché (opcional)
     res.setHeader('X-Invalidate-Cache', 'redes');
@@ -78,8 +69,7 @@ export default async function handler(req, res) {
     return res.status(500).json({
       success: false,
       error: error.message || 'Error al crear red social',
-      message: 'No fue posible crear la red social en la base de datos',
-      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      message: 'No fue posible crear la red social en la base de datos'
     });
   }
 }

@@ -21,6 +21,7 @@ export async function createProductUseCase(productPayload, options = {}) {
       throw new Error('Nombre del producto requerido');
     }
 
+  try {
     const response = await fetch('/api/products/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
