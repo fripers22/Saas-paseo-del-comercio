@@ -576,28 +576,30 @@
 }
 
 @media (max-width: 768px) {
-    .info-panel:not(.mobile-inline) {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 320px;
-        max-width: calc(100vw - 32px);
-        max-height: calc(100vh - 120px);
-        overflow-y: auto;
-        z-index: 10020;
+    .info-panel.mobile-centered {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        transform: translate(-50%, -50%) !important;
+        width: 360px !important;
+        max-width: calc(100vw - 24px) !important;
+        max-height: calc(100vh - 120px) !important;
+        overflow-y: auto !important;
+        z-index: 10020 !important;
+        margin: 0 !important;
+        border-radius: 18px !important;
+        padding: 20px 22px !important;
     }
 
-    .create-product-modal-content .info-panel.mobile-inline {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 320px;
-        max-width: calc(100vw - 32px);
-        max-height: calc(100vh - 120px);
-        overflow-y: auto;
-        margin: 0;
+    .info-panel.mobile-centered .info-panel-header h4 {
+        font-size: 18px !important;
+    }
+
+    .info-panel.mobile-centered .info-panel-text {
+        font-size: 14px !important;
+        line-height: 1.6 !important;
     }
 }
 
