@@ -369,11 +369,15 @@ export function CreateProductModal({
     if (!showGuides || !activeHint || !fieldGuides[activeHint]) return null;
     const guide = fieldGuides[activeHint];
     const panelTitle = fieldGuideTitles[activeHint] || "Información del campo";
+
+    // En móvil: panel centrado. En desktop con posición: al lado del botón.
+    const isMobilePositioned = isMobileGuides && !infoPanelPosition;
+
     return (
       <aside
-        className={`info-panel ${isInlineMobile ? "mobile-inline" : ""} ${infoPanelPosition && !isInlineMobile ? "positioned-panel" : ""}`}
+        className={`info-panel ${isInlineMobile ? "mobile-inline" : ""} ${isMobilePositioned ? "mobile-centered" : ""} ${infoPanelPosition && !isMobileGuides ? "positioned-panel" : ""}`}
         style={
-          infoPanelPosition && !isInlineMobile
+          infoPanelPosition && !isMobileGuides
             ? {
                 position: "fixed",
                 top: `${infoPanelPosition.top}px`,

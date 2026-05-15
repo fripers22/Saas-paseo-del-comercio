@@ -38,11 +38,19 @@ export default function HomeClient() {
     isDark,
   } = useEquipoMarketing();
   const [showHookModal, setShowHookModal] = useState(false);
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(() => {
+    // No mostrar intro si ya se completó en esta sesión
+    if (typeof window !== "undefined") {
+      return !sessionStorage.getItem("introCompleted");
+    }
+    return true;
+  });
   const whatsappUrl = getWhatsAppUrl();
 
   const handleIntroComplete = () => {
     setShowIntro(false);
+    // Marcar intro como completada para esta sesión
+    sessionStorage.setItem("introCompleted", "true");
   };
 
   return (
