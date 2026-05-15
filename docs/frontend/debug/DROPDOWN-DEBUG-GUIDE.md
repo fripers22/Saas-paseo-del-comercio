@@ -10,6 +10,7 @@ Creé 3 archivos de debugging riguroso para descubrir exactamente dónde está e
 
 ## ⚡ USO RÁPIDO:
 
+
 ### Opción 1: En la Consola del Navegador (más fácil)
 
 1. Abre DevTools en 375x667px: `F12`

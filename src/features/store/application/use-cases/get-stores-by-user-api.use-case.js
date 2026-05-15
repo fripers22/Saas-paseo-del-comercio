@@ -1,7 +1,7 @@
 import {
+  getUserByAuthIdentity,
   getStoresByOwnerId
 } from '../../infrastructure/repositories/store-read-api.repository.js';
-import { resolveUserIdentityUseCase } from '../../../auth/application/use-cases/resolve-user-identity.use-case.js';
 
 const EMPTY_STORES_RESPONSE = {
   success: true,
@@ -11,9 +11,7 @@ const EMPTY_STORES_RESPONSE = {
 };
 
 export async function getStoresByUserApiUseCase(payload = {}) {
-  const userRecord = payload.resolvedUserId
-    ? { id: payload.resolvedUserId }
-    : (await resolveUserIdentityUseCase(payload)).user;
+  const userRecord = await getUserByAuthIdentity(payload);
 
   if (!userRecord || !userRecord.id) {
     return EMPTY_STORES_RESPONSE;
