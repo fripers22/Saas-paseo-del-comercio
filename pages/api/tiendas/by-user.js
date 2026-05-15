@@ -1,9 +1,6 @@
 import { getStoresByUserApiUseCase } from '../../../src/features/store/application/use-cases/get-stores-by-user-api.use-case.js';
 import { resolveUserIdentityUseCase } from '../../../src/features/auth/application/use-cases/resolve-user-identity.use-case.js';
 import { getAuth } from '@clerk/nextjs/server';
-import logger from '../../../lib/logger.js';
-
-const log = logger.child('api:tiendas-by-user');
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -37,14 +34,14 @@ export default async function handler(req, res) {
         if (auth?.userId === clerkUserId) {
           // Esto significa que estamos autenticados, así que intentamos obtener usuario por email
           // desde otra fuente o desde el mismo Clerk
-          log.info('Fallback por contexto de clerk_id');
+          console.log(`[api/tiendas/by-user] Fallback: No se encontró por clerk_id, intentando resolver por contexto...`);
           
           // Aquí podríamos hacer un fetch a Clerk para obtener el email, pero como no tenemos
           // el email disponible fácilmente, lo dejaremos para logging
         }
       } catch (fallbackError) {
         // Continuar sin fallback si hay error
-        log.warn('Fallback fallido', { message: fallbackError.message });
+        console.warn(`[api/tiendas/by-user] Fallback fallido:`, fallbackError.message);
       }
     }
 
@@ -62,7 +59,7 @@ export default async function handler(req, res) {
 
     // Log de diagnóstico (sin exponer datos sensibles)
     if (!result.success || result.count === 0) {
-      log.warn('Usuario sin tiendas', {
+      console.warn(`[api/tiendas/by-user] Usuario sin tiendas:`, {
         clerkUserId: clerkUserId?.substring(0, 10),
         identityFound: !!identity?.user,
         resolvedUserId,
@@ -72,8 +69,8 @@ export default async function handler(req, res) {
 
     return res.status(200).json(result);
   } catch (error) {
-    log.error('Error obteniendo tiendas por usuario', {
-      message: error.message,
+    console.error('[api/tiendas/by-user] Error obteniendo tiendas por usuario', {
+      error: error.message,
       clerkUserId: clerkUserId?.substring(0, 10)
     });
     return res.status(500).json({ success: false, error: 'Error al obtener tiendas del usuario' });

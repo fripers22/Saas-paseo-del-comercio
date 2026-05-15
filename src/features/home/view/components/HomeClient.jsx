@@ -1,50 +1,56 @@
-'use client';
+"use client";
 
 import { useState } from "react";
 import Head from "next/head";
 import dynamic from "next/dynamic";
 import useEquipoMarketing from "../../../equipo_marketing/hooks/useEquipoMarketing";
 
-const HomePage = dynamic(
-  () => import("../pages/HomePage"),
-  { ssr: false }
-);
+const HomePage = dynamic(() => import("../pages/HomePage"), { ssr: false });
 
 const ContactFloatingButton = dynamic(
   () => import("../../../equipo_marketing/components/ContactFloatingButton"),
-  { ssr: false }
+  { ssr: false },
 );
 
 const ContactModal = dynamic(
   () => import("../../../equipo_marketing/components/ContactModal"),
-  { ssr: false }
+  { ssr: false },
 );
 
 const ContactHookModal = dynamic(
   () => import("../../../equipo_marketing/components/ContactHookModal"),
-  { ssr: false }
+  { ssr: false },
 );
 
-const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://paseodelcomercio.com").replace(/\/$/, "");
+const siteUrl = (
+  process.env.NEXT_PUBLIC_APP_URL || "https://paseodelcomercio.com"
+).replace(/\/$/, "");
 const isTestDomain = /(^|\.)prueba\./i.test(siteUrl);
 
 export default function HomeClient() {
-  const { miembros, config, loading, showModal, setShowModal, getWhatsAppUrl, isDark } =
-    useEquipoMarketing();
+  const {
+    miembros,
+    config,
+    loading,
+    showModal,
+    setShowModal,
+    getWhatsAppUrl,
+    isDark,
+  } = useEquipoMarketing();
   const [showHookModal, setShowHookModal] = useState(false);
+  const [showIntro, setShowIntro] = useState(() => {
+    // No mostrar intro si ya se completó en esta sesión
+    if (typeof window !== "undefined") {
+      return !sessionStorage.getItem("introCompleted");
+    }
+    return true;
+  });
   const whatsappUrl = getWhatsAppUrl();
 
-  // Estado de intro elevado aquí para ocultar el botón flotante durante la introducción
-  const [introVisible, setIntroVisible] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    return sessionStorage.getItem('intro_completed') !== 'true';
-  });
-
   const handleIntroComplete = () => {
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('intro_completed', 'true');
-    }
-    setIntroVisible(false);
+    setShowIntro(false);
+    // Marcar intro como completada para esta sesión
+    sessionStorage.setItem("introCompleted", "true");
   };
 
   return (
@@ -64,15 +70,17 @@ export default function HomeClient() {
           content="Centro comercial virtual 24/7 que conecta clientes con productos y tiendas en Santander."
         />
         <meta property="og:url" content={`${siteUrl}/`} />
-        {isTestDomain ? <meta name="robots" content="noindex,nofollow" /> : null}
+        {isTestDomain ? (
+          <meta name="robots" content="noindex,nofollow" />
+        ) : null}
       </Head>
 
-      <HomePage showIntro={introVisible} onIntroComplete={handleIntroComplete} />
+      <HomePage showIntro={showIntro} onIntroComplete={handleIntroComplete} />
 
-      {!introVisible && <ContactFloatingButton 
-        onClickHandler={() => setShowHookModal(true)} 
+      <ContactFloatingButton
+        onClickHandler={() => setShowHookModal(true)}
         logoUrl={config?.logo}
-      />}
+      />
 
       <ContactHookModal
         isOpen={showHookModal}

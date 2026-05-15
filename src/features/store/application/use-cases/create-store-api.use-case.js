@@ -1,7 +1,7 @@
 import {
-  countStoresByOwnerId
+  countStoresByOwnerId,
+  getUserByAuthIdentity
 } from '../../infrastructure/repositories/store-read-api.repository.js';
-import { resolveUserIdentityUseCase } from '../../../auth/application/use-cases/resolve-user-identity.use-case.js';
 import {
   createStoreImageRecords,
   createStoreRecord,
@@ -24,7 +24,7 @@ export async function createStoreApiUseCase(input = {}) {
   if (!preparedInput.valid) return preparedInput.response;
 
   const { store, images, tags, schedules, authIdentity } = preparedInput;
-  const { user: userRecord } = await resolveUserIdentityUseCase(authIdentity);
+  const userRecord = await getUserByAuthIdentity(authIdentity);
 
   if (!userRecord?.id) {
     return {

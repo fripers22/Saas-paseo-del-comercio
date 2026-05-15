@@ -1,21 +1,22 @@
 /**
  * Create Product Use Case
  * Crea un nuevo producto en el sistema mediante el API
- * 
- * Este use-case encapsula la lógica de creación de productos.
- * Valida los datos y delega la persistencia al API.
  */
 
 export async function createProductUseCase(productPayload, options = {}) {
-  // Validaciones previas: deben propagarse como errores (no capturarse)
-  if (!productPayload) {
-    throw new Error('Datos del producto requeridos');
-  }
-  if (!productPayload.tienda_id) {
-    throw new Error('ID de tienda requerido');
-  }
-
   try {
+    if (!productPayload) {
+      throw new Error('Datos del producto requeridos');
+    }
+
+    if (!productPayload.tienda_id) {
+      throw new Error('ID de tienda requerido');
+    }
+
+    if (!productPayload.nombre) {
+      throw new Error('Nombre del producto requerido');
+    }
+
     const response = await fetch('/api/products/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -24,7 +25,7 @@ export async function createProductUseCase(productPayload, options = {}) {
     });
 
     const result = await response.json();
-    
+
     if (!response.ok || !result.success) {
       return {
         success: false,

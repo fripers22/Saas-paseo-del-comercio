@@ -14,6 +14,7 @@ Sistema backend para conectar con Supabase y gestionar datos de tiendas y produc
 - Evitar nuevas estructuras paralelas fuera de backend/supabase, backend/cache y backend/cloudflare_r2.
 - Los contratos de entorno se gobiernan desde .env.example en raiz del proyecto.
 
+
 ## Politica de legacy
 
 - No mantener archivos backup/deprecated/old/bak activos en esta raiz.

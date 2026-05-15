@@ -11,7 +11,6 @@ Centro comercial virtual 24/7 que conecta clientes con los productos de los prop
 ```bash
 cp .env.example .env.local
 ```
-
 **Paso 2:** Copiar el archivo de ejemplo para el backend:
 ```bash
 cp backend/.env.example backend/.env.local
@@ -68,7 +67,6 @@ Para
 
 
 
-
 ## 🔁 Flujo Esperado
 
 - El usuario obtiene la fecha de proceso desde la interfaz.
@@ -78,7 +76,6 @@ Para
 - pCieCarSalAct / Capital
 - pCieCarIntCau / Intereses causados
 - pCieCarIntCon / Intereses contingentes
-
 
 ## ✅ Criterios de Aceptación
 
@@ -343,7 +340,7 @@ git branch -a
 # Crear nueva rama
 git branch nueva-funcionalidad
 
-# Cambiar a una rama
+# Cambiar a rama
 git checkout nueva-funcionalidad
 
 # Crear y cambiar a nueva rama
@@ -554,6 +551,7 @@ git stash pop
 git stash list
 git stash apply stash@{0}
 ```
+
 
 
 # Comandos necesarios para ejecutar sobre docker

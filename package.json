@@ -111,6 +111,7 @@
     "jscpd": "^4.0.9",
     "jsdom": "^27.4.0",
     "knip": "^6.4.0",
+    "lighthouse": "^12.8.2",
     "nodemon": "^3.1.11",
     "playwright-core": "^1.59.1",
     "sharp": "^0.33.5",
