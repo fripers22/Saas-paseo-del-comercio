@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission_common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.paseodelcomercio.app",
+      "sha256_cert_fingerprints": [
+        "21:57:21:64:E3:3F:9F:44:97:74:7A:DF:96:16:65:12:AA:07:B8:4F:D0:D6:82:B3:45:B8:A8:7A:B2:DA:2D:ED"
+      ]
+    }
+  }
+]

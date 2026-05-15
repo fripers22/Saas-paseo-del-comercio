@@ -3,7 +3,6 @@
  */
 
 import React, { useState } from 'react';
-import { buildImageUrl } from '@/shared/utils/imageTransform';
 import styles from '../styles/ContactModal.module.css';
 
 export const TeamMemberCard = ({ miembro }) => {
@@ -18,7 +17,7 @@ export const TeamMemberCard = ({ miembro }) => {
       <div className={styles.memberPhotoContainer}>
         {!imageError && foto_url ? (
           <img
-            src={buildImageUrl(foto_url, 'card')}
+            src={foto_url}
             alt={nombre}
             className={styles.memberPhoto}
             onError={() => setImageError(true)}
