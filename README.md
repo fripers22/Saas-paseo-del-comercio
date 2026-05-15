@@ -11,7 +11,6 @@ Centro comercial virtual 24/7 que conecta clientes con los productos de los prop
 ```bash
 cp .env.example .env.local
 ```
-
 **Paso 2:** Copiar el archivo de ejemplo para el backend:
 ```bash
 cp backend/.env.example backend/.env.local

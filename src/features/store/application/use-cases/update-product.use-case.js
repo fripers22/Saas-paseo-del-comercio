@@ -1,9 +1,6 @@
 /**
  * Update Product Use Case
  * Actualiza un producto existente en el sistema mediante el API
- * 
- * Este use-case encapsula la lógica de actualización de productos.
- * Valida los datos y delega la persistencia al API.
  */
 
 export async function updateProductUseCase(productId, productPayload, options = {}) {
@@ -16,7 +13,6 @@ export async function updateProductUseCase(productId, productPayload, options = 
       throw new Error('Datos del producto requeridos');
     }
 
-    // Validaciones básicas
     if (!productPayload.tienda_id) {
       throw new Error('ID de tienda requerido');
     }
@@ -25,7 +21,6 @@ export async function updateProductUseCase(productId, productPayload, options = 
       throw new Error('Nombre del producto requerido');
     }
 
-  try {
     const response = await fetch(`/api/products/${productId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -34,7 +29,7 @@ export async function updateProductUseCase(productId, productPayload, options = 
     });
 
     const result = await response.json();
-    
+
     if (!response.ok || !result.success) {
       return {
         success: false,
