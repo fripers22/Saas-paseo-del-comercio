@@ -778,13 +778,7 @@ export function CreateStorePage({ initialData = null, initialStoreData = null, i
                     type="button"
                     className="btn-primary create-store-tab-nav-btn"
                     disabled={isSubmitDisabled}
-                    onClick={(event) => {
-                      if (isLastTab) {
-                        handleSubmit(event);
-                        return;
-                      }
-                      handleNextTab();
-                    }}
+                    onClick={!isLastTab ? handleNextTab : undefined}
                   >
                     {fileUploadHook.uploading
                       ? 'Subiendo logo...'

@@ -7,13 +7,19 @@
  */
 
 export async function createProductUseCase(productPayload, options = {}) {
-  // Validaciones previas: deben propagarse como errores (no capturarse)
-  if (!productPayload) {
-    throw new Error('Datos del producto requeridos');
-  }
-  if (!productPayload.tienda_id) {
-    throw new Error('ID de tienda requerido');
-  }
+  try {
+    if (!productPayload) {
+      throw new Error('Datos del producto requeridos');
+    }
+
+    // Validaciones básicas
+    if (!productPayload.tienda_id) {
+      throw new Error('ID de tienda requerido');
+    }
+
+    if (!productPayload.nombre) {
+      throw new Error('Nombre del producto requerido');
+    }
 
   try {
     const response = await fetch('/api/products/create', {

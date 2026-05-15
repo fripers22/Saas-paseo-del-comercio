@@ -5,7 +5,8 @@ import { ProductDetailModal } from '../../../products';
 import ProfessionalModal from '../../../../shared/components/Modal/ProfessionalModal';
 import { useProductsSectionViewModel } from '../../viewmodel/useProductsSectionViewModel';
 
-export default function ProductsSection({ onProductClick } = {}) {
+export default function ProductsSection({ onProductClick }) {
+  const { isDark, toggleTheme } = useTheme();
   const { state, actions } = useProductsSectionViewModel();
   const {
     currentProducts,
@@ -117,6 +118,9 @@ export default function ProductsSection({ onProductClick } = {}) {
                     setMobileMenuOpen(mobileMenuOpen === product.id ? null : product.id);
                   } else {
                     // En desktop, abrir modal directamente
+                    if (onProductClick) {
+                      onProductClick(productCard);
+                    }
                     handleOpenProductModal(productCard.id);
                     if (onProductClick) onProductClick(productCard.id);
                   }
@@ -131,6 +135,9 @@ export default function ProductsSection({ onProductClick } = {}) {
                     onClick={(e) => {
                       e.stopPropagation();
                       setMobileMenuOpen(null);
+                      if (onProductClick) {
+                        onProductClick(productCard);
+                      }
                       handleOpenProductModal(productCard.id);
                     }}
                   >

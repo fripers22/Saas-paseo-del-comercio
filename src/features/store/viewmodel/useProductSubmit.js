@@ -1,10 +1,10 @@
-import { useCallback, useRef } from "react";
-import { useRouter } from "next/navigation";
-import { getCategoryIdByName } from "../utils/categoryHelper";
-import { touchImageUrlsFromData } from "../../../shared/utils/imageProxy";
-import { createProductUseCase } from "../application/use-cases/create-product.use-case";
-import { updateProductUseCase } from "../application/use-cases/update-product.use-case";
-import {
+import { useCallback, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { getCategoryIdByName } from '../utils/categoryHelper';
+import { touchImageUrlsFromData } from '../../../shared/utils/imageProxy';
+import { createProductUseCase } from '../application/use-cases/create-product.use-case';
+import { updateProductUseCase } from '../application/use-cases/update-product.use-case';
+import { 
   exampleProductData,
   exampleSimpleTags,
   exampleCustomDetails,
@@ -15,13 +15,13 @@ const LIMITS = {
   DESCRIPTION: { min: 10, max: 1000 },
   PRICE: { min: 100, max: 99999999999, maxDigits: 11 },
   QUANTITY: { min: 0, max: 99999, maxDigits: 5 },
-  IMAGES: { min: 1, max: 5 },
+  IMAGES: { min: 1, max: 5 }
 };
 
 const UPLOAD_TIMEOUT_MS = 90000;
 const CREATE_TIMEOUT_MS = 45000;
 
-const safeAbort = (controller, reason = "manual-cancel") => {
+const safeAbort = (controller, reason = 'manual-cancel') => {
   if (!controller || controller.signal?.aborted) return;
   try {
     controller.abort(reason);
@@ -253,9 +253,9 @@ export function useProductSubmit({
       router.push("/crear-tienda");
       return;
     }
-
+    
     if (activeAbortControllerRef.current) {
-      safeAbort(activeAbortControllerRef.current, "replace-submit");
+      safeAbort(activeAbortControllerRef.current, 'replace-submit');
       activeAbortControllerRef.current = null;
     }
 
@@ -273,7 +273,7 @@ export function useProductSubmit({
         }
       }, ms);
     };
-
+    
     try {
       // 1. Resolver categoria_id desde nombre
       let categoria_id = getCategoryIdByName(productData.categoria_principal);
@@ -285,7 +285,7 @@ export function useProductSubmit({
           categoria_id = maybeNumericId;
         }
       }
-
+      
       if (!categoria_id) {
         throw new Error(
           `Categoría "${productData.categoria_principal}" no encontrada`,
@@ -293,10 +293,8 @@ export function useProductSubmit({
       }
 
       // 2. Procesar imágenes si fueron modificadas
-      console.log(
-        `🖼️ [${isEditMode ? "EDITAR" : "CREAR"}] Procesando imágenes...`,
-      );
-
+      console.log(`🖼️ [${isEditMode ? 'EDITAR' : 'CREAR'}] Procesando imágenes...`);
+      
       let imagenesData = [];
       const debenProcesarseImagenes = !isEditMode || imagesModified;
 
@@ -306,10 +304,9 @@ export function useProductSubmit({
         productData.images.length > 0
       ) {
         try {
-          armTimeout("upload-timeout", UPLOAD_TIMEOUT_MS);
-          const { uploadMultipleImages } =
-            await import("../services/imageUploadService");
-
+          armTimeout('upload-timeout', UPLOAD_TIMEOUT_MS);
+          const { uploadMultipleImages } = await import('../services/imageUploadService');
+          
           const imagesToUpload = await convertFilesToBase64(productData.images);
 
           imagenesData = await uploadMultipleImages(
@@ -317,23 +314,14 @@ export function useProductSubmit({
             `temp_${Date.now()}`,
             productData.nombre_producto,
             originalImages,
-            { signal: abortController.signal },
-          );
-
-          console.log(
-            "✅ uploadMultipleImages retornó:",
-            imagenesData.length,
-            "imágenes",
+            { signal: abortController.signal }
           );
         } catch (imgError) {
-          if (
-            imgError?.name === "AbortError" ||
-            abortController.signal.aborted
-          ) {
+          if (imgError?.name === 'AbortError' || abortController.signal.aborted) {
             throw imgError;
           }
-          console.error("❌ Error al subir imágenes:", imgError);
-          throw new Error("Error al subir imágenes");
+          console.error('❌ Error al subir imágenes:', imgError);
+          throw new Error('Error al subir imágenes');
         }
       }
 
@@ -365,12 +353,8 @@ export function useProductSubmit({
       if (imagenesData.length > 0) {
         productPayload.imagenes = imagenesData;
       } else if (!isEditMode) {
-        setErrorMessages([
-          "Debes incluir al menos 1 imagen para crear el producto",
-        ]);
-        setErrorSuggestion(
-          "Sube una imagen válida antes de crear el producto.",
-        );
+        setErrorMessages(['Debes incluir al menos 1 imagen para crear el producto']);
+        setErrorSuggestion('Sube una imagen válida antes de crear el producto.');
         setShowErrorModal(true);
         return;
       }
@@ -381,37 +365,25 @@ export function useProductSubmit({
       });
 
       // 4. Llamar al use-case correspondiente
-      armTimeout("create-timeout", CREATE_TIMEOUT_MS);
+      armTimeout('create-timeout', CREATE_TIMEOUT_MS);
       const result = isEditMode
-        ? await updateProductUseCase(initialProduct.id, productPayload, {
-            signal: abortController.signal,
-          })
-        : await createProductUseCase(productPayload, {
-            signal: abortController.signal,
-          });
+        ? await updateProductUseCase(initialProduct.id, productPayload, { signal: abortController.signal })
+        : await createProductUseCase(productPayload, { signal: abortController.signal });
 
       if (result?.aborted) {
-        if (abortReasonRef.current === "upload-timeout") {
-          setErrorMessages([
-            "La subida de imágenes tardó demasiado y fue cancelada",
-          ]);
-          setErrorSuggestion(
-            "Intenta con imágenes más livianas o verifica tu conexión.",
-          );
+        if (abortReasonRef.current === 'upload-timeout') {
+          setErrorMessages(['La subida de imágenes tardó demasiado y fue cancelada']);
+          setErrorSuggestion('Intenta con imágenes más livianas o verifica tu conexión.');
           setShowErrorModal(true);
-        } else if (abortReasonRef.current === "create-timeout") {
-          setErrorMessages([
-            "La creación del producto tardó demasiado y fue cancelada",
-          ]);
-          setErrorSuggestion(
-            "Verifica tu conexión e inténtalo nuevamente. Si persiste, revisa el estado del servidor.",
-          );
+        } else if (abortReasonRef.current === 'create-timeout') {
+          setErrorMessages(['La creación del producto tardó demasiado y fue cancelada']);
+          setErrorSuggestion('Verifica tu conexión e inténtalo nuevamente. Si persiste, revisa el estado del servidor.');
           setShowErrorModal(true);
         }
         return;
       }
-
-      console.log("📬 Respuesta del use-case:", {
+      
+      console.log('📬 Respuesta del use-case:', {
         success: result.success,
         status: result.status,
       });
@@ -464,38 +436,25 @@ export function useProductSubmit({
       );
       setShowSuccessModal(true);
     } catch (error) {
-      console.error("Error al crear producto:", error);
+      console.error('Error al crear producto:', error);
 
-      if (error?.name === "AbortError") {
-        if (abortReasonRef.current === "upload-timeout") {
-          setErrorMessages([
-            "La subida de imágenes tardó demasiado y fue cancelada",
-          ]);
-          setErrorSuggestion(
-            "Intenta con imágenes más livianas o verifica tu conexión.",
-          );
+      if (error?.name === 'AbortError') {
+        if (abortReasonRef.current === 'upload-timeout') {
+          setErrorMessages(['La subida de imágenes tardó demasiado y fue cancelada']);
+          setErrorSuggestion('Intenta con imágenes más livianas o verifica tu conexión.');
           setShowErrorModal(true);
-        } else if (abortReasonRef.current === "create-timeout") {
-          setErrorMessages([
-            "La creación del producto tardó demasiado y fue cancelada",
-          ]);
-          setErrorSuggestion(
-            "Verifica tu conexión e inténtalo nuevamente. Si persiste, revisa el estado del servidor.",
-          );
+        } else if (abortReasonRef.current === 'create-timeout') {
+          setErrorMessages(['La creación del producto tardó demasiado y fue cancelada']);
+          setErrorSuggestion('Verifica tu conexión e inténtalo nuevamente. Si persiste, revisa el estado del servidor.');
           setShowErrorModal(true);
         }
         return;
       }
 
-      if (
-        error.message.includes("Failed to fetch") ||
-        error.message.includes("NetworkError")
-      ) {
-        setErrorMessages(["Error de conexión. Verifica tu internet"]);
-        setErrorSuggestion(
-          "Asegúrate de tener una conexión estable a internet e intenta nuevamente.",
-        );
-      } else if (error.message.includes("Categoría")) {
+      if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+        setErrorMessages(['Error de conexión. Verifica tu internet']);
+        setErrorSuggestion('Asegúrate de tener una conexión estable a internet e intenta nuevamente.');
+      } else if (error.message.includes('Categoría')) {
         setErrorMessages([error.message]);
         setErrorSuggestion("Selecciona una categoría válida de la lista.");
       } else if (error.message.includes("imagen")) {
@@ -526,8 +485,8 @@ export function useProductSubmit({
 
   const cancelSubmit = useCallback(() => {
     if (activeAbortControllerRef.current) {
-      abortReasonRef.current = "manual-cancel";
-      safeAbort(activeAbortControllerRef.current, "manual-cancel");
+      abortReasonRef.current = 'manual-cancel';
+      safeAbort(activeAbortControllerRef.current, 'manual-cancel');
       activeAbortControllerRef.current = null;
     }
     setLoading((prev) => (prev ? false : prev));
@@ -537,6 +496,6 @@ export function useProductSubmit({
     validateForm,
     handleSubmit,
     isExampleData,
-    cancelSubmit,
+    cancelSubmit
   };
 }

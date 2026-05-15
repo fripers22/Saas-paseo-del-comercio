@@ -89,14 +89,14 @@ export async function getCurrentSyncedUserUseCase(clerkUserId, clerkEmail = null
   // Esto resuelve el caso donde el usuario se registró con email y luego se autentica con Clerk
   if (clerkEmail) {
     console.log(`[getCurrentSyncedUserUseCase] No encontrado por clerk_id. Buscando por email: ${clerkEmail}`);
-    
+
     try {
       usuario = await repo.getUserByEmail(clerkEmail);
-      
+
       if (usuario) {
         // ENCONTRADO por email → Auto-heal: actualizar con clerk_user_id
         console.log(`[getCurrentSyncedUserUseCase] Usuario encontrado por email (ID: ${usuario.id}). Actualizando clerk_user_id...`);
-        
+
         await autoHealIdentityUseCase({
           clerkUserId,
           existingUser: usuario
@@ -124,10 +124,10 @@ export async function getCurrentSyncedUserUseCase(clerkUserId, clerkEmail = null
   // 3️⃣ Usuario no existe en BD → Crear nuevo
   // Esto solo ocurre si es realmente un usuario nuevo
   console.log(`[getCurrentSyncedUserUseCase] Usuario no encontrado. Creando nuevo usuario...`);
-  
+
   try {
     const rolCliente = await repo.getRoleByType('cliente');
-    
+
     if (!rolCliente) {
       return {
         statusCode: 500,
@@ -143,10 +143,10 @@ export async function getCurrentSyncedUserUseCase(clerkUserId, clerkEmail = null
     if (clerkEmail) {
       console.log(`[getCurrentSyncedUserUseCase] Verificación final por email antes de crear...`);
       const finalEmailCheck = await repo.getUserByEmail(clerkEmail);
-      
+
       if (finalEmailCheck) {
         console.log(`[getCurrentSyncedUserUseCase] ⚠️ Email encontrado en verificación final. Sincronizando...`);
-        
+
         // Email existe → Sincronizar en lugar de crear
         const now = new Date().toISOString();
         return syncExistingEmailOwner(repo, finalEmailCheck, clerkUserId, {
@@ -186,7 +186,7 @@ export async function getCurrentSyncedUserUseCase(clerkUserId, clerkEmail = null
     };
   } catch (createError) {
     console.error(`[getCurrentSyncedUserUseCase] Error al crear usuario:`, createError.message);
-    
+
     return {
       statusCode: 500,
       body: {
@@ -227,7 +227,7 @@ export async function syncUserWithClerkUseCase(clerkUserId, userData = {}, repo 
 
   if (existingUser) {
     console.log(`[syncUserWithClerkUseCase] Usuario existente encontrado por clerk_id. Actualizando...`);
-    
+
     const emailOwnedByAnotherUser = existingByEmail && existingByEmail.id !== existingUser.id;
 
     const updatedUser = await repo.updateUser(existingUser.id, {
@@ -274,7 +274,7 @@ export async function syncUserWithClerkUseCase(clerkUserId, userData = {}, repo 
 
   try {
     console.log(`[syncUserWithClerkUseCase] Creando nuevo usuario...`);
-    
+
     newUser = await repo.createUser({
       clerk_user_id: clerkUserId,
       nombre_completo: payload.nombre_completo || payload.fullName || '',
@@ -286,19 +286,19 @@ export async function syncUserWithClerkUseCase(clerkUserId, userData = {}, repo 
       perfil_publico: true,
       estado_usuario: 'activo'
     });
-    
+
     console.log(`[syncUserWithClerkUseCase] ✅ Usuario creado: ID ${newUser.id}`);
-    
+
   } catch (createError) {
     console.warn(`[syncUserWithClerkUseCase] ⚠️ Error al crear usuario:`, createError.message);
-    
+
     if (!isEmailUniqueViolation(createError) || !normalizedEmail) {
       console.error(`[syncUserWithClerkUseCase] ❌ Error no recuperable:`, createError);
       throw createError;
     }
 
     console.log(`[syncUserWithClerkUseCase] Violación de email único detectada. Buscando dueño del email...`);
-    
+
     const emailOwner = await repo.getUserByEmail(normalizedEmail);
     if (!emailOwner) {
       console.error(`[syncUserWithClerkUseCase] ❌ Email duplicado pero no se encontró dueño`);
@@ -324,4 +324,3 @@ export async function syncUserWithClerkUseCase(clerkUserId, userData = {}, repo 
     }
   };
 }
-

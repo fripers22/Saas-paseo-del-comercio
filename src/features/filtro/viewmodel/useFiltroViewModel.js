@@ -144,14 +144,15 @@ export function useFiltroViewModel() {
    */
   const aplicarFiltros = useCallback(() => {
     let resultados = [...productos];
+    const busquedaNormalizada = String(busquedaProducto || '').toLowerCase();
 
     // Si vienen de búsqueda avanzada (tienen relevance), NO filtrar por nombre de nuevo
     const esResultadoBusqueda = productos.length > 0 && productos[0].relevance !== undefined;
 
     // Búsqueda por nombre - solo aplicar si NO es resultado de búsqueda del backend
-    if (busquedaProducto.trim() && !esResultadoBusqueda) {
+    if (busquedaNormalizada.trim() && !esResultadoBusqueda) {
       resultados = resultados.filter(producto =>
-        (producto.nombre || '').toLowerCase().includes(busquedaProducto.toLowerCase())
+        String(producto?.nombre || '').toLowerCase().includes(busquedaNormalizada)
       );
     }
 
