@@ -465,7 +465,13 @@
       margin: 0 auto !important;
    }
 
-   .create-store-header,
+   .create-store-header {
+      max-width: calc(100% - 112px) !important;
+      width: calc(100% - 112px) !important;
+      margin: 0 0 20px 112px !important;
+      box-sizing: border-box !important;
+   }
+
    .create-store-form {
       max-width: none !important;
       width: 100% !important;

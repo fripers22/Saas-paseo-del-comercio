@@ -608,8 +608,9 @@ export function CreateStorePage({
 
   const headerStyle = {
     width: isDesktopTabs ? "calc(100% - 104px)" : "100%",
-    maxWidth: isDesktopTabs ? "100%" : "100%",
+    maxWidth: isDesktopTabs ? "calc(100% - 104px)" : "100%",
     margin: isDesktopTabs ? "0 0 14px 104px" : "0 0 14px 0",
+    boxSizing: "border-box",
   };
 
   const formStyle = {
