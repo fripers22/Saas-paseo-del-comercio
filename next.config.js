@@ -40,6 +40,7 @@ const cspConnectSources = [
   "https://*.clerk.accounts.dev",
   "https://clerk.com",
   "https://clerk-telemetry.com",
+  "https://challenges.cloudflare.com",
   "https://*.supabase.co",
   "wss://*.supabase.co",
   "https://images.paseodelcomercio.com",
@@ -54,8 +55,8 @@ const cspConnectSources = [
 const getContentSecurityPolicy = () => {
   const isDev = process.env.NODE_ENV !== "production";
   const scriptSrcDirective = isDev
-    ? "'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://clerk.com"
-    : "'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.com";
+    ? "'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://clerk.com https://challenges.cloudflare.com"
+    : "'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.com https://challenges.cloudflare.com";
 
   return [
     "default-src 'self'",
@@ -67,7 +68,7 @@ const getContentSecurityPolicy = () => {
     "media-src 'self' data: https:",
     "font-src 'self' data: https://fonts.gstatic.com",
     `connect-src ${cspConnectSources.join(" ")}`,
-    "frame-src 'self' https://checkout.epayco.co https://*.clerk.accounts.dev https://maps.google.com https://www.google.com https://www.openstreetmap.org",
+    "frame-src 'self' https://checkout.epayco.co https://*.clerk.accounts.dev https://challenges.cloudflare.com https://maps.google.com https://www.google.com https://www.openstreetmap.org",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "object-src 'none'",
