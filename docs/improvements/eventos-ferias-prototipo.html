@@ -1,0 +1,3581 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Paseo del Comercio - Feria Virtual</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --gold: #d4af37;
+                --gold-light: #e8c86a;
+                --gold-dark: #b8962e;
+                --black: #1a1a1a;
+                --white: #ffffff;
+                --gray-50: #fafafa;
+                --gray-100: #f5f5f5;
+                --gray-200: #e5e5e5;
+                --gray-300: #d4d4d4;
+                --gray-500: #737373;
+                --gray-600: #525252;
+                --gray-700: #404040;
+                --gray-800: #262626;
+                --crimson: #dc143c;
+                --emerald: #059669;
+                --azure: #0284c7;
+                --violet: #7c3aed;
+                --amber: #f59e0b;
+                --rose: #f43f5e;
+                --teal: #0d9488;
+
+                /* Colores por temática */
+                --tema-comida: #dc143c;
+                --tema-comida-bg: linear-gradient(
+                    135deg,
+                    #dc143c 0%,
+                    #8b0000 100%
+                );
+                --tema-artesania: #059669;
+                --tema-artesania-bg: linear-gradient(
+                    135deg,
+                    #059669 0%,
+                    #047857 100%
+                );
+                --tema-moda: #7c3aed;
+                --tema-moda-bg: linear-gradient(
+                    135deg,
+                    #7c3aed 0%,
+                    #5b21b6 100%
+                );
+                --tema-tecnologia: #0284c7;
+                --tema-tecnologia-bg: linear-gradient(
+                    135deg,
+                    #0284c7 0%,
+                    #0369a1 100%
+                );
+                --tema-productores: #f59e0b;
+                --tema-productores-bg: linear-gradient(
+                    135deg,
+                    #f59e0b 0%,
+                    #d97706 100%
+                );
+                --tema-cultural: #f43f5e;
+                --tema-cultural-bg: linear-gradient(
+                    135deg,
+                    #f43f5e 0%,
+                    #be123c 100%
+                );
+
+                --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+                --shadow-md:
+                    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+                    0 2px 4px -2px rgba(0, 0, 0, 0.1);
+                --shadow-lg:
+                    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+                    0 4px 6px -4px rgba(0, 0, 0, 0.1);
+                --shadow-xl:
+                    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+                    0 8px 10px -6px rgba(0, 0, 0, 0.1);
+                --shadow-glow: 0 0 30px rgba(212, 175, 55, 0.3);
+                --radius-sm: 4px;
+                --radius-md: 8px;
+                --radius-lg: 16px;
+                --radius-xl: 24px;
+                --transition-fast: 150ms ease;
+                --transition-base: 300ms ease;
+                --transition-slow: 500ms ease;
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: "DM Sans", sans-serif;
+                background: var(--black);
+                color: var(--white);
+                line-height: 1.6;
+                overflow-x: hidden;
+                min-height: 100vh;
+            }
+
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                font-family: "Playfair Display", serif;
+                font-weight: 700;
+                line-height: 1.2;
+            }
+
+            /* ============================================
+       PORTAL DE ENTRADA - LA FERIA VIRTUAL
+    ============================================ */
+            .feria-portal {
+                min-height: 100vh;
+                position: relative;
+                overflow: hidden;
+            }
+
+            /* Fondo del portal - sensación de entrar */
+            .feria-portal-bg {
+                position: absolute;
+                inset: 0;
+                background:
+                    radial-gradient(
+                        ellipse at 50% 0%,
+                        rgba(212, 175, 55, 0.15) 0%,
+                        transparent 50%
+                    ),
+                    linear-gradient(to bottom, #0a0a0a 0%, #1a1a1a 100%);
+            }
+
+            /* Patrón de piso de feria */
+            .feria-floor-pattern {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 40%;
+                background:
+                    repeating-linear-gradient(
+                        90deg,
+                        transparent 0px,
+                        transparent 80px,
+                        rgba(212, 175, 55, 0.03) 80px,
+                        rgba(212, 175, 55, 0.03) 82px
+                    ),
+                    repeating-linear-gradient(
+                        0deg,
+                        transparent 0px,
+                        transparent 80px,
+                        rgba(212, 175, 55, 0.03) 80px,
+                        rgba(212, 175, 55, 0.03) 82px
+                    );
+                transform: perspective(500px) rotateX(60deg);
+                transform-origin: bottom;
+            }
+
+            /* Luces de feria */
+            .feria-lights {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 100px;
+                display: flex;
+                justify-content: space-around;
+                overflow: hidden;
+            }
+
+            .light-string {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 60px;
+                display: flex;
+                justify-content: space-evenly;
+            }
+
+            .light-bulb {
+                width: 12px;
+                height: 16px;
+                border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+                animation: lightGlow 2s ease-in-out infinite;
+            }
+
+            .light-bulb:nth-child(odd) {
+                animation-delay: 0.5s;
+            }
+            .light-bulb:nth-child(1) {
+                background: var(--crimson);
+                box-shadow: 0 0 20px var(--crimson);
+            }
+            .light-bulb:nth-child(2) {
+                background: var(--gold);
+                box-shadow: 0 0 20px var(--gold);
+            }
+            .light-bulb:nth-child(3) {
+                background: var(--emerald);
+                box-shadow: 0 0 20px var(--emerald);
+            }
+            .light-bulb:nth-child(4) {
+                background: var(--azure);
+                box-shadow: 0 0 20px var(--azure);
+            }
+            .light-bulb:nth-child(5) {
+                background: var(--violet);
+                box-shadow: 0 0 20px var(--violet);
+            }
+            .light-bulb:nth-child(6) {
+                background: var(--rose);
+                box-shadow: 0 0 20px var(--rose);
+            }
+            .light-bulb:nth-child(7) {
+                background: var(--amber);
+                box-shadow: 0 0 20px var(--amber);
+            }
+            .light-bulb:nth-child(8) {
+                background: var(--gold);
+                box-shadow: 0 0 20px var(--gold);
+            }
+
+            @keyframes lightGlow {
+                0%,
+                100% {
+                    opacity: 1;
+                    filter: brightness(1);
+                }
+                50% {
+                    opacity: 0.6;
+                    filter: brightness(0.7);
+                }
+            }
+
+            /* Header del portal */
+            .portal-header {
+                position: relative;
+                z-index: 10;
+                padding: 2rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background: linear-gradient(
+                    to bottom,
+                    rgba(0, 0, 0, 0.8) 0%,
+                    transparent 100%
+                );
+            }
+
+            .logo {
+                font-family: "Playfair Display", serif;
+                font-size: 1.5rem;
+                font-weight: 900;
+                color: var(--gold);
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .logo-icon {
+                width: 44px;
+                height: 44px;
+                background: var(--gold);
+                border-radius: var(--radius-md);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--black);
+                font-weight: 900;
+            }
+
+            .theme-toggle {
+                width: 48px;
+                height: 48px;
+                border-radius: var(--radius-md);
+                border: 2px solid rgba(212, 175, 55, 0.3);
+                background: rgba(0, 0, 0, 0.5);
+                color: var(--gold);
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: var(--transition-fast);
+            }
+
+            .theme-toggle:hover {
+                border-color: var(--gold);
+                background: rgba(212, 175, 55, 0.1);
+            }
+
+            /* Contenido principal del portal */
+            .portal-content {
+                position: relative;
+                z-index: 10;
+                padding: 2rem;
+                min-height: calc(100vh - 100px);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+
+            .portal-title-section {
+                text-align: center;
+                margin-bottom: 3rem;
+            }
+
+            .portal-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                background: rgba(212, 175, 55, 0.1);
+                border: 1px solid rgba(212, 175, 55, 0.3);
+                color: var(--gold);
+                padding: 0.5rem 1.25rem;
+                border-radius: 100px;
+                font-size: 0.875rem;
+                font-weight: 600;
+                margin-bottom: 1.5rem;
+                animation: pulse 2s ease-in-out infinite;
+            }
+
+            @keyframes pulse {
+                0%,
+                100% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+                50% {
+                    opacity: 0.8;
+                    transform: scale(0.98);
+                }
+            }
+
+            .portal-title {
+                font-size: clamp(2.5rem, 8vw, 5rem);
+                font-weight: 900;
+                margin-bottom: 1rem;
+                background: linear-gradient(
+                    135deg,
+                    var(--white) 0%,
+                    var(--gray-300) 100%
+                );
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+            .portal-title span {
+                background: linear-gradient(
+                    135deg,
+                    var(--gold) 0%,
+                    var(--gold-light) 100%
+                );
+                -webkit-background-clip: text;
+                background-clip: text;
+            }
+
+            .portal-subtitle {
+                font-size: 1.25rem;
+                color: var(--gray-400);
+                max-width: 600px;
+                margin: 0 auto;
+            }
+
+            /* Selector de feria activa */
+            .feria-selector {
+                margin-bottom: 3rem;
+            }
+
+            .feria-selector-label {
+                text-align: center;
+                color: var(--gray-500);
+                font-size: 0.875rem;
+                text-transform: uppercase;
+                letter-spacing: 0.15em;
+                margin-bottom: 1.5rem;
+            }
+
+            .feria-cards {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                gap: 1.5rem;
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .feria-card {
+                position: relative;
+                border-radius: var(--radius-xl);
+                overflow: hidden;
+                cursor: pointer;
+                transition: var(--transition-base);
+                aspect-ratio: 16/10;
+            }
+
+            .feria-card:hover {
+                transform: translateY(-8px) scale(1.02);
+                box-shadow:
+                    var(--shadow-xl),
+                    0 0 40px rgba(212, 175, 55, 0.2);
+            }
+
+            .feria-card-bg {
+                position: absolute;
+                inset: 0;
+                background-size: cover;
+                background-position: center;
+                transition: var(--transition-slow);
+            }
+
+            .feria-card:hover .feria-card-bg {
+                transform: scale(1.1);
+            }
+
+            .feria-card-overlay {
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(
+                    to top,
+                    rgba(0, 0, 0, 0.9) 0%,
+                    rgba(0, 0, 0, 0.4) 50%,
+                    rgba(0, 0, 0, 0.2) 100%
+                );
+            }
+
+            .feria-card-content {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                padding: 1.5rem;
+            }
+
+            .feria-card-tema {
+                display: inline-block;
+                padding: 0.375rem 0.875rem;
+                border-radius: 100px;
+                font-size: 0.75rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                margin-bottom: 0.75rem;
+                color: white;
+            }
+
+            .feria-card-tema.comida {
+                background: var(--tema-comida);
+            }
+            .feria-card-tema.artesania {
+                background: var(--tema-artesania);
+            }
+            .feria-card-tema.moda {
+                background: var(--tema-moda);
+            }
+            .feria-card-tema.tecnologia {
+                background: var(--tema-tecnologia);
+            }
+            .feria-card-tema.productores {
+                background: var(--tema-productores);
+                color: black;
+            }
+            .feria-card-tema.cultural {
+                background: var(--tema-cultural);
+            }
+
+            .feria-card-title {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: var(--white);
+                margin-bottom: 0.5rem;
+            }
+
+            .feria-card-date {
+                color: var(--gray-300);
+                font-size: 0.9375rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            .feria-card-status {
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+                padding: 0.375rem 0.875rem;
+                border-radius: 100px;
+                font-size: 0.75rem;
+                font-weight: 700;
+                text-transform: uppercase;
+            }
+
+            .feria-card-status.proximo {
+                background: var(--gold);
+                color: black;
+            }
+            .feria-card-status.activo {
+                background: #22c55e;
+                color: white;
+                animation: statusPulse 1.5s infinite;
+            }
+            .feria-card-status.terminado {
+                background: var(--gray-600);
+                color: white;
+            }
+
+            @keyframes statusPulse {
+                0%,
+                100% {
+                    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+                }
+                50% {
+                    box-shadow: 0 0 0 8px rgba(34, 197, 94, 0);
+                }
+            }
+
+            /* ============================================
+       VISTA PRINCIPAL DE LA FERIA - EL PASILLO
+    ============================================ */
+            .feria-view {
+                display: none;
+                min-height: 100vh;
+                background: var(--gray-900);
+            }
+
+            .feria-view.active {
+                display: block;
+            }
+
+            /* Header de la feria */
+            .feria-header {
+                position: sticky;
+                top: 0;
+                z-index: 100;
+                background: linear-gradient(
+                    to bottom,
+                    var(--black) 0%,
+                    rgba(0, 0, 0, 0.95) 100%
+                );
+                backdrop-filter: blur(20px);
+                border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+                padding: 1rem 2rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .feria-header-left {
+                display: flex;
+                align-items: center;
+                gap: 1.5rem;
+            }
+
+            .back-btn {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.625rem 1rem;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: var(--radius-md);
+                color: var(--gray-300);
+                font-weight: 500;
+                cursor: pointer;
+                transition: var(--transition-fast);
+            }
+
+            .back-btn:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: var(--white);
+            }
+
+            .feria-header-info {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .feria-header-tema {
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--gold);
+                font-weight: 600;
+            }
+
+            .feria-header-title {
+                font-size: 1.25rem;
+                font-weight: 700;
+            }
+
+            .feria-header-right {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            .feria-stats {
+                display: flex;
+                gap: 1.5rem;
+            }
+
+            .feria-stat {
+                text-align: center;
+            }
+
+            .feria-stat-number {
+                font-family: "Playfair Display", serif;
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: var(--gold);
+                line-height: 1;
+            }
+
+            .feria-stat-label {
+                font-size: 0.6875rem;
+                color: var(--gray-500);
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            .feria-actions {
+                display: flex;
+                gap: 0.5rem;
+            }
+
+            .feria-action-btn {
+                width: 44px;
+                height: 44px;
+                border-radius: var(--radius-md);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: rgba(255, 255, 255, 0.05);
+                color: var(--gray-300);
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: var(--transition-fast);
+                position: relative;
+            }
+
+            .feria-action-btn:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: var(--white);
+                border-color: var(--gold);
+            }
+
+            .feria-action-btn .badge {
+                position: absolute;
+                top: -4px;
+                right: -4px;
+                width: 18px;
+                height: 18px;
+                background: var(--crimson);
+                border-radius: 50%;
+                font-size: 0.6875rem;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* Banner de la feria */
+            .feria-banner {
+                position: relative;
+                height: 280px;
+                overflow: hidden;
+            }
+
+            .feria-banner-bg {
+                position: absolute;
+                inset: 0;
+                background-size: cover;
+                background-position: center;
+            }
+
+            .feria-banner-overlay {
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(
+                    to right,
+                    rgba(0, 0, 0, 0.8) 0%,
+                    rgba(0, 0, 0, 0.3) 50%,
+                    rgba(0, 0, 0, 0.6) 100%
+                );
+            }
+
+            .feria-banner-content {
+                position: absolute;
+                bottom: 2rem;
+                left: 2rem;
+                right: 2rem;
+            }
+
+            .feria-banner-title {
+                font-size: clamp(2rem, 5vw, 3.5rem);
+                font-weight: 900;
+                margin-bottom: 0.5rem;
+                text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            }
+
+            .feria-banner-subtitle {
+                font-size: 1.125rem;
+                color: var(--gray-300);
+                max-width: 600px;
+            }
+
+            /* ============================================
+       EL PASILLO DE LA FERIA - STANDS
+    ============================================ */
+            .feria-avenue {
+                padding: 2rem;
+                position: relative;
+            }
+
+            .avenue-title {
+                font-size: 1.25rem;
+                margin-bottom: 1.5rem;
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .avenue-title::before {
+                content: "";
+                width: 4px;
+                height: 1.5rem;
+                background: var(--gold);
+                border-radius: 2px;
+            }
+
+            /* Stands */
+            .stands-row {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 1.5rem;
+                margin-bottom: 2rem;
+            }
+
+            .stand-card {
+                background: var(--gray-800);
+                border-radius: var(--radius-lg);
+                overflow: hidden;
+                cursor: pointer;
+                transition: var(--transition-base);
+                border: 1px solid transparent;
+            }
+
+            .stand-card:hover {
+                transform: translateY(-6px);
+                box-shadow: var(--shadow-xl);
+                border-color: var(--gold);
+            }
+
+            .stand-visual {
+                position: relative;
+                height: 160px;
+                overflow: hidden;
+            }
+
+            .stand-booth {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                align-items: flex-end;
+                justify-content: center;
+                padding-bottom: 1rem;
+            }
+
+            /* Diseño del stand tipo puesto de feria */
+            .booth-structure {
+                width: 90%;
+                height: 130px;
+                position: relative;
+            }
+
+            .booth-counter {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 50px;
+                background: linear-gradient(
+                    to bottom,
+                    #3d3d3d 0%,
+                    #2a2a2a 100%
+                );
+                border-radius: var(--radius-sm);
+                border: 2px solid rgba(255, 255, 255, 0.1);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+                padding: 0 1rem;
+            }
+
+            .booth-products {
+                display: flex;
+                gap: 0.375rem;
+                justify-content: center;
+            }
+
+            .booth-product-mini {
+                width: 28px;
+                height: 28px;
+                border-radius: var(--radius-sm);
+                object-fit: cover;
+            }
+
+            .booth-awning {
+                position: absolute;
+                top: 0;
+                left: -5%;
+                right: -5%;
+                height: 45px;
+                border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .booth-awning-stripes {
+                width: 100%;
+                height: 100%;
+                background: repeating-linear-gradient(
+                    90deg,
+                    transparent 0px,
+                    transparent 15px,
+                    rgba(255, 255, 255, 0.3) 15px,
+                    rgba(255, 255, 255, 0.3) 30px
+                );
+                border-radius: inherit;
+            }
+
+            .booth-awning-tema.comida .booth-awning-stripes {
+                background: repeating-linear-gradient(
+                    90deg,
+                    var(--crimson) 0px,
+                    var(--crimson) 15px,
+                    rgba(255, 255, 255, 0.3) 15px,
+                    rgba(255, 255, 255, 0.3) 30px
+                );
+            }
+            .booth-awning-tema.artesania .booth-awning-stripes {
+                background: repeating-linear-gradient(
+                    90deg,
+                    var(--emerald) 0px,
+                    var(--emerald) 15px,
+                    rgba(255, 255, 255, 0.3) 15px,
+                    rgba(255, 255, 255, 0.3) 30px
+                );
+            }
+            .booth-awning-tema.moda .booth-awning-stripes {
+                background: repeating-linear-gradient(
+                    90deg,
+                    var(--violet) 0px,
+                    var(--violet) 15px,
+                    rgba(255, 255, 255, 0.3) 15px,
+                    rgba(255, 255, 255, 0.3) 30px
+                );
+            }
+            .booth-awning-tema.tecnologia .booth-awning-stripes {
+                background: repeating-linear-gradient(
+                    90deg,
+                    var(--azure) 0px,
+                    var(--azure) 15px,
+                    rgba(255, 255, 255, 0.3) 15px,
+                    rgba(255, 255, 255, 0.3) 30px
+                );
+            }
+            .booth-awning-tema.productores .booth-awning-stripes {
+                background: repeating-linear-gradient(
+                    90deg,
+                    var(--amber) 0px,
+                    var(--amber) 15px,
+                    rgba(255, 255, 255, 0.3) 15px,
+                    rgba(255, 255, 255, 0.3) 30px
+                );
+            }
+            .booth-awning-tema.cultural .booth-awning-stripes {
+                background: repeating-linear-gradient(
+                    90deg,
+                    var(--rose) 0px,
+                    var(--rose) 15px,
+                    rgba(255, 255, 255, 0.3) 15px,
+                    rgba(255, 255, 255, 0.3) 30px
+                );
+            }
+
+            .booth-sign {
+                position: absolute;
+                top: 8px;
+                left: 50%;
+                transform: translateX(-50%);
+                padding: 0.25rem 1rem;
+                background: rgba(0, 0, 0, 0.7);
+                border-radius: var(--radius-sm);
+                font-size: 0.75rem;
+                font-weight: 700;
+                color: white;
+                white-space: nowrap;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            .stand-products-preview {
+                position: absolute;
+                top: 0.5rem;
+                right: 0.5rem;
+                display: flex;
+                gap: 0.25rem;
+            }
+
+            .product-thumb {
+                width: 32px;
+                height: 32px;
+                border-radius: var(--radius-sm);
+                object-fit: cover;
+                border: 2px solid rgba(255, 255, 255, 0.2);
+            }
+
+            .stand-info {
+                padding: 1rem;
+            }
+
+            .stand-name {
+                font-weight: 700;
+                font-size: 1rem;
+                margin-bottom: 0.25rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .stand-category {
+                font-size: 0.8125rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .stand-meta {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .stand-rating {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+                font-size: 0.875rem;
+            }
+
+            .stand-rating .stars {
+                color: var(--gold);
+            }
+
+            .stand-products-count {
+                font-size: 0.75rem;
+                color: var(--gray-500);
+                background: var(--gray-700);
+                padding: 0.25rem 0.625rem;
+                border-radius: 100px;
+            }
+
+            /* ============================================
+       INTERIOR DEL STAND - VITRINA DE PRODUCTOS
+    ============================================ */
+            .stand-interior {
+                display: none;
+                min-height: 100vh;
+                background: var(--gray-900);
+            }
+
+            .stand-interior.active {
+                display: block;
+            }
+
+            /* Mostrador/Receptor */
+            .stand-reception {
+                background: linear-gradient(
+                    to bottom,
+                    var(--gray-800) 0%,
+                    var(--gray-900) 100%
+                );
+                border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+                padding: 2rem;
+            }
+
+            .reception-inner {
+                max-width: 1400px;
+                margin: 0 auto;
+                display: flex;
+                gap: 2rem;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+
+            .reception-logo {
+                width: 100px;
+                height: 100px;
+                border-radius: var(--radius-lg);
+                overflow: hidden;
+                border: 3px solid var(--gold);
+                box-shadow: var(--shadow-lg);
+            }
+
+            .reception-logo img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .reception-info {
+                flex: 1;
+                min-width: 250px;
+            }
+
+            .reception-badge {
+                display: inline-block;
+                padding: 0.25rem 0.875rem;
+                border-radius: 100px;
+                font-size: 0.6875rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                margin-bottom: 0.5rem;
+            }
+
+            .reception-name {
+                font-size: clamp(1.5rem, 4vw, 2.25rem);
+                font-weight: 900;
+                margin-bottom: 0.5rem;
+            }
+
+            .reception-rating {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .reception-stars {
+                color: var(--gold);
+                font-size: 1.125rem;
+                letter-spacing: 2px;
+            }
+
+            .reception-score {
+                font-weight: 700;
+            }
+
+            .reception-reviews {
+                color: var(--gray-500);
+                font-size: 0.875rem;
+            }
+
+            .reception-badges {
+                display: flex;
+                gap: 0.75rem;
+                margin-top: 0.75rem;
+                flex-wrap: wrap;
+            }
+
+            .reception-badge-item {
+                display: flex;
+                align-items: center;
+                gap: 0.375rem;
+                padding: 0.375rem 0.75rem;
+                background: var(--gray-700);
+                border-radius: var(--radius-md);
+                font-size: 0.8125rem;
+            }
+
+            .reception-badge-item .icon {
+                color: var(--gold);
+            }
+
+            .reception-actions {
+                display: flex;
+                gap: 0.75rem;
+            }
+
+            .btn {
+                padding: 0.75rem 1.5rem;
+                border-radius: var(--radius-md);
+                font-family: "DM Sans", sans-serif;
+                font-weight: 600;
+                font-size: 0.9375rem;
+                cursor: pointer;
+                transition: var(--transition-fast);
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                border: none;
+            }
+
+            .btn-primary {
+                background: var(--gold);
+                color: var(--black);
+            }
+
+            .btn-primary:hover {
+                background: var(--gold-dark);
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-glow);
+            }
+
+            .btn-secondary {
+                background: var(--gray-700);
+                color: var(--white);
+                border: 1px solid var(--gray-600);
+            }
+
+            .btn-secondary:hover {
+                background: var(--gray-600);
+                border-color: var(--gold);
+            }
+
+            /* Exhibidor de productos */
+            .product-exhibitor {
+                padding: 2rem;
+                max-width: 1400px;
+                margin: 0 auto;
+            }
+
+            .exhibitor-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1.5rem;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            .exhibitor-title {
+                font-size: 1.25rem;
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .exhibitor-title::before {
+                content: "";
+                width: 4px;
+                height: 1.5rem;
+                background: var(--gold);
+                border-radius: 2px;
+            }
+
+            .exhibitor-count {
+                background: var(--gray-800);
+                padding: 0.375rem 0.875rem;
+                border-radius: 100px;
+                font-size: 0.875rem;
+                color: var(--gray-300);
+            }
+
+            /* Grid de productos en exhibidor */
+            .exhibitor-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 1.25rem;
+            }
+
+            .exhibitor-product {
+                background: var(--gray-800);
+                border-radius: var(--radius-lg);
+                overflow: hidden;
+                transition: var(--transition-base);
+                border: 1px solid transparent;
+            }
+
+            .exhibitor-product:hover {
+                transform: translateY(-4px);
+                box-shadow: var(--shadow-lg);
+                border-color: rgba(212, 175, 55, 0.3);
+            }
+
+            .exhibitor-product-image {
+                position: relative;
+                height: 180px;
+                overflow: hidden;
+                background: var(--gray-700);
+            }
+
+            .exhibitor-product-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: var(--transition-base);
+            }
+
+            .exhibitor-product:hover .exhibitor-product-image img {
+                transform: scale(1.05);
+            }
+
+            .product-discount-tag {
+                position: absolute;
+                top: 0.75rem;
+                left: 0.75rem;
+                background: var(--crimson);
+                color: white;
+                padding: 0.25rem 0.625rem;
+                border-radius: var(--radius-sm);
+                font-size: 0.75rem;
+                font-weight: 700;
+            }
+
+            .product-fav-btn {
+                position: absolute;
+                top: 0.75rem;
+                right: 0.75rem;
+                width: 34px;
+                height: 34px;
+                border-radius: 50%;
+                background: rgba(0, 0, 0, 0.6);
+                backdrop-filter: blur(4px);
+                border: none;
+                color: white;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: var(--transition-fast);
+            }
+
+            .product-fav-btn:hover {
+                background: var(--rose);
+                transform: scale(1.1);
+            }
+
+            .exhibitor-product-info {
+                padding: 1rem;
+            }
+
+            .exhibitor-product-name {
+                font-weight: 700;
+                font-size: 1rem;
+                margin-bottom: 0.375rem;
+                line-height: 1.3;
+            }
+
+            .exhibitor-product-desc {
+                color: var(--gray-500);
+                font-size: 0.8125rem;
+                margin-bottom: 0.75rem;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .exhibitor-product-footer {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .product-price-block {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .product-current-price {
+                font-family: "Playfair Display", serif;
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--gold);
+            }
+
+            .product-original-price {
+                font-size: 0.8125rem;
+                color: var(--gray-500);
+                text-decoration: line-through;
+            }
+
+            .product-add-btn {
+                width: 40px;
+                height: 40px;
+                border-radius: var(--radius-md);
+                background: var(--gold);
+                color: var(--black);
+                border: none;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.25rem;
+                font-weight: 700;
+                transition: var(--transition-fast);
+            }
+
+            .product-add-btn:hover {
+                background: var(--gold-dark);
+                transform: scale(1.1);
+            }
+
+            /* Info panel lateral del stand */
+            .stand-info-panel {
+                background: var(--gray-800);
+                border-radius: var(--radius-lg);
+                padding: 1.5rem;
+                margin-top: 2rem;
+            }
+
+            .info-panel-title {
+                font-size: 1rem;
+                margin-bottom: 1rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            .info-panel-list {
+                list-style: none;
+            }
+
+            .info-panel-item {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.75rem 0;
+                border-bottom: 1px solid var(--gray-700);
+            }
+
+            .info-panel-item:last-child {
+                border-bottom: none;
+            }
+
+            .info-panel-icon {
+                width: 36px;
+                height: 36px;
+                background: var(--gray-700);
+                border-radius: var(--radius-sm);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--gold);
+            }
+
+            .info-panel-text {
+                flex: 1;
+            }
+
+            .info-panel-label {
+                font-size: 0.75rem;
+                color: var(--gray-500);
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            .info-panel-value {
+                font-weight: 600;
+                font-size: 0.9375rem;
+            }
+
+            /* ============================================
+       TOAST NOTIFICATIONS
+    ============================================ */
+            .toast-container {
+                position: fixed;
+                bottom: 2rem;
+                right: 2rem;
+                z-index: 1001;
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .toast {
+                background: var(--gray-800);
+                border-radius: var(--radius-md);
+                padding: 1rem 1.5rem;
+                box-shadow: var(--shadow-xl);
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                animation:
+                    toastIn 0.3s ease,
+                    toastOut 0.3s ease 2.7s forwards;
+                border-left: 4px solid var(--gold);
+                min-width: 280px;
+            }
+
+            @keyframes toastIn {
+                from {
+                    opacity: 0;
+                    transform: translateX(100%);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+
+            @keyframes toastOut {
+                from {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+                to {
+                    opacity: 0;
+                    transform: translateX(100%);
+                }
+            }
+
+            .toast-success {
+                border-left-color: #22c55e;
+            }
+            .toast-error {
+                border-left-color: var(--crimson);
+            }
+            .toast-info {
+                border-left-color: var(--azure);
+            }
+
+            .toast-icon {
+                font-size: 1.25rem;
+            }
+
+            .toast-message {
+                font-weight: 500;
+            }
+
+            /* ============================================
+       RESPONSIVE
+    ============================================ */
+            @media (max-width: 768px) {
+                .portal-header {
+                    padding: 1rem;
+                }
+
+                .portal-content {
+                    padding: 1rem;
+                }
+
+                .feria-cards {
+                    grid-template-columns: 1fr;
+                    gap: 1rem;
+                }
+
+                .feria-card {
+                    aspect-ratio: 16/12;
+                }
+
+                .feria-header {
+                    padding: 0.75rem 1rem;
+                    flex-wrap: wrap;
+                    gap: 0.75rem;
+                }
+
+                .feria-header-left {
+                    gap: 0.75rem;
+                }
+
+                .feria-stats {
+                    display: none;
+                }
+
+                .feria-banner {
+                    height: 200px;
+                }
+
+                .feria-banner-content {
+                    bottom: 1rem;
+                    left: 1rem;
+                    right: 1rem;
+                }
+
+                .feria-avenue {
+                    padding: 1rem;
+                }
+
+                .stands-row {
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 1rem;
+                }
+
+                .stand-visual {
+                    height: 120px;
+                }
+
+                .booth-structure {
+                    height: 100px;
+                }
+
+                .booth-counter {
+                    height: 40px;
+                }
+
+                .booth-products {
+                    gap: 0.25rem;
+                }
+
+                .booth-product-mini {
+                    width: 20px;
+                    height: 20px;
+                }
+
+                .stand-info {
+                    padding: 0.75rem;
+                }
+
+                .stand-name {
+                    font-size: 0.875rem;
+                }
+
+                .stand-category {
+                    font-size: 0.75rem;
+                }
+
+                .reception-inner {
+                    flex-direction: column;
+                    text-align: center;
+                }
+
+                .reception-logo {
+                    width: 80px;
+                    height: 80px;
+                }
+
+                .reception-rating {
+                    justify-content: center;
+                }
+
+                .reception-badges {
+                    justify-content: center;
+                }
+
+                .reception-actions {
+                    width: 100%;
+                    justify-content: center;
+                }
+
+                .product-exhibitor {
+                    padding: 1rem;
+                }
+
+                .exhibitor-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 0.75rem;
+                }
+
+                .exhibitor-product-image {
+                    height: 140px;
+                }
+
+                .exhibitor-product-info {
+                    padding: 0.75rem;
+                }
+
+                .exhibitor-product-name {
+                    font-size: 0.875rem;
+                }
+
+                .exhibitor-product-desc {
+                    display: none;
+                }
+
+                .product-current-price {
+                    font-size: 1rem;
+                }
+
+                .toast-container {
+                    bottom: 1rem;
+                    right: 1rem;
+                    left: 1rem;
+                }
+
+                .toast {
+                    min-width: auto;
+                }
+            }
+
+            @media (max-width: 480px) {
+                .stands-row {
+                    grid-template-columns: 1fr;
+                }
+
+                .exhibitor-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            /* ============================================
+       ANIMACIONES
+    ============================================ */
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .animate-in {
+                animation: fadeInUp 0.6s ease forwards;
+                opacity: 0;
+            }
+
+            .feria-card:nth-child(1) {
+                animation-delay: 0.1s;
+            }
+            .feria-card:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+            .feria-card:nth-child(3) {
+                animation-delay: 0.3s;
+            }
+            .feria-card:nth-child(4) {
+                animation-delay: 0.4s;
+            }
+            .feria-card:nth-child(5) {
+                animation-delay: 0.5s;
+            }
+            .feria-card:nth-child(6) {
+                animation-delay: 0.6s;
+            }
+
+            .stand-card:nth-child(1) {
+                animation-delay: 0.1s;
+            }
+            .stand-card:nth-child(2) {
+                animation-delay: 0.15s;
+            }
+            .stand-card:nth-child(3) {
+                animation-delay: 0.2s;
+            }
+            .stand-card:nth-child(4) {
+                animation-delay: 0.25s;
+            }
+            .stand-card:nth-child(5) {
+                animation-delay: 0.3s;
+            }
+            .stand-card:nth-child(6) {
+                animation-delay: 0.35s;
+            }
+        </style>
+    </head>
+    <body>
+        <!-- ============================================
+       PORTAL DE ENTRADA - SELECCIÓN DE FERIA
+  ============================================ -->
+        <div class="feria-portal" id="feria-portal">
+            <div class="feria-portal-bg"></div>
+            <div class="feria-floor-pattern"></div>
+
+            <!-- Luces decorativas -->
+            <div class="feria-lights">
+                <div class="light-string">
+                    <div class="light-bulb"></div>
+                    <div class="light-bulb"></div>
+                    <div class="light-bulb"></div>
+                    <div class="light-bulb"></div>
+                    <div class="light-bulb"></div>
+                    <div class="light-bulb"></div>
+                    <div class="light-bulb"></div>
+                    <div class="light-bulb"></div>
+                </div>
+            </div>
+
+            <!-- Header -->
+            <header class="portal-header">
+                <a href="#" class="logo" onclick="goHome()">
+                    <div class="logo-icon">P</div>
+                    Paseo del Comercio
+                </a>
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <path
+                            d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
+                        ></path>
+                    </svg>
+                </button>
+            </header>
+
+            <!-- Contenido principal -->
+            <div class="portal-content">
+                <div class="portal-title-section">
+                    <div class="portal-badge">
+                        <span>🎪</span> Ferias Virtuales 2026
+                    </div>
+                    <h1 class="portal-title">Entra a la <span>Feria</span></h1>
+                    <p class="portal-subtitle">
+                        Selecciona una feria temática y camina entre los stands
+                        como si estuvieras ahí
+                    </p>
+                </div>
+
+                <!-- Selector de ferias -->
+                <div class="feria-selector">
+                    <p class="feria-selector-label">Elige tu experiencia</p>
+                    <div class="feria-cards" id="feria-cards">
+                        <!-- Se generan con JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================
+       VISTA DE LA FERIA - EL PASILLO
+  ============================================ -->
+        <div class="feria-view" id="feria-view">
+            <!-- Header de la feria -->
+            <header class="feria-header">
+                <div class="feria-header-left">
+                    <button class="back-btn" onclick="goHome()">
+                        <span>←</span> Salir
+                    </button>
+                    <div class="feria-header-info">
+                        <span class="feria-header-tema" id="feria-header-tema"
+                            >Gastronomía</span
+                        >
+                        <h1 class="feria-header-title" id="feria-header-title">
+                            Feria de Comidas Típicas
+                        </h1>
+                    </div>
+                </div>
+                <div class="feria-header-right">
+                    <div class="feria-stats">
+                        <div class="feria-stat">
+                            <div
+                                class="feria-stat-number"
+                                id="feria-stands-count"
+                            >
+                                24
+                            </div>
+                            <div class="feria-stat-label">Stands</div>
+                        </div>
+                        <div class="feria-stat">
+                            <div
+                                class="feria-stat-number"
+                                id="feria-products-count"
+                            >
+                                156
+                            </div>
+                            <div class="feria-stat-label">Productos</div>
+                        </div>
+                    </div>
+                    <div class="feria-actions">
+                        <button
+                            class="feria-action-btn"
+                            onclick="showToast('Buscar en la feria', 'info')"
+                        >
+                            <span>🔍</span>
+                        </button>
+                        <button
+                            class="feria-action-btn"
+                            onclick="showToast('Favoritos de la feria', 'info')"
+                        >
+                            <span>❤️</span>
+                        </button>
+                        <button
+                            class="feria-action-btn"
+                            onclick="showToast('Carrito de compras', 'success')"
+                        >
+                            <span>🛒</span>
+                            <span class="badge">3</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Banner -->
+            <div class="feria-banner" id="feria-banner">
+                <div class="feria-banner-bg" id="feria-banner-bg"></div>
+                <div class="feria-banner-overlay"></div>
+                <div class="feria-banner-content">
+                    <h2 class="feria-banner-title" id="feria-banner-title">
+                        Feria de Comidas Típicas
+                    </h2>
+                    <p class="feria-banner-subtitle" id="feria-banner-subtitle">
+                        Saborea los mejores platillos tradicionales en nuestros
+                        puestos artesanales
+                    </p>
+                </div>
+            </div>
+
+            <!-- Pasillo de stands -->
+            <div class="feria-avenue">
+                <h3 class="avenue-title">Pasea entre los stands</h3>
+                <div class="stands-row" id="stands-row">
+                    <!-- Se generan con JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================
+       INTERIOR DEL STAND - VITRINA
+  ============================================ -->
+        <div class="stand-interior" id="stand-interior">
+            <!-- Mostrador/Recepción -->
+            <div class="stand-reception">
+                <div class="reception-inner">
+                    <div class="reception-logo">
+                        <img id="reception-logo" src="" alt="" />
+                    </div>
+                    <div class="reception-info">
+                        <span class="reception-badge" id="reception-badge"
+                            >Gastronomía</span
+                        >
+                        <h1 class="reception-name" id="reception-name">
+                            Nombre del Stand
+                        </h1>
+                        <div class="reception-rating">
+                            <span class="reception-stars" id="reception-stars"
+                                >★★★★★</span
+                            >
+                            <span class="reception-score" id="reception-score"
+                                >4.8</span
+                            >
+                            <span
+                                class="reception-reviews"
+                                id="reception-reviews"
+                                >(234 reseñas)</span
+                            >
+                        </div>
+                        <div class="reception-badges">
+                            <span class="reception-badge-item"
+                                ><span class="icon">📍</span> Stand #47</span
+                            >
+                            <span class="reception-badge-item"
+                                ><span class="icon">🕐</span> Abierto
+                                ahora</span
+                            >
+                            <span class="reception-badge-item"
+                                ><span class="icon">🚚</span> Delivery</span
+                            >
+                        </div>
+                    </div>
+                    <div class="reception-actions">
+                        <button
+                            class="btn btn-primary"
+                            onclick="
+                                showToast('Añadido a favoritos', 'success')
+                            "
+                        >
+                            ❤️ Favorito
+                        </button>
+                        <button
+                            class="btn btn-secondary"
+                            onclick="
+                                showToast('Compartido exitosamente', 'success')
+                            "
+                        >
+                            📤 Compartir
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exhibidor de productos -->
+            <div class="product-exhibitor">
+                <div class="exhibitor-header">
+                    <h3 class="exhibitor-title">
+                        Productos en exhibidor
+                        <span class="exhibitor-count" id="exhibitor-count"
+                            >12</span
+                        >
+                    </h3>
+                </div>
+                <div class="exhibitor-grid" id="exhibitor-grid">
+                    <!-- Se generan con JS -->
+                </div>
+
+                <!-- Info panel -->
+                <div class="stand-info-panel">
+                    <h4 class="info-panel-title">🏪 Información del Stand</h4>
+                    <ul class="info-panel-list">
+                        <li class="info-panel-item">
+                            <div class="info-panel-icon">📍</div>
+                            <div class="info-panel-text">
+                                <div class="info-panel-label">Ubicación</div>
+                                <div class="info-panel-value" id="info-stand">
+                                    Stand #47, Pasillo Central
+                                </div>
+                            </div>
+                        </li>
+                        <li class="info-panel-item">
+                            <div class="info-panel-icon">📅</div>
+                            <div class="info-panel-text">
+                                <div class="info-panel-label">Evento</div>
+                                <div class="info-panel-value" id="info-evento">
+                                    Feria de Comidas Típicas
+                                </div>
+                            </div>
+                        </li>
+                        <li class="info-panel-item">
+                            <div class="info-panel-icon">🕐</div>
+                            <div class="info-panel-text">
+                                <div class="info-panel-label">
+                                    Horario de hoy
+                                </div>
+                                <div class="info-panel-value">
+                                    10:00 - 22:00
+                                </div>
+                            </div>
+                        </li>
+                        <li class="info-panel-item">
+                            <div class="info-panel-icon">📞</div>
+                            <div class="info-panel-text">
+                                <div class="info-panel-label">Contacto</div>
+                                <div class="info-panel-value">
+                                    +52 555 123 4567
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast container -->
+        <div class="toast-container" id="toast-container"></div>
+
+        <script>
+            // ============================================
+            // DATOS DE LAS FERIAS
+            // ============================================
+            const feriasData = {
+                1: {
+                    id: 1,
+                    title: "Feria de Comidas Típicas",
+                    shortDesc: "Saborea los mejores platillos tradicionales",
+                    description:
+                        "Una celebración de los sabores auténticos de nuestra región. Más de 50 puestos con platillos tradicionales, chefs invitados y talleres de cocina en vivo.",
+                    tema: "comida",
+                    temaLabel: "Gastronomía",
+                    temaColor: "#dc143c",
+                    image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200&q=80",
+                    date: "15 Junio 2026",
+                    status: "proximo",
+                    standsCount: 24,
+                    productsCount: 156,
+                    stands: [1, 2, 3, 4, 5, 6, 7, 8],
+                },
+                2: {
+                    id: 2,
+                    title: "Expo Artesanal de Otoño",
+                    shortDesc: "Piezas únicas de artesanos locales",
+                    description:
+                        "Muestra汇聚 de artesanos locales con piezas únicas: cerámica, textiles, joyería artesanal y decoración del hogar.",
+                    tema: "artesania",
+                    temaLabel: "Artesanía",
+                    temaColor: "#059669",
+                    image: "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?w=1200&q=80",
+                    date: "08 Septiembre 2026",
+                    status: "proximo",
+                    standsCount: 18,
+                    productsCount: 89,
+                    stands: [9, 10, 11, 12],
+                },
+                3: {
+                    id: 3,
+                    title: "Fashion Week Paseo",
+                    shortDesc: "Diseño local y tendencias de moda",
+                    description:
+                        "Desfiles de moda local, diseñadores emergentes y oportunidades de networking para el sector textil.",
+                    tema: "moda",
+                    temaLabel: "Moda",
+                    temaColor: "#7c3aed",
+                    image: "https://images.unsplash.com/photo-1558171813-4c088753af8f?w=1200&q=80",
+                    date: "22 Julio 2026",
+                    status: "proximo",
+                    standsCount: 22,
+                    productsCount: 134,
+                    stands: [13, 14, 15, 16],
+                },
+                4: {
+                    id: 4,
+                    title: "Tech Innovation Summit",
+                    shortDesc: "Gadgets y startups revolucionarias",
+                    description:
+                        "Startups, gadgets revolucionarios, conferencias con expertos y demos de última generación.",
+                    tema: "tecnologia",
+                    temaLabel: "Tecnología",
+                    temaColor: "#0284c7",
+                    image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&q=80",
+                    date: "30 Agosto 2026",
+                    status: "proximo",
+                    standsCount: 15,
+                    productsCount: 78,
+                    stands: [17, 18, 19, 20],
+                },
+                5: {
+                    id: 5,
+                    title: "Mercado de Productores",
+                    shortDesc: "Del campo a tu mesa",
+                    description:
+                        "Frutas, verduras, quesos y vinos de productores de la región. Compra directo del campo.",
+                    tema: "productores",
+                    temaLabel: "Productores",
+                    temaColor: "#f59e0b",
+                    image: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=1200&q=80",
+                    date: "15 Mayo 2026",
+                    status: "activo",
+                    standsCount: 32,
+                    productsCount: 210,
+                    stands: [21, 22, 23, 24, 25, 26],
+                },
+                6: {
+                    id: 6,
+                    title: "Festival Cultural",
+                    shortDesc: "Arte, música y literatura",
+                    description:
+                        "Feria del libro, firmas de autores, talleres literarios y actividades para toda la familia.",
+                    tema: "cultural",
+                    temaLabel: "Cultural",
+                    temaColor: "#f43f5e",
+                    image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=1200&q=80",
+                    date: "12 Octubre 2026",
+                    status: "terminado",
+                    standsCount: 20,
+                    productsCount: 95,
+                    stands: [27, 28, 29, 30],
+                },
+            };
+
+            // ============================================
+            // DATOS DE STANDS
+            // ============================================
+            const standsData = {
+                1: {
+                    id: 1,
+                    name: "Taqueria Los Compadres",
+                    logo: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=200&q=80",
+                    tema: "comida",
+                    category: "Tacos & Comida rápida",
+                    rating: 4.8,
+                    reviews: 234,
+                    productsCount: 12,
+                    stand: "#47",
+                    productos: [101, 102, 103, 104, 105, 106, 107, 108],
+                },
+                2: {
+                    id: 2,
+                    name: "Casa de Tacos Doña Lupe",
+                    logo: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=200&q=80",
+                    tema: "comida",
+                    category: "Tacos tradicionales",
+                    rating: 4.6,
+                    reviews: 189,
+                    productsCount: 8,
+                    stand: "#48",
+                    productos: [101, 102, 109, 110, 111, 112],
+                },
+                3: {
+                    id: 3,
+                    name: "El Pozole Rey",
+                    logo: "https://images.unsplash.com/photo-1618449840665-9ed506d73a34?w=200&q=80",
+                    tema: "comida",
+                    category: "Pozole & Guisos",
+                    rating: 4.9,
+                    reviews: 312,
+                    productsCount: 6,
+                    stand: "#49",
+                    productos: [101, 102, 103, 104, 113, 114],
+                },
+                4: {
+                    id: 4,
+                    name: "Mariscos El Pacifico",
+                    logo: "https://images.unsplash.com/photo-1579888944880-d98341245702?w=200&q=80",
+                    tema: "comida",
+                    category: "Mariscos",
+                    rating: 4.7,
+                    reviews: 156,
+                    productsCount: 15,
+                    stand: "#50",
+                    productos: [101, 102, 115, 116, 117, 118],
+                },
+                5: {
+                    id: 5,
+                    name: "Café de Olla Pasión",
+                    logo: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=200&q=80",
+                    tema: "comida",
+                    category: "Café & Bebidas",
+                    rating: 4.5,
+                    reviews: 98,
+                    productsCount: 10,
+                    stand: "#51",
+                    productos: [119, 120, 121, 122],
+                },
+                6: {
+                    id: 6,
+                    name: "Dulces Tradicionales María",
+                    logo: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=200&q=80",
+                    tema: "comida",
+                    category: "Dulces",
+                    rating: 4.4,
+                    reviews: 76,
+                    productsCount: 20,
+                    stand: "#52",
+                    productos: [123, 124, 125, 126],
+                },
+                7: {
+                    id: 7,
+                    name: "La Casa del Mole",
+                    logo: "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?w=200&q=80",
+                    tema: "comida",
+                    category: "Moles & Salsas",
+                    rating: 4.8,
+                    reviews: 267,
+                    productsCount: 9,
+                    stand: "#53",
+                    productos: [127, 128, 129, 130],
+                },
+                8: {
+                    id: 8,
+                    name: "Panadería Santa Clara",
+                    logo: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=200&q=80",
+                    tema: "comida",
+                    category: "Panadería",
+                    rating: 4.3,
+                    reviews: 145,
+                    productsCount: 18,
+                    stand: "#54",
+                    productos: [131, 132, 133, 134],
+                },
+
+                9: {
+                    id: 9,
+                    name: "Alfarería Arte Popular",
+                    logo: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=200&q=80",
+                    tema: "artesania",
+                    category: "Cerámica",
+                    rating: 4.9,
+                    reviews: 145,
+                    productsCount: 35,
+                    stand: "#12",
+                    productos: [201, 202, 203, 204],
+                },
+                10: {
+                    id: 10,
+                    name: "Textiles del Valle",
+                    logo: "https://images.unsplash.com/photo-1558171813-4c088753af8f?w=200&q=80",
+                    tema: "artesania",
+                    category: "Textiles",
+                    rating: 4.7,
+                    reviews: 203,
+                    productsCount: 42,
+                    stand: "#13",
+                    productos: [205, 206, 207, 208],
+                },
+                11: {
+                    id: 11,
+                    name: "Joyas del Alma",
+                    logo: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=200&q=80",
+                    tema: "artesania",
+                    category: "Joyería",
+                    rating: 4.8,
+                    reviews: 167,
+                    productsCount: 28,
+                    stand: "#14",
+                    productos: [209, 210, 211, 212],
+                },
+                12: {
+                    id: 12,
+                    name: "Madera & Más",
+                    logo: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&q=80",
+                    tema: "artesania",
+                    category: "Carpintería",
+                    rating: 4.6,
+                    reviews: 89,
+                    productsCount: 22,
+                    stand: "#15",
+                    productos: [213, 214, 215, 216],
+                },
+
+                13: {
+                    id: 13,
+                    name: "Moda Ethnic",
+                    logo: "https://images.unsplash.com/photo-1558171813-4c088753af8f?w=200&q=80",
+                    tema: "moda",
+                    category: "Ropa",
+                    rating: 4.6,
+                    reviews: 89,
+                    productsCount: 55,
+                    stand: "#21",
+                    productos: [301, 302, 303, 304],
+                },
+                14: {
+                    id: 14,
+                    name: "Calzado Artesanal",
+                    logo: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=200&q=80",
+                    tema: "moda",
+                    category: "Zapatos",
+                    rating: 4.5,
+                    reviews: 134,
+                    productsCount: 30,
+                    stand: "#22",
+                    productos: [305, 306, 307, 308],
+                },
+                15: {
+                    id: 15,
+                    name: "Accesorios Moonside",
+                    logo: "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=200&q=80",
+                    tema: "moda",
+                    category: "Accesorios",
+                    rating: 4.7,
+                    reviews: 211,
+                    productsCount: 65,
+                    stand: "#23",
+                    productos: [309, 310, 311, 312],
+                },
+                16: {
+                    id: 16,
+                    name: "Bolsos y Más",
+                    logo: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=200&q=80",
+                    tema: "moda",
+                    category: "Bolsos",
+                    rating: 4.4,
+                    reviews: 156,
+                    productsCount: 38,
+                    stand: "#24",
+                    productos: [313, 314, 315, 316],
+                },
+
+                17: {
+                    id: 17,
+                    name: "GadgetHub",
+                    logo: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=200&q=80",
+                    tema: "tecnologia",
+                    category: "Gadgets",
+                    rating: 4.6,
+                    reviews: 178,
+                    productsCount: 48,
+                    stand: "#31",
+                    productos: [401, 402, 403, 404],
+                },
+                18: {
+                    id: 18,
+                    name: "SmartHome Solutions",
+                    logo: "https://images.unsplash.com/photo-1558002038-1055907df827?w=200&q=80",
+                    tema: "tecnologia",
+                    category: "Smart Home",
+                    rating: 4.4,
+                    reviews: 92,
+                    productsCount: 25,
+                    stand: "#32",
+                    productos: [405, 406, 407, 408],
+                },
+                19: {
+                    id: 19,
+                    name: "GameZone Pro",
+                    logo: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=200&q=80",
+                    tema: "tecnologia",
+                    category: "Gaming",
+                    rating: 4.8,
+                    reviews: 267,
+                    productsCount: 60,
+                    stand: "#33",
+                    productos: [409, 410, 411, 412],
+                },
+                20: {
+                    id: 20,
+                    name: "Tech Accesorios",
+                    logo: "https://images.unsplash.com/photo-1586816879360-004f5b0c51e3?w=200&q=80",
+                    tema: "tecnologia",
+                    category: "Accesorios",
+                    rating: 4.3,
+                    reviews: 134,
+                    productsCount: 55,
+                    stand: "#34",
+                    productos: [413, 414, 415, 416],
+                },
+
+                21: {
+                    id: 21,
+                    name: "Huerta Fresca",
+                    logo: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=200&q=80",
+                    tema: "productores",
+                    category: "Verduras",
+                    rating: 4.9,
+                    reviews: 445,
+                    productsCount: 40,
+                    stand: "#41",
+                    productos: [501, 502, 503, 504],
+                },
+                22: {
+                    id: 22,
+                    name: "Quesos Artesanales RV",
+                    logo: "https://images.unsplash.com/photo-1452195100486-9cc805987862?w=200&q=80",
+                    tema: "productores",
+                    category: "Lácteos",
+                    rating: 4.7,
+                    reviews: 234,
+                    productsCount: 18,
+                    stand: "#42",
+                    productos: [505, 506, 507, 508],
+                },
+                23: {
+                    id: 23,
+                    name: "Vinos del Terruño",
+                    logo: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=200&q=80",
+                    tema: "productores",
+                    category: "Vinos",
+                    rating: 4.8,
+                    reviews: 189,
+                    productsCount: 22,
+                    stand: "#43",
+                    productos: [509, 510, 511, 512],
+                },
+                24: {
+                    id: 24,
+                    name: "Miel y Derivados",
+                    logo: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=200&q=80",
+                    tema: "productores",
+                    category: "Miel",
+                    rating: 4.6,
+                    reviews: 167,
+                    productsCount: 15,
+                    stand: "#44",
+                    productos: [513, 514, 515, 516],
+                },
+                25: {
+                    id: 25,
+                    name: "Frutos Secos Selectos",
+                    logo: "https://images.unsplash.com/photo-1599599585741-1ef26c4ac0c2?w=200&q=80",
+                    tema: "productores",
+                    category: "Frutos",
+                    rating: 4.5,
+                    reviews: 123,
+                    productsCount: 28,
+                    stand: "#45",
+                    productos: [517, 518, 519, 520],
+                },
+                26: {
+                    id: 26,
+                    name: "Aceites Oliva Premium",
+                    logo: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=200&q=80",
+                    tema: "productores",
+                    category: "Aceites",
+                    rating: 4.8,
+                    reviews: 198,
+                    productsCount: 12,
+                    stand: "#46",
+                    productos: [521, 522, 523, 524],
+                },
+
+                27: {
+                    id: 27,
+                    name: "Librería El Lector",
+                    logo: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=200&q=80",
+                    tema: "cultural",
+                    category: "Libros",
+                    rating: 4.6,
+                    reviews: 312,
+                    productsCount: 2500,
+                    stand: "#1",
+                    productos: [601, 602, 603, 604],
+                },
+                28: {
+                    id: 28,
+                    name: "Café Literario",
+                    logo: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=200&q=80",
+                    tema: "cultural",
+                    category: "Café",
+                    rating: 4.5,
+                    reviews: 156,
+                    productsCount: 15,
+                    stand: "#2",
+                    productos: [605, 606, 607, 608],
+                },
+                29: {
+                    id: 29,
+                    name: "Papelería Creativa",
+                    logo: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=200&q=80",
+                    tema: "cultural",
+                    category: "Papelería",
+                    rating: 4.4,
+                    reviews: 98,
+                    productsCount: 180,
+                    stand: "#3",
+                    productos: [609, 610, 611, 612],
+                },
+                30: {
+                    id: 30,
+                    name: "Galería de Arte Local",
+                    logo: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=200&q=80",
+                    tema: "cultural",
+                    category: "Arte",
+                    rating: 4.7,
+                    reviews: 234,
+                    productsCount: 45,
+                    stand: "#4",
+                    productos: [613, 614, 615, 616],
+                },
+            };
+
+            // ============================================
+            // DATOS DE PRODUCTOS
+            // ============================================
+            const productosData = {
+                101: {
+                    id: 101,
+                    name: "Tacos al Pastor (6 pzas)",
+                    desc: "Tacos tradicionales con carne marinada",
+                    price: 120,
+                    originalPrice: 150,
+                    image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=400&q=80",
+                    discount: 20,
+                },
+                102: {
+                    id: 102,
+                    name: "Quesadilla Gigante",
+                    desc: "Quesadilla rellena de champiñones",
+                    price: 85,
+                    image: "https://images.unsplash.com/photo-1618040996337-56904b7850b9?w=400&q=80",
+                },
+                103: {
+                    id: 103,
+                    name: "Agua de Horchata",
+                    desc: "Refrescante bebida de arroz con canela",
+                    price: 35,
+                    image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&q=80",
+                },
+                104: {
+                    id: 104,
+                    name: "Sopes de la Casa",
+                    desc: "Tres sopes con frijoles y guacamole",
+                    price: 95,
+                    image: "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?w=400&q=80",
+                },
+                105: {
+                    id: 105,
+                    name: "Flautas de Pollo (8 pzas)",
+                    desc: "Crujientes flautas con crema y queso",
+                    price: 110,
+                    originalPrice: 130,
+                    image: "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?w=400&q=80",
+                    discount: 15,
+                },
+                106: {
+                    id: 106,
+                    name: "Enchiladas Rojas (3 pzas)",
+                    desc: "Enchiladas con salsa roja y pollo",
+                    price: 130,
+                    image: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=400&q=80",
+                },
+                107: {
+                    id: 107,
+                    name: "Chiles Rellenos",
+                    desc: "Poblanos rellenos de queso",
+                    price: 145,
+                    image: "https://images.unsplash.com/photo-1574484284002-952d92456975?w=400&q=80",
+                },
+                108: {
+                    id: 108,
+                    name: "Tamales de Rajas",
+                    desc: "Tamales suaves con chile poblano",
+                    price: 55,
+                    image: "https://images.unsplash.com/photo-1589494267402-476c6a0d0b13?w=400&q=80",
+                },
+                109: {
+                    id: 109,
+                    name: "Tacos de Carnitas (6 pzas)",
+                    desc: "Tacos de cerdo deshebrado",
+                    price: 115,
+                    image: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=400&q=80",
+                },
+                110: {
+                    id: 110,
+                    name: "Burrito Ranchero",
+                    desc: "Burrito grande con frijoles y carne",
+                    price: 95,
+                    image: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=400&q=80",
+                },
+                111: {
+                    id: 111,
+                    name: "Nachos Supremos",
+                    desc: "Nachos con queso y toppings",
+                    price: 110,
+                    image: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?w=400&q=80",
+                },
+                112: {
+                    id: 112,
+                    name: "Chiles con Queso",
+                    desc: "椒盐奶酪玉米片",
+                    price: 75,
+                    image: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=400&q=80",
+                },
+                113: {
+                    id: 113,
+                    name: "Pozole Rojo (500ml)",
+                    desc: "Sopa tradicional de maíz",
+                    price: 85,
+                    image: "https://images.unsplash.com/photo-1614563637806-1d0e645e0940?w=400&q=80",
+                },
+                114: {
+                    id: 114,
+                    name: "Menudo Tradicional",
+                    desc: "Caldo de res con panza",
+                    price: 95,
+                    image: "https://images.unsplash.com/photo-1574484284002-952d92456975?w=400&q=80",
+                },
+                115: {
+                    id: 115,
+                    name: "Ceviche de Camarón",
+                    desc: "Ceviche fresco con aguacate",
+                    price: 165,
+                    image: "https://images.unsplash.com/photo-1535399831218-d5bd36d1a6b3?w=400&q=80",
+                },
+                116: {
+                    id: 116,
+                    name: "Coctél de Camarón",
+                    desc: "Cóctel de camarón con salsa",
+                    price: 145,
+                    image: "https://images.unsplash.com/photo-1535399831218-d5bd36d1a6b3?w=400&q=80",
+                },
+                117: {
+                    id: 117,
+                    name: "Pescado Frito",
+                    desc: "Filete de pescado empanizado",
+                    price: 175,
+                    image: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=400&q=80",
+                },
+                118: {
+                    id: 118,
+                    name: "Tostadas de Atún",
+                    desc: "Tostadas con atún fresco",
+                    price: 95,
+                    image: "https://images.unsplash.com/photo-1553621042-f6e147245754?w=400&q=80",
+                },
+                119: {
+                    id: 119,
+                    name: "Café de Olla",
+                    desc: "Café tradicional con piloncillo",
+                    price: 35,
+                    image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&q=80",
+                },
+                120: {
+                    id: 120,
+                    name: "Cappuccino",
+                    desc: "Café con leche espumosa",
+                    price: 55,
+                    image: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&q=80",
+                },
+                121: {
+                    id: 121,
+                    name: "Chocolate Caliente",
+                    desc: "Chocolate mexicano tradicional",
+                    price: 45,
+                    image: "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=400&q=80",
+                },
+                122: {
+                    id: 122,
+                    name: "Té de Hierbas",
+                    desc: "Mezcla de hierbas mexicanas",
+                    price: 30,
+                    image: "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=400&q=80",
+                },
+                123: {
+                    id: 123,
+                    name: "Jamoncillo",
+                    desc: "Dulce de leche con pistache",
+                    price: 45,
+                    image: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=400&q=80",
+                },
+                124: {
+                    id: 124,
+                    name: "Ate de Membrillo",
+                    desc: "Dulce de membrillo tradicional",
+                    price: 40,
+                    image: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=400&q=80",
+                },
+                125: {
+                    id: 125,
+                    name: "Chocolate de Metate",
+                    desc: "Chocolate artesanal mexicano",
+                    price: 55,
+                    image: "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=400&q=80",
+                },
+                126: {
+                    id: 126,
+                    name: "Glorias de Celaya",
+                    desc: "Dulces de nuez caramelizadas",
+                    price: 50,
+                    image: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=400&q=80",
+                },
+                127: {
+                    id: 127,
+                    name: "Mole Rojo (250ml)",
+                    desc: "Salsa de mole rojo tradicional",
+                    price: 120,
+                    image: "https://images.unsplash.com/photo-1651253163957-2eef4f8c6d98?w=400&q=80",
+                },
+                128: {
+                    id: 128,
+                    name: "Mole Negro (250ml)",
+                    desc: "Salsa de mole negro oaxaqueño",
+                    price: 135,
+                    image: "https://images.unsplash.com/photo-1651253163957-2eef4f8c6d98?w=400&q=80",
+                },
+                129: {
+                    id: 129,
+                    name: "Pipián Verde (250ml)",
+                    desc: "Salsa de pipián verde",
+                    price: 110,
+                    image: "https://images.unsplash.com/photo-1651253163957-2eef4f8c6d98?w=400&q=80",
+                },
+                130: {
+                    id: 130,
+                    name: "Salsa de Chile Seco",
+                    desc: "Salsa macha con chiles",
+                    price: 65,
+                    image: "https://images.unsplash.com/photo-1651253163957-2eef4f8c6d98?w=400&q=80",
+                },
+                131: {
+                    id: 131,
+                    name: "Concha de Chocolate",
+                    desc: "Pan dulce tradicional (3 pzas)",
+                    price: 35,
+                    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=80",
+                },
+                132: {
+                    id: 132,
+                    name: "Cuerno de Manteca",
+                    desc: "Pan dulce crujiente",
+                    price: 30,
+                    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=80",
+                },
+                133: {
+                    id: 133,
+                    name: "Pan de Muerto",
+                    desc: "Pan tradicional de día de muertos",
+                    price: 40,
+                    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=80",
+                },
+                134: {
+                    id: 134,
+                    name: "Rosca de Reyes",
+                    desc: "Pan dulce con frutas",
+                    price: 180,
+                    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=80",
+                },
+
+                201: {
+                    id: 201,
+                    name: "Jarrón Talavera Clásico",
+                    desc: "Piezas únicas pintadas a mano",
+                    price: 850,
+                    image: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=400&q=80",
+                },
+                202: {
+                    id: 202,
+                    name: "Set de Tazas Artesanales",
+                    desc: "Juego de 4 tazas con diseños únicos",
+                    price: 420,
+                    originalPrice: 550,
+                    image: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=400&q=80",
+                    discount: 24,
+                },
+                203: {
+                    id: 203,
+                    name: "Plato Decorativo Onix",
+                    desc: "Plato de ónix negro pulido",
+                    price: 680,
+                    image: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=400&q=80",
+                },
+                204: {
+                    id: 204,
+                    name: "Vela Aromática Lavanda",
+                    desc: "Vela de soja con精油",
+                    price: 120,
+                    image: "https://images.unsplash.com/photo-1602607714066-4908c9a0a2b7?w=400&q=80",
+                },
+                205: {
+                    id: 205,
+                    name: "Tapiz Bordado",
+                    desc: "Tapiz con bordados tradicionales",
+                    price: 780,
+                    image: "https://images.unsplash.com/photo-1558171813-4c088753af8f?w=400&q=80",
+                },
+                206: {
+                    id: 206,
+                    name: "Rebozo Tradicional",
+                    desc: "Rebozo de hilado artesanal",
+                    price: 450,
+                    originalPrice: 580,
+                    image: "https://images.unsplash.com/photo-1558171813-4c088753af8f?w=400&q=80",
+                    discount: 22,
+                },
+                207: {
+                    id: 207,
+                    name: "Servilletas Bordadas",
+                    desc: "Juego de 6 servilletas",
+                    price: 280,
+                    image: "https://images.unsplash.com/photo-1558171813-4c088753af8f?w=400&q=80",
+                },
+                208: {
+                    id: 208,
+                    name: "Morral de Ixtle",
+                    desc: "Bolso tejido a mano",
+                    price: 350,
+                    image: "https://images.unsplash.com/photo-1558171813-4c088753af8f?w=400&q=80",
+                },
+                209: {
+                    id: 209,
+                    name: "Collar de Jade",
+                    desc: "Collar con piedra jade natural",
+                    price: 580,
+                    image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&q=80",
+                },
+                210: {
+                    id: 210,
+                    name: "Aretes de Plata",
+                    desc: "Aretes de plata 925",
+                    price: 320,
+                    originalPrice: 400,
+                    image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&q=80",
+                    discount: 20,
+                },
+                211: {
+                    id: 211,
+                    name: "Pulsera Artesanal",
+                    desc: "Pulsera con piedras naturales",
+                    price: 180,
+                    image: "https://images.unsplash.com/photo-1573408301185-9519f94816b5?w=400&q=80",
+                },
+                212: {
+                    id: 212,
+                    name: "Anillo de Turquesa",
+                    desc: "Anillo con piedra turquesa",
+                    price: 420,
+                    image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&q=80",
+                },
+                213: {
+                    id: 213,
+                    name: "Coatlicue Statue",
+                    desc: "Escultura de madera tallada",
+                    price: 1200,
+                    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80",
+                },
+                214: {
+                    id: 214,
+                    name: "Cajas Decorative",
+                    desc: "Set de 3 cajas de madera",
+                    price: 450,
+                    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80",
+                },
+                215: {
+                    id: 215,
+                    name: "Marco de Madera",
+                    desc: "Marco tallado a mano",
+                    price: 280,
+                    originalPrice: 350,
+                    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80",
+                    discount: 20,
+                },
+                216: {
+                    id: 216,
+                    name: "Repisas de Pino",
+                    desc: "Set de 2 repisas",
+                    price: 380,
+                    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80",
+                },
+
+                301: {
+                    id: 301,
+                    name: "Blusa Bordada Ethnic",
+                    desc: "Blusa de algodón con bordados",
+                    price: 480,
+                    image: "https://images.unsplash.com/photo-1558171813-4c088753af8f?w=400&q=80",
+                },
+                302: {
+                    id: 302,
+                    name: "Vestido Artesanal Maxi",
+                    desc: "Vestido largo con tejido a mano",
+                    price: 890,
+                    originalPrice: 1100,
+                    image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&q=80",
+                    discount: 19,
+                },
+                303: {
+                    id: 303,
+                    name: "Bolso de Macramé",
+                    desc: "Bolso tejido con técnicas ancestrales",
+                    price: 350,
+                    image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=400&q=80",
+                },
+                304: {
+                    id: 304,
+                    name: "Faja Tradicional bordada",
+                    desc: "Faja de cintura con bordados",
+                    price: 220,
+                    image: "https://images.unsplash.com/photo-1558171813-4c088753af8f?w=400&q=80",
+                },
+                305: {
+                    id: 305,
+                    name: "Huaraches de Piel",
+                    desc: "Huaraches tradicionales de piel",
+                    price: 680,
+                    image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&q=80",
+                },
+                306: {
+                    id: 306,
+                    name: "Café Bota Worker",
+                    desc: "Botas de chamarra style",
+                    price: 1250,
+                    originalPrice: 1500,
+                    image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&q=80",
+                    discount: 17,
+                },
+                307: {
+                    id: 307,
+                    name: "Sandalias Artesanales",
+                    desc: "Sandalias con suela de cuero",
+                    price: 380,
+                    image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&q=80",
+                },
+                308: {
+                    id: 308,
+                    name: "Mocasines de Piel",
+                    desc: "Mocasines cómodos de piel",
+                    price: 520,
+                    image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&q=80",
+                },
+                309: {
+                    id: 309,
+                    name: "Collar de Cuero",
+                    desc: "Collar con dije artesanal",
+                    price: 150,
+                    image: "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=400&q=80",
+                },
+                310: {
+                    id: 310,
+                    name: "Lentes de Sol Vintage",
+                    desc: "Lentes estilo años 70",
+                    price: 280,
+                    originalPrice: 350,
+                    image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&q=80",
+                    discount: 20,
+                },
+                311: {
+                    id: 311,
+                    name: "Sombrero de Pampa",
+                    desc: "Sombrero artesanal de paja",
+                    price: 320,
+                    image: "https://images.unsplash.com/photo-1521369909029-2afed882baee?w=400&q=80",
+                },
+                312: {
+                    id: 312,
+                    name: "Bufanda de Lana",
+                    desc: "Bufanda tejida a mano",
+                    price: 240,
+                    image: "https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?w=400&q=80",
+                },
+                313: {
+                    id: 313,
+                    name: "Bolso Tote Artisan",
+                    desc: "Bolso tote de cuero",
+                    price: 680,
+                    image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=400&q=80",
+                },
+                314: {
+                    id: 314,
+                    name: "Mochila de Lona",
+                    desc: "Mochila resistente de lona",
+                    price: 420,
+                    originalPrice: 520,
+                    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&q=80",
+                    discount: 19,
+                },
+                315: {
+                    id: 315,
+                    name: "Clutch de镶嵌",
+                    desc: "Clutch con bordados",
+                    price: 380,
+                    image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=400&q=80",
+                },
+                316: {
+                    id: 316,
+                    name: "Bolso cruzando",
+                    desc: "Bolso de mano artesanal",
+                    price: 450,
+                    image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=400&q=80",
+                },
+
+                401: {
+                    id: 401,
+                    name: "Audífonos Bluetooth Pro",
+                    desc: "Cancelación de ruido, 30h",
+                    price: 1250,
+                    originalPrice: 1599,
+                    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80",
+                    discount: 22,
+                },
+                402: {
+                    id: 402,
+                    name: "Smartwatch Deportivo",
+                    desc: "GPS, ritmo cardíaco",
+                    price: 2100,
+                    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80",
+                },
+                403: {
+                    id: 403,
+                    name: "Cargador Inalámbrico 3en1",
+                    desc: "Carga phone, watch, airpods",
+                    price: 450,
+                    image: "https://images.unsplash.com/photo-1586816879360-004f5b0c51e3?w=400&q=80",
+                },
+                404: {
+                    id: 404,
+                    name: "Bocina Portátil RGB",
+                    desc: "360° sonido, 12h",
+                    price: 680,
+                    originalPrice: 850,
+                    image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80",
+                    discount: 20,
+                },
+                405: {
+                    id: 405,
+                    name: "Foco Smart WiFi",
+                    desc: "Foco controlado por app",
+                    price: 180,
+                    image: "https://images.unsplash.com/photo-1558002038-1055907df827?w=400&q=80",
+                },
+                406: {
+                    id: 406,
+                    name: "Cámara de Seguridad",
+                    desc: "Cámara IP interior",
+                    price: 580,
+                    originalPrice: 720,
+                    image: "https://images.unsplash.com/photo-1558002038-1055907df827?w=400&q=80",
+                    discount: 19,
+                },
+                407: {
+                    id: 407,
+                    name: "Termostato Smart",
+                    desc: "Control de temperatura app",
+                    price: 890,
+                    image: "https://images.unsplash.com/photo-1558002038-1055907df827?w=400&q=80",
+                },
+                408: {
+                    id: 408,
+                    name: "Sensor de Movimiento",
+                    desc: "Sensor Zigbee",
+                    price: 220,
+                    image: "https://images.unsplash.com/photo-1558002038-1055907df827?w=400&q=80",
+                },
+                409: {
+                    id: 409,
+                    name: "Control Gaming Pro",
+                    desc: "Control inalambrico",
+                    price: 680,
+                    image: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=400&q=80",
+                },
+                410: {
+                    id: 410,
+                    name: "Ratón Gaming RGB",
+                    desc: "Ratón de alta precisión",
+                    price: 420,
+                    originalPrice: 550,
+                    image: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=400&q=80",
+                    discount: 24,
+                },
+                411: {
+                    id: 411,
+                    name: "Alfombrilla XXL",
+                    desc: "Alfombrilla 90x40cm",
+                    price: 280,
+                    image: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=400&q=80",
+                },
+                412: {
+                    id: 412,
+                    name: " headset Gaming",
+                    desc: "Auriculares 7.1 surround",
+                    price: 780,
+                    image: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=400&q=80",
+                },
+                413: {
+                    id: 413,
+                    name: "Cable USB-C Premium",
+                    desc: "Cable de carga rápida",
+                    price: 85,
+                    image: "https://images.unsplash.com/photo-1586816879360-004f5b0c51e3?w=400&q=80",
+                },
+                414: {
+                    id: 414,
+                    name: "Hub USB 7 puertos",
+                    desc: "Hub concentrador",
+                    price: 320,
+                    originalPrice: 400,
+                    image: "https://images.unsplash.com/photo-1586816879360-004f5b0c51e3?w=400&q=80",
+                    discount: 20,
+                },
+                415: {
+                    id: 415,
+                    name: "Soporte Celular Coche",
+                    desc: "Soporte magnético",
+                    price: 120,
+                    image: "https://images.unsplash.com/photo-1586816879360-004f5b0c51e3?w=400&q=80",
+                },
+                416: {
+                    id: 416,
+                    name: "Power Bank 20000mAh",
+                    desc: "Batería portátil",
+                    price: 450,
+                    image: "https://images.unsplash.com/photo-1586816879360-004f5b0c51e3?w=400&q=80",
+                },
+
+                501: {
+                    id: 501,
+                    name: "Kit de Verduras Temporada",
+                    desc: "5kg de verduras frescas",
+                    price: 280,
+                    image: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=400&q=80",
+                },
+                502: {
+                    id: 502,
+                    name: "Miel de Añejo 500ml",
+                    desc: "Miel pura de abeja",
+                    price: 180,
+                    image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&q=80",
+                },
+                503: {
+                    id: 503,
+                    name: "Frutos Secos Mix",
+                    desc: "Almendras, nueces y pasas",
+                    price: 220,
+                    image: "https://images.unsplash.com/photo-1599599585741-1ef26c4ac0c2?w=400&q=80",
+                },
+                504: {
+                    id: 504,
+                    name: "Aceite de Oliva Extra",
+                    desc: "Prensado en frío 500ml",
+                    price: 350,
+                    originalPrice: 420,
+                    image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80",
+                    discount: 17,
+                },
+                505: {
+                    id: 505,
+                    name: "Queso Oaxaca kg",
+                    desc: "Queso oaxaca artesanal",
+                    price: 240,
+                    image: "https://images.unsplash.com/photo-1452195100486-9cc805987862?w=400&q=80",
+                },
+                506: {
+                    id: 506,
+                    name: "Queso Cotija 400g",
+                    desc: "Queso cotija madurado",
+                    price: 180,
+                    originalPrice: 220,
+                    image: "https://images.unsplash.com/photo-1452195100486-9cc805987862?w=400&q=80",
+                    discount: 18,
+                },
+                507: {
+                    id: 507,
+                    name: "Requesón Fresco 500g",
+                    desc: "Requesón de leche entera",
+                    price: 85,
+                    image: "https://images.unsplash.com/photo-1452195100486-9cc805987862?w=400&q=80",
+                },
+                508: {
+                    id: 508,
+                    name: "Crema Ácida 400ml",
+                    desc: "Crema de leche natural",
+                    price: 95,
+                    image: "https://images.unsplash.com/photo-1452195100486-9cc805987862?w=400&q=80",
+                },
+                509: {
+                    id: 509,
+                    name: "Vino Tinto Reserva",
+                    desc: "Botella 750ml",
+                    price: 380,
+                    image: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&q=80",
+                },
+                510: {
+                    id: 510,
+                    name: "Vino Blanco Frutal",
+                    desc: "Botella 750ml",
+                    price: 320,
+                    originalPrice: 400,
+                    image: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&q=80",
+                    discount: 20,
+                },
+                511: {
+                    id: 511,
+                    name: "Vino Rosado",
+                    desc: "Botella 750ml",
+                    price: 290,
+                    image: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&q=80",
+                },
+                512: {
+                    id: 512,
+                    name: "Pack 3 Vinos Mixtos",
+                    desc: "Selección del sommelier",
+                    price: 750,
+                    image: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&q=80",
+                },
+                513: {
+                    id: 513,
+                    name: "Miel de Agave 500ml",
+                    desc: "Edulcorante natural",
+                    price: 150,
+                    image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&q=80",
+                },
+                514: {
+                    id: 514,
+                    name: "Miel de Bosque 250ml",
+                    desc: "Miel oscura premium",
+                    price: 180,
+                    originalPrice: 220,
+                    image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&q=80",
+                    discount: 18,
+                },
+                515: {
+                    id: 515,
+                    name: "Jalea Real",
+                    desc: "Suplemento natural 30ml",
+                    price: 280,
+                    image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&q=80",
+                },
+                516: {
+                    id: 516,
+                    name: "Cera de Abeja",
+                    desc: "Bloque 100g natural",
+                    price: 95,
+                    image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&q=80",
+                },
+                517: {
+                    id: 517,
+                    name: "Almendras Granel 500g",
+                    desc: "Almendras naturales",
+                    price: 180,
+                    image: "https://images.unsplash.com/photo-1599599585741-1ef26c4ac0c2?w=400&q=80",
+                },
+                518: {
+                    id: 518,
+                    name: "Nueces de Castilla",
+                    desc: "Nueces enteras 400g",
+                    price: 220,
+                    originalPrice: 270,
+                    image: "https://images.unsplash.com/photo-1599599585741-1ef26c4ac0c2?w=400&q=80",
+                    discount: 19,
+                },
+                519: {
+                    id: 519,
+                    name: "Pasas Orgánicas",
+                    desc: "Pasas sin azúcar 400g",
+                    price: 120,
+                    image: "https://images.unsplash.com/photo-1599599585741-1ef26c4ac0c2?w=400&q=80",
+                },
+                520: {
+                    id: 520,
+                    name: "Mix de Frutos Rojos",
+                    desc: "Arándanos, frambuesas 300g",
+                    price: 250,
+                    image: "https://images.unsplash.com/photo-1599599585741-1ef26c4ac0c2?w=400&q=80",
+                },
+                521: {
+                    id: 521,
+                    name: "Aceite Oliva Virgen 500ml",
+                    desc: "Primera presión en frío",
+                    price: 280,
+                    image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80",
+                },
+                522: {
+                    id: 522,
+                    name: "Aceite de Aguacate",
+                    desc: "Ideal para cocinar 500ml",
+                    price: 320,
+                    originalPrice: 380,
+                    image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80",
+                    discount: 16,
+                },
+                523: {
+                    id: 523,
+                    name: "Aceite de Coco",
+                    desc: "Virgen orgánico 400ml",
+                    price: 180,
+                    image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80",
+                },
+                524: {
+                    id: 524,
+                    name: "Set Aceites Premium",
+                    desc: "Pack de 3 aceites",
+                    price: 650,
+                    image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80",
+                },
+
+                601: {
+                    id: 601,
+                    name: "Cien años de Soledad",
+                    desc: "Gabriel García Márquez",
+                    price: 380,
+                    image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&q=80",
+                },
+                602: {
+                    id: 602,
+                    name: "El Principito",
+                    desc: "Antoine de Saint-Exupéry",
+                    price: 250,
+                    originalPrice: 320,
+                    image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&q=80",
+                    discount: 22,
+                },
+                603: {
+                    id: 603,
+                    name: "Como agua para chocolate",
+                    desc: "Laura Esquivel",
+                    price: 290,
+                    image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&q=80",
+                },
+                604: {
+                    id: 604,
+                    name: "La sombra del viento",
+                    desc: "Carlos Ruiz Zafón",
+                    price: 340,
+                    image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&q=80",
+                },
+                605: {
+                    id: 605,
+                    name: "Cappuccino Artesanal",
+                    desc: "Café premium del mejor grano",
+                    price: 65,
+                    image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&q=80",
+                },
+                606: {
+                    id: 606,
+                    name: "Latte de Vainilla",
+                    desc: "Café con leche y vainilla",
+                    price: 70,
+                    originalPrice: 85,
+                    image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&q=80",
+                    discount: 18,
+                },
+                607: {
+                    id: 607,
+                    name: "Cold Brew",
+                    desc: "Café frío reposado 24h",
+                    price: 55,
+                    image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=80",
+                },
+                608: {
+                    id: 608,
+                    name: "Matcha Latte",
+                    desc: "Té matcha con leche",
+                    price: 75,
+                    image: "https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=400&q=80",
+                },
+                609: {
+                    id: 609,
+                    name: "Cuaderno Artesanal",
+                    desc: "Cuaderno de papel hecho a mano",
+                    price: 180,
+                    image: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=400&q=80",
+                },
+                610: {
+                    id: 610,
+                    name: "Set de Bolígrafos",
+                    desc: "Set de 6 bolígrafos premium",
+                    price: 220,
+                    originalPrice: 280,
+                    image: "https://images.unsplash.com/photo-1585336261022-680e295ce3fe?w=400&q=80",
+                    discount: 21,
+                },
+                611: {
+                    id: 611,
+                    name: "Agenda 2026",
+                    desc: "Agenda semanal premium",
+                    price: 280,
+                    image: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=400&q=80",
+                },
+                612: {
+                    id: 612,
+                    name: "Pegamento en barra",
+                    desc: "2 pegamentos de diferente color",
+                    price: 60,
+                    image: "https://images.unsplash.com/photo-1585336261022-680e295ce3fe?w=400&q=80",
+                },
+                613: {
+                    id: 613,
+                    name: "Póster Arte Local",
+                    desc: "Impresión en lienzo 50x70",
+                    price: 450,
+                    image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&q=80",
+                },
+                614: {
+                    id: 614,
+                    name: "Fotografía Edición Limitada",
+                    desc: "Foto firmada por autor",
+                    price: 780,
+                    originalPrice: 950,
+                    image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&q=80",
+                    discount: 18,
+                },
+                615: {
+                    id: 615,
+                    name: "Grabado Original",
+                    desc: "Grabado en metal numerado",
+                    price: 1200,
+                    image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&q=80",
+                },
+                616: {
+                    id: 616,
+                    name: "Acuarela Pequeña",
+                    desc: "Pintura en papel archival",
+                    price: 380,
+                    image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&q=80",
+                },
+            };
+
+            // ============================================
+            // FUNCIONES DE NAVEGACIÓN
+            // ============================================
+            function showFeria(feriaId) {
+                const feria = feriasData[feriaId];
+                if (!feria) return;
+
+                // Actualizar header
+                document.getElementById("feria-header-tema").textContent =
+                    feria.temaLabel;
+                document.getElementById("feria-header-title").textContent =
+                    feria.title;
+                document.getElementById("feria-stands-count").textContent =
+                    feria.standsCount;
+                document.getElementById("feria-products-count").textContent =
+                    feria.productsCount;
+
+                // Actualizar banner
+                document.getElementById(
+                    "feria-banner-bg",
+                ).style.backgroundImage = `url(${feria.image})`;
+                document.getElementById("feria-banner-title").textContent =
+                    feria.title;
+                document.getElementById("feria-banner-subtitle").textContent =
+                    feria.shortDesc;
+
+                // Generar stands
+                renderStands(feria.stands, feria.tema);
+
+                // Cambiar vista
+                document.getElementById("feria-portal").style.display = "none";
+                document.getElementById("feria-view").classList.add("active");
+                document
+                    .getElementById("stand-interior")
+                    .classList.remove("active");
+
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            function renderStands(standIds, tema) {
+                const container = document.getElementById("stands-row");
+                container.innerHTML = "";
+
+                standIds.forEach((standId, index) => {
+                    const stand = standsData[standId];
+                    if (!stand) return;
+
+                    // Obtener productos para preview
+                    const previewProducts = stand.productos
+                        .slice(0, 3)
+                        .map((pid) => {
+                            const p = productosData[pid];
+                            return p
+                                ? `<img class="booth-product-mini" src="${p.image}" alt="">`
+                                : "";
+                        })
+                        .join("");
+
+                    // Obtener thumbnails de productos
+                    const productThumbs = stand.productos
+                        .slice(0, 3)
+                        .map((pid) => {
+                            const p = productosData[pid];
+                            return p
+                                ? `<img class="product-thumb" src="${p.image}" alt="">`
+                                : "";
+                        })
+                        .join("");
+
+                    const standCard = document.createElement("div");
+                    standCard.className = "stand-card animate-in";
+                    standCard.style.animationDelay = `${0.1 + index * 0.05}s`;
+                    standCard.onclick = () => showStand(stand.id, tema);
+                    standCard.innerHTML = `
+          <div class="stand-visual">
+            <div class="stand-products-preview">${productThumbs}</div>
+            <div class="stand-booth">
+              <div class="booth-structure">
+                <div class="booth-awning booth-awning-tema ${tema}">
+                  <div class="booth-awning-stripes"></div>
+                </div>
+                <div class="booth-sign">${stand.stand}</div>
+                <div class="booth-counter">
+                  <div class="booth-products">${previewProducts}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="stand-info">
+            <div class="stand-name">${stand.name}</div>
+            <div class="stand-category" style="color: var(--tema-${tema})">${stand.category}</div>
+            <div class="stand-meta">
+              <div class="stand-rating">
+                <span class="stars">${"★".repeat(Math.round(stand.rating))}</span>
+                <span>${stand.rating}</span>
+              </div>
+              <span class="stand-products-count">${stand.productsCount} prod.</span>
+            </div>
+          </div>
+        `;
+                    container.appendChild(standCard);
+                });
+            }
+
+            function showStand(standId, tema) {
+                const stand = standsData[standId];
+                if (!stand) return;
+
+                // Actualizar info del stand
+                document.getElementById("reception-logo").src = stand.logo;
+                document.getElementById("reception-badge").textContent =
+                    stand.category;
+                document.getElementById("reception-badge").style.background =
+                    `var(--tema-${tema})`;
+                document.getElementById("reception-name").textContent =
+                    stand.name;
+                document.getElementById("reception-stars").textContent =
+                    "★".repeat(Math.round(stand.rating));
+                document.getElementById("reception-score").textContent =
+                    stand.rating;
+                document.getElementById("reception-reviews").textContent =
+                    `(${stand.reviews} reseñas)`;
+                document.getElementById("info-stand").textContent =
+                    `Stand ${stand.stand}, Pasillo Central`;
+
+                const feria = Object.values(feriasData).find((f) =>
+                    f.stands.includes(standId),
+                );
+                document.getElementById("info-evento").textContent = feria
+                    ? feria.title
+                    : "Feria";
+
+                // Generar productos
+                const grid = document.getElementById("exhibitor-grid");
+                grid.innerHTML = "";
+                document.getElementById("exhibitor-count").textContent =
+                    stand.productos.length;
+
+                stand.productos.forEach((productId, index) => {
+                    const product = productosData[productId];
+                    if (!product) return;
+
+                    const productCard = document.createElement("div");
+                    productCard.className = "exhibitor-product animate-in";
+                    productCard.style.animationDelay = `${0.1 + index * 0.05}s`;
+                    productCard.innerHTML = `
+          <div class="exhibitor-product-image">
+            <img src="${product.image}" alt="${product.name}">
+            ${product.discount ? `<span class="product-discount-tag">-${product.discount}%</span>` : ""}
+            <button class="product-fav-btn" onclick="event.stopPropagation(); showToast('Añadido a favoritos', 'success')">♥</button>
+          </div>
+          <div class="exhibitor-product-info">
+            <h4 class="exhibitor-product-name">${product.name}</h4>
+            <p class="exhibitor-product-desc">${product.desc}</p>
+            <div class="exhibitor-product-footer">
+              <div class="product-price-block">
+                <span class="product-current-price">$${product.price.toLocaleString()}</span>
+                ${product.originalPrice ? `<span class="product-original-price">$${product.originalPrice.toLocaleString()}</span>` : ""}
+              </div>
+              <button class="product-add-btn" onclick="event.stopPropagation(); showToast('Producto añadido', 'success')">+</button>
+            </div>
+          </div>
+        `;
+                    grid.appendChild(productCard);
+                });
+
+                // Cambiar vista
+                document
+                    .getElementById("feria-view")
+                    .classList.remove("active");
+                document
+                    .getElementById("stand-interior")
+                    .classList.add("active");
+
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            function goHome() {
+                document.getElementById("feria-portal").style.display = "block";
+                document
+                    .getElementById("feria-view")
+                    .classList.remove("active");
+                document
+                    .getElementById("stand-interior")
+                    .classList.remove("active");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            // ============================================
+            // RENDERIZADO DE TARJETAS DE FERIAS
+            // ============================================
+            function renderFeriaCards() {
+                const container = document.getElementById("feria-cards");
+                container.innerHTML = "";
+
+                Object.values(feriasData).forEach((feria, index) => {
+                    const card = document.createElement("div");
+                    card.className = "feria-card animate-in";
+                    card.style.animationDelay = `${0.1 + index * 0.1}s`;
+                    card.onclick = () => showFeria(feria.id);
+                    card.innerHTML = `
+          <div class="feria-card-bg" style="background-image: url(${feria.image})"></div>
+          <div class="feria-card-overlay"></div>
+          <span class="feria-card-status ${feria.status}">${feria.status === "activo" ? "En Vivo" : feria.status === "proximo" ? "Próximo" : "Finalizado"}</span>
+          <div class="feria-card-content">
+            <span class="feria-card-tema ${feria.tema}">${feria.temaLabel}</span>
+            <h3 class="feria-card-title">${feria.title}</h3>
+            <div class="feria-card-date">
+              <span>📅</span> ${feria.date}
+            </div>
+          </div>
+        `;
+                    container.appendChild(card);
+                });
+            }
+
+            // ============================================
+            // TOAST NOTIFICATIONS
+            // ============================================
+            function showToast(message, type = "info") {
+                const container = document.getElementById("toast-container");
+                const toast = document.createElement("div");
+                toast.className = `toast toast-${type}`;
+
+                let icon = "✓";
+                if (type === "error") icon = "✕";
+                if (type === "success") icon = "✓";
+                if (type === "info") icon = "ℹ";
+
+                toast.innerHTML = `
+        <span class="toast-icon">${icon}</span>
+        <span class="toast-message">${message}</span>
+      `;
+
+                container.appendChild(toast);
+
+                setTimeout(() => toast.remove(), 3000);
+            }
+
+            // ============================================
+            // TEMA
+            // ============================================
+            function toggleTheme() {
+                showToast(
+                    "Tema toggle - integrable con el sistema del proyecto",
+                    "info",
+                );
+            }
+
+            // ============================================
+            // INICIALIZACIÓN
+            // ============================================
+            document.addEventListener("DOMContentLoaded", () => {
+                renderFeriaCards();
+            });
+        </script>
+    </body>
+</html>

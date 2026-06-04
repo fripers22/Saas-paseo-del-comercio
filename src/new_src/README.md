@@ -46,3 +46,26 @@ components/
 ```
 
 Simple: componentes, hooks para la lógica, services para APIs, estilos separados.
+
+## 🌐 Reglas de Endpoints
+
+Jerarquía de rutas para eventos, stands y productos:
+
+| Entidad    | Endpoint                                        | Notas                              |
+|------------|-------------------------------------------------|------------------------------------|
+| Panorámica | `/eventos`                                       | Lista todos los eventos            |
+| Evento     | `/eventos/[nombre-evento]`                      | `nombre-evento` debe ser **UNIQUE** |
+| Stand      | `/eventos/[nombre-evento]/[nombre-stand]`       | `nombre-stand` debe ser **UNIQUE**  |
+| Producto   | `/eventos/[nombre-evento]/[nombre-stand]/[nombre-producto]-[id]` | Concatenar ID al nombre            |
+
+```mermaid
+graph TD
+    A[Panorámica<br>/eventos] --> B[Evento<br>/eventos/nombre-evento]
+    B --> C[Stand<br>/eventos/nombre-evento/nombre-stand]
+    C --> D[Producto<br>/eventos/nombre-evento/nombre-stand/nombre-producto-ID]
+```
+
+**Notas:**
+- `nombre-evento`, `nombre-stand` y `nombre-producto` deben generarse como **slugs URL-safe** (ej: `mi-evento`, `stand-central`)
+- Los nombres en la DB deben ser **UNIQUE** para evitar colisiones
+- Todos los componentes que naveguen a estas vistas deben seguir esta estructura de rutas
